@@ -268,4 +268,188 @@ try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
   }, true);
 })();
 </script>
+
+<style>
+  .iz-sys-bar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 12px;
+    justify-content: flex-end;
+    background: rgba(15, 23, 42, 0.85);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  }
+  .iz-sys-btn {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .iz-sys-btn:active { transform: scale(0.97); }
+  .iz-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .iz-modal-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 380px;
+    padding: 18px;
+    color: #f8fafc;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
+  .iz-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #1e293b;
+    font-size: 13px;
+  }
+  .iz-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    margin-top: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+  .iz-primary-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #f59e0b;
+    color: #020617;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+</style>
+
+<!-- User Select Modal -->
+<div id="izrai-user-select-modal" class="iz-modal-bg">
+  <div class="iz-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="font-size:15px;">👤 Select or Switch User</b>
+      <button onclick="document.getElementById('izrai-user-select-modal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div id="iz-user-list" style="margin-bottom:10px;"></div>
+    <input id="iz-new-username" class="iz-input" placeholder="Enter display name (e.g. Godwin)..." />
+    <button class="iz-primary-btn" onclick="izAddOrSwitchUser()">+ Add & Switch User</button>
+  </div>
+</div>
+
+<!-- Unified Settings Modal -->
+<div id="izrai-unified-settings-modal" class="iz-modal-bg">
+  <div class="iz-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="font-size:15px;">⚙️ Unified System Settings</b>
+      <button onclick="document.getElementById('izrai-unified-settings-modal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="iz-row">
+      <span>☁️ Auto Cloud Sync</span>
+      <input type="checkbox" id="set-autosync" onchange="izSaveSetting('autosync', this.checked)" />
+    </div>
+    <div class="iz-row">
+      <span>🖼️ 90% WebP Data Saver</span>
+      <input type="checkbox" id="set-webp" checked onchange="izSaveSetting('webp', this.checked)" />
+    </div>
+    <div class="iz-row">
+      <span>🔒 Encrypted Direct Mode</span>
+      <input type="checkbox" id="set-enc" checked onchange="izSaveSetting('enc', this.checked)" />
+    </div>
+    <button id="iz-settings-admin-btn" class="iz-primary-btn" style="display:none;background:#22d3ee;" onclick="location.href='admin.html'">🛡️ Open Administration</button>
+    <button class="iz-primary-btn" style="background:#334155;color:#f8fafc;" onclick="izClearAppCache()">🔄 Refresh & Clear Cache</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Inject top quick-access bar right after <body>
+  const bar = document.createElement("div");
+  bar.className = "iz-sys-bar";
+  const activeUser = localStorage.getItem("izrai_active_user") || "Guest User";
+  bar.innerHTML = `
+    <button class="iz-sys-btn" id="iz-active-user-pill" onclick="izOpenUserModal()">👤 ${activeUser}</button>
+    <button class="iz-sys-btn" onclick="izOpenSettingsModal()">⚙️ Settings</button>
+  `;
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  window.izOpenUserModal = function() {
+    const list = document.getElementById("iz-user-list");
+    const users = JSON.parse(localStorage.getItem("izrai_users_list") || '["Guest User"]');
+    const current = localStorage.getItem("izrai_active_user") || "Guest User";
+    list.innerHTML = users.map(u => `
+      <div onclick="izSelectUser('${u.replace(/'/g, "\'")}')" style="padding:8px 10px;margin-bottom:6px;border-radius:10px;background:${u===current?'#1e3a8a':'#1e293b'};cursor:pointer;display:flex;justify-content:space-between;font-size:13px;">
+        <span>👤 ${u}</span>
+        <span>${u===current?'✅ Active':'Select'}</span>
+      </div>
+    `).join("");
+    document.getElementById("izrai-user-select-modal").style.display = "flex";
+  };
+
+  window.izSelectUser = function(name) {
+    localStorage.setItem("izrai_active_user", name);
+    document.getElementById("iz-active-user-pill").textContent = "👤 " + name;
+    document.getElementById("izrai-user-select-modal").style.display = "none";
+  };
+
+  window.izAddOrSwitchUser = function() {
+    const inp = document.getElementById("iz-new-username");
+    const name = (inp.value || "").trim();
+    if (!name) return;
+    const users = JSON.parse(localStorage.getItem("izrai_users_list") || '["Guest User"]');
+    if (!users.includes(name)) users.push(name);
+    localStorage.setItem("izrai_users_list", JSON.stringify(users));
+    inp.value = "";
+    izSelectUser(name);
+  };
+
+  window.izOpenSettingsModal = function() {
+    document.getElementById("set-autosync").checked = localStorage.getItem("iz_set_autosync") === "true";
+    document.getElementById("set-webp").checked = localStorage.getItem("iz_set_webp") !== "false";
+    document.getElementById("set-enc").checked = localStorage.getItem("iz_set_enc") !== "false";
+    if (localStorage.getItem("izrai_owner_mode") === "true") {
+      document.getElementById("iz-settings-admin-btn").style.display = "block";
+    }
+    document.getElementById("izrai-unified-settings-modal").style.display = "flex";
+  };
+
+  window.izSaveSetting = function(k, v) {
+    localStorage.setItem("iz_set_" + k, v);
+  };
+
+  window.izClearAppCache = async function() {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) await r.unregister();
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      for (const k of keys) await caches.delete(k);
+    }
+    location.reload(true);
+  };
+})();
+</script>
+
 </body></html>
