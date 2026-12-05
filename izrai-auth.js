@@ -1,5 +1,32 @@
 (function(){
   const KEY = "izrai_user_session";
+  function getAppId(){
+    let id = localStorage.getItem("izrai_app_device_id");
+    if (!id) { id = "APP-" + crypto.randomUUID(); localStorage.setItem("izrai_app_device_id", id); }
+    return id;
+  }
+  function addShareBtn(){
+    if (document.getElementById("iz-share-btn")) return;
+    const authBtn = document.querySelector("button[data-iz-auth]");
+    if (!authBtn || !authBtn.parentElement) return;
+    const sb = document.createElement("button");
+    sb.id = "iz-share-btn";
+    sb.className = authBtn.className;
+    sb.textContent = "📤 Share";
+    sb.style.cssText = "border-color:#38bdf8;color:#38bdf8";
+    sb.onclick = async () => {
+      const url = location.origin + location.pathname;
+      if (navigator.share) {
+        try { await navigator.share({ title: "IZRAi OS", text: "Join me on IZRAi OS!", url }); } catch(e){}
+      } else {
+        await navigator.clipboard.writeText(url);
+        sb.textContent = "✅ Link Copied";
+        setTimeout(() => sb.textContent = "📤 Share", 2000);
+      }
+    };
+    authBtn.parentElement.appendChild(sb);
+  }
+
   const EDGE = localStorage.getItem("izrai_edge_url") || "";
 
   function getU(){ try{ return JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){ return null; } }
@@ -18,7 +45,7 @@
     const u = getU();
     const btn = Array.from(document.querySelectorAll("button")).find(b => b.dataset.izAuth || b.textContent.trim().includes("Sign In") || b.textContent.trim().includes("Sign Out"));
     if (!btn) return;
-    btn.dataset.izAuth = "1";
+    btn.dataset.izAuth = "1"; addShareBtn();
     btn.textContent = u ? ("Sign Out (" + maskPhone(u.phone) + ")") : "Sign In";
     btn.style.borderColor = u ? "#22c55e" : "#f59e0b";
     btn.onclick = (e) => {
@@ -83,13 +110,13 @@
         if (EDGE) {
           const r = await fetch(EDGE.replace(/\/$/, "") + "/otp/send", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone })
+            body: JSON.stringify({ phone, appId: getAppId() })
           });
           const d = await r.json();
           if (!d.ok) throw new Error(d.error || "Failed to send SMS");
-          localCode = d.dev_code || "";
+          localCode = d.dev_code || ""; window._izOtpTok = d.token || "";
         } else {
-          localCode = String(Math.floor(100000 + Math.random() * 900000));
+          localCode = String(Math.floor(100000 + Math.random() * 900000)); window._izOtpExp = Date.now() + 300000; window._izOtpApp = getAppId();
         }
         document.getElementById("iz-sms-msg").textContent = localCode
           ? ("Code sent to " + phone + " (Test code: " + localCode + ")")
@@ -114,14 +141,14 @@
         if (EDGE && !localCode) {
           const r = await fetch(EDGE.replace(/\/$/, "") + "/otp/verify", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone: activePhone, code })
+            body: JSON.stringify({ phone: activePhone, code, appId: getAppId(), token: window._izOtpTok || "" })
           });
           const d = await r.json();
           if (!d.verified) throw new Error(d.error || "Invalid code");
-        } else if (code !== localCode) {
+        } else if (code !== localCode || Date.now() > (window._izOtpExp || 0) || window._izOtpApp !== getAppId()) {
           throw new Error("Incorrect verification code.");
         }
-        localStorage.setItem(KEY, JSON.stringify({ phone: activePhone, handle: activePhone.slice(-4), ts: Date.now() }));
+        localCode = ""; window._izOtpTok = ""; localStorage.setItem(KEY, JSON.stringify({ phone: activePhone, appId: getAppId(), handle: activePhone.slice(-4), ts: Date.now() }));
         m.style.display = "none";
         applyU();
       } catch (e) {

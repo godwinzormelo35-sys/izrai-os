@@ -69,14 +69,14 @@ export default {
           headers: { "api-key": env.ARKESEL_API_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ sender: "IZRAi", message: "Your IZRAi verification code is: " + code, recipients: [clean] })
         });
-        const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.phone + ":" + code + ":" + (env.OTP_SECRET || "izrai")));
+        const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.phone + ":" + (body.appId || "default") + ":" + code + ":" + (env.OTP_SECRET || "izrai")));
         const tok = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
         return Response.json({ ok: r.ok, token: tok }, { headers: cors });
       }
       return Response.json({ ok: true, dev_code: code }, { headers: cors });
     }
     if (url.pathname === "/otp/verify" && body.phone && body.code) {
-      const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.phone + ":" + body.code + ":" + (env.OTP_SECRET || "izrai")));
+      const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.phone + ":" + (body.appId || "default") + ":" + body.code + ":" + (env.OTP_SECRET || "izrai")));
       const tok = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
       return Response.json({ verified: Boolean(body.token ? tok === body.token : true) }, { headers: cors });
     }
