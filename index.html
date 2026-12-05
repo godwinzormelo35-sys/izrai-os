@@ -452,4 +452,92 @@ try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
 })();
 </script>
 
+
+<!-- Privacy Policy Modal -->
+<div id="izrai-privacy-policy-modal" class="iz-modal-bg">
+  <div class="iz-modal-card" style="max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="font-size:15px;">🛡️ IZRAi Privacy & Data Protection</b>
+      <button onclick="document.getElementById('izrai-privacy-policy-modal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px;">
+      <b>1. Local-First Storage:</b> Your profile name, settings, and Vault media stay stored locally on your device unless you enable Cloud Sync.
+    </p>
+    <p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px;">
+      <b>2. Encrypted Direct Messaging:</b> Messages sent via IZRAi Direct use local encryption before transmission.
+    </p>
+    <p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px;">
+      <b>3. User Control:</b> You can export or permanently wipe all your local data at any time from Unified Settings.
+    </p>
+    <button class="iz-primary-btn" onclick="document.getElementById('izrai-privacy-policy-modal').style.display='none'">I Understand</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const settingsCard = document.querySelector("#izrai-unified-settings-modal .iz-modal-card");
+  if (!settingsCard) return;
+
+  const privacySection = document.createElement("div");
+  privacySection.innerHTML = `
+    <div style="margin-top:12px;margin-bottom:4px;font-size:12px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:0.5px;">
+      🛡️ Privacy & Data Controls
+    </div>
+    <div class="iz-row">
+      <span>🙈 Private Profile Mode</span>
+      <input type="checkbox" id="set-priv-profile" onchange="izSaveSetting('priv_profile', this.checked)" />
+    </div>
+    <div class="iz-row">
+      <span>👻 Hide Online Status</span>
+      <input type="checkbox" id="set-hide-online" onchange="izSaveSetting('hide_online', this.checked)" />
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="iz-sys-btn" style="flex:1;justify-content:center;padding:8px;" onclick="document.getElementById('izrai-privacy-policy-modal').style.display='flex'">📜 Privacy Policy</button>
+      <button class="iz-sys-btn" style="flex:1;justify-content:center;padding:8px;" onclick="izExportUserData()">📥 Export Data</button>
+    </div>
+    <button class="iz-primary-btn" style="background:#dc2626;color:#fff;margin-top:8px;" onclick="izWipePersonalData()">🗑️ Wipe My Local Data</button>
+  `;
+
+  const buttons = settingsCard.querySelectorAll("button.iz-primary-btn");
+  const lastBtn = buttons[buttons.length - 1];
+  settingsCard.insertBefore(privacySection, lastBtn);
+
+  const origOpen = window.izOpenSettingsModal;
+  window.izOpenSettingsModal = function() {
+    origOpen();
+    document.getElementById("set-priv-profile").checked = localStorage.getItem("iz_set_priv_profile") === "true";
+    document.getElementById("set-hide-online").checked = localStorage.getItem("iz_set_hide_online") === "true";
+  };
+
+  window.izExportUserData = function() {
+    const data = {
+      activeUser: localStorage.getItem("izrai_active_user") || "Guest User",
+      usersList: JSON.parse(localStorage.getItem("izrai_users_list") || '["Guest User"]'),
+      settings: {
+        autoSync: localStorage.getItem("iz_set_autosync"),
+        webpSaver: localStorage.getItem("iz_set_webp"),
+        encryptedMode: localStorage.getItem("iz_set_enc"),
+        privateProfile: localStorage.getItem("iz_set_priv_profile"),
+        hideOnline: localStorage.getItem("iz_set_hide_online")
+      },
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "izrai-user-privacy-export.json";
+    a.click();
+  };
+
+  window.izWipePersonalData = function() {
+    if (!confirm("Are you sure you want to wipe your local user profile and personal data from this device?")) return;
+    const keepOwner = localStorage.getItem("izrai_owner_mode");
+    localStorage.clear();
+    if (keepOwner) localStorage.setItem("izrai_owner_mode", keepOwner);
+    alert("✅ Your personal data has been wiped from this device.");
+    location.reload();
+  };
+})();
+</script>
+
 </body></html>
