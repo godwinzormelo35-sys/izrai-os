@@ -1,9 +1,9 @@
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const allowed = origin === "https://github.io" || origin.startsWith("http://localhost");
+    const allowed = origin === "https://godwinzormelo35-sys.github.io" || origin.startsWith("http://localhost");
     const cors = {
-      "Access-Control-Allow-Origin": allowed ? origin : "https://github.io",
+      "Access-Control-Allow-Origin": allowed ? origin : "https://godwinzormelo35-sys.github.io",
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
@@ -15,7 +15,7 @@ export default {
     // 1. AI Proxy (/ai) - Groq Primary -> Gemini Fallback
     if (url.pathname === "/ai") {
       if (env.GROQ_API_KEY) {
-        const r = await fetch("https://groq.com", {
+        const r = await fetch("https://https://groq.com", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.GROQ_API_KEY },
           body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: body.q || "" }], max_tokens: 700 })
@@ -25,7 +25,7 @@ export default {
         if (reply) return Response.json({ reply }, { headers: cors });
       }
       if (env.GEMINI_API_KEY) {
-        const r = await fetch("https://googleapis.com" + encodeURIComponent(env.GEMINI_API_KEY), {
+        const r = await fetch("https://https://googleapis.com" + encodeURIComponent(env.GEMINI_API_KEY), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: body.q || "" }] }] })
@@ -52,7 +52,7 @@ export default {
 
     // 3. Paystack Ghana MoMo Verification (/momo/verify)
     if (url.pathname === "/momo/verify" && env.PAYSTACK_SECRET_KEY && body.reference) {
-      const r = await fetch("https://paystack.co" + encodeURIComponent(body.reference), {
+      const r = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(body.reference), {
         headers: { "Authorization": "Bearer " + env.PAYSTACK_SECRET_KEY }
       });
       const d = await r.json();
