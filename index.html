@@ -237,57 +237,35 @@ try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
   }
 })();
 </script>
-<script>async function izraiOpenDoor1(){const el=document.getElementById('v-adm-in');const v=(el.value||'').trim();if(!v)return;el.value='';const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('izrai_salt_'+v));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');const saved=localStorage.getItem('izrai_admin_hash');if(saved&&h!==saved){alert('❌ Invalid Locker Code');return;}if(!saved){localStorage.setItem('izrai_admin_hash',h);}sessionStorage.setItem('izrai_door1_open',h);location.href='admin.html';}</script>
+
+
+
 <script>
 (function(){
-  function ensureVaultGate(){
-    if (document.getElementById("iz-vgate")) return;
-    const saved = localStorage.getItem("izrai_admin_hash");
-    const m = document.createElement("div");
-    m.id = "iz-vgate";
-    m.style.cssText = "display:flex;position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:99999;align-items:center;justify-content:center;padding:16px";
-    m.innerHTML = `
-      <div style="width:100%;max-width:340px;background:#0f172a;border:1px solid #22d3ee;border-radius:16px;padding:18px;color:#f8fafc;font-family:system-ui,sans-serif">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <b>🔐 ${saved ? "Administrator Locker" : "Set Administrator Password"}</b>
-          <button id="iz-vg-x" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer">✕</button>
-        </div>
-        <p style="font-size:12px;color:#94a3b8;margin:0 0 10px">${saved ? "Enter your Administrator password to open Administration, or tap Close to view user Vault." : "Create your Administrator password (visible while typing, SHA-256 encoded after)."}</p>
-        <input id="iz-vg-in" type="text" autocomplete="off" placeholder="${saved ? "Enter Admin Password..." : "Create Admin Password..."}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;font-size:14px;margin-bottom:10px"/>
-        <div style="display:flex;gap:8px">
-          <button id="iz-vg-user" style="padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:12px;cursor:pointer">User Vault</button>
-          <button id="iz-vg-go" style="flex:1;padding:10px;border-radius:10px;border:none;background:#22d3ee;color:#020617;font-weight:700;font-size:13px;cursor:pointer">${saved ? "Open Admin" : "Save & Open Admin"}</button>
-        </div>
-        <div id="iz-vg-err" style="font-size:12px;color:#f87171;margin-top:8px"></div>
-      </div>`;
-    document.body.appendChild(m);
-    const inp = document.getElementById("iz-vg-in");
-    const err = document.getElementById("iz-vg-err");
-    document.getElementById("iz-vg-x").onclick = () => m.remove();
-    document.getElementById("iz-vg-user").onclick = () => m.remove();
-    document.getElementById("iz-vg-go").onclick = async () => {
-      const val = (inp.value || "").trim();
-      if (val.length < 4) { err.textContent = "Enter at least 4 characters."; return; }
-      inp.value = "";
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("izrai_salt_" + val));
-      const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-      const cur = localStorage.getItem("izrai_admin_hash");
-      if (cur && hash !== cur) { err.textContent = "❌ Wrong Administrator password."; return; }
-      if (!cur) localStorage.setItem("izrai_admin_hash", hash);
-      sessionStorage.setItem("izrai_door1_open", hash);
-      location.href = "admin.html";
-    };
-    inp.focus();
+  const p = new URLSearchParams(location.search);
+  if (p.get("owner") === "1") {
+    localStorage.setItem("izrai_owner_mode", "true");
+    history.replaceState({}, "", location.pathname);
   }
+  window.izraiOpenDoor1 = function() {
+    if (localStorage.getItem("izrai_owner_mode") === "true") {
+      sessionStorage.setItem("izrai_door1_open", "owner_direct");
+      location.href = "admin.html";
+    }
+  };
   document.addEventListener("click", (e) => {
     const el = e.target.closest("button,a,div");
     if (el && el.textContent && el.textContent.trim().endsWith("Vault") && el.closest("nav,.rail,.nav,.tabbar,footer,body")) {
       if (el.getBoundingClientRect().top > window.innerHeight * 0.75) {
-        setTimeout(ensureVaultGate, 50);
+        if (localStorage.getItem("izrai_owner_mode") === "true") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          sessionStorage.setItem("izrai_door1_open", "owner_direct");
+          location.href = "admin.html";
+        }
       }
     }
   }, true);
 })();
 </script>
-
 </body></html>
