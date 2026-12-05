@@ -196,8 +196,16 @@ if ('serviceWorker' in navigator) {
   setInterval(window.izraiAutoSync, 30000);
 })();
 </script>
+
 <script>
 (function(){
+  
+['izrai_admin_pin_hash','izrai_keys','zai_keys','izrai_admin_keys','admin_keys'].forEach(k => {
+  try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e) {}
+});
+try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
+
+  const EXPECTED_HASH = "d1c9f928d6828c87c4e4ae7c70d40aab1c3a94349028dbfa3a801e59ba63b4cb";
   let taps = 0, timer = null;
   const badge = document.querySelector('.iz');
   if (badge) {
@@ -207,20 +215,16 @@ if ('serviceWorker' in navigator) {
       timer = setTimeout(() => { taps = 0; }, 1500);
       if (taps >= 5) {
         taps = 0;
-        const pin = prompt('🔐 IZRAi Administrator Master PIN:');
+        const pin = prompt('🔐 Manual Admin Master PIN (Not Saved):');
         if (!pin) return;
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('IZRAI_ADMIN_' + pin.trim()));
         const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-        const saved = localStorage.getItem('izrai_admin_pin_hash');
-        if (!saved) {
-          localStorage.setItem('izrai_admin_pin_hash', hash);
-          sessionStorage.setItem('izrai_admin_unlocked', hash);
-          location.href = 'admin.html';
-        } else if (saved === hash) {
-          sessionStorage.setItem('izrai_admin_unlocked', hash);
+        if (hash === EXPECTED_HASH) {
+          window.name = 'IZRAI_RAM_' + hash;
           location.href = 'admin.html';
         } else {
-          alert('⛔ Access Denied: Administrator Only');
+          window.name = '';
+          alert('⛔ Access Denied');
         }
       }
     });
