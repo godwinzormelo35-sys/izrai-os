@@ -386,9 +386,10 @@ try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
     const list = document.getElementById("iz-user-list");
     const users = JSON.parse(localStorage.getItem("izrai_users_list") || '["Guest User"]');
     const current = localStorage.getItem("izrai_active_user") || "Guest User";
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     list.innerHTML = users.map(u => `
       <div onclick="izSelectUser('${u.replace(/'/g, "\'")}')" style="padding:8px 10px;margin-bottom:6px;border-radius:10px;background:${u===current?'#1e3a8a':'#1e293b'};cursor:pointer;display:flex;justify-content:space-between;font-size:13px;">
-        <span>👤 ${u}</span>
+        <span>👤 ${esc(u)}</span>
         <span>${u===current?'✅ Active':'Select'}</span>
       </div>
     `).join("");
