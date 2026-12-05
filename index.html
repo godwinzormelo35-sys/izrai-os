@@ -8,7 +8,7 @@ html,body{width:100%;height:100dvh;overflow:hidden;background:var(--bg);color:va
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-x:auto;scrollbar-width:none}
 .row::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
 .iz{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--au);background:rgba(245,158,11,.15);color:var(--au);font:800 14px/1 system-ui;display:grid;place-items:center;flex-shrink:0}
-.tel{font:600 12px/1.2 ui-monospace,monospace;color:#e2e8f0;white-space:nowrap}
+.tel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 12px/1.2 ui-monospace,monospace;color:#e2e8f0;white-space:nowrap}
 .tel b{color:var(--au)}
 .chip{flex-shrink:0;min-height:36px;padding:0 12px;border-radius:99px;font:600 12px/1 system-ui;background:var(--c);border:1px solid var(--bd);color:var(--tx);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
 .chip.g{border-color:rgba(16,185,129,.5);color:var(--em);background:rgba(16,185,129,.14)}
@@ -62,10 +62,10 @@ input,textarea{width:100%;min-height:48px;background:var(--bg);border:1px solid 
 const Z={db:null,bal:500,st:null,rc:null,ck:[],
 async init(){this.bal=parseFloat(localStorage.getItem('zb')||'500');this.ub(0);
 return new Promise(r=>{const q=indexedDB.open('IZRAi_ISO',1);q.onupgradeneeded=e=>e.target.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=e=>{this.db=e.target.result;r()};q.onerror=()=>r()})},
-async pub(f,d){const t0=performance.now(),p={id:'z'+Date.now(),f,t:d.b?(d.b.type.startsWith('video')?'v':'i'):'t',h:d.h||'',b:d.c||'',bl:d.b||null,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+async pub(f,d){if(!d.b&&!(d.c||'').trim()&&!(d.h||'').trim())return;const t0=performance.now(),p={id:'z'+Date.now(),f,t:d.b?(d.b.type.startsWith('video')?'v':'i'):'t',h:d.h||'',b:d.c||'',bl:d.b||null,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
 if(this.db)await new Promise(r=>{const x=this.db.transaction('p','readwrite');x.objectStore('p').put(p);x.oncomplete=r});
 document.getElementById('tel').innerHTML=`⚡ ZAI-001 <b>γ:0.799</b> R:639 Q:0b 🛡️ 90% (${Math.max(.2,performance.now()-t0).toFixed(1)}ms)`;go(cv)},
-async all(f){if(!this.db)return[];return new Promise(r=>{const q=this.db.transaction('p','readonly').objectStore('p').getAll();q.onsuccess=()=>{let a=(q.result||[]).reverse();r(f&&f!=='unified'?a.filter(x=>x.f===f):a)}})},
+async all(f){if(!this.db)return[];return new Promise(r=>{const q=this.db.transaction('p','readonly').objectStore('p').getAll();q.onsuccess=()=>{let a=(q.result||[]).reverse();r(f==='unified'?a.filter(x=>x.f!=='direct'&&x.f!=='omni'):a.filter(x=>x.f===f))}})},
 u(p){if(!p.bl)return'';if(!p._u)p._u=URL.createObjectURL(p.bl);return p._u},
 off(){if(this.st){this.st.getTracks().forEach(t=>t.stop());this.st=null}},
 async cam(id){this.off();try{this.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:id==='sv'});const v=document.getElementById(id);if(v){v.srcObject=this.st;v.play()}}catch(e){alert('Camera: '+e.message)}},
