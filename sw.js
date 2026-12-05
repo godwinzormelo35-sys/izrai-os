@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-os-v34';
+const CACHE_NAME = 'izrai-iso-1796489621';
 const ASSETS = [
   './',
   './index.html',
