@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-logo-1796493791';
+const CACHE_NAME = 'izrai-v1796515172';
 const ASSETS = [
   './',
   './index.html',
