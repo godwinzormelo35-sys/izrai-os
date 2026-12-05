@@ -75,9 +75,7 @@ input:focus{outline:none;border-color:var(--cy)}
 <meta name="apple-mobile-web-app-title" content="IZRAi Admin"/>
 
 <script>
-if (!sessionStorage.getItem('izrai_door1_open')) {
-  location.replace('index.html');
-}
+
 function toggleKeyLocker(open) {
   const box = document.getElementById('key-locker-vault');
   const bar = document.getElementById('key-locker-closed');
