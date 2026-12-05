@@ -15,7 +15,7 @@ export default {
     // 1. AI Proxy (/ai) - Groq Primary -> Gemini Fallback
     if (url.pathname === "/ai") {
       if (env.GROQ_API_KEY) {
-        const r = await fetch("https://groq.com/openai/v1/chat/completions", {
+        const r = await fetch("https:https://groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.GROQ_API_KEY },
           body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: body.q || "" }], max_tokens: 700 })
@@ -25,7 +25,7 @@ export default {
         if (reply) return Response.json({ reply }, { headers: cors });
       }
       if (env.GEMINI_API_KEY) {
-        const r = await fetch("https://googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+        const r = await fetch("https://https://googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: body.q || "" }] }] })
