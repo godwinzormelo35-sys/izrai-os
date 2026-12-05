@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-iso-1796489621';
+const CACHE_NAME = 'izrai-sync-1796490031';
 const ASSETS = [
   './',
   './index.html',

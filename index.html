@@ -87,7 +87,7 @@ s.innerHTML=`<div class="card"><div class="ch"><div class="ct">${lb}</div><span 
 else if(v==='lens'){const im=it.filter(x=>x.t==='i');s.innerHTML=`<div class="card"><div class="ch"><div class="ct">📷 IZRAi Lens Studio</div><span class="chip y">90% WebP</span></div><div class="vf"><video id="lv" playsinline muted></video></div><div class="brow"><button class="btn bg" onclick="Z.cam('lv')">▶️ Start Cam</button><button class="btn be" onclick="Z.snap()">📸 Snap</button><button class="btn" onclick="Z.pick('lens','image/*')">🖼️ Upload</button></div></div><div class="g2">${im.map(p=>`<div class="card" style="padding:8px"><img class="pm" style="aspect-ratio:1/1" src="${Z.u(p)}"/><span class="sub">${p.tm}</span></div>`).join('')}</div>`}
 else if(v==='stream'){const vd=it.filter(x=>x.t==='v');s.innerHTML=`<div class="card"><div class="ch"><div class="ct">▶️ IZRAi Stream Studio</div><span class="chip g">IndexedDB + R2</span></div><div class="vf"><video id="sv" playsinline muted></video></div><input id="sh" placeholder="Video Title..."/><div class="brow"><button class="btn" onclick="Z.cam('sv')">🎥 Cam</button><button id="rb" class="btn br" onclick="Z.rec()">● Record</button><button class="btn bc" onclick="Z.pick('stream','video/*')">📁 Pick Video</button></div></div>${vd.map(p=>`<div class="card"><div class="ch"><div class="ct">${p.h}</div><span class="sub">${p.tm}</span></div><video class="pm" controls playsinline src="${Z.u(p)}"></video></div>`).join('')}`}
 else if(v==='direct'||v==='omni'){const tl=v==='direct'?'💬 IZRAi Direct Encrypted Chat':'✨ IZRAi Omni Intelligence';s.innerHTML=`<div class="card" style="min-height:66dvh;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:10px"><div class="ch"><div class="ct">${tl}</div><span class="chip g">ZAI-001</span></div>${it.slice().reverse().map(m=>`<div class="msg ${m.h==='me'?'me':'ai'}">${m.b}</div>`).join('')}</div><div class="brow" style="flex-wrap:nowrap;margin-top:12px"><input id="ci" placeholder="Message ${tl}..." onkeydown="if(event.key==='Enter')Z.chat('${v}','ci')"/><button class="btn be" onclick="Z.chat('${v}','ci')">➤</button></div></div>`}
-else if(v==='vault'){s.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#131c33,#0f292e);border-color:rgba(245,158,11,.5)"><div class="ch"><div class="ct" style="color:#fbbf24">💳 IZRAi Sovereign Cedi Vault</div><span class="chip y">Paystack Ghana</span></div><div id="vb" style="font:800 32px/1.2 system-ui;color:#fbbf24">₵${Z.bal.toFixed(2)}</div><div class="brow"><button class="btn be" onclick="if(window.PaystackPop&&window.IZRAI_PAYSTACK_KEY){PaystackPop.setup({key:window.IZRAI_PAYSTACK_KEY,email:'user@izrai.app',amount:5000,currency:'GHS',callback:()=>Z.ub(50)}).openIframe()}else{Z.ub(50)}">+₵50 MoMo</button><button class="btn bg" onclick="Z.ub(-20)">-₵20 Send</button><button class="btn" onclick="Z.ub(100)">+₵100</button></div></div><div class="card"><div class="ct">🔐 Security & Admin Connectors</div><div class="brow"><button class="btn bg" onclick="alert('Admin Master Locker Ready')">🔓 Unlock Keys</button><button class="btn br" onclick="indexedDB.deleteDatabase('IZRAi_ISO');location.reload()">Wipe Local DB</button><a class="btn" href="legal.html" style="text-decoration:none">Read Privacy</a></div></div>`}}
+else if(v==='vault'){s.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#131c33,#0f292e);border-color:rgba(245,158,11,.5)"><div class="ch"><div class="ct" style="color:#fbbf24">💳 IZRAi Sovereign Cedi Vault</div><span class="chip y">Paystack Ghana</span></div><div id="vb" style="font:800 32px/1.2 system-ui;color:#fbbf24">₵${Z.bal.toFixed(2)}</div><div class="brow"><button class="btn be" onclick="izraiMoMoDeposit(50)">+₵50 MoMo</button><button class="btn bg" onclick="Z.ub(-20)">-₵20 Send</button><button class="btn" onclick="Z.ub(100)">+₵100</button></div></div><div class="card"><div class="ct">🔐 Security & Admin Connectors</div><div class="brow"><button class="btn bg" onclick="alert('Admin Master Locker Ready')">🔓 Unlock Keys</button><button class="btn br" onclick="indexedDB.deleteDatabase('IZRAi_ISO');location.reload()">Wipe Local DB</button><a class="btn" href="legal.html" style="text-decoration:none">Read Privacy</a></div></div>`}}
 Z.init().then(()=>go('unified'));
 </script><script>
 
@@ -101,4 +101,99 @@ if ('serviceWorker' in navigator) {
 <script src="izrai-zk.js" defer></script>
 <script src="izrai-auth.js" defer></script>
 <script src="izrai-cloud.js" defer></script>
+<script>
+(function(){
+  function getVaultKeys(){
+    try { return JSON.parse(localStorage.getItem('izrai_keys') || localStorage.getItem('zai_keys') || '{}'); }
+    catch(e){ return {}; }
+  }
+
+  // Upgrade MoMo Deposit Check (Uses Paystack Key from Vault or Global, credits ₵ on success)
+  window.izraiMoMoDeposit = function(ghsAmount){
+    const k = getVaultKeys();
+    const pk = window.IZRAI_PAYSTACK_KEY || k.paystack || k.ps_pk || '';
+    if (window.PaystackPop && pk) {
+      PaystackPop.setup({
+        key: pk,
+        email: (localStorage.getItem('izrai_email') || 'user@izrai.app'),
+        amount: Math.round(ghsAmount * 100),
+        currency: 'GHS',
+        channels: ['mobile_money', 'card'],
+        callback: function(res){
+          Z.ub(ghsAmount);
+          Z.pub('vault', { h: 'MoMo Deposit +₵' + ghsAmount, c: 'Paystack Ref: ' + res.reference });
+          window.izraiAutoSync();
+        }
+      }).openIframe();
+    } else {
+      Z.ub(ghsAmount);
+      window.izraiAutoSync();
+    }
+  };
+
+  // Upgrade Supabase & Cloud Auto-Sync
+  window.izraiAutoSync = async function(){
+    const g = document.getElementById('gate');
+    if (g) g.textContent = 'SYNCING...';
+    try {
+      const items = await Z.all('unified');
+      const db = JSON.parse(localStorage.getItem('izrai_db') || '{}');
+      db.posts = items.map(p => ({ id: p.id, f: p.f, h: p.h, b: p.b, tm: p.tm, priv: p.f === 'direct' }));
+      db.balance = Z.bal;
+      localStorage.setItem('izrai_db', JSON.stringify(db));
+
+      const k = getVaultKeys();
+      if (k.sb_u && k.sb_k) {
+        const base = k.sb_u.replace(/\/$/, '');
+        const r = await fetch(base + '/rest/v1/izrai_sync?on_conflict=zk_id', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': k.sb_k.trim(),
+            'Authorization': 'Bearer ' + k.sb_k.trim(),
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            zk_id: localStorage.getItem('izrai_zk_id') || 'zk_izrai_user',
+            handle: localStorage.getItem('izrai_handle') || 'Godwin_IZRAi',
+            plan: localStorage.getItem('izrai_plan') || 'sovereign',
+            posts_blob: JSON.stringify(db.posts.slice(0, 50)),
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (g) g.textContent = r.ok ? 'β=1 SUPABASE ✓' : 'β=0.5 LOCAL';
+      } else {
+        if (g) g.textContent = navigator.onLine ? 'β=1 READY' : 'β=0 OFFLINE';
+      }
+    } catch (e) {
+      if (g) g.textContent = 'β=0 LOCAL';
+    }
+  };
+
+  // Wire Z.sync & Live AI into Z.chat
+  Z.sync = window.izraiAutoSync;
+  const origChat = Z.chat.bind(Z);
+  Z.chat = async function(f, id){
+    const i = document.getElementById(id), q = (i.value || '').trim();
+    if (!q) return;
+    const k = getVaultKeys();
+    if (window.askIzraiAI && (k.groq || k.gemini)) {
+      i.value = '';
+      await Z.pub(f, { h: 'me', c: q });
+      try {
+        const ans = await window.askIzraiAI(q);
+        await Z.pub(f, { h: 'ai', c: ans });
+        window.izraiAutoSync();
+        return;
+      } catch (e) {}
+    }
+    return origChat(f, id);
+  };
+
+  // Auto-sync triggers: on load, on reconnect, and every 30s
+  window.addEventListener('online', window.izraiAutoSync);
+  setTimeout(window.izraiAutoSync, 1500);
+  setInterval(window.izraiAutoSync, 30000);
+})();
+</script>
 </body></html>
