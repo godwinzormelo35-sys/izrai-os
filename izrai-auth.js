@@ -72,9 +72,9 @@
           <button id="iz-sms-x" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer">✕</button>
         </div>
         <div id="iz-step-1">
-          <p style="font-size:12px;color:#94a3b8;margin:0 0 10px">Enter your phone number to receive a 6-digit verification code.</p>
+          <p style="font-size:12px;color:#94a3b8;margin:0 0 10px">Enter your phone number and pay <b>₵10</b> via <b>MoMo or Mastercard</b> to unlock your 1-device activation code.</p>
           <input id="iz-phone-in" type="tel" placeholder="e.g. 0241234567 or +233..." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;font-size:14px;margin-bottom:10px"/>
-          <button id="iz-send-btn" style="width:100%;padding:10px;border-radius:10px;border:none;background:#22d3ee;color:#020617;font-weight:700;font-size:14px;cursor:pointer">Send Code</button>
+          <button id="iz-send-btn" style="width:100%;padding:10px;border-radius:10px;border:none;background:#22d3ee;color:#020617;font-weight:700;font-size:14px;cursor:pointer">Pay ₵10 (MoMo / Mastercard)</button>
         </div>
         <div id="iz-step-2" style="display:none">
           <p id="iz-sms-msg" style="font-size:12px;color:#38bdf8;margin:0 0 10px"></p>
@@ -97,6 +97,36 @@
       errEl.textContent = "";
     };
 
+    async function releaseCodeAfterPay(phone, payRef){
+      const btn = document.getElementById("iz-send-btn");
+      btn.textContent = "Verifying & Sending Code...";
+      try {
+        if (EDGE) {
+          const r = await fetch(EDGE.replace(/\/$/, "") + "/otp/send", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, appId: getAppId(), payRef })
+          });
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error || "Payment verification or SMS failed");
+          localCode = d.dev_code || ""; window._izOtpTok = d.token || "";
+        } else {
+          localCode = String(Math.floor(100000 + Math.random() * 900000)); window._izOtpExp = Date.now() + 300000; window._izOtpApp = getAppId();
+        }
+        document.getElementById("iz-sms-msg").textContent = localCode
+          ? ("Paid (" + payRef + ")! Code for " + phone + ": " + localCode)
+          : ("Payment confirmed! SMS code sent to " + phone);
+        document.getElementById("iz-step-1").style.display = "none";
+        document.getElementById("iz-step-2").style.display = "block";
+        document.getElementById("iz-code-in").value = "";
+        document.getElementById("iz-code-in").focus();
+      } catch (e) {
+        errEl.textContent = e.message || "Could not send code.";
+      } finally {
+        btn.textContent = "Pay ₵10 (MoMo / Mastercard)";
+        btn.disabled = false;
+      }
+    }
+
     document.getElementById("iz-send-btn").onclick = async () => {
       errEl.textContent = "";
       const raw = document.getElementById("iz-phone-in").value.trim();
@@ -104,8 +134,25 @@
       if (phone.length < 10) { errEl.textContent = "Enter a valid phone number."; return; }
       activePhone = phone;
       const btn = document.getElementById("iz-send-btn");
-      btn.textContent = "Sending...";
+      const pk = window.IZRAI_PAYSTACK_KEY || "";
       btn.disabled = true;
+      if (window.PaystackPop && pk) {
+        btn.textContent = "Opening MoMo / Card...";
+        const handler = PaystackPop.setup({
+          key: pk,
+          email: phone.replace(/[^0-9]/g, "") + "@izrai.app",
+          amount: 10 * 100,
+          currency: "GHS",
+          channels: ["mobile_money", "card"],
+          ref: "IZR_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+          callback: (res) => { releaseCodeAfterPay(phone, res.reference); },
+          onClose: () => { btn.textContent = "Pay ₵10 (MoMo / Mastercard)"; btn.disabled = false; }
+        });
+        handler.openIframe();
+        return;
+      }
+      await releaseCodeAfterPay(phone, "LOCAL_DEV");
+      return;
       try {
         if (EDGE) {
           const r = await fetch(EDGE.replace(/\/$/, "") + "/otp/send", {

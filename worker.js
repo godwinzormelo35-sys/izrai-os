@@ -61,6 +61,16 @@ export default {
 
         // 4. Phone SMS OTP Send & Verify (/otp/send, /otp/verify)
     if (url.pathname === "/otp/send" && body.phone) {
+      if (env.PAYSTACK_SECRET_KEY) {
+        if (!body.payRef) return Response.json({ ok: false, error: "MoMo or Mastercard payment required" }, { status: 402, headers: cors });
+        const vr = await fetch("https://paystack.co" + encodeURIComponent(body.payRef), {
+          headers: { Authorization: "Bearer " + env.PAYSTACK_SECRET_KEY }
+        });
+        const vd = await vr.json();
+        if (!vd.status || vd.data?.status !== "success") {
+          return Response.json({ ok: false, error: "Payment not verified" }, { status: 402, headers: cors });
+        }
+      }
       const code = String(Math.floor(100000 + Math.random() * 900000));
       if (env.ARKESEL_API_KEY) {
         const clean = body.phone.replace(/^\+/, "");
