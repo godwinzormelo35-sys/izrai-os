@@ -145,6 +145,8 @@ main, .wrap, .app {
   max-height: 86dvh;
   overflow-y: auto;
 }
+
+body > .logo, .app > .logo:first-child { display:none !important; }
 </style>
 <link rel="manifest" href="manifest.json"/><link rel="icon" type="image/png" href="icon.png"/><link rel="apple-touch-icon" href="icon.png"/>
 <style>#IZRAIGlobe{display:none!important}html,body{max-width:100vw;overflow-x:hidden}header{flex-wrap:wrap!important;gap:6px!important;padding:8px 10px!important}#user-pill{max-width:115px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}.tabs,.mod-tabs,[role=tablist]{overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;padding-right:16px!important;scrollbar-width:none}.card .top{flex-wrap:wrap!important;gap:4px!important}#feed:empty,canvas:empty{display:none!important}</style><script>
@@ -1253,5 +1255,15 @@ body{padding-bottom:68px!important}
 })();
 </script>
 <script src="izrai-cloud.js"></script>
+<script>
+(function(){
+  function syncClk(){
+    const el = document.getElementById("iz-clk");
+    if(el) el.textContent = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  }
+  syncClk();
+  setInterval(syncClk, 1000);
+})();
+</script>
 </body>
 </html>
