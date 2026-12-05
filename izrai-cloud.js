@@ -132,8 +132,8 @@
         }
       };
 
-      hdr.appendChild(aiBtn);
-      hdr.appendChild(syBtn);
+      (hdr.querySelectorAll(".row")[1]||hdr).appendChild(aiBtn);aiBtn.style.width="auto";aiBtn.style.borderRadius="999px";aiBtn.style.padding="6px 12px";
+      (hdr.querySelectorAll(".row")[1]||hdr).appendChild(syBtn);syBtn.style.width="auto";syBtn.style.borderRadius="999px";syBtn.style.padding="6px 12px";
     }, 350);
   });
 })();

@@ -133,7 +133,7 @@
         b.textContent = "🛡️ Privacy";
         b.style.cssText = "padding:5px 9px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:11px;font-weight:700;cursor:pointer";
         b.onclick = window.openPrivacySettings;
-        hdr.appendChild(b);
+        (hdr.querySelectorAll(".row")[1]||hdr).appendChild(b);b.style.width="auto";b.style.borderRadius="999px";b.style.padding="6px 12px";
       }
     }, 250);
   });
