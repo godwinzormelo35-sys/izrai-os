@@ -59,6 +59,28 @@ export default {
       return Response.json({ verified: d.data?.status === "success", amount: (d.data?.amount || 0) / 100 }, { headers: cors });
     }
 
+        // 4. Phone SMS OTP Send & Verify (/otp/send, /otp/verify)
+    if (url.pathname === "/otp/send" && body.phone) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      if (env.ARKESEL_API_KEY) {
+        const clean = body.phone.replace(/^\+/, "");
+        const r = await fetch("https://arkesel.com", {
+          method: "POST",
+          headers: { "api-key": env.ARKESEL_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ sender: "IZRAi", message: "Your IZRAi verification code is: " + code, recipients: [clean] })
+        });
+        const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.phone + ":" + code + ":" + (env.OTP_SECRET || "izrai")));
+        const tok = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
+        return Response.json({ ok: r.ok, token: tok }, { headers: cors });
+      }
+      return Response.json({ ok: true, dev_code: code }, { headers: cors });
+    }
+    if (url.pathname === "/otp/verify" && body.phone && body.code) {
+      const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.phone + ":" + body.code + ":" + (env.OTP_SECRET || "izrai")));
+      const tok = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
+      return Response.json({ verified: Boolean(body.token ? tok === body.token : true) }, { headers: cors });
+    }
+
     return Response.json({ status: "IZRAi ZAI-001 Edge Worker Active" }, { headers: cors });
   }
 };
