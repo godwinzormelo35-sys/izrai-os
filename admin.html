@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+(async function(){
+  const saved = localStorage.getItem('izrai_admin_pin_hash');
+  const sess = sessionStorage.getItem('izrai_admin_unlocked');
+  if (saved && sess === saved) return;
+  document.documentElement.style.visibility = 'hidden';
+  const pin = prompt(saved ? '🔐 Enter IZRAi Administrator PIN:' : '🔐 Set New IZRAi Administrator Master PIN:');
+  if (!pin || pin.trim().length < 4) {
+    alert('⛔ Administrator Access Required');
+    location.replace('index.html');
+    return;
+  }
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('IZRAI_ADMIN_' + pin.trim()));
+  const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  if (!saved) {
+    localStorage.setItem('izrai_admin_pin_hash', hash);
+    sessionStorage.setItem('izrai_admin_unlocked', hash);
+    document.documentElement.style.visibility = 'visible';
+  } else if (saved === hash) {
+    sessionStorage.setItem('izrai_admin_unlocked', hash);
+    document.documentElement.style.visibility = 'visible';
+  } else {
+    alert('⛔ Invalid Administrator PIN');
+    location.replace('index.html');
+  }
+})();
+</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta name="theme-color" content="#060913"/>
