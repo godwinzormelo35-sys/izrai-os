@@ -40,6 +40,8 @@ input,textarea{width:100%;min-height:48px;background:var(--bg);border:1px solid 
 .fab{width:52px;height:52px;margin:-20px auto 0;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#10b981);color:#060913;font:800 24px/1 system-ui;border:3px solid var(--bg);display:grid;place-items:center;cursor:pointer}
 </style><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://*.paystack.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://paystack.co https://groq.com https://googleapis.com https://*.onrender.com https://*.railway.app http://localhost:* http://127.0.0.1:*; frame-src https://paystack.com;"/>
 <link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-512.png"/>
 <meta name="theme-color" content="#060913"/>
 <script src="https://paystack.co"></script>
 <script>
@@ -47,7 +49,7 @@ if(window.top!==window.self){window.top.location=window.self.location;}
 function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 </script>
 </head><body>
-<header class="hdr"><div class="row"><div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="iz">IZ</div>
+<header class="hdr"><div class="row"><div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="iz" style="padding:0;overflow:hidden"><img src="icon-192.png" alt="IZRAi" style="width:100%;height:100%;object-fit:cover;display:block"/></div>
 <div class="tel" id="tel">⚡ ZAI-001 <b>γ:0.799</b> R:639 Q:0b 🛡️ 90%</div></div><span class="chip g" id="gate">β=1 CLOUD</span></div>
 <div class="row" style="justify-content:flex-start"><button class="chip" onclick="go('vault')">👤 Sign In</button>
 <button class="chip y" id="bp" onclick="go('vault')">₵500.00</button><button class="chip" onclick="go('omni')">✨ IZRAi Omni</button>
