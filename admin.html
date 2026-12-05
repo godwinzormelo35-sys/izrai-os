@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <script>
@@ -74,6 +73,25 @@ input:focus{outline:none;border-color:var(--cy)}
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="IZRAi Admin"/>
+
+<script>
+if (!sessionStorage.getItem('izrai_door1_open')) {
+  location.replace('index.html');
+}
+function toggleKeyLocker(open) {
+  const box = document.getElementById('key-locker-vault');
+  const bar = document.getElementById('key-locker-closed');
+  if (!box || !bar) return;
+  box.style.display = open ? 'block' : 'none';
+  bar.style.display = open ? 'none' : 'flex';
+}
+function closeAdminDoors() {
+  sessionStorage.removeItem('izrai_door1_open');
+  if (typeof lockAdmin === 'function') lockAdmin();
+  location.replace('index.html');
+}
+</script>
+
 </head>
 <body>
 <div class="top">
@@ -85,7 +103,7 @@ input:focus{outline:none;border-color:var(--cy)}
   <h2>Private Admin Access</h2>
   <div class="field">
     <div class="lbl"><span id="gate-lbl">Enter Private Locker Code</span></div>
-    <input id="pin" type="password" placeholder="••••••••"/>
+    <input id="pin" type="text" autocomplete="off" placeholder="••••••••"/>
   </div>
   <div class="row">
     <button class="btn cy" onclick="auth()">🔓 Unlock</button>
@@ -95,7 +113,7 @@ input:focus{outline:none;border-color:var(--cy)}
 
 <div id="console">
   <div class="tabs">
-    <div class="tab on" onclick="showTab('keys', this)">🔑 Keys (<span id="t-cnt">0</span>/7)</div>
+    <div class="tab on" onclick="showTab('keys', this)">🔑 Keys (<span id="t-cnt">0</span>)</div>
     <div class="tab" onclick="showTab('locker', this)">⚙️ Locker</div>
     <div class="tab" onclick="showTab('sys', this)">📡 System</div>
   </div>
@@ -111,8 +129,8 @@ input:focus{outline:none;border-color:var(--cy)}
     <div class="field"><div class="lbl"><span>7. Paystack Key (GHS)</span><span id="b-pay" class="badge">Empty</span></div><input id="k-pay" placeholder="pk_live_..."/></div>
     <div class="row">
       <button class="btn gn" onclick="saveKeys()">💾 Save Connectors</button>
-      <button class="btn" onclick="lockAdmin()">🔒 Lock</button>
-    </div>
+      <button class="btn" onclick="toggleKeyLocker(false)">🔒 Lock Keys</button><button class="btn rd" onclick="closeAdminDoors()">🚪 Close & Lock Door</button>
+    </div></div>
   </div>
 
   <div id="pane-locker" class="pane card">
@@ -121,8 +139,8 @@ input:focus{outline:none;border-color:var(--cy)}
       <div class="stat">Status<strong id="st-lock" style="color:var(--gn)">Protected</strong></div>
       <div class="stat">Storage<strong>Device-Only</strong></div>
     </div>
-    <div class="field"><div class="lbl"><span>New Private Locker Code</span></div><input id="new-pin" type="password" placeholder="Enter new code"/></div>
-    <div class="field"><div class="lbl"><span>Confirm Locker Code</span></div><input id="conf-pin" type="password" placeholder="Re-enter code"/></div>
+    <div class="field"><div class="lbl"><span>New Private Locker Code</span></div><input id="new-pin" type="text" autocomplete="off" placeholder="Enter new code"/></div>
+    <div class="field"><div class="lbl"><span>Confirm Locker Code</span></div><input id="conf-pin" type="text" autocomplete="off" placeholder="Re-enter code"/></div>
     <div class="row">
       <button class="btn au" onclick="saveNewLocker()">🔐 Update Code</button>
       <button class="btn rd" onclick="clearLocker()">🗑 Reset</button>
@@ -133,7 +151,7 @@ input:focus{outline:none;border-color:var(--cy)}
     <h2>System & Cache Maintenance</h2>
     <div class="grid2">
       <div class="stat">Architecture<strong>IZRAi Independent</strong></div>
-      <div class="stat">Active Keys<strong id="st-keys">0 / 7</strong></div>
+      <div class="stat">Active Keys<strong id="st-keys">0</strong></div>
     </div>
     <div class="row">
       <button class="btn cy" onclick="exportAll()">⬇ Export Backup</button>
@@ -167,7 +185,7 @@ async function digest(p){
 }
 
 async function auth(){
-  const p = document.getElementById("pin").value.trim();
+  const pEl = document.getElementById("pin"); const p = pEl.value.trim(); pEl.value = "";
   if(!p) return;
   const h = await digest(p);
   const saved = localStorage.getItem(KEY);
@@ -225,7 +243,7 @@ function loadKeys(){
     else { b.textContent = "Empty"; b.classList.remove("ok"); }
   });
   document.getElementById("t-cnt").textContent = count;
-  document.getElementById("st-keys").textContent = count + " / 7";
+  document.getElementById("st-keys").textContent = String(count);
 }
 
 function saveKeys(){
