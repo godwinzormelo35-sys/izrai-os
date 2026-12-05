@@ -253,19 +253,7 @@ try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
       location.href = "admin.html";
     }
   };
-  document.addEventListener("click", (e) => {
-    const el = e.target.closest("button,a,div");
-    if (el && el.textContent && el.textContent.trim().endsWith("Vault") && el.closest("nav,.rail,.nav,.tabbar,footer,body")) {
-      if (el.getBoundingClientRect().top > window.innerHeight * 0.75) {
-        if (localStorage.getItem("izrai_owner_mode") === "true") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          sessionStorage.setItem("izrai_door1_open", "owner_direct");
-          location.href = "admin.html";
-        }
-      }
-    }
-  }, true);
+  
 })();
 </script>
 
@@ -537,6 +525,29 @@ try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
     alert("✅ Your personal data has been wiped from this device.");
     location.reload();
   };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (localStorage.getItem("izrai_owner_mode") === "true") {
+    const bar = document.querySelector(".iz-sys-bar");
+    if (bar && !document.getElementById("iz-top-admin-pill")) {
+      const btn = document.createElement("button");
+      btn.id = "iz-top-admin-pill";
+      btn.className = "iz-sys-btn";
+      btn.style.background = "#0891b2";
+      btn.style.color = "#fff";
+      btn.style.borderColor = "#22d3ee";
+      btn.innerHTML = "🛡️ Admin";
+      btn.onclick = function() {
+        sessionStorage.setItem("izrai_door1_open", "owner_direct");
+        location.href = "admin.html";
+      };
+      bar.insertBefore(btn, bar.firstChild);
+    }
+  }
 })();
 </script>
 
