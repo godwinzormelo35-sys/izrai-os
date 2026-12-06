@@ -25,7 +25,7 @@ window.ZAIInstaller = {
     }
   },
   async shareApp() {
-    const url = "https://github.io";
+    const url = window.location.origin + "/izrai-os/";
     if (navigator.share) {
       try { await navigator.share({ title: "IZRAi 7-in-1 OS", text: "Download IZRAi 7-in-1 OS (Pulse, Lens, Stream, Worlds, Link, Tube & Universal Search):", url }); return; } catch {}
     }
