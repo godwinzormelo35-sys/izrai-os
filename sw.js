@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v53';
+const CACHE_NAME = 'izrai-k10-v54';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './realtime_telemetry.js',
   './pwa_installer.js',
   './device_compat.js',
+  './system_audit.js',
   './search_bridge.js',
   './privacy_guard.js',
   './user_isolation.js',
