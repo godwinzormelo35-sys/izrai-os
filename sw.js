@@ -1,10 +1,11 @@
-const CACHE_NAME = 'izrai-k10-v44';
+const CACHE_NAME = 'izrai-k10-v45';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
   './manifest.json',
   './zai_kernel.js',
+  './supabase_bridge.js',
   './search_bridge.js',
   './privacy_guard.js',
   './user_isolation.js',

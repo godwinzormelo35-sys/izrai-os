@@ -41,6 +41,12 @@ button{cursor:pointer;font-weight:700;border:none;}
 <select id="bsel"><option value="">Auto (K=10 Adaptive)</option><option value="1">Force β=1 Cloud</option><option value="0.5">Force β=0.5 Hybrid</option><option value="0">Force β=0 Offline</option></select>
 <button class="bg" onclick="setBeta()">Apply Gate Rule</button>
 </div>
+<div class="card"><h3>🗄️ Supabase Connection Check (K=10)</h3>
+<div id="sb-stat" style="font-size:12px;color:#f59e0b;margin-bottom:8px;">Checking Supabase keys...</div>
+<input id="sb-url" placeholder="https://supabase.co">
+<input id="sb-key" type="password" placeholder="Supabase Anon Public Key (eyJ...)">
+<button class="bg" onclick="testAndSaveSb()">Verify & Connect Supabase</button>
+</div>
 <div class="card"><h3>☁️ Cloud Backend URL (Render / FastAPI)</h3>
 <input id="api-url" placeholder="https://onrender.com">
 <button class="bg" onclick="saveApi()">Connect Cloud Backend</button>
@@ -80,6 +86,43 @@ function saveApi(){
 window.addEventListener("DOMContentLoaded",()=>{
   const inp=document.getElementById("api-url");
   if(inp) inp.value=localStorage.getItem("izrai_fastapi_url")||"";
+});
+
+
+async function testAndSaveSb(){
+  const u=document.getElementById("sb-url").value.trim().replace(/\/$/,"");
+  const k=document.getElementById("sb-key").value.trim();
+  if(u) localStorage.setItem("izrai_sb_url",u); else localStorage.removeItem("izrai_sb_url");
+  if(k) localStorage.setItem("izrai_sb_key",k); else localStorage.removeItem("izrai_sb_key");
+  const res=await ZAISupabase.ping();
+  document.getElementById("sb-stat").textContent=res.msg;
+  alert(res.msg);
+}
+window.addEventListener("DOMContentLoaded",async()=>{
+  const cfg=ZAISupabase.getConfig();
+  if(document.getElementById("sb-url")) document.getElementById("sb-url").value=cfg.url;
+  if(document.getElementById("sb-key")) document.getElementById("sb-key").value=cfg.key;
+  const res=await ZAISupabase.ping();
+  if(document.getElementById("sb-stat")) document.getElementById("sb-stat").textContent=res.msg;
+});
+
+</script>
+<script src="supabase_bridge.js">
+async function testAndSaveSb(){
+  const u=document.getElementById("sb-url").value.trim().replace(/\/$/,"");
+  const k=document.getElementById("sb-key").value.trim();
+  if(u) localStorage.setItem("izrai_sb_url",u); else localStorage.removeItem("izrai_sb_url");
+  if(k) localStorage.setItem("izrai_sb_key",k); else localStorage.removeItem("izrai_sb_key");
+  const res=await ZAISupabase.ping();
+  document.getElementById("sb-stat").textContent=res.msg;
+  alert(res.msg);
+}
+window.addEventListener("DOMContentLoaded",async()=>{
+  const cfg=ZAISupabase.getConfig();
+  if(document.getElementById("sb-url")) document.getElementById("sb-url").value=cfg.url;
+  if(document.getElementById("sb-key")) document.getElementById("sb-key").value=cfg.key;
+  const res=await ZAISupabase.ping();
+  if(document.getElementById("sb-stat")) document.getElementById("sb-stat").textContent=res.msg;
 });
 
 </script>
