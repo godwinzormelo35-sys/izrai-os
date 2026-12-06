@@ -19,7 +19,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const refineFit = () => {
     // 1. Hide redundant full-width 'Voice Dictate Post' button & keep compact 3-button studio bar
     document.querySelectorAll("#iz-core-workspace-slot button").forEach(b => {
-      if ((b.textContent || "").includes("Voice Dictate Post")) b.style.display = "none";
+      if ((b.textContent || "").includes("Voice Dictate Post") || (b.textContent || "").includes("Voice Desc")) b.style.display = "none";
     });
     const bar = document.getElementById("iz-ergo-bar");
     if (bar && !bar.dataset.upgraded) {
