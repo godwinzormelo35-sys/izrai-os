@@ -4,9 +4,9 @@ window.isIZRAiFounder = function() {
          sessionStorage.getItem("izrai_admin_unlocked") === "true" ||
          sessionStorage.getItem("izrai_door1_open") === "owner_direct";
 };
-// IZRAi Global Vault — Dual-Currency (GHS ₵ & USD $) + MoMo (0543795485) + Visa/Mastercard
+// IZRAi Global Vault — Dual-Currency (GHS ₵ & USD $) + MoMo + Visa/Mastercard
 window.ZAICediVault = {
-  merchantMomo: "0543795485",
+  merchantMomo: "",
   getCurrency() {
     const saved = localStorage.getItem("izrai_currency");
     if (saved) return saved;
@@ -109,7 +109,7 @@ window.ZAICediVault = {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <input id="iz-pay-amount" type="number" min="1" step="0.01" placeholder="Top-up Amount (${s})" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
-        <input id="iz-pay-phone" type="tel" value="0543795485" placeholder="Phone / MoMo" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
+        <input id="iz-pay-phone" type="tel" value="" placeholder="Phone / MoMo" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">
         <button onclick="ZAICediVault.payWithPaystack('momo')" style="min-height:44px;background:#f59e0b;color:#111827;font-weight:800;border:none;border-radius:8px;font-size:12px;">📱 MoMo</button>

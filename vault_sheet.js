@@ -58,7 +58,7 @@ window.ZAIVaultSheet = {
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
           <div style="font-size:14px;font-weight:900;color:#f8fafc;">🌐 IZRAi Independent Vault</div>
-          <div style="font-size:11px;color:#94a3b8;">MTN MoMo (0543795485) • Telecel • AT • Visa • MC</div>
+          <div style="font-size:11px;color:#94a3b8;">MTN MoMo • Telecel • AT • Visa • MC</div>
         </div>
         <button onclick="ZAIVaultSheet.switchCurrency()" style="padding:6px 10px;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;font-size:11px;font-weight:800;">Switch ${isGHS ? "USD ($)" : "GHS (₵)"}</button>
       </div>

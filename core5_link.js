@@ -13,7 +13,7 @@ async sendChat(){
   window.ZAI.switchCore("link");
 },
 quickPay(){
-  const to=(document.getElementById("lk-to")?.value||"0543795485").trim();
+  const to=(document.getElementById("lk-to")?.value||"").trim();
   const amt=prompt(`Send Sovereign Vault funds to ${to} (${window.ZAICediVault?ZAICediVault.sym():"$"}):`,"5.00");
   const val=parseFloat(amt||"0"); if(!val||val<=0)return;
   if(window.ZAICediVault && !ZAICediVault.chargeVault(val,`SEND_${to}`))return;

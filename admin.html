@@ -56,7 +56,7 @@ button{cursor:pointer;font-weight:700;border:none;}
 <button class="bg" onclick="run7CoreCheck()">⚡ Run 7-Core Live Verification</button>
 </div>
 <div class="card"><h3>💳 Payment Rails Check (MoMo • Paystack • Visa • MC)</h3>
-<div id="pay-rail-box" style="font-size:12px;color:#94a3b8;line-height:1.6;">Checking Paystack SDK, MTN MoMo (0543795485), Visa & Mastercard channels...</div>
+<div id="pay-rail-box" style="font-size:12px;color:#94a3b8;line-height:1.6;">Checking Paystack SDK, MTN MoMo, Visa & Mastercard channels...</div>
 <button class="bg" onclick="verifyPaymentRails()">⚡ Verify All 4 Payment Rails</button>
 </div>
 <div class="card"><h3>🛡️ Live System Speed & Security Audit</h3>
@@ -77,7 +77,7 @@ button{cursor:pointer;font-weight:700;border:none;}
   <div>✅ <b>ISO/IEC 27701 (Privacy):</b> Zero-Knowledge Admin & EXIF GPS Stripping</div>
   <div>✅ <b>ISO/IEC 25010 (Quality):</b> K=10 Thermal/Signal Gate & Offline Q(t) Buffer</div>
   <div>✅ <b>ISO 9241-110 (UI/UX):</b> Responsive Mobile Ergonomics & Data-Saver Audio</div>
-  <div>✅ <b>PCI-DSS Level 1:</b> Delegated to Paystack Ghana (0543795485)</div>
+  <div>✅ <b>PCI-DSS Level 1:</b> Delegated to Paystack Ghana</div>
   <div style="margin-top:6px;color:#f59e0b;">🏛️ <b>Next Step for Official Certificate:</b> ORC Ghana Incorporation → GSA / SGS / Bureau Veritas Stage 1 & 2 Audit</div>
 </div>
 </div>
@@ -230,7 +230,7 @@ async function verifyPaymentRails(){
   box.innerHTML = `
     <div>⚡ <b>Paystack Gateway:</b> <span style="color:${sdkOk?'#10b981':'#ef4444'};">${sdkOk?'ONLINE (api.paystack.co Reachable)':'OFFLINE (β=0)'}</span></div>
     <div>🔑 <b>Merchant Key (Slot 03):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${isLive?'LIVE MODE (pk_live_...)':(isTest?'TEST MODE (pk_test_...)':'NOT SET IN SLOT 03')}</span></div>
-    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel • 0543795485)':'AWAITING SLOT 03 KEY'}</span></div>
+    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel •':'AWAITING SLOT 03 KEY'}</span></div>
     <div>💳 <b>Visa & Mastercard (3DS):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ & USD $ Card Channels)':'AWAITING SLOT 03 KEY'}</span></div>
   `;
 }
@@ -369,7 +369,7 @@ async function verifyPaymentRails(){
   box.innerHTML = `
     <div>⚡ <b>Paystack Gateway:</b> <span style="color:${sdkOk?'#10b981':'#ef4444'};">${sdkOk?'ONLINE (api.paystack.co Reachable)':'OFFLINE (β=0)'}</span></div>
     <div>🔑 <b>Merchant Key (Slot 03):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${isLive?'LIVE MODE (pk_live_...)':(isTest?'TEST MODE (pk_test_...)':'NOT SET IN SLOT 03')}</span></div>
-    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel • 0543795485)':'AWAITING SLOT 03 KEY'}</span></div>
+    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel •':'AWAITING SLOT 03 KEY'}</span></div>
     <div>💳 <b>Visa & Mastercard (3DS):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ & USD $ Card Channels)':'AWAITING SLOT 03 KEY'}</span></div>
   `;
 }
@@ -431,7 +431,7 @@ async function verifyPaymentRails(){
   box.innerHTML = `
     <div>⚡ <b>Paystack Gateway:</b> <span style="color:${sdkOk?'#10b981':'#ef4444'};">${sdkOk?'ONLINE (api.paystack.co Reachable)':'OFFLINE (β=0)'}</span></div>
     <div>🔑 <b>Merchant Key (Slot 03):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${isLive?'LIVE MODE (pk_live_...)':(isTest?'TEST MODE (pk_test_...)':'NOT SET IN SLOT 03')}</span></div>
-    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel • 0543795485)':'AWAITING SLOT 03 KEY'}</span></div>
+    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel •':'AWAITING SLOT 03 KEY'}</span></div>
     <div>💳 <b>Visa & Mastercard (3DS):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ & USD $ Card Channels)':'AWAITING SLOT 03 KEY'}</span></div>
   `;
 }
@@ -493,7 +493,7 @@ async function verifyPaymentRails(){
   box.innerHTML = `
     <div>⚡ <b>Paystack Gateway:</b> <span style="color:${sdkOk?'#10b981':'#ef4444'};">${sdkOk?'ONLINE (api.paystack.co Reachable)':'OFFLINE (β=0)'}</span></div>
     <div>🔑 <b>Merchant Key (Slot 03):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${isLive?'LIVE MODE (pk_live_...)':(isTest?'TEST MODE (pk_test_...)':'NOT SET IN SLOT 03')}</span></div>
-    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel • 0543795485)':'AWAITING SLOT 03 KEY'}</span></div>
+    <div>📱 <b>MTN MoMo / Telecel / AT:</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ Channel •':'AWAITING SLOT 03 KEY'}</span></div>
     <div>💳 <b>Visa & Mastercard (3DS):</b> <span style="color:${keyOk?'#10b981':'#f59e0b'};">${keyOk?'READY (GHS ₵ & USD $ Card Channels)':'AWAITING SLOT 03 KEY'}</span></div>
   `;
 }

@@ -44,3 +44,5 @@ window.ZAIZeroKnowledge = {
 window.addEventListener("DOMContentLoaded", () => {
   setInterval(() => ZAIZeroKnowledge.injectIntoSettings(), 600);
 });
+
+Object.keys(localStorage).forEach(k=>{if(k.startsWith("zai_items_")&&(localStorage.getItem(k)||"").includes("0543795485"))localStorage.removeItem(k);});
