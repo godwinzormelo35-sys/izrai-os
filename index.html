@@ -49,31 +49,66 @@ if(window.top!==window.self){window.top.location=window.self.location;}
 function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 </script>
 <style id="izrai-layout-guard">
-  html, body { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+  html, body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom, 0px)) 0 !important;
+    background: #060b14 !important;
+  }
   *, *::before, *::after { box-sizing: border-box !important; }
-  #iz-active-core-wrapper { width: calc(100% - 16px) !important; max-width: 960px !important; margin: 10px auto !important; overflow: hidden !important; }
-  #iz-core-workspace-slot, #iz-core-workspace-slot div, #iz-core-workspace-slot p, main, section, article {
+
+  body > header, body > nav:first-of-type, #iz-active-core-wrapper, #iz-cedi-checkout-card {
+    width: calc(100% - 20px) !important;
+    max-width: 680px !important;
+    margin: 10px auto !important;
+    border-radius: 12px !important;
+  }
+
+  #iz-core-workspace-slot, #iz-core-workspace-slot div, #iz-core-workspace-slot p, pre {
     max-width: 100% !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
   }
-  #iz-core-workspace-slot img, #iz-core-workspace-slot video, main img, main video {
+
+  #iz-core-workspace-slot button, #iz-cedi-checkout-card button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+  }
+
+  #iz-core-workspace-slot img, #iz-core-workspace-slot video {
     width: 100% !important;
     max-width: 100% !important;
-    max-height: 55vh !important;
+    max-height: 50vh !important;
     height: auto !important;
     object-fit: contain !important;
     border-radius: 8px !important;
     display: block !important;
+    margin: 0 auto 8px auto !important;
+  }
+
+  #iz-7core-dock {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    align-items: center !important;
   }
   #iz-7core-dock button {
-    padding: 4px 1px !important;
-    font-size: clamp(10px, 2.8vw, 12px) !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 2px !important;
+    font-size: clamp(10px, 2.7vw, 12px) !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
-  body { padding-bottom: 88px !important; }
 </style>
 <script src="https://paystack.co"></script>
 </head><body>
