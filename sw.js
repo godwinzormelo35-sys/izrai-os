@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v12';
+const CACHE_NAME = 'izrai-k10-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const ASSETS = [
   './privacy_guard.js',
   './user_isolation.js',
   './voice_sync.js',
-  './turbo_boost.js'
+  './turbo_boost.js',
+  './cedi_vault.js'
 ];
 
 self.addEventListener('install', event => {
