@@ -1,6 +1,31 @@
 // CORE 7: IZRAi OmniSearch — Modern Pill Search, Swipeable 37-Domain Ribbon & 9-Step K=10 Cards (v61)
 window.ZAISearchCore={
-keyDrawer:false, allDomainsOpen:false, mode:"hybrid",
+keyDrawer:false, allDomainsOpen:false, mode:"hybrid", autoRead:false, speakingId:null,
+toggleAutoRead(){
+  this.autoRead = !this.autoRead;
+  if (!this.autoRead && window.speechSynthesis) { window.speechSynthesis.cancel(); this.speakingId = null; }
+  window.ZAI.switchCore("search");
+  if(this.autoRead) setTimeout(()=>this.speakReport(id),150);
+},
+speakReport(id){
+  if (!("speechSynthesis" in window)) return alert("Voice Reader is not supported on this browser.");
+  if (this.speakingId === id && window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    this.speakingId = null;
+    window.ZAI.switchCore("search");
+    return;
+  }
+  const item = window.ZAI.getItems("search").find(x => x.id === id);
+  if (!item) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(item.text.replace(/[#*`─►│]/g, " "));
+  utter.rate = 1.0;
+  utter.onend = () => { this.speakingId = null; if (window.ZAI.activeCore === "search") window.ZAI.switchCore("search"); };
+  this.speakingId = id;
+  window.speechSynthesis.speak(utter);
+  window.ZAI.switchCore("search");
+  if(this.autoRead) setTimeout(()=>this.speakReport(id),150);
+},
 domains:[
   "🌍 All Countries","🔬 All Sciences","🗣️ All Languages","💼 Business","🎖️ Army",
   "🛡️ Security","🤝 Trade","💻 Technology","🏛️ Politics","🗺️ Geography",
@@ -28,6 +53,7 @@ saveKeys(){
   if(g)localStorage.setItem("izrai_groq_key",g); else localStorage.removeItem("izrai_groq_key");
   if(m)localStorage.setItem("izrai_gemini_key",m); else localStorage.removeItem("izrai_gemini_key");
   this.keyDrawer=false; alert("✅ OmniSearch AI Keys Saved!"); window.ZAI.switchCore("search");
+  if(this.autoRead) setTimeout(()=>this.speakReport(id),150);
 },
 buildPrompt(topic){
   const K=window.ZAI.K;
@@ -131,6 +157,7 @@ async runSearch(){
   window.ZAI.queue.push({id,core:"search",act:"SEARCH_9STEP",text:topic,K:window.ZAI.K});
   localStorage.setItem("zai_q_buffer",JSON.stringify(window.ZAI.queue));
   window.ZAI.switchCore("search");
+  if(this.autoRead) setTimeout(()=>this.speakReport(id),150);
 },
 copyText(id){
   const item=window.ZAI.getItems("search").find(x=>x.id===id);
@@ -157,7 +184,10 @@ renderComposer(){
 
   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span style="font-size:11px;font-weight:800;color:#22d3ee;background:#083344;padding:4px 10px;border-radius:99px;">✨ OmniSearch • ${badge}</span>
-      <button onclick="ZAISearchCore.toggleKeyDrawer()" style="padding:4px 10px;background:#1e293b;color:#f59e0b;border:1px solid #334155;border-radius:99px;font-size:11px;font-weight:700;">🔑 Keys</button>
+      <div style="display:flex;gap:5px;">
+        <button onclick="ZAISearchCore.toggleAutoRead()" style="padding:4px 10px;background:${this.autoRead?'#065f46':'#1e293b'};color:${this.autoRead?'#34d399':'#94a3b8'};border:1px solid ${this.autoRead?'#10b981':'#334155'};border-radius:99px;font-size:11px;font-weight:800;">${this.autoRead?'🔊 Reader: ON':'🔇 Reader: OFF'}</button>
+        <button onclick="ZAISearchCore.toggleKeyDrawer()" style="padding:4px 10px;background:#1e293b;color:#f59e0b;border:1px solid #334155;border-radius:99px;font-size:11px;font-weight:700;">🔑 Keys</button>
+      </div>
     </div>${drawer}
     <div style="display:flex;align-items:center;gap:6px;background:#0a0f1c;border:1.5px solid #06b6d4;border-radius:99px;padding:4px 6px 4px 14px;box-shadow:0 4px 20px rgba(6,182,212,0.12);">
       <input id="iz-write-search" placeholder="Ask anything across 37 domains..." onkeydown="if(event.key==='Enter')ZAISearchCore.runSearch()" style="flex:1;background:transparent;border:none;outline:none;color:#f8fafc;font-size:13px;min-width:0;">
@@ -186,7 +216,7 @@ renderFeed(){
     </div>
     <div style="font-size:12px;line-height:1.55;color:#e2e8f0;white-space:pre-wrap;margin-bottom:10px;">${this.formatSteps(x.text)}</div>
     <div style="display:flex;justify-content:flex-end;gap:6px;">
-      <button onclick="ZAISearchCore.copyText(${x.id})" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:6px 10px;min-height:34px;font-size:11px;font-weight:700;">📋 Copy</button>
+      <button onclick="ZAISearchCore.speakReport(${x.id})" style="background:${this.speakingId===x.id?'#065f46':'#1e293b'};color:${this.speakingId===x.id?'#34d399':'#a78bfa'};border:1px solid ${this.speakingId===x.id?'#10b981':'#334155'};border-radius:8px;padding:6px 10px;min-height:34px;font-size:11px;font-weight:800;">${this.speakingId===x.id?'⏹ Stop':'🔊 Listen'}</button><button onclick="ZAISearchCore.copyText(${x.id})" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:6px 10px;min-height:34px;font-size:11px;font-weight:700;">📋 Copy</button>
       <button onclick="ZAI.downloadItem('search',${x.id})" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:6px 10px;min-height:34px;font-size:11px;font-weight:700;">⬇ ${dl}</button>
       <button onclick="ZAI.deleteItem('search',${x.id})" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;min-height:34px;font-size:11px;font-weight:700;">🗑</button>
     </div>
