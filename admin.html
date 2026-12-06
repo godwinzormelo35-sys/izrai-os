@@ -1,99 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IZRAi Command Admin Console</title>
-  <style>
-    body { background: #0a0f1c; color: #e2e8f0; font-family: sans-serif; padding: 20px; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    input, select, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; box-sizing: border-box; }
-    button.primary { background: #10b981; color: #000; font-weight: bold; border: none; cursor: pointer; }
-    button.secondary { background: #3b82f6; color: #fff; font-weight: bold; border: none; cursor: pointer; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>IZRAi Founder Command</title>
+<style>
+body{background:#0a0f1c;color:#f8fafc;font-family:system-ui,sans-serif;padding:16px;max-width:960px;margin:0 auto;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+.card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:14px;}
+h2,h3{margin:0 0 10px 0;color:#10b981;}
+input,select,button{width:100%;min-height:44px;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #374151;background:#1f2937;color:#fff;box-sizing:border-box;font-size:14px;}
+button{cursor:pointer;font-weight:700;border:none;}
+.bg{background:#10b981;color:#022c22;}.bb{background:#3b82f6;color:#fff;}.br{background:#ef4444;color:#fff;}.ba{background:#f59e0b;color:#111827;}
+.big{font-size:24px;font-weight:800;color:#06b6d4;font-variant-numeric:tabular-nums;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1f2937;gap:8px;}
+.row button{width:auto;min-width:80px;margin:0;padding:8px 12px;font-size:12px;}
+.hidden{display:none;}
+</style>
 </head>
 <body>
-  <div id="admin-login-box" class="card">
-    <h2>🛡️ IZRAi Founder Command</h2>
-    <p>Enter your Founder Key to unlock system controls:</p>
-    <input type="password" id="founder-key-input" placeholder="Enter Founder Admin Key..." />
-    <button class="primary" onclick="verifyFounderAccess()">Unlock Console</button>
-    <button class="secondary" onclick="window.location.href='index.html'">← Back to IZRAi OS</button>
-    <p id="login-status" style="color: #f87171; margin-top: 10px;"></p>
-  </div>
+<div id="login-box" class="card">
+<h2>🛡️ IZRAi Founder Command</h2>
+<p style="color:#94a3b8;font-size:13px;">Enter Founder Key to unlock K=10 controls:</p>
+<input type="password" id="fk" placeholder="Founder Admin Key...">
+<button class="bg" onclick="unlock()">Unlock Console</button>
+<button class="bb" onclick="location.href='index.html'">← Back to IZRAi OS</button>
+<p id="st" style="color:#f87171;margin-top:8px;font-size:13px;"></p>
+</div>
 
-  <div id="admin-dashboard" class="hidden">
-    <div class="card">
-      <h2>⚡ ZAI-001 System Controls</h2>
-      <label>Global Adaptive Gate Mode (β)</label>
-      <select id="admin-beta-select">
-        <option value="1">β=1 — Full Cloud</option>
-        <option value="0.5">β=0.5 — Split-Horizon</option>
-        <option value="0">β=0 — Offline-First</option>
-      </select>
-      <button class="primary" onclick="saveAdminSettings()">Apply System Override</button>
-    </div>
+<div id="dash" class="hidden">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+<h2 style="margin:0;">⚡ IZRAi Admin (K=10)</h2>
+<button class="bb" style="width:auto;margin:0;" onclick="location.href='index.html'">Exit to OS</button>
+</div>
+<div class="grid">
+<div class="card"><h3>⏱️ Live System Timer</h3><div id="tmr" class="big">00:00:00</div></div>
+<div class="card"><h3>🌡️ K=10 Thermal & Link HUD</h3><div id="thud" class="big">36.0°C | θ: 1.00</div><p id="nhud" style="color:#94a3b8;font-size:12px;margin-top:6px;">γ: 0.850 | β=1 | R: 680</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>🎛️ β-Gate Override</h3>
+<select id="bsel"><option value="">Auto (K=10 Adaptive)</option><option value="1">Force β=1 Cloud</option><option value="0.5">Force β=0.5 Hybrid</option><option value="0">Force β=0 Offline</option></select>
+<button class="bg" onclick="setBeta()">Apply Override</button>
+</div>
+<div class="card"><h3>🔑 Key & Session Revocation</h3>
+<button class="br" onclick="delKeys()">Delete Stored API Keys</button>
+<button class="ba" onclick="purgeQ()">Purge Q(t) Buffer & Tokens</button>
+<button class="bb" onclick="rstLock()">Reset Founder Key</button>
+</div>
+</div>
+<div class="card"><h3>👥 User Management</h3><div id="ulist"></div>
+<div style="display:flex;gap:8px;margin-top:10px;"><input id="uname" placeholder="@handle..." style="margin:0;"><button class="bg" style="width:auto;margin:0;" onclick="addU()">Add</button></div>
+</div>
+</div>
 
-    <div class="card">
-      <h3>🔧 Maintenance & Recovery</h3>
-      <button class="secondary" onclick="clearBrokenLocks()">Reset Local Storage Locks</button>
-      <button class="secondary" onclick="window.location.href='index.html'">Return to Main App</button>
-    </div>
-  </div>
-
-  <script>
-    const FASTAPI_URL = "";
-
-    window.addEventListener("DOMContentLoaded", () => {
-      if (sessionStorage.getItem("izrai_admin_unlocked") === "true") {
-        showDashboard();
-      }
-    });
-
-    async function verifyFounderAccess() {
-      const key = document.getElementById("founder-key-input").value.trim();
-      const status = document.getElementById("login-status");
-      if (!key) { status.textContent = "Please enter a key."; return; }
-
-      const hash = await sha256(key);
-      const savedHash = localStorage.getItem("izrai_founder_hash");
-
-      if (!savedHash) {
-        localStorage.setItem("izrai_founder_hash", hash);
-        sessionStorage.setItem("izrai_admin_unlocked", "true");
-        showDashboard();
-      } else if (hash === savedHash) {
-        sessionStorage.setItem("izrai_admin_unlocked", "true");
-        showDashboard();
-      } else {
-        status.textContent = "Incorrect Founder Key.";
-      }
-    }
-
-    function showDashboard() {
-      document.getElementById("admin-login-box").classList.add("hidden");
-      document.getElementById("admin-dashboard").classList.remove("hidden");
-    }
-
-    function saveAdminSettings() {
-      const beta = document.getElementById("admin-beta-select").value;
-      localStorage.setItem("izrai_beta_override", beta);
-      alert("System updated to β=" + beta);
-    }
-
-    function clearBrokenLocks() {
-      localStorage.removeItem("izrai_founder_hash");
-      sessionStorage.clear();
-      alert("All local locks cleared. Reloading...");
-      location.reload();
-    }
-
-    async function sha256(message) {
-      const msgBuffer = new TextEncoder().encode(message);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-  </script>
+<script>
+let t0=Date.now();
+window.addEventListener("DOMContentLoaded",()=>{if(sessionStorage.getItem("izrai_admin_unlocked")==="true"||sessionStorage.getItem("izrai_door1_open")==="owner_direct")show();});
+async function sha(m){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function unlock(){
+  const k=document.getElementById("fk").value.trim(); if(!k)return;
+  const h=await sha(k), s=localStorage.getItem("izrai_founder_hash");
+  if(!s||h===s){if(!s)localStorage.setItem("izrai_founder_hash",h);sessionStorage.setItem("izrai_admin_unlocked","true");show();}
+  else document.getElementById("st").textContent="Incorrect Founder Key.";
+}
+function show(){document.getElementById("login-box").classList.add("hidden");document.getElementById("dash").classList.remove("hidden");t0=Date.now();drawU();hud();setInterval(tick,1000);setInterval(hud,3000);}
+function tick(){const e=Math.floor((Date.now()-t0)/1000);document.getElementById("tmr").textContent=`${String(Math.floor(e/3600)).padStart(2,"0")}:${String(Math.floor((e%3600)/60)).padStart(2,"0")}:${String(e%60).padStart(2,"0")}`;}
+function hud(){const r=localStorage.getItem("zai_live_telemetry");if(!r)return;const t=JSON.parse(r);document.getElementById("thud").textContent=`${t.tempC}°C | θ: ${t.theta}`;document.getElementById("nhud").textContent=`γ: ${t.gamma} | β=${t.beta} | R: ${t.R} | Q: ${t.queueLen}`;}
+function setBeta(){const v=document.getElementById("bsel").value;v===""?localStorage.removeItem("izrai_beta_override"):localStorage.setItem("izrai_beta_override",v);alert("Updated β rule.");}
+function delKeys(){if(!confirm("Delete all API/Paystack keys?"))return;Object.keys(localStorage).forEach(k=>{if(/key|groq|gemini|paystack/i.test(k))localStorage.removeItem(k);});alert("Keys deleted.");}
+function purgeQ(){localStorage.removeItem("zai_q_buffer");sessionStorage.removeItem("izrai_admin_token");alert("Queue & tokens purged.");}
+function rstLock(){if(!confirm("Reset Founder Key?"))return;localStorage.removeItem("izrai_founder_hash");sessionStorage.clear();location.reload();}
+function getU(){return JSON.parse(localStorage.getItem("izrai_managed_users")||'[{"id":1,"name":"Guest User"},{"id":2,"name":"@creator_gh"}]');}
+function drawU(){const u=getU();document.getElementById("ulist").innerHTML=u.length?u.map(x=>`<div class="row"><strong>${x.name}</strong><button class="br" onclick="delU(${x.id})">Delete</button></div>`).join(""):"<p style='color:#94a3b8;font-size:13px;'>No users.</p>";}
+function addU(){const i=document.getElementById("uname");if(!i.value.trim())return;const u=getU();u.push({id:Date.now(),name:i.value.trim()});localStorage.setItem("izrai_managed_users",JSON.stringify(u));i.value="";drawU();}
+function delU(id){if(!confirm("Delete user?"))return;localStorage.setItem("izrai_managed_users",JSON.stringify(getU().filter(x=>x.id!==id)));drawU();}
+</script>
 </body>
 </html>
