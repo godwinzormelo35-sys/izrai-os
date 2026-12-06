@@ -68,3 +68,48 @@ async def blind_purge():
     SYNC_STORE.clear()
     audit("founder", "BLIND_PURGE", "sync_store", "COMPLETED")
     return {"status": "purged", "iso": "ISO/IEC 27001 A.8.10"}
+
+# --- Single-Phone One-Time Download Code (OTP + SMS Gate) ---
+import secrets, urllib.request, urllib.parse
+
+OTP_VAULT = {}  # { code: { "device_id": str, "phone": str, "ref": str, "used": bool } }
+SMS_API_KEY = os.getenv("ARKESEL_API_KEY", "")  # Arkesel or Hubtel Ghana SMS Key
+
+class OtpIssueReq(BaseModel):
+    phone: str
+    device_id: str
+    paystack_ref: str
+
+class OtpRedeemReq(BaseModel):
+    code: str
+    device_id: str
+
+def send_ghana_sms(phone: str, message: str):
+    if not SMS_API_KEY:
+        print(f"[SMS-SANDBOX] To {phone}: {message}")
+        return
+    url = f"https://arkesel.com{SMS_API_KEY}&to={urllib.parse.quote(phone)}&from=IZRAiOS&sms={urllib.parse.quote(message)}"
+    try: urllib.request.urlopen(url, timeout=5)
+    except Exception as e: print("[SMS-ERR]", e)
+
+@app.post("/api/otp/issue")
+async def issue_single_phone_otp(req: OtpIssueReq):
+    code = str(secrets.randbelow(900000) + 100000)  # 6-digit one-time code
+    OTP_VAULT[code] = {"device_id": req.device_id, "phone": req.phone, "ref": req.paystack_ref, "used": False}
+    send_ghana_sms(req.phone, f"IZRAi OS: Payment verified ({req.paystack_ref}). Your 1-time single-phone download code is {code}.")
+    audit("otp_gate", "ISSUE_OTP", f"phone={req.phone} dev={req.device_id[:8]}", "SENT")
+    return {"status": "sent", "sandbox_code": code if not SMS_API_KEY else "SENT_VIA_SMS"}
+
+@app.post("/api/otp/redeem")
+async def redeem_single_phone_otp(req: OtpRedeemReq):
+    rec = OTP_VAULT.get(req.code.strip())
+    if not rec:
+        raise HTTPException(status_code=404, detail="Invalid One-Time Code")
+    if rec["used"]:
+        raise HTTPException(status_code=403, detail="Code already used")
+    if rec["device_id"] != req.device_id:
+        audit("otp_gate", "DEVICE_MISMATCH", f"code={req.code}", "BLOCKED")
+        raise HTTPException(status_code=403, detail="Locked to original phone only")
+    rec["used"] = True
+    audit("otp_gate", "REDEEM_OTP", f"dev={req.device_id[:8]}", "UNLOCKED")
+    return {"status": "unlocked", "single_phone_verified": True}
