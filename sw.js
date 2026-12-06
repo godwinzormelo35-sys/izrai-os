@@ -1,11 +1,16 @@
-const CACHE_NAME = 'izrai-nolock-1796518850';
+const CACHE_NAME = 'izrai-k10-v10';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
   './admin-manifest.json',
   './legal.html',
-  './manifest.json'
+  './manifest.json',
+  './zai_kernel.js',
+  './search_bridge.js',
+  './privacy_guard.js',
+  './user_isolation.js',
+  './voice_sync.js'
 ];
 
 self.addEventListener('install', event => {
