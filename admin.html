@@ -115,6 +115,27 @@ window.addEventListener("DOMContentLoaded",async()=>{
 });
 
 
+
+// Auto-harvest legacy keys into the 8 standardized slots on load (v49)
+(function harvestLegacyTo8Slots(){
+  const rules = [
+    ["izrai_groq_key", /gsk_[A-Za-z0-9_-]{20,}/],
+    ["izrai_gemini_key", /AIza[A-Za-z0-9_-]{20,}/],
+    ["izrai_paystack_pk", /pk_(?:live|test)_[A-Za-z0-9]{20,}/],
+    ["izrai_sb_url", /https:\/\/[a-z0-9-]+\.supabase\.co/i],
+    ["izrai_sb_key", /eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/]
+  ];
+  for (let i = 0; i < localStorage.length; i++) {
+    const raw = localStorage.getItem(localStorage.key(i)) || "";
+    rules.forEach(([target, rx]) => {
+      if (!localStorage.getItem(target)) {
+        const m = raw.match(rx);
+        if (m) localStorage.setItem(target, m[0]);
+      }
+    });
+  }
+})();
+
 const DEV_SLOTS = [
   ["01 · Groq AI Key (gsk_...)", "izrai_groq_key", "gsk_..."],
   ["02 · Google Gemini Key (AIza...)", "izrai_gemini_key", "AIza..."],
@@ -171,6 +192,27 @@ window.addEventListener("DOMContentLoaded",async()=>{
   if(document.getElementById("sb-stat")) document.getElementById("sb-stat").textContent=res.msg;
 });
 
+
+
+// Auto-harvest legacy keys into the 8 standardized slots on load (v49)
+(function harvestLegacyTo8Slots(){
+  const rules = [
+    ["izrai_groq_key", /gsk_[A-Za-z0-9_-]{20,}/],
+    ["izrai_gemini_key", /AIza[A-Za-z0-9_-]{20,}/],
+    ["izrai_paystack_pk", /pk_(?:live|test)_[A-Za-z0-9]{20,}/],
+    ["izrai_sb_url", /https:\/\/[a-z0-9-]+\.supabase\.co/i],
+    ["izrai_sb_key", /eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/]
+  ];
+  for (let i = 0; i < localStorage.length; i++) {
+    const raw = localStorage.getItem(localStorage.key(i)) || "";
+    rules.forEach(([target, rx]) => {
+      if (!localStorage.getItem(target)) {
+        const m = raw.match(rx);
+        if (m) localStorage.setItem(target, m[0]);
+      }
+    });
+  }
+})();
 
 const DEV_SLOTS = [
   ["01 · Groq AI Key (gsk_...)", "izrai_groq_key", "gsk_..."],
