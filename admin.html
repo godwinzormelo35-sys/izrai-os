@@ -1,316 +1,99 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<script>
-(async function(){
-  
-['izrai_admin_pin_hash','izrai_keys','zai_keys','izrai_admin_keys','admin_keys'].forEach(k => {
-  try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e) {}
-});
-try { sessionStorage.removeItem('izrai_admin_unlocked'); } catch(e) {}
-
-  const EXPECTED_HASH = "d1c9f928d6828c87c4e4ae7c70d40aab1c3a94349028dbfa3a801e59ba63b4cb";
-  const passed = (window.name === 'IZRAI_RAM_' + EXPECTED_HASH);
-  window.name = ''; // One-time RAM token consumed immediately (refresh requires manual PIN again)
-  if (!passed) {
-    document.documentElement.style.visibility = 'hidden';
-    const pin = prompt('🔐 Type IZRAi Administrator PIN Manually:');
-    if (!pin) { location.replace('index.html'); return; }
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('IZRAI_ADMIN_' + pin.trim()));
-    const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-    if (hash !== EXPECTED_HASH) {
-      alert('⛔ Invalid PIN');
-      location.replace('index.html');
-      return;
-    }
-    document.documentElement.style.visibility = 'visible';
-  }
-  window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('input, textarea').forEach(el => {
-      el.setAttribute('autocomplete', 'off');
-      el.value = '';
-    });
-  });
-})();
-</script>
-
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<meta name="theme-color" content="#060913"/>
-<link rel="manifest" href="admin-manifest.json"/>
-<title>IZRAi Administration</title>
-<style>
-:root{--bg:#060913;--card:#0f172a;--sub:#020617;--tx:#f8fafc;--mu:#94a3b8;--au:#f59e0b;--cy:#06b6d4;--gn:#22c55e;--rd:#ef4444;--bd:#1e293b}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--tx);padding:12px;max-width:540px;margin:auto;line-height:1.4}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px;border-bottom:1px solid var(--bd);margin-bottom:12px}
-h1{font-size:16px;color:var(--cy);letter-spacing:.3px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.tab{padding:9px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--sub);color:var(--mu);font-size:12px;font-weight:600;text-align:center;cursor:pointer}
-.tab.on{background:var(--card);border-color:var(--cy);color:var(--cy)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:12px;color:var(--au);margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px}
-.field{margin-bottom:10px}
-.lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-bottom:4px}
-.badge{font-size:10px;padding:1px 6px;border-radius:99px;background:var(--sub);border:1px solid var(--bd)}
-.badge.ok{color:var(--gn);border-color:rgba(34,197,94,.4)}
-input{width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--sub);color:var(--tx);font-size:13px}
-input:focus{outline:none;border-color:var(--cy)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{flex:1;min-width:110px;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--sub);color:var(--tx);font-weight:600;font-size:12px;cursor:pointer;text-align:center;text-decoration:none}
-.btn.sm{flex:0 0 auto;padding:7px 11px;min-width:auto}
-.btn.cy{border-color:var(--cy);color:var(--cy)}
-.btn.gn{background:rgba(34,197,94,.12);border-color:var(--gn);color:var(--gn)}
-.btn.au{border-color:var(--au);color:var(--au)}
-.btn.rd{border-color:var(--rd);color:var(--rd)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.stat{background:var(--sub);border:1px solid var(--bd);padding:10px;border-radius:10px;font-size:11px;color:var(--mu)}
-.stat strong{display:block;font-size:13px;color:var(--tx);margin-top:2px}
-.pane{display:none}
-.pane.on{display:block}
-#console{display:none}
-</style>
-<link rel="apple-touch-icon" href="icon-192.png"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="IZRAi Admin"/>
-
-<script>
-
-function toggleKeyLocker(open) {
-  const box = document.getElementById('key-locker-vault');
-  const bar = document.getElementById('key-locker-closed');
-  if (!box || !bar) return;
-  box.style.display = open ? 'block' : 'none';
-  bar.style.display = open ? 'none' : 'flex';
-}
-function closeAdminDoors() {
-  sessionStorage.removeItem('izrai_door1_open');
-  if (typeof lockAdmin === 'function') lockAdmin();
-  location.replace('index.html');
-}
-</script>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IZRAi Command Admin Console</title>
+  <style>
+    body { background: #0a0f1c; color: #e2e8f0; font-family: sans-serif; padding: 20px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; box-sizing: border-box; }
+    button.primary { background: #10b981; color: #000; font-weight: bold; border: none; cursor: pointer; }
+    button.secondary { background: #3b82f6; color: #fff; font-weight: bold; border: none; cursor: pointer; }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-<div class="top">
-  <h1>🛡️ IZRAi Administration</h1>
-  <a href="index.html" class="btn sm">← IZRAi OS</a>
-</div>
-
-<div id="gate" class="card">
-  <h2>Private Admin Access</h2>
-  <div class="field">
-    <div class="lbl"><span id="gate-lbl">Enter Private Locker Code</span></div>
-    <input id="pin" type="text" autocomplete="off" placeholder="••••••••"/>
-  </div>
-  <div class="row">
-    <button class="btn cy" onclick="auth()">🔓 Unlock</button>
-    <button id="first-set-btn" class="btn au" style="display:none" onclick="openSetLocker()">⚙️ Set Locker Code</button>
-  </div>
-</div>
-
-<div id="console">
-  <div class="tabs">
-    <div class="tab on" onclick="showTab('keys', this)">🔑 Keys (<span id="t-cnt">0</span>)</div>
-    <div class="tab" onclick="showTab('locker', this)">⚙️ Locker</div>
-    <div class="tab" onclick="showTab('sys', this)">📡 System</div>
+  <div id="admin-login-box" class="card">
+    <h2>🛡️ IZRAi Founder Command</h2>
+    <p>Enter your Founder Key to unlock system controls:</p>
+    <input type="password" id="founder-key-input" placeholder="Enter Founder Admin Key..." />
+    <button class="primary" onclick="verifyFounderAccess()">Unlock Console</button>
+    <button class="secondary" onclick="window.location.href='index.html'">← Back to IZRAi OS</button>
+    <p id="login-status" style="color: #f87171; margin-top: 10px;"></p>
   </div>
 
-  <div id="pane-keys" class="pane on card">
-    <h2>API Connectors (izrai_keys)</h2>
-    <div class="field"><div class="lbl"><span>1. Supabase URL</span><span id="b-sb_u" class="badge">Empty</span></div><input id="k-sb-u" placeholder="https://supabase.co"/></div>
-    <div class="field"><div class="lbl"><span>2. Supabase Key</span><span id="b-sb_k" class="badge">Empty</span></div><input id="k-sb-k" type="password" placeholder="eyJ..."/></div>
-    <div class="field"><div class="lbl"><span>3. Groq API Key</span><span id="b-groq" class="badge">Empty</span></div><input id="k-groq" type="password" placeholder="gsk_..."/></div>
-    <div class="field"><div class="lbl"><span>4. Gemini API Key</span><span id="b-gem" class="badge">Empty</span></div><input id="k-gem" type="password" placeholder="AIza..."/></div>
-    <div class="field"><div class="lbl"><span>5. Cloudinary Name</span><span id="b-cl_n" class="badge">Empty</span></div><input id="k-cl-n" placeholder="cloud-name"/></div>
-    <div class="field"><div class="lbl"><span>6. Cloudinary Key</span><span id="b-cl_k" class="badge">Empty</span></div><input id="k-cl-k" type="password" placeholder="••••••••"/></div>
-    <div class="field"><div class="lbl"><span>7. Paystack Key (GHS)</span><span id="b-pay" class="badge">Empty</span></div><input id="k-pay" placeholder="pk_live_..."/></div>
-    <div class="row">
-      <button class="btn gn" onclick="saveKeys()">💾 Save Connectors</button>
-      <button class="btn" onclick="toggleKeyLocker(false)">🔒 Lock Keys</button><button class="btn rd" onclick="closeAdminDoors()">🚪 Close & Lock Door</button>
-    </div></div>
-  </div>
-
-  <div id="pane-locker" class="pane card">
-    <h2>Self-Managed Locker Code</h2>
-    <div class="grid2">
-      <div class="stat">Status<strong id="st-lock" style="color:var(--gn)">Protected</strong></div>
-      <div class="stat">Storage<strong>Device-Only</strong></div>
+  <div id="admin-dashboard" class="hidden">
+    <div class="card">
+      <h2>⚡ ZAI-001 System Controls</h2>
+      <label>Global Adaptive Gate Mode (β)</label>
+      <select id="admin-beta-select">
+        <option value="1">β=1 — Full Cloud</option>
+        <option value="0.5">β=0.5 — Split-Horizon</option>
+        <option value="0">β=0 — Offline-First</option>
+      </select>
+      <button class="primary" onclick="saveAdminSettings()">Apply System Override</button>
     </div>
-    <div class="field"><div class="lbl"><span>New Private Locker Code</span></div><input id="new-pin" type="text" autocomplete="off" placeholder="Enter new code"/></div>
-    <div class="field"><div class="lbl"><span>Confirm Locker Code</span></div><input id="conf-pin" type="text" autocomplete="off" placeholder="Re-enter code"/></div>
-    <div class="row">
-      <button class="btn au" onclick="saveNewLocker()">🔐 Update Code</button>
-      <button class="btn rd" onclick="clearLocker()">🗑 Reset</button>
+
+    <div class="card">
+      <h3>🔧 Maintenance & Recovery</h3>
+      <button class="secondary" onclick="clearBrokenLocks()">Reset Local Storage Locks</button>
+      <button class="secondary" onclick="window.location.href='index.html'">Return to Main App</button>
     </div>
   </div>
 
-  <div id="pane-sys" class="pane card">
-    <h2>System & Cache Maintenance</h2>
-    <div class="grid2">
-      <div class="stat">Architecture<strong>IZRAi Independent</strong></div>
-      <div class="stat">Active Keys<strong id="st-keys">0</strong></div>
-    </div>
-    <div class="row">
-      <button class="btn cy" onclick="exportAll()">⬇ Export Backup</button>
-      <button class="btn au" onclick="exportEncryptedKeys()">🔐 Generate Key Activation Code</button>
-      <button class="btn rd" onclick="flushSW()">♻ Purge Cache</button>
-    </div>
-  </div>
-</div>
+  <script>
+    const FASTAPI_URL = "";
 
-<script>
-const KEY = "izrai_admin_hash";
-const MAP = [["k-sb-u","sb_u"],["k-sb-k","sb_k"],["k-groq","groq"],["k-gem","gem"],["k-cl-n","cl_n"],["k-cl-k","cl_k"],["k-pay","pay"]];
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("izrai_admin_unlocked") === "true") {
+        showDashboard();
+      }
+    });
 
-function refreshGate(){
-  const has = !!localStorage.getItem(KEY);
-  document.getElementById("gate-lbl").textContent = has ? "Enter Private Locker Code" : "No Locker Code Set — Tap Set Locker Code";
-  document.getElementById("first-set-btn").style.display = has ? "none" : "inline-block";
-}
-refreshGate();
+    async function verifyFounderAccess() {
+      const key = document.getElementById("founder-key-input").value.trim();
+      const status = document.getElementById("login-status");
+      if (!key) { status.textContent = "Please enter a key."; return; }
 
-function showTab(name, el){
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
-  document.querySelectorAll(".pane").forEach(p => p.classList.remove("on"));
-  el.classList.add("on");
-  document.getElementById("pane-" + name).classList.add("on");
-}
+      const hash = await sha256(key);
+      const savedHash = localStorage.getItem("izrai_founder_hash");
 
-async function digest(p){
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("izrai_salt_" + p));
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-}
+      if (!savedHash) {
+        localStorage.setItem("izrai_founder_hash", hash);
+        sessionStorage.setItem("izrai_admin_unlocked", "true");
+        showDashboard();
+      } else if (hash === savedHash) {
+        sessionStorage.setItem("izrai_admin_unlocked", "true");
+        showDashboard();
+      } else {
+        status.textContent = "Incorrect Founder Key.";
+      }
+    }
 
-async function auth(){
-  const pEl = document.getElementById("pin"); const p = pEl.value.trim(); pEl.value = "";
-  if(!p) return;
-  const h = await digest(p);
-  const saved = localStorage.getItem(KEY);
-  if(!saved){
-    localStorage.setItem(KEY, h);
-    alert("✅ Private Locker Code set on this device.");
-  } else if(h !== saved){
-    alert("❌ Wrong Locker Code");
-    return;
-  }
-  unlockUI();
-}
+    function showDashboard() {
+      document.getElementById("admin-login-box").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.remove("hidden");
+    }
 
-function openSetLocker(){
-  unlockUI();
-  showTab("locker", document.querySelectorAll(".tab")[1]);
-  document.getElementById("new-pin").focus();
-}
+    function saveAdminSettings() {
+      const beta = document.getElementById("admin-beta-select").value;
+      localStorage.setItem("izrai_beta_override", beta);
+      alert("System updated to β=" + beta);
+    }
 
-function unlockUI(){
-  document.getElementById("gate").style.display = "none";
-  document.getElementById("console").style.display = "block";
-  document.getElementById("st-lock").textContent = localStorage.getItem(KEY) ? "Protected" : "Not Set";
-  loadKeys();
-}
+    function clearBrokenLocks() {
+      localStorage.removeItem("izrai_founder_hash");
+      sessionStorage.clear();
+      alert("All local locks cleared. Reloading...");
+      location.reload();
+    }
 
-async function saveNewLocker(){
-  const np = document.getElementById("new-pin").value.trim();
-  const cp = document.getElementById("conf-pin").value.trim();
-  if(!np){ alert("Enter a new locker code."); return; }
-  if(np !== cp){ alert("❌ Codes do not match."); return; }
-  localStorage.setItem(KEY, await digest(np));
-  document.getElementById("new-pin").value = "";
-  document.getElementById("conf-pin").value = "";
-  document.getElementById("st-lock").textContent = "Protected";
-  alert("✅ Locker Code updated.");
-}
-
-function clearLocker(){
-  if(confirm("Reset locker code on this device?")){
-    localStorage.removeItem(KEY);
-    lockAdmin();
-    refreshGate();
-  }
-}
-
-function loadKeys(){
-  const d = JSON.parse(localStorage.getItem("izrai_keys") || "{}");
-  let count = 0;
-  MAP.forEach(([id, k]) => {
-    const val = d[k] || "";
-    document.getElementById(id).value = val;
-    const b = document.getElementById("b-" + k);
-    if(val){ count++; b.textContent = "Active"; b.classList.add("ok"); }
-    else { b.textContent = "Empty"; b.classList.remove("ok"); }
-  });
-  document.getElementById("t-cnt").textContent = count;
-  document.getElementById("st-keys").textContent = String(count);
-}
-
-function saveKeys(){
-  const d = JSON.parse(localStorage.getItem("izrai_keys") || "{}");
-  MAP.forEach(([id, k]) => d[k] = document.getElementById(id).value.trim());
-  localStorage.setItem("izrai_keys", JSON.stringify(d));
-  loadKeys();
-  alert("✅ Saved");
-}
-
-async function exportEncryptedKeys(){
-  const keys = localStorage.getItem("izrai_keys");
-  if(!keys || keys === "{}"){ alert("Save your 7 API keys first."); return; }
-  const code = prompt("Create a Secret Activation Code for app users to unlock these keys:");
-  if(!code || code.trim().length < 4){ alert("Code must be at least 4 characters."); return; }
-  const enc = new TextEncoder();
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const km = await crypto.subtle.importKey("raw", enc.encode(code.trim()), "PBKDF2", false, ["deriveKey"]);
-  const aesKey = await crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:100000, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["encrypt"]);
-  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, aesKey, enc.encode(keys));
-  const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
-  const payload = JSON.stringify({v:1, salt:b64(salt), iv:b64(iv), data:b64(ct)});
-  const blob = new Blob([payload], {type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "izrai-keys.enc.json";
-  a.click();
-  if(navigator.clipboard) await navigator.clipboard.writeText(payload).catch(()=>{});
-  alert("✅ Encrypted bundle created & copied to clipboard! Paste it into izrai-keys.enc.json in Termux.");
-}
-function exportAll(){
-  const blob = new Blob([JSON.stringify(localStorage, null, 2)], {type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "izrai-backup-" + Date.now() + ".json";
-  a.click();
-}
-
-async function flushSW(){
-
- if("serviceWorker" in navigator){
-    const regs = await navigator.serviceWorker.getRegistrations();
-    for(const r of regs) await r.unregister();
-  }
-  const keys = await caches.keys();
-  for(const k of keys) await caches.delete(k);
-  alert("✅ Cache cleared.");
-  location.reload(true);
-}
-
-function lockAdmin(){
-  document.getElementById("pin").value = "";
-  document.getElementById("console").style.display = "none";
-  document.getElementById("gate").style.display = "block";
-}
-</script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  if (localStorage.getItem("izrai_owner_mode") === "true" || sessionStorage.getItem("izrai_door1_open")) {
-    const gate = document.getElementById("gate");
-    const consoleEl = document.getElementById("console");
-    if (gate) gate.style.display = "none";
-    if (consoleEl) consoleEl.style.display = "block";
-  } else {
-    location.replace("index.html");
-  }
-});
-</script>
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  </script>
 </body>
 </html>
