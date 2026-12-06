@@ -1,10 +1,10 @@
 {
-  "name": "IZRAi OS \u2022 ZAI-001",
+  "name": "IZRAi 7-in-1 OS",
   "short_name": "IZRAi",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#060913",
-  "theme_color": "#060913",
+  "background_color": "#060a12",
+  "theme_color": "#060a12",
   "icons": [
     {
       "src": "./icon-192.png",
