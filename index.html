@@ -119,6 +119,8 @@ function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&l
   }
 </style>
 <script src="https://paystack.co"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head><body>
 <header class="hdr"><div class="row"><div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="iz" style="padding:0;overflow:hidden"><img src="icon-192.png" alt="IZRAi" style="width:100%;height:100%;object-fit:cover;display:block"/></div>
 <div class="tel" id="tel">⚡ ZAI-001 <b>γ:0.799</b> R:639 Q:0b 🛡️ 90%</div></div><span class="chip g" id="gate">β=1 CLOUD</span></div>
@@ -765,5 +767,6 @@ function izSaveDirectVault() {
 <script src="dev_key_bridge.js"></script>
 <script src="realtime_telemetry.js"></script>
 <script src="pwa_installer.js"></script>
+<script src="device_compat.js"></script>
 </body>
 </html>
