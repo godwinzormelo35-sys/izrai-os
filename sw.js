@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-unlocked-1796518381';
+const CACHE_NAME = 'izrai-nolock-1796518850';
 const ASSETS = [
   './',
   './index.html',
