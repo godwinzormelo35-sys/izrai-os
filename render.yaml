@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: izrai-os-k10-cloud
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: IZRAI_JWT_SECRET
+        generateValue: true
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: ARKESEL_API_KEY
+        sync: false
