@@ -48,6 +48,33 @@ input,textarea{width:100%;min-height:48px;background:var(--bg);border:1px solid 
 if(window.top!==window.self){window.top.location=window.self.location;}
 function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 </script>
+<style id="izrai-layout-guard">
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+  *, *::before, *::after { box-sizing: border-box !important; }
+  #iz-active-core-wrapper { width: calc(100% - 16px) !important; max-width: 960px !important; margin: 10px auto !important; overflow: hidden !important; }
+  #iz-core-workspace-slot, #iz-core-workspace-slot div, #iz-core-workspace-slot p, main, section, article {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  #iz-core-workspace-slot img, #iz-core-workspace-slot video, main img, main video {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 55vh !important;
+    height: auto !important;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+    display: block !important;
+  }
+  #iz-7core-dock button {
+    padding: 4px 1px !important;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  body { padding-bottom: 88px !important; }
+</style>
 </head><body>
 <header class="hdr"><div class="row"><div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="iz" style="padding:0;overflow:hidden"><img src="icon-192.png" alt="IZRAi" style="width:100%;height:100%;object-fit:cover;display:block"/></div>
 <div class="tel" id="tel">⚡ ZAI-001 <b>γ:0.799</b> R:639 Q:0b 🛡️ 90%</div></div><span class="chip g" id="gate">β=1 CLOUD</span></div>
