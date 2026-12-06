@@ -96,7 +96,7 @@ window.ZAICediVault = {
       card = document.createElement("div"); card.id = "iz-cedi-checkout-card";
       card.style.cssText = "max-width:960px;margin:12px auto;padding:16px;background:#111827;border:1px solid #1f2937;border-radius:12px;color:#f8fafc;";
       const wrap = document.getElementById("iz-active-core-wrapper");
-      if (wrap?.parentNode) wrap.parentNode.insertBefore(card, wrap.nextSibling); else document.body.appendChild(card);
+      if (wrap?.parentNode) wrap.parentNode.insertBefore(card, wrap.nextSibling); else // disabled inline append: void(card);
     }
     const r = this.rates(), s = this.sym(), cur = this.getCurrency();
     card.innerHTML = `
@@ -231,3 +231,5 @@ if (window.ZAI) {
     return prevDl(coreId, itemId);
   };
 }
+
+setInterval(()=>{const c=document.getElementById('iz-cedi-checkout-card');if(c)c.remove();},300);
