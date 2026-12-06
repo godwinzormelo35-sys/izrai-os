@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v22';
+const CACHE_NAME = 'izrai-k10-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,8 @@ const ASSETS = [
   './resilience_shield.js',
   './auto_updater.js',
   './core1_pulse.js',
-  './core2_lens.js'
+  './core2_lens.js',
+  './core3_stream.js'
 ];
 
 self.addEventListener('install', e => {
