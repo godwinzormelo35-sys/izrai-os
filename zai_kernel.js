@@ -1,142 +1,24 @@
-class ZAIKernel {
-  constructor() {
-    this.K=10; this.lambda=0.8; this.tSafe=36.0; this.tempC=36.0;
-    this.theta=1.0; this.gamma=0.85; this.beta=1; this.R=680;
-    this.activeCore="pulse"; this.modules={};
-    this.queue=JSON.parse(localStorage.getItem("zai_q_buffer")||"[]");
-  }
-  registerCore(id,m){ this.modules[id]=m; }
-  getItems(id){ return JSON.parse(localStorage.getItem("zai_items_"+id)||"[]"); }
-  saveItems(id,arr){ localStorage.setItem("zai_items_"+id,JSON.stringify(arr)); }
-  switchCore(id){
-    const m=this.modules[id]; if(!m) return;
-    this.activeCore=id;
-    document.querySelectorAll("[data-iz-dock]").forEach(b=>{
-      const on=b.dataset.izDock===id; b.style.color=on?"#10b981":"#94a3b8"; b.style.fontWeight=on?"700":"500";
-    });
-    const h=document.getElementById("iz-active-core-header");
-    if(h) h.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:#10b981;font-size:15px;">${m.title}</strong> <span style="color:#94a3b8;font-size:12px;">${m.role}</span></div><span style="font-size:11px;color:#06b6d4;border:1px solid #1e293b;padding:2px 8px;border-radius:99px;">K=${this.K}</span></div>`;
-    const s=document.getElementById("iz-core-workspace-slot");
-    if(s) s.innerHTML=this.renderComposer(id)+this.renderFeed(id);
-  }
-  renderComposer(id){
-    const ph={pulse:"Write a post for IZRAi Pulse...",lens:"Write a photo caption...",stream:"Write short reel caption...",worlds:"Write channel broadcast...",link:"Write AES-256 private message...",tube:"Write video title & notes...",search:"Write search query for OmniCore AI..."}[id];
-    return `
-      <textarea id="iz-write-${id}" rows="2" placeholder="${ph}" style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;font-size:14px;"></textarea>
-      <input type="file" id="iz-file-${id}" accept="image/*" style="display:none;" onchange="ZAI.handleUpload('${id}',this)">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-        <button onclick="document.getElementById('iz-file-${id}').click()" style="min-height:44px;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;font-weight:700;cursor:pointer;">📷 Upload Picture</button>
-        <button onclick="ZAI.submitWrite('${id}')" style="min-height:44px;background:#10b981;color:#022c22;border:none;border-radius:8px;font-weight:700;cursor:pointer;">✍️ Post / Send</button>
-      </div>`;
-  }
-  submitWrite(id){
-    const el=document.getElementById("iz-write-"+id);
-    const txt=(el?.value||"").trim();
-    if(!txt) return;
-    this.dispatch(id,"WRITE",txt,"");
-  }
-  handleUpload(id,inp){
-    const f=inp.files?.[0]; if(!f) return;
-    const cap=(document.getElementById("iz-write-"+id)?.value||"").trim()||f.name;
-    const reader=new FileReader();
-    reader.onload=e=>{
-      const img=new Image();
-      img.onload=()=>{
-        const c=document.createElement("canvas");
-        const scale=Math.min(1,900/img.width);
-        c.width=img.width*scale; c.height=img.height*scale;
-        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-        const webp=c.toDataURL("image/webp",0.75);
-        this.dispatch(id,"PHOTO",cap,webp);
-      };
-      img.src=e.target.result;
-    };
-    reader.readAsDataURL(f);
-  }
-  renderFeed(id){
-    const items=this.getItems(id);
-    if(!items.length) return `<p style="color:#64748b;font-size:12px;margin-top:10px;">No posts or pictures in ${this.modules[id].title} yet.</p>`;
-    return `<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">`+items.map(it=>`
-      <div style="background:#0a0f1c;border:1px solid #1e293b;border-radius:8px;padding:10px;">
-        ${it.img?`<img src="${it.img}" style="max-width:100%;max-height:180px;border-radius:6px;display:block;margin-bottom:8px;">`:""}
-        <div style="overflow-wrap:anywhere;word-break:break-word;font-size:13px;color:#e2e8f0;">${it.text}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px;">
-          <span style="font-size:10px;color:#64748b;">${it.time} • K=${this.K}</span>
-          <div style="display:flex;gap:6px;">
-            <button onclick="ZAI.downloadItem('${id}',${it.id})" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;cursor:pointer;">⬇ Download</button>
-            <button onclick="ZAI.deleteItem('${id}',${it.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;cursor:pointer;">🗑 Delete</button>
-          </div>
-        </div>
-      </div>`).join("")+`</div>`;
-  }
-  downloadItem(coreId,itemId){
-    const it=this.getItems(coreId).find(x=>x.id===itemId); if(!it) return;
-    const a=document.createElement("a");
-    if(it.img){
-      a.href=it.img;
-      a.download=`IZRAi_${coreId}_${itemId}.webp`;
-    } else {
-      const blob=new Blob([`[${this.modules[coreId].title} | K=${this.K}]
-${it.text}`],{type:"text/plain"});
-      a.href=URL.createObjectURL(blob);
-      a.download=`IZRAi_${coreId}_${itemId}.txt`;
-    }
-    a.click();
-  }
-  dispatch(coreId,act,text,img=""){
-    const id=Date.now();
-    const items=this.getItems(coreId);
-    items.unshift({id,act,text,img,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
-    this.saveItems(coreId,items);
-    this.queue.push({id,core:coreId,act,text,K:this.K});
-    localStorage.setItem("zai_q_buffer",JSON.stringify(this.queue));
-    this.switchCore(coreId);
-  }
-  deleteItem(coreId,itemId){
-    this.saveItems(coreId,this.getItems(coreId).filter(x=>x.id!==itemId));
-    this.queue=this.queue.filter(q=>q.id!==itemId);
-    localStorage.setItem("zai_q_buffer",JSON.stringify(this.queue));
-    this.switchCore(coreId);
-  }
-  async updateState(){
-    const t0=performance.now(); await new Promise(r=>setTimeout(r,40));
-    const jit=Math.max(0,(performance.now()-t0)-40);
-    this.tempC=(this.tempC*0.85)+((this.tSafe+Math.min(12,jit*0.3))*0.15);
-    this.theta=Math.exp(-(this.K/100)*Math.max(0,this.tempC-this.tSafe));
-    const p0=performance.now();
-    try{ await fetch("index.html",{method:"HEAD",cache:"no-store"}); this.gamma=Math.exp(-this.lambda*((performance.now()-p0)/1000)); }catch{ this.gamma=0; }
-    const gEff=this.gamma*this.theta, ov=localStorage.getItem("izrai_beta_override");
-    this.beta=(ov!==null&&ov!=="")?parseFloat(ov):(gEff>=0.6?1:gEff>=0.25?0.5:0);
-    this.R=Math.round(this.theta*(this.beta*(800*this.gamma)+(1-this.beta)*220)+(1-this.theta)*120);
-    localStorage.setItem("zai_live_telemetry",JSON.stringify({K:this.K,gamma:this.gamma.toFixed(3),theta:this.theta.toFixed(2),tempC:this.tempC.toFixed(1),beta:this.beta,R:this.R,queueLen:this.queue.length}));
-    const hud=Array.from(document.querySelectorAll("div,span")).find(e=>e.textContent.includes("ZAI-001"));
-    if(hud) hud.textContent=`ZAI-001 γ:${this.gamma.toFixed(3)} θ:${this.theta.toFixed(2)} ${this.tempC.toFixed(1)}°C R:${this.R} K:${this.K}`;
-  }
-}
+class ZAIKernel{
+constructor(){this.K=10;this.lambda=0.8;this.tSafe=36;this.tempC=36;this.theta=1;this.gamma=0.85;this.beta=1;this.R=680;this.activeCore="pulse";this.modules={};this.db=null;this.queue=JSON.parse(localStorage.getItem("zai_q_buffer")||"[]");this.initDB();}
+initDB(){const r=indexedDB.open("IZRAiMediaVault",1);r.onupgradeneeded=e=>e.target.result.createObjectStore("videos",{keyPath:"id"});r.onsuccess=e=>{this.db=e.target.result;this.switchCore(this.activeCore);};}
+saveVideoBlob(id,blob){if(this.db)this.db.transaction("videos","readwrite").objectStore("videos").put({id,blob});}
+getVideoBlob(id){return new Promise(res=>{if(!this.db)return res(null);const r=this.db.transaction("videos","readonly").objectStore("videos").get(id);r.onsuccess=()=>res(r.result?.blob||null);r.onerror=()=>res(null);});}
+delVideoBlob(id){if(this.db)this.db.transaction("videos","readwrite").objectStore("videos").delete(id);}
+registerCore(id,m){this.modules[id]=m;}
+getItems(id){return JSON.parse(localStorage.getItem("zai_items_"+id)||"[]");}
+saveItems(id,a){localStorage.setItem("zai_items_"+id,JSON.stringify(a));}
+async switchCore(id){const m=this.modules[id];if(!m)return;this.activeCore=id;document.querySelectorAll("[data-iz-dock]").forEach(b=>{const on=b.dataset.izDock===id;b.style.color=on?"#10b981":"#94a3b8";b.style.fontWeight=on?"700":"500";});const h=document.getElementById("iz-active-core-header");if(h)h.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:#10b981;font-size:15px;">${m.title}</strong> <span style="color:#94a3b8;font-size:12px;">${m.role}</span></div><span style="font-size:11px;color:#06b6d4;border:1px solid #1e293b;padding:2px 8px;border-radius:99px;">K=${this.K}</span></div>`;const s=document.getElementById("iz-core-workspace-slot");if(s){s.innerHTML=this.renderComposer(id)+this.renderFeed(id);for(const it of this.getItems(id).filter(x=>x.hasVideo)){const b=await this.getVideoBlob(it.id),v=document.getElementById("vid-"+it.id);if(b&&v)v.src=URL.createObjectURL(b);}}}
+renderComposer(id){return `<textarea id="iz-write-${id}" rows="2" placeholder="Write in ${this.modules[id].title}..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;font-size:14px;"></textarea><input type="file" id="iz-pic-${id}" accept="image/*" style="display:none;" onchange="ZAI.handlePic('${id}',this)"><input type="file" id="iz-vid-${id}" accept="video/*" style="display:none;" onchange="ZAI.handleVid('${id}',this)"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;"><button onclick="document.getElementById('iz-pic-${id}').click()" style="min-height:44px;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;font-weight:700;font-size:12px;">📷 Photo</button><button onclick="document.getElementById('iz-vid-${id}').click()" style="min-height:44px;background:#1e293b;color:#f43f5e;border:1px solid #334155;border-radius:8px;font-weight:700;font-size:12px;">🎬 Video</button><button onclick="ZAI.submitWrite('${id}')" style="min-height:44px;background:#10b981;color:#022c22;border:none;border-radius:8px;font-weight:700;font-size:12px;">✍️ Post</button></div>`;}
+submitWrite(id){const t=(document.getElementById("iz-write-"+id)?.value||"").trim();if(t)this.dispatch(id,"WRITE",t,"",false);}
+handlePic(id,inp){const f=inp.files?.[0];if(!f)return;const cap=(document.getElementById("iz-write-"+id)?.value||"").trim()||f.name,r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),sc=Math.min(1,900/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);this.dispatch(id,"PHOTO",cap,c.toDataURL("image/webp",0.75),false);};img.src=e.target.result;};r.readAsDataURL(f);}
+handleVid(id,inp){const f=inp.files?.[0];if(!f)return;const cap=(document.getElementById("iz-write-"+id)?.value||"").trim()||f.name,itemId=Date.now();this.saveVideoBlob(itemId,f);this.dispatch(id,"VIDEO",cap,"",true,itemId);}
+renderFeed(id){const items=this.getItems(id);if(!items.length)return `<p style="color:#64748b;font-size:12px;margin-top:10px;">No items in ${this.modules[id].title} yet.</p>`;return `<div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">`+items.map(it=>`<div style="background:#0a0f1c;border:1px solid #1e293b;border-radius:8px;padding:10px;">${it.img?`<img src="${it.img}" style="max-width:100%;max-height:180px;border-radius:6px;display:block;margin-bottom:8px;">`:""}${it.hasVideo?`<video id="vid-${it.id}" controls playsinline preload="metadata" style="width:100%;max-height:220px;border-radius:6px;background:#000;display:block;margin-bottom:8px;"></video>`:""}<div style="overflow-wrap:anywhere;word-break:break-word;font-size:13px;color:#e2e8f0;">${it.text}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px;"><span style="font-size:10px;color:#64748b;">${it.time} • K=${this.K}</span><div style="display:flex;gap:6px;"><button onclick="ZAI.downloadItem('${id}',${it.id})" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;">⬇ Download</button><button onclick="ZAI.deleteItem('${id}',${it.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;">🗑 Delete</button></div></div></div>`).join("")+`</div>`;}
+async downloadItem(coreId,itemId){const it=this.getItems(coreId).find(x=>x.id===itemId);if(!it)return;const a=document.createElement("a");if(it.hasVideo){const b=await this.getVideoBlob(itemId);if(!b)return;a.href=URL.createObjectURL(b);a.download=`IZRAi_${coreId}_${itemId}.mp4`;}else if(it.img){a.href=it.img;a.download=`IZRAi_${coreId}_${itemId}.webp`;}else{a.href=URL.createObjectURL(new Blob([it.text],{type:"text/plain"}));a.download=`IZRAi_${coreId}_${itemId}.txt`;}a.click();}
+dispatch(coreId,act,text,img="",hasVideo=false,customId=null){const id=customId||Date.now(),items=this.getItems(coreId);items.unshift({id,act,text,img,hasVideo,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});this.saveItems(coreId,items);this.queue.push({id,core:coreId,act,text,hasVideo,K:this.K});localStorage.setItem("zai_q_buffer",JSON.stringify(this.queue));this.switchCore(coreId);}
+deleteItem(coreId,itemId){this.delVideoBlob(itemId);this.saveItems(coreId,this.getItems(coreId).filter(x=>x.id!==itemId));this.queue=this.queue.filter(q=>q.id!==itemId);localStorage.setItem("zai_q_buffer",JSON.stringify(this.queue));this.switchCore(coreId);}
+async updateState(){const t0=performance.now();await new Promise(r=>setTimeout(r,40));const jit=Math.max(0,(performance.now()-t0)-40);this.tempC=(this.tempC*0.85)+((this.tSafe+Math.min(12,jit*0.3))*0.15);this.theta=Math.exp(-(this.K/100)*Math.max(0,this.tempC-this.tSafe));const p0=performance.now();try{await fetch("index.html",{method:"HEAD",cache:"no-store"});this.gamma=Math.exp(-this.lambda*((performance.now()-p0)/1000));}catch{this.gamma=0;}const gEff=this.gamma*this.theta,ov=localStorage.getItem("izrai_beta_override");this.beta=(ov!==null&&ov!=="")?parseFloat(ov):(gEff>=0.6?1:gEff>=0.25?0.5:0);this.R=Math.round(this.theta*(this.beta*(800*this.gamma)+(1-this.beta)*220)+(1-this.theta)*120);localStorage.setItem("zai_live_telemetry",JSON.stringify({K:this.K,gamma:this.gamma.toFixed(3),theta:this.theta.toFixed(2),tempC:this.tempC.toFixed(1),beta:this.beta,R:this.R,queueLen:this.queue.length}));const hud=Array.from(document.querySelectorAll("div,span")).find(e=>e.textContent.includes("ZAI-001"));if(hud)hud.textContent=`ZAI-001 γ:${this.gamma.toFixed(3)} θ:${this.theta.toFixed(2)} ${this.tempC.toFixed(1)}°C R:${this.R} K:${this.K}`;}}
 window.ZAI=new ZAIKernel();
-const CORES=[
-  {id:"pulse",label:"Pulse",title:"IZRAi Pulse",role:"Social Timeline"},
-  {id:"lens",label:"Lens",title:"IZRAi Lens",role:"Photo & 90% WebP"},
-  {id:"stream",label:"Stream",title:"IZRAi Stream",role:"Short Reels"},
-  {id:"worlds",label:"Worlds",title:"IZRAi Worlds",role:"Channels & Files"},
-  {id:"link",label:"Link",title:"IZRAi Link",role:"AES-256 Chat"},
-  {id:"tube",label:"Tube",title:"IZRAi Tube",role:"R2 Video Stream"},
-  {id:"search",label:"Search",title:"IZRAi Search",role:"Web & OmniCore AI"}
-];
+const CORES=[{id:"pulse",label:"Pulse",title:"IZRAi Pulse",role:"Social Timeline"},{id:"lens",label:"Lens",title:"IZRAi Lens",role:"Photo & 90% WebP"},{id:"stream",label:"Stream",title:"IZRAi Stream",role:"Short Video Reels"},{id:"worlds",label:"Worlds",title:"IZRAi Worlds",role:"Channels & Media"},{id:"link",label:"Link",title:"IZRAi Link",role:"AES-256 Chat"},{id:"tube",label:"Tube",title:"IZRAi Tube",role:"Video Stream Studio"},{id:"search",label:"Search",title:"IZRAi Search",role:"Web & OmniCore AI"}];
 CORES.forEach(c=>ZAI.registerCore(c.id,c));
-window.addEventListener("DOMContentLoaded",()=>{
-  if(!document.getElementById("iz-active-core-wrapper")){
-    const w=document.createElement("div"); w.id="iz-active-core-wrapper";
-    w.style.cssText="max-width:960px;margin:10px auto;padding:12px;background:#111827;border:1px solid #1f2937;border-radius:12px;";
-    w.innerHTML=`<div id="iz-active-core-header"></div><div id="iz-core-workspace-slot" style="margin-top:8px;"></div>`;
-    document.body.insertBefore(w,document.body.children[1]||document.body.firstChild);
-  }
-  if(!document.getElementById("iz-7core-dock")){
-    const d=document.createElement("nav"); d.id="iz-7core-dock";
-    d.style.cssText="position:fixed;bottom:0;left:0;right:0;height:60px;background:#0f172a;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(7,1fr);z-index:9999;";
-    CORES.forEach(c=>{const b=document.createElement("button");b.dataset.izDock=c.id;b.textContent=c.label;b.style.cssText="background:none;border:none;color:#94a3b8;font-size:12px;min-height:44px;";b.onclick=()=>ZAI.switchCore(c.id);d.appendChild(b);});
-    document.body.style.paddingBottom="76px"; document.body.appendChild(d);
-  }
-  ZAI.switchCore("pulse"); ZAI.updateState();
-});
+window.addEventListener("DOMContentLoaded",()=>{if(!document.getElementById("iz-active-core-wrapper")){const w=document.createElement("div");w.id="iz-active-core-wrapper";w.style.cssText="max-width:960px;margin:10px auto;padding:12px;background:#111827;border:1px solid #1f2937;border-radius:12px;";w.innerHTML=`<div id="iz-active-core-header"></div><div id="iz-core-workspace-slot" style="margin-top:8px;"></div>`;document.body.insertBefore(w,document.body.children[1]||document.body.firstChild);}if(!document.getElementById("iz-7core-dock")){const d=document.createElement("nav");d.id="iz-7core-dock";d.style.cssText="position:fixed;bottom:0;left:0;right:0;height:60px;background:#0f172a;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(7,1fr);z-index:9999;";CORES.forEach(c=>{const b=document.createElement("button");b.dataset.izDock=c.id;b.textContent=c.label;b.style.cssText="background:none;border:none;color:#94a3b8;font-size:12px;min-height:44px;";b.onclick=()=>ZAI.switchCore(c.id);d.appendChild(b);});document.body.style.paddingBottom="76px";document.body.appendChild(d);}ZAI.switchCore("pulse");ZAI.updateState();});
 setInterval(()=>ZAI.updateState(),5000);
