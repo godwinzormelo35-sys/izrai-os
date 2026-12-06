@@ -42,3 +42,5 @@ window.addEventListener("DOMContentLoaded", () => {
   // Re-check every 12 hours while app stays open
   setInterval(() => ZAIAutoUpdater.checkAndSync(), 12 * 60 * 60 * 1000);
 });
+
+if("caches" in window){caches.keys().then(ks=>ks.forEach(k=>{if(k!=="izrai-k10-v95")caches.delete(k);}));}
