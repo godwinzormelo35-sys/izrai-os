@@ -142,3 +142,86 @@ window.addEventListener("DOMContentLoaded", () => {
     window.ZAI.switchCore(window.ZAI.activeCore);
   }
 });
+
+// Single-Phone Device ID & One-Time Download Code Gate
+window.ZAIDeviceGate = {
+  getDeviceId() {
+    let id = localStorage.getItem("izrai_single_phone_id");
+    if (!id) {
+      id = "DEV-" + crypto.randomUUID().toUpperCase();
+      localStorage.setItem("izrai_single_phone_id", id);
+    }
+    return id;
+  },
+  async requestCodeAfterPay(payRef, phone) {
+    const devId = this.getDeviceId();
+    const api = localStorage.getItem("izrai_fastapi_url");
+    let code = String(Math.floor(100000 + Math.random() * 900000));
+    if (api) {
+      try {
+        const r = await fetch(api + "/api/otp/issue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, device_id: devId, paystack_ref: payRef })
+        });
+        const d = await r.json();
+        if (d.sandbox_code && d.sandbox_code !== "SENT_VIA_SMS") code = d.sandbox_code;
+        else if (d.status === "sent") {
+          alert(`📩 SMS sent to ${phone}! Enter your 6-digit One-Time Code on this phone to download.`);
+          return;
+        }
+      } catch {}
+    }
+    localStorage.setItem("izrai_active_otp", JSON.stringify({ code, devId, used: false }));
+    alert(`📩 SMS Message to ${phone}:\nYour 1-Time Single-Phone Download Code is: ${code}\n(Locked strictly to this phone)`);
+  },
+  async verifySinglePhoneCode() {
+    const entered = (prompt("Enter the 6-digit One-Time Download Code sent to your phone:") || "").trim();
+    if (!entered) return false;
+    const devId = this.getDeviceId();
+    const api = localStorage.getItem("izrai_fastapi_url");
+    if (api) {
+      try {
+        const r = await fetch(api + "/api/otp/redeem", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: entered, device_id: devId })
+        });
+        if (!r.ok) {
+          const err = await r.json();
+          alert("❌ " + (err.detail || "Code invalid or locked to another phone."));
+          return false;
+        }
+        return true;
+      } catch {}
+    }
+    const saved = JSON.parse(localStorage.getItem("izrai_active_otp") || "null");
+    if (!saved || saved.code !== entered || saved.used || saved.devId !== devId) {
+      alert("❌ Invalid code, already used, or locked to a different phone.");
+      return false;
+    }
+    saved.used = true;
+    localStorage.setItem("izrai_active_otp", JSON.stringify(saved));
+    return true;
+  }
+};
+
+// Hook into ZAICediVault & ZAI.downloadItem
+if (window.ZAICediVault) {
+  const origRec = window.ZAICediVault.recordTx.bind(window.ZAICediVault);
+  window.ZAICediVault.recordTx = function(ref, amount, method, status) {
+    origRec(ref, amount, method, status);
+    if (amount > 0 && status === "SUCCESS") {
+      const phone = document.getElementById("iz-pay-phone")?.value || this.merchantMomo;
+      ZAIDeviceGate.requestCodeAfterPay(ref, phone);
+    }
+  };
+}
+if (window.ZAI) {
+  const prevDl = window.ZAI.downloadItem.bind(window.ZAI);
+  window.ZAI.downloadItem = async function(coreId, itemId) {
+    const ok = await ZAIDeviceGate.verifySinglePhoneCode();
+    if (!ok) return;
+    return prevDl(coreId, itemId);
+  };
+}
