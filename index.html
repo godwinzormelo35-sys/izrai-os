@@ -572,4 +572,31 @@ document.addEventListener('click', function(e) {
 });
 </script>
 
+
+<script>
+function izToggleDirectVault() {
+  const p = document.getElementById('iz-direct-vault-panel');
+  if (!p) return;
+  const open = p.style.display === 'none';
+  p.style.display = open ? 'block' : 'none';
+  if (open) {
+    let k = {};
+    try { k = JSON.parse(localStorage.getItem('izrai_keys') || '{}'); } catch(e) {}
+    document.getElementById('iz-vk-groq').value = k.groq || '';
+    document.getElementById('iz-vk-gemini').value = k.gemini || '';
+    document.getElementById('iz-vk-paystack').value = k.paystack || '';
+  }
+}
+function izSaveDirectVault() {
+  const k = {
+    groq: document.getElementById('iz-vk-groq').value.trim(),
+    gemini: document.getElementById('iz-vk-gemini').value.trim(),
+    paystack: document.getElementById('iz-vk-paystack').value.trim()
+  };
+  localStorage.setItem('izrai_keys', JSON.stringify(k));
+  localStorage.setItem('zai_keys', JSON.stringify(k));
+  alert('✅ Vault keys saved locally on your device!');
+}
+</script>
+
 </body></html>
