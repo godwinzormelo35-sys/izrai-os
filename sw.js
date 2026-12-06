@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v58';
+const CACHE_NAME = 'izrai-k10-v59';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const ASSETS = [
   './voice_sync.js',
   './turbo_boost.js',
   './cedi_vault.js',
+  './vault_sheet.js',
   './resilience_shield.js',
   './auto_updater.js',
   './core1_pulse.js',
