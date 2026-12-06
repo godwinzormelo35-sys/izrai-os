@@ -1,50 +1,70 @@
-import json, sqlite3, os
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import os, hmac, hashlib
+from datetime import datetime, timezone
+from fastapi import FastAPI, Request, HTTPException, Header, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+import jwt
 
-DB = "izrai_cloud.db"
-def init_db():
-    with sqlite3.connect(DB) as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS posts(
-            id INTEGER PRIMARY KEY, u TEXT, b TEXT, m TEXT, t TEXT,
-            e INTEGER, tip INTEGER, img TEXT, priv INTEGER DEFAULT 0)""")
+app = FastAPI(title="IZRAi 7-in-1 OS Cloud Sphere V1 (K=10)")
 
-class IZRAiCloud(SimpleHTTPRequestHandler):
-    def _cors(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://github.io", "http://localhost:8000"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
-    def do_OPTIONS(self):
-        self.send_response(200); self._cors(); self.end_headers()
+JWT_SECRET = os.getenv("IZRAI_JWT_SECRET", "CHANGE_IN_PRODUCTION_ENV")
+PAYSTACK_SECRET = os.getenv("PAYSTACK_SECRET_KEY", "")
+SYNC_STORE = []
 
-    def do_GET(self):
-        if self.path == "/api/sync":
-            with sqlite3.connect(DB) as c:
-                rows = c.execute("SELECT id,u,b,m,t,e,tip,img FROM posts WHERE priv=0 ORDER BY id DESC LIMIT 150").fetchall()
-                posts = [{"id":r[0],"u":r[1],"b":r[2],"m":r[3],"t":r[4],"e":r[5],"tip":r[6],"img":r[7],"s":True,"ed":False} for r in rows]
-            body = json.dumps({"ok": True, "posts": posts}).encode()
-            self.send_response(200); self._cors(); self.send_header("Content-Type", "application/json"); self.end_headers()
-            self.wfile.write(body)
-        else:
-            super().do_GET()
+def audit(actor: str, action: str, target: str, status: str):
+    print(f"[AUDIT][{datetime.now(timezone.utc).isoformat()}] {actor} | {action} | {target} | {status}")
 
-    def do_POST(self):
-        n = int(self.headers.get("Content-Length", 0))
-        if n > 200000:
-            self.send_response(413); self._cors(); self.end_headers(); return
-        data = json.loads(self.rfile.read(n) or b"{}")
-        if self.path == "/api/drain":
-            with sqlite3.connect(DB) as c:
-                for p in data.get("posts", []):
-                    c.execute("""INSERT OR REPLACE INTO posts(id,u,b,m,t,e,tip,img,priv)
-                        VALUES(?,?,?,?,?,?,?,?,?)""",
-                        (p["id"], p["u"], p["b"], p["m"], p["t"], p.get("e",1), p.get("tip",0), p.get("img"), 1 if p.get("priv") else 0))
-            body = json.dumps({"ok": True}).encode()
-            self.send_response(200); self._cors(); self.send_header("Content-Type", "application/json"); self.end_headers()
-            self.wfile.write(body)
+def require_founder(authorization: str = Header(None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing Token")
+    try:
+        p = jwt.decode(authorization.split(" ", 1)[1], JWT_SECRET, algorithms=["HS256"])
+        if p.get("role") != "founder_admin": raise HTTPException(status_code=403, detail="Forbidden")
+        return p
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid Token")
 
-if __name__ == "__main__":
-    init_db()
-    port = int(os.environ.get("PORT", 8888))
-    print(f"⚡ IZRAi Cloud Sphere V1 Live on Port {port}")
-    ThreadingHTTPServer(("0.0.0.0", port), IZRAiCloud).serve_forever()
+class SyncPacket(BaseModel):
+    core: str
+    action: str
+    cipher_payload: str
+    k_factor: int = 10
+
+@app.get("/api/health")
+async def health():
+    return {"status": "ONLINE", "engine": "ZAI-UNIFIED-001", "K": 10}
+
+@app.post("/api/sync")
+async def sync_packet(pkt: SyncPacket):
+    SYNC_STORE.append(pkt.model_dump())
+    return {"status": "synced", "K": pkt.k_factor, "total_stored": len(SYNC_STORE)}
+
+@app.post("/api/drain")
+async def drain_queue(packets: list[SyncPacket]):
+    for p in packets: SYNC_STORE.append(p.model_dump())
+    return {"status": "drained", "count": len(packets)}
+
+@app.post("/api/paystack/webhook")
+async def paystack_webhook(request: Request, x_paystack_signature: str = Header(None)):
+    raw = await request.body()
+    sig = hmac.new(PAYSTACK_SECRET.encode(), raw, hashlib.sha512).hexdigest()
+    if not x_paystack_signature or not hmac.compare_digest(sig, x_paystack_signature):
+        audit("paystack", "WEBHOOK", "cedi_vault", "REJECTED")
+        raise HTTPException(status_code=401, detail="Invalid Signature")
+    ev = await request.json()
+    if ev.get("event") == "charge.success":
+        audit("paystack", "CREDIT_GHS", f"ref={ev['data']['reference']} ghs={ev['data']['amount']/100}", "OK")
+    return {"status": "verified"}
+
+@app.delete("/api/admin/purge", dependencies=[Depends(require_founder)])
+async def blind_purge():
+    SYNC_STORE.clear()
+    audit("founder", "BLIND_PURGE", "sync_store", "COMPLETED")
+    return {"status": "purged", "iso": "ISO/IEC 27001 A.8.10"}
