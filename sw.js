@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v88';
+const CACHE_NAME = 'izrai-k10-v89';
 const ASSETS = ['./', './index.html', './admin.html', './manifest.json', './auto_updater.js', './cedi_vault.js', './core1_pulse.js', './core2_lens.js', './core3_stream.js', './core4_worlds.js', './core5_link.js', './core6_tube.js', './core7_search.js', './dev_key_bridge.js', './device_compat.js', './dprk_threat_shield.js', './media_studio.js', './pwa_installer.js', './realtime_telemetry.js', './resilience_shield.js', './screen_cleaner.js', './supabase_bridge.js', './system_audit.js', './turbo_boost.js', './vault_sheet.js', './voice_sync.js', './zai_kernel.js', './zk_privacy_vault.js'];
 
 self.addEventListener('install', e => {

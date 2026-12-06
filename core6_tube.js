@@ -60,7 +60,7 @@ renderComposer(){
     </div>
     <input id="tb-chaps" placeholder="Chapters (e.g. 0:00 Intro, 1:30 Lesson, 3:00 Summary)" style="width:100%;padding:8px;margin-bottom:6px;background:#111827;color:#38bdf8;border:1px solid #334155;border-radius:8px;font-size:11px;">
     <input type="file" id="iz-vid-tube" accept="video/*" style="display:none;" onchange="ZAITubeCore.pickVid(this)">
-    <button id="tb-vlbl" onclick="document.getElementById('iz-vid-tube').click()" style="width:100%;min-height:44px;background:#1e293b;color:#f87171;border:1px solid #ef4444;border-radius:8px;font-weight:800;font-size:12px;">🎥 Select Video (${window.ZAIDevBridge?.get('izrai_r2_url') ? '☁️ R2 Edge CDN' : 'K=10 Local Vault'})</button>
+    <button id="tb-vlbl" onclick="document.getElementById('iz-vid-tube').click()" style="width:100%;min-height:44px;background:#1e293b;color:#f87171;border:1px solid #ef4444;border-radius:8px;font-weight:800;font-size:12px;">🎥 Select Video (${window.ZAIDevBridge?.get('izrai_r2_url') ? '☁️ R2 Edge CDN' : 'Local Vault'})</button>
     <textarea id="iz-write-tube" rows="2" placeholder="Video description & creator notes..." style="margin-top:6px;width:100%;padding:9px;background:#111827;color:#fff;border:1px solid #334155;border-radius:8px;font-size:13px;"></textarea>
     <button onclick="ZAITubeCore.publishVid()" style="margin-top:8px;width:100%;min-height:44px;background:#ef4444;color:#fff;border:none;border-radius:8px;font-weight:800;font-size:13px;">📺 Publish Video</button>
   </div>`:"";

@@ -13,7 +13,7 @@ post(){
 },
 fire(id){window.ZAI.saveItems("stream",window.ZAI.getItems("stream").map(x=>x.id!==id?x:{...x,fired:!x.fired,fires:Math.max(0,(x.fires||0)+(!x.fired?1:-1))}));window.ZAI.switchCore("stream");},
 renderComposer(){
-  const m=window.ZAI.beta===1&&window.ZAI.theta>=0.8?"🟢 HD Reel Mode":"🟡 K=10 Data-Saver Mode";
+  const m=window.ZAI.beta===1&&window.ZAI.theta>=0.8?"🟢 HD Reel Mode":"🟡 Data-Saver Mode";
   return `<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px;color:#38bdf8;"><span>${m}</span><span>θ=${window.ZAI.theta.toFixed(2)} • R=${window.ZAI.R}</span></div>
   <input type="file" id="iz-vid-stream" accept="video/*" style="display:none;" onchange="ZAIStreamCore.pick(this)">
   <button id="st-lbl" onclick="document.getElementById('iz-vid-stream').click()" style="width:100%;min-height:46px;background:#1e293b;color:#f43f5e;border:1px solid #f43f5e;border-radius:8px;font-weight:800;font-size:13px;">🎬 Select / Record Short Reel</button>

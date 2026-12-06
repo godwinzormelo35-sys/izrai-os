@@ -1,4 +1,4 @@
-// CORE 1: IZRAi Pulse — Social Timeline, Live Polls, Likes & Threaded Comments (K=10)
+// CORE 1: IZRAi Pulse — Social Timeline, Live Polls, Likes & Threaded Comments
 window.ZAIPulseCore = {
   togglePollBox(){ const b=document.getElementById("pulse-poll-creator"); if(b) b.style.display=b.style.display==="none"?"grid":"none"; },
   publishPost(){

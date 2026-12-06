@@ -1,4 +1,4 @@
-// CORE 2: IZRAi Lens — Photo Studio, Live Filters, EXIF Strip & 90% WebP Engine (K=10)
+// CORE 2: IZRAi Lens — Photo Studio, Live Filters, EXIF Strip & 90% WebP Engine
 window.ZAILensCore = {
   filter: "none",
   rawImg: null,
