@@ -15,8 +15,8 @@ window.ZAICediVault = {
   sym() { return this.getCurrency() === "GHS" ? "₵" : "$"; },
   rates() {
     return this.getCurrency() === "GHS"
-      ? { dl: 1.50, pass: 5.00, boost: 15.00, pro: 30.00 }
-      : { dl: 0.50, pass: 1.50, boost: 5.00, pro: 4.99 };
+      ? { dl: 15.00, pass: 25.00, boost: 75.00, pro: 150.00 }
+      : { dl: 1.00, pass: 2.00, boost: 5.00, pro: 10.00 };
   },
   getPublicKey() {
     for (const k of Object.keys(localStorage)) {
