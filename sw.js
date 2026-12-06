@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v29';
+const CACHE_NAME = 'izrai-k10-v32';
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,8 @@ const ASSETS = [
   './core4_worlds.js',
   './core5_link.js',
   './core6_tube.js',
-  './core7_search.js'
+  './core7_search.js',
+  './screen_cleaner.js'
 ];
 
 self.addEventListener('install', e => {
