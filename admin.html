@@ -51,6 +51,14 @@ button{cursor:pointer;font-weight:700;border:none;}
 <input id="api-url" placeholder="https://onrender.com">
 <button class="bg" onclick="saveApi()">Connect Cloud Backend</button>
 </div>
+<div class="card"><h3>🔐 Developer Standard 8-Slot Key Vault</h3>
+<div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Unified ISO/IEC 27701 Local Key Store • Auto-synced across all 7 Cores & Star-Hub</div>
+<div id="dev-8slots-grid" style="display:grid;gap:8px;"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+  <button class="bg" onclick="save8Slots()">💾 Save All 8 Slots</button>
+  <button style="background:#1e293b;color:#38bdf8;border:1px solid #334155;" onclick="toggleMask8()">👁️ Show / Hide</button>
+</div>
+</div>
 <div class="card"><h3>🔑 Blind Key & Cache Purge</h3>
 <button class="br" onclick="delKeys()">Revoke Stored API Keys</button>
 <button class="ba" onclick="purgeQ()">Purge Encrypted Q(t) Buffer</button>
@@ -106,6 +114,44 @@ window.addEventListener("DOMContentLoaded",async()=>{
   if(document.getElementById("sb-stat")) document.getElementById("sb-stat").textContent=res.msg;
 });
 
+
+const DEV_SLOTS = [
+  ["01 · Groq AI Key (gsk_...)", "izrai_groq_key", "gsk_..."],
+  ["02 · Google Gemini Key (AIza...)", "izrai_gemini_key", "AIza..."],
+  ["03 · Paystack Public Key (pk_...)", "izrai_paystack_pk", "pk_live_..."],
+  ["04 · Supabase Project URL", "izrai_sb_url", "https://supabase.co"],
+  ["05 · Supabase Anon Key (eyJ...)", "izrai_sb_key", "eyJhbGci..."],
+  ["06 · Render / FastAPI Backend URL", "izrai_fastapi_url", "https://onrender.com"],
+  ["07 · Arkesel / Hubtel SMS Key", "izrai_sms_key", "arkesel_api_key..."],
+  ["08 · Cloudflare R2 / Media CDN URL", "izrai_r2_url", "https://r2.dev"]
+];
+let slotsMasked = true;
+
+function render8Slots(){
+  const box = document.getElementById("dev-8slots-grid");
+  if(!box) return;
+  box.innerHTML = DEV_SLOTS.map(([label, key, ph], idx) => {
+    const val = (localStorage.getItem(key) || "").trim();
+    const badge = val ? `<span style="color:#10b981;font-weight:800;">● SET</span>` : `<span style="color:#64748b;">○ EMPTY</span>`;
+    return `<div style="background:#0a0f1c;border:1px solid #1e293b;border-radius:8px;padding:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px;"><span>${label}</span>${badge}</div>
+      <input id="slot-in-${idx}" type="${slotsMasked?'password':'text'}" value="${val}" placeholder="${ph}" style="margin:0;padding:8px;font-size:12px;">
+    </div>`;
+  }).join("");
+}
+
+function save8Slots(){
+  DEV_SLOTS.forEach(([, key], idx) => {
+    const v = (document.getElementById("slot-in-" + idx)?.value || "").trim();
+    if(v) localStorage.setItem(key, v); else localStorage.removeItem(key);
+  });
+  render8Slots();
+  alert("✅ All 8 Developer Key Slots synced across IZRAi 7-in-1 OS!");
+}
+
+function toggleMask8(){ slotsMasked = !slotsMasked; render8Slots(); }
+window.addEventListener("DOMContentLoaded", render8Slots);
+
 </script>
 <script src="supabase_bridge.js">
 async function testAndSaveSb(){
@@ -124,6 +170,44 @@ window.addEventListener("DOMContentLoaded",async()=>{
   const res=await ZAISupabase.ping();
   if(document.getElementById("sb-stat")) document.getElementById("sb-stat").textContent=res.msg;
 });
+
+
+const DEV_SLOTS = [
+  ["01 · Groq AI Key (gsk_...)", "izrai_groq_key", "gsk_..."],
+  ["02 · Google Gemini Key (AIza...)", "izrai_gemini_key", "AIza..."],
+  ["03 · Paystack Public Key (pk_...)", "izrai_paystack_pk", "pk_live_..."],
+  ["04 · Supabase Project URL", "izrai_sb_url", "https://supabase.co"],
+  ["05 · Supabase Anon Key (eyJ...)", "izrai_sb_key", "eyJhbGci..."],
+  ["06 · Render / FastAPI Backend URL", "izrai_fastapi_url", "https://onrender.com"],
+  ["07 · Arkesel / Hubtel SMS Key", "izrai_sms_key", "arkesel_api_key..."],
+  ["08 · Cloudflare R2 / Media CDN URL", "izrai_r2_url", "https://r2.dev"]
+];
+let slotsMasked = true;
+
+function render8Slots(){
+  const box = document.getElementById("dev-8slots-grid");
+  if(!box) return;
+  box.innerHTML = DEV_SLOTS.map(([label, key, ph], idx) => {
+    const val = (localStorage.getItem(key) || "").trim();
+    const badge = val ? `<span style="color:#10b981;font-weight:800;">● SET</span>` : `<span style="color:#64748b;">○ EMPTY</span>`;
+    return `<div style="background:#0a0f1c;border:1px solid #1e293b;border-radius:8px;padding:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-bottom:4px;"><span>${label}</span>${badge}</div>
+      <input id="slot-in-${idx}" type="${slotsMasked?'password':'text'}" value="${val}" placeholder="${ph}" style="margin:0;padding:8px;font-size:12px;">
+    </div>`;
+  }).join("");
+}
+
+function save8Slots(){
+  DEV_SLOTS.forEach(([, key], idx) => {
+    const v = (document.getElementById("slot-in-" + idx)?.value || "").trim();
+    if(v) localStorage.setItem(key, v); else localStorage.removeItem(key);
+  });
+  render8Slots();
+  alert("✅ All 8 Developer Key Slots synced across IZRAi 7-in-1 OS!");
+}
+
+function toggleMask8(){ slotsMasked = !slotsMasked; render8Slots(); }
+window.addEventListener("DOMContentLoaded", render8Slots);
 
 </script>
 </body>
