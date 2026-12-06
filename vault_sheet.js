@@ -4,6 +4,10 @@ window.ZAIVaultSheet = {
   toggle(force) {
     this.open = typeof force === "boolean" ? force : !this.open;
     const card = document.getElementById("iz-cedi-checkout-card");
+
+    const oldBarPill = document.querySelector("#iz-rt-telemetry-bar #iz-top-vault-pill");
+    if (oldBarPill) oldBarPill.remove();
+
     const backdrop = document.getElementById("iz-vault-backdrop");
     if (!card) return;
     if (this.open) {
@@ -19,6 +23,10 @@ window.ZAIVaultSheet = {
   syncPill() {
     const bar = document.getElementById("iz-rt-telemetry-bar");
     const card = document.getElementById("iz-cedi-checkout-card");
+
+    const oldBarPill = document.querySelector("#iz-rt-telemetry-bar #iz-top-vault-pill");
+    if (oldBarPill) oldBarPill.remove();
+
     if (!bar || !card) return;
 
     // 1. Move Vault card into floating sheet mode (hidden from bottom flow until tapped)

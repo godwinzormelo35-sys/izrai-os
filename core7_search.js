@@ -243,3 +243,29 @@ function bindOmniSearch(){
 }
 bindOmniSearch();
 window.addEventListener("DOMContentLoaded",bindOmniSearch);
+
+
+const _omniBoot = setInterval(() => {
+  if (window.ZAI && window.ZAI.switchCore && !window.ZAI._omniHooked) {
+    window.ZAI._omniHooked = true;
+    clearInterval(_omniBoot);
+    const pc = window.ZAI.renderComposer.bind(window.ZAI);
+    const pf = window.ZAI.renderFeed.bind(window.ZAI);
+    const ps = window.ZAI.switchCore.bind(window.ZAI);
+    window.ZAI.renderComposer = id => id === "search" ? ZAISearchCore.renderComposer() : pc(id);
+    window.ZAI.renderFeed = id => id === "search" ? ZAISearchCore.renderFeed() : pf(id);
+    window.ZAI.switchCore = async function(id) {
+      await ps(id);
+      const full = (id === "tube" || id === "search");
+      const wrap = document.getElementById("iz-active-core-wrapper");
+      if (wrap) wrap.style.minHeight = full ? "calc(100vh - 135px)" : "auto";
+      if (id === "search") {
+        const eb = document.getElementById("iz-ergo-bar"); if (eb) eb.remove();
+        document.querySelectorAll("#iz-core-workspace-slot button").forEach(b => {
+          if ((b.textContent || "").includes("Voice Input")) b.style.display = "none";
+        });
+      }
+    };
+    if (window.ZAI.activeCore === "search") window.ZAI.switchCore("search");
+  }
+}, 150);
