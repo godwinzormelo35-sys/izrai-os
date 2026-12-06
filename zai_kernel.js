@@ -6,8 +6,8 @@ class ZAIKernel {
     this.queue=JSON.parse(localStorage.getItem("zai_q_buffer")||"[]");
   }
   registerCore(id,m){ this.modules[id]=m; }
-  getItems(coreId){ return JSON.parse(localStorage.getItem("zai_items_"+coreId)||"[]"); }
-  saveItems(coreId,arr){ localStorage.setItem("zai_items_"+coreId,JSON.stringify(arr)); }
+  getItems(id){ return JSON.parse(localStorage.getItem("zai_items_"+id)||"[]"); }
+  saveItems(id,arr){ localStorage.setItem("zai_items_"+id,JSON.stringify(arr)); }
   switchCore(id){
     const m=this.modules[id]; if(!m) return;
     this.activeCore=id;
@@ -17,23 +17,73 @@ class ZAIKernel {
     const h=document.getElementById("iz-active-core-header");
     if(h) h.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:#10b981;font-size:15px;">${m.title}</strong> <span style="color:#94a3b8;font-size:12px;">${m.role}</span></div><span style="font-size:11px;color:#06b6d4;border:1px solid #1e293b;padding:2px 8px;border-radius:99px;">K=${this.K}</span></div>`;
     const s=document.getElementById("iz-core-workspace-slot");
-    if(s) s.innerHTML=m.ui(this)+this.renderFeed(id);
+    if(s) s.innerHTML=this.renderComposer(id)+this.renderFeed(id);
   }
-  renderFeed(coreId){
-    const items=this.getItems(coreId);
-    if(!items.length) return `<p style="color:#64748b;font-size:12px;margin-top:10px;">No items in ${this.modules[coreId].title} yet.</p>`;
+  renderComposer(id){
+    const ph={pulse:"Write a post for IZRAi Pulse...",lens:"Write a photo caption...",stream:"Write short reel caption...",worlds:"Write channel broadcast...",link:"Write AES-256 private message...",tube:"Write video title & notes...",search:"Write search query for OmniCore AI..."}[id];
+    return `
+      <textarea id="iz-write-${id}" rows="2" placeholder="${ph}" style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;font-size:14px;"></textarea>
+      <input type="file" id="iz-file-${id}" accept="image/*" style="display:none;" onchange="ZAI.handleUpload('${id}',this)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <button onclick="document.getElementById('iz-file-${id}').click()" style="min-height:44px;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;font-weight:700;cursor:pointer;">📷 Upload Picture</button>
+        <button onclick="ZAI.submitWrite('${id}')" style="min-height:44px;background:#10b981;color:#022c22;border:none;border-radius:8px;font-weight:700;cursor:pointer;">✍️ Post / Send</button>
+      </div>`;
+  }
+  submitWrite(id){
+    const el=document.getElementById("iz-write-"+id);
+    const txt=(el?.value||"").trim();
+    if(!txt) return;
+    this.dispatch(id,"WRITE",txt,"");
+  }
+  handleUpload(id,inp){
+    const f=inp.files?.[0]; if(!f) return;
+    const cap=(document.getElementById("iz-write-"+id)?.value||"").trim()||f.name;
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement("canvas");
+        const scale=Math.min(1,900/img.width);
+        c.width=img.width*scale; c.height=img.height*scale;
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        const webp=c.toDataURL("image/webp",0.75);
+        this.dispatch(id,"PHOTO",cap,webp);
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(f);
+  }
+  renderFeed(id){
+    const items=this.getItems(id);
+    if(!items.length) return `<p style="color:#64748b;font-size:12px;margin-top:10px;">No posts or pictures in ${this.modules[id].title} yet.</p>`;
     return `<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">`+items.map(it=>`
-      <div style="background:#0a0f1c;border:1px solid #1e293b;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <div style="overflow-wrap:anywhere;word-break:break-word;font-size:13px;color:#e2e8f0;">
-          ${it.img?`<img src="${it.img}" style="max-width:100%;max-height:140px;border-radius:6px;display:block;margin-bottom:6px;">`:""}
-          <div>${it.text}</div>
+      <div style="background:#0a0f1c;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+        ${it.img?`<img src="${it.img}" style="max-width:100%;max-height:180px;border-radius:6px;display:block;margin-bottom:8px;">`:""}
+        <div style="overflow-wrap:anywhere;word-break:break-word;font-size:13px;color:#e2e8f0;">${it.text}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px;">
           <span style="font-size:10px;color:#64748b;">${it.time} • K=${this.K}</span>
+          <div style="display:flex;gap:6px;">
+            <button onclick="ZAI.downloadItem('${id}',${it.id})" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;cursor:pointer;">⬇ Download</button>
+            <button onclick="ZAI.deleteItem('${id}',${it.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;cursor:pointer;">🗑 Delete</button>
+          </div>
         </div>
-        <button onclick="ZAI.deleteItem('${coreId}',${it.id})" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;min-height:36px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">Delete</button>
       </div>`).join("")+`</div>`;
   }
+  downloadItem(coreId,itemId){
+    const it=this.getItems(coreId).find(x=>x.id===itemId); if(!it) return;
+    const a=document.createElement("a");
+    if(it.img){
+      a.href=it.img;
+      a.download=`IZRAi_${coreId}_${itemId}.webp`;
+    } else {
+      const blob=new Blob([`[${this.modules[coreId].title} | K=${this.K}]
+${it.text}`],{type:"text/plain"});
+      a.href=URL.createObjectURL(blob);
+      a.download=`IZRAi_${coreId}_${itemId}.txt`;
+    }
+    a.click();
+  }
   dispatch(coreId,act,text,img=""){
-    if(!text&&!img) return;
     const id=Date.now();
     const items=this.getItems(coreId);
     items.unshift({id,act,text,img,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
@@ -47,12 +97,6 @@ class ZAIKernel {
     this.queue=this.queue.filter(q=>q.id!==itemId);
     localStorage.setItem("zai_q_buffer",JSON.stringify(this.queue));
     this.switchCore(coreId);
-  }
-  uploadPic(coreId,input){
-    const f=input.files?.[0]; if(!f) return;
-    const r=new FileReader();
-    r.onload=e=>this.dispatch(coreId,"PHOTO",f.name,e.target.result);
-    r.readAsDataURL(f);
   }
   async updateState(){
     const t0=performance.now(); await new Promise(r=>setTimeout(r,40));
@@ -71,13 +115,13 @@ class ZAIKernel {
 }
 window.ZAI=new ZAIKernel();
 const CORES=[
-  {id:"pulse",label:"Pulse",title:"IZRAi Pulse",role:"Social Timeline",ui:()=>`<input id="p-in" placeholder="Post to IZRAi Pulse..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;"><button onclick="ZAI.dispatch('pulse','POST',document.getElementById('p-in').value)" style="margin-top:8px;width:100%;min-height:44px;background:#10b981;color:#022c22;font-weight:700;border:none;border-radius:8px;">Publish Post</button>`},
-  {id:"lens",label:"Lens",title:"IZRAi Lens",role:"Photo & 90% WebP",ui:()=>`<input type="file" accept="image/*" onchange="ZAI.uploadPic('lens',this)" style="color:#cbd5e1;width:100%;">`},
-  {id:"stream",label:"Stream",title:"IZRAi Stream",role:"Short Reels",ui:(k)=>`<input id="st-in" placeholder="Short reel caption..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;"><button onclick="ZAI.dispatch('stream','REEL',document.getElementById('st-in').value||'Short Reel (R=${k.R})')" style="margin-top:8px;width:100%;min-height:44px;background:#3b82f6;color:#fff;font-weight:700;border:none;border-radius:8px;">Post Short Reel</button>`},
-  {id:"worlds",label:"Worlds",title:"IZRAi Worlds",role:"Channels & Files",ui:()=>`<input id="w-in" placeholder="Broadcast to IZRAi Worlds..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;"><button onclick="ZAI.dispatch('worlds','CAST',document.getElementById('w-in').value)" style="margin-top:8px;width:100%;min-height:44px;background:#10b981;color:#022c22;font-weight:700;border:none;border-radius:8px;">Broadcast</button>`},
-  {id:"link",label:"Link",title:"IZRAi Link",role:"AES-256 Chat",ui:()=>`<input id="l-in" placeholder="Encrypted message..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;"><button onclick="ZAI.dispatch('link','AES',document.getElementById('l-in').value)" style="margin-top:8px;width:100%;min-height:44px;background:#10b981;color:#022c22;font-weight:700;border:none;border-radius:8px;">Send Encrypted</button>`},
-  {id:"tube",label:"Tube",title:"IZRAi Tube",role:"R2 Video Stream",ui:(k)=>`<input id="tb-in" placeholder="Video title..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;"><button onclick="ZAI.dispatch('tube','VIDEO',document.getElementById('tb-in').value||'R2 Stream (${k.tempC.toFixed(1)}°C)')" style="margin-top:8px;width:100%;min-height:44px;background:#ef4444;color:#fff;font-weight:700;border:none;border-radius:8px;">Publish Video</button>`},
-  {id:"search",label:"Search",title:"IZRAi Search",role:"Web & OmniCore AI",ui:()=>`<input id="s-in" placeholder="Search web & OmniCore AI..." style="width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;box-sizing:border-box;"><button onclick="ZAI.dispatch('search','QUERY',document.getElementById('s-in').value)" style="margin-top:8px;width:100%;min-height:44px;background:#06b6d4;color:#022c22;font-weight:700;border:none;border-radius:8px;">Search</button>`}
+  {id:"pulse",label:"Pulse",title:"IZRAi Pulse",role:"Social Timeline"},
+  {id:"lens",label:"Lens",title:"IZRAi Lens",role:"Photo & 90% WebP"},
+  {id:"stream",label:"Stream",title:"IZRAi Stream",role:"Short Reels"},
+  {id:"worlds",label:"Worlds",title:"IZRAi Worlds",role:"Channels & Files"},
+  {id:"link",label:"Link",title:"IZRAi Link",role:"AES-256 Chat"},
+  {id:"tube",label:"Tube",title:"IZRAi Tube",role:"R2 Video Stream"},
+  {id:"search",label:"Search",title:"IZRAi Search",role:"Web & OmniCore AI"}
 ];
 CORES.forEach(c=>ZAI.registerCore(c.id,c));
 window.addEventListener("DOMContentLoaded",()=>{
