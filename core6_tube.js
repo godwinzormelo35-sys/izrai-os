@@ -1,0 +1,43 @@
+window.ZAITubeCore={
+vidFile:null,
+pickVid(i){const f=i.files?.[0];if(!f)return;this.vidFile=f;const b=document.getElementById("tb-vlbl");if(b)b.textContent=`🎥 Ready: ${f.name} (${(f.size/1048576).toFixed(1)} MB)`;},
+publishVid(){
+  if(!this.vidFile)return alert("Select a video file to upload to IZRAi Tube.");
+  const title=(document.getElementById("tb-title")?.value||this.vidFile.name).trim();
+  const cat=document.getElementById("tb-cat")?.value||"🎓 Education";
+  const desc=(document.getElementById("iz-write-tube")?.value||"").trim();
+  const id=Date.now();window.ZAI.saveVideoBlob(id,this.vidFile);
+  const it=window.ZAI.getItems("tube");
+  it.unshift({id,act:"TUBE_VIDEO",title,cat,text:desc||title,hasVideo:true,views:1,tips:0,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
+  window.ZAI.saveItems("tube",it);window.ZAI.queue.push({id,core:"tube",act:"TUBE_VIDEO",text:title,hasVideo:true,K:window.ZAI.K});
+  localStorage.setItem("zai_q_buffer",JSON.stringify(window.ZAI.queue));this.vidFile=null;window.ZAI.switchCore("tube");
+},
+tipCreator(id){
+  const s=window.ZAICediVault?ZAICediVault.sym():"$";
+  const amt=parseFloat(prompt(`Tip Creator via Sovereign Vault (${s}):`,"2.00")||"0");
+  if(!amt||amt<=0)return;
+  if(window.ZAICediVault && !ZAICediVault.chargeVault(amt,"TUBE_CREATOR_TIP"))return;
+  window.ZAI.saveItems("tube",window.ZAI.getItems("tube").map(x=>x.id!==id?x:{...x,tips:Number(((x.tips||0)+amt).toFixed(2))}));
+  window.ZAI.switchCore("tube");
+},
+renderComposer(){
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+    <input id="tb-title" placeholder="Video Title..." style="padding:9px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;font-size:12px;font-weight:700;">
+    <select id="tb-cat" style="padding:9px;background:#0a0f1c;color:#ef4444;border:1px solid #334155;border-radius:8px;font-size:12px;font-weight:700;">
+      <option>🎓 Education & Tech</option><option>🎵 Music & Culture</option><option>⚽ Sports & Live</option><option>📰 News & Ghana</option>
+    </select>
+  </div>
+  <input type="file" id="iz-vid-tube" accept="video/*" style="display:none;" onchange="ZAITubeCore.pickVid(this)">
+  <button id="tb-vlbl" onclick="document.getElementById('iz-vid-tube').click()" style="width:100%;min-height:46px;background:#1e293b;color:#f87171;border:1px solid #ef4444;border-radius:8px;font-weight:800;font-size:13px;">🎥 Select Long-Form Video (R2 / IndexedDB)</button>
+  <textarea id="iz-write-tube" rows="2" placeholder="Video description, chapters & links..." style="margin-top:6px;width:100%;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;font-size:14px;"></textarea>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+    <button onclick="ZAIVoiceSync.dictate('tube')" style="min-height:44px;background:#0f172a;color:#a78bfa;border:1px solid #334155;border-radius:8px;font-weight:700;font-size:12px;">🎙️ Voice Desc</button>
+    <button onclick="ZAITubeCore.publishVid()" style="min-height:44px;background:#ef4444;color:#fff;border:none;border-radius:8px;font-weight:800;font-size:12px;">📺 Publish Video</button>
+  </div>`;
+},
+renderFeed(){
+  const it=window.ZAI.getItems("tube");if(!it.length)return `<p style="color:#64748b;font-size:12px;margin-top:10px;">No videos in IZRAi Tube yet.</p>`;
+  const s=window.ZAICediVault?ZAICediVault.sym():"$",dl=s+(window.ZAICediVault?ZAICediVault.rates().dl.toFixed(2):"1.00"),ad=s+(window.ZAICediVault?ZAICediVault.rates().boost.toFixed(2):"5.00");
+  return `<div style="margin-top:12px;display:flex;flex-direction:column;gap:12px;">`+it.map(x=>`<div style="background:#0a0f1c;border:1px solid ${x.boosted?'#f59e0b':'#1e293b'};border-radius:12px;padding:12px;"><video id="vid-${x.id}" controls playsinline preload="metadata" style="width:100%;max-height:260px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="font-size:15px;font-weight:800;color:#f8fafc;">${x.title||x.text} ${x.boosted?"• 📢 SPONSORED":""}</div><div style="font-size:11px;color:#94a3b8;margin:4px 0 8px 0;">${x.cat||"📺 Tube"} • 👁 ${x.views||1} views • 💰 Tips: ${s}${Number(x.tips||0).toFixed(2)}</div><div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">${x.text}</div><div style="display:flex;flex-wrap:wrap;gap:6px;"><button onclick="ZAITubeCore.tipCreator(${x.id})" style="background:#065f46;color:#34d399;border:1px solid #10b981;border-radius:6px;padding:6px 10px;min-height:36px;font-size:11px;font-weight:800;">💰 Tip</button><button onclick="ZAI.boostItem('tube',${x.id})" style="background:#f59e0b;color:#111827;border:none;border-radius:6px;padding:6px 8px;min-height:36px;font-size:11px;font-weight:800;">📢 ${ad}</button><button onclick="ZAI.downloadItem('tube',${x.id})" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:6px 8px;min-height:36px;font-size:11px;font-weight:700;">⬇ ${dl}</button><button onclick="ZAI.deleteItem('tube',${x.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 8px;min-height:36px;font-size:11px;font-weight:700;">🗑</button></div></div>`).join("")+`</div>`;
+}};
+if(window.ZAI){const pc=window.ZAI.renderComposer.bind(window.ZAI),pf=window.ZAI.renderFeed.bind(window.ZAI);window.ZAI.renderComposer=id=>id==="tube"?ZAITubeCore.renderComposer():pc(id);window.ZAI.renderFeed=id=>id==="tube"?ZAITubeCore.renderFeed():pf(id);if(window.ZAI.activeCore==="tube")window.ZAI.switchCore("tube");}

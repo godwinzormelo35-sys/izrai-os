@@ -1,4 +1,4 @@
-const CACHE_NAME = 'izrai-k10-v25';
+const CACHE_NAME = 'izrai-k10-v26';
 const ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,8 @@ const ASSETS = [
   './core2_lens.js',
   './core3_stream.js',
   './core4_worlds.js',
-  './core5_link.js'
+  './core5_link.js',
+  './core6_tube.js'
 ];
 
 self.addEventListener('install', e => {
