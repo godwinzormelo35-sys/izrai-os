@@ -12,15 +12,24 @@ domains:[
   "📚 All Knowledge","💻 All Jobs & Platforms"
 ],
 getKeys(){
-  let groq=localStorage.getItem("izrai_groq_key")||"", gemini=localStorage.getItem("izrai_gemini_key")||"";
-  for(const k of Object.keys(localStorage)){
-    try{
-      const v=JSON.parse(localStorage.getItem(k));
-      if(v?.groq && v.groq.startsWith("gsk_")) groq=v.groq;
-      if(v?.gemini && v.gemini.startsWith("AIza")) gemini=v.gemini;
-    }catch{}
-  }
-  return {groq:groq.trim(),gemini:gemini.trim()};
+  let groq = localStorage.getItem("izrai_groq_key") || "";
+  let gemini = localStorage.getItem("izrai_gemini_key") || "";
+  const scanStore = (st) => {
+    for (let i = 0; i < st.length; i++) {
+      const k = st.key(i), raw = st.getItem(k) || "";
+      const gMatch = raw.match(/gsk_[A-Za-z0-9_-]{20,}/);
+      const mMatch = raw.match(/AIza[A-Za-z0-9_-]{20,}/);
+      if (gMatch && !groq) groq = gMatch[0];
+      if (mMatch && !gemini) gemini = mMatch[0];
+    }
+  };
+  scanStore(localStorage);
+  scanStore(sessionStorage);
+  ["iz-vk-groq", "iz-v-groq"].forEach(id => { const v = document.getElementById(id)?.value?.trim(); if (v && !groq) groq = v; });
+  ["iz-vk-gemini", "iz-v-gemini"].forEach(id => { const v = document.getElementById(id)?.value?.trim(); if (v && !gemini) gemini = v; });
+  if (groq) localStorage.setItem("izrai_groq_key", groq);
+  if (gemini) localStorage.setItem("izrai_gemini_key", gemini);
+  return { groq: groq.trim(), gemini: gemini.trim() };
 },
 toggleKeyDrawer(){this.keyDrawer=!this.keyDrawer;window.ZAI.switchCore("search");},
 saveKeys(){
