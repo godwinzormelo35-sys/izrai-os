@@ -233,3 +233,5 @@ if (window.ZAI) {
 }
 
 setInterval(()=>{const c=document.getElementById('iz-cedi-checkout-card');if(c)c.remove();},300);
+
+setInterval(()=>{const c=document.getElementById('iz-cedi-checkout-card');if(c)c.remove();},300);
