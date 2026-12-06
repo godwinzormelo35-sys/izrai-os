@@ -599,4 +599,56 @@ function izSaveDirectVault() {
 }
 </script>
 
+
+<script>
+(function() {
+  const origGo = window.go;
+  window.go = async function(v) {
+    if (typeof origGo === 'function') {
+      try { await origGo(v); } catch (e) { console.error(e); }
+    }
+    if (v === 'vault') {
+      const box = document.getElementById('feed') || document.getElementById('main') || document.querySelector('main') || document.body;
+      let panel = document.getElementById('iz-guaranteed-vault-view');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'iz-guaranteed-vault-view';
+        panel.style.cssText = 'margin:14px;padding:18px;border-radius:16px;background:#0b1324;border:1px solid #1e293b;color:#f8fafc;font-family:system-ui,sans-serif;';
+        panel.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;color:#fbbf24;font-size:17px;">🔐 IZRAi Sovereign Vault</h3>
+            <span style="font-size:12px;color:#34d399;">● Unlocked</span>
+          </div>
+          <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;">Keys are saved locally on your device only (never exposed on GitHub):</p>
+          <input id="iz-v-groq" type="password" placeholder="Groq API Key (gsk_...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;">
+          <input id="iz-v-gemini" type="password" placeholder="Gemini API Key (AIza...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;">
+          <input id="iz-v-paystack" type="password" placeholder="Paystack Public Key (pk_...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;">
+          <button onclick="izSaveVaultFast()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#10b981;color:#022c22;font-weight:700;cursor:pointer;">Save Vault Keys</button>
+        `;
+        box.prepend(panel);
+      }
+      panel.style.display = 'block';
+      let k = {};
+      try { k = JSON.parse(localStorage.getItem('izrai_keys') || '{}'); } catch(e) {}
+      document.getElementById('iz-v-groq').value = k.groq || '';
+      document.getElementById('iz-v-gemini').value = k.gemini || '';
+      document.getElementById('iz-v-paystack').value = k.paystack || '';
+    } else {
+      const panel = document.getElementById('iz-guaranteed-vault-view');
+      if (panel) panel.style.display = 'none';
+    }
+  };
+  window.izSaveVaultFast = function() {
+    const k = {
+      groq: document.getElementById('iz-v-groq').value.trim(),
+      gemini: document.getElementById('iz-v-gemini').value.trim(),
+      paystack: document.getElementById('iz-v-paystack').value.trim()
+    };
+    localStorage.setItem('izrai_keys', JSON.stringify(k));
+    localStorage.setItem('zai_keys', JSON.stringify(k));
+    alert('✅ Vault keys saved!');
+  };
+})();
+</script>
+
 </body></html>
