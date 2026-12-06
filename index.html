@@ -623,6 +623,7 @@ function izSaveDirectVault() {
           <input id="iz-v-groq" type="password" placeholder="Groq API Key (gsk_...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;">
           <input id="iz-v-gemini" type="password" placeholder="Gemini API Key (AIza...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;">
           <input id="iz-v-paystack" type="password" placeholder="Paystack Public Key (pk_...)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:12px;border-radius:10px;border:1px solid #334155;background:#020617;color:#fff;">
+          <button onclick="localStorage.setItem('izrai_owner_mode','true');sessionStorage.setItem('izrai_door1_open','owner_direct');location.href='admin.html'" style="width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:none;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">🛡️ Open Administration (admin.html)</button>
           <button onclick="izSaveVaultFast()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#10b981;color:#022c22;font-weight:700;cursor:pointer;">Save Vault Keys</button>
         `;
         box.prepend(panel);
