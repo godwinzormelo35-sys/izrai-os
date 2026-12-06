@@ -22,3 +22,29 @@ const CORES=[{id:"pulse",label:"Pulse",title:"IZRAi Pulse",role:"Social Timeline
 CORES.forEach(c=>ZAI.registerCore(c.id,c));
 window.addEventListener("DOMContentLoaded",()=>{if(!document.getElementById("iz-active-core-wrapper")){const w=document.createElement("div");w.id="iz-active-core-wrapper";w.style.cssText="max-width:960px;margin:10px auto;padding:12px;background:#111827;border:1px solid #1f2937;border-radius:12px;";w.innerHTML=`<div id="iz-active-core-header"></div><div id="iz-core-workspace-slot" style="margin-top:8px;"></div>`;document.body.insertBefore(w,document.body.children[1]||document.body.firstChild);}if(!document.getElementById("iz-7core-dock")){const d=document.createElement("nav");d.id="iz-7core-dock";d.style.cssText="position:fixed;bottom:0;left:0;right:0;height:60px;background:#0f172a;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(7,1fr);z-index:9999;";CORES.forEach(c=>{const b=document.createElement("button");b.dataset.izDock=c.id;b.textContent=c.label;b.style.cssText="background:none;border:none;color:#94a3b8;font-size:12px;min-height:44px;";b.onclick=()=>ZAI.switchCore(c.id);d.appendChild(b);});document.body.style.paddingBottom="76px";document.body.appendChild(d);}ZAI.switchCore("pulse");ZAI.updateState();});
 setInterval(()=>ZAI.updateState(),5000);
+
+// ZAI-UNIFIED-001 (K=10) Deterministic Star-Hub Event Bus (v39)
+if (window.ZAI && !window.ZAI.bus) {
+  window.ZAI.bus = { listeners: {}, routedCount: 0 };
+  window.ZAI.on = function(evt, fn) {
+    (this.bus.listeners[evt] = this.bus.listeners[evt] || []).push(fn);
+  };
+  window.ZAI.emit = function(evt, payload = {}) {
+    this.bus.routedCount++;
+    localStorage.setItem("zai_hub_routed", String(this.bus.routedCount));
+    (this.bus.listeners[evt] || []).forEach(fn => { try { fn(payload); } catch {} });
+    (this.bus.listeners["*"] || []).forEach(fn => { try { fn(evt, payload); } catch {} });
+  };
+
+  // Automatically flush Q(t) ring-buffer immediately when network gate β(t) opens
+  let prevBeta = window.ZAI.beta;
+  const origUpdate = window.ZAI.updateState.bind(window.ZAI);
+  window.ZAI.updateState = async function() {
+    await origUpdate();
+    if (prevBeta < 0.5 && this.beta >= 0.5 && window.ZAIVoiceSync) {
+      this.emit("NET_RECOVERED", { beta: this.beta, K: this.K });
+      window.ZAIVoiceSync.autoDrain();
+    }
+    prevBeta = this.beta;
+  };
+}
