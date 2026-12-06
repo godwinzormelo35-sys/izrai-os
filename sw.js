@@ -20,6 +20,7 @@ const ASSETS = [
   './cedi_vault.js',
   './vault_sheet.js',
   './resilience_shield.js',
+  './dprk_threat_shield.js',
   './auto_updater.js',
   './core1_pulse.js',
   './core2_lens.js',

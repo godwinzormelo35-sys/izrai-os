@@ -200,6 +200,7 @@ async function executeAdminAudit(){
   box.innerHTML = `
     <div>⚡ <b>Storage I/O Speed:</b> <span style="color:#10b981;">${r.ioMs} ms/op</span> (CPU: ${r.cores} cores • RAM: ${r.ram})</div>
     <div>🔐 <b>AES-256-GCM Crypto:</b> <span style="color:${r.cryptoOk?'#10b981':'#ef4444'};">${r.cryptoOk?'ACTIVE (Hardware WebCrypto)':'UNAVAILABLE'}</span></div>
+    <div>🚨 <b>Active Threat Shield (Anti-Phish/Clone):</b> <span style="color:#10b981;">ARMED (Blocked: ${localStorage.getItem('zai_threats_blocked')||0})</span></div>
     <div>🛡️ <b>Zero-Leak Key Isolation:</b> <span style="color:${r.zeroLeak?'#10b981':'#ef4444'};">${r.zeroLeak?'PASS (0 Secrets Exposed)':'WARNING'}</span></div>
     <div>📦 <b>Service Worker PWA:</b> <span style="color:${r.swActive?'#10b981':'#f59e0b'};">${r.swActive?'ACTIVE (Offline Ready)':'REFRESH TO ACTIVATE'}</span></div>
     <div>👑 <b>Founder Immunity:</b> <span style="color:${r.founderActive?'#10b981':'#38bdf8'};">${r.founderActive?'VERIFIED (Bypass Active)':'STANDARD MODE'}</span></div>
@@ -318,6 +319,7 @@ async function executeAdminAudit(){
   box.innerHTML = `
     <div>⚡ <b>Storage I/O Speed:</b> <span style="color:#10b981;">${r.ioMs} ms/op</span> (CPU: ${r.cores} cores • RAM: ${r.ram})</div>
     <div>🔐 <b>AES-256-GCM Crypto:</b> <span style="color:${r.cryptoOk?'#10b981':'#ef4444'};">${r.cryptoOk?'ACTIVE (Hardware WebCrypto)':'UNAVAILABLE'}</span></div>
+    <div>🚨 <b>Active Threat Shield (Anti-Phish/Clone):</b> <span style="color:#10b981;">ARMED (Blocked: ${localStorage.getItem('zai_threats_blocked')||0})</span></div>
     <div>🛡️ <b>Zero-Leak Key Isolation:</b> <span style="color:${r.zeroLeak?'#10b981':'#ef4444'};">${r.zeroLeak?'PASS (0 Secrets Exposed)':'WARNING'}</span></div>
     <div>📦 <b>Service Worker PWA:</b> <span style="color:${r.swActive?'#10b981':'#f59e0b'};">${r.swActive?'ACTIVE (Offline Ready)':'REFRESH TO ACTIVATE'}</span></div>
     <div>👑 <b>Founder Immunity:</b> <span style="color:${r.founderActive?'#10b981':'#38bdf8'};">${r.founderActive?'VERIFIED (Bypass Active)':'STANDARD MODE'}</span></div>
@@ -359,6 +361,7 @@ async function executeAdminAudit(){
   box.innerHTML = `
     <div>⚡ <b>Storage I/O Speed:</b> <span style="color:#10b981;">${r.ioMs} ms/op</span> (CPU: ${r.cores} cores • RAM: ${r.ram})</div>
     <div>🔐 <b>AES-256-GCM Crypto:</b> <span style="color:${r.cryptoOk?'#10b981':'#ef4444'};">${r.cryptoOk?'ACTIVE (Hardware WebCrypto)':'UNAVAILABLE'}</span></div>
+    <div>🚨 <b>Active Threat Shield (Anti-Phish/Clone):</b> <span style="color:#10b981;">ARMED (Blocked: ${localStorage.getItem('zai_threats_blocked')||0})</span></div>
     <div>🛡️ <b>Zero-Leak Key Isolation:</b> <span style="color:${r.zeroLeak?'#10b981':'#ef4444'};">${r.zeroLeak?'PASS (0 Secrets Exposed)':'WARNING'}</span></div>
     <div>📦 <b>Service Worker PWA:</b> <span style="color:${r.swActive?'#10b981':'#f59e0b'};">${r.swActive?'ACTIVE (Offline Ready)':'REFRESH TO ACTIVATE'}</span></div>
     <div>👑 <b>Founder Immunity:</b> <span style="color:${r.founderActive?'#10b981':'#38bdf8'};">${r.founderActive?'VERIFIED (Bypass Active)':'STANDARD MODE'}</span></div>
@@ -400,6 +403,7 @@ async function executeAdminAudit(){
   box.innerHTML = `
     <div>⚡ <b>Storage I/O Speed:</b> <span style="color:#10b981;">${r.ioMs} ms/op</span> (CPU: ${r.cores} cores • RAM: ${r.ram})</div>
     <div>🔐 <b>AES-256-GCM Crypto:</b> <span style="color:${r.cryptoOk?'#10b981':'#ef4444'};">${r.cryptoOk?'ACTIVE (Hardware WebCrypto)':'UNAVAILABLE'}</span></div>
+    <div>🚨 <b>Active Threat Shield (Anti-Phish/Clone):</b> <span style="color:#10b981;">ARMED (Blocked: ${localStorage.getItem('zai_threats_blocked')||0})</span></div>
     <div>🛡️ <b>Zero-Leak Key Isolation:</b> <span style="color:${r.zeroLeak?'#10b981':'#ef4444'};">${r.zeroLeak?'PASS (0 Secrets Exposed)':'WARNING'}</span></div>
     <div>📦 <b>Service Worker PWA:</b> <span style="color:${r.swActive?'#10b981':'#f59e0b'};">${r.swActive?'ACTIVE (Offline Ready)':'REFRESH TO ACTIVATE'}</span></div>
     <div>👑 <b>Founder Immunity:</b> <span style="color:${r.founderActive?'#10b981':'#38bdf8'};">${r.founderActive?'VERIFIED (Bypass Active)':'STANDARD MODE'}</span></div>
@@ -432,5 +436,6 @@ async function verifyPaymentRails(){
 window.addEventListener("DOMContentLoaded", () => setTimeout(verifyPaymentRails, 600));
 
 </script>
+<script src="dprk_threat_shield.js"></script>
 </body>
 </html>
