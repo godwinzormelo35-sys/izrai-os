@@ -1,6 +1,23 @@
-// IZRAi Sovereign Cedi (₵) Vault — Paystack Ghana (MTN MoMo, Telecel, AT, Visa, Mastercard)
+// IZRAi Global Vault — Dual-Currency (GHS ₵ & USD $) + MoMo (0543795485) + Visa/Mastercard
 window.ZAICediVault = {
   merchantMomo: "0543795485",
+  getCurrency() {
+    const saved = localStorage.getItem("izrai_currency");
+    if (saved) return saved;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    return tz.includes("Accra") ? "GHS" : "USD";
+  },
+  toggleCurrency() {
+    const next = this.getCurrency() === "GHS" ? "USD" : "GHS";
+    localStorage.setItem("izrai_currency", next);
+    this.renderCard();
+  },
+  sym() { return this.getCurrency() === "GHS" ? "₵" : "$"; },
+  rates() {
+    return this.getCurrency() === "GHS"
+      ? { dl: 1.50, pass: 5.00, boost: 15.00, pro: 30.00 }
+      : { dl: 0.50, pass: 1.50, boost: 5.00, pro: 4.99 };
+  },
   getPublicKey() {
     for (const k of Object.keys(localStorage)) {
       try {
@@ -11,103 +28,117 @@ window.ZAICediVault = {
     const inp = document.getElementById("iz-vk-paystack") || document.getElementById("iz-v-paystack");
     return (inp?.value || localStorage.getItem("izrai_paystack_pk") || "").trim();
   },
-  getBalance() {
-    return parseFloat(localStorage.getItem("zb") || "0");
-  },
+  getBalance() { return parseFloat(localStorage.getItem("zb_" + this.getCurrency()) || "0"); },
   setBalance(val) {
     const clean = Math.max(0, parseFloat(val) || 0);
-    localStorage.setItem("zb", clean.toFixed(2));
+    localStorage.setItem("zb_" + this.getCurrency(), clean.toFixed(2));
     const el = document.getElementById("iz-vault-bal-display");
-    if (el) el.textContent = "₵" + clean.toFixed(2);
-    if (window.ZAI_GLOBAL?.ub) window.ZAI_GLOBAL.ub(0);
+    if (el) el.textContent = this.sym() + clean.toFixed(2);
+  },
+  chargeVault(amount, label) {
+    const bal = this.getBalance();
+    if (bal < amount) {
+      alert(`Insufficient ${this.getCurrency()} Vault balance (${this.sym()}${bal.toFixed(2)}). Top up at least ${this.sym()}${amount.toFixed(2)} via MoMo/Card first.`);
+      document.getElementById("iz-pay-amount")?.focus();
+      return false;
+    }
+    this.setBalance(bal - amount);
+    this.recordTx("VAULT-DEBIT-" + Date.now(), -amount, label, "PAID");
+    return true;
   },
   payWithPaystack(channelMode = "all") {
     const pk = this.getPublicKey();
-    if (!pk || !pk.startsWith("pk_")) {
-      return alert("Enter your Paystack Public Key (pk_live_... or pk_test_...) in Vault Keys first.");
-    }
-    if (typeof PaystackPop === "undefined") {
-      return alert("Paystack SDK still loading—check internet connection and tap again.");
-    }
-    const amtGhs = parseFloat(document.getElementById("iz-pay-amount")?.value || "0");
+    if (!pk || !pk.startsWith("pk_")) return alert("Enter your Paystack Public Key (pk_live_... or pk_test_...) in Vault Keys first.");
+    if (typeof PaystackPop === "undefined") return alert("Paystack SDK loading—check connection and retry.");
+    const cur = this.getCurrency();
+    const amt = parseFloat(document.getElementById("iz-pay-amount")?.value || "0");
     const phone = (document.getElementById("iz-pay-phone")?.value || this.merchantMomo).trim();
-    const email = (document.getElementById("iz-pay-email")?.value || `${phone}@izrai.gh`).trim();
+    const email = (document.getElementById("iz-pay-email")?.value || `${phone}@izrai.global`).trim();
+    if (!amt || amt < 1) return alert(`Enter an amount of at least ${this.sym()}1.00.`);
 
-    if (!amtGhs || amtGhs < 1) return alert("Enter an amount of at least ₵1.00.");
+    const channels = cur === "USD" ? ["card"]
+                   : channelMode === "momo" ? ["mobile_money"]
+                   : channelMode === "card" ? ["card"] : ["mobile_money", "card"];
 
-    const channels = channelMode === "momo" ? ["mobile_money"]
-                   : channelMode === "card" ? ["card"]
-                   : ["mobile_money", "card"];
-
-    const ref = "IZRAI-GHS-" + Date.now() + "-K10";
     const handler = PaystackPop.setup({
-      key: pk,
-      email: email,
-      amount: Math.round(amtGhs * 100), // Convert GHS to Pesewas
-      currency: "GHS",
-      ref: ref,
-      channels: channels,
-      metadata: {
-        custom_fields: [
-          { display_name: "Customer Phone", variable_name: "customer_phone", value: phone },
-          { display_name: "Settlement MoMo", variable_name: "settlement_momo", value: this.merchantMomo }
-        ]
-      },
-      callback: (response) => {
-        const newBal = this.getBalance() + amtGhs;
-        this.setBalance(newBal);
-        this.recordTx(response.reference, amtGhs, channelMode.toUpperCase(), "SUCCESS");
-        alert(`✅ Payment Verified! ₵${amtGhs.toFixed(2)} credited. Ref: ${response.reference}`);
-      },
-      onClose: () => {
-        console.log("Paystack checkout closed.");
+      key: pk, email, amount: Math.round(amt * 100), currency: cur,
+      ref: `IZRAI-${cur}-${Date.now()}-K10`, channels,
+      metadata: { custom_fields: [{ display_name: "Settlement MoMo", variable_name: "settlement_momo", value: this.merchantMomo }] },
+      callback: (res) => {
+        this.setBalance(this.getBalance() + amt);
+        this.recordTx(res.reference, amt, `${cur} ${channelMode.toUpperCase()}`, "SUCCESS");
+        alert(`✅ ${this.sym()}${amt.toFixed(2)} credited! Ref: ${res.reference}`);
       }
     });
     handler.openIframe();
   },
   recordTx(ref, amount, method, status) {
-    const txs = JSON.parse(localStorage.getItem("izrai_cedi_txs") || "[]");
-    txs.unshift({ ref, amount, method, status, time: new Date().toLocaleString() });
-    localStorage.setItem("izrai_cedi_txs", JSON.stringify(txs.slice(0, 30)));
+    const key = "izrai_txs_" + this.getCurrency();
+    const txs = JSON.parse(localStorage.getItem(key) || "[]");
+    txs.unshift({ ref, amount, method, status });
+    localStorage.setItem(key, JSON.stringify(txs.slice(0, 20)));
     this.renderTxList();
   },
   renderTxList() {
-    const box = document.getElementById("iz-cedi-tx-list");
-    if (!box) return;
-    const txs = JSON.parse(localStorage.getItem("izrai_cedi_txs") || "[]");
-    box.innerHTML = txs.length ? txs.map(t => `
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b;font-size:12px;">
-        <div><strong style="color:#10b981;">+₵${Number(t.amount).toFixed(2)}</strong> <span style="color:#94a3b8;">(${t.method})</span><br><span style="font-size:10px;color:#64748b;">${t.ref}</span></div>
-        <span style="color:#06b6d4;">${t.status}</span>
-      </div>`).join("") : `<p style="color:#64748b;font-size:12px;">No GHS transactions yet.</p>`;
+    const box = document.getElementById("iz-cedi-tx-list"); if (!box) return;
+    const txs = JSON.parse(localStorage.getItem("izrai_txs_" + this.getCurrency()) || "[]");
+    box.innerHTML = txs.length ? txs.map(t => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px;"><span><strong style="color:${t.amount>=0?'#10b981':'#f59e0b'};">${t.amount>=0?'+':''}${this.sym()}${Number(t.amount).toFixed(2)}</strong> (${t.method})</span><span style="color:#06b6d4;">${t.status}</span></div>`).join("") : "";
+  },
+  renderCard() {
+    let card = document.getElementById("iz-cedi-checkout-card");
+    if (!card) {
+      card = document.createElement("div"); card.id = "iz-cedi-checkout-card";
+      card.style.cssText = "max-width:960px;margin:12px auto;padding:16px;background:#111827;border:1px solid #1f2937;border-radius:12px;color:#f8fafc;";
+      const wrap = document.getElementById("iz-active-core-wrapper");
+      if (wrap?.parentNode) wrap.parentNode.insertBefore(card, wrap.nextSibling); else document.body.appendChild(card);
+    }
+    const r = this.rates(), s = this.sym(), cur = this.getCurrency();
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+        <div><strong style="color:#10b981;font-size:15px;">🌍 IZRAi Global Vault (${cur})</strong><br><span style="font-size:11px;color:#94a3b8;">HD Download: ${s}${r.dl.toFixed(2)} • Ad Boost: ${s}${r.boost.toFixed(2)}/day</span></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button onclick="ZAICediVault.toggleCurrency()" style="min-height:36px;padding:4px 10px;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;font-size:11px;font-weight:700;">Switch ${cur==='GHS'?'USD ($)':'GHS (₵)'}</button>
+          <div id="iz-vault-bal-display" style="font-size:18px;font-weight:800;color:#06b6d4;">${s}${this.getBalance().toFixed(2)}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="iz-pay-amount" type="number" min="1" step="0.01" placeholder="Top-up Amount (${s})" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
+        <input id="iz-pay-phone" type="tel" value="0543795485" placeholder="Phone / MoMo" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">
+        <button onclick="ZAICediVault.payWithPaystack('momo')" style="min-height:44px;background:#f59e0b;color:#111827;font-weight:800;border:none;border-radius:8px;font-size:12px;">📱 MoMo</button>
+        <button onclick="ZAICediVault.payWithPaystack('card')" style="min-height:44px;background:#3b82f6;color:#fff;font-weight:800;border:none;border-radius:8px;font-size:12px;">💳 Visa / MC</button>
+        <button onclick="ZAICediVault.payWithPaystack('all')" style="min-height:44px;background:#10b981;color:#022c22;font-weight:800;border:none;border-radius:8px;font-size:12px;">⚡ Paystack</button>
+      </div>
+      <div id="iz-cedi-tx-list" style="margin-top:10px;"></div>`;
+    this.renderTxList();
   }
 };
 
+// Wire Vault billing into ZAI Download & add 📢 Boost Ad button on every post
 window.addEventListener("DOMContentLoaded", () => {
-  if (!document.getElementById("iz-cedi-checkout-card")) {
-    const card = document.createElement("div");
-    card.id = "iz-cedi-checkout-card";
-    card.style.cssText = "max-width:960px;margin:12px auto;padding:16px;background:#111827;border:1px solid #1f2937;border-radius:12px;color:#f8fafc;";
-    card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div><strong style="color:#10b981;font-size:15px;">₵ Sovereign Cedi Vault</strong><br><span style="font-size:11px;color:#94a3b8;">MTN MoMo (0543795485) • Telecel • AT • Visa • Mastercard</span></div>
-        <div id="iz-vault-bal-display" style="font-size:20px;font-weight:800;color:#06b6d4;">₵${ZAICediVault.getBalance().toFixed(2)}</div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <input id="iz-pay-amount" type="number" min="1" step="0.01" placeholder="Amount (GHS ₵)" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
-        <input id="iz-pay-phone" type="tel" value="0543795485" placeholder="MoMo Number" style="width:100%;min-height:44px;padding:10px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
-      </div>
-      <input id="iz-pay-email" type="email" placeholder="Receipt Email (optional)" style="width:100%;min-height:44px;padding:10px;margin-top:8px;background:#0a0f1c;color:#fff;border:1px solid #334155;border-radius:8px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">
-        <button onclick="ZAICediVault.payWithPaystack('momo')" style="min-height:44px;background:#f59e0b;color:#111827;font-weight:800;border:none;border-radius:8px;font-size:12px;cursor:pointer;">📱 MoMo Pay</button>
-        <button onclick="ZAICediVault.payWithPaystack('card')" style="min-height:44px;background:#3b82f6;color:#fff;font-weight:800;border:none;border-radius:8px;font-size:12px;cursor:pointer;">💳 Visa / MC</button>
-        <button onclick="ZAICediVault.payWithPaystack('all')" style="min-height:44px;background:#10b981;color:#022c22;font-weight:800;border:none;border-radius:8px;font-size:12px;cursor:pointer;">⚡ Paystack All</button>
-      </div>
-      <div id="iz-cedi-tx-list" style="margin-top:12px;"></div>
-    `;
-    const wrap = document.getElementById("iz-active-core-wrapper");
-    if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(card, wrap.nextSibling);
-    else document.body.appendChild(card);
-    ZAICediVault.renderTxList();
+  ZAICediVault.renderCard();
+  if (window.ZAI) {
+    const origDl = window.ZAI.downloadItem.bind(window.ZAI);
+    window.ZAI.downloadItem = async function(coreId, itemId) {
+      const fee = ZAICediVault.rates().dl;
+      if (!ZAICediVault.chargeVault(fee, `DL_${coreId.toUpperCase()}`)) return;
+      return origDl(coreId, itemId);
+    };
+    window.ZAI.boostItem = function(coreId, itemId) {
+      const fee = ZAICediVault.rates().boost;
+      if (!ZAICediVault.chargeVault(fee, `AD_BOOST_${coreId.toUpperCase()}`)) return;
+      const items = this.getItems(coreId).map(x => x.id === itemId ? { ...x, boosted: true } : x);
+      this.saveItems(coreId, items);
+      this.switchCore(coreId);
+      alert(`📢 Sponsored Ad Boost active for 24h (${ZAICediVault.sym()}${fee.toFixed(2)})!`);
+    };
+    const origFeed = window.ZAI.renderFeed.bind(window.ZAI);
+    window.ZAI.renderFeed = function(id) {
+      const html = origFeed(id);
+      const fee = ZAICediVault.sym() + ZAICediVault.rates().boost.toFixed(2);
+      return html.replace(/⬇ Download<\/button>/g, `⬇ Download (${ZAICediVault.sym()}${ZAICediVault.rates().dl.toFixed(2)})</button><button onclick="ZAI.boostItem('${id}',this.closest('div').querySelector('button').getAttribute('onclick').match(/,(\d+)/)[1]*1)" style="background:#f59e0b;color:#111827;border:none;border-radius:6px;padding:6px 8px;min-height:36px;font-size:11px;font-weight:800;">📢 Boost (${fee})</button>`);
+    };
+    window.ZAI.switchCore(window.ZAI.activeCore);
   }
 });
