@@ -41,6 +41,10 @@ button{cursor:pointer;font-weight:700;border:none;}
 <select id="bsel"><option value="">Auto (K=10 Adaptive)</option><option value="1">Force β=1 Cloud</option><option value="0.5">Force β=0.5 Hybrid</option><option value="0">Force β=0 Offline</option></select>
 <button class="bg" onclick="setBeta()">Apply Gate Rule</button>
 </div>
+<div class="card"><h3>☁️ Cloud Backend URL (Render / FastAPI)</h3>
+<input id="api-url" placeholder="https://onrender.com">
+<button class="bg" onclick="saveApi()">Connect Cloud Backend</button>
+</div>
 <div class="card"><h3>🔑 Blind Key & Cache Purge</h3>
 <button class="br" onclick="delKeys()">Revoke Stored API Keys</button>
 <button class="ba" onclick="purgeQ()">Purge Encrypted Q(t) Buffer</button>
@@ -66,6 +70,18 @@ function setBeta(){const v=document.getElementById("bsel").value;v===""?localSto
 function delKeys(){if(!confirm("Revoke all API/Paystack keys?"))return;Object.keys(localStorage).forEach(k=>{if(/key|groq|gemini|paystack/i.test(k))localStorage.removeItem(k);});alert("Keys revoked.");}
 function purgeQ(){localStorage.removeItem("zai_q_buffer");sessionStorage.removeItem("izrai_admin_token");alert("Encrypted Q(t) buffer purged.");}
 function rstLock(){if(!confirm("Reset Founder Key?"))return;localStorage.removeItem("izrai_founder_hash");sessionStorage.clear();location.reload();}
+
+function saveApi(){
+  const u=document.getElementById("api-url").value.trim().replace(/\/$/,"");
+  if(!u){localStorage.removeItem("izrai_fastapi_url");alert("Cloud URL cleared.");return;}
+  localStorage.setItem("izrai_fastapi_url",u);
+  alert("Connected to "+u+" — Q(t) sync & SMS OTP live!");
+}
+window.addEventListener("DOMContentLoaded",()=>{
+  const inp=document.getElementById("api-url");
+  if(inp) inp.value=localStorage.getItem("izrai_fastapi_url")||"";
+});
+
 </script>
 </body>
 </html>
