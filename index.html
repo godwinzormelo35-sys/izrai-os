@@ -127,7 +127,16 @@
       direct: { title:'🔗 ZorMeLo Direct (Lane 5)', html:'<div class="feed-item"><div style="display:flex;justify-content:space-between;"><span class="tag" id="p2pState">P2P READY</span><span style="font-size:10px;color:#38bdf8;">AES-GCM-256</span></div><div class="row" style="margin-top:8px;"><button type="button" class="btn-outline" onclick="createP2POffer()">1. Create</button><button type="button" class="btn-outline" onclick="toggleLocalMatrix()">🔲 Matrix</button><button type="button" class="btn-outline" onclick="shareOrCopyP2P()">📤 Copy</button><button type="button" class="btn-outline" onclick="acceptP2PSignal()">2. Link</button></div><div id="matrixBox" style="display:none;text-align:center;background:#0b111e;padding:10px;border-radius:10px;margin-bottom:8px;"><canvas id="localMatrixCanvas" width="160" height="160"></canvas></div><textarea id="p2pBox" rows="2" style="margin-bottom:0;" placeholder="Tap 1. Create, Copy, or paste peer code & tap 2. Link..."></textarea></div><div id="chatLog" class="feed-item" style="max-height:180px;overflow-y:auto;"><span class="tag">AES-256</span><strong>Zero-Disk Encrypted Chat</strong></div><div class="row"><input id="chatInput" style="margin-bottom:0;" placeholder="Secret message..." /><button type="button" class="pill" id="burnBtn" onclick="toggleBurnMode()">🔥 Off</button><button type="button" class="btn-install" onclick="sendChat()">Send</button></div><button type="button" class="btn-outline" style="width:100%;" id="voiceBtn" onclick="toggleVoiceNote()">🎙️ Record RAM Voice Note</button>' },
       tube: { title:'📺 ZorMeLo Tube • Adaptive Stream', html:'<div class="feed-item"><div style="display:flex;justify-content:space-between;"><span class="tag" id="tubeQualityTag">ENGINE-LOCKED (β=1.0)</span><span style="font-size:10px;color:#38bdf8;" id="tubeFpsTag">60 FPS • 0B DISK</span></div><canvas id="tubeCanvas" width="320" height="110" style="width:100%;height:110px;background:#0b111e;border-radius:8px;margin-top:8px;border:1px solid #1e293b;"></canvas><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-install" onclick="setTubeMode(\'VIDEO\')">🎬 HD Motion</button><button type="button" class="btn-outline" onclick="setTubeMode(\'AUDIO\')">🎧 Audio Saver</button></div></div>' },
       search: { title:'🔍 ZorMeLo Search (Lane 7)', html:'<div class="row"><input id="omniInput" style="margin-bottom:0;" placeholder="Search all 7 cores or /wipe, /vault, /admin..." oninput="runOmniSearch()" /><button type="button" class="btn-outline" onclick="voiceOmniSearch()">🎤</button></div><div class="row"><button type="button" class="pill active" onclick="setSearchScope(\'ALL\',this)">All 7 Cores</button><button type="button" class="pill" onclick="setSearchScope(\'WORLD\',this)">World</button><button type="button" class="pill" onclick="setSearchScope(\'PULSE\',this)">Pulse</button><button type="button" class="pill" onclick="setSearchScope(\'CMD\',this)">/Cmds</button></div><div id="searchRes"><div class="feed-item"><span class="tag">AI SEARCH</span><strong>Cross-Core RAM Index Active</strong><p style="margin-top:4px;color:#94a3b8;">Search Accra, Market, or run /wipe, /vault, /admin, /lens.</p></div></div>' },
-      zai: { title:'🌐 ZAi UNIVERSAL • U(Ai) Hub', html:'<div class="feed-item" style="text-align:center;border-color:#38bdf8;"><span class="tag">U(Ai) • FOR EVERYTHING, EVERYONE, EVERYWHERE</span><strong style="display:block;margin-top:6px;">ZAi UNIVERSAL</strong></div><div id="zaiDomainGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div><div id="zaiDomainDetail" class="feed-item"><span class="tag">SELECT SECTOR</span>Tap any ZAi Universal domain above.</div>' },
+      zai: {
+        title:'🌐 ZAi UNIVERSAL • U(Ai) Master Hub',
+        html:'<div class="feed-item" style="text-align:center;border-color:#38bdf8;">' +
+               '<span class="tag">U(Ai) • FOR EVERYTHING, EVERYONE, EVERYWHERE</span>' +
+               '<canvas id="zaiRadialCanvas" width="320" height="170" style="width:100%;height:170px;background:#070d19;border-radius:10px;margin-top:8px;border:1px solid #1e293b;"></canvas>' +
+               '<p style="font-size:10.5px;color:#94a3b8;margin-top:5px;">32 Universal Domains &amp; Tools • Tap any sector for 10-Part Knowledge Brief</p>' +
+             '</div>' +
+             '<div id="zaiDomainGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;"></div>' +
+             '<div id="zaiDomainDetail" class="feed-item"><span class="tag">U(Ai) CORE READY</span>Tap any of the 32 ZAi Universal nodes above to generate a 10-part report or launch its active core.</div>'
+      },
       admin: { title:'🛡️ Admin Master Control Console', html:'<div class="feed-item" style="border-color:#10b981;"><span class="tag">ADMIN ROOT</span><strong>7×IZRAi×ZUF Master Override</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="pill active" onclick="setAdminGate(null,this)">Auto</button><button type="button" class="pill" onclick="setAdminGate(1.0,this)">β=1.0</button><button type="button" class="pill" onclick="setAdminGate(0.5,this)">β=0.5</button><button type="button" class="pill" onclick="setAdminGate(0.0,this)">Lock 0.0</button></div></div><div class="feed-item"><span class="tag">7-CORE SWITCHES</span><div id="adminCoreGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"></div></div><div class="feed-item"><span class="tag">ADMIN 10-API MATRIX (K=10)</span><div id="vaultMatrix" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;font-family:monospace;font-size:10px;color:#94a3b8;"></div></div><button type="button" class="btn-install" style="width:100%;" onclick="rotateVaultAndWipe()">⚡ Rotate 10 Keys + SHA-256 Scrub</button>' },
       account: { title:'🔐 Customer Vault & Multi-Currency Wallet', html:'<div class="feed-item" style="border-color:#10b981;"><div style="display:flex;justify-content:space-between;"><span class="tag">0B DISK • AES-256 VAULT</span><span style="font-size:10px;color:#38bdf8;">GMT LIVE</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"><div style="background:#0b111e;padding:8px;border-radius:8px;border:1px solid #1e293b;"><span style="font-size:10px;color:#94a3b8;">GHS (Accra, GH)</span><strong style="display:block;font-size:15px;color:#10b981;" id="balGHS">₵ 2,500.00</strong></div><div style="background:#0b111e;padding:8px;border-radius:8px;border:1px solid #1e293b;"><span style="font-size:10px;color:#94a3b8;">USD (Global)</span><strong style="display:block;font-size:15px;color:#38bdf8;" id="balUSD">$ 420.00</strong></div></div><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="convertGhsUsd()">💱 Convert ₵100 → $</button><button type="button" class="btn-outline" onclick="topUpVault()">➕ Top Up RAM</button></div></div><div class="feed-item"><span class="tag">API-10 • INSTANT SEND / SETTLE</span><div class="row" style="margin-top:8px;"><select id="globalCurr" style="width:32%;margin-bottom:0;"><option value="GHS">GHS (₵)</option><option value="USD">USD ($)</option></select><select id="momoNet" style="margin-bottom:0;"><option>MTN MoMo (Accra, Ghana)</option><option>Telecel Cash / ATMoney</option><option>Global Card / SWIFT</option></select></div><input id="momoRecipient" placeholder="Recipient Phone / Account ID..." /><div class="row" style="margin-bottom:0;"><input id="momoAmt" type="number" style="margin-bottom:0;" placeholder="Amount..." /><button type="button" class="btn-install" onclick="settleMomo()">🌍 Send</button></div></div><div class="feed-item" style="max-height:150px;overflow-y:auto;"><span class="tag">GMT LEDGER</span><div id="momoReceipt" style="margin-top:6px;font-size:11px;color:#cbd5e1;">No transactions yet in current RAM session.</div></div>' },
       diag: { title:'⚙️ Engine Telemetry', html:'<div class="feed-item"><span class="tag">PROTECTED KERNEL</span><strong>Accra, Ghana Benchmark: 22,237.8 b/t</strong><div style="margin-top:4px;font-size:11px;color:#38bdf8;">Resistance Ω_eff(t): <strong id="diagOmega">12.5 Ω</strong></div></div><div class="feed-item"><strong>Packet Loss: <span id="lossVal">0.35</span></strong><input type="range" min="0" max="1" step="0.05" value="0.35" oninput="pLoss=parseFloat(this.value);document.getElementById(\'lossVal\').textContent=pLoss.toFixed(2);runSuperEngine()" /></div>' }
@@ -140,20 +149,101 @@
       { scope:'CMD', title:'/admin — Admin Master Console', desc:'Opens Security Gate & 10-API Matrix.', action:"openScreen('admin')" }
     ];
     const ZAI_DOMAINS = [
-      { name:'🔬 All Sciences', sub:'Physics, Chemistry, Biology', lane:'search' },
-      { name:'💻 Technology & AI', sub:'Computers, Phones, Robots', lane:'pulse' },
-      { name:'🛡️ Security & Army', sub:'Cyber Security, Privacy', lane:'admin' },
-      { name:'⚖️ Law & Politics', sub:'Governance, Global Policy', lane:'world' },
-      { name:'💰 Business & Money', sub:'Trade, Finance, Settlement', lane:'account' },
-      { name:'🏥 Health & Food', sub:'Medicine, Nutrition, Care', lane:'search' },
-      { name:'🌾 Agriculture & Ocean', sub:'Farming, Forest, Weather', lane:'world' },
-      { name:'⚡ Energy & Transport', sub:'Solar, Power, Mobility', lane:'pulse' },
-      { name:'🎓 School & Knowledge', sub:'Languages, Books, Research', lane:'search' },
-      { name:'🎨 Culture, Music & Art', sub:'Media, Design, Sports', lane:'tube' },
-      { name:'👨‍👩‍👧 Family & Home', sub:'Children, Community', lane:'direct' },
-      { name:'🌍 All Countries', sub:'Accra, Ghana → Worldwide', lane:'world' }
+      { name:'🔬 All Sciences', topic:'Science', lane:'search' },
+      { name:'🌍 All Countries', topic:'Geography', lane:'world' },
+      { name:'🗣️ All Languages', topic:'Language', lane:'talk' },
+      { name:'📲 All Platforms', topic:'Internet', lane:'direct' },
+      { name:'📚 All Knowledge', topic:'Library', lane:'search' },
+      { name:'🧬 All Life', topic:'Biology', lane:'search' },
+      { name:'💻 Technology', topic:'Technology', lane:'pulse' },
+      { name:'🛡️ Security', topic:'Cybersecurity', lane:'admin' },
+      { name:'🎖️ Army', topic:'Defense', lane:'admin' },
+      { name:'💼 Business', topic:'Business', lane:'account' },
+      { name:'🤝 Trade', topic:'Trade', lane:'account' },
+      { name:'💰 Money', topic:'Money', lane:'account' },
+      { name:'🏛️ Politics', topic:'Politics', lane:'world' },
+      { name:'⚖️ Law', topic:'Law', lane:'world' },
+      { name:'📜 History', topic:'History', lane:'search' },
+      { name:'🗺️ Geography', topic:'Geography', lane:'world' },
+      { name:'🌦️ Weather', topic:'Weather', lane:'pulse' },
+      { name:'📰 News', topic:'Journalism', lane:'pulse' },
+      { name:'🎭 Culture', topic:'Culture', lane:'world' },
+      { name:'🎨 Art & Design', topic:'Art', lane:'lens' },
+      { name:'🎵 Music Maker', topic:'Music', lane:'tube' },
+      { name:'🎬 Photo/Video', topic:'Photography', lane:'lens' },
+      { name:'🎓 School', topic:'Education', lane:'search' },
+      { name:'👨‍👩‍👧 Family', topic:'Family', lane:'direct' },
+      { name:'🧒 Children', topic:'Childhood', lane:'direct' },
+      { name:'🕊️ Religion', topic:'Religion', lane:'world' },
+      { name:'🌲 Forest', topic:'Forest', lane:'world' },
+      { name:'🌊 Ocean', topic:'Ocean', lane:'world' },
+      { name:'🚀 Space', topic:'Space', lane:'search' },
+      { name:'🌾 Agriculture', topic:'Agriculture', lane:'world' },
+      { name:'⚡ Energy', topic:'Solar', lane:'pulse' },
+      { name:'🚄 Transport', topic:'Transport', lane:'pulse' },
+      { name:'🏥 Health', topic:'Medicine', lane:'search' },
+      { name:'🍲 Food', topic:'Nutrition', lane:'world' },
+      { name:'⚽ Sports', topic:'Sports', lane:'tube' },
+      { name:'🏠 Home', topic:'Architecture', lane:'direct' }
     ];
-    function openScreen(k){ const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) return alert(ramApiVault[map[k]].id+' is locked in Admin.'); laneLoad[map[k]]=Math.min(99,laneLoad[map[k]]+10); qLoad+=2.5; } document.getElementById('launcherGrid').style.display='none'; const s=document.getElementById('activeScreen'); s.classList.add('active'); s.innerHTML='<div class="screen-head"><strong>'+SCREENS[k].title+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='account') syncWalletUI(); if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); } if(k==='zai') renderZaiMatrix(); }
+
+    function drawZaiRadialHub(){
+      const cv = document.getElementById('zaiRadialCanvas');
+      if(!cv) return;
+      const ctx = cv.getContext('2d'), cx = cv.width / 2, cy = cv.height / 2;
+      ctx.fillStyle = '#070d19';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      const count = 24;
+      for(let i = 0; i < count; i++){
+        const ang = (i / count) * Math.PI * 2;
+        const rx = cx + Math.cos(ang) * 128, ry = cy + Math.sin(ang) * 66;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(56,189,248,0.45)' : 'rgba(16,185,129,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+        ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#10b981';
+        ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('ZAi U(Ai)', cx, cy - 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '9px system-ui';
+      ctx.fillText('UNIVERSAL', cx, cy + 11);
+    }
+
+    function renderZaiMatrix(){
+      drawZaiRadialHub();
+      const g = document.getElementById('zaiDomainGrid');
+      if(!g) return;
+      g.innerHTML = ZAI_DOMAINS.map(function(d, i){
+        return '<button type="button" onclick="selectZaiDomain(' + i + ')" style="background:#0f172a;border:1px solid #233047;border-radius:8px;padding:7px 5px;cursor:pointer;text-align:center;"><strong style="font-size:10.5px;display:block;color:#f8fafc;">' + d.name + '</strong></button>';
+      }).join('');
+    }
+
+    function selectZaiDomain(i){
+      const d = ZAI_DOMAINS[i];
+      document.getElementById('zaiDomainDetail').innerHTML =
+        '<span class="tag">U(Ai) • ' + gmtNow() + '</span><strong>' + d.name + '</strong>' +
+        '<div class="row" style="margin-top:8px;margin-bottom:0;">' +
+          '<button type="button" class="btn-install" onclick="launchZai10Part('' + d.topic + '')">📘 10-Part Search Brief</button>' +
+          '<button type="button" class="btn-outline" onclick="openScreen('' + d.lane + '')">⚡ Open Core</button>' +
+        '</div>';
+    }
+
+    function launchZai10Part(topic){
+      openScreen('search');
+      setTimeout(function(){
+        const inp = document.getElementById('omniInput');
+        if(inp){ inp.value = topic; runOmniSearch(); }
+      }, 60);
+    }
+
+        function openScreen(k){ const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) return alert(ramApiVault[map[k]].id+' is locked in Admin.'); laneLoad[map[k]]=Math.min(99,laneLoad[map[k]]+10); qLoad+=2.5; } document.getElementById('launcherGrid').style.display='none'; const s=document.getElementById('activeScreen'); s.classList.add('active'); s.innerHTML='<div class="screen-head"><strong>'+SCREENS[k].title+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='account') syncWalletUI(); if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); } if(k==='zai') renderZaiMatrix(); }
     function goHome(){ document.getElementById('activeScreen').classList.remove('active'); document.getElementById('launcherGrid').style.display='grid'; }
     function syncWalletUI(){ const g=document.getElementById('balGHS'),u=document.getElementById('balUSD'); if(g) g.textContent='₵ '+walletGHS.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); if(u) u.textContent='$ '+walletUSD.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     function convertGhsUsd(){ if(walletGHS<100) return alert('Need at least ₵100.'); walletGHS-=100; walletUSD+=(100/15.80); syncWalletUI(); logVaultTx('Converted ₵100.00 → $'+(100/15.80).toFixed(2)); }
