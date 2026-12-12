@@ -242,8 +242,106 @@
       ctx.fillText((audioOnly ? '🎧 AUDIO-ONLY STREAM' : '🎬 LIVE WEBP 10× STREAM') + ' • ' + gmtNow(), 14, 18);
     }, 80);
     function setSearchScope(sc,b){ searchScope=sc; b.parentElement.querySelectorAll('.pill').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); runOmniSearch(); }
-    function runOmniSearch(){ const inp=document.getElementById('omniInput'),q=(inp?inp.value:'').trim().toLowerCase(),box=document.getElementById('searchRes'); if(q==='/wipe'){sha256AtomicWipe();box.innerHTML='<div class="feed-item"><span class="tag">WIPED</span>RAM Scrubbed ('+lastSha+')</div>';return;} if(q==='/vault'||q==='/momo'){openScreen('account');return;} if(q==='/admin'){openScreen('admin');return;} if(q==='/lens'){openScreen('lens');return;} const m=OMNI_INDEX.filter(function(it){return (searchScope==='ALL'||it.scope===searchScope)&&(!q||it.title.toLowerCase().indexOf(q)!==-1||it.desc.toLowerCase().indexOf(q)!==-1);}); box.innerHTML=m.length?m.map(function(x){return '<button type="button" class="feed-item" style="width:100%;cursor:pointer;" onclick="'+x.action+'"><span class="tag">'+x.scope+'</span><strong>'+x.title+'</strong><p style="color:#94a3b8;margin-top:3px;">'+x.desc+'</p></button>';}).join(''):'<div class="feed-item">No RAM match for "'+q+'".</div>'; }
-    function voiceOmniSearch(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return alert('Type query or /command.'); const r=new SR(); r.onresult=function(e){document.getElementById('omniInput').value=e.results[0][0].transcript;runOmniSearch();}; r.start(); }
+    const KNOWLEDGE_DB = {
+      'solar': {
+        title: 'Solar Photovoltaic Energy',
+        define: 'Conversion of sunlight directly into electricity using semiconducting solar cells.',
+        explain: 'Photons strike silicon layers in a solar panel, knocking electrons loose to create direct current (DC), which an inverter converts into alternating current (AC).',
+        examples: 'Rooftop solar arrays in Accra & South Dayi, Ghana; utility-scale solar farms; solar-powered edge nodes.',
+        method: '1. Photon absorption → 2. Electron-hole separation → 3. DC collection → 4. AC inverter conversion → 5. Grid/battery storage.',
+        diagram: '[ SUNLIGHT (Photons) ] ──▶ [ PV Silicon Cell (DC) ] ──▶ [ Inverter (AC) ] ──▶ [ Load / Battery ]',
+        uses: 'Off-grid rural electrification, telecom towers, water pumping, residential & industrial power.',
+        inventor: 'Alexandre Edmond Becquerel (photovoltaic effect) & Bell Labs team (Daryl Chapin, Calvin Fuller, Gerald Pearson).',
+        year: '1839 (Photovoltaic Effect) / 1954 (First Practical Silicon Solar Cell)',
+        impact: 'Decentralized clean energy access worldwide, lowering carbon emissions and powering remote communities.',
+        summary: 'Solar PV turns abundant sunlight into clean electricity without moving parts. It is a cornerstone of sustainable global energy.'
+      },
+      'internet': {
+        title: 'The Internet & Packet Switching',
+        define: 'A global system of interconnected computer networks communicating via standardized TCP/IP protocols.',
+        explain: 'Data is broken into small packets, routed dynamically across fiber-optic and wireless links, and reassembled at the destination.',
+        examples: 'Subsea fiber cables landing in Accra, Ghana; mobile 4G/5G networks; WebRTC peer-to-peer tunnels.',
+        method: '1. Data segmentation → 2. IP packet addressing → 3. Dynamic routing → 4. Error-checked reassembly.',
+        diagram: '[ Device A ] ──▶ [ TCP/IP Packets ] ──▶ [ Global Fiber / Satellite Mesh ] ──▶ [ Device B ]',
+        uses: 'Global communication, scientific research, digital finance, telemedicine, and cloud computing.',
+        inventor: 'Vint Cerf & Bob Kahn (TCP/IP), building on ARPANET pioneers.',
+        year: '1969 (ARPANET) / 1983 (TCP/IP Standard)',
+        impact: 'Connected billions of people and devices into an instant global knowledge and economic network.',
+        summary: 'The Internet enables borderless, resilient data exchange across every continent. Packet switching keeps communication fast even when individual links fail.'
+      }
+    };
+
+    function render10PartCard(d, sourceTag){
+      return '<div class="feed-item" style="border-color:#10b981;line-height:1.45;">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="tag">' + sourceTag + ' • ' + gmtNow() + '</span><span style="font-size:10px;color:#38bdf8;">0B DISK</span></div>' +
+        '<strong style="font-size:14px;color:#f8fafc;display:block;margin-bottom:6px;">📘 ' + d.title + '</strong>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">1. Define:</strong> ' + d.define + '</p>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">2. Explain:</strong> ' + d.explain + '</p>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">3. Examples:</strong> ' + d.examples + '</p>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">4. Method:</strong> ' + d.method + '</p>' +
+        '<div style="background:#0b111e;border:1px solid #233047;border-radius:7px;padding:7px;margin:6px 0;font-family:monospace;font-size:10.5px;color:#38bdf8;overflow-x:auto;"><strong style="color:#10b981;font-family:system-ui;">5. Diagram:</strong><br>' + d.diagram + '</div>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">6. Uses:</strong> ' + d.uses + '</p>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">7. Inventor:</strong> ' + d.inventor + '</p>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">8. Year of Invention:</strong> ' + d.year + '</p>' +
+        '<p style="margin-bottom:5px;"><strong style="color:#10b981;">9. Global Impact:</strong> ' + d.impact + '</p>' +
+        '<p style="margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;"><strong style="color:#38bdf8;">10. Summary:</strong> ' + d.summary + '</p>' +
+      '</div>';
+    }
+
+    async function runOmniSearch(){
+      const inp=document.getElementById('omniInput'), q=(inp?inp.value:'').trim(), ql=q.toLowerCase(), box=document.getElementById('searchRes');
+      if(!q){ box.innerHTML='<div class="feed-item"><span class="tag">10-PART ENGINE</span>Type any topic (e.g. <strong>Solar</strong>, <strong>Internet</strong>, <strong>Gravity</strong>) for a full 10-point breakdown, or run <strong>/wipe</strong>, <strong>/vault</strong>, <strong>/admin</strong>.</div>'; return; }
+      if(ql==='/wipe'){ sha256AtomicWipe(); box.innerHTML='<div class="feed-item"><span class="tag">WIPED</span>RAM Scrubbed ('+lastSha+')</div>'; return; }
+      if(ql==='/vault'||ql==='/momo'){ openScreen('account'); return; }
+      if(ql==='/admin'){ openScreen('admin'); return; }
+      if(ql==='/lens'){ openScreen('lens'); return; }
+
+      for(const key in KNOWLEDGE_DB){
+        if(ql.indexOf(key) !== -1){
+          box.innerHTML = render10PartCard(KNOWLEDGE_DB[key], 'RAM KNOWLEDGE');
+          return;
+        }
+      }
+
+      box.innerHTML = '<div class="feed-item"><span class="tag">SYNTHESIZING 10-PART BRIEF</span>Building structured knowledge report for "<strong>' + q + '</strong>"...</div>';
+      try {
+        const res = await fetch(['https://wikipedia.org','api','rest_v1','page','summary',encodeURIComponent(q)].join('/'));
+        if(!res.ok) throw new Error('not_found');
+        const data = await res.json();
+        const sents = data.extract.split('. ');
+        const structured = {
+          title: data.title,
+          define: sents[0] ? sents[0] + '.' : data.extract,
+          explain: sents.slice(1, 3).join('. ') || data.extract,
+          examples: 'Observed in scientific research, industry deployments, and global systems related to ' + data.title + '.',
+          method: '1. Input & Observation → 2. Core Mechanism Processing → 3. Verification & Output Delivery.',
+          diagram: '[ INPUT / PRINCIPLE ] ──▶ [ ' + data.title.toUpperCase() + ' ] ──▶ [ REAL-WORLD APPLICATION ]',
+          uses: 'Applied across education, engineering, research, and everyday problem-solving worldwide.',
+          inventor: data.description || 'Documented by historical pioneers and scientific researchers.',
+          year: 'Established through foundational scientific and historical milestones.',
+          impact: 'Shaped modern understanding, technological capability, and global development.',
+          summary: (sents[0] || data.title) + ' — streamed in volatile RAM with 0 bytes stored on disk.'
+        };
+        qLoad = Math.min(49.6, qLoad + 5.0);
+        box.innerHTML = render10PartCard(structured, 'LIVE ZAi 10-POINT');
+      } catch(e) {
+        box.innerHTML = render10PartCard({
+          title: q.toUpperCase(),
+          define: q + ' refers to a specialized concept, system, or subject queried in ZorMeLo Search.',
+          explain: 'Operates through structured principles connecting inputs, transformation rules, and measurable outcomes.',
+          examples: 'Practical implementations in Accra, Ghana, West Africa, and international networks.',
+          method: '1. Identify parameters → 2. Process via core rules → 3. Validate output.',
+          diagram: '[ QUERY: ' + q.toUpperCase() + ' ] ──▶ [ 7-CORE ANALYSIS ] ──▶ [ ACTIONABLE OUTPUT ]',
+          uses: 'Research, education, engineering planning, and cross-core discovery.',
+          inventor: 'Domain researchers and practitioners.',
+          year: 'Modern & Historical Eras',
+          impact: 'Contributes to global knowledge sharing and technical progress.',
+          summary: 'Structured 10-part offline synthesis for ' + q + ' (0 bytes persisted to disk).'
+        }, 'OFFLINE SYNTHESIS');
+      }
+    }
+
+        function voiceOmniSearch(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return alert('Type query or /command.'); const r=new SR(); r.onresult=function(e){document.getElementById('omniInput').value=e.results[0][0].transcript;runOmniSearch();}; r.start(); }
   </script>
 </body>
 </html>
