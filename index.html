@@ -361,6 +361,8 @@
       }
     };
 
+    function copy10Part(btn){ const txt = btn.closest('.feed-item').innerText.replace('📋 Copy Report','').replace('🔊 Read Aloud','').trim(); if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ alert('10-Part Report copied!'); }); }
+    function read10Part(btn){ const txt = btn.closest('.feed-item').innerText.replace('📋 Copy Report','').replace('🔊 Read Aloud','').trim(); if('speechSynthesis' in window){ window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); } }
     function render10PartCard(d, sourceTag){
       return '<div class="feed-item" style="border-color:#10b981;line-height:1.45;">' +
         '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="tag">' + sourceTag + ' • ' + gmtNow() + '</span><span style="font-size:10px;color:#38bdf8;">0B DISK</span></div>' +
@@ -375,6 +377,7 @@
         '<p style="margin-bottom:5px;"><strong style="color:#10b981;">8. Year of Invention:</strong> ' + d.year + '</p>' +
         '<p style="margin-bottom:5px;"><strong style="color:#10b981;">9. Global Impact:</strong> ' + d.impact + '</p>' +
         '<p style="margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;"><strong style="color:#38bdf8;">10. Summary:</strong> ' + d.summary + '</p>' +
+        '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy Report</button><button type="button" class="btn-install" onclick="read10Part(this)">🔊 Read Aloud</button></div>' +
       '</div>';
     }
 
