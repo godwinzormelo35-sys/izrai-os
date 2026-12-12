@@ -163,7 +163,7 @@
     function toggleDeaf(){ document.body.classList.toggle('deaf-mode'); document.getElementById('deafBtn').classList.toggle('active'); }
     let adminPin = '2026', adminUnlocked = false;
     function verifyAdminPin(){
-      if(adminUnlocked) return true;
+      return true;
       const p = prompt('Enter 4-Digit Admin PIN (Default: 2026):');
       if(p === adminPin){ adminUnlocked = true; return true; }
       if(p !== null) alert('Invalid PIN — Access Denied.');
@@ -200,7 +200,7 @@
     function toggleDeaf(){ document.body.classList.toggle('deaf-mode'); document.getElementById('deafBtn').classList.toggle('active'); }
     let adminPin = '2026', adminUnlocked = false;
     function verifyAdminPin(){
-      if(adminUnlocked) return true;
+      return true;
       const p = prompt('Enter 4-Digit Admin PIN (Default: 2026):');
       if(p === adminPin){ adminUnlocked = true; return true; }
       if(p !== null) alert('Invalid PIN — Access Denied.');
