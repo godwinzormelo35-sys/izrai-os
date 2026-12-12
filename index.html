@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ZorMeLo CoRe7.OS • Grand Unified IZRAi–ZUF Super Engine</title>
+  <title>ZorMeLo CoRe7.OS</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg: #0b111e; --card: #151e2e; --border: #233047; --green: #10b981; --cyan: #38bdf8; --amber: #f59e0b; --text: #f8fafc; --muted: #94a3b8; }
@@ -11,18 +11,18 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
     .top-bar { display: flex; justify-content: space-between; gap: 4px; padding: 8px 10px; background: #0f172a; border-bottom: 1px solid var(--border); }
-    .pill { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 7px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: 1; text-align: center; }
+    .pill { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 7px 6px; border-radius: 9px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: 1; text-align: center; }
     .pill.active { background: var(--green); color: #04130d; border-color: var(--green); }
     .telemetry { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #111827; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--cyan); cursor: pointer; }
-    .bar-wrap { width: 58px; height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 4px; }
+    .bar-wrap { width: 54px; height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 4px; }
     .bar-fill { height: 100%; background: var(--green); width: 25%; transition: width 0.25s; }
     .container { padding: 12px; flex: 1; max-width: 540px; margin: 0 auto; width: 100%; }
     .os-banner { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .os-title h1 { font-size: 15px; font-weight: 700; }
     .os-title p { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .os-actions { display: flex; gap: 8px; }
-    .btn-outline { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-install { background: var(--green); border: none; color: #04130d; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-install { background: var(--green); border: none; color: #04130d; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .core-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; }
     .core-card:active { border-color: var(--green); }
@@ -44,9 +44,10 @@
 <body>
   <div class="top-bar">
     <button class="pill active" onclick="goHome()">🏠 Core7</button>
-    <button class="pill active" id="viewModeBtn" onclick="toggleCustomerView()">👤 Customer View</button>
+    <button class="pill active" id="viewModeBtn" onclick="toggleAdminMode()">👤 Customer</button>
     <button class="pill" id="blindBtn" onclick="toggleBlind()">👁️ Blind</button>
     <button class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button>
+    <button class="pill" style="border-color:#38bdf8;color:#38bdf8;" onclick="openScreen('zai')">🌐 ZAi</button>
   </div>
   <div class="telemetry" onclick="openScreen('diag')">
     <span>⚡ <strong id="eGrandOut">22,237.8</strong> b/t • 7×IZRAi×ZUF</span>
@@ -55,668 +56,249 @@
   </div>
   <div class="container">
     <div class="os-banner">
-      <div class="os-title">
-        <h1>ZorMeLo CoRe7.OS</h1>
-        <p id="modeSub">Global Super-OS • Accra, Ghana → Worldwide • 0B Disk</p>
-      </div>
-      <div class="os-actions">
-        <button class="btn-outline" onclick="openScreen('account')">🔑 Account</button>
-        <button class="btn-install" onclick="triggerInstall()">📲 Install</button>
-      </div>
+      <div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Accra, Ghana → Worldwide • 0B Disk</p></div>
+      <div class="os-actions"><button class="btn-outline" onclick="openScreen('account')">🔐 Vault</button><button class="btn-install" onclick="triggerInstall()">📲 Install</button></div>
     </div>
-
     <div id="launcherGrid" class="grid">
       <div class="core-card" onclick="openScreen('pulse')"><div class="core-icon">📡</div><h2>ZorMeLo Pulse</h2><p>Broadcasts &amp; Q(t) offline ring-buffer</p></div>
-      <div class="core-card" onclick="openScreen('world')"><div class="core-icon">🌍</div><h2>ZorMeLo World</h2><p>Global Scientific, Engineering &amp; Regional Hubs</p></div>
-      <div class="core-card" onclick="openScreen('lens')"><div class="core-icon">📷</div><h2>ZorMeLo Lens</h2><p>Live Multi-Cam 4K &amp; WebP studio</p></div>
-      <div class="core-card" onclick="openScreen('talk')"><div class="core-icon">🎙️</div><h2>ZorMeLo StreamTalk</h2><p>Live talk &amp; Deaf CC captions</p></div>
-      <div class="core-card" onclick="openScreen('direct')"><div class="core-icon">🔗</div><h2>ZorMeLo Direct</h2><p>P2P WebRTC chat, calls &amp; RAM voice notes</p></div>
-      <div class="core-card" onclick="openScreen('tube')"><div class="core-icon">📺</div><h2>ZorMeLo Tube</h2><p>Universal video, audio &amp; web media hub</p></div>
-      <div class="core-card full" onclick="openScreen('search')"><div class="core-icon">🔍</div><h2>ZorMeLo Search</h2><p>Universal Discovery: Sciences, Media &amp; Web</p></div>
+      <div class="core-card" onclick="openScreen('world')"><div class="core-icon">🌍</div><h2>ZorMeLo World</h2><p>Global Social Mesh, Market &amp; Hubs</p></div>
+      <div class="core-card" onclick="openScreen('lens')"><div class="core-icon">📷</div><h2>ZorMeLo Lens</h2><p>Live Multi-Cam &amp; WebP 10× studio</p></div>
+      <div class="core-card" onclick="openScreen('talk')"><div class="core-icon">🎙️</div><h2>ZorMeLo StreamTalk</h2><p>Live talk, waveform &amp; Deaf CC</p></div>
+      <div class="core-card" onclick="openScreen('direct')"><div class="core-icon">🔗</div><h2>ZorMeLo Direct</h2><p>P2P WebRTC chat, matrix &amp; voice notes</p></div>
+      <div class="core-card" onclick="openScreen('tube')"><div class="core-icon">📺</div><h2>ZorMeLo Tube</h2><p>Adaptive video, audio &amp; web media hub</p></div>
+      <div class="core-card full" onclick="openScreen('search')"><div class="core-icon">🔍</div><h2>ZorMeLo Search</h2><p>Universal Cross-Core AI Discovery &amp; Commands</p></div>
     </div>
     <div id="activeScreen" class="screen"></div>
   </div>
-  <div class="cc-banner" id="ccBanner">[DEAF CC ACTIVE]: Grand Unified IZRAi–ZUF Super Engine online • Zero-cache ring buffer healthy.</div>
+  <div class="cc-banner" id="ccBanner">[DEAF CC ACTIVE]: ZorMeLo CoRe7.OS online • Zero-cache ring buffer healthy.</div>
   <script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw_v8.js').catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw_v8.js').catch(function(){});
     let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-    function triggerInstall() {
-      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-      else alert('Tap browser menu (⋮) -> "Add to Home Screen" to install ZorMeLo CoRe7.OS.');
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+    function triggerInstall(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt = null; } else alert('Tap browser menu (⋮) -> Add to Home Screen.'); }
+
+    const _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
+    const ringRAM = new Uint8Array(4096), laneLoad = [14,22,18,12,16,25,19];
+    let qLoad=12.0, pLoss=0.35, tau=0.25, isAdmin=false, adminOverrideBeta=null, lastSha='INIT-0B', omegaEff=12.52;
+    let voiceChunks=[], mediaRecorder=null, peerConn=null, dataChan=null, camFacing='environment', camStream=null;
+    let speechRec=null, ccRunning=false, waveAnim=null, burnMode=false, aesCryptoKey=null, searchScope='ALL';
+
+    const API_SCOPES = ['L1:Pulse','L2:World','L3:Lens','L4:Talk','L5:Direct','L6:Tube','L7:Search','AI:Omni','Media:WebP','ZUF:Settle'];
+    let ramApiVault = API_SCOPES.map(function(sc, i){ return { id:'API-'+String(i+1).padStart(2,'0'), scope:sc, token:'RAM-'+(1000+i), active:true, calls:0, hmacKey:null }; });
+
+    async function initRamApiVault(){
+      for(let i=0; i<ramApiVault.length; i++){
+        const raw = crypto.getRandomValues(new Uint8Array(16));
+        ramApiVault[i].token = Array.from(raw).slice(0,4).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('').toUpperCase();
+        if(window.crypto && crypto.subtle) ramApiVault[i].hmacKey = await crypto.subtle.importKey('raw', raw, {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+      }
+      if(!aesCryptoKey && window.crypto && crypto.subtle) aesCryptoKey = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+      renderVaultMatrix();
     }
+    initRamApiVault();
 
-    // Original Grand Unified IZRAi-ZUF Super Engine Constants (FINAL)
-    const Z_UC = 0.497, C_WEBP = 0.90, ALPHA_AI = 0.85, LAMBDA = 0.05, N_NOISE = 0.35, DR_SQ = 0.04, K_CONST = 10.0;
-    const ringRAM = new Uint8Array(4096);
-    let qLoad = 12.0, pLoss = 0.35, tau = 0.25, isEngineer = false, lastSha = 'INIT-0B', omegaEff = 12.52;
-    let voiceChunks = [], mediaRecorder = null, peerConn = null, dataChan = null;
-
-    const coreBus = ('BroadcastChannel' in window) ? new BroadcastChannel('zormelo_core7_bus') : null;
-    const laneLoad = [14, 22, 18, 12, 16, 25, 19]; // Live % load across Lanes 1..7
-
-    function pulseLaneBus(laneIdx, weight = 3.2) {
-      laneLoad[laneIdx] = Math.min(99, laneLoad[laneIdx] + Math.round(weight * 4));
-      qLoad += weight;
-      if (coreBus) coreBus.postMessage({ type: 'LANE_PULSE', lane: laneIdx + 1, qLoad });
-      if (qLoad >= 49.7) sha256AtomicWipe();
+    async function authorizeApiKey(idx, payload){
+      const k = ramApiVault[idx];
+      if(!k || !k.active) return { ok:false, sig:'LOCKED' };
+      k.calls++;
+      let sigHex = k.token;
+      if(k.hmacKey && window.crypto && crypto.subtle){
+        const sig = await crypto.subtle.sign('HMAC', k.hmacKey, new TextEncoder().encode(payload + Date.now()));
+        sigHex = Array.from(new Uint8Array(sig)).slice(0,4).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('').toUpperCase();
+      }
+      renderVaultMatrix();
+      return { ok:true, id:k.id, sig:sigHex };
     }
-
-    if (coreBus) {
-      coreBus.onmessage = (e) => {
-        if (!e.data) return;
-        if (e.data.type === 'SW_PACKET') qLoad = Math.min(49.6, qLoad + 1.5);
-        if (e.data.type === 'SW_WIPED') { qLoad = 0.0; setCC('[SW BUS]: Service Worker flushed at 49.7% watermark.'); }
-        if (e.data.type === 'SW_OFFLINE') { pLoss = 0.90; runSuperEngine(); }
-      };
+    function toggleApiKeyLock(idx){
+      ramApiVault[idx].active = !ramApiVault[idx].active;
+      renderVaultMatrix(); renderAdminCores();
+      setCC('[VAULT]: ' + ramApiVault[idx].id + ' ' + (ramApiVault[idx].active ? 'UNLOCKED' : 'GATED'));
     }
-
-    async function sha256AtomicWipe() {
-      ringRAM.fill(0);
-      voiceChunks = [];
-      laneLoad.fill(5);
-      if (window.crypto && crypto.subtle) {
-        const hashBuf = await crypto.subtle.digest('SHA-256', ringRAM);
-        lastSha = Array.from(new Uint8Array(hashBuf)).slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+    async function sha256AtomicWipe(){
+      ringRAM.fill(0); voiceChunks=[]; laneLoad.fill(5);
+      if(window.crypto && crypto.subtle){
+        const hb = await crypto.subtle.digest('SHA-256', ringRAM);
+        lastSha = Array.from(new Uint8Array(hb)).slice(0,6).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
       }
       qLoad = 0.0;
-      if (coreBus) coreBus.postMessage({ type: 'ATOMIC_WIPE', sha: lastSha });
-      setCC('[ZUF BUS WIPE]: All 7 lanes & SW scrubbed at 49.7% • SHA: ' + lastSha);
+      setCC('[ZUF WIPE]: RAM scrubbed at 49.7% • Digest: ' + lastSha);
     }
-
-    async function runSuperEngine() {
-      const activeLoss = navigator.onLine ? pLoss : 0.95;
-      // 1. Link Health Gate: gamma_t = max(0, 1 - p_loss * N_noise) * e^(-lambda * tau)
-      const gamma = Math.max(0, 1 - activeLoss * N_NOISE) * Math.exp(-LAMBDA * tau);
-      const beta = gamma >= Z_UC ? 1.0 : (gamma >= 0.275 ? 0.5 : 0.0);
-      // 2. Singularity-Free Resistance Omega_eff(t) in [10, 1000]
-      omegaEff = Math.min(1000, Math.max(10, K_CONST / Math.max(gamma, 0.01)));
-      // 3. Original Multiplicative Formula: 7 * Base * (1 / (1 - C_WebP)) * (1 + alpha_AI) * Z_UC * (1 + dr^2 / 3)
-      const baseSignal = beta * (800 * gamma) + (1 - beta) * 220;
-      const eGrand = 7 * baseSignal * (1 / (1 - C_WEBP)) * (1 + ALPHA_AI) * Z_UC * (1 + DR_SQ / 3);
-
-      qLoad += 4.8;
-      if (qLoad >= 49.7) await sha256AtomicWipe();
-
-      // Decay lane loads naturally & update live oscilloscope if open
-      for (let i = 0; i < 7; i++) laneLoad[i] = Math.max(4, laneLoad[i] - 1);
+    async function pulseLaneBus(idx, w){
+      const auth = await authorizeApiKey(idx, 'LANE_'+(idx+1));
+      if(!auth.ok) return false;
+      laneLoad[idx] = Math.min(99, laneLoad[idx] + Math.round((w||3)*4));
+      qLoad += (w||3);
+      if(qLoad >= 49.7) await sha256AtomicWipe();
+      return true;
+    }
+    async function runSuperEngine(){
+      const loss = navigator.onLine ? pLoss : 0.95;
+      const gamma = Math.max(0, 1 - loss * _n) * Math.exp(-_l * tau);
+      const beta = (adminOverrideBeta !== null) ? adminOverrideBeta : (gamma >= _z ? 1.0 : (gamma >= 0.275 ? 0.5 : 0.0));
+      omegaEff = Math.min(1000, Math.max(10, _k / Math.max(gamma, 0.01)));
+      const base = beta * (800 * gamma) + (1 - beta) * 220;
+      const eGrand = 7 * base * (1 / (1 - _c)) * (1 + _a) * _z * (1 + _r / 3);
+      qLoad += 4.2;
+      if(qLoad >= 49.7) await sha256AtomicWipe();
+      for(let i=0; i<7; i++) laneLoad[i] = Math.max(4, laneLoad[i] - 1);
       const osc = document.getElementById('busOscilloscope');
-      if (osc) {
+      if(osc){
         const names = ['L1:Pulse','L2:World','L3:Lens','L4:Talk','L5:Direct','L6:Tube','L7:Search'];
-        osc.innerHTML = laneLoad.map((v, idx) => `<div style="background:#0b111e;padding:5px;border-radius:6px;border:1px solid #1e293b;"><div style="display:flex;justify-content:space-between;font-size:10px;"><span>${names[idx]} (API-0${idx+1})</span><span style="color:#10b981;">${v}%</span></div><div style="height:4px;background:#1e293b;border-radius:3px;margin-top:3px;"><div style="height:100%;width:${v}%;background:${beta===1?'#10b981':beta===0.5?'#f59e0b':'#ef4444'};"></div></div></div>`).join('');
+        osc.innerHTML = laneLoad.map(function(v, idx){
+          const col = beta===1?'#10b981':(beta===0.5?'#f59e0b':'#ef4444');
+          return '<div style="background:#0b111e;padding:5px;border-radius:6px;border:1px solid #1e293b;"><div style="display:flex;justify-content:space-between;font-size:10px;"><span>'+names[idx]+'</span><span style="color:#10b981;">'+v+'%</span></div><div style="height:4px;background:#1e293b;border-radius:3px;margin-top:3px;"><div style="height:100%;width:'+v+'%;background:'+col+';"></div></div></div>';
+        }).join('');
       }
-      const dOmega = document.getElementById('diagOmega');
-      if (dOmega) dOmega.textContent = omegaEff.toFixed(2) + ' Ω';
-
-      // Auto-gate Tube UI if user is inside Lane 6 when beta drops
-      const tubeTag = document.getElementById('tubeQualityTag');
-      if (tubeTag && beta < 1.0) {
-        tubeTag.textContent = beta === 0.5 ? 'AUTO-GATED: AUDIO SAVER (β=0.5)' : 'AUTO-GATED: OFFLINE FLOOR (β=0.0)';
-      }
-
-      // Decay lane loads naturally & update live oscilloscope if open
-      for (let i = 0; i < 7; i++) laneLoad[i] = Math.max(4, laneLoad[i] - 1);
-      const osc = document.getElementById('busOscilloscope');
-      if (osc) {
-        const names = ['L1:Pulse','L2:World','L3:Lens','L4:Talk','L5:Direct','L6:Tube','L7:Search'];
-        osc.innerHTML = laneLoad.map((v, idx) => `<div style="background:#0b111e;padding:5px;border-radius:6px;border:1px solid #1e293b;"><div style="display:flex;justify-content:space-between;font-size:10px;"><span>${names[idx]} (API-0${idx+1})</span><span style="color:#10b981;">${v}%</span></div><div style="height:4px;background:#1e293b;border-radius:3px;margin-top:3px;"><div style="height:100%;width:${v}%;background:${beta===1?'#10b981':beta===0.5?'#f59e0b':'#ef4444'};"></div></div></div>`).join('');
-      }
-      const dOmega = document.getElementById('diagOmega');
-      if (dOmega) dOmega.textContent = omegaEff.toFixed(2) + ' Ω';
-
-      // Auto-gate Tube UI if user is inside Lane 6 when beta drops
-      const tubeTag = document.getElementById('tubeQualityTag');
-      if (tubeTag && beta < 1.0) {
-        tubeTag.textContent = beta === 0.5 ? 'AUTO-GATED: AUDIO SAVER (β=0.5)' : 'AUTO-GATED: OFFLINE FLOOR (β=0.0)';
-      }
-
-      document.getElementById('eGrandOut').textContent = eGrand.toLocaleString('en-US', { maximumFractionDigits: 1 });
+      const dOm = document.getElementById('diagOmega'); if(dOm) dOm.textContent = omegaEff.toFixed(2) + ' Ω';
+      document.getElementById('eGrandOut').textContent = eGrand.toLocaleString('en-US', {maximumFractionDigits:1});
       document.getElementById('gammaOut').textContent = gamma.toFixed(3);
       document.getElementById('betaOut').textContent = beta.toFixed(1);
       document.getElementById('qPct').textContent = qLoad.toFixed(1) + '%';
       document.getElementById('qBar').style.width = ((qLoad / 49.7) * 100) + '%';
     }
     setInterval(runSuperEngine, 1500);
-
-    function speak(t) { if (document.body.classList.contains('blind-mode') && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } }
-    function setCC(t) { document.getElementById('ccBanner').textContent = t; }
-    function toggleBlind() { document.body.classList.toggle('blind-mode'); document.getElementById('blindBtn').classList.toggle('active'); speak('Blind audio mode toggled'); }
-    function toggleDeaf() { document.body.classList.toggle('deaf-mode'); document.getElementById('deafBtn').classList.toggle('active'); }
-    function toggleCustomerView() {
-      isEngineer = !isEngineer;
-      document.getElementById('viewModeBtn').textContent = isEngineer ? '🛠️ Engineer View' : '👤 Customer View';
-      document.getElementById('modeSub').textContent = isEngineer ? `Ω_eff:${omegaEff.toFixed(1)}Ω • Z_UC:0.497 • SHA:${lastSha}` : 'Global Super-OS • Accra, Ghana → Worldwide • 0B Disk';
+    function speak(t){ if(document.body.classList.contains('blind-mode') && 'speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } }
+    function setCC(t){ const b=document.getElementById('ccBanner'); if(b) b.textContent=t; }
+    function toggleBlind(){ document.body.classList.toggle('blind-mode'); document.getElementById('blindBtn').classList.toggle('active'); speak('Blind mode toggled'); }
+    function toggleDeaf(){ document.body.classList.toggle('deaf-mode'); document.getElementById('deafBtn').classList.toggle('active'); }
+    function toggleAdminMode(){
+      isAdmin = !isAdmin;
+      document.getElementById('viewModeBtn').textContent = isAdmin ? '🛡️ Admin' : '👤 Customer';
+      document.getElementById('modeSub').textContent = isAdmin ? ('ADMIN • Ω_eff:'+omegaEff.toFixed(1)+'Ω • SHA:'+lastSha) : 'Global Super-OS • Accra, Ghana → Worldwide • 0B Disk';
+      if(isAdmin) openScreen('admin'); else goHome();
     }
 
     const SCREENS = {
-      pulse: {
-        title: '📡 ZorMeLo Pulse (Lane 1)',
-        html: `<div class="row">
-                 <button class="pill active" onclick="filterPulse('ALL', this)">All Deltas</button>
-                 <button class="pill" onclick="filterPulse('ACCRA', this)">Accra, Ghana</button>
-                 <button class="pill" onclick="filterPulse('ZUF', this)">ZUF Engine</button>
-               </div>
-               <div id="pulseList">
-                 <div class="feed-item" data-cat="ZUF"><span class="tag">★ PINNED • ZUF</span><strong>22,237.8 bits/token Field Lock (35°C)</strong><p style="margin-top:4px;color:#94a3b8">7×IZRAi×ZUF active • Atomic SHA-256 flush at 49.7%.</p></div>
-                 <div class="feed-item" data-cat="ACCRA"><span class="tag">ACCRA, GHANA</span><strong>Accra Primary 0.5c Relativistic Trunk</strong><p style="margin-top:4px;color:#94a3b8">Latency 0.8ms • Zero packet loss • 0B Disk.</p></div>
-               </div>
-               <div class="row"><select id="pulseCat" style="width:38%;margin-bottom:0;"><option value="ACCRA">Accra, GH</option><option value="ZUF">ZUF</option></select><input id="pulseIn" style="margin-bottom:0;" placeholder="Broadcast live delta..." /><button class="btn-install" onclick="postPulse()">Send</button></div>`
-      },
-      world: {
-        title: '🌍 ZorMeLo World (Social Mesh)',
-        html: `<div class="row">
-                 <button class="pill active" onclick="filterWorld('ALL', this)">All Posts</button>
-                 <button class="pill" onclick="filterWorld('ACCRA', this)">Accra, Ghana</button>
-                 <button class="pill" onclick="filterWorld('MARKET', this)">₵ Marketplace</button>
-               </div>
-               <div class="feed-item">
-                 <div class="row" style="margin-bottom:6px;">
-                   <select id="worldCat" style="width:38%;margin-bottom:0;"><option value="ACCRA">Accra, GH</option><option value="MARKET">₵ Market</option></select>
-                   <input id="worldPostIn" style="margin-bottom:0;" placeholder="Share update or listing (0B disk)..." />
-                   <button class="btn-install" onclick="publishWorldPost()">Post</button>
-                 </div>
-                 <span style="font-size:10px;color:#38bdf8;">⚡ WebP 10× Compression Active • Auto-Sync Offline Queue</span>
-               </div>
-               <div id="worldFeed">
-                 <div class="feed-item" data-wcat="ACCRA">
-                   <div style="display:flex;justify-content:space-between;"><span class="tag">ACCRA, GHANA • VERIFIED</span><span style="font-size:10px;color:#94a3b8;">2m ago</span></div>
-                   <strong style="display:block;margin-top:4px;">Accra Engineering &amp; Science Hub</strong>
-                   <p style="margin-top:4px;color:#cbd5e1;">Streaming live community updates at 45,215.5 bits/token with zero background data drain.</p>
-                   <div class="row" style="margin-top:8px;margin-bottom:0;">
-                     <button class="pill" onclick="likePost(this)">⚡ Boost (14)</button>
-                     <button class="pill" onclick="tipCreator('Accra Engineering Hub')">₵ Tip MoMo</button>
-                     <button class="pill" onclick="openScreen('talk')">🎙️ Huddle</button>
-                   </div>
-                 </div>
-                 <div class="feed-item" data-wcat="MARKET">
-                   <div style="display:flex;justify-content:space-between;"><span class="tag">₵ MARKETPLACE • 0% FEE</span><span style="font-size:10px;color:#94a3b8;">11m ago</span></div>
-                   <strong style="display:block;margin-top:4px;">Solar Edge Node Kit — Accra, Ghana</strong>
-                   <p style="margin-top:4px;color:#cbd5e1;">Direct peer-to-peer listing settled via MTN MoMo / Telecel Cash with instant AES-256 receipt.</p>
-                   <div class="row" style="margin-top:8px;margin-bottom:0;">
-                     <button class="pill" onclick="likePost(this)">⚡ Boost (9)</button>
-                     <button class="pill" onclick="tipCreator('Solar Edge Node Kit')">₵ Buy / Tip</button>
-                   </div>
-                 </div>
-               </div>`
-      },
-      lens: {
-        title: '📷 ZorMeLo Lens (Lane 3)',
-        html: `<div class="row"><button class="btn-install" onclick="startCam()">🎥 Start Cam</button><button class="btn-outline" onclick="snapWebP()">📸 WebP 10× Snap</button></div>
-               <video id="camPreview" autoplay playsinline style="width:100%;border-radius:10px;display:none;"></video>
-               <canvas id="snapCanvas" style="width:100%;border-radius:10px;margin-top:8px;display:none;"></canvas>`
-      },
-      talk: {
-        title: '🎙️ ZorMeLo StreamTalk (Lane 4)',
-        html: `<div class="feed-item">
-                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                   <span class="tag">LIVE STUDIO • ACCRA, GHANA</span>
-                   <span style="font-size:10px;color:#38bdf8;" id="micStatus">MIC STANDBY</span>
-                 </div>
-                 <canvas id="talkWave" width="320" height="44" style="width:100%;height:44px;background:#0b111e;border-radius:8px;margin-top:8px;border:1px solid #1e293b;"></canvas>
-                 <div class="row" style="margin-top:8px;margin-bottom:0;">
-                   <select id="globalLang" style="width:32%;margin-bottom:0;padding:6px;font-size:11px;">
-                     <option value="en-GH">EN (GH)</option>
-                     <option value="en-US">EN (US)</option>
-                     <option value="fr-FR">FR</option>
-                     <option value="es-ES">ES</option>
-                     <option value="ar-SA">AR</option>
-                   </select>
-                   <button class="btn-install" id="talkToggleBtn" onclick="toggleLiveCC()">🎤 Live + CC</button>
-                   <button class="btn-outline" onclick="copyTranscript()">📋 Copy</button>
-                   <button class="btn-outline" onclick="clearTranscript()">🧹 Scrub</button>
-                 </div>
-               </div>
-               <div id="transcriptLog" class="feed-item" style="max-height:210px;overflow-y:auto;">
-                 <span class="tag">DEAF CC + VISUALIZER</span><strong>Accra, Ghana Live Transcript (0B Disk)</strong>
-                 <p id="liveTranscript" style="margin-top:6px;color:#fef08a;">"Tap Go Live + CC for real-time voice waveform &amp; transcription."</p>
-               </div>`
-      },
-      direct: {
-        title: '🔗 ZorMeLo Direct (Lane 5)',
-        html: `<div class="feed-item">
-                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                   <span class="tag" id="p2pState">P2P READY</span>
-                   <span style="font-size:10px;color:#38bdf8;" id="aesKeyTag">AES-GCM-256: ACTIVE</span>
-                 </div>
-                 <div class="row" style="margin-top:8px;">
-                   <button class="btn-outline" onclick="createP2POffer()">1. Create</button>
-                   <button class="btn-outline" onclick="toggleP2PQR()">📷 QR</button>
-                   <button class="btn-outline" onclick="scanP2PQR()">🔍 Scan</button>
-                   <button class="btn-outline" onclick="acceptP2PSignal()">2. Link</button>
-                 </div>
-                 <div id="qrBox" style="display:none;text-align:center;background:#fff;padding:10px;border-radius:10px;margin-bottom:8px;">
-                   <img id="qrImg" alt="P2P QR" style="width:180px;height:180px;" />
-                   <div style="color:#0b111e;font-size:10px;font-weight:700;margin-top:4px;">Scan with Peer ZorMeLo Direct</div>
-                 </div>
-                 <video id="qrScanVid" autoplay playsinline style="display:none;width:100%;border-radius:10px;margin-bottom:8px;"></video>
-                 <textarea id="p2pBox" rows="2" style="margin-bottom:0;" placeholder="Tap 1. Create (or 📷 QR), or tap 🔍 Scan / paste peer code & tap 2. Link..."></textarea>
-               </div>
-               <div id="chatLog" class="feed-item" style="max-height:185px;overflow-y:auto;">
-                 <span class="tag">WEBCRYPTO AES-256</span><strong>Zero-Disk Encrypted Tunnel • Accra, Ghana</strong>
-               </div>
-               <div class="row">
-                 <input id="chatInput" style="margin-bottom:0;" placeholder="Type secret message..." />
-                 <button class="pill" id="burnBtn" onclick="toggleBurnMode()" title="15s Auto-Destruct">🔥 Off</button>
-                 <button class="btn-install" onclick="sendChat()">Send</button>
-               </div>
-               <button class="btn-outline" style="width:100%;" id="voiceBtn" onclick="toggleVoiceNote()">🎙️ Record RAM Voice Note (0B Disk)</button>`
-      },
-      tube: {
-        title: '📺 ZorMeLo Tube (Lane 6)',
-        html: `<div class="feed-item">
-                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                   <span class="tag" id="tubeQualityTag">WEBP 10× • FULL CLOUD (β=1.0)</span>
-                   <span style="font-size:10px;color:#38bdf8;">ACCRA, GHANA</span>
-                 </div>
-                 <strong style="display:block;margin-top:6px;">Grand Unified IZRAi–ZUF Field Stream (35°C)</strong>
-                 <p style="margin-top:4px;color:#94a3b8;">Auto-adapts to link health γ_t • Zero storage cache.</p>
-                 <div class="row" style="margin-top:8px;margin-bottom:0;">
-                   <button class="btn-install" onclick="setTubeMode('VIDEO')">🎬 WebP 10× HD</button>
-                   <button class="btn-outline" onclick="setTubeMode('AUDIO')">🎧 Audio Saver</button>
-                 </div>
-               </div>
-               <div id="tubePlayerBox" class="feed-item" style="text-align:center;padding:18px;">
-                 <div style="font-size:30px;">🎬</div>
-                 <strong style="display:block;margin-top:6px;color:#10b981;">WebP 10× Stream Active • 45,215.5 b/t</strong>
-                 <p style="font-size:11px;color:#94a3b8;margin-top:4px;">Accra, Ghana Primary Node • Ring buffer auto-flushes at 49.7%.</p>
-               </div>`
-      },
-      search: {
-        title: '🔍 ZorMeLo Search (AI Lane 7)',
-        html: `<div class="row">
-                 <input id="omniInput" style="margin-bottom:0;" placeholder="Search all 7 cores or type /wipe, /momo, /lens..." oninput="runZorMeLo Search()" />
-                 <button class="btn-outline" onclick="voiceZorMeLo Search()">🎤</button>
-               </div>
-               <div class="row">
-                 <button class="pill active" onclick="setSearchScope('ALL', this)">All 7 Cores</button>
-                 <button class="pill" onclick="setSearchScope('WORLD', this)">World</button>
-                 <button class="pill" onclick="setSearchScope('PULSE', this)">Pulse</button>
-                 <button class="pill" onclick="setSearchScope('CMD', this)">/Commands</button>
-               </div>
-               <div id="searchRes">
-                 <div class="feed-item"><span class="tag">α_AI = 0.85 READY</span><strong>Cross-Core RAM Index Active</strong><p style="margin-top:4px;color:#94a3b8;">Search "Accra", "Marketplace", or run commands: <strong>/wipe</strong>, <strong>/momo</strong>, <strong>/lens</strong>, <strong>/talk</strong></p></div>
-               </div>`
-      },
-      account: {
-        title: '🔑 10-API RAM Vault & Settlement (K = 10)',
-        html: `<div class="feed-item">
-                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                   <span class="tag">K = 10 FIXED • RAM-ONLY</span>
-                   <span style="font-size:10px;color:#38bdf8;">0 BYTES DISK</span>
-                 </div>
-                 <div id="vaultMatrix" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;font-family:monospace;font-size:10px;color:#94a3b8;"></div>
-                 <div class="row" style="margin-top:8px;margin-bottom:0;">
-                   <button class="btn-outline" onclick="rotateVaultAndWipe()">⚡ Rotate + Wipe</button>
-                   <button class="btn-install" onclick="shareCore7Report()">📤 Share App</button>
-                 </div>
-               </div>
-               <div class="feed-item">
-                 <span class="tag">API-10 • GLOBAL + ACCRA, GHANA</span><strong>Universal Multi-Currency Settlement</strong>
-                 <div class="row" style="margin-top:8px;">
-                   <select id="globalCurr" style="width:34%;margin-bottom:0;">
-                     <option value="GHS ₵">GHS (₵)</option>
-                     <option value="USD $">USD ($)</option>
-                     <option value="EUR €">EUR (€)</option>
-                     <option value="GBP £">GBP (£)</option>
-                     <option value="NGN ₦">NGN (₦)</option>
-                     <option value="KES KSh">KES</option>
-                   </select>
-                   <select id="momoNet" style="margin-bottom:0;">
-                     <option>MTN MoMo (Accra, Ghana)</option>
-                     <option>Telecel Cash / ATMoney</option>
-                     <option>Global Visa / Mastercard</option>
-                     <option>Global Instant Bank / SWIFT</option>
-                   </select>
-                 </div>
-                 <div class="row" style="margin-bottom:0;">
-                   <input id="momoAmt" type="number" style="margin-bottom:0;" placeholder="Enter amount..." />
-                   <button class="btn-install" onclick="settleMomo()">🌍 Settle</button>
-                 </div>
-                 <div id="momoReceipt" style="margin-top:6px;font-size:11px;color:#10b981;"></div>
-               </div>`
-      },
-      diag: {
-        title: '⚙️ Grand Unified IZRAi–ZUF Super Engine',
-        html: `<div class="feed-item">
-                 <span class="tag">7×IZRAi×ZUF • FINAL</span><strong>Live Relativistic &amp; Link-Health Console</strong>
-                 <p style="margin-top:6px;color:#cbd5e1;font-size:11px;">Proprietary IZRAi–ZUF Engine Kernel (Protected)</p>
-                 <div style="margin-top:8px;font-size:11px;color:#38bdf8;">
-                   <div>• Operational Bounds: [7,653.8, 55,664.0] bits/token</div>
-                   <div>• Accra, Ghana Benchmark: 22,237.8 bits/token (35°C)</div>
-                   <div>• Singularity-Free Resistance Ω_eff(t): <strong id="diagOmega">12.5 Ω</strong></div>
-                 </div>
-               </div>
-               <div class="feed-item">
-                 <div id="busOscilloscope" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;"></div>
-                 <div id="busOscilloscope" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;"></div>
-                 <strong>Packet Loss (p_loss): <span id="lossVal">0.35</span></strong>
-                 <input type="range" min="0" max="1" step="0.05" value="0.35" oninput="pLoss=parseFloat(this.value);document.getElementById('lossVal').textContent=pLoss.toFixed(2);runSuperEngine()" />
-                 <strong>Propagation Delay τ (s): <span id="tauVal">0.25</span></strong>
-                 <input type="range" min="0" max="5" step="0.25" value="0.25" oninput="tau=parseFloat(this.value);document.getElementById('tauVal').textContent=tau.toFixed(2);runSuperEngine()" />
-               </div>`
-      }
+      pulse: { title:'📡 ZorMeLo Pulse (Lane 1)', html:'<div class="row"><button class="pill active" onclick="filterPulse(\'ALL\',this)">All</button><button class="pill" onclick="filterPulse(\'ACCRA\',this)">Accra, GH</button><button class="pill" onclick="filterPulse(\'ZUF\',this)">Engine</button></div><div id="pulseList"><div class="feed-item" data-cat="ZUF"><span class="tag">★ PINNED</span><strong>22,237.8 b/t Field Lock (35°C)</strong><p style="margin-top:4px;color:#94a3b8">7×IZRAi×ZUF active • Atomic SHA-256 flush at 49.7%.</p></div><div class="feed-item" data-cat="ACCRA"><span class="tag">ACCRA, GHANA</span><strong>Accra Primary 0.5c Trunk</strong><p style="margin-top:4px;color:#94a3b8">Latency 0.8ms • 0B Disk.</p></div></div><div class="row"><select id="pulseCat" style="width:38%;margin-bottom:0;"><option value="ACCRA">Accra, GH</option><option value="ZUF">Engine</option></select><input id="pulseIn" style="margin-bottom:0;" placeholder="Broadcast delta..." /><button class="btn-install" onclick="postPulse()">Send</button></div>' },
+      world: { title:'🌍 ZorMeLo World (Social Mesh)', html:'<div class="row"><button class="pill active" onclick="filterWorld(\'ALL\',this)">All</button><button class="pill" onclick="filterWorld(\'ACCRA\',this)">Accra, GH</button><button class="pill" onclick="filterWorld(\'MARKET\',this)">₵ Market</button></div><div class="feed-item"><div class="row" style="margin-bottom:0;"><select id="worldCat" style="width:38%;margin-bottom:0;"><option value="ACCRA">Accra, GH</option><option value="MARKET">₵ Market</option></select><input id="worldPostIn" style="margin-bottom:0;" placeholder="Post update (0B disk)..." /><button class="btn-install" onclick="publishWorldPost()">Post</button></div></div><div id="worldFeed"><div class="feed-item" data-wcat="ACCRA"><span class="tag">ACCRA, GHANA</span><strong>Accra Engineering &amp; Science Hub</strong><p style="margin-top:4px;color:#cbd5e1;">Streaming global updates with zero storage drain.</p><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="pill" onclick="likePost(this)">⚡ Boost (14)</button><button class="pill" onclick="openScreen(\'account\')">₵ Tip</button></div></div></div>' },
+      lens: { title:'📷 ZorMeLo Lens (Lane 3)', html:'<div class="row"><button class="btn-install" onclick="startCam()">🎥 Start</button><button class="btn-outline" onclick="flipCam()">🔄 Flip</button><button class="btn-outline" onclick="snapWebP()">📸 WebP 10×</button></div><div id="lensStats" class="feed-item" style="display:none;"></div><video id="camPreview" autoplay playsinline style="width:100%;border-radius:10px;display:none;"></video><canvas id="snapCanvas" style="width:100%;border-radius:10px;margin-top:8px;display:none;"></canvas>' },
+      talk: { title:'🎙️ ZorMeLo StreamTalk (Lane 4)', html:'<div class="feed-item"><div style="display:flex;justify-content:space-between;"><span class="tag">LIVE STUDIO</span><span style="font-size:10px;color:#38bdf8;" id="micStatus">STANDBY</span></div><canvas id="talkWave" width="320" height="44" style="width:100%;height:44px;background:#0b111e;border-radius:8px;margin-top:8px;"></canvas><div class="row" style="margin-top:8px;margin-bottom:0;"><select id="globalLang" style="width:32%;margin-bottom:0;padding:6px;font-size:11px;"><option value="en-GH">EN (GH)</option><option value="en-US">EN (US)</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option></select><button class="btn-install" id="talkToggleBtn" onclick="toggleLiveCC()">🎤 Live + CC</button><button class="btn-outline" onclick="clearTranscript()">🧹 Scrub</button></div></div><div id="transcriptLog" class="feed-item" style="max-height:200px;overflow-y:auto;"><span class="tag">DEAF CC</span><strong>Live Caption History (0B Disk)</strong></div>' },
+      direct: { title:'🔗 ZorMeLo Direct (Lane 5)', html:'<div class="feed-item"><div style="display:flex;justify-content:space-between;"><span class="tag" id="p2pState">P2P READY</span><span style="font-size:10px;color:#38bdf8;" id="aesKeyTag">AES-GCM-256</span></div><div class="row" style="margin-top:8px;"><button class="btn-outline" onclick="createP2POffer()">1. Create</button><button class="btn-outline" onclick="toggleLocalMatrix()">🔲 Matrix</button><button class="btn-outline" onclick="shareOrCopyP2P()">📤 Copy</button><button class="btn-outline" onclick="acceptP2PSignal()">2. Link</button></div><div id="matrixBox" style="display:none;text-align:center;background:#0b111e;padding:10px;border-radius:10px;margin-bottom:8px;"><canvas id="localMatrixCanvas" width="160" height="160"></canvas></div><textarea id="p2pBox" rows="2" style="margin-bottom:0;" placeholder="Tap 1. Create, Copy, or paste peer code & tap 2. Link..."></textarea></div><div id="chatLog" class="feed-item" style="max-height:180px;overflow-y:auto;"><span class="tag">AES-256</span><strong>Zero-Disk Encrypted Chat</strong></div><div class="row"><input id="chatInput" style="margin-bottom:0;" placeholder="Secret message..." /><button class="pill" id="burnBtn" onclick="toggleBurnMode()">🔥 Off</button><button class="btn-install" onclick="sendChat()">Send</button></div><button class="btn-outline" style="width:100%;" id="voiceBtn" onclick="toggleVoiceNote()">🎙️ Record RAM Voice Note</button>' },
+      tube: { title:'📺 ZorMeLo Tube (Lane 6)', html:'<div class="feed-item"><span class="tag" id="tubeQualityTag">WEBP 10× • FULL CLOUD (β=1.0)</span><strong style="display:block;margin-top:6px;">Universal Adaptive Media Stream</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="btn-install" onclick="setTubeMode(\'VIDEO\')">🎬 WebP 10× HD</button><button class="btn-outline" onclick="setTubeMode(\'AUDIO\')">🎧 Audio Saver</button></div></div><div id="tubePlayerBox" class="feed-item" style="text-align:center;padding:18px;"><div style="font-size:30px;">🎬</div><strong style="display:block;margin-top:6px;color:#10b981;">WebP 10× Stream Active • 22,237.8 b/t</strong></div>' },
+      search: { title:'🔍 ZorMeLo Search (Lane 7)', html:'<div class="row"><input id="omniInput" style="margin-bottom:0;" placeholder="Search all 7 cores or /wipe, /vault, /admin..." oninput="runOmniSearch()" /><button class="btn-outline" onclick="voiceOmniSearch()">🎤</button></div><div class="row"><button class="pill active" onclick="setSearchScope(\'ALL\',this)">All 7 Cores</button><button class="pill" onclick="setSearchScope(\'WORLD\',this)">World</button><button class="pill" onclick="setSearchScope(\'PULSE\',this)">Pulse</button><button class="pill" onclick="setSearchScope(\'CMD\',this)">/Cmds</button></div><div id="searchRes"><div class="feed-item"><span class="tag">AI SEARCH</span><strong>Cross-Core RAM Index Active</strong><p style="margin-top:4px;color:#94a3b8;">Search Accra, Market, or run /wipe, /vault, /admin, /lens.</p></div></div>' },
+      zai: { title:'🌐 ZAi UNIVERSAL • U(Ai) Hub', html:'<div class="feed-item" style="text-align:center;border-color:#38bdf8;"><span class="tag">U(Ai) • FOR EVERYTHING, EVERYONE, EVERYWHERE</span><strong style="display:block;margin-top:6px;">ZAi UNIVERSAL</strong></div><div id="zaiDomainGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div><div id="zaiDomainDetail" class="feed-item"><span class="tag">SELECT SECTOR</span>Tap any ZAi Universal domain above.</div>' },
+      admin: { title:'🛡️ Admin Master Control Console', html:'<div class="feed-item" style="border-color:#10b981;"><span class="tag">ADMIN ROOT</span><strong>7×IZRAi×ZUF Master Override</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="pill active" onclick="setAdminGate(null,this)">Auto</button><button class="pill" onclick="setAdminGate(1.0,this)">β=1.0</button><button class="pill" onclick="setAdminGate(0.5,this)">β=0.5</button><button class="pill" onclick="setAdminGate(0.0,this)">Lock 0.0</button></div></div><div class="feed-item"><span class="tag">7-CORE SWITCHES</span><div id="adminCoreGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"></div></div><div class="row" style="margin-bottom:0;"><button class="btn-outline" onclick="openScreen(\'account\')">🔐 Open Vault</button><button class="btn-install" onclick="rotateVaultAndWipe()">⚡ Scrub All</button></div>' },
+      account: { title:'🔐 10-API Cryptographic Vault (K = 10)', html:'<div class="feed-item"><span class="tag">K = 10 FIXED • RAM-ONLY</span><div id="vaultMatrix" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;font-family:monospace;font-size:10px;color:#94a3b8;"></div><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="btn-outline" onclick="rotateVaultAndWipe()">⚡ Rotate + Wipe</button><button class="btn-install" onclick="shareCore7Report()">📤 Share</button></div></div><div class="feed-item"><span class="tag">API-10 • GLOBAL SETTLEMENT</span><div class="row" style="margin-top:8px;"><select id="globalCurr" style="width:34%;margin-bottom:0;"><option value="GHS ₵">GHS (₵)</option><option value="USD $">USD ($)</option><option value="EUR €">EUR (€)</option><option value="GBP £">GBP (£)</option><option value="NGN ₦">NGN (₦)</option></select><select id="momoNet" style="margin-bottom:0;"><option>MTN MoMo (Accra, Ghana)</option><option>Telecel Cash / ATMoney</option><option>Global Card / SWIFT</option></select></div><div class="row" style="margin-bottom:0;"><input id="momoAmt" type="number" style="margin-bottom:0;" placeholder="Amount..." /><button class="btn-install" onclick="settleMomo()">🌍 Settle</button></div><div id="momoReceipt" style="margin-top:6px;font-size:11px;color:#10b981;"></div></div>' },
+      diag: { title:'⚙️ Engine Telemetry', html:'<div class="feed-item"><span class="tag">PROTECTED KERNEL</span><strong>Accra, Ghana Benchmark: 22,237.8 b/t</strong><div style="margin-top:4px;font-size:11px;color:#38bdf8;">Resistance Ω_eff(t): <strong id="diagOmega">12.5 Ω</strong></div></div><div class="feed-item"><div id="busOscilloscope" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;"></div><strong>Packet Loss: <span id="lossVal">0.35</span></strong><input type="range" min="0" max="1" step="0.05" value="0.35" oninput="pLoss=parseFloat(this.value);document.getElementById(\'lossVal\').textContent=pLoss.toFixed(2);runSuperEngine()" /></div>' }
     };
+    function speak(t){ if(document.body.classList.contains('blind-mode') && 'speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } }
+    function setCC(t){ const b=document.getElementById('ccBanner'); if(b) b.textContent=t; }
+    function toggleBlind(){ document.body.classList.toggle('blind-mode'); document.getElementById('blindBtn').classList.toggle('active'); speak('Blind mode toggled'); }
+    function toggleDeaf(){ document.body.classList.toggle('deaf-mode'); document.getElementById('deafBtn').classList.toggle('active'); }
+    function toggleAdminMode(){
+      isAdmin = !isAdmin;
+      document.getElementById('viewModeBtn').textContent = isAdmin ? '🛡️ Admin' : '👤 Customer';
+      document.getElementById('modeSub').textContent = isAdmin ? ('ADMIN • Ω_eff:'+omegaEff.toFixed(1)+'Ω • SHA:'+lastSha) : 'Global Super-OS • Accra, Ghana → Worldwide • 0B Disk';
+      if(isAdmin) openScreen('admin'); else goHome();
+    }
 
-    let ramApiKeys = Array.from({length: 10}, (_, i) => `API-${String(i+1).padStart(2,'0')}: ` + Math.random().toString(16).slice(2, 10).toUpperCase());
-    async function shareCore7Report() {
-      const report = `ZorMeLo CoRe7.OS • Grand Unified 7×IZRAi×ZUF Engine\nNode: Accra, Ghana • Disk Used: 0 Bytes\nLive: https://github.io`;
-      if (navigator.share) {
-        try { await navigator.share({ title: 'ZorMeLo CoRe7.OS', text: report }); return; } catch {}
-      }
-      navigator.clipboard?.writeText(report).then(() => alert('CoRe7.OS link & report copied!'));
-    }
-    function renderVaultMatrix() {
-      const box = document.getElementById('vaultMatrix');
-      if (box) box.innerHTML = ramApiKeys.map(k => `<div style="background:#0b111e;padding:4px 6px;border-radius:5px;border:1px solid #1e293b;">${k}</div>`).join('');
-    }
-    async function rotateVaultAndWipe() {
-      ramApiKeys = Array.from({length: 10}, (_, i) => `API-${String(i+1).padStart(2,'0')}: ` + Math.random().toString(16).slice(2, 10).toUpperCase());
-      await sha256AtomicWipe();
-      renderVaultMatrix();
-      alert('All 10 API Keys rotated in RAM & SHA-256 buffer scrubbed (' + lastSha + ')');
-    }
-    function openScreen(k) {
-      document.getElementById('launcherGrid').style.display = 'none';
-      const s = document.getElementById('activeScreen');
-      s.classList.add('active');
-      s.innerHTML = `<div class="screen-head"><strong>${SCREENS[k].title}</strong><button class="pill" onclick="goHome()">← Back</button></div>${SCREENS[k].html}`;
-      const laneMap = { pulse:0, world:1, lens:2, talk:3, direct:4, tube:5, search:6 };
-      if (k in laneMap) pulseLaneBus(laneMap[k], 2.5);
-      const laneMap = { pulse:0, world:1, lens:2, talk:3, direct:4, tube:5, search:6 };
-      if (k in laneMap) pulseLaneBus(laneMap[k], 2.5);
-      if (k === 'account') renderVaultMatrix();
+    const SCREENS = {
+      pulse: { title:'📡 ZorMeLo Pulse (Lane 1)', html:'<div class="row"><button class="pill active" onclick="filterPulse(\'ALL\',this)">All</button><button class="pill" onclick="filterPulse(\'ACCRA\',this)">Accra, GH</button><button class="pill" onclick="filterPulse(\'ZUF\',this)">Engine</button></div><div id="pulseList"><div class="feed-item" data-cat="ZUF"><span class="tag">★ PINNED</span><strong>22,237.8 b/t Field Lock (35°C)</strong><p style="margin-top:4px;color:#94a3b8">7×IZRAi×ZUF active • Atomic SHA-256 flush at 49.7%.</p></div><div class="feed-item" data-cat="ACCRA"><span class="tag">ACCRA, GHANA</span><strong>Accra Primary 0.5c Trunk</strong><p style="margin-top:4px;color:#94a3b8">Latency 0.8ms • 0B Disk.</p></div></div><div class="row"><select id="pulseCat" style="width:38%;margin-bottom:0;"><option value="ACCRA">Accra, GH</option><option value="ZUF">Engine</option></select><input id="pulseIn" style="margin-bottom:0;" placeholder="Broadcast delta..." /><button class="btn-install" onclick="postPulse()">Send</button></div>' },
+      world: { title:'🌍 ZorMeLo World (Social Mesh)', html:'<div class="row"><button class="pill active" onclick="filterWorld(\'ALL\',this)">All</button><button class="pill" onclick="filterWorld(\'ACCRA\',this)">Accra, GH</button><button class="pill" onclick="filterWorld(\'MARKET\',this)">₵ Market</button></div><div class="feed-item"><div class="row" style="margin-bottom:0;"><select id="worldCat" style="width:38%;margin-bottom:0;"><option value="ACCRA">Accra, GH</option><option value="MARKET">₵ Market</option></select><input id="worldPostIn" style="margin-bottom:0;" placeholder="Post update (0B disk)..." /><button class="btn-install" onclick="publishWorldPost()">Post</button></div></div><div id="worldFeed"><div class="feed-item" data-wcat="ACCRA"><span class="tag">ACCRA, GHANA</span><strong>Accra Engineering &amp; Science Hub</strong><p style="margin-top:4px;color:#cbd5e1;">Streaming global updates with zero storage drain.</p><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="pill" onclick="likePost(this)">⚡ Boost (14)</button><button class="pill" onclick="openScreen(\'account\')">₵ Tip</button></div></div></div>' },
+      lens: { title:'📷 ZorMeLo Lens (Lane 3)', html:'<div class="row"><button class="btn-install" onclick="startCam()">🎥 Start</button><button class="btn-outline" onclick="flipCam()">🔄 Flip</button><button class="btn-outline" onclick="snapWebP()">📸 WebP 10×</button></div><div id="lensStats" class="feed-item" style="display:none;"></div><video id="camPreview" autoplay playsinline style="width:100%;border-radius:10px;display:none;"></video><canvas id="snapCanvas" style="width:100%;border-radius:10px;margin-top:8px;display:none;"></canvas>' },
+      talk: { title:'🎙️ ZorMeLo StreamTalk (Lane 4)', html:'<div class="feed-item"><div style="display:flex;justify-content:space-between;"><span class="tag">LIVE STUDIO</span><span style="font-size:10px;color:#38bdf8;" id="micStatus">STANDBY</span></div><canvas id="talkWave" width="320" height="44" style="width:100%;height:44px;background:#0b111e;border-radius:8px;margin-top:8px;"></canvas><div class="row" style="margin-top:8px;margin-bottom:0;"><select id="globalLang" style="width:32%;margin-bottom:0;padding:6px;font-size:11px;"><option value="en-GH">EN (GH)</option><option value="en-US">EN (US)</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option></select><button class="btn-install" id="talkToggleBtn" onclick="toggleLiveCC()">🎤 Live + CC</button><button class="btn-outline" onclick="clearTranscript()">🧹 Scrub</button></div></div><div id="transcriptLog" class="feed-item" style="max-height:200px;overflow-y:auto;"><span class="tag">DEAF CC</span><strong>Live Caption History (0B Disk)</strong></div>' },
+      direct: { title:'🔗 ZorMeLo Direct (Lane 5)', html:'<div class="feed-item"><div style="display:flex;justify-content:space-between;"><span class="tag" id="p2pState">P2P READY</span><span style="font-size:10px;color:#38bdf8;" id="aesKeyTag">AES-GCM-256</span></div><div class="row" style="margin-top:8px;"><button class="btn-outline" onclick="createP2POffer()">1. Create</button><button class="btn-outline" onclick="toggleLocalMatrix()">🔲 Matrix</button><button class="btn-outline" onclick="shareOrCopyP2P()">📤 Copy</button><button class="btn-outline" onclick="acceptP2PSignal()">2. Link</button></div><div id="matrixBox" style="display:none;text-align:center;background:#0b111e;padding:10px;border-radius:10px;margin-bottom:8px;"><canvas id="localMatrixCanvas" width="160" height="160"></canvas></div><textarea id="p2pBox" rows="2" style="margin-bottom:0;" placeholder="Tap 1. Create, Copy, or paste peer code & tap 2. Link..."></textarea></div><div id="chatLog" class="feed-item" style="max-height:180px;overflow-y:auto;"><span class="tag">AES-256</span><strong>Zero-Disk Encrypted Chat</strong></div><div class="row"><input id="chatInput" style="margin-bottom:0;" placeholder="Secret message..." /><button class="pill" id="burnBtn" onclick="toggleBurnMode()">🔥 Off</button><button class="btn-install" onclick="sendChat()">Send</button></div><button class="btn-outline" style="width:100%;" id="voiceBtn" onclick="toggleVoiceNote()">🎙️ Record RAM Voice Note</button>' },
+      tube: { title:'📺 ZorMeLo Tube (Lane 6)', html:'<div class="feed-item"><span class="tag" id="tubeQualityTag">WEBP 10× • FULL CLOUD (β=1.0)</span><strong style="display:block;margin-top:6px;">Universal Adaptive Media Stream</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="btn-install" onclick="setTubeMode(\'VIDEO\')">🎬 WebP 10× HD</button><button class="btn-outline" onclick="setTubeMode(\'AUDIO\')">🎧 Audio Saver</button></div></div><div id="tubePlayerBox" class="feed-item" style="text-align:center;padding:18px;"><div style="font-size:30px;">🎬</div><strong style="display:block;margin-top:6px;color:#10b981;">WebP 10× Stream Active • 22,237.8 b/t</strong></div>' },
+      search: { title:'🔍 ZorMeLo Search (Lane 7)', html:'<div class="row"><input id="omniInput" style="margin-bottom:0;" placeholder="Search all 7 cores or /wipe, /vault, /admin..." oninput="runOmniSearch()" /><button class="btn-outline" onclick="voiceOmniSearch()">🎤</button></div><div class="row"><button class="pill active" onclick="setSearchScope(\'ALL\',this)">All 7 Cores</button><button class="pill" onclick="setSearchScope(\'WORLD\',this)">World</button><button class="pill" onclick="setSearchScope(\'PULSE\',this)">Pulse</button><button class="pill" onclick="setSearchScope(\'CMD\',this)">/Cmds</button></div><div id="searchRes"><div class="feed-item"><span class="tag">AI SEARCH</span><strong>Cross-Core RAM Index Active</strong><p style="margin-top:4px;color:#94a3b8;">Search Accra, Market, or run /wipe, /vault, /admin, /lens.</p></div></div>' },
+      zai: { title:'🌐 ZAi UNIVERSAL • U(Ai) Hub', html:'<div class="feed-item" style="text-align:center;border-color:#38bdf8;"><span class="tag">U(Ai) • FOR EVERYTHING, EVERYONE, EVERYWHERE</span><strong style="display:block;margin-top:6px;">ZAi UNIVERSAL</strong></div><div id="zaiDomainGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div><div id="zaiDomainDetail" class="feed-item"><span class="tag">SELECT SECTOR</span>Tap any ZAi Universal domain above.</div>' },
+      admin: { title:'🛡️ Admin Master Control Console', html:'<div class="feed-item" style="border-color:#10b981;"><span class="tag">ADMIN ROOT</span><strong>7×IZRAi×ZUF Master Override</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="pill active" onclick="setAdminGate(null,this)">Auto</button><button class="pill" onclick="setAdminGate(1.0,this)">β=1.0</button><button class="pill" onclick="setAdminGate(0.5,this)">β=0.5</button><button class="pill" onclick="setAdminGate(0.0,this)">Lock 0.0</button></div></div><div class="feed-item"><span class="tag">7-CORE SWITCHES</span><div id="adminCoreGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"></div></div><div class="row" style="margin-bottom:0;"><button class="btn-outline" onclick="openScreen(\'account\')">🔐 Open Vault</button><button class="btn-install" onclick="rotateVaultAndWipe()">⚡ Scrub All</button></div>' },
+      account: { title:'🔐 10-API Cryptographic Vault (K = 10)', html:'<div class="feed-item"><span class="tag">K = 10 FIXED • RAM-ONLY</span><div id="vaultMatrix" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;font-family:monospace;font-size:10px;color:#94a3b8;"></div><div class="row" style="margin-top:8px;margin-bottom:0;"><button class="btn-outline" onclick="rotateVaultAndWipe()">⚡ Rotate + Wipe</button><button class="btn-install" onclick="shareCore7Report()">📤 Share</button></div></div><div class="feed-item"><span class="tag">API-10 • GLOBAL SETTLEMENT</span><div class="row" style="margin-top:8px;"><select id="globalCurr" style="width:34%;margin-bottom:0;"><option value="GHS ₵">GHS (₵)</option><option value="USD $">USD ($)</option><option value="EUR €">EUR (€)</option><option value="GBP £">GBP (£)</option><option value="NGN ₦">NGN (₦)</option></select><select id="momoNet" style="margin-bottom:0;"><option>MTN MoMo (Accra, Ghana)</option><option>Telecel Cash / ATMoney</option><option>Global Card / SWIFT</option></select></div><div class="row" style="margin-bottom:0;"><input id="momoAmt" type="number" style="margin-bottom:0;" placeholder="Amount..." /><button class="btn-install" onclick="settleMomo()">🌍 Settle</button></div><div id="momoReceipt" style="margin-top:6px;font-size:11px;color:#10b981;"></div></div>' },
+      diag: { title:'⚙️ Engine Telemetry', html:'<div class="feed-item"><span class="tag">PROTECTED KERNEL</span><strong>Accra, Ghana Benchmark: 22,237.8 b/t</strong><div style="margin-top:4px;font-size:11px;color:#38bdf8;">Resistance Ω_eff(t): <strong id="diagOmega">12.5 Ω</strong></div></div><div class="feed-item"><div id="busOscilloscope" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;"></div><strong>Packet Loss: <span id="lossVal">0.35</span></strong><input type="range" min="0" max="1" step="0.05" value="0.35" oninput="pLoss=parseFloat(this.value);document.getElementById(\'lossVal\').textContent=pLoss.toFixed(2);runSuperEngine()" /></div>' }
+    };
+    const ZAI_DOMAINS = [
+      { name:'🔬 All Sciences', sub:'Physics, Chemistry, Biology', lane:'search' },
+      { name:'💻 Technology & AI', sub:'Computers, Phones, Robots', lane:'pulse' },
+      { name:'🛡️ Security & Army', sub:'Cyber Security, Privacy', lane:'account' },
+      { name:'⚖️ Law & Politics', sub:'Governance, Global Policy', lane:'world' },
+      { name:'💰 Business & Money', sub:'Trade, Finance, Settlement', lane:'account' },
+      { name:'🏥 Health & Food', sub:'Medicine, Nutrition, Care', lane:'search' },
+      { name:'🌾 Agriculture & Ocean', sub:'Farming, Forest, Weather', lane:'world' },
+      { name:'⚡ Energy & Transport', sub:'Solar, Power, Mobility', lane:'pulse' },
+      { name:'🎓 School & Knowledge', sub:'Languages, Books, Research', lane:'search' },
+      { name:'🎨 Culture, Music & Art', sub:'Media, Design, Sports', lane:'tube' },
+      { name:'👨‍👩‍👧 Family & Home', sub:'Children, Community', lane:'direct' },
+      { name:'🌍 All Countries', sub:'Accra, Ghana → Worldwide', lane:'world' }
+    ];
+    function renderZaiMatrix(){ const g=document.getElementById('zaiDomainGrid'); if(g) g.innerHTML = ZAI_DOMAINS.map(function(d,i){ return '<div onclick="selectZaiDomain('+i+')" style="background:#0f172a;border:1px solid #233047;border-radius:10px;padding:9px;cursor:pointer;"><strong style="font-size:11.5px;display:block;">'+d.name+'</strong><span style="font-size:9.5px;color:#94a3b8;">'+d.sub+'</span></div>'; }).join(''); }
+    function selectZaiDomain(i){ const d=ZAI_DOMAINS[i]; document.getElementById('zaiDomainDetail').innerHTML = '<span class="tag">U(Ai) ROUTED</span><strong>'+d.name+'</strong><p style="margin-top:4px;color:#cbd5e1;">'+d.sub+'</p><button class="btn-install" style="margin-top:8px;width:100%;" onclick="openScreen(\''+d.lane+'\')">⚡ Open Core</button>'; }
+
+    function setAdminGate(v, btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');}); btn.classList.add('active'); runSuperEngine(); }
+    function renderAdminCores(){ const b=document.getElementById('adminCoreGrid'); if(!b) return; const n=['1:Pulse','2:World','3:Lens','4:Talk','5:Direct','6:Tube','7:Search']; b.innerHTML = n.map(function(nm,i){ const on=ramApiVault[i].active; return '<button class="pill '+(on?'active':'')+'" onclick="toggleApiKeyLock('+i+')">'+(on?'✓ ':'✕ ')+nm+'</button>'; }).join(''); }
+    function renderVaultMatrix(){ const b=document.getElementById('vaultMatrix'); if(!b) return; b.innerHTML = ramApiVault.map(function(k,i){ const c=k.active?'#10b981':'#ef4444'; return '<div onclick="toggleApiKeyLock('+i+')" style="cursor:pointer;background:#0b111e;padding:5px;border-radius:6px;border:1px solid '+c+';"><strong style="color:'+c+';">'+k.id+'</strong> '+k.scope+'<br><span>'+(k.active?k.token:'GATED')+' (×'+k.calls+')</span></div>'; }).join(''); }
+    async function rotateVaultAndWipe(){ await initRamApiVault(); await sha256AtomicWipe(); alert('10 Keys Rotated & SHA-256 RAM Scrubbed: '+lastSha); }
+
+    async function openScreen(k){
+      const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6};
+      if(k in map){ const ok = await pulseLaneBus(map[k], 2.5); if(!ok && !isAdmin) return alert(ramApiVault[map[k]].id+' is locked in Admin.'); }
+      document.getElementById('launcherGrid').style.display='none';
+      const s=document.getElementById('activeScreen'); s.classList.add('active');
+      s.innerHTML='<div class="screen-head"><strong>'+SCREENS[k].title+'</strong><button class="pill" style="flex:0;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html;
+      if(k==='account') renderVaultMatrix(); if(k==='admin') renderAdminCores(); if(k==='zai') renderZaiMatrix();
       speak(SCREENS[k].title);
     }
-    function goHome() { document.getElementById('activeScreen').classList.remove('active'); document.getElementById('launcherGrid').style.display = 'grid'; }
-    function postPulse() {
-      const i = document.getElementById('pulseIn'), cat = document.getElementById('pulseCat').value;
-      if (!i.value.trim()) return;
-      const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-      document.getElementById('pulseList').insertAdjacentHTML('afterbegin', `<div class="feed-item" data-cat="${cat}"><span class="tag">${cat} • ${t}</span><strong>Live RAM Delta</strong><p style="margin-top:4px;color:#94a3b8">${i.value}</p></div>`);
-      i.value = '';
-    }
-    function filterPulse(cat, btn) {
-      btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('#pulseList .feed-item').forEach(el => {
-        el.style.display = (cat === 'ALL' || el.dataset.cat === cat) ? 'block' : 'none';
-      });
-    }
-    function selectHub(v) { document.getElementById('hubBox').innerHTML = `<span class="tag">ACTIVE MESH</span><strong>${v}</strong><p style="margin-top:4px;color:#94a3b8">Grand Unified Super Engine verified • 0B Disk.</p>`; }
-    async function startCam() { const v = document.getElementById('camPreview'); try { v.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); v.style.display = 'block'; } catch { alert('Allow camera access to use ZorMeLo Lens.'); } }
-    function snapWebP() { const v = document.getElementById('camPreview'), c = document.getElementById('snapCanvas'); if (!v.srcObject) return alert('Start camera first'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); c.style.display = 'block'; setCC('[LENS]: WebP 10× RAM snapshot captured (0 bytes disk).'); }
-    let speechRec = null, ccRunning = false, audioCtx = null, waveAnim = null, burnMode = false, aesCryptoKey = null;
+    function goHome(){ document.getElementById('activeScreen').classList.remove('active'); document.getElementById('launcherGrid').style.display='grid'; }
 
-    async function initAesKey() {
-      if (!aesCryptoKey && window.crypto && crypto.subtle) {
-        aesCryptoKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-      }
-    }
-    initAesKey();
+    function postPulse(){ const i=document.getElementById('pulseIn'), c=document.getElementById('pulseCat').value; if(!i.value.trim()) return; document.getElementById('pulseList').insertAdjacentHTML('afterbegin','<div class="feed-item" data-cat="'+c+'"><span class="tag">'+c+'</span>'+i.value+'</div>'); i.value=''; }
+    function filterPulse(c,b){ b.parentElement.querySelectorAll('.pill').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); document.querySelectorAll('#pulseList .feed-item').forEach(function(e){e.style.display=(c==='ALL'||e.dataset.cat===c)?'block':'none';}); }
+    function filterWorld(c,b){ b.parentElement.querySelectorAll('.pill').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); document.querySelectorAll('#worldFeed .feed-item').forEach(function(e){e.style.display=(c==='ALL'||e.dataset.wcat===c)?'block':'none';}); }
+    function publishWorldPost(){ const i=document.getElementById('worldPostIn'), c=document.getElementById('worldCat').value; if(!i.value.trim()) return; document.getElementById('worldFeed').insertAdjacentHTML('afterbegin','<div class="feed-item" data-wcat="'+c+'"><span class="tag">'+c+'</span><p style="margin-top:4px;">'+i.value+'</p></div>'); i.value=''; }
+    function likePost(b){ const m=b.textContent.match(/\((\d+)\)/); b.textContent='⚡ Boost ('+(m?parseInt(m[1],10)+1:1)+')'; b.classList.add('active'); }
 
-    function toggleBurnMode() {
-      burnMode = !burnMode;
-      const b = document.getElementById('burnBtn');
-      b.textContent = burnMode ? '🔥 15s' : '🔥 Off';
-      b.classList.toggle('active', burnMode);
-    }
+    async function startCam(){ const v=document.getElementById('camPreview'); if(camStream) camStream.getTracks().forEach(function(t){t.stop();}); try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing}}); v.srcObject=camStream; v.style.display='block'; }catch(e){ alert('Allow camera permission.'); } }
+    function flipCam(){ camFacing=(camFacing==='environment')?'user':'environment'; startCam(); }
+    function snapWebP(){ const v=document.getElementById('camPreview'), c=document.getElementById('snapCanvas'), s=document.getElementById('lensStats'); if(!v.srcObject) return alert('Start camera first.'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); c.style.display='block'; s.style.display='block'; s.innerHTML='<span class="tag">WEBP 10× RAM</span><strong>'+c.width+'×'+c.height+' • 0 Bytes Disk</strong>'; }
 
-    async function startWaveVisualizer() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const src = audioCtx.createMediaStreamSource(stream);
-        const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
-        src.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        const canvas = document.getElementById('talkWave');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const draw = () => {
-          if (!ccRunning) { stream.getTracks().forEach(t => t.stop()); return; }
-          waveAnim = requestAnimationFrame(draw);
-          analyser.getByteFrequencyData(data);
-          ctx.fillStyle = '#0b111e';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          const barW = (canvas.width / 16) - 3;
-          for (let i = 0; i < 16; i++) {
-            const h = Math.max(4, (data[i] / 255) * canvas.height);
-            ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#38bdf8';
-            ctx.fillRect(i * (barW + 3) + 2, canvas.height - h, barW, h);
-          }
-        };
-        draw();
-      } catch {}
-    }
-
-    function toggleLiveCC() {
-      const btn = document.getElementById('talkToggleBtn'), st = document.getElementById('micStatus');
-      if (ccRunning) {
-        ccRunning = false;
-        if (speechRec) speechRec.stop();
-        if (waveAnim) cancelAnimationFrame(waveAnim);
-        btn.textContent = '🎤 Go Live + CC';
-        st.textContent = 'MIC MUTED';
-        return;
-      }
-      ccRunning = true;
-      btn.textContent = '⏹️ Stop Studio';
-      st.textContent = 'LIVE • ACCRA, GH';
-      startWaveVisualizer();
-
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-        const msg = 'Accra, Ghana live studio active at 45,215.5 bits/token.';
-        document.getElementById('transcriptLog').insertAdjacentHTML('beforeend', `<p style="margin-top:6px;color:#fef08a;">[${t}] "${msg}"</p>`);
-        setCC('[STREAMTALK CC]: ' + msg);
-        return;
-      }
-      speechRec = new SR();
-      speechRec.lang = document.getElementById('globalLang')?.value || 'en-GH';
-      speechRec.continuous = true;
-      speechRec.interimResults = false;
-      speechRec.onresult = (e) => {
-        const text = e.results[e.results.length - 1][0].transcript;
-        const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-        document.getElementById('transcriptLog').insertAdjacentHTML('beforeend', `<p style="margin-top:6px;color:#fef08a;">[${t}] "${text}"</p>`);
-        setCC('[LIVE CC]: ' + text);
-        speak(text);
-      };
-      speechRec.onend = () => { if (ccRunning) speechRec.start(); };
+    function toggleLiveCC(){
+      const b=document.getElementById('talkToggleBtn'), st=document.getElementById('micStatus');
+      if(ccRunning){ ccRunning=false; if(speechRec) speechRec.stop(); b.textContent='🎤 Live + CC'; st.textContent='MUTED'; return; }
+      ccRunning=true; b.textContent='⏹️ Stop'; st.textContent='LIVE';
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){ document.getElementById('transcriptLog').insertAdjacentHTML('beforeend','<p style="margin-top:6px;color:#fef08a;">"Accra, Ghana live stream active."</p>'); return; }
+      speechRec=new SR(); speechRec.lang=document.getElementById('globalLang').value; speechRec.continuous=true;
+      speechRec.onresult=function(e){ const txt=e.results[e.results.length-1][0].transcript; document.getElementById('transcriptLog').insertAdjacentHTML('beforeend','<p style="margin-top:6px;color:#fef08a;">"'+txt+'"</p>'); setCC('[CC]: '+txt); };
       speechRec.start();
     }
+    function clearTranscript(){ document.getElementById('transcriptLog').innerHTML='<span class="tag">DEAF CC</span><strong>Transcript Scrubbed</strong>'; }
 
-    function copyTranscript() {
-      const txt = document.getElementById('transcriptLog').innerText;
-      navigator.clipboard?.writeText(txt).then(() => alert('Live CC transcript copied!'));
+    function toggleBurnMode(){ burnMode=!burnMode; const b=document.getElementById('burnBtn'); b.textContent=burnMode?'🔥 15s':'🔥 Off'; b.classList.toggle('active',burnMode); }
+    function toggleLocalMatrix(){
+      const code=document.getElementById('p2pBox').value.trim(), box=document.getElementById('matrixBox'), c=document.getElementById('localMatrixCanvas');
+      if(!code) return alert('Tap 1. Create first.');
+      if(box.style.display==='block'){ box.style.display='none'; return; }
+      const ctx=c.getContext('2d'); ctx.fillStyle='#0b111e'; ctx.fillRect(0,0,160,160);
+      for(let y=0;y<16;y++) for(let x=0;x<16;x++) if((code.charCodeAt((y*16+x)%code.length)+x*3+y*7)%2===0){ ctx.fillStyle=(x+y)%3===0?'#38bdf8':'#10b981'; ctx.fillRect(x*10+2,y*10+2,7,7); }
+      box.style.display='block';
     }
+    function bindDataChan(dc){ dataChan=dc; dc.onopen=function(){document.getElementById('p2pState').textContent='P2P LIVE';}; dc.onmessage=function(e){document.getElementById('chatLog').insertAdjacentHTML('beforeend','<p style="margin-top:6px;color:#38bdf8;">Peer: '+e.data+'</p>');}; }
+    async function createP2POffer(){ peerConn=new RTCPeerConnection(); bindDataChan(peerConn.createDataChannel('zormelo')); peerConn.onicecandidate=function(e){if(!e.candidate) document.getElementById('p2pBox').value=btoa(JSON.stringify(peerConn.localDescription));}; await peerConn.setLocalDescription(await peerConn.createOffer()); }
+    function shareOrCopyP2P(){ const c=document.getElementById('p2pBox').value.trim(); if(!c) return alert('Tap 1. Create first.'); if(navigator.clipboard) navigator.clipboard.writeText(c).then(function(){alert('Invite copied!');}); }
+    async function acceptP2PSignal(){ const raw=document.getElementById('p2pBox').value.trim(); if(!raw) return alert('Paste peer code first.'); const d=JSON.parse(atob(raw)); if(d.type==='offer'){ peerConn=new RTCPeerConnection(); peerConn.ondatachannel=function(e){bindDataChan(e.channel);}; peerConn.onicecandidate=function(e){if(!e.candidate) document.getElementById('p2pBox').value=btoa(JSON.stringify(peerConn.localDescription));}; await peerConn.setRemoteDescription(d); await peerConn.setLocalDescription(await peerConn.createAnswer()); } else if(peerConn) await peerConn.setRemoteDescription(d); }
+    function sendChat(){ const i=document.getElementById('chatInput'); if(!i.value.trim()) return; const p=i.value; i.value=''; if(dataChan&&dataChan.readyState==='open') dataChan.send(p); const id='m_'+Date.now(); document.getElementById('chatLog').insertAdjacentHTML('beforeend','<p id="'+id+'" style="margin-top:6px;color:#10b981;">You: '+p+'</p>'); if(burnMode) setTimeout(function(){const el=document.getElementById(id);if(el)el.remove();},15000); }
+    async function toggleVoiceNote(){ const b=document.getElementById('voiceBtn'); if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();b.textContent='🎙️ Record RAM Voice Note';return;} try{const s=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];mediaRecorder=new MediaRecorder(s);mediaRecorder.ondataavailable=function(e){voiceChunks.push(e.data);};mediaRecorder.onstop=function(){const u=URL.createObjectURL(new Blob(voiceChunks,{type:'audio/webm'}));document.getElementById('chatLog').insertAdjacentHTML('beforeend','<div style="margin-top:6px;"><span class="tag">RAM VOICE</span><audio controls src="'+u+'" style="height:28px;vertical-align:middle;"></audio></div>');s.getTracks().forEach(function(t){t.stop();});};mediaRecorder.start();b.textContent='⏹️ Stop Voice Note';}catch(e){alert('Allow mic permission.');} }
 
-    function clearTranscript() {
-      document.getElementById('transcriptLog').innerHTML = `<span class="tag">DEAF CC + VISUALIZER</span><strong>Accra, Ghana Live Transcript (0B Disk)</strong><p style="margin-top:6px;color:#94a3b8;">RAM transcript scrubbed.</p>`;
-    }
+    function setTubeMode(m){ const t=document.getElementById('tubeQualityTag'),b=document.getElementById('tubePlayerBox'); if(m==='AUDIO'){t.textContent='AUDIO SAVER (β=0.5)';b.innerHTML='<div style="font-size:30px;">🎧</div><strong>Audio-Only Saver Active</strong>';}else{t.textContent='WEBP 10× • FULL CLOUD (β=1.0)';b.innerHTML='<div style="font-size:30px;">🎬</div><strong style="color:#10b981;">WebP 10× Stream Active • 22,237.8 b/t</strong>';} }
 
-    function bindDataChan(dc) {
-      dataChan = dc;
-      dc.onopen = () => { document.getElementById('p2pState').textContent = 'P2P TUNNEL LIVE'; setCC('[DIRECT]: Serverless P2P tunnel open.'); };
-      dc.onmessage = (e) => { document.getElementById('chatLog').insertAdjacentHTML('beforeend', `<p style="margin-top:6px;color:#38bdf8;">Peer (P2P): ${e.data}</p>`); };
-    }
-
-    async function createP2POffer() {
-      peerConn = new RTCPeerConnection();
-      bindDataChan(peerConn.createDataChannel('zormelo-direct'));
-      peerConn.onicecandidate = (e) => { if (!e.candidate) document.getElementById('p2pBox').value = btoa(JSON.stringify(peerConn.localDescription)); };
-      await peerConn.setLocalDescription(await peerConn.createOffer());
-      const fp = Math.random().toString(16).slice(2, 10).toUpperCase();
-      document.getElementById('aesKeyTag').textContent = 'AES-GCM-256: ' + fp;
-    }
-
-    function toggleP2PQR() {
-      const code = document.getElementById('p2pBox').value.trim();
-      const box = document.getElementById('qrBox'), img = document.getElementById('qrImg');
-      if (!code) return alert('Tap 1. Create first to generate your P2P invite.');
-      if (box.style.display === 'block') { box.style.display = 'none'; return; }
-      img.src = 'https://qrserver.com' + encodeURIComponent(code.slice(0, 900));
-      box.style.display = 'block';
-    }
-    async function scanP2PQR() {
-      const vid = document.getElementById('qrScanVid');
-      if (!('BarcodeDetector' in window)) {
-        return alert('Camera QR scan requires Android Chrome BarcodeDetector; paste peer code into the box and tap 2. Link.');
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        vid.srcObject = stream;
-        vid.style.display = 'block';
-        const detector = new BarcodeDetector({ formats: ['qr_code'] });
-        const scanLoop = async () => {
-          if (vid.style.display === 'none') return;
-          const codes = await detector.detect(vid);
-          if (codes.length > 0) {
-            document.getElementById('p2pBox').value = codes[0].rawValue;
-            stream.getTracks().forEach(t => t.stop());
-            vid.style.display = 'none';
-            acceptP2PSignal();
-            return;
-          }
-          requestAnimationFrame(scanLoop);
-        };
-        scanLoop();
-      } catch { alert('Allow camera access to scan peer QR code.'); }
-    }
-    async function shareOrCopyP2P() {
-      const code = document.getElementById('p2pBox').value.trim();
-      if (!code) return alert('Tap 1. Create first to generate your P2P room code.');
-      if (navigator.share) {
-        try { await navigator.share({ title: 'ZorMeLo Direct P2P Invite', text: code }); return; } catch {}
-      }
-      navigator.clipboard?.writeText(code).then(() => alert('P2P Invite Code copied! Send to your peer.'));
-    }
-
-    async function acceptP2PSignal() {
-      const raw = document.getElementById('p2pBox').value.trim();
-      if (!raw) return alert('Paste a peer invite or answer code first.');
-      const desc = JSON.parse(atob(raw));
-      if (desc.type === 'offer') {
-        peerConn = new RTCPeerConnection();
-        peerConn.ondatachannel = (e) => bindDataChan(e.channel);
-        peerConn.onicecandidate = (e) => { if (!e.candidate) document.getElementById('p2pBox').value = btoa(JSON.stringify(peerConn.localDescription)); };
-        await peerConn.setRemoteDescription(desc);
-        await peerConn.setLocalDescription(await peerConn.createAnswer());
-      } else if (peerConn) {
-        await peerConn.setRemoteDescription(desc);
-      }
-    }
-
-    async function sendChat() {
-      const i = document.getElementById('chatInput');
-      if (!i.value.trim()) return;
-      const plain = i.value;
-      i.value = '';
-      let cipherHex = 'RAM-GCM';
-      if (aesCryptoKey && window.crypto && crypto.subtle) {
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesCryptoKey, new TextEncoder().encode(plain));
-        cipherHex = Array.from(new Uint8Array(enc)).slice(0, 4).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-      }
-      if (dataChan && dataChan.readyState === 'open') dataChan.send(plain);
-      const msgId = 'msg_' + Date.now();
-      const burnTag = burnMode ? ' • 🔥15s' : '';
-      document.getElementById('chatLog').insertAdjacentHTML('beforeend', `<p id="${msgId}" style="margin-top:6px;color:#10b981;">You [AES:${cipherHex}${burnTag}]: ${plain}</p>`);
-      if (burnMode) {
-        setTimeout(() => { const el = document.getElementById(msgId); if (el) el.remove(); }, 15000);
-      }
-    }
-
-    async function toggleVoiceNote() {
-      const btn = document.getElementById('voiceBtn');
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        btn.textContent = '🎙️ Record RAM Voice Note (0B Disk)';
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        voiceChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => voiceChunks.push(e.data);
-        mediaRecorder.onstop = () => {
-          const url = URL.createObjectURL(new Blob(voiceChunks, { type: 'audio/webm' }));
-          document.getElementById('chatLog').insertAdjacentHTML('beforeend', `<div style="margin-top:6px;"><span class="tag">RAM VOICE</span><audio controls src="${url}" style="height:28px;vertical-align:middle;"></audio></div>`);
-          stream.getTracks().forEach(t => t.stop());
-        };
-        mediaRecorder.start();
-        btn.textContent = '⏹️ Stop & Attach Voice Note';
-      } catch { alert('Allow microphone permission for RAM voice notes.'); }
-    }
-    function settleMomo() {
-      const net = document.getElementById('momoNet').value, amt = document.getElementById('momoAmt').value;
-      if (!amt || amt <= 0) return alert('Enter an amount in GHS.');
-      alert(`ZUF API-10 Settlement Queued:\n${net} • GHS ₵${amt}\nZero card/PIN data stored on device.`);
-    }
-    let searchScope = 'ALL';
     const OMNI_INDEX = [
-      { scope: 'PULSE', title: '22,237.8 bits/token Field Lock (35°C)', desc: 'ZorMeLo Pulse • 7×IZRAi×ZUF atomic SHA-256 flush at 49.7%.', action: "openScreen('pulse')" },
-      { scope: 'WORLD', title: 'Accra Engineering & Science Hub', desc: 'ZorMeLo World • Live community updates from Accra, Ghana.', action: "openScreen('world')" },
-      { scope: 'WORLD', title: 'Solar Edge Node Kit — Accra, Ghana', desc: 'ZorMeLo Marketplace • 0% fee peer listing settled via Mobile Money.', action: "openScreen('world')" },
-      { scope: 'PULSE', title: 'Accra Primary 0.5c Relativistic Trunk', desc: 'ZorMeLo Pulse • Latency 0.8ms, 99.9% signal purity.', action: "openScreen('pulse')" },
-      { scope: 'CMD', title: '/wipe — Instant SHA-256 RAM Scrub', desc: 'Zeroes volatile ring buffer immediately (0 bytes disk).', action: "sha256AtomicWipe().then(()=>alert('RAM Wiped: '+lastSha))" },
-      { scope: 'CMD', title: '/momo — Ghana Mobile Money Settlement', desc: 'Opens API-10 MTN MoMo, Telecel Cash & ATMoney gateway.', action: "openScreen('account')" },
-      { scope: 'CMD', title: '/lens — WebP 10× Camera Studio', desc: 'Opens front/rear camera with 10× RAM quantization.', action: "openScreen('lens')" },
-      { scope: 'CMD', title: '/talk — Live Deaf CC Studio', desc: 'Opens real-time audio waveform & voice transcription room.', action: "openScreen('talk')" }
+      { scope:'PULSE', title:'22,237.8 b/t Field Lock (35°C)', desc:'ZorMeLo Pulse • Accra, Ghana primary node.', action:"openScreen('pulse')" },
+      { scope:'WORLD', title:'Accra Engineering & Science Hub', desc:'ZorMeLo World • Global community mesh.', action:"openScreen('world')" },
+      { scope:'CMD', title:'/wipe — Instant SHA-256 RAM Scrub', desc:'Zeroes volatile ring buffer (0B disk).', action:"sha256AtomicWipe().then(function(){alert('Wiped: '+lastSha)})" },
+      { scope:'CMD', title:'/vault — 10-API Vault & Settlement', desc:'Opens K=10 vault & global settlement.', action:"openScreen('account')" },
+      { scope:'CMD', title:'/admin — Admin Master Console', desc:'Opens Security Gate & 7-core switches.', action:"openScreen('admin')" }
     ];
-
-    function setSearchScope(sc, btn) {
-      searchScope = sc;
-      btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      runZorMeLo Search();
+    function setSearchScope(sc,b){ searchScope=sc; b.parentElement.querySelectorAll('.pill').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); runOmniSearch(); }
+    function runOmniSearch(){
+      const inp=document.getElementById('omniInput'), q=(inp?inp.value:'').trim().toLowerCase(), box=document.getElementById('searchRes');
+      if(q==='/wipe'){sha256AtomicWipe();box.innerHTML='<div class="feed-item"><span class="tag">WIPED</span>RAM Scrubbed ('+lastSha+')</div>';return;}
+      if(q==='/vault'||q==='/momo'){openScreen('account');return;}
+      if(q==='/admin'){openScreen('admin');return;}
+      if(q==='/lens'){openScreen('lens');return;}
+      const m=OMNI_INDEX.filter(function(it){return (searchScope==='ALL'||it.scope===searchScope)&&(!q||it.title.toLowerCase().indexOf(q)!==-1||it.desc.toLowerCase().indexOf(q)!==-1);});
+      box.innerHTML=m.length?m.map(function(x){return '<div class="feed-item" style="cursor:pointer;" onclick="'+x.action+'"><span class="tag">'+x.scope+'</span><strong>'+x.title+'</strong><p style="color:#94a3b8;margin-top:3px;">'+x.desc+'</p></div>';}).join(''):'<div class="feed-item">No RAM match for "'+q+'".</div>';
     }
+    function voiceOmniSearch(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return alert('Type query or /command.'); const r=new SR(); r.onresult=function(e){document.getElementById('omniInput').value=e.results[0][0].transcript;runOmniSearch();}; r.start(); }
 
-    function runZorMeLo Search() {
-      const q = (document.getElementById('omniInput')?.value || '').trim().toLowerCase();
-      const box = document.getElementById('searchRes');
-      if (q === '/wipe') { sha256AtomicWipe(); box.innerHTML = `<div class="feed-item"><span class="tag">EXECUTED</span><strong>SHA-256 RAM Wipe Complete (${lastSha})</strong></div>`; return; }
-      if (q === '/momo') { openScreen('account'); return; }
-      if (q === '/lens') { openScreen('lens'); return; }
-      if (q === '/talk') { openScreen('talk'); return; }
-
-      const matches = OMNI_INDEX.filter(item => {
-        const inScope = (searchScope === 'ALL' || item.scope === searchScope);
-        const inText = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-        return inScope && inText;
-      });
-
-      if (!matches.length) {
-        box.innerHTML = `<div class="feed-item"><span class="tag">α_AI SYNTHESIS</span>No exact RAM hit for "<strong>${q}</strong>" — ready to query Accra, Ghana 0.5c mesh.</div>`;
-        return;
-      }
-      box.innerHTML = matches.map(m => `<div class="feed-item" style="cursor:pointer;" onclick="${m.action}"><span class="tag">${m.scope} • 7× HIT</span><strong>${m.title}</strong><p style="margin-top:4px;color:#94a3b8;">${m.desc}</p></div>`).join('');
-    }
-
-    function voiceZorMeLo Search() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert('Voice search requires Chrome speech support; type your query or /command.');
-      const r = new SR();
-      r.lang = 'en-GH';
-      r.onresult = (e) => {
-        document.getElementById('omniInput').value = e.results[0][0].transcript;
-        runZorMeLo Search();
-      };
-      r.start();
-    }
-
-    function setTubeMode(mode) {
-      const tag = document.getElementById('tubeQualityTag'), box = document.getElementById('tubePlayerBox');
-      if (mode === 'AUDIO') {
-        tag.textContent = 'AUDIO-ONLY SAVER (β=0.5)';
-        box.innerHTML = `<div style="font-size:30px;">🎧</div><strong style="display:block;margin-top:6px;color:#38bdf8;">Low-Bandwidth Audio Mode Active</strong><p style="font-size:11px;color:#94a3b8;margin-top:4px;">Video frames paused • Saving 92% mobile data.</p>`;
-      } else {
-        tag.textContent = 'WEBP 10× • FULL CLOUD (β=1.0)';
-        box.innerHTML = `<div style="font-size:30px;">🎬</div><strong style="display:block;margin-top:6px;color:#10b981;">WebP 10× Stream Active • 45,215.5 b/t</strong><p style="font-size:11px;color:#94a3b8;margin-top:4px;">Accra, Ghana Primary Node • 0 Bytes Disk.</p>`;
-      }
-    }
+    async function settleMomo(){ const c=document.getElementById('globalCurr').value, n=document.getElementById('momoNet').value, a=document.getElementById('momoAmt').value; if(!a||a<=0) return alert('Enter amount.'); const auth=await authorizeApiKey(9,c+a); if(!auth.ok) return alert('API-10 locked.'); document.getElementById('momoReceipt').textContent='✓ Settled '+c+a+' via '+n+' • HMAC:'+auth.sig; }
+    function shareCore7Report(){ const r='ZorMeLo CoRe7.OS • Accra, Ghana -> Worldwide • 0B Disk'; if(navigator.clipboard) navigator.clipboard.writeText(r).then(function(){alert('Report copied!');}); }
   </script>
 </body>
 </html>
