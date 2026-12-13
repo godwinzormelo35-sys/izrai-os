@@ -5449,5 +5449,92 @@
     }
     window.ensureTwelveKeyPotCards();
   </script>
+  <script>
+    window.mountQuickKeyLoader = function(){
+      const sc = document.getElementById('screenBody');
+      if(!sc || document.getElementById('zmlQuickKeyBox')) return;
+      const slots = [
+        '01 • Chatbox / P2P Relay Key',
+        '02 • Groq AI Key (gsk_...)',
+        '03 • Cloudinary Media (Cloud / Preset)',
+        '04 • Render API Key (rnd_...)',
+        '05 • Tavily Web Search (tvly-...)',
+        '06 • Google Gemini AI (AIza...)',
+        '07 • Supabase URL & Public Key',
+        '08 • Hugging Face Token (hf_...)',
+        '09 • Ollama Endpoint (URL / Key)',
+        '10 • Paystack Public Key (pk_...)',
+        '11 • Supabase Anon Key (eyJ...)',
+        '12 • Render Service URL (https://...)'
+      ];
+      if(!Array.isArray(window.ramApiVault)) window.ramApiVault = [];
+      for(let i = 0; i < 12; i++){
+        if(!window.ramApiVault[i]) window.ramApiVault[i] = { name: slots[i], active: true, extKey: '' };
+      }
+
+      const box = document.createElement('div');
+      box.id = 'zmlQuickKeyBox';
+      box.className = 'feed-item';
+      box.style.cssText = 'border-color:#10b981;margin-bottom:10px;background:#0f172a;';
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span class="tag">⚡ ENTER KEY SYSTEM (1–12) • 0B DISK</span>' +
+          '<span id="qkStatus" style="font-size:10px;color:#10b981;font-weight:700;">READY</span>' +
+        '</div>' +
+        '<select id="qkSlotSel" onchange="syncQuickKeyInput()" style="width:100%;background:#0b111e;color:#38bdf8;border:1px solid #233047;border-radius:7px;padding:7px;font-size:11.5px;font-weight:700;margin-bottom:6px;">' +
+          slots.map(function(s, i){ return '<option value="' + i + '">' + s + '</option>'; }).join('') +
+        '</select>' +
+        '<input id="qkValIn" placeholder="Paste key or URL here..." style="width:100%;background:#0b111e;color:#f8fafc;border:1px solid #233047;border-radius:7px;padding:8px;font-size:12px;margin-bottom:6px;" />' +
+        '<div class="row" style="margin-bottom:0;">' +
+          '<button type="button" class="btn-install" style="flex:1;padding:7px;font-size:11.5px;" onclick="saveQuickKeySlot()">✅ Save &amp; Arm Key</button>' +
+          '<button type="button" class="btn-outline" style="padding:7px 10px;font-size:11px;border-color:#38bdf8;color:#38bdf8;" onclick="if(typeof syncSupabaseCloud===\'function\') syncSupabaseCloud(\'PUSH\')">☁️ Sync</button>' +
+        '</div>';
+      sc.prepend(box);
+      window.syncQuickKeyInput();
+    };
+
+    window.syncQuickKeyInput = function(){
+      const sel = document.getElementById('qkSlotSel');
+      const inp = document.getElementById('qkValIn');
+      if(!sel || !inp) return;
+      const idx = parseInt(sel.value, 10) || 0;
+      const item = window.ramApiVault[idx] || {};
+      inp.value = (idx === 11) ? (item.extUrl || '') : (item.extKey || item.extUrl || '');
+    };
+
+    window.saveQuickKeySlot = function(){
+      const sel = document.getElementById('qkSlotSel');
+      const inp = document.getElementById('qkValIn');
+      const st = document.getElementById('qkStatus');
+      if(!sel || !inp) return;
+      const idx = parseInt(sel.value, 10) || 0;
+      const val = (inp.value || '').trim();
+      if(!val) return alert('Paste a key or URL first.');
+
+      if(idx === 11){
+        const clean = val.replace(/\/$/, '');
+        window.ramApiVault[11].extUrl = clean;
+        if(window.ramApiVault[3]) window.ramApiVault[3].extUrl = clean;
+      } else if(idx === 6 && val.indexOf('http') === 0){
+        window.ramApiVault[6].extUrl = val.replace(/\/$/, '');
+      } else {
+        window.ramApiVault[idx].extKey = val;
+        if(idx === 6) window.ramApiVault[6].pubKey = val;
+      }
+      window.ramApiVault[idx].active = true;
+      if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
+      if(st) st.textContent = '🟢 SLOT ' + String(idx + 1).padStart(2, '0') + ' ARMED';
+      alert('✓ Key ' + String(idx + 1).padStart(2, '0') + ' Armed in Volatile RAM (0B Disk)!');
+    };
+
+    const _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
+    if(_origOpenQk){
+      window.openScreen = function(k){
+        _origOpenQk(k);
+        if(k === 'admin') setTimeout(window.mountQuickKeyLoader, 30);
+      };
+    }
+    window.mountQuickKeyLoader();
+  </script>
 </body>
 </html>
