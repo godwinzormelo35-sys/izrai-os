@@ -5252,5 +5252,59 @@
       };
     }
   </script>
+  <script>
+    window.deferredZmlPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();
+      window.deferredZmlPrompt = e;
+      document.querySelectorAll('button').forEach(function(b){
+        if((b.textContent || '').indexOf('Install') !== -1){
+          b.style.background = '#10b981';
+          b.style.color = '#04130d';
+          b.textContent = '📲 Install App (Ready)';
+        }
+      });
+    });
+
+    window.addEventListener('appinstalled', function(){
+      window.deferredZmlPrompt = null;
+      alert('✓ ZorMeLo7 OS Installed to Your Home Screen (0B Local Disk)!');
+    });
+
+    window.triggerZmlInstall = async function(){
+      if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone){
+        alert('✓ ZorMeLo7 OS is already running as an installed Home-Screen App (0B Local Disk)!');
+        return;
+      }
+      if(window.deferredZmlPrompt){
+        window.deferredZmlPrompt.prompt();
+        const choice = await window.deferredZmlPrompt.userChoice;
+        window.deferredZmlPrompt = null;
+        if(choice && choice.outcome === 'accepted'){
+          alert('✓ Installing ZorMeLo7 OS to your Home Screen...');
+        }
+        return;
+      }
+      alert(
+        '📲 Install ZorMeLo7 OS to Your Home Screen (0B Disk):\n\n' +
+        '1. Tap the 3-dots menu (⋮) in the top-right corner of Chrome.\n' +
+        '2. Tap "Add to Home screen" or "Install app".\n' +
+        '3. Tap "Install" to launch ZorMeLo7 OS full-screen!'
+      );
+    };
+
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('./sw_v8.js', { scope: './' }).catch(function(){});
+    }
+
+    document.addEventListener('click', function(e){
+      const btn = e.target && e.target.closest('button');
+      if(btn && (btn.textContent || '').indexOf('Install') !== -1){
+        e.preventDefault();
+        window.triggerZmlInstall();
+      }
+    }, true);
+  </script>
 </body>
 </html>

@@ -1,15 +1,17 @@
 {
-  "name": "ZorMeLo.7OS",
-  "short_name": "ZorMeLo.7OS",
-  "description": "Zero-Disk 7-Core Operating System • Ghana • Worldwide",
+  "name": "ZorMeLo7 OS",
+  "short_name": "ZorMeLo7",
+  "description": "Zero-Disk 7-Core Sovereign Browser OS (0B Local Disk)",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b111e",
-  "theme_color": "#10b981",
+  "theme_color": "#0b111e",
   "icons": [
     {
-      "src": "icon-512.png",
-      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
