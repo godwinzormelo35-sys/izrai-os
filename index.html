@@ -5189,5 +5189,68 @@
       '</div>';
     };
   </script>
+  <script>
+    window.configureAllTwelveKeysWizard = async function(){
+      if(!Array.isArray(window.ramApiVault)) window.ramApiVault = [];
+      while(window.ramApiVault.length < 12) window.ramApiVault.push({ name:'Slot', active:true, extKey:'', pubKey:'', extUrl:'' });
+
+      const steps = [
+        { idx:0, label:'1/12 • Chatbox / P2P Relay Key', field:'extKey', ph:'Paste Chatbox Key (or Cancel to skip)' },
+        { idx:1, label:'2/12 • Groq AI Key (gsk_...)', field:'extKey', ph:'Paste Groq Key (gsk_...)' },
+        { idx:2, label:'3/12 • Cloudinary Cloud Name', field:'extUrl', ph:'Paste Cloudinary Cloud Name' },
+        { idx:2, label:'3b/12 • Cloudinary Upload Preset / Key', field:'extKey', ph:'Paste Cloudinary Upload Preset' },
+        { idx:3, label:'4/12 • Render API Key (rnd_...)', field:'extKey', ph:'Paste Render Key (rnd_...)' },
+        { idx:4, label:'5/12 • Tavily Web Search Key (tvly-...)', field:'extKey', ph:'Paste Tavily Key (tvly-...)' },
+        { idx:5, label:'6/12 • Google Gemini Key (AIza...)', field:'extKey', ph:'Paste Gemini Key (AIza...)' },
+        { idx:6, label:'7/12 • Supabase Project URL (https://supabase.co)', field:'extUrl', ph:'https://supabase.co' },
+        { idx:6, label:'7b/12 • Supabase Public / Publishable Key', field:'pubKey', ph:'sb_publishable_... or eyJ...' },
+        { idx:7, label:'8/12 • Hugging Face Token (hf_...)', field:'extKey', ph:'Paste Hugging Face Token (hf_...)' },
+        { idx:8, label:'9/12 • Ollama Endpoint URL', field:'extUrl', ph:'http://localhost:11434' },
+        { idx:9, label:'10/12 • Paystack Public Key (pk_live_... or pk_test_...)', field:'extKey', ph:'Paste Paystack Public Key (pk_...)' },
+        { idx:10, label:'11/12 • Supabase Anon Key (eyJ...)', field:'extKey', ph:'Paste Supabase Anon Key (eyJ...)' },
+        { idx:11, label:'12/12 • Render Service URL (https://...onrender.com)', field:'extUrl', ph:'https://onrender.com' }
+      ];
+
+      for(let s = 0; s < steps.length; s++){
+        const st = steps[s];
+        const cur = ramApiVault[st.idx][st.field] || '';
+        const val = prompt(st.label + '\n(Leave current or press Cancel to keep existing):', cur);
+        if(val !== null){
+          ramApiVault[st.idx][st.field] = val.trim().replace(/\/$/, '');
+          ramApiVault[st.idx].active = true;
+        }
+      }
+      if(ramApiVault[11].extUrl && ramApiVault[3]) ramApiVault[3].extUrl = ramApiVault[11].extUrl;
+      if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
+      if(typeof window.pingAllTenKeys === 'function') await window.pingAllTenKeys();
+      if(typeof window.syncSupabaseCloud === 'function' && ramApiVault[6].extUrl){
+        await window.syncSupabaseCloud('PUSH', false);
+      }
+    };
+
+    // Add '⚡ Configure All 12 Keys' option to Admin dropdown
+    const _origAdminDrop = window.openScreen;
+    if(typeof _origAdminDrop === 'function'){
+      window.openScreen = function(k){
+        _origAdminDrop(k);
+        if(k === 'admin'){
+          setTimeout(function(){
+            const adrop = document.getElementById('zmlAdminToolDrop');
+            if(adrop && !adrop.querySelector('option[value="WIZARD12"]')){
+              const opt = document.createElement('option');
+              opt.value = 'WIZARD12';
+              opt.textContent = '⚡ Configure All 12 Keys (Step-by-Step Wizard)';
+              adrop.insertBefore(opt, adrop.options[1]);
+              const prevOn = adrop.onchange;
+              adrop.onchange = function(){
+                if(this.value === 'WIZARD12'){ this.value = ''; window.configureAllTwelveKeysWizard(); return; }
+                if(prevOn) prevOn.call(this);
+              };
+            }
+          }, 50);
+        }
+      };
+    }
+  </script>
 </body>
 </html>
