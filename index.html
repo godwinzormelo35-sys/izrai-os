@@ -1917,30 +1917,60 @@
     function setAdminGate(v,btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');}); btn.classList.add('active'); runSuperEngine(); renderVaultMatrix(); }
     function renderAdminCores(){ const b=document.getElementById('adminCoreGrid'); if(!b) return; const n=['1:Pulse','2:World','3:Lens','4:Talk','5:Direct','6:Tube','7:Search']; b.innerHTML=n.map(function(nm,i){ const on=ramApiVault[i].active; return '<button type="button" class="pill '+(on?'active':'')+'" onclick="toggleApiKeyLock('+i+')">'+(on?'✓ ':'✕ ')+nm+'</button>'; }).join(''); }
     function renderVaultMatrix(){ const b=document.getElementById('vaultMatrix'); if(!b) return; b.innerHTML=ramApiVault.map(function(k,i){ const c=k.active?'#10b981':'#ef4444'; return '<div style="background:#0b111e;padding:6px;border-radius:8px;border:1px solid '+c+';"><div style="display:flex;justify-content:space-between;"><strong style="color:'+c+';font-size:10px;">'+k.id+' POT</strong><button type="button" onclick="toggleApiKeyLock('+i+')" style="background:none;border:none;color:'+c+';font-size:9px;font-weight:700;">'+(k.active?'● ON':'✕ OFF')+'</button></div><div style="color:#f8fafc;font-size:10.5px;font-weight:600;margin:2px 0;">'+k.scope+'</div><button type="button" onclick="setKeyPot('+i+')" style="width:100%;background:#151e2e;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;padding:3px;font-size:9.5px;text-align:center;">'+(k.extKey?'✓ Key Loaded':'🔑 Load Key Pot')+'</button></div>'; }).join(''); }
+    window.ZML_REGULATOR = window.ZML_REGULATOR || {
+      locks: 0,
+      hold(ms = 2500) { this.locks++; setTimeout(() => { this.locks = Math.max(0, this.locks - 1); }, ms); },
+      isLocked() { return this.locks > 0; }
+    };
+    window.zmlApiFetch = async function(potIdx, endpoint, opts = {}) {
+      const pot = (window.ramApiVault && window.ramApiVault[potIdx]) || {};
+      const key = (pot.extKey || pot.pubKey || '').trim();
+      const baseUrl = (pot.extUrl || '').trim();
+      const url = endpoint.startsWith('http') ? endpoint : (baseUrl + endpoint);
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 8000);
+      window.ZML_REGULATOR.hold(3000);
+      try {
+        return await fetch(url, {
+          ...opts,
+          signal: ctrl.signal,
+          headers: { 'apikey': key, 'Authorization': 'Bearer ' + key, ...(opts.headers || {}) }
+        });
+      } finally { clearTimeout(t); }
+    };
     function autoSyncRamSession(){
       try {
+        const pl = document.getElementById('pulseList');
+        if (pl && pl.innerHTML.trim()) window.zmlPulseCache = pl.innerHTML;
+        const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
         const snap = {
-          walletGHS: walletGHS,
-          walletUSD: walletUSD,
-          accountPots: accountPots,
-          ramApiVault: ramApiVault,
-          userProfile: userProfile,
-          bizListings: typeof bizListings !== 'undefined' ? bizListings : []
+          walletGHS: typeof walletGHS !== 'undefined' ? walletGHS : 0,
+          walletUSD: typeof walletUSD !== 'undefined' ? walletUSD : 0,
+          accountPots: typeof accountPots !== 'undefined' ? accountPots : [],
+          ramApiVault: vault,
+          userProfile: typeof userProfile !== 'undefined' ? userProfile : {},
+          bizListings: typeof bizListings !== 'undefined' ? bizListings : [],
+          pulseHtml: window.zmlPulseCache || ''
         };
-        window.name = 'ZML_RAM_' + btoa(unescape(encodeURIComponent(JSON.stringify(snap))));
+        sessionStorage.setItem('ZML_RAM_VAULT', JSON.stringify(snap));
       } catch(e) {}
     }
 
     function autoRestoreRamSession(){
       try {
-        if(window.name && window.name.indexOf('ZML_RAM_') === 0){
-          const snap = JSON.parse(decodeURIComponent(escape(atob(window.name.slice(8)))));
+        const raw = sessionStorage.getItem('ZML_RAM_VAULT');
+        if(raw){
+          const snap = JSON.parse(raw);
           if(typeof snap.walletGHS === 'number') walletGHS = snap.walletGHS;
           if(typeof snap.walletUSD === 'number') walletUSD = snap.walletUSD;
           if(Array.isArray(snap.accountPots)) accountPots = snap.accountPots;
-          if(Array.isArray(snap.ramApiVault)) ramApiVault = snap.ramApiVault;
-          if(snap.userProfile) Object.assign(userProfile, snap.userProfile);
+          if(Array.isArray(snap.ramApiVault)) {
+            if (typeof ramApiVault !== 'undefined') ramApiVault = snap.ramApiVault;
+            window.ramApiVault = snap.ramApiVault;
+          }
+          if(snap.userProfile && typeof userProfile !== 'undefined') Object.assign(userProfile, snap.userProfile);
           if(Array.isArray(snap.bizListings) && typeof bizListings !== 'undefined') bizListings = snap.bizListings;
+          if(snap.pulseHtml) window.zmlPulseCache = snap.pulseHtml;
         }
       } catch(e) {}
     }
@@ -2161,7 +2191,11 @@
       if(!checkContentIntegrity(text, 'PulseFeed')) return;
       const iso = new Date().toISOString();
       const card = '<div class="feed-item"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">' + iso + '</span><div><button type="button" onclick="pulseShare(this)" style="background:none;border:none;color:#38bdf8;font-size:11px;cursor:pointer;margin-right:8px;">📤 Share</button><button type="button" onclick="this.closest(\'.feed-item\').remove()" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;">🗑️ Delete</button></div></div>' + (text ? '<p style="margin-top:5px;">' + text + '</p>' : '') + media + '</div>';
-      document.getElementById('pulseList').insertAdjacentHTML('afterbegin', card);
+      const pList = document.getElementById('pulseList');
+      pList.insertAdjacentHTML('afterbegin', card);
+      window.zmlPulseCache = pList.innerHTML;
+      if(window.ZML_REGULATOR) window.ZML_REGULATOR.hold(4000);
+      autoSyncRamSession();
       pulseDelete();
     }
 
@@ -5531,7 +5565,12 @@
     if(_origOpenQk){
       window.openScreen = function(k){
         _origOpenQk(k);
-        if(k === 'admin') setTimeout(window.mountQuickKeyLoader, 30);
+        autoRestoreRamSession();
+      if(k === 'admin') setTimeout(window.mountQuickKeyLoader, 30);
+      if(k === 'pulse') setTimeout(() => {
+        const pl = document.getElementById('pulseList');
+        if(pl && window.zmlPulseCache && !pl.innerHTML.trim()) pl.innerHTML = window.zmlPulseCache;
+      }, 20);
       };
     }
     window.mountQuickKeyLoader();
