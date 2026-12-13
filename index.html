@@ -297,7 +297,7 @@
   <div id="faultBanner" class="fault-bar"></div>
   <div class="container">
     <div id="homeBanner" class="os-banner">
-      <div style="display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;"><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:100%;box-sizing:border-box;">👤</div><div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Accra, Ghana → Worldwide • 0B Disk</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;"><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:100%;box-sizing:border-box;">👤</div><div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Global Network → Worldwide • 0B Disk</p></div></div>
       <div class="os-actions">
         <button type="button" class="btn-outline" onclick="openScreen('profile')">👤 Profile</button>
         <button type="button" class="btn-outline" onclick="openScreen('admin')">🛡️ Admin</button>
@@ -330,9 +330,9 @@
     const ringRAM = new Uint8Array(4096), laneLoad = [14,22,18,12,16,25,19];
     let qLoad=12.0, pLoss=0.35, tau=0.25, tempC=35.0, isAdmin=false, adminOverrideBeta=null, adminPin='2026', adminUnlocked=false;
     let lastSha='INIT-0B', walletGHS=2500.00, walletUSD=420.00, camFacing='environment', camStream=null, tubePhase=0, ccRunning=false;
-    let userProfile = { name:'Godwin ZorMeLo', hub:'Accra, Ghana', biz:'Mop Melo Organic Products', role:'Founder & Root Admin' };
+    let userProfile = { name:'Godwin ZorMeLo', hub:'Global Network', biz:'Marketplace Organic Products', role:'Founder & Root Admin' };
     let accountPots = [
-      { id:'POT-01', name:'Mop Melo Organic Products', curr:'GHS', bal:1200.00, key:'MML-' + Math.random().toString(16).slice(2,6).toUpperCase(), active:false }
+      { id:'POT-01', name:'Marketplace Organic Products', curr:'GHS', bal:1200.00, key:'MML-' + Math.random().toString(16).slice(2,6).toUpperCase(), active:false }
     ];
 
     const API_SCOPES = ['1. Chatbox / P2P Relay Key','2. Groq AI Key (gsk_...)','3. Cloudinary Media (Cloud + Preset)','4. Render Backend (URL + rnd_...)','5. Tavily Web Search (tvly-...)','6. Google Gemini AI (AIza...)','7. Supabase (URL + Public/Anon)','8. Hugging Face Token (hf_...)','9. Ollama Endpoint (URL / Key)','10. Paystack Public Key (pk_...)'];
@@ -556,7 +556,7 @@
                '<div id="worldFeed">' +
                  '<div class="feed-item" data-wtype="ALL" data-wboost="0">' +
                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                     '<div style="display:flex;gap:8px;align-items:center;"><div style="width:32px;height:32px;border-radius:50%;background:#0b111e;border:1px solid #10b981;display:flex;align-items:center;justify-content:center;">🌐</div><div><strong style="font-size:12px;">ZorMeLo Global</strong><span style="display:block;font-size:9.5px;color:#94a3b8;">Ghana • ISO 8601 Live • 👁️ 128 Views</span></div></div>' +
+                     '<div style="display:flex;gap:8px;align-items:center;"><div style="width:32px;height:32px;border-radius:50%;background:#0b111e;border:1px solid #10b981;display:flex;align-items:center;justify-content:center;">🌐</div><div><strong style="font-size:12px;">ZorMeLo Global</strong><span style="display:block;font-size:9.5px;color:#94a3b8;">Global • ISO 8601 Live • 👁️ 128 Views</span></div></div>' +
                      '<div style="display:flex;gap:4px;align-items:center;"><span class="tag">🌐 PUBLIC</span><button type="button" onclick="this.closest(\'.feed-item\').remove()" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;">🗑️</button></div>' +
                    '</div>' +
                    '<p style="font-size:12.5px;color:#f8fafc;margin-bottom:8px;">Simple, fast, zero-disk global networking with direct peer-to-peer connection and real-time reach.</p>' +
@@ -579,7 +579,7 @@
                    '<span class="tag" id="activeBizPageTag">🏪 MOP MELO ORGANIC PRODUCTS</span>' +
                    '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;" onclick="createBizPage()">➕ New Page</button>' +
                  '</div>' +
-                 '<p style="font-size:11px;color:#94a3b8;margin-bottom:8px;" id="activeBizPageSub">Verified Business Page • Ghana • Instant Vault Settlement (0B Disk)</p>' +
+                 '<p style="font-size:11px;color:#94a3b8;margin-bottom:8px;" id="activeBizPageSub">Verified Business Page • Global • Instant Vault Settlement (0B Disk)</p>' +
                  '<div class="row" style="margin-bottom:6px;">' +
                    '<input id="bizItemName" style="width:55%;margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="Item name to sell..." />' +
                    '<select id="bizItemCurr" style="width:22%;margin-bottom:0;padding:7px;font-size:11px;"><option value="GHS">₵</option><option value="USD">$</option><option value="EUR">€</option></select>' +
@@ -700,7 +700,7 @@
                  '<input type="file" id="shortFileIn" accept="video/*,image/*" style="display:none;" onchange="shortHandleUpload(event)" />' +
                  '<video id="shortCamPreview" autoplay playsinline muted style="width:100%;border-radius:10px;display:none;margin-bottom:8px;"></video>' +
                  '<div id="shortReadyPreview" style="margin-bottom:8px;"></div>' +
-                 '<input id="shortTitleIn" placeholder="Caption & #hashtags (e.g. #Innovation #Ghana)..." />' +
+                 '<input id="shortTitleIn" placeholder="Caption & #hashtags (e.g. #Innovation #Global)..." />' +
                  '<select id="shortTagProductSel" style="font-size:11.5px;padding:8px;"><option value="">🏷️ Optional: Tag a Business Page Product...</option></select>' +
                  '<div class="row" style="margin-bottom:6px;"><button type="button" class="btn-outline" id="shortSentryBtn" onclick="toggleNvgMotionSentry()">🚨 Motion Sentry: Off</button><span id="sentryStatusTag" style="font-size:10px;color:#94a3b8;align-self:center;padding:0 6px;">0B Disk • Standby</span></div>' +
                  '<div class="row" style="margin-bottom:0;"><button type="button" class="btn-install" onclick="publishShortVideo(false)">🚀 Publish Short</button><button type="button" class="btn-outline" onclick="publishShortVideo(true)">🌍 Post + World</button></div>' +
@@ -786,7 +786,7 @@
                '<canvas id="tubeCanvas" width="320" height="80" style="width:100%;height:80px;background:#0b111e;border-radius:8px;margin-bottom:8px;"></canvas>' +
                '<div class="feed-item" style="border-color:#10b981;">' +
                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                   '<div style="display:flex;gap:8px;align-items:center;"><div id="tubeChannelAvatar" onclick="openScreen(\'profile\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #10b981;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0;">👤</div><div><strong id="tubeActiveTitle" style="font-size:13px;">ZorMeLo Broadcast Channel</strong><span style="display:block;font-size:10px;color:#94a3b8;" id="tubeActiveChannel">Verified Creator • Ghana • Global</span></div></div>' +
+                   '<div style="display:flex;gap:8px;align-items:center;"><div id="tubeChannelAvatar" onclick="openScreen(\'profile\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #10b981;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0;">👤</div><div><strong id="tubeActiveTitle" style="font-size:13px;">ZorMeLo Broadcast Channel</strong><span style="display:block;font-size:10px;color:#94a3b8;" id="tubeActiveChannel">Verified Creator • Global • Global</span></div></div>' +
                    '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;border-color:#f59e0b;color:#f59e0b;" onclick="tubeSuperTip()">🎁 Super-Tip ₵5</button>' +
                  '</div>' +
                  '<div class="row" style="margin-bottom:0;">' +
@@ -927,10 +927,10 @@
                '<span class="tag">IDENTITY, BIO &amp; CREDENTIALS</span>' +
                '<input id="profName" placeholder="Full Name" value="Godwin ZorMeLo" style="margin-top:6px;" />' +
                '<input id="profTitle" placeholder="Professional Title" value="Founder &amp; Systems Architect" />' +
-               '<input id="profBiz" placeholder="Organization" value="Mop Melo Organic Products" />' +
-               '<input id="profHub" placeholder="Location (ISO 3166)" value="Accra, Ghana" />' +
-               '<textarea id="profBio" rows="2" placeholder="Executive Bio...">Building zero-disk web operating systems and certified organic export supply chains from Ghana to global markets.</textarea>' +
-               '<textarea id="profWork" rows="2" placeholder="Professional Background...">Founder — ZorMeLo CoRe7.OS &amp; Mop Melo Organic Products | Systems Architecture, Organic Processing &amp; International Trade.</textarea>' +
+               '<input id="profBiz" placeholder="Organization" value="Marketplace Organic Products" />' +
+               '<input id="profHub" placeholder="Location (ISO 3166)" value="Global Network" />' +
+               '<textarea id="profBio" rows="2" placeholder="Executive Bio...">Building zero-disk web operating systems and certified organic export supply chains from Global to global markets.</textarea>' +
+               '<textarea id="profWork" rows="2" placeholder="Professional Background...">Founder — ZorMeLo CoRe7.OS &amp; Marketplace Organic Products | Systems Architecture, Organic Processing &amp; International Trade.</textarea>' +
                '<textarea id="profEdu" rows="2" placeholder="Education &amp; Standards...">Systems Engineering, Applied Sciences &amp; ISO Quality Management Standards.</textarea>' +
                '<div class="row" style="margin-bottom:8px;">' +
                  '<button type="button" class="pill active" onclick="setProfBadge(\'STANDARD\',0,this)">Standard</button>' +
@@ -976,11 +976,11 @@
       diag: { title:'🩺 Live Fault Detector & Telemetry', html:'<div class="feed-item" style="border-color:#38bdf8;"><div style="display:flex;justify-content:space-between;"><span class="tag">FAULT RADAR</span><button type="button" style="background:none;border:none;color:#38bdf8;font-size:10px;" onclick="window.FAULT_LOG=[];document.getElementById(\'faultBanner\').style.display=\'none\';runSuperEngine();">Clear</button></div><div id="diagFaultList" style="margin-top:6px;font-family:monospace;font-size:11px;">Scanning...</div></div><div class="feed-item"><strong>Packet Loss: <span id="lossVal">0.35</span></strong><input type="range" min="0" max="1" step="0.05" value="0.35" oninput="pLoss=parseFloat(this.value);document.getElementById(\'lossVal\').textContent=pLoss.toFixed(2);runSuperEngine()" /></div>' }
     };
     const KNOWLEDGE_DB = {
-      'science': { title:'Science (Systematic Knowledge)', define:'The systematic study of the structure and behavior of the physical and natural world through observation and experiment.', explain:'Scientists form testable hypotheses, run controlled experiments, measure results objectively, and build predictive laws and theories.', examples:'Physics, Chemistry, Biology, Agriculture, and Solar Engineering in Ghana & Accra, Ghana.', method:'1. Observation → 2. Hypothesis → 3. Experiment → 4. Data Analysis → 5. Peer Verification.', diagram:'[ OBSERVATION ] ──▶ [ HYPOTHESIS ] ──▶ [ EXPERIMENT ] ──▶ [ VERIFIED LAW ]', uses:'Medicine, clean energy, agriculture, telecommunications, and computing.', inventor:'Humanity (formalized by Ibn al-Haytham, Galileo Galilei & Francis Bacon)', year:'11th–17th Century (Scientific Method)', impact:'Transformed human health, lifespan, energy, and global connectivity.', summary:'Science turns curiosity and evidence into reliable knowledge that powers modern civilization.' },
-      'solar': { title:'Solar Photovoltaic Energy', define:'Conversion of sunlight directly into electricity using semiconducting solar cells.', explain:'Photons strike silicon layers in a solar panel, knocking electrons loose to create DC power, which an inverter converts into AC power.', examples:'Rooftop arrays in Ghana & Accra, Ghana; utility solar farms; off-grid edge nodes.', method:'1. Photon absorption → 2. Electron separation → 3. DC collection → 4. AC inverter → 5. Storage.', diagram:'[ SUNLIGHT ] ──▶ [ PV Silicon Cell ] ──▶ [ Inverter ] ──▶ [ Load / Battery ]', uses:'Off-grid electrification, telecom towers, water pumping, residential & industrial power.', inventor:'Edmond Becquerel & Bell Labs team', year:'1839 / 1954', impact:'Decentralized clean energy access worldwide, reducing emissions.', summary:'Solar PV turns sunlight into clean electricity with zero moving parts.' }
+      'science': { title:'Science (Systematic Knowledge)', define:'The systematic study of the structure and behavior of the physical and natural world through observation and experiment.', explain:'Scientists form testable hypotheses, run controlled experiments, measure results objectively, and build predictive laws and theories.', examples:'Physics, Chemistry, Biology, Agriculture, and Solar Engineering in Global & Global Network.', method:'1. Observation → 2. Hypothesis → 3. Experiment → 4. Data Analysis → 5. Peer Verification.', diagram:'[ OBSERVATION ] ──▶ [ HYPOTHESIS ] ──▶ [ EXPERIMENT ] ──▶ [ VERIFIED LAW ]', uses:'Medicine, clean energy, agriculture, telecommunications, and computing.', inventor:'Humanity (formalized by Ibn al-Haytham, Galileo Galilei & Francis Bacon)', year:'11th–17th Century (Scientific Method)', impact:'Transformed human health, lifespan, energy, and global connectivity.', summary:'Science turns curiosity and evidence into reliable knowledge that powers modern civilization.' },
+      'solar': { title:'Solar Photovoltaic Energy', define:'Conversion of sunlight directly into electricity using semiconducting solar cells.', explain:'Photons strike silicon layers in a solar panel, knocking electrons loose to create DC power, which an inverter converts into AC power.', examples:'Rooftop arrays in Global & Global Network; utility solar farms; off-grid edge nodes.', method:'1. Photon absorption → 2. Electron separation → 3. DC collection → 4. AC inverter → 5. Storage.', diagram:'[ SUNLIGHT ] ──▶ [ PV Silicon Cell ] ──▶ [ Inverter ] ──▶ [ Load / Battery ]', uses:'Off-grid electrification, telecom towers, water pumping, residential & industrial power.', inventor:'Edmond Becquerel & Bell Labs team', year:'1839 / 1954', impact:'Decentralized clean energy access worldwide, reducing emissions.', summary:'Solar PV turns sunlight into clean electricity with zero moving parts.' }
     };
     const ZAI_DOMAINS = [
-      { name:'🔬 Sciences', topic:'Science', lane:'search' }, { name:'🌍 Countries', topic:'Ghana', lane:'world' },
+      { name:'🔬 Sciences', topic:'Science', lane:'search' }, { name:'🌍 Countries', topic:'Global', lane:'world' },
       { name:'🗣️ Languages', topic:'Language', lane:'talk' }, { name:'📲 Platforms', topic:'Internet', lane:'direct' },
       { name:'📚 Knowledge', topic:'Library', lane:'search' }, { name:'🧬 All Life', topic:'Biology', lane:'search' },
       { name:'💻 Tech & AI', topic:'Technology', lane:'pulse' }, { name:'🛡️ Security', topic:'Cybersecurity', lane:'admin' },
@@ -1143,10 +1143,10 @@
     function loadRamProfileFields(){
       if(document.getElementById('profName')) document.getElementById('profName').value = userProfile.name || 'Godwin ZorMeLo';
       if(document.getElementById('profTitle')) document.getElementById('profTitle').value = userProfile.title || 'Founder & Systems Architect';
-      if(document.getElementById('profBiz')) document.getElementById('profBiz').value = userProfile.biz || 'Mop Melo Organic Products';
-      if(document.getElementById('profHub')) document.getElementById('profHub').value = userProfile.hub || 'Accra, Ghana';
-      if(document.getElementById('profBio')) document.getElementById('profBio').value = userProfile.bio || 'Building zero-disk web operating systems and certified organic export supply chains from Ghana to global markets.';
-      if(document.getElementById('profWork')) document.getElementById('profWork').value = userProfile.work || 'Founder — ZorMeLo CoRe7.OS & Mop Melo Organic Products | Systems Architecture, Organic Processing & International Trade.';
+      if(document.getElementById('profBiz')) document.getElementById('profBiz').value = userProfile.biz || 'Marketplace Organic Products';
+      if(document.getElementById('profHub')) document.getElementById('profHub').value = userProfile.hub || 'Global Network';
+      if(document.getElementById('profBio')) document.getElementById('profBio').value = userProfile.bio || 'Building zero-disk web operating systems and certified organic export supply chains from Global to global markets.';
+      if(document.getElementById('profWork')) document.getElementById('profWork').value = userProfile.work || 'Founder — ZorMeLo CoRe7.OS & Marketplace Organic Products | Systems Architecture, Organic Processing & International Trade.';
       if(document.getElementById('profEdu')) document.getElementById('profEdu').value = userProfile.edu || 'Systems Engineering, Applied Sciences & ISO Quality Management Standards.';
       updateProfSha();
     }
@@ -1216,11 +1216,11 @@
 
     function orderMopMelo(item, price){
       const pot = accountPots[0];
-      if(!pot.active){ alert('Activate POT-01 (' + pot.key + ') inside Admin first to settle Mop Melo orders!'); openScreen('admin'); return; }
+      if(!pot.active){ alert('Activate POT-01 (' + pot.key + ') inside Admin first to settle Marketplace orders!'); openScreen('admin'); return; }
       if(walletGHS < price) return alert('Insufficient GHS balance.');
       walletGHS -= price; pot.bal += price;
       document.getElementById('mopOrderMsg').textContent = '✓ Ordered ' + item + ' (₵' + price + ') → Credited ' + pot.name + ' [' + pot.key + '] at ' + gmtNow();
-      logVaultTx('Mop Melo Order: ' + item + ' (₵' + price + ') → ' + pot.id);
+      logVaultTx('Marketplace Order: ' + item + ' (₵' + price + ') → ' + pot.id);
     }
 
     function createAccountPot(){ const inp=document.getElementById('newPotName'), curr=document.getElementById('newPotCurr').value, name=(inp.value||'').trim(); if(!name) return alert('Enter pot name.'); const id='POT-'+String(accountPots.length+1).padStart(2,'0'), key='KEY-'+Math.random().toString(16).slice(2,8).toUpperCase(); accountPots.unshift({id:id,name:name,curr:curr,bal:0.00,key:key,active:false}); inp.value=''; renderAccountPots(); logVaultTx('Created '+id+' ('+name+') • Key '+key+' awaiting Admin activation'); }
@@ -1281,14 +1281,14 @@
     }
 
     const MINERAL_ATLAS = [
-      { sym:'Au', name:'Gold (Native)', formula:'Au', mohs:2.8, sg:19.30, streak:'Golden Yellow', luster:'Metallic', mag:'Non-Magnetic', origin:'Ghana (Ashanti, Western, Eastern) • Global', uses:'Monetary reserves, precision electronics, aerospace, medical devices.' },
+      { sym:'Au', name:'Gold (Native)', formula:'Au', mohs:2.8, sg:19.30, streak:'Golden Yellow', luster:'Metallic', mag:'Non-Magnetic', origin:'Global (Ashanti, Western, Eastern) • Global', uses:'Monetary reserves, precision electronics, aerospace, medical devices.' },
       { sym:'FeS₂', name:'Pyrite (Fool\'s Gold)', formula:'FeS₂', mohs:6.3, sg:5.01, streak:'Greenish-Black', luster:'Metallic', mag:'Paramagnetic', origin:'Global Hydrothermal & Sedimentary Deposits', uses:'Sulfuric acid production, battery research, mineral distinction control.' },
-      { sym:'Li', name:'Lithium (Spodumene)', formula:'LiAl(SiO₃)₂', mohs:6.8, sg:3.15, streak:'White', luster:'Vitreous', mag:'Non-Magnetic', origin:'Ghana (Ewoyaa / Central Region) • Australia • Chile', uses:'EV & grid-scale lithium-ion batteries, ceramics, aerospace alloys.' },
-      { sym:'Mn', name:'Manganese (Pyrolusite)', formula:'MnO₂', mohs:6.2, sg:4.75, streak:'Black', luster:'Metallic / Sub-Metallic', mag:'Paramagnetic', origin:'Ghana (Nsuta / Western Region) • South Africa • Gabon', uses:'High-strength steel alloying, EV battery cathodes, dry-cell batteries.' },
-      { sym:'Al', name:'Bauxite (Aluminum Ore)', formula:'Al(OH)₃ / AlO(OH)', mohs:2.0, sg:2.55, streak:'White / Yellowish', luster:'Earthy / Pisolitic', mag:'Non-Magnetic', origin:'Ghana (Awaso, Nyinahin, Atewa) • Guinea • Australia', uses:'Primary ore for metallic aluminum, aviation, solar frames, packaging.' },
-      { sym:'C', name:'Diamond (Natural)', formula:'C (Isometric)', mohs:10.0, sg:3.52, streak:'Colorless', luster:'Adamantine', mag:'Diamagnetic', origin:'Ghana (Akwatia / Birim) • Botswana • Global', uses:'Industrial cutting/drilling tools, semiconductors, optical windows, jewelry.' },
-      { sym:'SiO₂', name:'Quartz (Crystalline Silica)', formula:'SiO₂', mohs:7.0, sg:2.65, streak:'White', luster:'Vitreous', mag:'Diamagnetic', origin:'Ghana (Volta & Eastern Regions) • Global', uses:'Solar silicon wafers, piezoelectric oscillators, glass, fiber optics.' },
-      { sym:'Fe₂O₃', name:'Hematite (Iron Ore)', formula:'Fe₂O₃', mohs:6.0, sg:5.26, streak:'Reddish-Brown', luster:'Metallic / Earthy', mag:'Weakly Magnetic', origin:'Ghana (Shieni / Northern Region) • Brazil • Australia', uses:'Primary steel manufacturing, heavy infrastructure, pigments.' },
+      { sym:'Li', name:'Lithium (Spodumene)', formula:'LiAl(SiO₃)₂', mohs:6.8, sg:3.15, streak:'White', luster:'Vitreous', mag:'Non-Magnetic', origin:'Global (Ewoyaa / Central Region) • Australia • Chile', uses:'EV & grid-scale lithium-ion batteries, ceramics, aerospace alloys.' },
+      { sym:'Mn', name:'Manganese (Pyrolusite)', formula:'MnO₂', mohs:6.2, sg:4.75, streak:'Black', luster:'Metallic / Sub-Metallic', mag:'Paramagnetic', origin:'Global (Nsuta / Western Region) • South Africa • Gabon', uses:'High-strength steel alloying, EV battery cathodes, dry-cell batteries.' },
+      { sym:'Al', name:'Bauxite (Aluminum Ore)', formula:'Al(OH)₃ / AlO(OH)', mohs:2.0, sg:2.55, streak:'White / Yellowish', luster:'Earthy / Pisolitic', mag:'Non-Magnetic', origin:'Global (Awaso, Nyinahin, Atewa) • Guinea • Australia', uses:'Primary ore for metallic aluminum, aviation, solar frames, packaging.' },
+      { sym:'C', name:'Diamond (Natural)', formula:'C (Isometric)', mohs:10.0, sg:3.52, streak:'Colorless', luster:'Adamantine', mag:'Diamagnetic', origin:'Global (Akwatia / Birim) • Botswana • Global', uses:'Industrial cutting/drilling tools, semiconductors, optical windows, jewelry.' },
+      { sym:'SiO₂', name:'Quartz (Crystalline Silica)', formula:'SiO₂', mohs:7.0, sg:2.65, streak:'White', luster:'Vitreous', mag:'Diamagnetic', origin:'Global (Regional & Eastern Regions) • Global', uses:'Solar silicon wafers, piezoelectric oscillators, glass, fiber optics.' },
+      { sym:'Fe₂O₃', name:'Hematite (Iron Ore)', formula:'Fe₂O₃', mohs:6.0, sg:5.26, streak:'Reddish-Brown', luster:'Metallic / Earthy', mag:'Weakly Magnetic', origin:'Global (Shieni / Northern Region) • Brazil • Australia', uses:'Primary steel manufacturing, heavy infrastructure, pigments.' },
       { sym:'Cu', name:'Chalcopyrite (Copper Ore)', formula:'CuFeS₂', mohs:3.8, sg:4.20, streak:'Greenish-Black', luster:'Metallic', mag:'Paramagnetic', origin:'Global Porphyry & VMS Deposits', uses:'Electrical wiring, power grids, motors, renewable energy transformers.' },
       { sym:'TiO₂', name:'Rutile (Titanium Ore)', formula:'TiO₂', mohs:6.3, sg:4.25, streak:'Pale Brown', luster:'Adamantine', mag:'Non-Magnetic', origin:'West Africa Heavy Mineral Sands • Australia', uses:'Aerospace titanium metal, medical implants, high-index pigments.' }
     ];
@@ -1322,7 +1322,7 @@
       { cat:'QUARTZ', sym:'α-SiO₂', name:'Alpha-Quartz (Rock Crystal)', mass:'60.08 g/mol', state:'Trigonal • Mohs 7.0', bond:'Continuous SiO₄ Framework', use:'Piezoelectric frequency oscillators, solar silicon wafers, optics.' },
       { cat:'QUARTZ', sym:'SiO₂:Fe', name:'Amethyst (Violet Quartz)', mass:'60.08 g/mol', state:'Trigonal • SG 2.65', bond:'Fe⁴⁺ Color Centers', use:'Gemstone trade, optical calibration, geological specimen indexing.' },
       { cat:'COMPOUND', sym:'Li₂CO₃', name:'Lithium Carbonate', mass:'73.89 g/mol', state:'Ionic Salt (723 °C)', bond:'Li⁺ & CO₃²⁻ Ionic', use:'Battery-grade lithium precursor for cathode manufacturing.' },
-      { cat:'COMPOUND', sym:'Al₂O₃', name:'Alumina (Corundum Oxide)', mass:'101.96 g/mol', state:'Solid (2,072 °C)', bond:'Ionic-Covalent Lattice', use:'Refined from Ghanaian bauxite for aluminum smelting & ceramics.' },
+      { cat:'COMPOUND', sym:'Al₂O₃', name:'Alumina (Corundum Oxide)', mass:'101.96 g/mol', state:'Solid (2,072 °C)', bond:'Ionic-Covalent Lattice', use:'Refined from Globalian bauxite for aluminum smelting & ceramics.' },
       { cat:'ISOTOPE', sym:'²³⁵U', name:'Uranium-235 (Fissile)', mass:'235.04 u', state:'92p⁺ • 143n⁰ (t½ 704M yr)', bond:'Fissile Actinide', use:'Zero-carbon nuclear power generation & medical radioisotope production.' },
       { cat:'ISOTOPE', sym:'¹⁴C', name:'Carbon-14 (Radiocarbon)', mass:'14.003 u', state:'6p⁺ • 8n⁰ (t½ 5,730 yr)', bond:'Beta-Minus Emitter', use:'Archaeological, geological & paleoclimate radiocarbon dating.' }
     ];
@@ -1570,7 +1570,7 @@
       logAssayRow('Air Quality (AQI ' + aqi + ')', 'PM2.5:' + pm + 'µg/m³ • CO₂:' + co2 + 'ppm', status, 'Env Telemetry');
       box.style.display = 'block';
       box.innerHTML = '<strong style="color:' + col + ';">🌬️ EPA AQI: ' + aqi + ' (' + status + ')</strong><br>' +
-        '<span style="color:#cbd5e1;">PM2.5: <strong>' + pm + ' µg/m³</strong> • Atmospheric CO₂: <strong>' + co2 + ' ppm</strong> • Location: South Dayi / Ghana</span>';
+        '<span style="color:#cbd5e1;">PM2.5: <strong>' + pm + ' µg/m³</strong> • Atmospheric CO₂: <strong>' + co2 + ' ppm</strong> • Location: Global Node / Global</span>';
     }
 
     function calcSpaceTelemetry(){
@@ -1807,8 +1807,8 @@
         '10PART': 'Provide a structured 10-part report on "' + q + '" using these exact numbered headings: 1. Define: 2. Explain: 3. Examples: 4. Method: 5. Diagram: 6. Uses: 7. Inventor: 8. Year: 9. Global Impact: 10. Summary:',
         'QUICK': 'Give a crisp, accurate executive answer in 3 short sentences on: "' + q + '".',
         'CODE': 'Provide a clean, well-structured technical architecture and runnable JavaScript/Python code example for: "' + q + '".',
-        'TRADE': 'Provide a practical commercial, export, and market analysis (including Ghana & global trade context where relevant) for: "' + q + '".',
-        'MINERAL': 'Provide a comprehensive geological, chemical, Mohs hardness, specific gravity, global/Ghanaian deposit, and industrial trade profile for mineral: "' + q + '".'
+        'TRADE': 'Provide a practical commercial, export, and market analysis (including Global & global trade context where relevant) for: "' + q + '".',
+        'MINERAL': 'Provide a comprehensive geological, chemical, Mohs hardness, specific gravity, global/Globalian deposit, and industrial trade profile for mineral: "' + q + '".'
       };
 
       if(gemKey){
@@ -1886,7 +1886,7 @@
                   uses: 'Academic research, field operations, and technical decision support.',
                   inventor: 'Documented in global scientific & historical records.',
                   year: 'Verified Contemporary & Historical Standard',
-                  impact: 'Advances open knowledge access across Ghana and worldwide.',
+                  impact: 'Advances open knowledge access across Global and worldwide.',
                   summary: (wData.description || ext.slice(0, 140)) + ' (0B Disk).'
                 }, 'ZORMELO RAM-CORE • ' + gemAuth.sig);
               }
@@ -1899,7 +1899,7 @@
         } else if(searchMode === 'CODE'){
           box.innerHTML = '<div class="feed-item" style="border-color:#10b981;"><span class="tag">💻 CODE &amp; ARCHITECTURE • ' + gemAuth.sig + '</span><strong style="display:block;margin:4px 0;">' + q.toUpperCase() + ' ENGINE</strong><pre style="background:#0b111e;padding:8px;border-radius:6px;font-size:11px;color:#38bdf8;overflow-x:auto;">// ZorMeLo.7OS Zero-Disk Module: ' + q + '\nasync function runModule(input){\n  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));\n  return { topic: "' + q + '", diskBytes: 0, verified: true };\n}</pre><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button></div></div>';
         } else if(searchMode === 'TRADE'){
-          box.innerHTML = '<div class="feed-item" style="border-color:#38bdf8;"><span class="tag">📊 GHANA &amp; GLOBAL TRADE BRIEF • ' + gemAuth.sig + '</span><strong style="display:block;margin:4px 0;">' + q.toUpperCase() + ' MARKET</strong><p style="font-size:11.5px;line-height:1.45;"><strong>Origin Hub:</strong> Accra / South Dayi, Ghana (ISO 3166-1: GH)<br><strong>Settlement:</strong> GHS (₵) / USD ($) via Vault Escrow (2% fee)<br><strong>Status:</strong> Ready for cross-border B2B listing in ZorMeLo World.</p></div>';
+          box.innerHTML = '<div class="feed-item" style="border-color:#38bdf8;"><span class="tag">📊 GHANA &amp; GLOBAL TRADE BRIEF • ' + gemAuth.sig + '</span><strong style="display:block;margin:4px 0;">' + q.toUpperCase() + ' MARKET</strong><p style="font-size:11.5px;line-height:1.45;"><strong>Origin Hub:</strong> Accra / Global Node, Global (ISO 3166-1: GH)<br><strong>Settlement:</strong> GHS (₵) / USD ($) via Vault Escrow (2% fee)<br><strong>Status:</strong> Ready for cross-border B2B listing in ZorMeLo World.</p></div>';
         } else {
           box.innerHTML = render10PartCard({ title:q.replace(/^what(\s+is)?\s+/i,'').toUpperCase(),
   define: /photosynthesis/i.test(q) ? 'Photosynthesis (6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂) is the biochemical process by which plants, algae, and cyanobacteria convert solar light energy into chemical glucose energy and atmospheric oxygen.' : (/math/i.test(q) ? 'Mathematics is the formal science of numbers, quantities, shapes, structures, and logical relationships.' : q.replace(/^what(\s+is)?\s+/i,'') + ' analyzed via ZorMeLo RAM-Core.'),
@@ -2323,7 +2323,7 @@
       const wType = worldHasMedia ? 'MEDIA' : 'ALL';
       const card = '<div class="feed-item" data-wtype="' + wType + '" data-wboost="' + (isBoosted?'1':'0') + '" style="' + (isBoosted?'border-color:#10b981;':'') + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px;">' +
-          '<div style="display:flex;gap:8px;align-items:center;">' + avatar + '<div><strong style="font-size:12.5px;">' + (userProfile.name || 'Godwin ZorMeLo') + '</strong><span style="display:block;font-size:9.5px;color:#94a3b8;">' + (userProfile.hub || 'Accra, Ghana') + ' • ' + gmtNow() + ' • 👁️ ' + baseViews + '</span></div></div>' +
+          '<div style="display:flex;gap:8px;align-items:center;">' + avatar + '<div><strong style="font-size:12.5px;">' + (userProfile.name || 'Godwin ZorMeLo') + '</strong><span style="display:block;font-size:9.5px;color:#94a3b8;">' + (userProfile.hub || 'Global Network') + ' • ' + gmtNow() + ' • 👁️ ' + baseViews + '</span></div></div>' +
           '<div style="display:flex;gap:4px;align-items:center;">' + bdg + '<button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;border-color:#f59e0b;color:#f59e0b;" onclick="this.closest(\'.feed-item\').dataset.wboost=\'1\';bumpPostViews(this);boostWorldCard(this)">★ Boost ₵5</button><button type="button" onclick="this.closest(\'.feed-item\').remove()" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;padding:0 3px;">🗑️</button></div>' +
         '</div>' +
         (text ? '<p style="font-size:12.5px;color:#f8fafc;margin-bottom:6px;">' + text + '</p>' : '') +
@@ -2346,12 +2346,12 @@
       document.getElementById('worldFeed').insertAdjacentHTML('afterbegin', card);
     }
 
-    let activeBizPageName = 'Mop Melo Organic Products', bizItemImgUrl = '';
+    let activeBizPageName = 'Marketplace Organic Products', bizItemImgUrl = '';
     let bizListings = [
-      { page:'Mop Melo Organic Products', name:'Pure Shea Butter', desc:'250g Grade-A Unrefined', curr:'GHS', sym:'₵', price:65, img:'' },
-      { page:'Mop Melo Organic Products', name:'Organic Moringa Powder', desc:'200g Nutrient Leaf', curr:'GHS', sym:'₵', price:55, img:'' },
-      { page:'Mop Melo Organic Products', name:'Cold-Pressed Coconut Oil', desc:'500ml Pure Virgin', curr:'GHS', sym:'₵', price:75, img:'' },
-      { page:'Mop Melo Organic Products', name:'African Black Soap', desc:'300g Herbal Formula', curr:'GHS', sym:'₵', price:45, img:'' }
+      { page:'Marketplace Organic Products', name:'Pure Shea Butter', desc:'250g Grade-A Unrefined', curr:'GHS', sym:'₵', price:65, img:'' },
+      { page:'Marketplace Organic Products', name:'Organic Moringa Powder', desc:'200g Nutrient Leaf', curr:'GHS', sym:'₵', price:55, img:'' },
+      { page:'Marketplace Organic Products', name:'Cold-Pressed Coconut Oil', desc:'500ml Pure Virgin', curr:'GHS', sym:'₵', price:75, img:'' },
+      { page:'Marketplace Organic Products', name:'African Black Soap', desc:'300g Herbal Formula', curr:'GHS', sym:'₵', price:45, img:'' }
     ];
 
     function switchWorldMainView(view, btn){
@@ -2788,7 +2788,7 @@
     }
 
     let streamShorts = [
-      { author:'ZorMeLo Creator', hub:'Accra, Ghana', caption:'Welcome to ZorMeLo StreamTalk — vertical short videos & live voice with 0B disk storage. #ZorMeLo #Global', likes:24, liked:false, comments:[], videoUrl:'', isDemo:true }
+      { author:'ZorMeLo Creator', hub:'Global Network', caption:'Welcome to ZorMeLo StreamTalk — vertical short videos & live voice with 0B disk storage. #ZorMeLo #Global', likes:24, liked:false, comments:[], videoUrl:'', isDemo:true }
     ];
     let activeShortIdx = 0, shortCamStream = null, shortFacing = 'user', shortRec = null, shortChunks = [], pendingShortUrl = '', pendingShortType = 'video';
 
@@ -3073,7 +3073,7 @@
       const v = document.getElementById('shortCamPreview'); if(v) v.style.display = 'none';
       streamShorts.unshift({
         author: userProfile.name || 'Godwin ZorMeLo',
-        hub: userProfile.hub || 'Accra, Ghana',
+        hub: userProfile.hub || 'Global Network',
         caption: cap || 'ZorMeLo StreamTalk Short • ' + gmtNow(),
         likes: 1,
         liked: true,
@@ -3250,7 +3250,7 @@
       activeTubeSrc = src;
       tubeViews++;
       const tEl = document.getElementById('tubeActiveTitle'); if(tEl) tEl.textContent = title;
-      const cEl = document.getElementById('tubeActiveChannel'); if(cEl) cEl.textContent = (userProfile.name || 'ZorMeLo Creator') + ' • ' + (userProfile.hub || 'Ghana • Global');
+      const cEl = document.getElementById('tubeActiveChannel'); if(cEl) cEl.textContent = (userProfile.name || 'ZorMeLo Creator') + ' • ' + (userProfile.hub || 'Global • Global');
       const vEl = document.getElementById('tubeViewsTag'); if(vEl) vEl.textContent = '👁️ ' + tubeViews + ' Views • 0B DISK';
     }
 
@@ -3361,16 +3361,16 @@
 
         let pendingAudioUrl = '', pendingAudioName = '', pendingCultImg = '';
     let musicTracks = [
-      { title:'Volta Horizon (Instrumental)', artist:'ZorMeLo Sound Lab', genre:'Afro-Fusion', origin:'Ghana', url:'', tips:0 },
-      { title:'Accra Night Pulse', artist:'ZorMeLo Studio', genre:'Highlife / Electronic', origin:'Ghana', url:'', tips:0 }
+      { title:'Regional Horizon (Instrumental)', artist:'ZorMeLo Sound Lab', genre:'Afro-Fusion', origin:'Global', url:'', tips:0 },
+      { title:'Accra Night Pulse', artist:'ZorMeLo Studio', genre:'Highlife / Electronic', origin:'Global', url:'', tips:0 }
     ];
     let activeExhibitCat = 'CULTURE';
     let cultureExhibits = [
-      { cat:'CULTURE', title:'Handwoven Kente Royal Textile', curator:'ZorMeLo Heritage Archive', origin:'Ghana (ISO: GH)', price:0, desc:'Intricate hand-loomed silk and cotton strip cloth symbolizing royalty, history, and philosophical proverbs.', img:'' },
-      { cat:'CULTURE', title:'Adinkra Symbolic Heritage', curator:'ZorMeLo Heritage Archive', origin:'Ghana (ISO: GH)', price:0, desc:'Traditional visual symbols representing concepts, aphorisms, and historical wisdom in architecture and art.', img:'' },
-      { cat:'PRODUCTS', title:'Mop Melo Export Grade-A Shea & Moringa Pack', curator:'Mop Melo Organic Products', origin:'Ghana • Global Export', price:120, desc:'Cold-processed unrefined Grade-A Shea Butter paired with organic Moringa leaf powder in export-grade sealed packaging.', img:'' },
-      { cat:'PRODUCTS', title:'Zero-Disk Edge Solar Node Kit', curator:'ZorMeLo Systems Lab', origin:'Ghana • Global', price:450, desc:'Autonomous solar-powered edge communications node engineered for continuous off-grid connectivity.', img:'' },
-      { cat:'CREATORS', title:'Godwin ZorMeLo — Systems & Organic Trade', curator:'Founder & Systems Architect', origin:'Accra, Ghana', price:0, desc:'Architect of ZorMeLo CoRe7.OS zero-disk operating system and certified organic export supply chains.', img:'' }
+      { cat:'CULTURE', title:'Handwoven Kente Royal Textile', curator:'ZorMeLo Heritage Archive', origin:'Global (ISO: GH)', price:0, desc:'Intricate hand-loomed silk and cotton strip cloth symbolizing royalty, history, and philosophical proverbs.', img:'' },
+      { cat:'CULTURE', title:'Adinkra Symbolic Heritage', curator:'ZorMeLo Heritage Archive', origin:'Global (ISO: GH)', price:0, desc:'Traditional visual symbols representing concepts, aphorisms, and historical wisdom in architecture and art.', img:'' },
+      { cat:'PRODUCTS', title:'Marketplace Export Grade-A Shea & Moringa Pack', curator:'Marketplace Organic Products', origin:'Global • Global Export', price:120, desc:'Cold-processed unrefined Grade-A Shea Butter paired with organic Moringa leaf powder in export-grade sealed packaging.', img:'' },
+      { cat:'PRODUCTS', title:'Zero-Disk Edge Solar Node Kit', curator:'ZorMeLo Systems Lab', origin:'Global • Global', price:450, desc:'Autonomous solar-powered edge communications node engineered for continuous off-grid connectivity.', img:'' },
+      { cat:'CREATORS', title:'Godwin ZorMeLo — Systems & Organic Trade', curator:'Founder & Systems Architect', origin:'Global Network', price:0, desc:'Architect of ZorMeLo CoRe7.OS zero-disk operating system and certified organic export supply chains.', img:'' }
     ];
 
     function switchExhibitSub(cat, btn){
@@ -3408,7 +3408,7 @@
         if(accountPots[0] && accountPots[0].active) accountPots[0].bal += boothFee;
         logVaultTx('🏛️ Exhibition Booth Fee (+₵' + boothFee + '): ' + title + ' [' + activeExhibitCat + ']');
       }
-      cultureExhibits.unshift({ cat: activeExhibitCat, title: title, curator: userProfile.name || 'ZorMeLo Exhibitor', origin: userProfile.hub || 'Ghana (ISO: GH)', price: price, desc: desc, img: pendingCultImg });
+      cultureExhibits.unshift({ cat: activeExhibitCat, title: title, curator: userProfile.name || 'ZorMeLo Exhibitor', origin: userProfile.hub || 'Global (ISO: GH)', price: price, desc: desc, img: pendingCultImg });
       document.getElementById('cultTitleIn').value = '';
       document.getElementById('cultDescIn').value = '';
       document.getElementById('exhibitPriceIn').value = '';
@@ -3458,7 +3458,7 @@
     let stageActiveCat = 'ALL';
     let stagePieces = [
       { cat:'RIDDLE', title:'The Traveler Without Feet', author:'ZorMeLo Folklore', body:'I speak without a mouth and hear without ears. I have no body, yet I come alive with the wind. What am I?', answer:'An Echo', likes:14, tips:0 },
-      { cat:'POEM', title:'Dawn Over the Volta', author:'ZorMeLo Poetry', body:'Golden mist rises where quiet waters flow,\nNew ideas waken in the morning glow,\nFrom rooted soil to the borderless sky,\nTruth and innovation never die.', answer:'', likes:22, tips:0 },
+      { cat:'POEM', title:'Dawn Over the Regional', author:'ZorMeLo Poetry', body:'Golden mist rises where quiet waters flow,\nNew ideas waken in the morning glow,\nFrom rooted soil to the borderless sky,\nTruth and innovation never die.', answer:'', likes:22, tips:0 },
       { cat:'STORY', title:'The Weaver and the Digital Loom', author:'ZorMeLo Storyteller', body:'Long ago, a master weaver realized every thread carried memory. Centuries later, engineers wove light and logic into volatile RAM—leaving zero trace behind.', answer:'', likes:19, tips:0 },
       { cat:'COMEDY', title:'Zero-Disk Phone Storage', author:'ZorMeLo Comedy', body:'My friend asked how my phone still has 100% free storage after filming all day. I told him: my OS forgets everything the second I close the tab—just like him after borrowing money!', answer:'Punchline: 0B Disk Memory!', likes:31, tips:0 }
     ];
@@ -3568,7 +3568,7 @@
     }
 
     function publishLiveSetToHub(url, title){
-      musicTracks.unshift({ title: '📺 [LIVE SET] ' + title, artist: userProfile.name || 'Live Artist', genre: 'Live TV Stage', origin: userProfile.hub || 'Ghana', url: url, tips: 0 });
+      musicTracks.unshift({ title: '📺 [LIVE SET] ' + title, artist: userProfile.name || 'Live Artist', genre: 'Live TV Stage', origin: userProfile.hub || 'Global', url: url, tips: 0 });
       document.getElementById('tvRecordedOut').innerHTML = '';
       renderMusicTracks();
       alert('✓ Live TV Performance published to Music Hub!');
@@ -3756,13 +3756,13 @@
   <script>
     window.initTenDefinedPots = function(){
       const definedPots = [
-        { id:'POT-01', name:'Mop Melo Organic Products (Store & Escrow)', key:'MML-9C53', bal:1250.00, active:true },
+        { id:'POT-01', name:'Marketplace Organic Products (Store & Escrow)', key:'MML-9C53', bal:1250.00, active:true },
         { id:'POT-02', name:'ZorMeLo Sovereign Platform Fees (2%/5%/10%)', key:'ZML-FEE-02', bal:480.00, active:true },
         { id:'POT-03', name:'Enterprise Mining & Mineral License ($1k/₵15.8k)', key:'MIN-1000-03', bal:15800.00, active:true },
         { id:'POT-04', name:'StreamTalk Shorts, Boosts & Creator Subs', key:'STK-VIP-04', bal:320.00, active:true },
         { id:'POT-05', name:'Tube Live TV Music Stage & VIP Tips', key:'TUB-STG-05', bal:275.00, active:true },
         { id:'POT-06', name:'3-Pillar Exhibition Pavilion Booths', key:'EXH-PAV-06', bal:190.00, active:true },
-        { id:'POT-07', name:'South Dayi / Ghana Solar & Agri Reserve', key:'SDG-SOL-07', bal:950.00, active:true },
+        { id:'POT-07', name:'Global Node / Global Solar & Agri Reserve', key:'SDG-SOL-07', bal:950.00, active:true },
         { id:'POT-08', name:'Zero-Disk & WebRTC Infrastructure Pool', key:'ZDK-NET-08', bal:410.00, active:true },
         { id:'POT-09', name:'Paystack MoMo & Card Clearing Pot', key:'PSK-CLR-09', bal:640.00, active:true },
         { id:'POT-10', name:'Sovereign USD / EUR FX Treasury Reserve', key:'SFX-USD-10', bal:1343.00, active:true }
@@ -3781,7 +3781,7 @@
     };
 
     window.createCustomPot = async function(){
-      const pName = prompt('Enter New Account Pot Name (e.g. Volta Gold Export Pot):');
+      const pName = prompt('Enter New Account Pot Name (e.g. Regional Gold Export Pot):');
       if(!pName || !pName.trim()) return;
       const initBal = parseFloat(prompt('Initial Allocation in GHS (₵):', '500')) || 0;
       const idx = (typeof accountPots !== 'undefined' ? accountPots.length : 0) + 1;
@@ -3874,7 +3874,7 @@
       }
 
       if(!liveText){
-        liveText = cleanQ + ' is processed in real time by ZorMeLo CoRe7.OS volatile RAM engine (0B Disk) for operations across Ghana and worldwide.';
+        liveText = cleanQ + ' is processed in real time by ZorMeLo CoRe7.OS volatile RAM engine (0B Disk) for operations across Global and worldwide.';
       }
 
       if(typeof lastSearchContext !== 'undefined') lastSearchContext = liveText;
@@ -3884,7 +3884,7 @@
       } else if(mode === 'CODE'){
         box.innerHTML = '<div class="feed-item" style="border-color:#10b981;font-size:13px;line-height:1.55;"><span class="tag">💻 ' + badge + '</span><strong style="display:block;margin:6px 0;">' + liveTitle + ' — TECHNICAL SPECIFICATION</strong><p style="margin-bottom:8px;">' + liveText + '</p><pre style="background:#0b111e;padding:9px;border-radius:7px;font-size:11px;color:#38bdf8;overflow-x:auto;">// ZorMeLo.7OS Zero-Disk Implementation: ' + liveTitle + '\nasync function executeModule(payload){\n  const sig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));\n  return { module: "' + liveTitle + '", diskBytes: 0, verified: true };\n}</pre><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button></div></div>';
       } else if(mode === 'TRADE'){
-        box.innerHTML = '<div class="feed-item" style="border-color:#38bdf8;font-size:13px;line-height:1.55;"><span class="tag">📊 ' + badge + ' • GHANA &amp; GLOBAL TRADE</span><strong style="display:block;margin:6px 0;">' + liveTitle + ' — MARKET &amp; EXPORT INTELLIGENCE</strong><p style="margin-bottom:8px;">' + liveText + '</p><div style="background:#0b111e;padding:8px;border-radius:7px;font-size:11.5px;color:#cbd5e1;"><strong>Trade Hub:</strong> South Dayi / Accra, Ghana (ISO 3166-1: GH)<br><strong>Settlement:</strong> GHS (₵) / USD ($) via ZorMeLo Vault Escrow (2% fee)</div><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 Publish to World</button></div></div>';
+        box.innerHTML = '<div class="feed-item" style="border-color:#38bdf8;font-size:13px;line-height:1.55;"><span class="tag">📊 ' + badge + ' • GHANA &amp; GLOBAL TRADE</span><strong style="display:block;margin:6px 0;">' + liveTitle + ' — MARKET &amp; EXPORT INTELLIGENCE</strong><p style="margin-bottom:8px;">' + liveText + '</p><div style="background:#0b111e;padding:8px;border-radius:7px;font-size:11.5px;color:#cbd5e1;"><strong>Trade Hub:</strong> Global Node / Global Network (ISO 3166-1: GH)<br><strong>Settlement:</strong> GHS (₵) / USD ($) via ZorMeLo Vault Escrow (2% fee)</div><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 Publish to World</button></div></div>';
       } else {
         const sentences = liveText.split('. ');
         const defLine = sentences[0] + (sentences[0].endsWith('.') ? '' : '.');
@@ -3898,7 +3898,7 @@
           uses: 'Field research, enterprise operations, education, and cross-border commerce.',
           inventor: 'Documented in verified scientific, technical & historical records.',
           year: 'Contemporary & Historical Standard',
-          impact: 'Delivers instant, zero-disk knowledge access across Ghana and worldwide.',
+          impact: 'Delivers instant, zero-disk knowledge access across Global and worldwide.',
           summary: (liveDesc || defLine) + ' (0B Disk).'
         }, badge);
       }
@@ -3907,7 +3907,7 @@
   <script>
     window.ZML_KEY_POT_DEFS = [
       { code:'API-01', title:'Supabase Cloud Pot', def:'Cross-device encrypted cloud sync (Project URL + Anon Key) with 0B local disk.' },
-      { code:'API-02', title:'World Social & Escrow', def:'Native RAM engine powering Business Pages, Mop Melo Store & 2% escrow splits.' },
+      { code:'API-02', title:'World Social & Escrow', def:'Native RAM engine powering Business Pages, Marketplace Store & 2% escrow splits.' },
       { code:'API-03', title:'Lens Night-Vision & QR', def:'Hardware GPU 4-mode Day/Night vision, LED torch & ISO 18004 QR decoder.' },
       { code:'API-04', title:'StreamTalk Shorts & Sentry', def:'Vertical video stage, real-time NVG recorder & optical motion sentry.' },
       { code:'API-05', title:'Direct WebRTC P2P', def:'Serverless DTLS/SRTP end-to-end encrypted chat, voice notes & 15s auto-burn.' },
@@ -3915,18 +3915,18 @@
       { code:'API-07', title:'ZorMeLo Live Web Index', def:'Real-time web search & source citation index (tvly-...) for verified live facts.' },
       { code:'API-08', title:'8. Hugging Face Token (hf_...)', def:'Multimodal reasoning & camera visual/mineral analyzer (AIza... key).' },
       { code:'API-09', title:'Tube Stage & Exhibitions', def:'Live TV Music stage, 3-Pillar Exhibitions & Stage/Folklore audio-visual hub.' },
-      { code:'API-10', title:'Paystack Live Checkout', def:'Ghana Mobile Money (MTN/Telecel/AT) & Visa/Mastercard settlement (pk_... key).' }
+      { code:'API-10', title:'Paystack Live Checkout', def:'Global Mobile Money (MTN/Telecel/AT) & Visa/Mastercard settlement (pk_... key).' }
     ];
 
     window.initTenDefinedPots = function(){
       const definedPots = [
-        { id:'POT-01', name:'Mop Melo Organic Products', def:'Storefront sales, organic shea exports & 98% vendor escrow payouts.', key:'MML-9C53', bal:1250.00, active:true },
+        { id:'POT-01', name:'Marketplace Organic Products', def:'Storefront sales, organic shea exports & 98% vendor escrow payouts.', key:'MML-9C53', bal:1250.00, active:true },
         { id:'POT-02', name:'ZorMeLo Sovereign Treasury', def:'Collects 2% marketplace, 5% tip & 10% subscription platform fees.', key:'ZML-FEE-02', bal:480.00, active:true },
         { id:'POT-03', name:'Enterprise Mining & Mineral Lab', def:'Collects $1,000 USD (₵15,800 GHS) Geological & Matter Explorer licenses.', key:'MIN-1000-03', bal:15800.00, active:true },
         { id:'POT-04', name:'StreamTalk Creator & Boost Pool', def:'Collects ★ Boost ₵5 spotlights, ⭐ Sub ₵10 memberships & 🎁 ₵5 tips.', key:'STK-VIP-04', bal:320.00, active:true },
         { id:'POT-05', name:'Tube Live TV & Music Stage', def:'Collects 🎁 Tip ₵5 & 💎 VIP ₵20 live music stage performance tips.', key:'TUB-STG-05', bal:275.00, active:true },
         { id:'POT-06', name:'3-Pillar Exhibition Pavilion', def:'Collects ₵10 Creator Booth & ₵25 Product Booth registration fees.', key:'EXH-PAV-06', bal:190.00, active:true },
-        { id:'POT-07', name:'South Dayi / Ghana Solar & Agri', def:'Dedicated clean energy, solar grid & local community development reserve.', key:'SDG-SOL-07', bal:950.00, active:true },
+        { id:'POT-07', name:'Global Node / Global Solar & Agri', def:'Dedicated clean energy, solar grid & local community development reserve.', key:'SDG-SOL-07', bal:950.00, active:true },
         { id:'POT-08', name:'Zero-Disk & WebRTC Infrastructure', def:'Bandwidth, STUN/TURN P2P relay & cryptographic security reserve.', key:'ZDK-NET-08', bal:410.00, active:true },
         { id:'POT-09', name:'Paystack MoMo & Card Clearing', def:'Live settlement clearing pot for MTN MoMo, Telecel Cash, AT & Cards.', key:'PSK-CLR-09', bal:640.00, active:true },
         { id:'POT-10', name:'Sovereign USD / EUR FX Reserve', def:'Multi-currency foreign exchange treasury buffer (USD $ & EUR €).', key:'SFX-USD-10', bal:1343.00, active:true }
@@ -4049,7 +4049,7 @@
   </script>
   <script>
     window.ZML_ISO_POTS = [
-      { id:'POT-01', api:'API-01', name:'Mop Melo & Cloud Sync', iso:'ISO/IEC 27001', pct:'20%', def:'Storefront escrow payouts & encrypted cross-device sync (0B local disk).' },
+      { id:'POT-01', api:'API-01', name:'Marketplace & Cloud Sync', iso:'ISO/IEC 27001', pct:'20%', def:'Storefront escrow payouts & encrypted cross-device sync (0B local disk).' },
       { id:'POT-02', api:'API-02', name:'Sovereign Platform Treasury', iso:'ISO 4217', pct:'15%', def:'Collects 2% marketplace, 5% creator tip & 10% subscription splits.' },
       { id:'POT-03', api:'API-03', name:'Mineral Lab & Optical Core', iso:'ISO/IEC 17025', pct:'15%', def:'$1,000 USD (₵15,800 GHS) Mineral Lab licenses, 4-mode NVG & ISO 18004 QR.' },
       { id:'POT-04', api:'API-04', name:'StreamTalk & Neural Sentry', iso:'ISO/IEC 25010', pct:'10%', def:'Vertical Shorts, Boost ₵5, Sub ₵10, optical sentry & WCAG AAA Deaf CC.' },
@@ -4058,7 +4058,7 @@
       { id:'POT-07', api:'API-07', name:'Live Web & Geo-Telemetry Index', iso:'ISO 6709', pct:'7%', def:'Real-time web index, WGS84 Haversine GPS & environmental telemetry.' },
       { id:'POT-08', api:'API-08', name:'Omni-Vision & Spectral Core', iso:'FIPS 180-4', pct:'5%', def:'Multimodal camera search, spectral assay matcher & SHA-256 integrity.' },
       { id:'POT-09', api:'API-09', name:'Tube Stage & Exhibition Hub', iso:'ISO 639-1', pct:'5%', def:'Live TV Music Stage, 3-Pillar Exhibitions & multilingual Folklore Hub.' },
-      { id:'POT-10', api:'API-10', name:'Sovereign Payment & FX Clearing', iso:'ISO 4217 / PCI', pct:'5%', def:'Ghana MoMo (MTN/Telecel/AT), Card settlement & multi-currency reserve.' }
+      { id:'POT-10', api:'API-10', name:'Sovereign Payment & FX Clearing', iso:'ISO 4217 / PCI', pct:'5%', def:'Global MoMo (MTN/Telecel/AT), Card settlement & multi-currency reserve.' }
     ];
 
     window.applyIsoPotStandard = function(){
@@ -4140,7 +4140,7 @@
       { idx:6, code:'API-07', name:'Tavily Real-Time Web Search', keyType:'Tavily API Key (starts with tvly-...)', mode:'EXT', ph:'Paste Tavily Key (tvly-...)...', def:'Live web search engine for verified real-time facts & links.' },
       { idx:7, code:'API-08', name:'Google Gemini 2.0 Flash & Vision', keyType:'Google Gemini API Key (starts with AIza...)', mode:'EXT', ph:'Paste Gemini Key (AIza...)...', def:'Multimodal reasoning, camera visual search & mineral spectral scan.' },
       { idx:8, code:'API-09', name:'WebAudio & MediaRecorder Studio', keyType:'Built-in WebM / Canvas Studio (No External Key Needed)', mode:'NATIVE', def:'Live recording studio for Tube Stage & StreamTalk Shorts.' },
-      { idx:9, code:'API-10', name:'Paystack Live Checkout Gateway', keyType:'Paystack Public Key (pk_live_... or pk_test_...)', mode:'EXT', ph:'Paste Paystack Public Key (pk_...)...', def:'Ghana Mobile Money (MTN/Telecel/AT) & Visa/Mastercard checkout.' }
+      { idx:9, code:'API-10', name:'Paystack Live Checkout Gateway', keyType:'Paystack Public Key (pk_live_... or pk_test_...)', mode:'EXT', ph:'Paste Paystack Public Key (pk_...)...', def:'Global Mobile Money (MTN/Telecel/AT) & Visa/Mastercard checkout.' }
     ];
 
     window.rebuildAdminKeyPots = function(){
@@ -4312,7 +4312,7 @@
       }
 
       if(!answer){
-        answer = cleanQ + ' is verified by ZorMeLo CoRe7.OS volatile RAM engine (0B Disk) for operations across Ghana and worldwide.';
+        answer = cleanQ + ' is verified by ZorMeLo CoRe7.OS volatile RAM engine (0B Disk) for operations across Global and worldwide.';
       }
 
       window.lastSearchContext = answer;
@@ -4335,7 +4335,7 @@
           uses: 'Field research, enterprise operations, education, and cross-border commerce.',
           inventor: 'Documented in verified scientific & technical records.',
           year: 'Contemporary & Historical Standard',
-          impact: 'Delivers instant, zero-disk knowledge access across Ghana and worldwide.',
+          impact: 'Delivers instant, zero-disk knowledge access across Global and worldwide.',
           summary: (desc || firstSent) + ' (0B Disk).'
         }, engineBadge);
       } else {
@@ -4654,7 +4654,7 @@
         '10PART': 'Give a clear, thorough, structured explanation with real facts and examples for: ',
         'QUICK': 'Give a crisp, direct, high-precision executive answer for: ',
         'CODE': 'Give clean, working code and technical explanation for: ',
-        'TRADE': 'Give a practical market, trade, and export analysis (including Ghana & global context) for: '
+        'TRADE': 'Give a practical market, trade, and export analysis (including Global & global context) for: '
       }[mode] || 'Give a clear, thorough explanation for: ';
 
       const promptTxt = webCtx ? (modeHint + q + '\n\nVerified Live Web Context:\n' + webCtx) : (modeHint + q);
@@ -4741,7 +4741,7 @@
           uses: 'Field research, enterprise operations, education, and cross-border commerce.',
           inventor: 'Documented in verified scientific & technical records.',
           year: 'Contemporary & Historical Standard',
-          impact: 'Delivers instant, zero-disk knowledge access across Ghana and worldwide.',
+          impact: 'Delivers instant, zero-disk knowledge access across Global and worldwide.',
           summary: (desc || firstSent) + ' (0B Disk).'
         }, badge);
       }
