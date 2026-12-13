@@ -1,1 +1,4 @@
 index.backup.html
+*.py
+*.bak
+*.tmp
