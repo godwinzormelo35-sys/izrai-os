@@ -215,6 +215,7 @@
 
     async function safeZmlSignOut(){
       if(!confirm('🚪 Safe Sign Out?\nThis will scrub your active RAM session (SHA-256), lock Admin/Vault, and leave 0 bytes on disk.')) return;
+      try { if(typeof userProfile !== 'undefined') localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(userProfile)); } catch(e) {}
       if(typeof sha256AtomicWipe === 'function') sha256AtomicWipe();
       window.name = '';
       zmlUserSignedIn = false;
@@ -1988,7 +1989,10 @@ async function runOmniSearch(){
           walletUSD: typeof walletUSD !== 'undefined' ? walletUSD : 0,
           accountPots: typeof accountPots !== 'undefined' ? accountPots : [],
           ramApiVault: vault,
-          userProfile: typeof userProfile !== 'undefined' ? userProfile : {},
+          userProfile: (() => {
+            try { if(typeof userProfile !== 'undefined') localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(userProfile)); } catch(e) {}
+            return typeof userProfile !== 'undefined' ? userProfile : {};
+          })(),
           bizListings: typeof bizListings !== 'undefined' ? bizListings : [],
           pulseHtml: window.zmlPulseCache || ''
         };
@@ -2049,7 +2053,13 @@ async function runOmniSearch(){
         await window.pingAllKeyPots();
       }
     };
-    window.addEventListener('DOMContentLoaded', () => setTimeout(() => window.autoConnectAllKeys(true), 150));
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedProf = JSON.parse(localStorage.getItem('ZML_PROFILE_CACHE') || 'null');
+        if(savedProf && typeof userProfile !== 'undefined') Object.assign(userProfile, savedProf);
+      } catch(e) {}
+      setTimeout(() => window.autoConnectAllKeys(true), 150);
+    });
 
     function autoRestoreRamSession(){
       try {
@@ -2063,6 +2073,10 @@ async function runOmniSearch(){
             if (typeof ramApiVault !== 'undefined') ramApiVault = snap.ramApiVault;
             window.ramApiVault = snap.ramApiVault;
           }
+          try {
+            const savedProf = JSON.parse(localStorage.getItem('ZML_PROFILE_CACHE') || 'null');
+            if(savedProf && typeof userProfile !== 'undefined') Object.assign(userProfile, savedProf);
+          } catch(e) {}
           if(snap.userProfile && typeof userProfile !== 'undefined') Object.assign(userProfile, snap.userProfile);
           if(Array.isArray(snap.bizListings) && typeof bizListings !== 'undefined') bizListings = snap.bizListings;
           if(snap.pulseHtml) window.zmlPulseCache = snap.pulseHtml;
