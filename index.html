@@ -5916,14 +5916,14 @@ window.runU10Search = function() {
 
 <script>
 (function(){
-  const LANE_NAMES = [
-    'L1 Pulse Cache',
-    'L2 World Mesh',
-    'L3 Direct P2P',
-    'L4 StreamTalk',
-    'L5 Share Vault',
-    'L6 Tube Media',
-    'L7 Omni Search'
+  const CACHE_LANES = [
+    'C1 Pulse Cache',
+    'C2 World Cache',
+    'C3 Direct Cache',
+    'C4 Talk Cache',
+    'C5 Share Cache',
+    'C6 Tube Cache',
+    'C7 Search Cache'
   ];
 
   const DB_NAME = 'IzraiPreservationVault';
@@ -5954,8 +5954,8 @@ window.runU10Search = function() {
   window.izraiPreserve = function(type, key, payload){
     const id = type + ':' + key + ':' + Date.now();
     const entry = { id, type, key, payload, ts: new Date().toISOString() };
-    const activeEng = deck.engines.find(e => e.active) || deck.engines[0];
-    activeEng.cache.set(id, entry);
+    const activeCache = deck.caches.find(c => c.active) || deck.caches[0];
+    activeCache.cache.set(id, entry);
     if(dbRef){
       try {
         const tx = dbRef.transaction('records', 'readwrite');
@@ -5983,6 +5983,8 @@ window.runU10Search = function() {
   };
 
   const deck = window.izraiCacheDeck = {
+    coreEnginesLocked: 7,
+    engineConstant: 10,
     autoMode: true,
     population: 18,
     simBoost: 0,
@@ -5990,7 +5992,7 @@ window.runU10Search = function() {
     watermark: 0.497,
     cooldownMs: 12000,
     lastHighTs: 0,
-    engines: LANE_NAMES.map((name, i) => ({
+    caches: CACHE_LANES.map((name, i) => ({
       id: i + 1,
       name,
       active: i < 2,
@@ -6005,7 +6007,7 @@ window.runU10Search = function() {
       const base = 12 + peers * 15 + Math.min(40, Math.floor(domNodes / 2)) + this.simBoost;
       const jitter = Math.floor(Math.sin(Date.now() / 3000) * 4);
       this.population = Math.max(2, base + jitter);
-      const cachedTotal = this.engines.reduce((acc, e) => acc + e.cache.size, 0);
+      const cachedTotal = this.caches.reduce((acc, c) => acc + c.cache.size, 0);
       this.bufferRatio = Math.min(0.495, Number((0.08 + (this.population / 950) + (cachedTotal * 0.002)).toFixed(3)));
     },
 
@@ -6019,23 +6021,23 @@ window.runU10Search = function() {
       else if(this.population >= 45  || this.bufferRatio >= 0.16) needed = 3;
 
       const now = Date.now();
-      const currentActive = this.engines.filter(e => e.active).length;
+      const currentActive = this.caches.filter(c => c.active).length;
 
       if(needed > currentActive){
         this.lastHighTs = now;
       }
 
-      this.engines.forEach((eng, idx) => {
-        if(!this.autoMode && eng.manualOverride !== null){
-          eng.active = eng.manualOverride;
+      this.caches.forEach((ce, idx) => {
+        if(!this.autoMode && ce.manualOverride !== null){
+          ce.active = ce.manualOverride;
           return;
         }
         if(this.autoMode){
           const wantOn = idx < needed;
-          if(wantOn && !eng.active){
-            eng.active = true;
-          } else if(!wantOn && eng.active && (now - this.lastHighTs > this.cooldownMs)){
-            eng.cache.forEach((val, key) => {
+          if(wantOn && !ce.active){
+            ce.active = true;
+          } else if(!wantOn && ce.active && (now - this.lastHighTs > this.cooldownMs)){
+            ce.cache.forEach((val) => {
               if(dbRef){
                 try {
                   const tx = dbRef.transaction('records', 'readwrite');
@@ -6043,27 +6045,27 @@ window.runU10Search = function() {
                 } catch(e){}
               }
             });
-            eng.cache.clear();
-            eng.active = false;
+            ce.cache.clear();
+            ce.active = false;
           }
         }
-        if(eng.active) eng.ops += Math.floor(1 + Math.random() * 4);
+        if(ce.active) ce.ops += Math.floor(1 + Math.random() * 4);
       });
     },
 
-    toggleEngine(idx){
-      const eng = this.engines[idx];
-      if(!eng) return;
+    toggleCacheEngine(idx){
+      const ce = this.caches[idx];
+      if(!ce) return;
       this.autoMode = false;
-      eng.active = !eng.active;
-      eng.manualOverride = eng.active;
-      if(!eng.active) eng.cache.clear();
+      ce.active = !ce.active;
+      ce.manualOverride = ce.active;
+      if(!ce.active) ce.cache.clear();
       this.renderAdminControls();
     },
 
     setAutoMode(){
       this.autoMode = true;
-      this.engines.forEach(e => { e.manualOverride = null; });
+      this.caches.forEach(c => { c.manualOverride = null; });
       this.evaluateScaling();
       this.renderAdminControls();
     },
@@ -6085,34 +6087,35 @@ window.runU10Search = function() {
         matrix.parentNode.insertBefore(panel, matrix);
       }
 
-      const activeCount = this.engines.filter(e => e.active).length;
+      const activeCacheCount = this.caches.filter(c => c.active).length;
       const modeBadge = this.autoMode
-        ? '<span style="background:#064e3b;color:#10b981;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">AUTO DENSITY</span>'
-        : '<span style="background:#78350f;color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">MANUAL OVERRIDE</span>';
+        ? '<span style="background:#064e3b;color:#10b981;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">AUTO CACHE DENSITY</span>'
+        : '<span style="background:#78350f;color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">MANUAL CACHE OVERRIDE</span>';
 
       let btnsHtml = '';
-      this.engines.forEach((eng, idx) => {
-        const bg = eng.active ? '#065f46' : '#1e293b';
-        const bd = eng.active ? '#10b981' : '#334155';
-        const dot = eng.active ? '🟢 ON' : '⚫ OFF';
-        btnsHtml += '<button type="button" onclick="window.izraiCacheDeck.toggleEngine(' + idx + ')" style="background:' + bg + ';border:1px solid ' + bd + ';color:#f8fafc;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;">'
-          + '<span>E' + eng.id + ' · ' + eng.name.replace(/^L\d+\s/, '') + '</span>'
-          + '<span style="font-size:10px;">' + dot + '</span>'
+      this.caches.forEach((ce, idx) => {
+        const bg = ce.active ? '#065f46' : '#1e293b';
+        const bd = ce.active ? '#10b981' : '#334155';
+        const dot = ce.active ? '🟢 CACHE ON' : '⚫ CACHE OFF';
+        btnsHtml += '<button type="button" onclick="window.izraiCacheDeck.toggleCacheEngine(' + idx + ')" style="background:' + bg + ';border:1px solid ' + bd + ';color:#f8fafc;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;">'
+          + '<span>' + ce.name + '</span>'
+          + '<span style="font-size:9.5px;">' + dot + '</span>'
           + '</button>';
       });
 
       panel.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">'
-        + '<div style="font-size:12px;font-weight:800;letter-spacing:0.3px;">⚡ 7-ENGINE ELASTIC CACHE & PRESERVATION</div>'
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">'
+        + '<div style="font-size:12px;font-weight:800;letter-spacing:0.3px;">⚡ CORE7 LOCKED (7/7) · 7 CACHE ENGINES</div>'
         + '<div>' + modeBadge + '</div>'
         + '</div>'
-        + '<div id="zml7TelemetryLine" style="font-size:11px;color:#94a3b8;background:#060a12;border:1px solid #1e293b;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-family:monospace;">'
-        + 'ENGINES: <b style="color:#10b981;">' + activeCount + '/7 ON</b> · POP: <b style="color:#38bdf8;">' + this.population + '</b> · Q(t): <b style="color:#f59e0b;">' + this.bufferRatio.toFixed(3) + '</b>/' + this.watermark + ' · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>'
+        + '<div id="zml7TelemetryLine" style="font-size:10.5px;color:#94a3b8;background:#060a12;border:1px solid #1e293b;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-family:monospace;line-height:1.45;">'
+        + 'CORE: <b style="color:#10b981;">7/7 LOCKED (K=' + this.engineConstant + ')</b> · CACHE: <b style="color:#34d399;">' + activeCacheCount + '/7 ON</b><br/>'
+        + 'POP: <b style="color:#38bdf8;">' + this.population + '</b> · Q(t): <b style="color:#f59e0b;">' + this.bufferRatio.toFixed(3) + '</b>/' + this.watermark + ' · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>'
         + '</div>'
-        + '<canvas id="zml7LiveCanvas" width="340" height="86" style="width:100%;height:86px;background:#050811;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:8px;"></canvas>'
+        + '<canvas id="zml7LiveCanvas" width="340" height="92" style="width:100%;height:92px;background:#050811;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:8px;"></canvas>'
         + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">' + btnsHtml + '</div>'
         + '<div style="display:flex;gap:6px;">'
-        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">↺ Auto 2-ON / 5-Standby</button>'
+        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">↺ Auto 2-Cache / 5-Standby</button>'
         + '<button type="button" onclick="window.izraiCacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
         + '</div>';
     },
@@ -6127,31 +6130,41 @@ window.runU10Search = function() {
       const t = Date.now() / 450;
       const laneW = Math.floor((w - 24) / 7);
 
-      this.engines.forEach((eng, i) => {
+      this.caches.forEach((ce, i) => {
         const x = 12 + i * laneW;
-        const barH = eng.active ? 44 : 18;
-        const y = h - 22 - barH;
+        // Top strip: Core Engine permanently locked ON (Constant = 10)
+        ctx.fillStyle = 'rgba(56,189,248,0.25)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1;
+        ctx.fillRect(x + 3, 6, laneW - 8, 12);
+        ctx.strokeRect(x + 3, 6, laneW - 8, 12);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText('E' + ce.id + ':ON', x + 7, 15);
 
-        ctx.fillStyle = eng.active ? 'rgba(16,185,129,0.22)' : 'rgba(51,65,85,0.25)';
-        ctx.strokeStyle = eng.active ? '#10b981' : '#334155';
+        // Bottom bar: Cache Engine (2 ON / 5 Standby elastic)
+        const barH = ce.active ? 42 : 16;
+        const y = h - 20 - barH;
+        ctx.fillStyle = ce.active ? 'rgba(16,185,129,0.22)' : 'rgba(51,65,85,0.25)';
+        ctx.strokeStyle = ce.active ? '#10b981' : '#334155';
         ctx.lineWidth = 1.2;
         ctx.fillRect(x + 3, y, laneW - 8, barH);
         ctx.strokeRect(x + 3, y, laneW - 8, barH);
 
-        if(eng.active){
+        if(ce.active){
           const pulseY = y + barH - (((t + i * 0.7) % 1) * barH);
           ctx.fillStyle = '#34d399';
           ctx.beginPath();
-          ctx.arc(x + (laneW - 2) / 2, pulseY, 2.6, 0, Math.PI * 2);
+          ctx.arc(x + (laneW - 2) / 2, pulseY, 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.fillStyle = eng.active ? '#10b981' : '#64748b';
+        ctx.fillStyle = ce.active ? '#10b981' : '#64748b';
         ctx.font = 'bold 9px monospace';
-        ctx.fillText('E' + eng.id, x + 11, h - 8);
+        ctx.fillText('C' + ce.id, x + 11, h - 7);
       });
 
-      const wmY = h - 22 - 38;
+      const wmY = h - 20 - 36;
       ctx.strokeStyle = 'rgba(245,158,11,0.55)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -6166,8 +6179,9 @@ window.runU10Search = function() {
     deck.evaluateScaling();
     const tel = document.getElementById('zml7TelemetryLine');
     if(tel){
-      const activeCount = deck.engines.filter(e => e.active).length;
-      tel.innerHTML = 'ENGINES: <b style="color:#10b981;">' + activeCount + '/7 ON</b> · POP: <b style="color:#38bdf8;">' + deck.population + '</b> · Q(t): <b style="color:#f59e0b;">' + deck.bufferRatio.toFixed(3) + '</b>/' + deck.watermark + ' · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>';
+      const activeCacheCount = deck.caches.filter(c => c.active).length;
+      tel.innerHTML = 'CORE: <b style="color:#10b981;">7/7 LOCKED (K=' + deck.engineConstant + ')</b> · CACHE: <b style="color:#34d399;">' + activeCacheCount + '/7 ON</b><br/>'
+        + 'POP: <b style="color:#38bdf8;">' + deck.population + '</b> · Q(t): <b style="color:#f59e0b;">' + deck.bufferRatio.toFixed(3) + '</b>/' + deck.watermark + ' · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>';
     }
     deck.drawCanvas();
   }, 1000);
