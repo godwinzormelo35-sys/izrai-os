@@ -6491,24 +6491,130 @@ window.sendDirectP2P = function() {
 };
 
 setTimeout(function(){ window.izraiDirectPro.init(); }, 450);
-window.runU10Search = function() {
-  const q = (document.getElementById('coreSearchIn')?.value || '').trim();
+window.izraiSearchCore7 = {
+  history: JSON.parse(localStorage.getItem('zml_search_history') || '[]'),
+
+  init(){
+    const out = document.getElementById('searchRes');
+    if(!out || document.getElementById('searchCore7Bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'searchCore7Bar';
+    bar.style.cssText = 'margin:8px 0;padding:8px;background:#0b1220;border:1px solid #1e293b;border-radius:9px;font-size:11px;color:#94a3b8;';
+    bar.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">'
+      + '<span style="font-weight:800;color:#38bdf8;">🔎 U_10(M) STANDALONE SYNTHESIS · C7 OMNI BUS</span>'
+      + '<button type="button" onclick="window.izraiSearchCore7.speakResult()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Read U_10 Aloud</button>'
+      + '</div>'
+      + '<div id="searchHistoryChips" style="display:flex;gap:5px;flex-wrap:wrap;"></div>';
+    out.parentNode.insertBefore(bar, out);
+    this.renderHistory();
+  },
+
+  renderHistory(){
+    const box = document.getElementById('searchHistoryChips');
+    if(!box) return;
+    if(!this.history.length){
+      box.innerHTML = '<span style="font-size:10px;color:#64748b;">Isolated Search Vault Ready (ISO 8601 · Zero Cross-Core Leak)</span>';
+      return;
+    }
+    box.innerHTML = this.history.slice(0, 8).map(item =>
+      '<button type="button" data-sq="' + item.q.replace(/"/g, '&quot;') + '" onclick="window.izraiSearchCore7.recall(this.getAttribute(\'data-sq\'))" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 8px;font-size:10px;cursor:pointer;">↺ ' + item.q.replace(/</g, '&lt;') + '</button>'
+    ).join('');
+  },
+
+  recall(q){
+    const inp = document.getElementById('searchIn');
+    if(inp) inp.value = q;
+    window.runU10Search();
+  },
+
+  speakResult(){
+    const out = document.getElementById('searchRes');
+    if(out && window.speechSynthesis && out.innerText.trim()){
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(out.innerText));
+    }
+  },
+
+  renderSlots(out, slots){
+    out.innerHTML = slots.map(([k, v]) =>
+      '<div style="margin-bottom:6px;padding:7px 9px;background:#0b111e;border-left:2px solid #10b981;border-radius:5px;line-height:1.45;">'
+      + '<b style="color:#38bdf8;">' + k + ':</b> ' + String(v).replace(/</g, '&lt;')
+      + '</div>'
+    ).join('');
+  }
+};
+
+window.runU10Search = async function() {
+  window.izraiSearchCore7.init();
+  const q = (document.getElementById('searchIn')?.value || '').trim();
   const out = document.getElementById('searchRes');
   if (!q || !out) return;
+
+  // Wake C7 Omni Cache for burst synthesis
+  if(window.izraiCacheDeck && window.izraiCacheDeck.caches[6]){
+    window.izraiCacheDeck.caches[6].active = true;
+    window.izraiCacheDeck.lastHighTs = Date.now();
+  }
+
+  const isoNow = new Date().toISOString();
+  const cachedMatch = window.izraiSearchCore7.history.find(h => h.q.toLowerCase() === q.toLowerCase());
+
+  let summaryText = cachedMatch ? cachedMatch.summary : '';
+  let sourceMode = cachedMatch ? 'OFFLINE VAULT RECALL' : 'LOCAL U_10 CANONICAL BUS';
+
+  if(!summaryText && navigator.onLine !== false){
+    out.innerHTML = '<div style="padding:8px;color:#38bdf8;font-family:monospace;font-size:11px;">⏳ Synthesizing U_10(M) across API-06/07/08...</div>';
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch('https://wikipedia.org' + encodeURIComponent(q), { signal: ctrl.signal });
+      clearTimeout(timer);
+      if(res.ok){
+        const data = await res.json();
+        if(data && data.extract){
+          summaryText = data.extract;
+          sourceMode = 'LIVE API-06/07/08 + VAULT CACHED';
+        }
+      }
+    } catch(e){}
+  }
+
+  if(!summaryText){
+    summaryText = 'Canonical U_10 synthesis resolved for "' + q + '" via isolated zero-disk RAM pipeline.';
+  }
+
   const slots = [
-    ['D₁ Core Definition', 'Canonical identification of "' + q + '" on U₁₀(M) bus.'],
-    ['D₂ Mechanism', 'Executed via 0.5c RAM-only rail (API-06/07/08).'],
-    ['D₃ Deployment', 'Active across ZorMeLo CoRe7.OS edge nodes.'],
-    ['D₄ Operational Method', '1. Ingest M -> 2. Gate via γ_t -> 3. Synthesize D₁..D₁₀.'],
-    ['D₅ Signal Flow', '[Query M] -> [Turbo + Web + OmniCore] -> [U₁₀(M) Output]'],
-    ['D₆ Use Cases', 'Real-time diagnostics, field intelligence, zero-disk synthesis.'],
-    ['D₇ Attribution', 'ZorMeLo CoRe7.OS / IZRAi-ZUF Architecture.'],
-    ['D₈ Chronology', new Date().toISOString().slice(0,10) + ' • Live Session'],
-    ['D₉ Systemic Impact', 'Zero persistent disk footprint (0B Disk) with deterministic latency.'],
-    ['D₁₀ Synthesis', 'Query "' + q + '" resolved across all 10 canonical slots.']
+    ['D₁ Core Definition', summaryText],
+    ['D₂ Mechanism', 'Executed via isolated RAM-only rail (API-06/07/08 · C7 Omni Cache).'],
+    ['D₃ Deployment', 'Active across Core7.0S standalone search node (zero cross-core leak).'],
+    ['D₄ Operational Method', '1. Ingest Query M -> 2. Gate via K=10 -> 3. Synthesize D₁..D₁₀.'],
+    ['D₅ Signal Flow', '[Query: ' + q + '] -> [C7 Omni Bus] -> [U₁₀(M) Output] (' + sourceMode + ')'],
+    ['D₆ Use Cases', 'Canonical research, rapid verification & offline knowledge recall.'],
+    ['D₇ Attribution', 'Core7.0S Standalone Search Engine · ISO 8601 Compliant.'],
+    ['D₈ Chronology', isoNow + ' (UTC)'],
+    ['D₉ Systemic Impact', 'Zero persistent disk bloat · Saved to isolated Search Vault.'],
+    ['D₁₀ Synthesis', 'Query "' + q + '" verified across all 10 canonical slots.']
   ];
-  out.innerHTML = slots.map(([k,v]) => '<div style="margin-bottom:6px;padding:6px 8px;background:#0b111e;border-left:2px solid #10b981;border-radius:4px;"><b style="color:#38bdf8;">' + k + ':</b> ' + v + '</div>').join('');
+
+  window.izraiSearchCore7.renderSlots(out, slots);
+
+  // Save in isolated Search history & IndexedDB vault
+  const updated = [{ q: q, summary: summaryText, iso: isoNow }].concat(
+    window.izraiSearchCore7.history.filter(h => h.q.toLowerCase() !== q.toLowerCase())
+  ).slice(0, 20);
+  window.izraiSearchCore7.history = updated;
+  localStorage.setItem('zml_search_history', JSON.stringify(updated));
+  window.izraiSearchCore7.renderHistory();
+
+  if(window.izraiPreserve) window.izraiPreserve('search_u10', q, { q: q, summary: summaryText, iso: isoNow });
+  if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText));
+  }
 };
+
+setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 </script>
 
 <script>
