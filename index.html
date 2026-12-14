@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+<meta name="googlebot" content="noindex, nofollow" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ZorMeLo CoRe7.OS</title>
@@ -343,6 +345,27 @@ window.addEventListener('unhandledrejection', function(ev) {
       '<button type="button" onclick="window.zmlAutoHeal()" style="padding:5px 9px;border-radius:6px;border:1px solid #34d399;background:#064e3b;color:#34d399;font-weight:700;font-size:10.5px;white-space:nowrap;cursor:pointer;">🩺 Auto-Heal</button>';
   }
 });
+</script>
+<script>
+(function(){
+  try {
+    const h = (window.location && window.location.hostname) || '';
+    const allowed = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io') || h.includes('izrai');
+    const isBot = Boolean(navigator.webdriver) || /HeadlessChrome|PhantomJS|SlimerJS|HTTrack|wget|curl|python-requests|Scrapy/i.test(navigator.userAgent || '');
+    if(!allowed || isBot){
+      document.documentElement.innerHTML = '';
+      throw new Error('Access blocked');
+    }
+    document.addEventListener('contextmenu', function(e){
+      if(e.target && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault();
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && (e.key === 'U' || e.key === 'S'))){
+        e.preventDefault();
+      }
+    });
+  } catch(err){}
+})();
 </script>
 </head>
 <body>
