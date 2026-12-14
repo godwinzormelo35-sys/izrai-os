@@ -353,19 +353,89 @@ window.addEventListener('unhandledrejection', function(ev) {
 </script>
 </head>
 <body>
-  <div id="zmlAuthGate" style="display:none !important;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
-    <div style="width:100%;max-width:380px;background:#151e2e;border:1px solid #10b981;border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.65);">
-      <img src="icon-512.png" style="width:68px;height:68px;border-radius:50%;border:2px solid #10b981;margin:0 auto 10px;display:block;object-fit:cover;" onerror="this.style.display='none'" />
-      <span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(16,185,129,0.16);color:#10b981;margin-bottom:6px;">ZERO-DISK VOLATILE RAM • 0B DISK</span>
-      <h2 style="font-size:18px;color:#f8fafc;margin-bottom:4px;">ZorMeLo.7OS Sign In</h2>
-      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:14px;">Enter your Name &amp; Official Install Token (or Admin PIN) to initialize your encrypted RAM session.</p>
-      <input id="authNameIn" placeholder="Your Full Name or Alias..." style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:8px;font-size:13px;" />
-      <input id="authTokenIn" type="password" placeholder="Install Token (ZML-TK-...) or PIN..." style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;" onkeydown="if(event.key==='Enter')completeZmlSignIn()" />
-      <button type="button" onclick="completeZmlSignIn()" style="width:100%;background:#10b981;border:none;color:#04130d;padding:11px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;">🔐 Sign In to ZorMeLo.7OS</button>
-      <div id="authGateStatus" style="font-size:10.5px;color:#38bdf8;margin-top:8px;">Session state vanishes completely on Safe Sign Out.</div>
+  <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:390px;background:#151e2e;border:1px solid #10b981;border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.65);">
+    <img src="icon-512.png" style="width:64px;height:64px;border-radius:50%;border:2px solid #10b981;margin:0 auto 8px;display:block;object-fit:cover;" onerror="this.style.display='none'" />
+    <span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(16,185,129,0.16);color:#10b981;margin-bottom:6px;">ZERO-DISK VOLATILE RAM • 0B DISK</span>
+    <h2 style="font-size:18px;color:#f8fafc;margin-bottom:4px;">ZorMeLo.7OS Sign Up &amp; Install</h2>
+    <p style="font-size:11.5px;color:#94a3b8;margin-bottom:12px;">Sign up to generate your official Install Token, then verify it to install ZorMeLo CoRe7.OS.</p>
+
+    <div id="zmlStep1Box">
+      <input id="authNameIn" placeholder="Full Name or Alias..." style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:8px;font-size:13px;" />
+      <input id="authPhoneIn" placeholder="Phone / Node ID (e.g. +233...)" style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;" />
+      <button type="button" onclick="generateZmlToken()" style="width:100%;background:#0284c7;border:none;color:#f8fafc;padding:11px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;">⚡ Sign Up &amp; Generate Install Token</button>
     </div>
+
+    <div id="zmlStep2Box" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #233047;">
+      <div style="font-size:10.5px;color:#38bdf8;margin-bottom:4px;">YOUR GENERATED INSTALL TOKEN (COPY &amp; USE BELOW):</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="zmlIssuedToken" readonly style="flex:1;background:#090d16;border:1px dashed #10b981;color:#10b981;font-family:monospace;font-weight:700;padding:8px;border-radius:8px;font-size:12px;text-align:center;" />
+        <button type="button" onclick="copyZmlToken()" style="background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:0 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Copy</button>
+      </div>
+      <input id="authTokenIn" placeholder="Enter Install Token (ZML-TK-...) to Install" style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;" />
+      <button type="button" onclick="verifyAndInstallZml()" style="width:100%;background:#10b981;border:none;color:#04130d;padding:11px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;">📲 Verify Token &amp; Install ZorMeLo.7OS</button>
+    </div>
+
+    <div id="authGateStatus" style="font-size:11px;color:#38bdf8;margin-top:10px;line-height:1.4;">Installed App Mode grants instant Auto-Access.</div>
   </div>
-  <div class="top-bar">
+</div>
+<script>
+(function(){
+  let _ramToken = '';
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  window.addEventListener('DOMContentLoaded', () => {
+    const gate = document.getElementById('zmlAuthGate');
+    if (!gate) return;
+    if (isInstalled) {
+      gate.style.display = 'none';
+    } else {
+      gate.style.display = 'flex';
+    }
+  });
+  window.generateZmlToken = function() {
+    const name = (document.getElementById('authNameIn')?.value || '').trim();
+    const phone = (document.getElementById('authPhoneIn')?.value || '').trim();
+    const st = document.getElementById('authGateStatus');
+    if (!name) { if (st) st.textContent = 'Please enter your Full Name or Alias first.'; return; }
+    const seg = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+    _ramToken = 'ZML-TK-' + seg() + '-' + seg();
+    const out = document.getElementById('zmlIssuedToken');
+    const step2 = document.getElementById('zmlStep2Box');
+    if (out) out.value = _ramToken;
+    if (step2) step2.style.display = 'block';
+    if (st) st.textContent = 'Token issued for ' + name + (phone ? ' (' + phone + ')' : '') + '. Paste or confirm it above to install.';
+  };
+  window.copyZmlToken = function() {
+    const out = document.getElementById('zmlIssuedToken');
+    const inp = document.getElementById('authTokenIn');
+    if (out && out.value) {
+      if (navigator.clipboard) navigator.clipboard.writeText(out.value).catch(()=>{});
+      if (inp) inp.value = out.value;
+      const st = document.getElementById('authGateStatus');
+      if (st) st.textContent = 'Token copied and loaded! Tap Verify Token & Install.';
+    }
+  };
+  window.verifyAndInstallZml = async function() {
+    const entered = (document.getElementById('authTokenIn')?.value || '').trim().toUpperCase();
+    const st = document.getElementById('authGateStatus');
+    if (!_ramToken || entered !== _ramToken) {
+      if (st) st.textContent = 'Invalid Token. Generate your ZML-TK token above and enter it to install.';
+      return;
+    }
+    if (typeof zmlInstallPrompt !== 'undefined' && zmlInstallPrompt) {
+      zmlInstallPrompt.prompt();
+      const choice = await zmlInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        document.getElementById('zmlAuthGate').style.display = 'none';
+        return;
+      }
+    }
+    if (st) st.innerHTML = '✅ <b>Token Verified!</b> Tap your browser menu (<b>⋮</b>) &rarr; <b>Install App / Add to Home Screen</b> for permanent Auto-Access, or <a href="#" onclick="document.getElementById(\'zmlAuthGate\').style.display=\'none\';return false;" style="color:#10b981;font-weight:700;">Continue to Core7 Now</a>.';
+  };
+  window.completeZmlSignIn = window.verifyAndInstallZml;
+})();
+</script>
+<div class="top-bar">
     <button type="button" class="pill active" onclick="goHome()">🏠 Core7</button>
     <button type="button" class="pill active" id="viewModeBtn" onclick="toggleAdminMode()">👤 Customer</button>
     <button type="button" class="pill" id="blindBtn" onclick="toggleBlind()">👁️ Blind</button>
