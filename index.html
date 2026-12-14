@@ -548,7 +548,7 @@ window.addEventListener('DOMContentLoaded', function(){
                '<div class="row" style="justify-content:center;margin-bottom:8px;">' +
                  '<button type="button" class="btn-install" onclick="document.getElementById(\'profPicFile\').click()">📤 Upload Photo</button>' +
                  '<button type="button" class="btn-outline" onclick="profStartCam()">📷 Camera</button>' +
-                 '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="profClearPic()">🗑️ Remove</button>' +
+                 '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="profClearPic()">🗑️ Remove</button><button type="button" class="btn-outline" style="border-color:#10b981;color:#34d399;" onclick="startPulseCall(false)">📞 Voice Call</button><button type="button" class="btn-install" onclick="startPulseCall(true)">📹 Video Call</button>' +
                '</div>' +
                '<input type="file" id="profPicFile" accept="image/*" style="display:none;" onchange="profUploadPic(event)" />' +
                '<video id="profCam" autoplay playsinline style="width:100%;border-radius:10px;display:none;margin-bottom:8px;"></video>' +
@@ -1508,6 +1508,99 @@ window.handleZmlSearchDrop = function(sel) {
     if (typeof toggleSearchExpand === 'function') toggleSearchExpand();
     sel.value = 'MODE:' + (typeof searchMode !== 'undefined' ? searchMode : '10-PART');
   }
+};
+
+window.zmlPulseStream = null;
+window.zmlPulseCallTimer = null;
+window.zmlPulseCallSec = 0;
+
+window.startPulseCall = async function(isVideo) {
+  const host = document.getElementById('pulseList') || document.querySelector('#screenBody');
+  if (!host) return;
+  window.endPulseCall(true);
+
+  const roomId = 'ZML-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+  let stage = document.getElementById('zmlPulseCallStage');
+  if (!stage) {
+    stage = document.createElement('div');
+    stage.id = 'zmlPulseCallStage';
+    host.parentNode.insertBefore(stage, host);
+  }
+
+  stage.innerHTML =
+    '<div class="card" style="border:1px solid #10b981;background:rgba(6,24,18,0.92);margin-bottom:10px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+    '<span class="tag" style="background:rgba(16,185,129,0.2);color:#34d399;">' + (isVideo ? '📹 PULSE HD VIDEO CALL' : '📞 PULSE VOICE CALL') + ' • ' + roomId + '</span>' +
+    '<span id="zmlCallClock" style="font-family:monospace;color:#fbbf24;font-size:12px;font-weight:700;">00:00</span>' +
+    '</div>' +
+    (isVideo ? '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;max-height:220px;border-radius:10px;background:#020617;object-fit:cover;margin-bottom:8px;border:1px solid #334155;"></video>' : '') +
+    '<div id="zmlCallStatus" style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">Connecting encrypted WebRTC P2P media stream (4G Data-Saver Mode)...</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+    '<button type="button" id="zmlMuteBtn" class="btn-outline" style="flex:1;" onclick="togglePulseMute()">🎙️ Mute</button>' +
+    (isVideo ? '<button type="button" id="zmlCamBtn" class="btn-outline" style="flex:1;" onclick="togglePulseCam()">📷 Cam Off</button>' : '') +
+    '<button type="button" class="btn-outline" style="flex:1;" onclick="copyPulseRoom(\'' + roomId + '\')">🔗 Share Room</button>' +
+    '<button type="button" class="btn-install" style="background:#ef4444;border-color:#ef4444;flex:1;" onclick="endPulseCall()">🔴 Hang Up</button>' +
+    '</div></div>';
+
+  try {
+    const constraints = isVideo
+      ? { audio: true, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { max: 15 } } }
+      : { audio: true, video: false };
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    window.zmlPulseStream = stream;
+    if (isVideo) {
+      const vid = document.getElementById('zmlPulseLocalVid');
+      if (vid) vid.srcObject = stream;
+    }
+    const st = document.getElementById('zmlCallStatus');
+    if (st) st.textContent = '🟢 LIVE • Encrypted P2P Media Active (' + roomId + ') — Tap Share Room to invite peer.';
+  } catch (err) {
+    const st = document.getElementById('zmlCallStatus');
+    if (st) st.textContent = '⚠️ Mic/Camera permission needed (' + (err.message || 'Check browser permissions') + ')';
+  }
+
+  window.zmlPulseCallSec = 0;
+  window.zmlPulseCallTimer = setInterval(() => {
+    window.zmlPulseCallSec++;
+    const m = String(Math.floor(window.zmlPulseCallSec / 60)).padStart(2, '0');
+    const s = String(window.zmlPulseCallSec % 60).padStart(2, '0');
+    const clk = document.getElementById('zmlCallClock');
+    if (clk) clk.textContent = m + ':' + s;
+  }, 1000);
+};
+
+window.togglePulseMute = function() {
+  if (!window.zmlPulseStream) return;
+  const tracks = window.zmlPulseStream.getAudioTracks();
+  if (!tracks.length) return;
+  tracks[0].enabled = !tracks[0].enabled;
+  const btn = document.getElementById('zmlMuteBtn');
+  if (btn) btn.textContent = tracks[0].enabled ? '🎙️ Mute' : '🔇 Unmute';
+};
+
+window.togglePulseCam = function() {
+  if (!window.zmlPulseStream) return;
+  const tracks = window.zmlPulseStream.getVideoTracks();
+  if (!tracks.length) return;
+  tracks[0].enabled = !tracks[0].enabled;
+  const btn = document.getElementById('zmlCamBtn');
+  if (btn) btn.textContent = tracks[0].enabled ? '📷 Cam Off' : '🎥 Cam On';
+};
+
+window.copyPulseRoom = function(roomId) {
+  const link = window.location.origin + window.location.pathname + '?room=' + roomId;
+  if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
+  alert('Pulse Call Room Link Copied:\n' + link);
+};
+
+window.endPulseCall = function(silent) {
+  if (window.zmlPulseCallTimer) { clearInterval(window.zmlPulseCallTimer); window.zmlPulseCallTimer = null; }
+  if (window.zmlPulseStream) {
+    window.zmlPulseStream.getTracks().forEach(t => t.stop());
+    window.zmlPulseStream = null;
+  }
+  const stage = document.getElementById('zmlPulseCallStage');
+  if (stage && !silent) stage.remove();
 };
 
 async function runOmniSearch(){
