@@ -1790,7 +1790,38 @@
       }, 60);
     }
 
-    async function runOmniSearch(){
+    window.U_AI_MATH = {
+  spokes: [
+    { id: 'SCI', name: 'All Sciences', keys: ['science','physics','math','chem','bio','space','research','theory','quantum'] },
+    { id: 'TEC', name: 'Technology & AI', keys: ['tech','ai','code','computer','software','app','cyber','data','robot','internet'] },
+    { id: 'AGR', name: 'Agriculture & Food', keys: ['farm','agri','crop','soil','food','cocoa','fish','ocean','forest','climate'] },
+    { id: 'HLT', name: 'Health & Life', keys: ['health','med','doctor','body','disease','life','drug','hospital','mental'] },
+    { id: 'ECO', name: 'Economy & Trade', keys: ['money','trade','business','bank','momo','pay','market','crypto','price','job'] },
+    { id: 'LAW', name: 'Law & Security', keys: ['law','policy','gov','security','rights','court','army','country','politics'] },
+    { id: 'ENG', name: 'Energy & Transport', keys: ['energy','solar','power','electric','transport','car','fuel','battery'] },
+    { id: 'PLT', name: 'Global Platforms', keys: ['web','news','media','social','youtube','google','language','culture','art','music'] }
+  ],
+  computeWeights(q) {
+    const tokens = (q || '').toLowerCase().split(/\W+/).filter(Boolean);
+    const active = [];
+    const normQ = Math.sqrt(Math.max(1, tokens.length));
+    this.spokes.forEach(s => {
+      let dot = 0;
+      tokens.forEach(t => { if (s.keys.some(k => t.includes(k) || k.includes(t))) dot += 1; });
+      const w = dot > 0 ? Math.min(1, +(dot / (normQ * 0.85)).toFixed(3)) : 0.25;
+      if (w >= 0.25) active.push({ ...s, w });
+    });
+    active.sort((a, b) => b.w - a.w);
+    return active.slice(0, 5);
+  },
+  computeFlux(activeSpokes, latencyMs, gamma = 0.865) {
+    const lambda = 0.001;
+    const sum = activeSpokes.reduce((acc, s) => acc + (gamma * s.w) / (1 + lambda * latencyMs), 0);
+    return +sum.toFixed(4);
+  }
+};
+
+async function runOmniSearch(){
       const raw = (document.getElementById('omniInput').value || '').trim();
       const q = raw.replace('what is ','').replace('What is ','').replace('who is ','').replace('define ','').trim();
       const ql = q.toLowerCase(), box = document.getElementById('searchRes');
