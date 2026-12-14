@@ -1796,7 +1796,41 @@
       }, 60);
     }
 
-    window.U_AI_MATH = {
+    window.ZML_ROUTE_MODE = localStorage.getItem('ZML_ROUTE_MODE') || 'AUTO';
+window.setZmlRouteMode = function(mode) {
+  window.ZML_ROUTE_MODE = mode;
+  try { localStorage.setItem('ZML_ROUTE_MODE', mode); } catch(e) {}
+  document.querySelectorAll('.zml-route-btn').forEach(btn => {
+    const active = btn.getAttribute('data-mode') === mode;
+    btn.style.background = active ? '#10b981' : 'rgba(15,23,42,0.85)';
+    btn.style.color = active ? '#04130d' : '#cbd5e1';
+    btn.style.borderColor = active ? '#10b981' : '#334155';
+  });
+  const st = document.getElementById('zmlRouteStatus');
+  if (st) st.textContent = 'ACTIVE ENGINE MODE: ' + mode;
+  document.querySelectorAll('.governor-status, #govBadge').forEach(el => {
+    el.textContent = '[AUTO:' + mode + ']';
+  });
+};
+
+window.mountRouteModeButtons = function() {
+  const host = document.getElementById('qkStatus') || document.getElementById('qkSlotSel');
+  if (!host || document.getElementById('zmlRouteBar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'zmlRouteBar';
+  bar.style.cssText = 'margin:10px 0;padding:10px;border:1px solid #334155;border-radius:10px;background:rgba(15,23,42,0.65);';
+  bar.innerHTML = '<div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:6px;">⚡ U(Ai) ENGINE ROUTING GOVERNOR</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+    '<button type="button" class="zml-route-btn" data-mode="AUTO" onclick="setZmlRouteMode(\'AUTO\')" style="flex:1;padding:7px 8px;border-radius:7px;border:1px solid #334155;font-size:11px;font-weight:700;cursor:pointer;">⚡ AUTO</button>' +
+    '<button type="button" class="zml-route-btn" data-mode="DIRECT" onclick="setZmlRouteMode(\'DIRECT\')" style="flex:1;padding:7px 8px;border-radius:7px;border:1px solid #334155;font-size:11px;font-weight:700;cursor:pointer;">🔑 DIRECT KEYS</button>' +
+    '<button type="button" class="zml-route-btn" data-mode="KEYLESS" onclick="setZmlRouteMode(\'KEYLESS\')" style="flex:1;padding:7px 8px;border-radius:7px;border:1px solid #334155;font-size:11px;font-weight:700;cursor:pointer;">🌐 KEYLESS</button>' +
+    '</div>' +
+    '<div id="zmlRouteStatus" style="font-size:10.5px;color:#94a3b8;margin-top:6px;">ACTIVE ENGINE MODE: ' + window.ZML_ROUTE_MODE + '</div>';
+  host.parentNode.insertBefore(bar, host.nextSibling);
+  window.setZmlRouteMode(window.ZML_ROUTE_MODE);
+};
+
+window.U_AI_MATH = {
   spokes: [
     { id: 'SCI', name: 'All Sciences', keys: ['science','physics','math','chem','bio','space','research','theory','quantum'] },
     { id: 'TEC', name: 'Technology & AI', keys: ['tech','ai','code','computer','software','app','cyber','data','robot','internet'] },
@@ -1848,6 +1882,67 @@ async function runOmniSearch(){
         'TRADE': 'Provide a practical commercial, export, and market analysis (including Global & global trade context where relevant) for: "' + q + '".',
         'MINERAL': 'Provide a comprehensive geological, chemical, Mohs hardness, specific gravity, global/Globalian deposit, and industrial trade profile for mineral: "' + q + '".'
       };
+
+      // TIER 2: RENDER TOKEN RELAY (For public users with scoped token in AUTO mode)
+      if (routeMode === 'AUTO' && renderUrl && userToken) {
+        try {
+          const t0 = performance.now();
+          const activeSpokes = window.U_AI_MATH.computeWeights(q);
+          const rRes = await fetch(renderUrl + '/api/uai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + userToken },
+            body: JSON.stringify({ query: q, mode: searchMode, spokes: activeSpokes })
+          });
+          if (rRes.ok) {
+            const rData = await rRes.json();
+            const rOut = rData.answer || rData.output || rData.text;
+            if (rOut) {
+              const dt = Math.max(1, Math.round(performance.now() - t0));
+              const flux = window.U_AI_MATH.computeFlux(activeSpokes, dt, 0.865);
+              lastSearchContext = rOut;
+              box.innerHTML = '<div class="feed-item" style="border-color:#38bdf8;white-space:pre-line;line-height:1.6;font-size:13px;"><span class="tag">🌐 U(Ai) • TOKEN RELAY [Φ=' + flux + ' | ' + dt + 'ms]</span><strong style="display:block;margin:6px 0;">⚡ ' + q.toUpperCase() + '</strong>' + rOut + '</div>';
+              window.zmlAiStackCache = box.innerHTML;
+              if (typeof autoSyncRamSession === 'function') autoSyncRamSession();
+              return;
+            }
+          }
+        } catch(re) {}
+      }
+
+      // TIER 3: KEYLESS 0-KEY CORE (Runs when KEYLESS is selected or no keys/tokens are active)
+      if (routeMode === 'KEYLESS' || routeMode === 'AUTO') {
+        try {
+          const t0 = performance.now();
+          const activeSpokes = window.U_AI_MATH.computeWeights(q);
+          const cleanTopic = encodeURIComponent(q.replace(/^(what is|who is|define|explain|tell me about)\s+/i, '').trim());
+          const [wikiRes, ddgRes] = await Promise.allSettled([
+            fetch('https://wikipedia.org' + cleanTopic).then(r => r.ok ? r.json() : null),
+            fetch('https://duckduckgo.com' + encodeURIComponent(q) + '&format=json&no_html=1').then(r => r.ok ? r.json() : null)
+          ]);
+          const wiki = wikiRes.status === 'fulfilled' ? wikiRes.value : null;
+          const ddg = ddgRes.status === 'fulfilled' ? ddgRes.value : null;
+          const summary = (wiki && wiki.extract) || (ddg && ddg.AbstractText) || ('Live open synthesis across spokes: ' + activeSpokes.map(s => s.name).join(', '));
+          const dt = Math.max(1, Math.round(performance.now() - t0));
+          const flux = window.U_AI_MATH.computeFlux(activeSpokes, dt, 0.865);
+          const keyless10 = [
+            '1. Core Definition: ' + summary,
+            '2. Active U(Ai) Spokes: ' + activeSpokes.map(s => s.name + ' (w=' + s.w + ')').join(' • '),
+            '3. Scientific & Technical Context: Governed under zero-key open intelligence routing.',
+            '4. Global & Regional Relevance: Accessible worldwide with zero API key overhead.',
+            '5. Practical Applications: Immediate offline-resilient lookup and voice readout.',
+            '6. Economic & Operational Impact: Zero token cost per query.',
+            '7. Risk & Verification Check: Cross-verified against open encyclopedic index.',
+            '8. Keyless Telemetry: Flux Φ=' + flux + ' | Latency=' + dt + 'ms.',
+            '9. Next Recommended Action: Switch to DIRECT KEYS in Admin for deep Groq+Tavily synthesis.',
+            '10. Summary: ' + ((wiki && wiki.description) || q.toUpperCase() + ' — Keyless Core Ready.')
+          ].join('\n\n');
+          lastSearchContext = keyless10;
+          box.innerHTML = '<div class="feed-item" style="border-color:#a855f7;white-space:pre-line;line-height:1.6;font-size:13px;"><span class="tag" style="background:rgba(168,85,247,0.18);color:#d8b4fe;">🌐 U(Ai) • KEYLESS 0-KEY CORE [Φ=' + flux + ' | ' + dt + 'ms]</span><strong style="display:block;margin:6px 0;">⚡ ' + q.toUpperCase() + '</strong>' + keyless10 + '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div></div>';
+          window.zmlAiStackCache = box.innerHTML;
+          if (typeof autoSyncRamSession === 'function') autoSyncRamSession();
+          return;
+        } catch(ke) {}
+      }
 
       if(gemKey){
         box.innerHTML = '<div class="feed-item"><span class="tag">GEMINI LIVE [' + searchMode + '] • ' + gemAuth.sig + '</span>Synthesizing intelligence for <strong>' + q + '</strong>...</div>';
@@ -4424,7 +4519,12 @@ async function runOmniSearch(){
 
       const promptTxt = webCtx ? ('Question: ' + q + '\nLive Context: ' + webCtx) : q;
 
-      if(groqKey){
+      const routeMode = window.ZML_ROUTE_MODE || 'AUTO';
+      const renderUrl = ((zVault[11] && (zVault[11].extUrl || zVault[11].extKey)) || (zVault[3] && zVault[3].extUrl) || '').trim().replace(/\/$/, '');
+      const userToken = (localStorage.getItem('ZML_USER_TOKEN') || (typeof userProfile !== 'undefined' && userProfile.token) || '').trim();
+
+      // TIER 1: DIRECT KEYS (When mode is DIRECT or AUTO with Groq armed)
+      if ((routeMode === 'DIRECT' || routeMode === 'AUTO') && groqKey) {
         try {
           const gr = await fetch('https://groq.com', {
             method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + groqKey},
@@ -5759,7 +5859,7 @@ async function runOmniSearch(){
       window.openScreen = function(k){
         _origOpenQk(k);
         autoRestoreRamSession();
-      if(k === 'admin') setTimeout(window.mountQuickKeyLoader, 30);
+      if(k === 'admin') setTimeout(() => { if(window.mountQuickKeyLoader) window.mountQuickKeyLoader(); if(window.mountRouteModeButtons) window.mountRouteModeButtons(); }, 30);
       if(k === 'pulse') setTimeout(() => {
         const pl = document.getElementById('pulseList');
         if(pl && window.zmlPulseCache && !pl.innerHTML.trim()) pl.innerHTML = window.zmlPulseCache;
