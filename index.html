@@ -90,7 +90,7 @@
   line-height: 1.65 !important;
 }
 </style>
-  <script src="https://paystack.co">
+  <script>
     let zmlInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e){
       e.preventDefault();
@@ -5669,7 +5669,7 @@ async function runOmniSearch(){
     const s = document.getElementById('activeScreen');
     if (typeof SCREENS !== 'undefined' && SCREENS[k] && s) {
       if (grid) grid.style.display = 'none';
-      if (hb) hb.style.display = 'none';
+      if (hb) hb.style.display = 'none'; s.style.display = 'block'; s.classList.add('active');
       s.classList.add('active');
       s.innerHTML = '<div class="screen-head"><strong>' + (SCREENS[k].title || k.toUpperCase()) + '</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">◀ Back</button></div>' + SCREENS[k].html;
       if (k === 'profile' && typeof renderProfAvatar === 'function') { renderProfAvatar(); if (typeof loadRamProfileFields === 'function') loadRamProfileFields(); }
