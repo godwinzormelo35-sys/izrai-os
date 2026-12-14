@@ -1265,7 +1265,7 @@
           const out = gData.candidates && gData.candidates[0] && gData.candidates[0].content.parts[0].text;
           if(out){ lastSearchContext = out;
             lastSearchContext = out;
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">📷 GEMINI VISION • ' + new Date().toISOString() + '</span><img src="' + previewUrl + '" style="width:100%;max-height:140px;object-fit:contain;border-radius:8px;margin:6px 0;" />' + out + '<div class="row" style="margin-top:8px;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>'; window.zmlAiStackCache = box.innerHTML; window.zmlLastSearchCtx = lastSearchContext; if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
+            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">📷 GEMINI VISION • ' + new Date().toISOString() + '</span><img src="' + previewUrl + '" style="width:100%;max-height:140px;object-fit:contain;border-radius:8px;margin:6px 0;" />' + out + '<div class="row" style="margin-top:8px;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
           }
         } catch(err) { reportFault('API-08:Vision', err.message); }
       };
@@ -1812,47 +1812,6 @@
         'MINERAL': 'Provide a comprehensive geological, chemical, Mohs hardness, specific gravity, global/Globalian deposit, and industrial trade profile for mineral: "' + q + '".'
       };
 
-      const zVault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
-      const groqKey = ((zVault[1] && (zVault[1].extKey || zVault[1].pubKey)) || '').trim();
-      const tavLiveKey = ((zVault[4] && (zVault[4].extKey || zVault[4].pubKey)) || '').trim();
-      if (groqKey) {
-        box.innerHTML = '<div class="feed-item"><span class="tag">GROQ + TAVILY 10-PART [' + searchMode + ']</span>Synthesizing live intelligence for <strong>' + q + '</strong>...</div>';
-        try {
-          let webCtx = '';
-          if (tavLiveKey) {
-            try {
-              const tRes = await fetch('https://tavily.com', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ api_key: tavLiveKey, query: q, max_results: 3 })
-              });
-              const tData = await tRes.json();
-              if (tData.results && tData.results.length) {
-                webCtx = '\n\nLive Web Context:\n' + tData.results.map(r => '- ' + r.title + ': ' + r.content).join('\n');
-              }
-            } catch(te) {}
-          }
-          const grRes = await fetch('https://groq.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groqKey },
-            body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
-              messages: [{ role: 'user', content: modePrompts[searchMode] + webCtx }]
-            })
-          });
-          const grData = await grRes.json();
-          const grOut = grData.choices && grData.choices[0] && grData.choices[0].message && grData.choices[0].message.content;
-          if (grOut) {
-            lastSearchContext = grOut;
-            const badge = tavLiveKey ? 'GROQ + TAVILY [' + searchMode + ']' : 'GROQ 10-PART [' + searchMode + ']';
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.6;font-size:13px;"><span class="tag">' + badge + ' • ' + new Date().toISOString() + '</span><strong style="display:block;margin:6px 0;">📘 ' + q.toUpperCase() + '</strong>' + grOut + '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
-            window.zmlAiStackCache = box.innerHTML;
-            window.zmlLastSearchCtx = lastSearchContext;
-            if (typeof autoSyncRamSession === 'function') autoSyncRamSession();
-            return;
-          }
-        } catch(e) {}
-      }
       if(gemKey){
         box.innerHTML = '<div class="feed-item"><span class="tag">GEMINI LIVE [' + searchMode + '] • ' + gemAuth.sig + '</span>Synthesizing intelligence for <strong>' + q + '</strong>...</div>';
         try {
@@ -1864,7 +1823,7 @@
           const gData = await gRes.json();
           const out = gData.candidates && gData.candidates[0] && gData.candidates[0].content.parts[0].text;
           if(out){ lastSearchContext = out;
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
+            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
             return;
           }
         } catch(err) { reportFault('API-08:ZorMeLo Vision', err.message); }
@@ -2002,7 +1961,7 @@
           bizListings: typeof bizListings !== 'undefined' ? bizListings : [],
           pulseHtml: window.zmlPulseCache || ''
         };
-        const omniEl = document.getElementById('searchRes');
+        const omniEl = document.getElementById('omniBox') || document.getElementById('omniOut') || document.getElementById('searchResults');
         if (omniEl && omniEl.innerHTML.trim()) window.zmlAiStackCache = omniEl.innerHTML;
         snap.aiStackHtml = window.zmlAiStackCache || '';
         const serialized = JSON.stringify(snap);
@@ -4867,7 +4826,7 @@
           '<strong style="display:block;margin-bottom:6px;font-size:15px;color:#38bdf8;">' + title + '</strong>' +
           '<div style="white-space:pre-line;">' + answer + '</div>' +
           srcHtml +
-          '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
+          '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
         '</div>';
       } else if(typeof render10PartCard === 'function'){
         const firstSent = answer.split('. ')[0] + (answer.split('. ')[0].endsWith('.') ? '' : '.');
@@ -5033,7 +4992,7 @@
         '<strong style="display:block;margin-bottom:6px;font-size:15px;color:#38bdf8;">' + title + '</strong>' +
         '<div style="white-space:pre-line;">' + answer + '</div>' +
         srcHtml +
-        '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
+        '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
       '</div>';
     };
 
@@ -5744,11 +5703,6 @@
       if(k === 'pulse') setTimeout(() => {
         const pl = document.getElementById('pulseList');
         if(pl && window.zmlPulseCache && !pl.innerHTML.trim()) pl.innerHTML = window.zmlPulseCache;
-      }, 20);
-      if(k === 'search') setTimeout(() => {
-        const ob = document.getElementById('searchRes');
-        if(ob && window.zmlAiStackCache) ob.innerHTML = window.zmlAiStackCache;
-        if(window.zmlLastSearchCtx) lastSearchContext = window.zmlLastSearchCtx;
       }, 20);
       };
     }
