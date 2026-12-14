@@ -1923,9 +1923,17 @@
       isLocked() { return this.locks > 0; }
     };
     window.zmlApiFetch = async function(potIdx, endpoint, opts = {}) {
-      const pot = (window.ramApiVault && window.ramApiVault[potIdx]) || {};
-      const key = (pot.extKey || pot.pubKey || '').trim();
-      const baseUrl = (pot.extUrl || '').trim();
+      const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
+      const pot = vault[potIdx] || {};
+      let key = (pot.extKey || pot.pubKey || '').trim();
+      let baseUrl = (pot.extUrl || '').trim();
+      if (potIdx === 6 || potIdx === 10) {
+        baseUrl = ((vault[10] && (vault[10].extUrl || vault[10].extKey)) || (vault[6] && vault[6].extUrl) || '').trim();
+        key = ((vault[6] && (vault[6].extKey || vault[6].pubKey)) || '').trim();
+      } else if (potIdx === 3 || potIdx === 11) {
+        baseUrl = ((vault[11] && (vault[11].extUrl || vault[11].extKey)) || (vault[3] && vault[3].extUrl) || '').trim();
+        key = ((vault[3] && (vault[3].extKey || vault[3].pubKey)) || '').trim();
+      }
       const url = endpoint.startsWith('http') ? endpoint : (baseUrl + endpoint);
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 8000);
