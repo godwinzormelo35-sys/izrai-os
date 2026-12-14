@@ -5891,20 +5891,204 @@ window.publishWorldBroadcast = function() {
   feed.prepend(item);
   inp.value = '';
 };
-window.startLensVision = async function() {
-  const v = document.getElementById('lensVideo');
-  const st = document.getElementById('lensStatus');
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    if (v) v.srcObject = stream;
-    if (st) st.textContent = 'GPU Optical Buffer Active (0B Disk).';
-  } catch (e) {
-    if (st) st.textContent = 'Camera permission required or unavailable: ' + e.message;
+window.izraiOpticalK10 = {
+  K: 10,
+  watermark: 0.497,
+  stream: null,
+  facingMode: 'environment',
+  torchOn: false,
+  qrActive: true,
+  lastQR: '',
+  loopId: null,
+  canvas: document.createElement('canvas'),
+
+  speakBlind(text){
+    if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      } catch(e){}
+    }
+  },
+
+  getAdaptiveConstraints(){
+    const net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType : '4g';
+    const highRes = (net === '4g' || net === '5g');
+    return {
+      audio: false,
+      video: {
+        facingMode: { ideal: this.facingMode },
+        width: { ideal: highRes ? 1280 : 640 },
+        height: { ideal: highRes ? 720 : 360 },
+        frameRate: { ideal: 30, max: 30 }
+      }
+    };
+  },
+
+  ensureControls(st){
+    if(!st || !st.parentNode) return;
+    let bar = document.getElementById('lensK10Controls');
+    if(!bar){
+      bar = document.createElement('div');
+      bar.id = 'lensK10Controls';
+      bar.style.cssText = 'margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;';
+      bar.innerHTML =
+        '<button type="button" onclick="window.izraiOpticalK10.captureWebP10x()" style="flex:1;min-width:110px;background:#065f46;border:1px solid #10b981;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">📸 Snap WebP 10×</button>'
+        + '<button type="button" onclick="window.izraiOpticalK10.flipCamera()" style="flex:1;min-width:95px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">🔄 Flip Lens</button>'
+        + '<button type="button" onclick="window.izraiOpticalK10.stopStream()" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Stop</button>'
+        + '<div id="lensK10Telemetry" style="width:100%;font-family:monospace;font-size:10.5px;color:#94a3b8;background:#050811;border:1px solid #1e293b;border-radius:8px;padding:6px 8px;line-height:1.45;">K=10 OPTICAL BUS: STANDBY · ISO 18004 QR READY</div>'
+        + '<div id="lensQrReadout" style="width:100%;display:none;font-size:11px;color:#34d399;background:#064e3b;border:1px solid #10b981;border-radius:8px;padding:7px 9px;word-break:break-all;"></div>';
+      st.parentNode.insertBefore(bar, st.nextSibling);
+    }
+  },
+
+  async startPipeline(customVideoEl, coreTag){
+    const v = customVideoEl || document.getElementById('lensVideo');
+    const st = document.getElementById('lensStatus');
+    this.ensureControls(st);
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 30000);
+
+    try {
+      if(this.stream){
+        this.stream.getTracks().forEach(t => t.stop());
+      }
+      this.stream = await navigator.mediaDevices.getUserMedia(this.getAdaptiveConstraints());
+      if(v){
+        v.srcObject = this.stream;
+        v.setAttribute('playsinline', 'true');
+        await v.play().catch(() => {});
+      }
+      if(st) st.textContent = 'K=10 Optical Bus Active (' + (coreTag || 'API-03') + ' · 0B Disk GPU).';
+      this.speakBlind('K 10 optical camera active. Point at an ISO 18004 QR badge or tap snap.');
+      this.startK10Loop(v);
+      return this.stream;
+    } catch(e){
+      if(st) st.textContent = 'Camera permission required or unavailable: ' + e.message;
+      return null;
+    }
+  },
+
+  startK10Loop(v){
+    if(this.loopId) clearInterval(this.loopId);
+    let detector = null;
+    if('BarcodeDetector' in window){
+      try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch(e){}
+    }
+    let tick = 0;
+    this.loopId = setInterval(async () => {
+      if(!this.stream || !v || v.readyState < 2) return;
+      tick = (tick + 1) % this.K;
+      const vw = v.videoWidth || 640;
+      const vh = v.videoHeight || 360;
+      this.canvas.width = Math.min(480, vw);
+      this.canvas.height = Math.min(270, vh);
+      const ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(v, 0, 0, this.canvas.width, this.canvas.height);
+
+      // K2: Luminance sample
+      const frame = ctx.getImageData(0, 0, 64, 36).data;
+      let sum = 0;
+      for(let i = 0; i < frame.length; i += 16) sum += (frame[i] + frame[i+1] + frame[i+2]) / 3;
+      const luma = Math.round(sum / (frame.length / 16));
+
+      // K5: ISO 18004 QR Scan every 2nd K-tick
+      if(detector && tick % 2 === 0){
+        try {
+          const codes = await detector.detect(this.canvas);
+          if(codes && codes.length && codes[0].rawValue && codes[0].rawValue !== this.lastQR){
+            this.lastQR = codes[0].rawValue;
+            const qrBox = document.getElementById('lensQrReadout');
+            if(qrBox){
+              qrBox.style.display = 'block';
+              qrBox.innerHTML = '<b>ISO 18004 QR VERIFIED:</b> ' + this.lastQR.replace(/</g, '&lt;');
+            }
+            if(window.izraiPreserve) window.izraiPreserve('qr_scan', 'iso18004', { code: this.lastQR });
+            this.speakBlind('ISO 18004 QR code verified: ' + this.lastQR);
+            if(navigator.vibrate) navigator.vibrate([60, 40, 60]);
+          }
+        } catch(e){}
+      }
+
+      const tel = document.getElementById('lensK10Telemetry');
+      if(tel){
+        const net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : '4G';
+        const qVal = window.izraiCacheDeck ? window.izraiCacheDeck.bufferRatio.toFixed(3) : '0.140';
+        tel.innerHTML = 'K-TICK: <b style="color:#38bdf8;">' + (tick + 1) + '/10</b> · RES: <b style="color:#10b981;">' + vw + 'x' + vh + '</b> (' + net + ') · LUMA: <b>' + luma + '</b><br/>'
+          + 'TORCH: <b style="color:#fbbf24;">' + (this.torchOn ? 'ON' : 'OFF') + '</b> · Q(t): <b style="color:#f59e0b;">' + qVal + '</b>/' + this.watermark + ' · ISO 18004: <b style="color:#34d399;">SCANNING</b>';
+      }
+    }, 200);
+  },
+
+  async toggleTorch(){
+    const st = document.getElementById('lensStatus');
+    this.ensureControls(st);
+    if(!this.stream){
+      await this.startPipeline(null, 'API-03');
+    }
+    const track = this.stream && this.stream.getVideoTracks()[0];
+    if(!track){
+      if(st) st.textContent = 'Start camera first to engage hardware LED Torch.';
+      return;
+    }
+    this.torchOn = !this.torchOn;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: this.torchOn }] });
+      if(st) st.textContent = 'Hardware LED Torch ' + (this.torchOn ? 'ON' : 'OFF') + ' (K2 Optical Lane).';
+      this.speakBlind('Torch ' + (this.torchOn ? 'on' : 'off'));
+    } catch(e){
+      this.torchOn = false;
+      if(st) st.textContent = 'LED Torch not supported on this lens/browser.';
+    }
+  },
+
+  async flipCamera(){
+    this.facingMode = (this.facingMode === 'environment') ? 'user' : 'environment';
+    this.torchOn = false;
+    await this.startPipeline(null, 'API-03');
+  },
+
+  captureWebP10x(){
+    const v = document.getElementById('lensVideo');
+    const st = document.getElementById('lensStatus');
+    if(!v || v.readyState < 2){
+      if(st) st.textContent = 'Start camera before capturing WebP 10× snapshot.';
+      return null;
+    }
+    const snapCanvas = document.createElement('canvas');
+    snapCanvas.width = v.videoWidth || 640;
+    snapCanvas.height = v.videoHeight || 360;
+    snapCanvas.getContext('2d').drawImage(v, 0, 0, snapCanvas.width, snapCanvas.height);
+    const webpData = snapCanvas.toDataURL('image/webp', 0.78);
+    const kb = Math.round((webpData.length * 3 / 4) / 1024);
+    if(window.izraiPreserve){
+      window.izraiPreserve('lens_webp', 'capture_' + Date.now(), { image: webpData, kb: kb });
+    }
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 25000);
+    if(st) st.textContent = 'WebP 10× Captured (' + kb + ' KB) -> Saved to IzraiPreservationVault (ISO 8601).';
+    this.speakBlind('WebP snapshot captured and saved to preservation vault.');
+    if(navigator.vibrate) navigator.vibrate(50);
+    return webpData;
+  },
+
+  stopStream(){
+    if(this.loopId) clearInterval(this.loopId);
+    if(this.stream){
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = null;
+    }
+    this.torchOn = false;
+    const v = document.getElementById('lensVideo');
+    if(v) v.srcObject = null;
+    const st = document.getElementById('lensStatus');
+    if(st) st.textContent = 'K=10 Optical Bus Stopped · Zero-Disk RAM Clean.';
   }
 };
+
+window.startLensVision = function() {
+  return window.izraiOpticalK10.startPipeline(null, 'API-03');
+};
 window.toggleLensTorch = function() {
-  const st = document.getElementById('lensStatus');
-  if (st) st.textContent = 'LED Torch signal toggled on API-03 hardware lane.';
+  return window.izraiOpticalK10.toggleTorch();
 };
 window.sendDirectP2P = function() {
   const inp = document.getElementById('directMsgIn');
