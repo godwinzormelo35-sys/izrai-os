@@ -543,30 +543,8 @@ window.addEventListener('DOMContentLoaded', function(){
       pulse: {
         title:'📡 ZorMeLo Pulse',
         html:'' +
-             '<div class="row">' +
-               '<button type="button" class="btn-outline" style="padding:9px 9px;" onclick="voiceSearchQuery()" title="Voice Search">🎤</button>' +
-               '<button type="button" class="btn-outline" style="padding:9px 9px;" onclick="document.getElementById(\'searchImgIn\').click()" title="Visual Camera Search">📷</button>' +
-               '<input type="file" id="searchImgIn" accept="image/*" capture="environment" style="display:none;" onchange="visualSearchQuery(event)" />' +
-               '<input id="omniInput" style="margin-bottom:0;" placeholder="Ask anything, /wipe, or /faults..." onkeydown="if(event.key===\'Enter\')runOmniSearch()" />' +
-               '<button type="button" class="btn-install" onclick="runOmniSearch()">🔍 Search</button>' +
-             '</div>' +
-             '<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">' +
-        '<select id="zmlUnifiedModeDrop" onchange="handleZmlSearchDrop(this)" style="margin:0;padding:7px 8px;font-size:11px;font-weight:700;background:#0f172a;color:#10b981;border:1px solid #10b981;border-radius:8px;flex:1;">' +
-        '<option value="MODE:10-PART">📘 10-Part Plan</option>' +
-        '<option value="MODE:QUICK">⚡ Quick Answer</option>' +
-        '<option value="MODE:CODE">💻 Code Mode</option>' +
-        '<option value="MODE:TRADE">📊 Trade & Export</option>' +
-        '<option value="MODE:MINERAL">⛏️ Minerals Lab</option>' +
-        '<option value="PRESET:Organic Shea Butter Export">🌿 Preset: Shea Export</option>' +
-        '<option value="PRESET:Solar Microgrid Systems">☀️ Preset: Solar Grid</option>' +
-        '<option value="PRESET:WebRTC DTLS Encryption">🔐 Preset: WebRTC</option>' +
-        '<option value="PRESET:Zero-Disk RAM Architecture">⚡ Preset: 0B RAM</option>' +
-        '<option value="ACTION:EXPAND">⛶ Toggle Full Reader</option>' +
-        '</select>' +
-        '<button type="button" class="btn-outline" style="padding:7px 10px;font-size:11px;" onclick="toggleSearchExpand(this)">⛶ Reader</button>' +
-        '</div>' +
-
-               '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;" id="profShaBadge">SHA-256 CREDENTIAL • 0B DISK</div>' +
+             
+             '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;" id="profShaBadge">SHA-256 CREDENTIAL • 0B DISK</div>' +
                '<div class="row" style="justify-content:center;margin-bottom:8px;">' +
                  '<button type="button" class="btn-install" onclick="document.getElementById(\'profPicFile\').click()">📤 Upload Photo</button>' +
                  '<button type="button" class="btn-outline" onclick="profStartCam()">📷 Camera</button>' +
