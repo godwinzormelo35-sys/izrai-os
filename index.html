@@ -203,7 +203,8 @@
       if(gate) gate.style.display = 'flex';
     }
 
-    async  else if(zmlIssuedTokens.indexOf(upperTok) !== -1 || upperTok.indexOf('ZML-TK-') === 0){
+    async function _legacyCompleteZmlSignIn(upperTok, nameVal) {
+    if (false) {} else if(zmlIssuedTokens.indexOf(upperTok) !== -1 || upperTok.indexOf('ZML-TK-') === 0){
         const idx = zmlIssuedTokens.indexOf(upperTok);
         if(idx > 0) zmlIssuedTokens.splice(idx, 1);
         zmlInstallAuthorized = true;
@@ -422,7 +423,7 @@ window.addEventListener('unhandledrejection', function(ev) {
         return;
       }
     }
-    if (st) st.innerHTML = '✅ <b>Token Verified!</b> Tap your browser menu (<b>⋮</b>) &rarr; <b>Install App / Add to Home Screen</b> for permanent Auto-Access, or <a href="#" onclick="document.getElementById(\'zmlAuthGate\').style.display='none';return false;" style="color:#10b981;font-weight:700;">Continue to Core7 Now</a>.';
+    if (st) st.innerHTML = '✅ <b>Token Verified!</b> Tap your browser menu (<b>⋮</b>) &rarr; <b>Install App / Add to Home Screen</b> for permanent Auto-Access, or <a href="#" onclick="document.getElementById(\'zmlAuthGate\').style.display=\'none\';return false;" style="color:#10b981;font-weight:700;">Continue to Core7 Now</a>.';
   };
   window.completeZmlSignIn = window.verifyAndInstallZml;
 })();
