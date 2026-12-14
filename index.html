@@ -5610,5 +5610,60 @@ async function runOmniSearch(){
     }
     window.mountQuickKeyLoader();
   </script>
+<script>
+(function() {
+  const aliasMap = {
+    pulse: 'profile',
+    lens: 'camera',
+    cam: 'camera',
+    vision: 'camera',
+    core7: 'home'
+  };
+  const baseOpen = typeof window.openScreen === 'function' ? window.openScreen : null;
+  window.openScreen = function(rawKey) {
+    let k = (rawKey || '').toLowerCase().trim();
+    if (k === 'home' || k === 'core7') {
+      if (typeof goHome === 'function') goHome();
+      return;
+    }
+    if (typeof SCREENS !== 'undefined') {
+      if (!SCREENS[k] && aliasMap[k] && SCREENS[aliasMap[k]]) k = aliasMap[k];
+      if (!SCREENS[k]) {
+        const fuzzy = Object.keys(SCREENS).find(x => x.toLowerCase().includes(k) || k.includes(x.toLowerCase()));
+        if (fuzzy) k = fuzzy;
+      }
+    }
+    const grid = document.getElementById('launcherGrid');
+    const hb = document.getElementById('homeBanner');
+    const s = document.getElementById('activeScreen');
+    if (typeof SCREENS !== 'undefined' && SCREENS[k] && s) {
+      if (grid) grid.style.display = 'none';
+      if (hb) hb.style.display = 'none';
+      s.classList.add('active');
+      s.innerHTML = '<div class="screen-head"><strong>' + (SCREENS[k].title || k.toUpperCase()) + '</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">◀ Back</button></div>' + SCREENS[k].html;
+      if (k === 'profile' && typeof renderProfAvatar === 'function') { renderProfAvatar(); if (typeof loadRamProfileFields === 'function') loadRamProfileFields(); }
+      if (k === 'account' && typeof syncWalletUI === 'function') { syncWalletUI(); if (typeof renderAccountPots === 'function') renderAccountPots(); }
+      if (k === 'admin') {
+        if (typeof renderAdminCores === 'function') renderAdminCores();
+        if (typeof renderVaultMatrix === 'function') renderVaultMatrix();
+        if (typeof renderAccountPots === 'function') renderAccountPots();
+        if (typeof mountQuickKeyLoader === 'function') setTimeout(mountQuickKeyLoader, 30);
+        if (typeof mountRouteModeButtons === 'function') setTimeout(mountRouteModeButtons, 30);
+      }
+      if (k === 'zai') { if (typeof renderZaiMatrix === 'function') renderZaiMatrix(); if (typeof refreshUniversalRadar === 'function') refreshUniversalRadar(); }
+      if (k === 'diag' && typeof runSuperEngine === 'function') runSuperEngine();
+      if (k === 'vault' && typeof renderVaultPots === 'function') renderVaultPots();
+      if (k === 'direct' && typeof syncDirectAvatar === 'function') syncDirectAvatar();
+      if (k === 'world' && typeof syncWorldComposerAvatar === 'function') syncWorldComposerAvatar();
+      if (k === 'talk') { if (typeof renderActiveShort === 'function') renderActiveShort(); if (typeof syncStAvatar === 'function') syncStAvatar(); }
+      if (k === 'tube' && typeof syncTubeAvatar === 'function') syncTubeAvatar();
+      if (typeof autoRestoreRamSession === 'function') autoRestoreRamSession();
+      if (typeof autoConnectAllKeys === 'function') autoConnectAllKeys(false);
+      return;
+    }
+    if (baseOpen) return baseOpen(rawKey);
+  };
+})();
+</script>
 </body>
 </html>
