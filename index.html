@@ -243,7 +243,42 @@
       showZmlSignInGate('✓ Safely Signed Out • Volatile RAM Scrubbed (' + new Date().toISOString().slice(11,19) + 'Z • 0B Disk)');
     }
 
-    window.addEventListener('DOMContentLoaded', function(){
+    // 3-Layer Anti-Deletion Shield for Profile Picture & Published Posts
+(function() {
+  const origClear = Storage.prototype.clear;
+  Storage.prototype.clear = function() {
+    const keepProf = localStorage.getItem('ZML_PROFILE_CACHE');
+    const keepPosts = localStorage.getItem('ZML_POSTS_CACHE');
+    origClear.apply(this, arguments);
+    try {
+      if (keepProf) localStorage.setItem('ZML_PROFILE_CACHE', keepProf);
+      if (keepPosts) localStorage.setItem('ZML_POSTS_CACHE', keepPosts);
+    } catch(e) {}
+  };
+  window.zmlCheckpointShield = function() {
+    try {
+      if (typeof userProfile !== 'undefined' && userProfile && (userProfile.photo || userProfile.avatar || userProfile.pic || (userProfile.name && userProfile.name !== 'Guest Operator'))) {
+        const prev = JSON.parse(localStorage.getItem('ZML_PROFILE_CACHE') || '{}');
+        const merged = Object.assign({}, prev, userProfile);
+        if (!merged.photo && prev.photo) merged.photo = prev.photo;
+        if (!merged.avatar && prev.avatar) merged.avatar = prev.avatar;
+        if (!merged.pic && prev.pic) merged.pic = prev.pic;
+        localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(merged));
+      }
+      const pl = document.getElementById('pulseList');
+      const liveHtml = (pl && pl.innerHTML.trim()) ? pl.innerHTML.trim() : (window.zmlPulseCache || '').trim();
+      if (liveHtml && liveHtml.length > 20) {
+        localStorage.setItem('ZML_POSTS_CACHE', liveHtml);
+        window.zmlPulseCache = liveHtml;
+      }
+    } catch(e) {}
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.zmlCheckpointShield(); });
+  window.addEventListener('pagehide', () => window.zmlCheckpointShield());
+  window.addEventListener('beforeunload', () => window.zmlCheckpointShield());
+})();
+
+window.addEventListener('DOMContentLoaded', function(){
       if(window.matchMedia('(display-mode: standalone)').matches && !zmlUserSignedIn){
         showZmlSignInGate('Installed App Mode • Sign in with your Name & Install Token');
       }
