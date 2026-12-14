@@ -76,7 +76,20 @@
     #screenBody, .screen, main { padding-bottom: 140px !important; }
     #adminKeyMatrix, .feed-item { overflow: visible !important; max-height: none !important; } #adminKeyMatrix { margin-bottom: 120px !important; gap: 6px !important; }
     #adminKeyMatrix > div { padding: 6px 8px !important; }
-  </style>
+  
+#searchRes {
+  min-height: 68vh !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow-y: visible !important;
+  padding-bottom: 48px !important;
+}
+#searchRes .feed-item {
+  padding: 16px 14px !important;
+  font-size: 13.5px !important;
+  line-height: 1.65 !important;
+}
+</style>
   <script src="https://paystack.co">
     let zmlInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e){
@@ -1913,7 +1926,7 @@ async function runOmniSearch(){
               const flux = window.U_AI_MATH.computeFlux(activeSpokes, dt, 0.865);
               lastSearchContext = rOut;
               box.innerHTML = '<div class="feed-item" style="border-color:#38bdf8;white-space:pre-line;line-height:1.6;font-size:13px;"><span class="tag">🌐 U(Ai) • TOKEN RELAY [Φ=' + flux + ' | ' + dt + 'ms]</span><strong style="display:block;margin:6px 0;">⚡ ' + q.toUpperCase() + '</strong>' + rOut + '</div>';
-              window.zmlAiStackCache = box.innerHTML;
+              window.zmlAiStackCache = box.innerHTML; if(!box.classList.contains('zml-expanded') && typeof window.toggleSearchExpand === 'function') window.toggleSearchExpand(document.querySelector('[onclick*="toggleSearchExpand"]'));
               if (typeof autoSyncRamSession === 'function') autoSyncRamSession();
               return;
             }
@@ -1950,7 +1963,7 @@ async function runOmniSearch(){
           ].join('\n\n');
           lastSearchContext = keyless10;
           box.innerHTML = '<div class="feed-item" style="border-color:#a855f7;white-space:pre-line;line-height:1.6;font-size:13px;"><span class="tag" style="background:rgba(168,85,247,0.18);color:#d8b4fe;">🌐 U(Ai) • KEYLESS 0-KEY CORE [Φ=' + flux + ' | ' + dt + 'ms]</span><strong style="display:block;margin:6px 0;">⚡ ' + q.toUpperCase() + '</strong>' + keyless10 + '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div></div>';
-          window.zmlAiStackCache = box.innerHTML;
+          window.zmlAiStackCache = box.innerHTML; if(!box.classList.contains('zml-expanded') && typeof window.toggleSearchExpand === 'function') window.toggleSearchExpand(document.querySelector('[onclick*="toggleSearchExpand"]'));
           if (typeof autoSyncRamSession === 'function') autoSyncRamSession();
           return;
         } catch(ke) {}
