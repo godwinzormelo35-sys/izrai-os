@@ -5995,7 +5995,7 @@ window.runU10Search = function() {
     caches: CACHE_LANES.map((name, i) => ({
       id: i + 1,
       name,
-      active: i < 2,
+      active: i < 1,
       manualOverride: null,
       cache: new Map(),
       ops: 0
@@ -6013,12 +6013,13 @@ window.runU10Search = function() {
 
     evaluateScaling(){
       this.estimatePopulation();
-      let needed = 2;
+      let needed = 1;
       if(this.population >= 420 || this.bufferRatio >= 0.43) needed = 7;
       else if(this.population >= 280 || this.bufferRatio >= 0.36) needed = 6;
       else if(this.population >= 170 || this.bufferRatio >= 0.29) needed = 5;
       else if(this.population >= 95  || this.bufferRatio >= 0.22) needed = 4;
       else if(this.population >= 45  || this.bufferRatio >= 0.16) needed = 3;
+      else if(this.population >= 25  || this.bufferRatio >= 0.13) needed = 2;
 
       const now = Date.now();
       const currentActive = this.caches.filter(c => c.active).length;
@@ -6115,7 +6116,7 @@ window.runU10Search = function() {
         + '<canvas id="zml7LiveCanvas" width="340" height="92" style="width:100%;height:92px;background:#050811;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:8px;"></canvas>'
         + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">' + btnsHtml + '</div>'
         + '<div style="display:flex;gap:6px;">'
-        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">↺ Auto 2-Cache / 5-Standby</button>'
+        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">↺ Auto 1-2 Cache / Elastic 7</button>'
         + '<button type="button" onclick="window.izraiCacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
         + '</div>';
     },
