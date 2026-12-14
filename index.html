@@ -1271,7 +1271,7 @@
           const out = gData.candidates && gData.candidates[0] && gData.candidates[0].content.parts[0].text;
           if(out){ lastSearchContext = out;
             lastSearchContext = out;
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">📷 GEMINI VISION • ' + new Date().toISOString() + '</span><img src="' + previewUrl + '" style="width:100%;max-height:140px;object-fit:contain;border-radius:8px;margin:6px 0;" />' + out + '<div class="row" style="margin-top:8px;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
+            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">📷 GEMINI VISION • ' + new Date().toISOString() + '</span><img src="' + previewUrl + '" style="width:100%;max-height:140px;object-fit:contain;border-radius:8px;margin:6px 0;" />' + out + '<div class="row" style="margin-top:8px;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
           }
         } catch(err) { reportFault('API-08:Vision', err.message); }
       };
@@ -1955,7 +1955,7 @@ async function runOmniSearch(){
           const gData = await gRes.json();
           const out = gData.candidates && gData.candidates[0] && gData.candidates[0].content.parts[0].text;
           if(out){ lastSearchContext = out;
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
+            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
             return;
           }
         } catch(err) { reportFault('API-08:ZorMeLo Vision', err.message); }
@@ -4986,7 +4986,7 @@ async function runOmniSearch(){
           '<strong style="display:block;margin-bottom:6px;font-size:15px;color:#38bdf8;">' + title + '</strong>' +
           '<div style="white-space:pre-line;">' + answer + '</div>' +
           srcHtml +
-          '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
+          '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
         '</div>';
       } else if(typeof render10PartCard === 'function'){
         const firstSent = answer.split('. ')[0] + (answer.split('. ')[0].endsWith('.') ? '' : '.');
@@ -5152,7 +5152,7 @@ async function runOmniSearch(){
         '<strong style="display:block;margin-bottom:6px;font-size:15px;color:#38bdf8;">' + title + '</strong>' +
         '<div style="white-space:pre-line;">' + answer + '</div>' +
         srcHtml +
-        '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
+        '<div class="row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div>' +
       '</div>';
     };
 
