@@ -1964,6 +1964,56 @@
       } catch(e) {}
     }
 
+    window.ZML_KEYS = {};
+    window.autoConnectAllKeys = async function(runPing = false) {
+      const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
+      if (!Array.isArray(vault) || !vault.length) return;
+
+      // Auto-pair Pot 11 (Supabase URL) <-> Pot 07 (Supabase Key)
+      if (vault[6] && vault[10]) {
+        const sUrl = (vault[10].extUrl || vault[10].extKey || vault[6].extUrl || '').trim();
+        const sKey = (vault[6].extKey || vault[6].pubKey || '').trim();
+        if (sUrl) { vault[6].extUrl = sUrl; vault[10].extUrl = sUrl; }
+        if (sKey) { vault[6].extKey = sKey; }
+        if (sUrl || sKey) { vault[6].active = true; vault[10].active = true; }
+      }
+
+      // Auto-pair Pot 12 (Render URL) <-> Pot 04 (Render Key)
+      if (vault[3] && vault[11]) {
+        const rUrl = (vault[11].extUrl || vault[11].extKey || vault[3].extUrl || '').trim();
+        const rKey = (vault[3].extKey || vault[3].pubKey || '').trim();
+        if (rUrl) { vault[3].extUrl = rUrl; vault[11].extUrl = rUrl; }
+        if (rKey) { vault[3].extKey = rKey; }
+        if (rUrl || rKey) { vault[3].active = true; vault[11].active = true; }
+      }
+
+      // Activate all populated pots & map global ZML_KEYS registry
+      vault.forEach((p) => {
+        if (p && (p.extKey || p.extUrl || p.pubKey)) p.active = true;
+      });
+
+      window.ZML_KEYS = {
+        p2p: vault[0] || {},
+        groq: vault[1] || {},
+        cloudinary: vault[2] || {},
+        render: { url: (vault[11] && vault[11].extUrl) || (vault[3] && vault[3].extUrl) || '', key: (vault[3] && vault[3].extKey) || '' },
+        tavily: vault[4] || {},
+        gemini: vault[5] || {},
+        supabase: { url: (vault[10] && vault[10].extUrl) || (vault[6] && vault[6].extUrl) || '', key: (vault[6] && vault[6].extKey) || '' },
+        hf: vault[7] || {},
+        ollama: vault[8] || {},
+        paystack: vault[9] || {}
+      };
+
+      window.ramApiVault = vault;
+      if (typeof ramApiVault !== 'undefined') ramApiVault = vault;
+      if (typeof autoSyncRamSession === 'function') autoSyncRamSession();
+      if (runPing && typeof window.pingAllKeyPots === 'function') {
+        await window.pingAllKeyPots();
+      }
+    };
+    window.addEventListener('DOMContentLoaded', () => setTimeout(() => window.autoConnectAllKeys(true), 150));
+
     function autoRestoreRamSession(){
       try {
         const raw = sessionStorage.getItem('ZML_RAM_VAULT');
@@ -2046,7 +2096,7 @@
         Object.assign(userProfile, state.userProfile || {});
         if(state.bizListings && typeof bizListings !== 'undefined') bizListings = state.bizListings;
         renderAccountPots();
-        autoRestoreRamSession();
+        autoRestoreRamSession(); if(typeof window.autoConnectAllKeys === 'function') window.autoConnectAllKeys(false);
     syncWalletUI();
         logVaultTx('AES-256 Session Restored from ' + (state.ts || 'snapshot'));
         alert('✓ Encrypted Session Restored into Volatile RAM!');
