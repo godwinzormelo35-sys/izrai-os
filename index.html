@@ -5881,16 +5881,210 @@ async function runOmniSearch(){
 </script>
 
 <script>
+window.izraiWorldHub = {
+  activeChannel: 'ALL',
+  attachedWebP: '',
+  channels: [
+    'ALL',
+    'WORLD CULTURE',
+    'AFRICA CULTURE',
+    'ASIA CULTURE',
+    'AMERICA CULTURE',
+    'EUROPE CULTURE',
+    'POETRY & STORY',
+    'INTERSCHOOL GAME',
+    'P2P SHOWCASE'
+  ],
+
+  init(){
+    const inp = document.getElementById('worldPostIn');
+    const feed = document.getElementById('worldFeedList');
+    if(!inp || !feed || document.getElementById('worldCore2Bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'worldCore2Bar';
+    bar.style.cssText = 'margin:8px 0;padding:9px;background:#0b1220;border:1px solid #1e293b;border-radius:10px;';
+
+    let tabs = '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:7px;">';
+    this.channels.forEach(ch => {
+      const active = ch === this.activeChannel;
+      tabs += '<button type="button" data-wch="' + ch + '" onclick="window.izraiWorldHub.setChannel(this.getAttribute(\'data-wch\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (active ? '#065f46' : '#0f172a') + ';border:1px solid ' + (active ? '#10b981' : '#334155') + ';color:' + (active ? '#ecfdf5' : '#94a3b8') + ';">' + ch + '</button>';
+    });
+    tabs += '</div>';
+
+    bar.innerHTML = tabs
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
+      + '<select id="worldCategorySel" style="flex:1;min-width:130px;background:#060a12;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;">'
+      + '<option value="WORLD CULTURE">🌍 World Culture Display</option>'
+      + '<option value="AFRICA CULTURE">🌍 Africa Culture Display</option>'
+      + '<option value="ASIA CULTURE">🌏 Asia Culture Display</option>'
+      + '<option value="AMERICA CULTURE">🌎 America Culture Display</option>'
+      + '<option value="EUROPE CULTURE">🌍 Europe Culture Display</option>'
+      + '<option value="POETRY & STORY">📜 Storytelling & Poem Recitation</option>'
+      + '<option value="INTERSCHOOL GAME">🎓 World Interschool Game Forum</option>'
+      + '<option value="P2P SHOWCASE">🏷️ P2P Item Showcase (Free)</option>'
+      + '<option value="PROMOTED AD">📣 Cheap Promoted Ad (ISO 4217)</option>'
+      + '</select>'
+      + '<input id="worldPriceIn" type="text" placeholder="ISO 4217 Price / School Tag (opt)" style="flex:1;min-width:120px;background:#060a12;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;" />'
+      + '<button type="button" onclick="window.izraiWorldHub.snapFromK10()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;">📷 K=10 Snap</button>'
+      + '</div>'
+      + '<div id="worldSnapBadge" style="display:none;margin-top:6px;font-size:10.5px;color:#34d399;">✅ WebP 10× Optical Frame Attached (0B Disk)</div>';
+
+    inp.parentNode.insertBefore(bar, inp);
+    this.restoreSavedPosts();
+  },
+
+  setChannel(ch){
+    this.activeChannel = ch;
+    document.querySelectorAll('#worldCore2Bar [data-wch]').forEach(btn => {
+      const on = btn.getAttribute('data-wch') === ch;
+      btn.style.background = on ? '#065f46' : '#0f172a';
+      btn.style.borderColor = on ? '#10b981' : '#334155';
+      btn.style.color = on ? '#ecfdf5' : '#94a3b8';
+    });
+    document.querySelectorAll('#worldFeedList .feed-item[data-cat]').forEach(card => {
+      card.style.display = (ch === 'ALL' || card.getAttribute('data-cat') === ch) ? '' : 'none';
+    });
+  },
+
+  snapFromK10(){
+    if(window.izraiOpticalK10){
+      const img = window.izraiOpticalK10.captureWebP10x();
+      if(img){
+        this.attachedWebP = img;
+        const b = document.getElementById('worldSnapBadge');
+        if(b) b.style.display = 'block';
+        return;
+      }
+    }
+    const b = document.getElementById('worldSnapBadge');
+    if(b){
+      b.style.display = 'block';
+      b.textContent = 'ℹ️ Open ZorMeLo Lens (API-03) and Start Camera first to snap WebP 10×.';
+    }
+  },
+
+  renderPostCard(data, prepend){
+    const feed = document.getElementById('worldFeedList');
+    if(!feed) return;
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.setAttribute('data-cat', data.cat || 'WORLD CULTURE');
+    if(this.activeChannel !== 'ALL' && this.activeChannel !== data.cat){
+      item.style.display = 'none';
+    }
+
+    const isAd = data.cat === 'PROMOTED AD';
+    const isItem = data.cat === 'P2P SHOWCASE';
+    if(isAd){
+      item.style.border = '1px solid #f59e0b';
+      item.style.background = 'rgba(245,158,11,0.08)';
+    }
+
+    const metaBadge = data.meta ? ' · <b style="color:#fbbf24;">' + data.meta.replace(/</g, '&lt;') + '</b>' : '';
+    const imgHtml = data.img ? '<img src="' + data.img + '" alt="K10 WebP" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid #1e293b;" />' : '';
+    const actionLabel = isItem ? '💬 Message Seller (P2P)' : '💬 Embedded P2P Thread';
+
+    item.innerHTML =
+      '<span class="tag" style="' + (isAd ? 'color:#fbbf24;' : '') + '">' + (data.cat || 'LIVE NODE') + ' • ' + data.isoTime + metaBadge + '</span>'
+      + '<div style="margin-top:5px;line-height:1.45;">' + data.text.replace(/</g, '&lt;') + '</div>'
+      + imgHtml
+      + '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;">'
+      + '<button type="button" onclick="window.izraiWorldHub.toggleP2PThread(this)" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">' + actionLabel + '</button>'
+      + '<button type="button" onclick="window.izraiWorldHub.speakPost(this)" style="background:#0f172a;border:1px solid #334155;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Listen</button>'
+      + '</div>'
+      + '<div class="world-p2p-drawer" style="display:none;margin-top:7px;padding:7px;background:#050811;border:1px solid #1e293b;border-radius:8px;">'
+      + '<div class="world-p2p-msgs" style="font-size:11px;color:#cbd5e1;margin-bottom:5px;"></div>'
+      + '<div style="display:flex;gap:5px;">'
+      + '<input type="text" placeholder="Write P2P reply inside World..." style="flex:1;background:#0b1220;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
+      + '<button type="button" onclick="window.izraiWorldHub.sendEmbeddedReply(this)" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+      + '</div></div>';
+
+    if(prepend) feed.prepend(item);
+    else feed.appendChild(item);
+  },
+
+  toggleP2PThread(btn){
+    const drawer = btn.parentNode.nextElementSibling;
+    if(drawer){
+      drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+    }
+  },
+
+  sendEmbeddedReply(btn){
+    const inp = btn.previousElementSibling;
+    const list = btn.parentNode.previousElementSibling;
+    if(!inp || !list || !inp.value.trim()) return;
+    const line = document.createElement('div');
+    line.style.cssText = 'padding:4px 6px;margin-bottom:4px;background:#0f172a;border-radius:5px;';
+    line.textContent = '• [' + new Date().toISOString().slice(11, 19) + 'Z] ' + inp.value.trim();
+    list.appendChild(line);
+    if(window.izraiPreserve) window.izraiPreserve('world_p2p_reply', 'thread', { reply: inp.value.trim() });
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+    inp.value = '';
+  },
+
+  speakPost(btn){
+    const card = btn.closest('.feed-item');
+    if(card && window.speechSynthesis){
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(card.innerText));
+    }
+  },
+
+  restoreSavedPosts(){
+    try {
+      const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+      saved.slice(0, 25).forEach(p => this.renderPostCard(p, false));
+    } catch(e){}
+  }
+};
+
 window.publishWorldBroadcast = function() {
+  window.izraiWorldHub.init();
   const inp = document.getElementById('worldPostIn');
   const feed = document.getElementById('worldFeedList');
   if (!inp || !feed || !inp.value.trim()) return;
-  const item = document.createElement('div');
-  item.className = 'feed-item';
-  item.innerHTML = '<span class="tag">LIVE NODE • ' + new Date().toUTCString().slice(17,25) + ' GMT</span><div style="margin-top:4px;">' + inp.value.replace(/</g,'&lt;') + '</div>';
-  feed.prepend(item);
+
+  const catSel = document.getElementById('worldCategorySel');
+  const metaIn = document.getElementById('worldPriceIn');
+  const cat = catSel ? catSel.value : 'WORLD CULTURE';
+  const meta = metaIn ? metaIn.value.trim() : '';
+
+  // Cheap Promoted Ad meters small ISO 4217 credit if available; all other posts/items/forums are 100% free
+  if(cat === 'PROMOTED AD' && typeof window.walletGHS === 'number' && window.walletGHS >= 2){
+    window.walletGHS = Number((window.walletGHS - 2).toFixed(2));
+    if(typeof window.syncWalletUI === 'function') window.syncWalletUI();
+  }
+
+  const postObj = {
+    cat: cat,
+    meta: meta,
+    text: inp.value.trim(),
+    img: window.izraiWorldHub.attachedWebP || '',
+    isoTime: new Date().toISOString().slice(11, 19) + ' UTC'
+  };
+
+  window.izraiWorldHub.renderPostCard(postObj, true);
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+    saved.unshift(postObj);
+    localStorage.setItem('zml_world_posts', JSON.stringify(saved.slice(0, 50)));
+  } catch(e){}
+
+  if(window.izraiPreserve) window.izraiPreserve('world_broadcast', cat, postObj);
+  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 4], 30000);
+
   inp.value = '';
+  if(metaIn) metaIn.value = '';
+  window.izraiWorldHub.attachedWebP = '';
+  const b = document.getElementById('worldSnapBadge');
+  if(b) b.style.display = 'none';
 };
+
+setTimeout(function(){ window.izraiWorldHub.init(); }, 450);
 window.izraiOpticalK10 = {
   K: 10,
   watermark: 0.497,
