@@ -353,7 +353,8 @@
     }
     function setKeyPot(i){ const v=prompt('Paste '+ramApiVault[i].scope+' key (RAM-only, 0B Disk):'); if(v&&v.trim()){ ramApiVault[i].extKey=v.trim(); ramApiVault[i].active=true; renderVaultMatrix(); } }
     function toggleApiKeyLock(idx){ ramApiVault[idx].active=!ramApiVault[idx].active; renderVaultMatrix(); renderAdminCores(); }
-    function sha256AtomicWipe(){ window.name = ''; ringRAM.fill(0); laneLoad.fill(5); lastSha=Math.random().toString(16).slice(2,14); qLoad=0.0; setCC('[ZUF WIPE ' + gmtNow() + ']: RAM scrubbed • ' + lastSha); }
+    function sha256AtomicWipe(){
+      try { sessionStorage.removeItem('ZML_RAM_VAULT'); localStorage.removeItem('ZML_PERSIST_VAULT'); } catch(e) {} window.name = ''; ringRAM.fill(0); laneLoad.fill(5); lastSha=Math.random().toString(16).slice(2,14); qLoad=0.0; setCC('[ZUF WIPE ' + gmtNow() + ']: RAM scrubbed • ' + lastSha); }
 
     let publicModerationOn = true;
     const BLOCKED_CONTENT_TERMS = [
@@ -1960,7 +1961,12 @@
           bizListings: typeof bizListings !== 'undefined' ? bizListings : [],
           pulseHtml: window.zmlPulseCache || ''
         };
-        sessionStorage.setItem('ZML_RAM_VAULT', JSON.stringify(snap));
+        const omniEl = document.getElementById('omniBox') || document.getElementById('omniOut') || document.getElementById('searchResults');
+        if (omniEl && omniEl.innerHTML.trim()) window.zmlAiStackCache = omniEl.innerHTML;
+        snap.aiStackHtml = window.zmlAiStackCache || '';
+        const serialized = JSON.stringify(snap);
+        sessionStorage.setItem('ZML_RAM_VAULT', serialized);
+        localStorage.setItem('ZML_PERSIST_VAULT', serialized);
       } catch(e) {}
     }
 
@@ -2016,7 +2022,7 @@
 
     function autoRestoreRamSession(){
       try {
-        const raw = sessionStorage.getItem('ZML_RAM_VAULT');
+        const raw = sessionStorage.getItem('ZML_RAM_VAULT') || localStorage.getItem('ZML_PERSIST_VAULT');
         if(raw){
           const snap = JSON.parse(raw);
           if(typeof snap.walletGHS === 'number') walletGHS = snap.walletGHS;
@@ -2029,6 +2035,7 @@
           if(snap.userProfile && typeof userProfile !== 'undefined') Object.assign(userProfile, snap.userProfile);
           if(Array.isArray(snap.bizListings) && typeof bizListings !== 'undefined') bizListings = snap.bizListings;
           if(snap.pulseHtml) window.zmlPulseCache = snap.pulseHtml;
+          if(snap.aiStackHtml) window.zmlAiStackCache = snap.aiStackHtml;
         }
       } catch(e) {}
     }
