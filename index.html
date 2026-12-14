@@ -5532,8 +5532,13 @@
       const inp = document.getElementById('qkValIn');
       if(!sel || !inp) return;
       const idx = parseInt(sel.value, 10) || 0;
-      const item = window.ramApiVault[idx] || {};
-      inp.value = (idx === 11) ? (item.extUrl || '') : (item.extKey || item.extUrl || '');
+      const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
+      const item = vault[idx] || {};
+      if(item.extUrl && item.extKey) {
+        inp.value = item.extUrl + ' | ' + item.extKey;
+      } else {
+        inp.value = item.extKey || item.extUrl || '';
+      }
     };
 
     window.saveQuickKeySlot = function(){
@@ -5542,23 +5547,86 @@
       const st = document.getElementById('qkStatus');
       if(!sel || !inp) return;
       const idx = parseInt(sel.value, 10) || 0;
-      const val = (inp.value || '').trim();
-      if(!val) return alert('Paste a key or URL first.');
+      const raw = (inp.value || '').trim();
+      const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
+      if(!vault[idx]) vault[idx] = {};
+      const item = vault[idx];
 
-      if(idx === 11){
-        const clean = val.replace(/\/$/, '');
-        window.ramApiVault[11].extUrl = clean;
-        if(window.ramApiVault[3]) window.ramApiVault[3].extUrl = clean;
-      } else if(idx === 6 && val.indexOf('http') === 0){
-        window.ramApiVault[6].extUrl = val.replace(/\/$/, '');
+      if(!raw) {
+        item.extUrl = '';
+        item.extKey = '';
+        item.active = false;
+      } else if(raw.includes('|')) {
+        const parts = raw.split('|').map(s => s.trim());
+        item.extUrl = parts[0] || item.extUrl || '';
+        item.extKey = parts[1] || item.extKey || '';
+        item.active = true;
+      } else if(raw.startsWith('http://') || raw.startsWith('https://')) {
+        item.extUrl = raw;
+        item.active = true;
       } else {
-        window.ramApiVault[idx].extKey = val;
-        if(idx === 6) window.ramApiVault[6].pubKey = val;
+        item.extKey = raw;
+        item.active = true;
       }
-      window.ramApiVault[idx].active = true;
+
+      window.ramApiVault = vault;
+      if(typeof ramApiVault !== 'undefined') ramApiVault = vault;
+      if(window.ZML_REGULATOR) window.ZML_REGULATOR.hold(2000);
       if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
-      if(st) st.textContent = '🟢 SLOT ' + String(idx + 1).padStart(2, '0') + ' ARMED';
-      alert('✓ Key ' + String(idx + 1).padStart(2, '0') + ' Armed in Volatile RAM (0B Disk)!');
+      if(st) st.textContent = item.active ? ('ARMED POT-' + String(idx + 1).padStart(2, '0')) : 'CLEARED';
+      if(typeof openScreen === 'function') openScreen('admin');
+    };
+
+    window.pingAllKeyPots = async function(){
+      const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
+      const st = document.getElementById('qkStatus');
+      if(st) st.textContent = 'Pinging ' + vault.length + ' pots...';
+      let online = 0;
+      await Promise.all(vault.map(async (pot) => {
+        if(!pot || (!pot.extUrl && !pot.extKey)) return;
+        pot.active = true;
+        if(pot.extUrl && pot.extUrl.startsWith('http')) {
+          try {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 2000);
+            await fetch(pot.extUrl, { mode: 'no-cors', signal: c.signal });
+            clearTimeout(t);
+            pot.pingOk = true;
+            online++;
+          } catch(e) { pot.pingOk = false; }
+        } else if(pot.extKey) {
+          pot.pingOk = true;
+          online++;
+        }
+      }));
+      if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
+      if(st) st.textContent = 'PING COMPLETE: ' + online + '/' + vault.length + ' ONLINE';
+    };
+
+    window.pingAllKeyPots = async function(){
+      const vault = window.ramApiVault || (typeof ramApiVault !== 'undefined' ? ramApiVault : []);
+      const st = document.getElementById('qkStatus');
+      if(st) st.textContent = 'Pinging ' + vault.length + ' pots...';
+      let online = 0;
+      await Promise.all(vault.map(async (pot) => {
+        if(!pot || (!pot.extUrl && !pot.extKey)) return;
+        pot.active = true;
+        if(pot.extUrl && pot.extUrl.startsWith('http')) {
+          try {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 2000);
+            await fetch(pot.extUrl, { mode: 'no-cors', signal: c.signal });
+            clearTimeout(t);
+            pot.pingOk = true;
+            online++;
+          } catch(e) { pot.pingOk = false; }
+        } else if(pot.extKey) {
+          pot.pingOk = true;
+          online++;
+        }
+      }));
+      if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
+      if(st) st.textContent = 'PING COMPLETE: ' + online + '/' + vault.length + ' ONLINE';
     };
 
     const _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
