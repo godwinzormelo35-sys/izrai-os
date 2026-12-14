@@ -215,7 +215,12 @@
 
     async function safeZmlSignOut(){
       if(!confirm('🚪 Safe Sign Out?\nThis will scrub your active RAM session (SHA-256), lock Admin/Vault, and leave 0 bytes on disk.')) return;
-      try { if(typeof userProfile !== 'undefined') localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(userProfile)); } catch(e) {}
+      try {
+        if(typeof userProfile !== 'undefined') localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(userProfile));
+        const pl = document.getElementById('pulseList');
+        const pHtml = (pl && pl.innerHTML.trim()) ? pl.innerHTML : (window.zmlPulseCache || '');
+        if(pHtml) localStorage.setItem('ZML_POSTS_CACHE', pHtml);
+      } catch(e) {}
       if(typeof sha256AtomicWipe === 'function') sha256AtomicWipe();
       window.name = '';
       zmlUserSignedIn = false;
@@ -1994,7 +1999,11 @@ async function runOmniSearch(){
             return typeof userProfile !== 'undefined' ? userProfile : {};
           })(),
           bizListings: typeof bizListings !== 'undefined' ? bizListings : [],
-          pulseHtml: window.zmlPulseCache || ''
+          pulseHtml: (() => {
+            const pHtml = window.zmlPulseCache || '';
+            try { if(pHtml) localStorage.setItem('ZML_POSTS_CACHE', pHtml); } catch(e) {}
+            return pHtml;
+          })()
         };
         const omniEl = document.getElementById('omniBox') || document.getElementById('omniOut') || document.getElementById('searchResults');
         if (omniEl && omniEl.innerHTML.trim()) window.zmlAiStackCache = omniEl.innerHTML;
@@ -2057,6 +2066,8 @@ async function runOmniSearch(){
       try {
         const savedProf = JSON.parse(localStorage.getItem('ZML_PROFILE_CACHE') || 'null');
         if(savedProf && typeof userProfile !== 'undefined') Object.assign(userProfile, savedProf);
+        const savedPosts = localStorage.getItem('ZML_POSTS_CACHE');
+        if(savedPosts) window.zmlPulseCache = savedPosts;
       } catch(e) {}
       setTimeout(() => window.autoConnectAllKeys(true), 150);
     });
@@ -2079,6 +2090,10 @@ async function runOmniSearch(){
           } catch(e) {}
           if(snap.userProfile && typeof userProfile !== 'undefined') Object.assign(userProfile, snap.userProfile);
           if(Array.isArray(snap.bizListings) && typeof bizListings !== 'undefined') bizListings = snap.bizListings;
+          try {
+            const savedPosts = localStorage.getItem('ZML_POSTS_CACHE');
+            if(savedPosts) window.zmlPulseCache = savedPosts;
+          } catch(e) {}
           if(snap.pulseHtml) window.zmlPulseCache = snap.pulseHtml;
           if(snap.aiStackHtml) window.zmlAiStackCache = snap.aiStackHtml;
         }
