@@ -3022,7 +3022,7 @@ async function runOmniSearch(){
 
     function tipActiveCreator(){
       const s = streamShorts[activeShortIdx];
-      if(!s) return;
+      if(!s || !document.getElementById('shortIndexTag')) return;
       if(walletGHS < 5) return alert('Need ₵5 in Vault to send a Creator Tip.');
       walletGHS -= 5;
       const platformFee = 0.25;
@@ -3036,7 +3036,7 @@ async function runOmniSearch(){
 
     function boostActiveShort(){
       const s = streamShorts[activeShortIdx];
-      if(!s) return;
+      if(!s || !document.getElementById('shortIndexTag')) return;
       if(walletGHS < 5) return alert('Need ₵5 in Vault to Boost Video.');
       walletGHS -= 5;
       if(accountPots[0] && accountPots[0].active) accountPots[0].bal += 5;
@@ -3051,7 +3051,7 @@ async function runOmniSearch(){
 
     function subscribeActiveCreator(){
       const s = streamShorts[activeShortIdx];
-      if(!s) return;
+      if(!s || !document.getElementById('shortIndexTag')) return;
       if(s.subscribed) return alert('Already subscribed to ' + s.author + '.');
       if(walletGHS < 10) return alert('Need ₵10 in Vault for VIP Channel Subscription.');
       walletGHS -= 10;
@@ -3073,7 +3073,7 @@ async function runOmniSearch(){
 
     function renderActiveShort(){
       const s = streamShorts[activeShortIdx];
-      if(!s) return;
+      if(!s || !document.getElementById('shortIndexTag')) return;
       document.getElementById('shortIndexTag').textContent = 'SHORT ' + (activeShortIdx + 1) + ' / ' + streamShorts.length + ' • 0B DISK';
       const av = profAvatarUrl ? '<img src="' + profAvatarUrl + '" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid #10b981;" />' : '👤';
       document.getElementById('shortAuthorRow').innerHTML = av + '<div><strong style="font-size:12px;">' + s.author + '</strong><button type="button" onclick="subscribeActiveCreator()" style="background:' + (s.subscribed?'#f59e0b':'transparent') + ';color:' + (s.subscribed?'#04130d':'#f59e0b') + ';border:1px solid #f59e0b;border-radius:6px;padding:2px 6px;font-size:9.5px;font-weight:700;cursor:pointer;margin-left:5px;">' + (s.subscribed?'⭐ VIP':'⭐ Sub ₵10') + '</button><span style="display:block;font-size:9px;color:#94a3b8;">' + s.hub + '</span></div>';
@@ -3101,7 +3101,7 @@ async function runOmniSearch(){
 
     function likeActiveShort(){
       const s = streamShorts[activeShortIdx];
-      if(!s) return;
+      if(!s || !document.getElementById('shortIndexTag')) return;
       s.liked = !s.liked;
       s.likes += s.liked ? 1 : -1;
       renderActiveShort();
@@ -3123,7 +3123,7 @@ async function runOmniSearch(){
 
     function shareActiveShort(){
       const s = streamShorts[activeShortIdx];
-      if(!s) return;
+      if(!s || !document.getElementById('shortIndexTag')) return;
       if(navigator.share) navigator.share({ title: 'ZorMeLo StreamTalk', text: s.caption }).catch(function(){});
       else if(navigator.clipboard) navigator.clipboard.writeText(s.caption).then(function(){ alert('Caption copied!'); });
     }
