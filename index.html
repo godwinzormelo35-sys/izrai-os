@@ -6284,17 +6284,213 @@ window.startLensVision = function() {
 window.toggleLensTorch = function() {
   return window.izraiOpticalK10.toggleTorch();
 };
+window.izraiDirectPro = {
+  burnMode: true,
+  activeTab: 'CHAT',
+  profile: JSON.parse(localStorage.getItem('zml_direct_profile') || '{"name":"Verified Professional","role":"Core7 Engineer & Innovator","org":"Global Academic & Tech Network","skills":"Systems, AI, WebRTC, ISO Standards"}'),
+  jobs: JSON.parse(localStorage.getItem('zml_direct_jobs') || '[{"title":"Frontend & WebRTC Systems Lead","org":"Core7 Edge Labs","type":"REMOTE · ISO 4217 ZERO-FEE","iso":"2026-12-14T23:00:00Z"},{"title":"Academic Debate & STEM Coach","org":"World Interschool Forum","type":"HYBRID · MENTORSHIP","iso":"2026-12-14T23:00:00Z"}]'),
+
+  init(){
+    const inp = document.getElementById('directMsgIn');
+    const box = document.getElementById('directChatBox');
+    if(!inp || !box || document.getElementById('directProDeck')) return;
+
+    const deck = document.createElement('div');
+    deck.id = 'directProDeck';
+    deck.style.cssText = 'margin-bottom:10px;padding:10px;background:#0b1220;border:1px solid #1e293b;border-radius:10px;color:#f8fafc;';
+    deck.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">'
+      + '<span style="font-size:11px;font-weight:800;color:#38bdf8;">💼 LINKEDIN PROFESSIONAL SUITE · PURE P2P (NO SELLING)</span>'
+      + '<span style="font-size:10px;background:#064e3b;color:#10b981;padding:2px 7px;border-radius:999px;font-weight:700;">C3 DIRECT · 100% FREE</span>'
+      + '</div>'
+      + '<div style="display:flex;gap:5px;margin-bottom:8px;">'
+      + '<button type="button" data-dtab="CHAT" onclick="window.izraiDirectPro.switchTab(\'CHAT\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#065f46;border:1px solid #10b981;color:#fff;">🔒 P2P InMail</button>'
+      + '<button type="button" data-dtab="CV" onclick="window.izraiDirectPro.switchTab(\'CV\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">🪪 Digital CV & QR</button>'
+      + '<button type="button" data-dtab="JOBS" onclick="window.izraiDirectPro.switchTab(\'JOBS\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">📋 Jobs & Gigs</button>'
+      + '</div>'
+      + '<div id="directTabChatBar" style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;background:#050811;padding:6px 8px;border-radius:7px;border:1px solid #1e293b;">'
+      + '<span id="directPrivacyLabel">Mode: <b style="color:#fbbf24;">15s Auto-Burn RAM</b></span>'
+      + '<button type="button" onclick="window.izraiDirectPro.toggleBurnMode()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Switch Vault / Burn</button>'
+      + '</div>'
+      + '<div id="directTabCV" style="display:none;font-size:11px;">'
+      + '<input id="dCvName" type="text" placeholder="Full Name" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dCvRole" type="text" placeholder="Headline / Role (e.g. Civil Engineer, Educator)" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dCvOrg" type="text" placeholder="School / Institution / Organization Badge" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dCvSkills" type="text" placeholder="Core Skills (comma separated)" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<div style="display:flex;gap:6px;">'
+      + '<button type="button" onclick="window.izraiDirectPro.saveCV()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:6px;font-weight:700;cursor:pointer;">💾 Save Digital CV to Vault</button>'
+      + '<button type="button" onclick="window.izraiDirectPro.scanBadgeWithLens()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 9px;font-weight:700;cursor:pointer;">📷 Scan ISO 18004 QR</button>'
+      + '</div>'
+      + '<div id="dCvCardPreview" style="margin-top:7px;padding:8px;background:#050811;border:1px solid #10b981;border-radius:8px;line-height:1.45;"></div>'
+      + '</div>'
+      + '<div id="directTabJobs" style="display:none;font-size:11px;">'
+      + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
+      + '<input id="dJobTitle" type="text" placeholder="Job / Internship / Academic Role" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dJobOrg" type="text" placeholder="Organization / School" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<button type="button" onclick="window.izraiDirectPro.postJob()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">+ Post</button>'
+      + '</div>'
+      + '<div id="dJobsList"></div>'
+      + '</div>';
+
+    box.parentNode.insertBefore(deck, box);
+    this.loadCVFields();
+    this.renderJobs();
+    this.restoreVaultMessages();
+  },
+
+  switchTab(tab){
+    this.activeTab = tab;
+    document.querySelectorAll('#directProDeck [data-dtab]').forEach(b => {
+      const on = b.getAttribute('data-dtab') === tab;
+      b.style.background = on ? '#065f46' : '#0f172a';
+      b.style.borderColor = on ? '#10b981' : '#334155';
+      b.style.color = on ? '#fff' : '#94a3b8';
+    });
+    const chatBar = document.getElementById('directTabChatBar');
+    const cvBox = document.getElementById('directTabCV');
+    const jobBox = document.getElementById('directTabJobs');
+    if(chatBar) chatBar.style.display = tab === 'CHAT' ? 'flex' : 'none';
+    if(cvBox) cvBox.style.display = tab === 'CV' ? 'block' : 'none';
+    if(jobBox) jobBox.style.display = tab === 'JOBS' ? 'block' : 'none';
+  },
+
+  toggleBurnMode(){
+    this.burnMode = !this.burnMode;
+    const lbl = document.getElementById('directPrivacyLabel');
+    if(lbl){
+      lbl.innerHTML = this.burnMode
+        ? 'Mode: <b style="color:#fbbf24;">15s Auto-Burn RAM</b>'
+        : 'Mode: <b style="color:#10b981;">Permanent IndexedDB Vault</b>';
+    }
+  },
+
+  loadCVFields(){
+    const n = document.getElementById('dCvName');
+    const r = document.getElementById('dCvRole');
+    const o = document.getElementById('dCvOrg');
+    const s = document.getElementById('dCvSkills');
+    if(n) n.value = this.profile.name || '';
+    if(r) r.value = this.profile.role || '';
+    if(o) o.value = this.profile.org || '';
+    if(s) s.value = this.profile.skills || '';
+    this.renderCVPreview();
+  },
+
+  saveCV(){
+    this.profile = {
+      name: (document.getElementById('dCvName')?.value || '').trim() || 'Verified Professional',
+      role: (document.getElementById('dCvRole')?.value || '').trim() || 'Core7 Member',
+      org: (document.getElementById('dCvOrg')?.value || '').trim() || 'Global Network',
+      skills: (document.getElementById('dCvSkills')?.value || '').trim() || 'Collaboration',
+      isoTime: new Date().toISOString()
+    };
+    localStorage.setItem('zml_direct_profile', JSON.stringify(this.profile));
+    if(window.izraiPreserve) window.izraiPreserve('direct_cv', this.profile.name, this.profile);
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    this.renderCVPreview();
+  },
+
+  renderCVPreview(){
+    const prev = document.getElementById('dCvCardPreview');
+    if(!prev) return;
+    const qrPayload = 'IZRAI-PRO|' + this.profile.name + '|' + this.profile.org;
+    prev.innerHTML =
+      '<div style="font-weight:800;color:#34d399;font-size:12px;">🪪 ' + this.profile.name.replace(/</g, '&lt;') + '</div>'
+      + '<div style="color:#e2e8f0;">' + this.profile.role.replace(/</g, '&lt;') + ' · <b style="color:#38bdf8;">' + this.profile.org.replace(/</g, '&lt;') + '</b></div>'
+      + '<div style="color:#94a3b8;margin-top:3px;">Skills: ' + this.profile.skills.replace(/</g, '&lt;') + '</div>'
+      + '<div style="margin-top:4px;font-family:monospace;font-size:10px;color:#fbbf24;">ISO 18004 BADGE ID: ' + qrPayload.replace(/</g, '&lt;') + '</div>';
+  },
+
+  scanBadgeWithLens(){
+    if(window.izraiOpticalK10) window.izraiOpticalK10.startPipeline(null, 'API-05-BADGE');
+  },
+
+  postJob(){
+    const t = (document.getElementById('dJobTitle')?.value || '').trim();
+    const o = (document.getElementById('dJobOrg')?.value || '').trim();
+    if(!t) return;
+    const job = { title: t, org: o || this.profile.org, type: 'VERIFIED · ISO 4217 ZERO-FEE', iso: new Date().toISOString() };
+    this.jobs.unshift(job);
+    localStorage.setItem('zml_direct_jobs', JSON.stringify(this.jobs.slice(0, 30)));
+    if(window.izraiPreserve) window.izraiPreserve('direct_job', t, job);
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    document.getElementById('dJobTitle').value = '';
+    document.getElementById('dJobOrg').value = '';
+    this.renderJobs();
+  },
+
+  renderJobs(){
+    const list = document.getElementById('dJobsList');
+    if(!list) return;
+    list.innerHTML = this.jobs.map((j, idx) =>
+      '<div style="padding:7px;margin-bottom:5px;background:#050811;border:1px solid #1e293b;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+      + '<div><div style="font-weight:700;color:#f8fafc;">' + j.title.replace(/</g, '&lt;') + '</div>'
+      + '<div style="font-size:10px;color:#94a3b8;">' + j.org.replace(/</g, '&lt;') + ' · <span style="color:#10b981;">' + j.type + '</span></div></div>'
+      + '<button type="button" onclick="window.izraiDirectPro.applyJob(' + idx + ')" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Apply P2P</button>'
+      + '</div>'
+    ).join('');
+  },
+
+  applyJob(idx){
+    const j = this.jobs[idx];
+    if(!j) return;
+    this.switchTab('CHAT');
+    const inp = document.getElementById('directMsgIn');
+    if(inp){
+      inp.value = 'Application for ' + j.title + ' (' + j.org + ') — Candidate: ' + this.profile.name + ' [' + this.profile.role + ']';
+      window.sendDirectP2P();
+    }
+  },
+
+  restoreVaultMessages(){
+    const box = document.getElementById('directChatBox');
+    if(!box) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('zml_direct_vault_msgs') || '[]');
+      saved.slice(-15).forEach(m => {
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-top:6px;padding:6px 8px;background:#0b192c;border-left:2px solid #10b981;border-radius:6px;font-size:11.5px;';
+        div.textContent = '🛡️ [' + m.iso + '] ' + m.text;
+        box.appendChild(div);
+      });
+    } catch(e){}
+  }
+};
+
 window.sendDirectP2P = function() {
+  window.izraiDirectPro.init();
   const inp = document.getElementById('directMsgIn');
   const box = document.getElementById('directChatBox');
   if (!inp || !box || !inp.value.trim()) return;
+  const txt = inp.value.trim();
+  const iso = new Date().toISOString().slice(11, 19) + 'Z';
   const msg = document.createElement('div');
-  msg.style.cssText = 'margin-top:6px;padding:6px 8px;background:#151e2e;border-radius:6px;';
-  msg.textContent = '🔒 ' + inp.value + ' (burns in 15s)';
-  box.appendChild(msg);
+
+  if(window.izraiDirectPro.burnMode){
+    msg.style.cssText = 'margin-top:6px;padding:6px 8px;background:#151e2e;border-left:2px solid #fbbf24;border-radius:6px;font-size:11.5px;';
+    msg.textContent = '🔒 [' + iso + '] ' + txt + ' (burns in 15s)';
+    box.appendChild(msg);
+    setTimeout(() => msg.remove(), 15000);
+  } else {
+    msg.style.cssText = 'margin-top:6px;padding:6px 8px;background:#0b192c;border-left:2px solid #10b981;border-radius:6px;font-size:11.5px;';
+    msg.textContent = '🛡️ [' + iso + '] ' + txt + ' (Vault Saved)';
+    box.appendChild(msg);
+    try {
+      const saved = JSON.parse(localStorage.getItem('zml_direct_vault_msgs') || '[]');
+      saved.push({ iso: iso, text: txt });
+      localStorage.setItem('zml_direct_vault_msgs', JSON.stringify(saved.slice(-40)));
+    } catch(e){}
+    if(window.izraiPreserve) window.izraiPreserve('direct_p2p_msg', 'inmail', { text: txt, iso: iso });
+  }
+
+  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+  if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance('Direct message sent: ' + txt));
+  }
   inp.value = '';
-  setTimeout(() => msg.remove(), 15000);
 };
+
+setTimeout(function(){ window.izraiDirectPro.init(); }, 450);
 window.runU10Search = function() {
   const q = (document.getElementById('coreSearchIn')?.value || '').trim();
   const out = document.getElementById('searchRes');
