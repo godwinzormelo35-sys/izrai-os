@@ -507,413 +507,7 @@
     const SCREENS = {
       pulse: {
         title:'📡 ZorMeLo Pulse',
-        html:'<div class="row">' +
-               '<button type="button" class="btn-install" onclick="pulseStartCam()">📷 Camera</button>' +
-               '<button type="button" class="btn-outline" onclick="pulseFlipCam()">🔄 Flip</button>' +
-               '<button type="button" class="btn-outline" onclick="pulseSnap()">📸 Capture</button>' +
-               '<button type="button" class="btn-outline" id="pulseRecBtn" onclick="pulseToggleRecord()">🎥 Record</button>' +
-             '</div><div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:7px 8px;"><div style="display:flex;justify-content:space-between;font-size:10px;color:#38bdf8;margin-bottom:2px;"><span>API-11 POT</span><span style="color:#10b981;">• ON</span></div><div style="font-size:11px;font-weight:700;color:#f8fafc;margin-bottom:5px;">11. Supabase Anon Key (eyJ...)</div><button type="button" class="btn-outline" style="width:100%;padding:4px;font-size:10px;border-color:#38bdf8;color:#38bdf8;" onclick="loadKeyPot(10)">🔑 Load Key Pot</button></div><div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:7px 8px;"><div style="display:flex;justify-content:space-between;font-size:10px;color:#38bdf8;margin-bottom:2px;"><span>API-12 POT</span><span style="color:#10b981;">• ON</span></div><div style="font-size:11px;font-weight:700;color:#f8fafc;margin-bottom:5px;">12. Render Service URL (https://...)</div><button type="button" class="btn-outline" style="width:100%;padding:4px;font-size:10px;border-color:#38bdf8;color:#38bdf8;" onclick="loadKeyPot(11)">🔑 Load Key Pot</button></div><div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:9px;">' +
-             '<div class="row">' +
-               '<button type="button" class="btn-outline" id="pulseAudBtn" onclick="pulseToggleAudio()">🎙️ Audio</button>' +
-               '<button type="button" class="btn-outline" onclick="pulseCycleFilter()">🎨 Filter</button>' +
-               '<button type="button" class="btn-outline" onclick="document.getElementById(\'pulseFile\').click()">📤 Upload</button>' +
-               '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="pulseDelete()">🗑️ Delete</button>' +
-             '</div>' +
-             '<input type="file" id="pulseFile" accept="image/*,video/*,audio/*" style="display:none;" onchange="pulseHandleUpload(event)" />' +
-             '<video id="pulseCam" autoplay playsinline muted style="width:100%;border-radius:10px;display:none;margin-bottom:8px;"></video>' +
-             '<div id="pulsePreviewBox" style="display:none;margin-bottom:8px;"></div>' +
-             '<div class="row">' +
-               '<input id="pulseIn" style="margin-bottom:0;" placeholder="Enter update text..." onkeydown="if(event.key===\'Enter\')pulsePublish()" />' +
-               '<button type="button" class="btn-install" onclick="pulsePublish()">🚀 Publish</button>' +
-             '</div>' +
-             '<div id="pulseList"></div>'
-      },
-      world: {
-        title:'🌍 ZorMeLo World',
-        html:'<div class="row">' +
-               '<button type="button" class="pill active" id="wTabSocialBtn" onclick="switchWorldMainView(\'SOCIAL\',this)">📢 Social Feed</button>' +
-               '<button type="button" class="pill" id="wTabBizBtn" onclick="switchWorldMainView(\'BIZ\',this)">🏪 Business Pages</button>' +
-             '</div>' +
-             '<div id="worldSocialView">' +
-               '<div class="feed-item" style="padding:8px 10px;border-color:#233047;">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag">STORIES • EPHEMERAL RAM</span><span style="font-size:10px;color:#94a3b8;">0B DISK</span></div>' +
-                 '<div id="worldStoriesBar" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">' +
-                   '<button type="button" onclick="addWorldStory()" style="flex:0 0 auto;background:#0b111e;border:1.5px dashed #10b981;border-radius:12px;padding:8px 10px;text-align:center;cursor:pointer;"><div style="font-size:16px;">➕</div><div style="font-size:9.5px;color:#10b981;font-weight:700;">Text Story</div></button>' +
-                 '<button type="button" onclick="document.getElementById(\'storyMediaFile\').click()" style="flex:0 0 auto;background:#0b111e;border:1.5px dashed #38bdf8;border-radius:12px;padding:8px 10px;text-align:center;cursor:pointer;"><div style="font-size:16px;">📷</div><div style="font-size:9.5px;color:#38bdf8;font-weight:700;">Photo Story</div></button>' +
-                 '<input type="file" id="storyMediaFile" accept="image/*,video/*" style="display:none;" onchange="addMediaStory(event)" />' +
-                 '</div>' +
-                 '<div id="storyViewerBox" style="display:none;margin-top:8px;background:#0b111e;border:1px solid #38bdf8;border-radius:10px;padding:10px;"></div>' +
-               '</div>' +
-               '<div class="feed-item" style="border-color:#10b981;">' +
-                 '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">' +
-                   '<div id="worldComposerAvatar" onclick="openScreen(\'profile\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #10b981;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0;">👤</div>' +
-                   '<input id="worldPostIn" style="margin-bottom:0;" placeholder="Share an update, photo, or video..." onkeydown="if(event.key===\'Enter\')publishWorldPost()" />' +
-                 '</div>' +
-                 '<div id="worldMediaPreview" style="margin-bottom:6px;"></div>' +
-                 '<div class="row" style="margin-bottom:0;">' +
-                   '<button type="button" class="btn-outline" onclick="document.getElementById(\'worldMediaFile\').click()">📷 Media</button>' +
-                   '<button type="button" class="btn-outline" onclick="toggleWorldSettings()">⚙️ Settings</button>' +
-                 '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="clearWorldDraft()">🗑️ Delete</button>' +
-                 '<button type="button" class="btn-install" onclick="publishWorldPost()">🚀 Post</button>' +
-               '</div>' +
-               '<div class="row" style="margin-top:6px;margin-bottom:0;">' +
-                 '<button type="button" class="pill active" onclick="setWorldAudience(\'🌐 PUBLIC\',this)">🌐 Public</button>' +
-                 '<button type="button" class="pill" onclick="setWorldAudience(\'🔒 PRIVATE\',this)">🔒 Private</button>' +
-                 '<button type="button" class="pill" onclick="setWorldAudience(\'🎖️ DIGNITARIES\',this)">🎖️ Dignitaries</button>' +
-               '</div>' +
-               '<div id="worldSettingsBox" style="display:none;background:#0b111e;border:1px solid #38bdf8;border-radius:8px;padding:8px;margin-top:6px;font-size:11px;">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag">WORLD SETTINGS • 0B DISK</span><button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;padding:3px 7px;font-size:10px;" onclick="clearAllWorldPosts()">🗑️ Delete All</button></div>' +
-                 '<label style="display:flex;align-items:center;gap:6px;color:#cbd5e1;cursor:pointer;"><input type="checkbox" checked style="width:auto;margin:0;" onchange="toggleWorldViews(this.checked)" /> Show Live Viewer Counts (👁️)</label>' +
-                 '</div>' +
-                 '<input type="file" id="worldMediaFile" accept="image/*,video/*" style="display:none;" onchange="handleWorldMedia(event)" />' +
-               '</div>' +
-               '<div class="row">' +
-                 '<button type="button" class="pill active" onclick="filterWorldSimple(\'ALL\',this)">All</button>' +
-                 '<button type="button" class="pill" onclick="filterWorldSimple(\'MEDIA\',this)">🎥 Media</button>' +
-                 '<button type="button" class="pill" onclick="filterWorldSimple(\'BOOST\',this)">★ Spotlight</button>' +
-                 '<input id="worldSearchIn" style="width:38%;margin-bottom:0;padding:6px 8px;font-size:11px;" placeholder="🔍 Filter..." oninput="searchWorldFeed(this.value)" />' +
-               '</div>' +
-               '<div id="worldFeed">' +
-                 '<div class="feed-item" data-wtype="ALL" data-wboost="0">' +
-                   '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                     '<div style="display:flex;gap:8px;align-items:center;"><div style="width:32px;height:32px;border-radius:50%;background:#0b111e;border:1px solid #10b981;display:flex;align-items:center;justify-content:center;">🌐</div><div><strong style="font-size:12px;">ZorMeLo Global</strong><span style="display:block;font-size:9.5px;color:#94a3b8;">Global • ISO 8601 Live • 👁️ 128 Views</span></div></div>' +
-                     '<div style="display:flex;gap:4px;align-items:center;"><span class="tag">🌐 PUBLIC</span><button type="button" onclick="this.closest(\'.feed-item\').remove()" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;">🗑️</button></div>' +
-                   '</div>' +
-                   '<p style="font-size:12.5px;color:#f8fafc;margin-bottom:8px;">Simple, fast, zero-disk global networking with direct peer-to-peer connection and real-time reach.</p>' +
-                   '<div class="row" style="margin-bottom:0;">' +
-                     '<button type="button" class="pill" onclick="cycleReaction(this)">👍 1</button>' +
-                     '<button type="button" class="pill" onclick="toggleWorldCommentBox(this)">💬 0</button>' +
-                     '<button type="button" class="pill" onclick="shareWorldPost(this)">📤 Share</button>' +
-                     '<button type="button" class="pill" onclick="openScreen(\'direct\')">🔗 P2P</button>' +
-                   '</div>' +
-                   '<div class="w-comments" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #233047;">' +
-                     '<div class="w-comment-list" style="margin-bottom:6px;font-size:11px;"></div>' +
-                     '<div class="row" style="margin-bottom:0;"><input class="w-comment-in" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\')addWorldComment(this.nextElementSibling)" /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="addWorldComment(this)">Send</button></div>' +
-                   '</div>' +
-                 '</div>' +
-               '</div>' +
-             '</div>' +
-             '<div id="worldBizView" style="display:none;">' +
-               '<div class="feed-item" style="border-color:#10b981;">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                   '<span class="tag" id="activeBizPageTag">🏪 MOP MELO ORGANIC PRODUCTS</span>' +
-                   '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;" onclick="createBizPage()">➕ New Page</button>' +
-                 '</div>' +
-                 '<p style="font-size:11px;color:#94a3b8;margin-bottom:8px;" id="activeBizPageSub">Verified Business Page • Global • Instant Vault Settlement (0B Disk)</p>' +
-                 '<div class="row" style="margin-bottom:6px;">' +
-                   '<input id="bizItemName" style="width:55%;margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="Item name to sell..." />' +
-                   '<select id="bizItemCurr" style="width:22%;margin-bottom:0;padding:7px;font-size:11px;"><option value="GHS">₵</option><option value="USD">$</option><option value="EUR">€</option></select>' +
-                   '<input id="bizItemPrice" type="number" style="width:23%;margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="Price" />' +
-                 '</div>' +
-                 '<input id="bizItemDesc" style="padding:7px;font-size:11.5px;" placeholder="Item details, quantity, or shipping info..." />' +
-                 '<div id="bizItemPreview" style="margin-bottom:6px;"></div>' +
-                 '<div class="row" style="margin-bottom:0;">' +
-                   '<button type="button" class="btn-outline" onclick="document.getElementById(\'bizItemFile\').click()">📷 Item Photo</button>' +
-                   '<button type="button" class="btn-install" onclick="publishBizItem()">🏷️ List Item for Sale</button>' +
-                 '</div>' +
-                 '<input type="file" id="bizItemFile" accept="image/*" style="display:none;" onchange="handleBizItemMedia(event)" />' +
-               '</div>' +
-               '<div id="bizMarketGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;"></div>' +
-             '</div>'
-      },
-      lens: {
-        title:'📷 ZorMeLo Lens • Studio',
-        html:'<div class="row">' +
-               '<button type="button" class="btn-install" onclick="startCam()">📷 Camera</button>' +
-               '<button type="button" class="btn-outline" onclick="flipCam()">🔄 Flip</button>' +
-               '<button type="button" class="btn-outline" onclick="lensCycleFilter()">🎨 Filter</button>' +
-               '<button type="button" class="btn-outline" onclick="lensToggleGrid()"># Grid</button>' +
-               '<button type="button" class="btn-outline" id="lensTorchBtn" onclick="lensToggleTorch()">🔦 Torch</button>' +
-             '</div>' +
-             '<div class="row">' +
-               '<button type="button" class="btn-install" onclick="snapWebP()">📸 WebP 10×</button>' +
-               '<button type="button" class="btn-outline" id="lensRecBtn" onclick="lensToggleRec()">🎥 Record</button>' +
-               '<button type="button" class="btn-outline" onclick="lensScanCode()">🔍 QR/Scan</button>' +
-               '<button type="button" class="btn-outline" onclick="document.getElementById(\'lensFile\').click()">📤 Upload</button>' +
-             '</div>' +
-             '<div class="feed-item" style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;">' +
-               '<span class="tag" id="lensZoomTag">ZOOM 1.0×</span>' +
-               '<input type="range" min="1" max="3" step="0.2" value="1" style="width:52%;margin-bottom:0;" oninput="lensSetZoom(this.value)" />' +
-               '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;padding:3px 7px;font-size:10px;" onclick="lensClear()">🗑️ Clear</button>' +
-             '</div>' +
-             '<input type="file" id="lensFile" accept="image/*,video/*" style="display:none;" onchange="lensHandleUpload(event)" />' +
-             '<div style="position:relative;overflow:hidden;border-radius:10px;margin-bottom:8px;">' +
-               '<video id="camPreview" autoplay playsinline muted style="width:100%;display:none;transform-origin:center;"></video>' +
-               '<div id="lensGridOverlay" style="display:none;position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(56,189,248,0.45) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,0.45) 1px,transparent 1px);background-size:33.33% 33.33%;border:1px solid rgba(56,189,248,0.45);"></div>' +
-             '</div>' +
-             '<div id="lensStats" class="feed-item" style="display:none;"></div>' +
-             '<canvas id="snapCanvas" style="width:100%;border-radius:10px;margin-top:6px;display:none;"></canvas>' +
-             '<div id="lensMediaOut" style="margin-top:6px;"></div>' +
-             '<div class="row" style="margin-top:8px;margin-bottom:0;">' +
-               '<button type="button" class="btn-outline" id="lensVisionBtn" onclick="lensToggleVision()">☀️ Day Vision</button>' +
-               '<input id="lensTitleIn" style="margin-bottom:0;" placeholder="Enter media title..." />' +
-               '<button type="button" class="btn-install" onclick="lensPublishToFeed()">🚀 Publish</button>' +
-             '</div>'
-      },
-      talk: {
-        title:'🎬 ZorMeLo StreamTalk',
-        html:'<div class="row">' +
-               '<div id="stTopAvatar" onclick="openScreen(\'profile\')" style="width:32px;height:32px;border-radius:50%;border:1.5px solid #10b981;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:15px;overflow:hidden;cursor:pointer;flex-shrink:0;" title="Profile Picture">👤</div>' +
-               '<button type="button" class="pill active" id="stTabFeed" onclick="switchTalkView(\'FEED\',this)">▶️ Feed</button>' +
-               '<button type="button" class="pill" id="stTabCreate" onclick="switchTalkView(\'CREATE\',this)">➕ Create</button>' +
-               '<button type="button" class="pill" onclick="document.getElementById(\'stQuickUploadIn\').click()">📤 Upload</button>' +
-               '<button type="button" class="pill" onclick="toggleTalkSettings()">⚙️ Settings</button>' +
-               '<button type="button" class="pill" id="stTabLive" onclick="switchTalkView(\'CC\',this)">🔴 Live</button>' +
-             '</div>' +
-             '<input type="file" id="stQuickUploadIn" accept="video/*,image/*" style="display:none;" onchange="quickUploadToStreamTalk(event)" />' +
-             '<div id="talkSettingsDrawer" class="feed-item" style="display:none;border-color:#38bdf8;font-size:11px;">' +
-               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag">STREAMTALK SETTINGS • 0B DISK</span><button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;padding:3px 7px;font-size:10px;" onclick="deleteAllShorts()">🗑️ Delete All Posts</button></div>' +
-               '<div class="row" style="margin-bottom:0;">' +
-                 '<button type="button" class="btn-outline" onclick="openScreen(\'profile\')">🖼️ Change Profile Pic</button>' +
-                 '<button type="button" class="btn-outline" onclick="toggleShortMute()">🔇 Mute / Unmute</button>' +
-               '</div>' +
-             '</div>' +
-             '<div id="talkFeedView">' +
-               '<div class="row" style="margin-bottom:6px;">' +
-                 '<input id="shortSearchIn" style="margin-bottom:0;padding:6px 9px;font-size:11px;" placeholder="🔍 Search #hashtags or creators..." oninput="searchShorts(this.value)" />' +
-                 '<button type="button" class="btn-outline" style="padding:5px 8px;font-size:10px;" id="shortSpeedBtn" onclick="cycleShortSpeed()">⚡ 1.0×</button>' +
-               '</div>' +
-               '<div id="shortStageCard" ondblclick="doubleTapShortLike()" style="position:relative;background:#050811;border:1.5px solid #10b981;border-radius:16px;overflow:hidden;min-height:375px;display:flex;flex-direction:column;justify-content:space-between;">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent);z-index:2;">' +
-                   '<span class="tag" id="shortIndexTag">1 / 1 • 0B DISK</span>' +
-                   '<div style="display:flex;gap:4px;">' +
-                     '<button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="navShort(-1)">⬆ Prev</button>' +
-                     '<button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="navShort(1)">⬇ Next</button>' +
-                     '<button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;border-color:#f59e0b;color:#f59e0b;" onclick="boostActiveShort()">★ Boost ₵5</button>' +
-                     '<button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;border-color:#ef4444;color:#ef4444;" onclick="deleteActiveShort()">🗑️</button>' +
-                   '</div>' +
-                 '</div>' +
-                 '<div id="shortHeartBurst" style="display:none;position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:58px;pointer-events:none;z-index:5;">❤️</div>' +
-                 '<div id="shortMediaStage" style="flex:1;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;"></div>' +
-                 '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:10px;background:linear-gradient(to top,rgba(0,0,0,0.88),transparent);z-index:2;">' +
-                   '<div style="max-width:73%;">' +
-                     '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;" id="shortAuthorRow"></div>' +
-                     '<p id="shortCaptionTxt" style="font-size:12px;color:#f8fafc;line-height:1.35;margin-bottom:5px;"></p>' +
-                     '<div id="shortShopTagBox"></div>' +
-                   '</div>' +
-                   '<div style="display:flex;flex-direction:column;gap:5px;align-items:center;">' +
-                     '<button type="button" class="pill" id="shortLikeBtn" style="padding:6px 8px;font-size:11px;" onclick="likeActiveShort()">❤️ 24</button>' +
-                     '<button type="button" class="pill" id="shortCmtBtn" style="padding:6px 8px;font-size:11px;" onclick="toggleShortComments()">💬 0</button>' +
-                     '<button type="button" class="pill" style="padding:6px 8px;font-size:11px;border-color:#f59e0b;color:#f59e0b;" onclick="tipActiveCreator()">🎁 ₵5</button>' +
-                     '<button type="button" class="pill" style="padding:6px 8px;font-size:11px;" onclick="openScreen(\'direct\')">🔗 P2P</button>' +
-                     '<button type="button" class="pill" style="padding:6px 8px;font-size:11px;" onclick="shareActiveShort()">📤</button>' +
-                   '</div>' +
-                 '</div>' +
-               '</div>' +
-               '<div id="shortCommentsDrawer" class="feed-item" style="display:none;margin-top:8px;border-color:#38bdf8;">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag">LIVE COMMENTS • RAM</span><button type="button" onclick="toggleShortComments()" style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;">✕</button></div>' +
-                 '<div id="shortCommentList" style="max-height:110px;overflow-y:auto;margin-bottom:6px;font-size:11px;"></div>' +
-                 '<div class="row" style="margin-bottom:0;"><input id="shortCommentIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="Add a comment..." onkeydown="if(event.key===\'Enter\')postShortComment()" /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="postShortComment()">Send</button></div>' +
-               '</div>' +
-             '</div>' +
-             '<div id="talkCreateView" style="display:none;">' +
-               '<div class="feed-item" style="border-color:#10b981;">' +
-                 '<span class="tag">CREATOR STUDIO • CAMERA &amp; SHOP TAG</span>' +
-                 '<div class="row" style="margin-top:8px;">' +
-                   '<div class="row" style="margin-bottom:0;"><button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;margin-right:6px;" onclick="clearShortDraft()">🗑️ Delete</button><button type="button" class="btn-install" onclick="shortStartCam()">📷 Camera</button></div>' +
-                   '<button type="button" class="btn-outline" onclick="shortFlipCam()">🔄 Flip</button>' +
-                   '<button type="button" class="btn-outline" id="shortVisionBtn" onclick="shortCycleVision()">☀️ Day</button>' +
-                   '<button type="button" class="btn-outline" id="shortTorchBtn" onclick="shortToggleTorch()">🔦 Torch</button>' +
-                   '<button type="button" class="btn-outline" id="shortRecBtn" onclick="shortToggleRec()">🎥 Rec NVG</button>' +
-                   '<button type="button" class="btn-outline" onclick="document.getElementById(\'shortFileIn\').click()">📤 Upload</button>' +
-                 '</div>' +
-                 '<input type="file" id="shortFileIn" accept="video/*,image/*" style="display:none;" onchange="shortHandleUpload(event)" />' +
-                 '<video id="shortCamPreview" autoplay playsinline muted style="width:100%;border-radius:10px;display:none;margin-bottom:8px;"></video>' +
-                 '<div id="shortReadyPreview" style="margin-bottom:8px;"></div>' +
-                 '<input id="shortTitleIn" placeholder="Caption & #hashtags (e.g. #Innovation #Global)..." />' +
-                 '<select id="shortTagProductSel" style="font-size:11.5px;padding:8px;"><option value="">🏷️ Optional: Tag a Business Page Product...</option></select>' +
-                 '<div class="row" style="margin-bottom:6px;"><button type="button" class="btn-outline" id="shortSentryBtn" onclick="toggleNvgMotionSentry()">🚨 Motion Sentry: Off</button><span id="sentryStatusTag" style="font-size:10px;color:#94a3b8;align-self:center;padding:0 6px;">0B Disk • Standby</span></div>' +
-                 '<div class="row" style="margin-bottom:0;"><button type="button" class="btn-install" onclick="publishShortVideo(false)">🚀 Publish Short</button><button type="button" class="btn-outline" onclick="publishShortVideo(true)">🌍 Post + World</button></div>' +
-               '</div>' +
-             '</div>' +
-             '<div id="talkCcView" style="display:none;">' +
-               '<div class="row">' +
-                 '<select id="globalLang" style="width:32%;margin-bottom:0;padding:7px;font-size:11px;"><option value="en-GH">EN (GH)</option><option value="en-US">EN (US)</option><option value="fr-FR">FR</option><option value="es-ES">ES</option><option value="ar-SA">AR</option><option value="zh-CN">ZH</option></select>' +
-                 '<button type="button" class="btn-install" id="talkToggleBtn" onclick="toggleLiveCC()">🎤 Live + CC</button>' +
-                 '<button type="button" class="btn-outline" onclick="shareTranscript()">📤 Share</button>' +
-                 '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="clearTranscript()">🧹</button>' +
-               '</div>' +
-               '<canvas id="talkWaveCanvas" width="320" height="65" style="width:100%;height:65px;background:#0b111e;border:1px solid #233047;border-radius:8px;margin-bottom:8px;"></canvas>' +
-               '<div id="transcriptLog" class="feed-item" style="min-height:120px;max-height:170px;overflow-y:auto;"><span class="tag">LIVE CAPTIONS • ISO 8601</span></div>' +
-               '<div class="row" style="margin-bottom:0;"><input id="ttsSpeakIn" style="margin-bottom:0;" placeholder="Type text to speak aloud..." onkeydown="if(event.key===\'Enter\')speakTypedText()" /><button type="button" class="btn-install" onclick="speakTypedText()">🔊 Speak</button></div>' +
-             '</div>'
-      },
-      direct: {
-        title:'🔗 ZorMeLo Direct',
-        html:'<div class="feed-item" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-color:#10b981;">' +
-               '<div style="display:flex;align-items:center;gap:6px;">' +
-                 '<div id="directUserAvatar" onclick="openScreen(\'profile\')" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #10b981;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0;">👤</div>' +
-                 '<div><strong style="font-size:12px;display:block;" id="p2pStatusTag">Encrypted P2P Ready</strong><span style="font-size:9.5px;color:#38bdf8;font-family:monospace;" id="p2pMetricsLine">RTT: -- ms • Msgs: 0 • 0B Disk</span></div>' +
-               '</div>' +
-               '<div style="display:flex;gap:5px;">' +
-                 '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;" onclick="togglePairDrawer()">🔗 Pair Peer</button>' +
-                 '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;border-color:#ef4444;color:#ef4444;" onclick="clearDirectChat()">🧹 Clear</button>' +
-               '</div>' +
-             '</div>' +
-             '<div id="pairDrawer" class="feed-item" style="display:none;border-color:#38bdf8;">' +
-               '<span class="tag">DIRECT PEER LINK • DTLS/SRTP</span>' +
-               '<div class="row" style="margin-top:8px;">' +
-                 '<button type="button" class="btn-install" onclick="createP2POffer()">1. Create Invite</button>' +
-                 '<button type="button" class="btn-outline" onclick="shareOrCopyP2P()">📤 Share</button>' +
-                 '<button type="button" class="btn-outline" onclick="acceptP2PSignal()">2. Connect</button>' +
-                 '<button type="button" class="btn-outline" onclick="toggleLocalMatrix()">🔲 Code</button>' +
-               '</div>' +
-               '<div id="matrixBox" style="display:none;text-align:center;background:#0b111e;padding:10px;border-radius:10px;margin-bottom:8px;"><canvas id="localMatrixCanvas" width="140" height="140"></canvas></div>' +
-               '<textarea id="p2pBox" rows="2" style="margin-bottom:0;font-size:11px;" placeholder="Create invite to share, or paste peer invite code & tap Connect..."></textarea>' +
-             '</div>' +
-             '<div id="chatLog" class="feed-item" style="min-height:190px;max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
-               '<div style="text-align:center;font-size:10.5px;color:#94a3b8;padding:4px;">🔒 End-to-End Encrypted • Zero Disk Storage (0B)</div>' +
-             '</div>' +
-             '<div style="display:flex;gap:4px;overflow-x:auto;margin-bottom:6px;padding-bottom:2px;">' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="sendQuickDirect(\'✓ Confirmed\')">✓ Confirmed</button>' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="sendQuickDirect(\'📦 Ready to Ship\')">📦 Ready</button>' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="sendQuickDirect(\'🤝 Deal Agreed\')">🤝 Agreed</button>' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="sendQuickDirect(\'📄 Send Invoice\')">📄 Invoice</button>' +
-             '</div>' +
-             '<div class="row" style="align-items:center;">' +
-               '<button type="button" class="btn-outline" style="padding:9px 10px;" onclick="document.getElementById(\'p2pFileIn\').click()" title="Attach File">📎</button>' +
-               '<button type="button" class="btn-outline" id="voiceBtn" style="padding:9px 10px;" onclick="toggleVoiceNote()" title="Voice Note">🎙️</button>' +
-               '<input id="chatInput" style="margin-bottom:0;" placeholder="Write a message..." oninput="notifyPeerTyping()" onkeydown="if(event.key===\'Enter\')sendChat()" />' +
-               '<button type="button" class="pill" id="burnBtn" style="flex:0;padding:9px 8px;" onclick="toggleBurnMode()">🔥Off</button>' +
-               '<button type="button" class="btn-install" style="padding:9px 12px;" onclick="sendChat()">Send</button>' +
-             '</div>' +
-             '<input type="file" id="p2pFileIn" style="display:none;" onchange="sendP2PFile(event)" />'
-      },
-      tube: {
-        title:'📺 ZorMeLo Tube • Media, Music & Exhibitions',
-        html:'<div class="row">' +
-               '<button type="button" class="pill active" onclick="switchTubeTab(\'VIDEO\',this)">📺 Video &amp; PiP</button>' +
-               '<button type="button" class="pill" onclick="switchTubeTab(\'MUSIC\',this)">🎵 Music Hub</button>' +
-               '<button type="button" class="pill" onclick="switchTubeTab(\'CULTURE\',this)">🏛️ Exhibits</button>' +
-               '<button type="button" class="pill" onclick="switchTubeTab(\'STAGE\',this)">🎭 Stage</button>' +
-             '</div>' +
-             '<div id="tubeVideoView">' +
-               '<div class="feed-item" style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;"><span class="tag" id="tubeQualityTag">ENGINE HD (β=1.0)</span><span style="font-size:10px;color:#38bdf8;" id="tubeViewsTag">👁️ 142 Views • 0B DISK</span></div>' +
-               '<div class="row">' +
-                 '<button type="button" class="btn-install" onclick="document.getElementById(\'tubeFileIn\').click()">📂 Open / Upload</button>' +
-                 '<button type="button" class="btn-outline" onclick="tubeTogglePiP()">🖼️ PiP Float</button>' +
-                 '<button type="button" class="btn-outline" onclick="tubeToggleTheater()">⛶ Theater</button>' +
-                 '<button type="button" class="btn-outline" id="tubeSpeedBtn" onclick="tubeCycleSpeed()">⚡ 1.0×</button>' +
-                 '<button type="button" class="btn-outline" onclick="setTubeMode(!tubeForcedAudio)">🎧 Saver</button>' +
-               '</div>' +
-               '<input type="file" id="tubeFileIn" accept="video/*,audio/*" style="display:none;" onchange="tubeLoadFile(event)" />' +
-               '<div class="row">' +
-                 '<input id="tubeTitleIn" style="width:42%;margin-bottom:0;" placeholder="Video Title..." />' +
-                 '<input id="tubeUrlIn" style="margin-bottom:0;" placeholder="Or HTTPS MP4/WebM/MP3 URL..." />' +
-                 '<button type="button" class="btn-install" onclick="tubeLoadUrl()">▶ Play</button>' +
-               '</div>' +
-               '<video id="tubeVideoPlayer" controls playsinline style="width:100%;border-radius:10px;display:none;margin-bottom:8px;background:#000;"></video>' +
-               '<canvas id="tubeCanvas" width="320" height="80" style="width:100%;height:80px;background:#0b111e;border-radius:8px;margin-bottom:8px;"></canvas>' +
-               '<div class="feed-item" style="border-color:#10b981;">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                   '<div style="display:flex;gap:8px;align-items:center;"><div id="tubeChannelAvatar" onclick="openScreen(\'profile\')" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #10b981;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;cursor:pointer;flex-shrink:0;">👤</div><div><strong id="tubeActiveTitle" style="font-size:13px;">ZorMeLo Broadcast Channel</strong><span style="display:block;font-size:10px;color:#94a3b8;" id="tubeActiveChannel">Verified Creator • Global • Global</span></div></div>' +
-                   '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;border-color:#f59e0b;color:#f59e0b;" onclick="tubeSuperTip()">🎁 Super-Tip ₵5</button>' +
-                 '</div>' +
-                 '<div class="row" style="margin-bottom:0;">' +
-                   '<button type="button" class="pill" id="tubeLikeBtn" onclick="tubeToggleLike()">👍 Like (18)</button>' +
-                   '<button type="button" class="pill" onclick="tubeToggleComments()">💬 Comments</button>' +
-                   '<button type="button" class="pill" onclick="tubeSaveToQueue()">➕ Queue</button>' +
-                   '<button type="button" class="pill" onclick="tubeShareVideo()">📤 Share</button>' +
-                 '</div>' +
-                 '<div id="tubeCommentsBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #233047;">' +
-                   '<div id="tubeCommentList" style="max-height:110px;overflow-y:auto;margin-bottom:6px;font-size:11px;"></div>' +
-                   '<div class="row" style="margin-bottom:0;"><input id="tubeCommentIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="Add a public comment..." onkeydown="if(event.key===\'Enter\')tubeAddComment()" /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="tubeAddComment()">Post</button></div>' +
-                 '</div>' +
-               '</div>' +
-               '<div id="tubeQueueBox" style="margin-top:6px;"></div>' +
-             '</div>' +
-             '<div id="tubeMusicView" style="display:none;">' +
-               '<div class="feed-item" style="border-color:#f59e0b;background:linear-gradient(180deg,#111827,#0b111e);">' +
-                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                   '<span class="tag" style="background:rgba(239,68,68,0.2);color:#ef4444;" id="tvStageStatus">📺 TV MUSIC STAGE • STANDBY</span>' +
-                   '<span style="font-size:10px;color:#38bdf8;" id="tvApplauseTag">👏 0 • 0B DISK</span>' +
-                 '</div>' +
-                 '<input id="tvSongTitleIn" style="padding:7px;font-size:11.5px;margin-bottom:6px;" placeholder="Live Performance Title & Artist Name..." />' +
-                 '<div style="position:relative;border-radius:10px;overflow:hidden;background:#050811;margin-bottom:8px;">' +
-                   '<video id="tvMusicCam" autoplay playsinline muted style="width:100%;max-height:210px;object-fit:cover;display:none;"></video>' +
-                   '<div id="tvStageBanner" style="padding:18px 10px;text-align:center;"><div style="font-size:32px;">🎤🎸</div><strong style="font-size:12.5px;color:#f8fafc;display:block;margin-top:4px;">Live TV Performance Stage</strong><span style="font-size:10.5px;color:#94a3b8;">Tap Go Live to perform your music on camera &amp; mic</span></div>' +
-                 '</div>' +
-                 '<div class="row" style="margin-bottom:6px;">' +
-                   '<button type="button" class="btn-install" id="tvLiveBtn" onclick="toggleTvMusicLive()">🔴 Go Live</button>' +
-                   '<button type="button" class="btn-outline" onclick="flipTvMusicCam()">🔄 Flip</button>' +
-                   '<button type="button" class="btn-outline" id="tvRecBtn" onclick="toggleTvMusicRec()">🎥 Record Set</button>' +
-                   '<button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="stopTvMusicStage()">⏹️ End</button>' +
-                 '</div>' +
-                 '<div class="row" style="margin-bottom:0;">' +
-                   '<button type="button" class="pill" onclick="applaudTvArtist()">👏 Applaud</button>' +
-                   '<button type="button" class="pill" style="border-color:#f59e0b;color:#f59e0b;" onclick="tipTvStage(5)">🎁 Tip ₵5</button>' +
-                   '<button type="button" class="pill" style="border-color:#10b981;color:#10b981;" onclick="tipTvStage(20)">💎 VIP ₵20</button>' +
-                 '</div>' +
-                 '<div id="tvRecordedOut" style="margin-top:6px;"></div>' +
-               '</div>' +
-               '<div class="feed-item" style="border-color:#10b981;">' +
-                 '<span class="tag">🎵 GLOBAL MUSIC STUDIO • PUBLISH TRACK (0B DISK)</span>' +
-                 '<div class="row" style="margin-top:8px;margin-bottom:6px;">' +
-                   '<input id="musicTitleIn" style="margin-bottom:0;" placeholder="Track Title..." />' +
-                   '<input id="musicGenreIn" style="width:38%;margin-bottom:0;" placeholder="Genre (e.g. Highlife)" />' +
-                 '</div>' +
-                 '<div class="row" style="margin-bottom:0;">' +
-                   '<button type="button" class="btn-outline" onclick="document.getElementById(\'musicAudioFile\').click()">🎧 Select Audio</button>' +
-                   '<button type="button" class="btn-install" onclick="publishMusicTrack()">🚀 Publish Track</button>' +
-                 '</div>' +
-                 '<input type="file" id="musicAudioFile" accept="audio/*" style="display:none;" onchange="handleMusicUpload(event)" />' +
-                 '<div id="musicUploadTag" style="font-size:10px;color:#38bdf8;margin-top:5px;"></div>' +
-               '</div>' +
-               '<audio id="hubAudioPlayer" controls style="width:100%;margin-bottom:8px;display:none;"></audio>' +
-               '<div id="musicTrackList"></div>' +
-             '</div>' +
-             '<div id="tubeCultureView" style="display:none;">' +
-               '<div class="row" style="margin-bottom:8px;">' +
-                 '<button type="button" class="pill active" onclick="switchExhibitSub(\'CULTURE\',this)">🏛️ Culture</button>' +
-                 '<button type="button" class="pill" onclick="switchExhibitSub(\'PRODUCTS\',this)">🛍️ Products</button>' +
-                 '<button type="button" class="pill" onclick="switchExhibitSub(\'CREATORS\',this)">🎨 Creators</button>' +
-               '</div>' +
-               '<div class="feed-item" style="border-color:#f59e0b;">' +
-                 '<span class="tag" id="exhibitFormTag">🏛️ SUBMIT TO CULTURAL EXHIBITION</span>' +
-                 '<div class="row" style="margin-top:8px;margin-bottom:6px;">' +
-                   '<input id="cultTitleIn" style="margin-bottom:0;" placeholder="Exhibit, Product, or Creator Title..." />' +
-                   '<input id="exhibitPriceIn" type="number" style="width:32%;margin-bottom:0;" placeholder="₵ Price (opt)" />' +
-                 '</div>' +
-                 '<textarea id="cultDescIn" rows="2" placeholder="Description, craftsmanship, origin & specifications..."></textarea>' +
-                 '<div id="cultImgPreview" style="margin-bottom:6px;"></div>' +
-                 '<div class="row" style="margin-bottom:0;">' +
-                   '<button type="button" class="btn-outline" onclick="document.getElementById(\'cultImgFile\').click()">🖼️ Photo</button>' +
-                   '<button type="button" class="btn-install" id="exhibitPubBtn" onclick="publishCultureExhibit()">🚀 Exhibit Free</button>' +
-                 '</div>' +
-                 '<input type="file" id="cultImgFile" accept="image/*" style="display:none;" onchange="handleCultureImg(event)" />' +
-               '</div>' +
-               '<div id="cultureExhibitList"></div>' +
-             '</div>' +
-             '<div id="tubeStageView" style="display:none;">' +
-               '<div class="row" style="margin-bottom:8px;">' +
-                 '<button type="button" class="pill active" onclick="filterStageCat(\'ALL\',this)">All</button>' +
-                 '<button type="button" class="pill" onclick="filterStageCat(\'RIDDLE\',this)">🧩 Riddles</button>' +
-                 '<button type="button" class="pill" onclick="filterStageCat(\'POEM\',this)">📜 Poems</button>' +
-                 '<button type="button" class="pill" onclick="filterStageCat(\'COMEDY\',this)">😂 Comedy</button>' +
-                 '<button type="button" class="pill" onclick="filterStageCat(\'STORY\',this)">📖 Stories</button>' +
-               '</div>' +
-               '<div class="feed-item" style="border-color:#38bdf8;">' +
-                 '<span class="tag">🎭 STAGE &amp; FOLKLORE STUDIO • 0B DISK</span>' +
-                 '<div class="row" style="margin-top:8px;margin-bottom:6px;">' +
-                   '<select id="stageCatSel" style="width:36%;margin-bottom:0;padding:7px;font-size:11px;"><option value="RIDDLE">🧩 Riddle</option><option value="POEM">📜 Poem</option><option value="COMEDY">😂 Comedy</option><option value="STORY">📖 Story</option></select>' +
-                   '<input id="stageTitleIn" style="margin-bottom:0;" placeholder="Title..." />' +
-                 '</div>' +
-                 '<textarea id="stageBodyIn" rows="3" placeholder="Write your riddle, poem, comedy bit, or story..."></textarea>' +
-                 '<input id="stageAnswerIn" placeholder="Optional: Riddle Answer / Punchline (hidden until tapped)..." />' +
-                 '<button type="button" class="btn-install" style="width:100%;" onclick="publishStagePiece()">🎭 Publish to Stage</button>' +
-               '</div>' +
-               '<div id="stageFeedList"></div>' +
-             '</div>'
-      },
-      search: {
-        title:'🔍 ZorMeLo Search • Omni-Intelligence',
-        html:'<div class="row">' +
-               '<button type="button" class="pill active" onclick="setSearchMode(\'10PART\',this)">📘 10-Part</button>' +
-               '<button type="button" class="pill" onclick="setSearchMode(\'QUICK\',this)">⚡ Quick</button>' +
-               '<button type="button" class="pill" onclick="setSearchMode(\'CODE\',this)">💻 Code</button>' +
-               '<button type="button" class="pill" onclick="setSearchMode(\'TRADE\',this)">📊 Trade</button>' +
-               '<button type="button" class="pill" onclick="openMineralExplorer(this)">⛏️ Minerals</button>' +
-             '</div>' +
+        html:'' +
              '<div class="row">' +
                '<button type="button" class="btn-outline" style="padding:9px 9px;" onclick="voiceSearchQuery()" title="Voice Search">🎤</button>' +
                '<button type="button" class="btn-outline" style="padding:9px 9px;" onclick="document.getElementById(\'searchImgIn\').click()" title="Visual Camera Search">📷</button>' +
@@ -921,18 +515,22 @@
                '<input id="omniInput" style="margin-bottom:0;" placeholder="Ask anything, /wipe, or /faults..." onkeydown="if(event.key===\'Enter\')runOmniSearch()" />' +
                '<button type="button" class="btn-install" onclick="runOmniSearch()">🔍 Search</button>' +
              '</div>' +
-             '<div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px;">' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="quickSearchTopic(\'Organic Shea Butter Export\')">🌿 Shea Export</button>' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="quickSearchTopic(\'Solar Microgrid Systems\')">☀️ Solar Grid</button>' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="quickSearchTopic(\'WebRTC DTLS Encryption\')">🔐 WebRTC</button>' +
-               '<button type="button" class="pill" style="flex:0 0 auto;padding:4px 8px;font-size:10px;" onclick="quickSearchTopic(\'Zero-Disk RAM Architecture\')">⚡ 0B RAM</button>' +
-             '</div>' +
-             '<div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button type="button" class="btn-outline" style="padding:4px 9px;font-size:10.5px;border-color:#38bdf8;color:#38bdf8;" onclick="toggleSearchExpand(this)">⛶ Expand Answer Space</button></div><div id="uaiFormulaBanner" style="margin:8px 0;padding:10px;border:1px solid rgba(56,189,248,0.35);border-radius:10px;background:rgba(15,23,42,0.75);font-size:11px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="color:#fbbf24;font-weight:800;letter-spacing:0.5px;">⚡ U₁₀(Ai) STAR-TOPOLOGY OPERATOR</span><span id="uaiLiveFluxTag" style="color:#38bdf8;font-family:monospace;font-size:10px;">K=10 • Φ=READY</span></div><div style="font-family:monospace;font-size:10.5px;color:#e2e8f0;background:rgba(2,6,23,0.6);padding:6px 8px;border-radius:6px;border:1px solid rgba(245,158,11,0.25);margin-bottom:6px;overflow-x:auto;">U₁₀(Ai) = ⨁<sub>k=1..10</sub> D<sub>k</sub>( ∑ [γ·w<sub>i</sub> / (1+λL<sub>i</sub>)] · R←<sub>i</sub>(F→<sub>i</sub>(q)) )</div><div id="uaiSpokePills" style="display:flex;flex-wrap:wrap;gap:4px;"><span data-spoke="SCI" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₁ Sciences</span><span data-spoke="TEC" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₂ Tech & AI</span><span data-spoke="AGR" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₃ Agriculture</span><span data-spoke="HLT" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₄ Health</span><span data-spoke="ECO" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₅ Economy</span><span data-spoke="LAW" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₆ Law</span><span data-spoke="ENG" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₇ Energy</span><span data-spoke="PLT" style="padding:2px 6px;border-radius:4px;border:1px solid #334155;color:#94a3b8;font-size:9.5px;">w₈ Platforms</span></div></div><div id="searchRes"><div class="feed-item"><span class="tag">OMNI-SEARCH READY • GEMINI + TAVILY • 0B DISK</span>Select a research mode above, speak your query, or enter any topic for instant synthesis.</div></div>'
-      },
-      profile: {
-        title:'👤 Profile & Professional Work',
-        html:'<div class="feed-item" style="text-align:center;border-color:#10b981;">' +
-               '<div id="profAvatarWrap" style="width:92px;height:92px;border-radius:50%;border:2px solid #10b981;margin:0 auto 8px;overflow:hidden;background:#0b111e;display:flex;align-items:center;justify-content:center;font-size:36px;">👤</div>' +
+             '<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">' +
+        '<select id="zmlUnifiedModeDrop" onchange="handleZmlSearchDrop(this)" style="margin:0;padding:7px 8px;font-size:11px;font-weight:700;background:#0f172a;color:#10b981;border:1px solid #10b981;border-radius:8px;flex:1;">' +
+        '<option value="MODE:10-PART">📘 10-Part Plan</option>' +
+        '<option value="MODE:QUICK">⚡ Quick Answer</option>' +
+        '<option value="MODE:CODE">💻 Code Mode</option>' +
+        '<option value="MODE:TRADE">📊 Trade & Export</option>' +
+        '<option value="MODE:MINERAL">⛏️ Minerals Lab</option>' +
+        '<option value="PRESET:Organic Shea Butter Export">🌿 Preset: Shea Export</option>' +
+        '<option value="PRESET:Solar Microgrid Systems">☀️ Preset: Solar Grid</option>' +
+        '<option value="PRESET:WebRTC DTLS Encryption">🔐 Preset: WebRTC</option>' +
+        '<option value="PRESET:Zero-Disk RAM Architecture">⚡ Preset: 0B RAM</option>' +
+        '<option value="ACTION:EXPAND">⛶ Toggle Full Reader</option>' +
+        '</select>' +
+        '<button type="button" class="btn-outline" style="padding:7px 10px;font-size:11px;" onclick="toggleSearchExpand(this)">⛶ Reader</button>' +
+        '</div>' +
+
                '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;" id="profShaBadge">SHA-256 CREDENTIAL • 0B DISK</div>' +
                '<div class="row" style="justify-content:center;margin-bottom:8px;">' +
                  '<button type="button" class="btn-install" onclick="document.getElementById(\'profPicFile\').click()">📤 Upload Photo</button>' +
@@ -1883,6 +1481,19 @@ window.U_AI_MATH = {
       });
     } catch(e) {}
     return val;
+  }
+};
+
+window.handleZmlSearchDrop = function(sel) {
+  const val = sel.value || '';
+  if (val.startsWith('MODE:')) {
+    const m = val.slice(5);
+    if (typeof setSearchMode === 'function') setSearchMode(m);
+  } else if (val.startsWith('PRESET:')) {
+    if (typeof quickSearchTopic === 'function') quickSearchTopic(val.slice(7));
+  } else if (val === 'ACTION:EXPAND') {
+    if (typeof toggleSearchExpand === 'function') toggleSearchExpand();
+    sel.value = 'MODE:' + (typeof searchMode !== 'undefined' ? searchMode : '10-PART');
   }
 };
 
