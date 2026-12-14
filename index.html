@@ -7046,5 +7046,171 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 })();
 </script>
 
+
+<script>
+(function(){
+  window.izraiPulseCore1 = {
+    muted: false,
+    ccActive: false,
+    recog: null,
+    waveTimer: null,
+
+    init(){
+      const st = document.getElementById('zmlCallStatus');
+      if(!st || !st.parentNode || document.getElementById('pulseCore1Deck')) return;
+
+      const deck = document.createElement('div');
+      deck.id = 'pulseCore1Deck';
+      deck.style.cssText = 'margin-top:8px;padding:9px;background:#0b1220;border:1px solid #1e293b;border-radius:10px;color:#f8fafc;font-size:11px;';
+      deck.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:5px;flex-wrap:wrap;">'
+        + '<span style="font-weight:800;color:#10b981;">📡 PULSE API-01 · K=10 CALL & UTC FEED (100% FREE)</span>'
+        + '<span id="pulseQtBadge" style="font-family:monospace;font-size:10px;color:#f59e0b;">Q(t): 0.140 / 0.497</span>'
+        + '</div>'
+        + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">'
+        + '<button type="button" onclick="window.izraiPulseCore1.toggleMute()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎙️ Mute / Unmute</button>'
+        + '<button type="button" onclick="window.izraiPulseCore1.toggleDeafCC()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 Deaf CC (ISO 639)</button>'
+        + '<button type="button" onclick="window.izraiPulseCore1.endCall()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">⏹ End</button>'
+        + '</div>'
+        + '<canvas id="pulseWaveCanvas" width="320" height="32" style="width:100%;height:32px;background:#050811;border:1px solid #1e293b;border-radius:6px;display:block;margin-bottom:6px;"></canvas>'
+        + '<div id="pulseDeafCaptions" style="display:none;margin-bottom:7px;padding:6px 8px;background:#050811;border-left:2px solid #fbbf24;border-radius:5px;color:#fef08a;font-size:11px;">👂 Deaf CC Ready (ISO 639)...</div>'
+        + '<div style="border-top:1px solid #1e293b;padding-top:7px;margin-top:4px;">'
+        + '<div style="font-weight:700;color:#94a3b8;margin-bottom:4px;">⚡ Live UTC Pulse Alert & Embedded Call P2P Chat:</div>'
+        + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
+        + '<input id="pulseAlertIn" type="text" placeholder="Broadcast UTC Pulse alert or call chat note..." style="flex:1;background:#050811;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
+        + '<button type="button" onclick="window.izraiPulseCore1.postPulseItem()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '</div>'
+        + '<div id="pulseLiveFeedBox" style="max-height:130px;overflow-y:auto;"></div>'
+        + '</div>';
+
+      st.parentNode.insertBefore(deck, st.nextSibling);
+      this.restoreAlerts();
+      this.startTelemetry();
+    },
+
+    toggleMute(){
+      if(!window.zmlPulseStream) return;
+      this.muted = !this.muted;
+      window.zmlPulseStream.getAudioTracks().forEach(t => { t.enabled = !this.muted; });
+      const st = document.getElementById('zmlCallStatus');
+      if(st) st.textContent = this.muted ? '🔇 Microphone Muted (K=10 Audio Lane).' : '🎙️ Microphone Live (K=10 Audio Lane).';
+    },
+
+    toggleDeafCC(){
+      const box = document.getElementById('pulseDeafCaptions');
+      if(!box) return;
+      this.ccActive = !this.ccActive;
+      box.style.display = this.ccActive ? 'block' : 'none';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(this.ccActive && SR){
+        try {
+          this.recog = new SR();
+          this.recog.continuous = true;
+          this.recog.interimResults = true;
+          this.recog.onresult = function(e){
+            const txt = Array.from(e.results).map(r => r[0].transcript).join(' ');
+            box.textContent = '👂 [ISO 639 CC]: ' + txt;
+          };
+          this.recog.start();
+        } catch(e){
+          box.textContent = '👂 Deaf CC Visual Waveform Active.';
+        }
+      } else if(this.recog){
+        try { this.recog.stop(); } catch(e){}
+      }
+    },
+
+    endCall(){
+      if(window.zmlPulseStream){
+        window.zmlPulseStream.getTracks().forEach(t => t.stop());
+        window.zmlPulseStream = null;
+      }
+      const vid = document.getElementById('zmlPulseLocalVid');
+      if(vid) vid.srcObject = null;
+      if(this.recog){ try { this.recog.stop(); } catch(e){} }
+      const st = document.getElementById('zmlCallStatus');
+      if(st) st.textContent = '⏹ Pulse Call Ended · Zero-Disk RAM Buffer Cleared.';
+    },
+
+    postPulseItem(){
+      const inp = document.getElementById('pulseAlertIn');
+      const box = document.getElementById('pulseLiveFeedBox');
+      if(!inp || !box || !inp.value.trim()) return;
+      const iso = new Date().toISOString().slice(11, 19) + ' UTC';
+      const txt = inp.value.trim();
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:5px 7px;margin-bottom:4px;background:#050811;border-left:2px solid #10b981;border-radius:5px;font-size:11px;';
+      row.innerHTML = '<span style="color:#38bdf8;font-family:monospace;font-size:10px;">[' + iso + ']</span> ' + txt.replace(/</g, '&lt;');
+      box.prepend(row);
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('zml_pulse_alerts') || '[]');
+        saved.unshift({ iso: iso, text: txt });
+        localStorage.setItem('zml_pulse_alerts', JSON.stringify(saved.slice(0, 25)));
+      } catch(e){}
+
+      if(window.izraiPreserve) window.izraiPreserve('pulse_alert', 'utc', { iso: iso, text: txt });
+      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0], 25000);
+      if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance('Pulse alert: ' + txt));
+      }
+      inp.value = '';
+    },
+
+    restoreAlerts(){
+      const box = document.getElementById('pulseLiveFeedBox');
+      if(!box) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem('zml_pulse_alerts') || '[]');
+        saved.forEach(item => {
+          const row = document.createElement('div');
+          row.style.cssText = 'padding:5px 7px;margin-bottom:4px;background:#050811;border-left:2px solid #10b981;border-radius:5px;font-size:11px;';
+          row.innerHTML = '<span style="color:#38bdf8;font-family:monospace;font-size:10px;">[' + item.iso + ']</span> ' + item.text.replace(/</g, '&lt;');
+          box.appendChild(row);
+        });
+      } catch(e){}
+    },
+
+    startTelemetry(){
+      if(this.waveTimer) clearInterval(this.waveTimer);
+      this.waveTimer = setInterval(() => {
+        const badge = document.getElementById('pulseQtBadge');
+        if(badge && window.izraiCacheDeck){
+          badge.textContent = 'Q(t): ' + window.izraiCacheDeck.bufferRatio.toFixed(3) + ' / 0.497';
+        }
+        const cv = document.getElementById('pulseWaveCanvas');
+        if(!cv) return;
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const live = Boolean(window.zmlPulseStream);
+        const t = Date.now() / 180;
+        for(let i = 0; i < 32; i++){
+          const amp = live ? (6 + Math.abs(Math.sin(t + i * 0.45)) * 18) : 3;
+          ctx.fillStyle = live ? '#10b981' : '#334155';
+          ctx.fillRect(6 + i * 9.6, (32 - amp) / 2, 5, amp);
+        }
+      }, 250);
+    }
+  };
+
+  setTimeout(function(){
+    if(typeof window.startPulseCall === 'function' && !window.startPulseCall._k10Wrapped){
+      const _origCall = window.startPulseCall;
+      window.startPulseCall = async function(isVideo){
+        window.izraiPulseCore1.init();
+        if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0], 45000);
+        const res = await _origCall.apply(this, arguments);
+        if(document.body.classList.contains('deaf-mode') || localStorage.getItem('zml_deaf') === '1'){
+          if(!window.izraiPulseCore1.ccActive) window.izraiPulseCore1.toggleDeafCC();
+        }
+        return res;
+      };
+      window.startPulseCall._k10Wrapped = true;
+    }
+    window.izraiPulseCore1.init();
+  }, 450);
+})();
+</script>
+
 </body>
 </html>
