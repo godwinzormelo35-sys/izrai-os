@@ -320,6 +320,37 @@ window.addEventListener('DOMContentLoaded', function(){
   <link rel="preconnect" href="https://tavily.com" crossorigin />
   <link rel="preconnect" href="https://paystack.co" crossorigin />
   <script src="https://paystack.co"></script>
+<script>
+window.zmlAutoHeal = function() {
+  try {
+    if (typeof autoRestoreRamSession === 'function') autoRestoreRamSession();
+    if (typeof autoConnectAllKeys === 'function') autoConnectAllKeys(false);
+    if (typeof zmlCheckpointShield === 'function') zmlCheckpointShield();
+    const fb = document.getElementById('zmlGlobalFaultBar');
+    if (fb) fb.style.display = 'none';
+    document.querySelectorAll('.fault-banner, [id*="fault"]').forEach(el => {
+      if (el.id !== 'zmlGlobalFaultBar') el.style.display = 'none';
+    });
+  } catch (e) {}
+};
+
+window.addEventListener('unhandledrejection', function(ev) {
+  const msg = (ev && ev.reason && (ev.reason.message || String(ev.reason))) || 'Async Promise Rejection';
+  const gmt = new Date().toISOString().substring(11, 19) + ' GMT';
+  let bar = document.getElementById('zmlGlobalFaultBar');
+  if (!bar && document.body) {
+    bar = document.createElement('div');
+    bar.id = 'zmlGlobalFaultBar';
+    bar.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;z-index:99999;padding:10px 12px;border-radius:10px;background:rgba(127,29,29,0.96);border:1px solid #ef4444;color:#fecaca;font-family:monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);';
+    document.body.appendChild(bar);
+  }
+  if (bar) {
+    bar.style.display = 'flex';
+    bar.innerHTML = '<span>⚠️ [' + gmt + '] ASYNC FAULT: ' + msg.slice(0, 110) + '</span>' +
+      '<button type="button" onclick="window.zmlAutoHeal()" style="padding:5px 9px;border-radius:6px;border:1px solid #34d399;background:#064e3b;color:#34d399;font-weight:700;font-size:10.5px;white-space:nowrap;cursor:pointer;">🩺 Auto-Heal</button>';
+  }
+});
+</script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
