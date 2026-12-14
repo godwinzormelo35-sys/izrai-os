@@ -194,7 +194,7 @@
       alert('🎟️ New User Install Token Issued & Copied!\n\nToken: ' + token + '\n\nShare this token with the user to unlock app installation (Admin keys remain 100% hidden).');
     }
 
-    let zmlUserSignedIn = false;
+    let zmlUserSignedIn = (localStorage.getItem('ZML_SIGNED_IN') === '1'); try { localStorage.removeItem('ZML_SIGNED_IN'); } catch(e) {}
 
     function showZmlSignInGate(msg){
       const gate = document.getElementById('zmlAuthGate');
@@ -219,7 +219,7 @@
         return alert('✕ Invalid Install Token. Request an official ZML-TK-* token from ZorMeLo.');
       }
       userProfile.name = nameVal;
-      zmlUserSignedIn = true;
+      zmlUserSignedIn = true; try { localStorage.setItem('ZML_SIGNED_IN', '1'); } catch(e) {}
       document.getElementById('authTokenIn').value = '';
       document.getElementById('zmlAuthGate').style.display = 'none';
       if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
@@ -236,7 +236,7 @@
       } catch(e) {}
       if(typeof sha256AtomicWipe === 'function') sha256AtomicWipe();
       window.name = '';
-      zmlUserSignedIn = false;
+      zmlUserSignedIn = false; try { localStorage.removeItem('ZML_SIGNED_IN'); } catch(e) {}
       zmlInstallAuthorized = false;
       isAdmin = false;
       userProfile.name = 'Guest Operator';
