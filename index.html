@@ -5917,18 +5917,19 @@ window.runU10Search = function() {
 <script>
 (function(){
   const CACHE_LANES = [
-    'C1 Pulse Cache',
-    'C2 World Cache',
-    'C3 Direct Cache',
-    'C4 Talk Cache',
-    'C5 Share Cache',
-    'C6 Tube Cache',
-    'C7 Search Cache'
+    'C1 Pulse (Free)',
+    'C2 World (Free)',
+    'C3 Direct (Free)',
+    'C4 Talk (Stream)',
+    'C5 Share (Free)',
+    'C6 Tube (Video)',
+    'C7 Omni (Burst)'
   ];
 
   const DB_NAME = 'IzraiPreservationVault';
   let dbRef = null;
   let preservedCount = Number(localStorage.getItem('zml_preserved_count') || 0);
+  let freeEventsProtected = Number(localStorage.getItem('zml_free_protected') || 0);
 
   function initVaultDB(){
     if(!window.indexedDB) return;
@@ -5952,10 +5953,13 @@ window.runU10Search = function() {
   initVaultDB();
 
   window.izraiPreserve = function(type, key, payload){
+    const isOnline = navigator.onLine !== false;
     const id = type + ':' + key + ':' + Date.now();
-    const entry = { id, type, key, payload, ts: new Date().toISOString() };
+    const entry = { id, type, key, payload, synced: isOnline, ts: new Date().toISOString() };
     const activeCache = deck.caches.find(c => c.active) || deck.caches[0];
     activeCache.cache.set(id, entry);
+    freeEventsProtected++;
+    localStorage.setItem('zml_free_protected', String(freeEventsProtected));
     if(dbRef){
       try {
         const tx = dbRef.transaction('records', 'readwrite');
@@ -5969,14 +5973,34 @@ window.runU10Search = function() {
     return entry;
   };
 
+  window.addEventListener('online', function(){
+    if(!dbRef) return;
+    try {
+      const tx = dbRef.transaction('records', 'readwrite');
+      const store = tx.objectStore('records');
+      store.openCursor().onsuccess = function(e){
+        const cur = e.target.result;
+        if(cur){
+          if(cur.value && cur.value.synced === false){
+            cur.value.synced = true;
+            cur.update(cur.value);
+          }
+          cur.continue();
+        }
+      };
+    } catch(err){}
+  });
+
   const _origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(k, v){
     _origSetItem(k, v);
-    if(k && !k.startsWith('zml_preserved') && /prof|post|file|vault|user|bio|avatar|msg/i.test(k)){
+    if(k && !k.startsWith('zml_') && /prof|post|file|vault|user|bio|avatar|msg|chat|direct/i.test(k)){
+      freeEventsProtected++;
+      localStorage.setItem('zml_free_protected', String(freeEventsProtected));
       if(dbRef){
         try {
           const tx = dbRef.transaction('records', 'readwrite');
-          tx.objectStore('records').put({ id: 'ls:' + k, type: 'profile_state', key: k, payload: v, ts: new Date().toISOString() });
+          tx.objectStore('records').put({ id: 'ls:' + k, type: 'free_user_data', key: k, payload: v, synced: navigator.onLine !== false, ts: new Date().toISOString() });
         } catch(err){}
       }
     }
@@ -5992,6 +6016,12 @@ window.runU10Search = function() {
     watermark: 0.497,
     cooldownMs: 12000,
     lastHighTs: 0,
+    freeExceptionUntil: 0,
+    momoGraceUntil: 0,
+    freePreviewStart: 0,
+    freePreviewLimitMs: 45000,
+    detectedGHS: 0,
+    tierLabel: 'FREE (PROFILES/POSTS/MSG)',
     caches: CACHE_LANES.map((name, i) => ({
       id: i + 1,
       name,
@@ -6000,6 +6030,34 @@ window.runU10Search = function() {
       cache: new Map(),
       ops: 0
     })),
+
+    readLiveGHS(){
+      let ghs = 0;
+      if(typeof window.walletGHS === 'number' && !isNaN(window.walletGHS)){
+        ghs = window.walletGHS;
+      } else {
+        const el = document.getElementById('balGHS');
+        if(el){
+          const parsed = parseFloat(String(el.textContent || '0').replace(/[^0-9.]/g, ''));
+          if(!isNaN(parsed)) ghs = parsed;
+        }
+      }
+      this.detectedGHS = Math.max(0, Number(ghs.toFixed(2)));
+      return this.detectedGHS;
+    },
+
+    grantFreeException(laneIndices, holdMs){
+      const until = Date.now() + (holdMs || 25000);
+      this.freeExceptionUntil = Math.max(this.freeExceptionUntil, until);
+      (laneIndices || [0, 1, 2, 4]).forEach(idx => {
+        if(this.caches[idx]) this.caches[idx].active = true;
+      });
+      freeEventsProtected++;
+    },
+
+    grantMomoCheckoutGrace(){
+      this.momoGraceUntil = Date.now() + 30000;
+    },
 
     estimatePopulation(){
       const peers = (window.p2pPeers && window.p2pPeers.size) ? window.p2pPeers.size : 0;
@@ -6013,6 +6071,27 @@ window.runU10Search = function() {
 
     evaluateScaling(){
       this.estimatePopulation();
+      const ghs = this.readLiveGHS();
+      const now = Date.now();
+      const activeMedia = Array.from(document.querySelectorAll('video, audio')).some(m => !m.paused && !m.ended && m.readyState > 2);
+
+      // Determine Paid Tier Cap & Label from live GHS balance
+      let paidCap = 2;
+      if(ghs >= 100){
+        paidCap = 7;
+        this.tierLabel = 'PAID PRO+ (₵' + ghs.toFixed(0) + ' · 7-CACHE)';
+      } else if(ghs >= 20){
+        paidCap = 6;
+        this.tierLabel = 'PAID CREATOR (₵' + ghs.toFixed(0) + ' · 6-CACHE)';
+      } else if(ghs >= 1){
+        paidCap = 4;
+        this.tierLabel = 'PAID STREAM (₵' + ghs.toFixed(0) + ' · 4-CACHE)';
+      } else {
+        paidCap = 2;
+        this.tierLabel = 'FREE (PROFILES/POSTS/MSG)';
+      }
+
+      // Base elastic demand from population & buffer watermark
       let needed = 1;
       if(this.population >= 420 || this.bufferRatio >= 0.43) needed = 7;
       else if(this.population >= 280 || this.bufferRatio >= 0.36) needed = 6;
@@ -6021,12 +6100,38 @@ window.runU10Search = function() {
       else if(this.population >= 45  || this.bufferRatio >= 0.16) needed = 3;
       else if(this.population >= 25  || this.bufferRatio >= 0.13) needed = 2;
 
-      const now = Date.now();
-      const currentActive = this.caches.filter(c => c.active).length;
-
-      if(needed > currentActive){
-        this.lastHighTs = now;
+      // Apply Paid Cap unless High Density Emergency Override is triggered
+      const highDensityEmergency = (this.population >= 170 || this.bufferRatio >= 0.29);
+      if(!highDensityEmergency){
+        needed = Math.min(needed, paidCap);
       }
+
+      // Paid Active Playback: Keep Talk (C4) & Tube (C6) locked ON while streaming & meter GHS gently
+      if(activeMedia){
+        if(ghs >= 1 || now < this.momoGraceUntil){
+          this.caches[3].active = true; // C4 Talk Stream Cache
+          if(ghs >= 20 || now < this.momoGraceUntil) this.caches[5].active = true; // C6 Tube Video Cache
+          this.lastHighTs = now;
+          if(ghs > 0 && typeof window.walletGHS === 'number'){
+            window.walletGHS = Math.max(0, Number((window.walletGHS - 0.02).toFixed(2)));
+            if(typeof window.syncWalletUI === 'function' && Math.floor(now / 1000) % 5 === 0){
+              window.syncWalletUI();
+            }
+          }
+        } else {
+          // Free 45s preview grace window for GHS 0 users
+          if(!this.freePreviewStart) this.freePreviewStart = now;
+          if(now - this.freePreviewStart < this.freePreviewLimitMs){
+            this.caches[3].active = true;
+            this.tierLabel = 'FREE STREAM PREVIEW (' + Math.ceil((this.freePreviewLimitMs - (now - this.freePreviewStart)) / 1000) + 's)';
+          }
+        }
+      } else {
+        this.freePreviewStart = 0;
+      }
+
+      const currentActive = this.caches.filter(c => c.active).length;
+      if(needed > currentActive) this.lastHighTs = now;
 
       this.caches.forEach((ce, idx) => {
         if(!this.autoMode && ce.manualOverride !== null){
@@ -6034,7 +6139,11 @@ window.runU10Search = function() {
           return;
         }
         if(this.autoMode){
-          const wantOn = idx < needed;
+          // Free Exception: C1, C2, C3 (Direct Msg), C5 (Share/Posts) stay active during free user activity
+          const isFreeActivitySlot = (now < this.freeExceptionUntil) && (idx === 0 || idx === 1 || idx === 2 || idx === 4);
+          const isPaidMediaSlot = activeMedia && ((idx === 3 && (ghs >= 1 || now < this.momoGraceUntil)) || (idx === 5 && (ghs >= 20 || now < this.momoGraceUntil)));
+          const wantOn = (idx < needed) || isFreeActivitySlot || isPaidMediaSlot;
+
           if(wantOn && !ce.active){
             ce.active = true;
           } else if(!wantOn && ce.active && (now - this.lastHighTs > this.cooldownMs)){
@@ -6089,16 +6198,17 @@ window.runU10Search = function() {
       }
 
       const activeCacheCount = this.caches.filter(c => c.active).length;
+      const netType = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : '4G';
       const modeBadge = this.autoMode
-        ? '<span style="background:#064e3b;color:#10b981;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">AUTO CACHE DENSITY</span>'
+        ? '<span style="background:#064e3b;color:#10b981;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">AUTO GHS + FREE EXCEPTIONS</span>'
         : '<span style="background:#78350f;color:#fbbf24;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;">MANUAL CACHE OVERRIDE</span>';
 
       let btnsHtml = '';
       this.caches.forEach((ce, idx) => {
         const bg = ce.active ? '#065f46' : '#1e293b';
         const bd = ce.active ? '#10b981' : '#334155';
-        const dot = ce.active ? '🟢 CACHE ON' : '⚫ CACHE OFF';
-        btnsHtml += '<button type="button" onclick="window.izraiCacheDeck.toggleCacheEngine(' + idx + ')" style="background:' + bg + ';border:1px solid ' + bd + ';color:#f8fafc;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;">'
+        const dot = ce.active ? '🟢 ON' : '⚫ OFF';
+        btnsHtml += '<button type="button" onclick="window.izraiCacheDeck.toggleCacheEngine(' + idx + ')" style="background:' + bg + ';border:1px solid ' + bd + ';color:#f8fafc;border-radius:8px;padding:7px 8px;font-size:10.5px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;">'
           + '<span>' + ce.name + '</span>'
           + '<span style="font-size:9.5px;">' + dot + '</span>'
           + '</button>';
@@ -6106,18 +6216,19 @@ window.runU10Search = function() {
 
       panel.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">'
-        + '<div style="font-size:12px;font-weight:800;letter-spacing:0.3px;">⚡ CORE7 LOCKED (7/7) · 7 CACHE ENGINES</div>'
+        + '<div style="font-size:12px;font-weight:800;letter-spacing:0.3px;">⚡ CORE7 (7/7) · AUTO-GHS CACHE ENGINE</div>'
         + '<div>' + modeBadge + '</div>'
         + '</div>'
-        + '<div id="zml7TelemetryLine" style="font-size:10.5px;color:#94a3b8;background:#060a12;border:1px solid #1e293b;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-family:monospace;line-height:1.45;">'
-        + 'CORE: <b style="color:#10b981;">7/7 LOCKED (K=' + this.engineConstant + ')</b> · CACHE: <b style="color:#34d399;">' + activeCacheCount + '/7 ON</b><br/>'
-        + 'POP: <b style="color:#38bdf8;">' + this.population + '</b> · Q(t): <b style="color:#f59e0b;">' + this.bufferRatio.toFixed(3) + '</b>/' + this.watermark + ' · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>'
+        + '<div id="zml7TelemetryLine" style="font-size:10.5px;color:#94a3b8;background:#060a12;border:1px solid #1e293b;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-family:monospace;line-height:1.5;">'
+        + 'CORE: <b style="color:#10b981;">7/7 LOCKED (K=' + this.engineConstant + ')</b> · CACHE: <b style="color:#34d399;">' + activeCacheCount + '/7 ON</b> · NET: <b style="color:#38bdf8;">' + netType + '</b><br/>'
+        + 'TIER: <b style="color:#fbbf24;">' + this.tierLabel + '</b><br/>'
+        + 'POP: <b style="color:#38bdf8;">' + this.population + '</b> · Q(t): <b style="color:#f59e0b;">' + this.bufferRatio.toFixed(3) + '</b>/' + this.watermark + ' · FREE SAVED: <b style="color:#10b981;">' + freeEventsProtected + '</b> · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>'
         + '</div>'
         + '<canvas id="zml7LiveCanvas" width="340" height="92" style="width:100%;height:92px;background:#050811;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:8px;"></canvas>'
         + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">' + btnsHtml + '</div>'
         + '<div style="display:flex;gap:6px;">'
-        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">↺ Auto 1-2 Cache / Elastic 7</button>'
-        + '<button type="button" onclick="window.izraiCacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
+        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">↺ Auto GHS + Free Rules</button>'
+        + '<button type="button" onclick="window.izraiCacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
         + '</div>';
     },
 
@@ -6133,7 +6244,6 @@ window.runU10Search = function() {
 
       this.caches.forEach((ce, i) => {
         const x = 12 + i * laneW;
-        // Top strip: Core Engine permanently locked ON (Constant = 10)
         ctx.fillStyle = 'rgba(56,189,248,0.25)';
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 1;
@@ -6143,24 +6253,24 @@ window.runU10Search = function() {
         ctx.font = 'bold 8px monospace';
         ctx.fillText('E' + ce.id + ':ON', x + 7, 15);
 
-        // Bottom bar: Cache Engine (2 ON / 5 Standby elastic)
+        const isPaidLane = (i === 3 || i === 5 || i === 6);
         const barH = ce.active ? 42 : 16;
         const y = h - 20 - barH;
-        ctx.fillStyle = ce.active ? 'rgba(16,185,129,0.22)' : 'rgba(51,65,85,0.25)';
-        ctx.strokeStyle = ce.active ? '#10b981' : '#334155';
+        ctx.fillStyle = ce.active ? (isPaidLane ? 'rgba(251,191,36,0.22)' : 'rgba(16,185,129,0.22)') : 'rgba(51,65,85,0.25)';
+        ctx.strokeStyle = ce.active ? (isPaidLane ? '#fbbf24' : '#10b981') : '#334155';
         ctx.lineWidth = 1.2;
         ctx.fillRect(x + 3, y, laneW - 8, barH);
         ctx.strokeRect(x + 3, y, laneW - 8, barH);
 
         if(ce.active){
           const pulseY = y + barH - (((t + i * 0.7) % 1) * barH);
-          ctx.fillStyle = '#34d399';
+          ctx.fillStyle = isPaidLane ? '#fcd34d' : '#34d399';
           ctx.beginPath();
           ctx.arc(x + (laneW - 2) / 2, pulseY, 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.fillStyle = ce.active ? '#10b981' : '#64748b';
+        ctx.fillStyle = ce.active ? (isPaidLane ? '#fbbf24' : '#10b981') : '#64748b';
         ctx.font = 'bold 9px monospace';
         ctx.fillText('C' + ce.id, x + 11, h - 7);
       });
@@ -6176,13 +6286,45 @@ window.runU10Search = function() {
     }
   };
 
+  // Automatic Free-Exception Triggers for Profiles, Posts, Direct Messages & MoMo Grace
+  document.addEventListener('click', function(e){
+    const txt = (e.target && e.target.innerText) ? e.target.innerText.toLowerCase() : '';
+    if(/post|share|publish|profile|bio|avatar|msg|message|send|chat|direct/.test(txt)){
+      deck.grantFreeException([0, 1, 2, 4], 25000);
+    }
+    if(/momo|pay|topup|top up|vault|ghs|₵/.test(txt)){
+      deck.grantMomoCheckoutGrace();
+    }
+  }, true);
+
+  document.addEventListener('input', function(e){
+    if(e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')){
+      deck.grantFreeException([0, 1, 2, 4], 20000);
+    }
+  }, true);
+
+  // Hook existing syncWalletUI() so any GHS payment immediately updates cache scaling
+  setTimeout(function(){
+    if(typeof window.syncWalletUI === 'function' && !window.syncWalletUI._zmlHooked){
+      const _origSyncWallet = window.syncWalletUI;
+      window.syncWalletUI = function(){
+        _origSyncWallet.apply(this, arguments);
+        deck.evaluateScaling();
+        deck.renderAdminControls();
+      };
+      window.syncWalletUI._zmlHooked = true;
+    }
+  }, 500);
+
   setInterval(function(){
     deck.evaluateScaling();
     const tel = document.getElementById('zml7TelemetryLine');
     if(tel){
       const activeCacheCount = deck.caches.filter(c => c.active).length;
-      tel.innerHTML = 'CORE: <b style="color:#10b981;">7/7 LOCKED (K=' + deck.engineConstant + ')</b> · CACHE: <b style="color:#34d399;">' + activeCacheCount + '/7 ON</b><br/>'
-        + 'POP: <b style="color:#38bdf8;">' + deck.population + '</b> · Q(t): <b style="color:#f59e0b;">' + deck.bufferRatio.toFixed(3) + '</b>/' + deck.watermark + ' · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>';
+      const netType = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : '4G';
+      tel.innerHTML = 'CORE: <b style="color:#10b981;">7/7 LOCKED (K=' + deck.engineConstant + ')</b> · CACHE: <b style="color:#34d399;">' + activeCacheCount + '/7 ON</b> · NET: <b style="color:#38bdf8;">' + netType + '</b><br/>'
+        + 'TIER: <b style="color:#fbbf24;">' + deck.tierLabel + '</b><br/>'
+        + 'POP: <b style="color:#38bdf8;">' + deck.population + '</b> · Q(t): <b style="color:#f59e0b;">' + deck.bufferRatio.toFixed(3) + '</b>/' + deck.watermark + ' · FREE SAVED: <b style="color:#10b981;">' + freeEventsProtected + '</b> · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>';
     }
     deck.drawCanvas();
   }, 1000);
