@@ -107,13 +107,13 @@
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = 96;
-        canvas.height = 96;
+        canvas.width = 180;
+        canvas.height = 180;
         const ctx = canvas.getContext('2d');
         const minSide = Math.min(img.width, img.height);
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 96, 96);
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 180, 180);
         cb(canvas.toDataURL('image/jpeg', 0.85));
       };
       img.src = reader.result;
@@ -121,7 +121,53 @@
     reader.readAsDataURL(file);
   }
 
+  
+  function injectHomeLauncherProfileCard() {
+    if (document.getElementById("core7HomeProfileHero")) return;
+    const pulseEl = Array.from(document.querySelectorAll("*")).find(
+      el => el.children.length === 0 && el.textContent.trim() === "ZorMeLo Pulse"
+    );
+    const pulseCard = pulseEl ? pulseEl.closest("div[onclick], button, a, div[style*=\"border\"]") : null;
+    if (!pulseCard || !pulseCard.parentElement) return;
+
+    const hero = document.createElement("div");
+    hero.id = "core7HomeProfileHero";
+    hero.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0f172a,#0b1324);border:1px solid #38bdf8;border-radius:14px;padding:10px 12px;margin-bottom:10px;cursor:pointer;";
+    hero.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div class="core7-universal-avatar-slot" data-size="46">${avatarHtml(46)}</div>
+        <div style="min-width:0;">
+          <div class="core7-universal-name-slot" style="font-size:13.5px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${profile.name}</div>
+          <div style="font-size:10.5px;color:#38bdf8;">${profile.handle} · Tap to set Profile Picture</div>
+        </div>
+      </div>
+      <span style="background:#0284c7;color:#fff;border-radius:8px;padding:5px 9px;font-size:10.5px;font-weight:700;flex-shrink:0;">📸 Photo</span>
+    `;
+
+    const fileInp = document.createElement("input");
+    fileInp.type = "file";
+    fileInp.accept = "image/*";
+    fileInp.style.display = "none";
+    hero.appendChild(fileInp);
+
+    hero.onclick = () => fileInp.click();
+    fileInp.onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      compressAvatarFile(f, (dataUrl) => {
+        profile.avatar = dataUrl;
+        const newName = prompt("Enter your Display Name:", profile.name);
+        if (newName && newName.trim()) profile.name = newName.trim();
+        saveProfile();
+        if (window.sweepAllSevenCores) window.sweepAllSevenCores(false);
+      });
+    };
+
+    pulseCard.parentElement.insertBefore(hero, pulseCard);
+  }
+
   function syncAllAvatars() {
+    document.querySelectorAll(".core7-universal-avatar-slot").forEach(slot => { const sz = Number(slot.dataset.size) || 32; slot.innerHTML = avatarHtml(sz); });
     document.querySelectorAll('.core7-universal-avatar-slot').forEach(slot => {
       slot.innerHTML = avatarHtml(30);
     });
@@ -460,6 +506,15 @@
       if (item.dataset.core7PostBound) return;
       item.dataset.core7PostBound = '1';
 
+      if (!item.querySelector(".core7-post-avatar-badge") && /You|Core7|Global Edge|@core7|SHA256|STREAMTALK|PULSE|WORLD/i.test(item.textContent)) {
+        const badge = document.createElement("div");
+        badge.className = "core7-post-avatar-badge";
+        badge.style.cssText = "display:flex;align-items:center;gap:6px;margin-bottom:4px;";
+        badge.innerHTML = `<span class="core7-universal-avatar-slot" data-size="22">${avatarHtml(22)}</span><span class="core7-universal-name-slot" style="font-size:10.5px;font-weight:700;color:#38bdf8;">${profile.name}</span>`;
+        item.insertBefore(badge, item.firstChild);
+      }
+
+
       const actionWrap = document.createElement('div');
       actionWrap.style.cssText = 'display:flex;gap:5px;justify-content:flex-end;margin-top:4px;align-items:center;';
 
@@ -504,6 +559,7 @@
 
   function runCoreIdentityPass() {
     injectGlobalAlignmentCSS();
+    injectHomeLauncherProfileCard();
     injectUniversalCoreHeader();
     wrapProSuitesInDropdownBox();
     attachUniversalPostControls();
