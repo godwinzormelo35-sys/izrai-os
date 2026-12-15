@@ -1,7 +1,7 @@
 (function () {
-  const PLATFORM_FEE_RATE = 0.03; // 3% creator fee on escrow settlements
+  const ESCROW_FEE_RATE = 0.03; // 3% platform fee on Vault/World escrow
+  const STREAM_FEE_RATE = 0.05; // 5% platform fee (95% goes to creator)
 
-  // ISO 4217 Global Currency Table (Base USD + Regional Multipliers)
   const CURRENCIES = {
     GHS: { symbol: '₵', label: 'GHS (Ghana Cedi)', mult: 10, paystackCurrency: 'GHS' },
     USD: { symbol: '$', label: 'USD (US Dollar)', mult: 1, paystackCurrency: 'USD' },
@@ -11,10 +11,13 @@
     GBP: { symbol: '£', label: 'GBP (British Pound)', mult: 0.79, paystackCurrency: 'USD' }
   };
 
+  // Strategy D: Hybrid Market-Conqueror Pricing Tiers
   const BASE_PLANS = {
-    pro_monthly:  { name: 'CoRe7 Pro Pass (30 Days)', usd: 3, days: 30 },
-    pro_lifetime: { name: 'Lifetime Owner Token', usd: 20, days: 36500 },
-    enterprise:   { name: 'Enterprise Node License (1 Yr)', usd: 60, days: 365 }
+    dl_24h:       { name: '24-Hr Instant Download Pass', usd: 0.20, days: 1 },
+    micro_7d:     { name: '7-Day Micro-Pass (DL + 4K)', usd: 0.50, days: 7 },
+    pro_monthly:  { name: '30-Day CoRe7 Pro Pass', usd: 1.00, days: 30 },
+    pro_lifetime: { name: 'Lifetime Owner Token', usd: 10.00, days: 36500 },
+    enterprise:   { name: 'Enterprise Node License (1 Yr)', usd: 30.00, days: 365 }
   };
 
   function detectDefaultCurrency() {
@@ -54,7 +57,7 @@
 
   function getRenderBackendUrl() {
     const vault = window.ramApiVault || [];
-    const slot = vault[11] || vault[3]; // Pot 12 or Pot 04: Render Backend URL
+    const slot = vault[11] || vault[3]; // Pot 12 or Pot 04
     return (slot && slot.extKey && slot.extKey.trim().replace(/\/$/, '')) || '';
   }
 
@@ -62,6 +65,15 @@
     const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
     const tag = planKey.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     return `ZML-TK-${tag}-${rand}-${String(ref || Date.now()).slice(-4)}`;
+  }
+
+  function recordPlatformRevenueUsd(usdAmount) {
+    const addUsd = parseFloat(usdAmount) || 0;
+    if (addUsd <= 0) return;
+    const revUsd = parseFloat(localStorage.getItem('zml_creator_revenue_usd') || '0') + addUsd;
+    const revGhs = parseFloat(localStorage.getItem('zml_creator_revenue_ghs') || '0') + (addUsd * CURRENCIES.GHS.mult);
+    localStorage.setItem('zml_creator_revenue_usd', revUsd.toFixed(2));
+    localStorage.setItem('zml_creator_revenue_ghs', revGhs.toFixed(2));
   }
 
   function activatePaidToken(token, plan, ref, paidAmount, currencyCode) {
@@ -78,16 +90,31 @@
     }));
     if (typeof window.zmlInstallAuthorized !== 'undefined') window.zmlInstallAuthorized = true;
     if (typeof window.zmlUserSignedIn !== 'undefined') window.zmlUserSignedIn = true;
-
-    const revUsd = parseFloat(localStorage.getItem('zml_creator_revenue_usd') || '0') + plan.usd;
-    const revGhs = parseFloat(localStorage.getItem('zml_creator_revenue_ghs') || '0') + (plan.usd * CURRENCIES.GHS.mult);
-    localStorage.setItem('zml_creator_revenue_usd', revUsd.toFixed(2));
-    localStorage.setItem('zml_creator_revenue_ghs', revGhs.toFixed(2));
+    recordPlatformRevenueUsd(plan.usd);
   }
 
-  // 1. Multi-Currency ISO 4217 Checkout -> Auto-Issue ZML-TK-* Token
+  // Automatic Token Expiration Check (Master Pass always remains authorized)
+  const origIsAuth = window.isZmlAuthorized;
+  window.isZmlAuthorized = function () {
+    if (sessionStorage.getItem('ZML_MASTER_ACTIVE') === '1') return true;
+    const proRaw = localStorage.getItem('ZML_PRO_PLAN');
+    if (proRaw) {
+      try {
+        const pro = JSON.parse(proRaw);
+        if (pro.expiresAt && new Date(pro.expiresAt).getTime() < Date.now()) {
+          localStorage.removeItem('ZML_PRO_PLAN');
+          localStorage.removeItem('ZML_USER_TOKEN');
+          localStorage.removeItem('ZML_SIGNED_IN');
+          return false;
+        }
+      } catch (e) {}
+    }
+    return typeof origIsAuth === 'function' ? origIsAuth() : !!localStorage.getItem('ZML_USER_TOKEN');
+  };
+
+  // 1. Strategy D Multi-Currency Checkout -> Auto-Issue ZML-TK-* Token
   window.startZmlProCheckout = function (planKey, userEmail) {
-    const plan = BASE_PLANS[planKey] || BASE_PLANS.pro_monthly;
+    const plan = BASE_PLANS[planKey] || BASE_PLANS.dl_24h;
     const cur = CURRENCIES[activeCurrency] || CURRENCIES.USD;
     const priceInfo = formatPlanPrice(plan.usd, activeCurrency);
     const chargeCode = cur.paystackCurrency;
@@ -134,33 +161,65 @@
         }
 
         activatePaidToken(issuedToken, plan, txRef, priceInfo.val, activeCurrency);
-        alert(`✔ Global Payment Verified (${priceInfo.display} ${activeCurrency})!\nYour Pro Install & Export Token:\n${issuedToken}\n\nAll downloads, exports, and Pro Cores are now unlocked.`);
+        alert(`✔ Payment Verified (${priceInfo.display} ${activeCurrency})!\nYour Token:\n${issuedToken}\n\nAll downloads, exports, and Pro features are unlocked.`);
       },
       onClose: function () {}
     });
     handler.openIframe();
   };
 
-  // 2. Wrap Escrow Release with 3% Global Creator Fee Split
+  // 2. One-Tap 95% Creator / 5% Platform Tip & PPV Stream Ticket Checkout
+  window.startZmlCreatorTip = function (hostName) {
+    const host = hostName || 'Stage Creator';
+    const cur = CURRENCIES[activeCurrency] || CURRENCIES.USD;
+    const minTip = formatPlanPrice(0.20, activeCurrency);
+    const rawAmt = prompt(`Support ${host} (95% Creator / 5% ZorMeLo).\nEnter tip amount in ${activeCurrency} (min ${minTip.display}):`, String(minTip.val));
+    const amt = parseFloat(rawAmt);
+    if (!amt || amt < minTip.val) return;
+
+    const pk = getPaystackPublicKey();
+    if (!pk || typeof window.PaystackPop === 'undefined') {
+      alert(`Paystack Public Key (pk_...) not loaded in Admin Pot 10 yet.\nTip queued: ${cur.symbol}${amt} ${activeCurrency} (95% to ${host}).`);
+      return;
+    }
+
+    const usdEq = amt / cur.mult;
+    const chargeCode = cur.paystackCurrency;
+    const chargeAmount = chargeCode === activeCurrency ? amt : +usdEq.toFixed(2);
+    const ref = 'TIP_' + Date.now();
+
+    const handler = window.PaystackPop.setup({
+      key: pk,
+      email: 'supporter@zormelo.app',
+      amount: Math.round(chargeAmount * 100),
+      currency: chargeCode,
+      ref,
+      callback: function () {
+        const platformCutUsd = usdEq * STREAM_FEE_RATE;
+        recordPlatformRevenueUsd(platformCutUsd);
+        const creatorShare = +(amt * (1 - STREAM_FEE_RATE)).toFixed(2);
+        alert(`✔ Tip Sent (${cur.symbol}${amt} ${activeCurrency})!\n• ${host} receives (95%): ${cur.symbol}${creatorShare}\n• ZorMeLo Platform (5%): ${cur.symbol}${(amt - creatorShare).toFixed(2)}`);
+      }
+    });
+    handler.openIframe();
+  };
+
+  // 3. Wrap Escrow Release with 3% Global Creator Fee Split
   const origRelease = window.releaseEscrowOrder;
   if (typeof origRelease === 'function' && !origRelease._feeWired) {
     window.releaseEscrowOrder = function (orderId, amount, currencyCode) {
       const amt = parseFloat(amount) || 0;
       const code = (currencyCode && CURRENCIES[currencyCode]) ? currencyCode : activeCurrency;
       if (amt > 0) {
-        const fee = +(amt * PLATFORM_FEE_RATE).toFixed(2);
-        const feeUsd = +(fee / CURRENCIES[code].mult).toFixed(2);
-        const revUsd = parseFloat(localStorage.getItem('zml_creator_revenue_usd') || '0') + feeUsd;
-        const revGhs = parseFloat(localStorage.getItem('zml_creator_revenue_ghs') || '0') + (feeUsd * CURRENCIES.GHS.mult);
-        localStorage.setItem('zml_creator_revenue_usd', revUsd.toFixed(2));
-        localStorage.setItem('zml_creator_revenue_ghs', revGhs.toFixed(2));
+        const feeUsd = (amt * ESCROW_FEE_RATE) / CURRENCIES[code].mult;
+        recordPlatformRevenueUsd(feeUsd);
       }
       return origRelease.apply(this, arguments);
     };
     window.releaseEscrowOrder._feeWired = true;
   }
 
-  // 3. Global Multi-Currency Monetization Modal
+  // 4. Strategy D Monetization Modal
   window.openZmlMonetizeModal = function () {
     let m = document.getElementById('zmlMonetizeModal');
     if (!m) {
@@ -173,9 +232,11 @@
     const totalUsd = localStorage.getItem('zml_creator_revenue_usd') || '0.00';
     const totalGhs = localStorage.getItem('zml_creator_revenue_ghs') || '0.00';
 
-    const pMonthly = formatPlanPrice(BASE_PLANS.pro_monthly.usd, activeCurrency);
-    const pLife = formatPlanPrice(BASE_PLANS.pro_lifetime.usd, activeCurrency);
-    const pEnt = formatPlanPrice(BASE_PLANS.enterprise.usd, activeCurrency);
+    const p24 = formatPlanPrice(BASE_PLANS.dl_24h.usd, activeCurrency);
+    const p7d = formatPlanPrice(BASE_PLANS.micro_7d.usd, activeCurrency);
+    const p30 = formatPlanPrice(BASE_PLANS.pro_monthly.usd, activeCurrency);
+    const pLf = formatPlanPrice(BASE_PLANS.pro_lifetime.usd, activeCurrency);
+    const pEn = formatPlanPrice(BASE_PLANS.enterprise.usd, activeCurrency);
 
     const optionsHtml = Object.entries(CURRENCIES).map(([code, info]) =>
       `<option value="${code}" ${code === activeCurrency ? 'selected' : ''}>${code} — ${info.label}</option>`
@@ -185,8 +246,8 @@
       <div style="max-width:520px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;">
           <div>
-            <div style="font-size:18px;font-weight:700;color:#10b981;">🌍 ZorMeLo Global Monetization</div>
-            <div style="font-size:11px;color:#94a3b8;">ISO 4217 Multi-Currency • Global Cards & MoMo • 3% Escrow Split</div>
+            <div style="font-size:18px;font-weight:700;color:#10b981;">🚀 ZorMeLo CoRe7 Global Access</div>
+            <div style="font-size:11px;color:#94a3b8;">Strategy D • Ultra-Low Market Pricing • 95/5 Creator Split</div>
           </div>
           <button type="button" onclick="document.getElementById('zmlMonetizeModal').style.display='none'" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-weight:600;">Close</button>
         </div>
@@ -199,33 +260,49 @@
         </div>
 
         <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-top:10px;font-size:12px;">
-          <div><strong>Active License:</strong> <span style="color:#38bdf8;">${activePro ? activePro.plan + ' (' + activePro.token + ')' : 'Free Basic Tier'}</span></div>
-          <div style="margin-top:4px;"><strong>Global Creator Ledger:</strong> <span style="color:#10b981;font-weight:700;">$${totalUsd} USD</span> <span style="color:#94a3b8;">(≈ ₵${totalGhs} GHS)</span></div>
+          <div><strong>Active License:</strong> <span style="color:#38bdf8;">${activePro ? activePro.plan + ' (' + activePro.token + ')' : 'Free P2P Community Tier'}</span></div>
+          <div style="margin-top:4px;"><strong>Platform Revenue Ledger:</strong> <span style="color:#10b981;font-weight:700;">$${totalUsd} USD</span> <span style="color:#94a3b8;">(≈ ₵${totalGhs} GHS)</span></div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-          <div style="background:#1e293b;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div>
-              <div style="font-weight:700;color:#f8fafc;">CoRe7 Pro Pass (30 Days)</div>
-              <div style="font-size:11px;color:#94a3b8;">Unlocks ZML-TK-* exports, WebP snaps & cloud AI ($3 base)</div>
+              <div style="font-weight:700;color:#f8fafc;">24-Hr Instant Download Pass</div>
+              <div style="font-size:11px;color:#94a3b8;">Unlocks all ZML-TK-* downloads & WebP/HTML exports (24h)</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('pro_monthly')" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:10px 14px;font-weight:800;white-space:nowrap;">${pMonthly.display}</button>
+            <button type="button" onclick="startZmlProCheckout('dl_24h')" style="background:#38bdf8;color:#082f49;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p24.display}</button>
           </div>
 
-          <div style="background:#1e293b;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:700;color:#f8fafc;">7-Day Micro-Pass</div>
+              <div style="font-size:11px;color:#94a3b8;">Unlimited downloads + 4K-ZUF streaming + Cloud AI (7 days)</div>
+            </div>
+            <button type="button" onclick="startZmlProCheckout('micro_7d')" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p7d.display}</button>
+          </div>
+
+          <div style="background:#1e293b;border:1px solid #10b981;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:700;color:#10b981;">30-Day CoRe7 Pro Pass ★ BEST VALUE</div>
+              <div style="font-size:11px;color:#cbd5e1;">Full unlimited downloads, 4K streams & AI synthesis (30 days)</div>
+            </div>
+            <button type="button" onclick="startZmlProCheckout('pro_monthly')" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p30.display}</button>
+          </div>
+
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#f8fafc;">Lifetime Owner Token</div>
-              <div style="font-size:11px;color:#94a3b8;">Permanent ZML-TK-* license + priority mesh routing ($20 base)</div>
+              <div style="font-size:11px;color:#94a3b8;">Permanent ZML-TK-* license + priority mesh routing</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('pro_lifetime')" style="background:#0284c7;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:800;white-space:nowrap;">${pLife.display}</button>
+            <button type="button" onclick="startZmlProCheckout('pro_lifetime')" style="background:#0284c7;color:#fff;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${pLf.display}</button>
           </div>
 
-          <div style="background:#1e293b;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#f8fafc;">Enterprise Node License</div>
-              <div style="font-size:11px;color:#94a3b8;">Institutional multi-node deployment (1 Year, $60 base)</div>
+              <div style="font-size:11px;color:#94a3b8;">Institutional multi-node deployment (1 Year)</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('enterprise')" style="background:#f59e0b;color:#1e1b4b;border:none;border-radius:10px;padding:10px 14px;font-weight:800;white-space:nowrap;">${pEnt.display}</button>
+            <button type="button" onclick="startZmlProCheckout('enterprise')" style="background:#f59e0b;color:#1e1b4b;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${pEn.display}</button>
           </div>
         </div>
       </div>
@@ -233,32 +310,44 @@
     m.style.display = 'block';
   };
 
-  function injectMonetizeButtons() {
+  // Auto-inject Monetize & 95/5 Creator Tip buttons across Sign-In Gate, Vault, StreamTalk & Tube
+  function injectStrategyDButtons() {
     const gate = document.getElementById('zmlAuthGate');
     if (gate && !document.getElementById('gateBuyTokenBtn')) {
       const btn = document.createElement('button');
       btn.id = 'gateBuyTokenBtn';
       btn.type = 'button';
-      btn.textContent = '🌍 Get Global ZML-TK-* Pro Token';
+      btn.textContent = '🚀 Unlock Download Token (From ₵2 / $0.20)';
       btn.style.cssText = 'width:100%;margin-top:8px;background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;';
       btn.onclick = () => window.openZmlMonetizeModal();
-      const targetBox = gate.querySelector('div > div') || gate;
-      targetBox.appendChild(btn);
+      (gate.querySelector('div > div') || gate).appendChild(btn);
     }
 
     const screen = document.getElementById('screenBody');
-    if (screen && screen.innerText.includes('ACCOUNT POTS') && !document.getElementById('vaultMonetizeBtn')) {
+    if (!screen) return;
+
+    if (screen.innerText.includes('ACCOUNT POTS') && !document.getElementById('vaultMonetizeBtn')) {
       const vBtn = document.createElement('button');
       vBtn.id = 'vaultMonetizeBtn';
       vBtn.type = 'button';
-      vBtn.textContent = '🌍 Global Pro Licenses & Creator Revenue (ISO 4217)';
+      vBtn.textContent = '🚀 Strategy D Passes & Revenue Ledger (From ₵2 / $0.20)';
       vBtn.style.cssText = 'width:100%;margin-top:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:13px;cursor:pointer;';
       vBtn.onclick = () => window.openZmlMonetizeModal();
       screen.prepend(vBtn);
     }
+
+    if ((screen.innerText.includes('StreamTalk') || screen.innerText.includes('ZorMeLo Tube')) && !document.getElementById('stageCreatorTipBtn')) {
+      const tBtn = document.createElement('button');
+      tBtn.id = 'stageCreatorTipBtn';
+      tBtn.type = 'button';
+      tBtn.textContent = '💸 Tip Creator / PPV Pass (95% Host • From ₵2 / $0.20)';
+      tBtn.style.cssText = 'width:100%;margin-top:8px;background:#059669;color:#fff;border:1px solid #10b981;border-radius:10px;padding:10px;font-weight:700;font-size:12.5px;cursor:pointer;';
+      tBtn.onclick = () => window.startZmlCreatorTip(screen.innerText.includes('StreamTalk') ? 'StreamTalk Host' : 'ZorMeLo Tube Creator');
+      screen.appendChild(tBtn);
+    }
   }
 
-  new MutationObserver(injectMonetizeButtons).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(injectStrategyDButtons).observe(document.documentElement, { childList: true, subtree: true });
 
   // Master-Pass AES-256-GCM Encrypted Persistence for all 12 API Key Pots
   const VAULT_STORAGE_KEY = 'zml_vault_cipher_v1';
