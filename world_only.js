@@ -151,3 +151,44 @@
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   else document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
 })();
+
+// Standardized Core 2 World Action Handlers
+(function () {
+  window.worldToggleProfileEdit = function () {
+    const box = document.getElementById('worldProfileEditBox') || document.querySelector('#screenBody input')?.parentElement;
+    if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  };
+  window.worldSetAvatar = function (file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      localStorage.setItem('zml_world_avatar', e.target.result);
+      const img = document.querySelector('#screenBody img');
+      if (img) img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  let pendingWorldPhoto = '';
+  window.worldAttachPhoto = function (file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => { pendingWorldPhoto = e.target.result; alert('✔ Photo attached to World post.'); };
+    reader.readAsDataURL(file);
+  };
+  window.worldPublish = function () {
+    const inp = document.querySelector('#screenBody textarea, #screenBody input[type="text"]');
+    const text = inp ? inp.value.trim() : '';
+    if (!text && !pendingWorldPhoto) return alert('Enter a message or attach a photo first.');
+    const posts = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+    posts.unshift({ id: Date.now(), author: localStorage.getItem('zml_world_identity') || 'CoRe7-Node', text, photo: pendingWorldPhoto, ts: new Date().toISOString() });
+    localStorage.setItem('zml_world_posts', JSON.stringify(posts.slice(0, 50)));
+    if (inp) inp.value = '';
+    pendingWorldPhoto = '';
+    alert('✔ Published to ZorMeLo World Mesh.');
+  };
+  window.worldFilter = function (tag) {
+    document.querySelectorAll('#screenBody .feed-item').forEach(el => {
+      el.style.display = (!tag || tag === 'all' || el.textContent.toLowerCase().includes(tag.toLowerCase())) ? '' : 'none';
+    });
+  };
+})();

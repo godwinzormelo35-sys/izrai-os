@@ -272,3 +272,46 @@
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   else document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
 })();
+
+// Standardized Core 3 Multi-Lens Camera & Scan Handlers
+(function () {
+  let lensStream = null;
+  let facingMode = 'environment';
+  const modes = ['Standard', 'HD Telemetry', 'Night Boost', 'ISO Macro'];
+  let modeIdx = 0;
+
+  window.lensStartCam = async function () {
+    try {
+      if (lensStream) lensStream.getTracks().forEach(t => t.stop());
+      lensStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+      const vid = document.querySelector('#screenBody video');
+      if (vid) { vid.srcObject = lensStream; vid.play(); }
+    } catch (e) {
+      alert('Camera standby: ' + e.message);
+    }
+  };
+  window.lensFlipCam = function () {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    window.lensStartCam();
+  };
+  window.lensCycleMode = function () {
+    modeIdx = (modeIdx + 1) % modes.length;
+    const lbl = document.getElementById('lensModeLbl');
+    if (lbl) lbl.textContent = modes[modeIdx];
+  };
+  window.lensScanQr = async function () {
+    const vid = document.querySelector('#screenBody video');
+    if ('BarcodeDetector' in window && vid && vid.readyState >= 2) {
+      try {
+        const codes = await new BarcodeDetector().detect(vid);
+        if (codes.length) return alert('ISO QR Decoded: ' + codes[0].rawValue);
+      } catch (e) {}
+    }
+    alert('ISO QR Optical Scanner active — align code inside viewfinder.');
+  };
+  window.lensStopCam = function () {
+    if (lensStream) { lensStream.getTracks().forEach(t => t.stop()); lensStream = null; }
+    const vid = document.querySelector('#screenBody video');
+    if (vid) vid.srcObject = null;
+  };
+})();

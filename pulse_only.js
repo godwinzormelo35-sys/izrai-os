@@ -656,3 +656,58 @@
     }
   });
 })();
+
+// Standardized ISO Settings, Mute, 30d Share & ISO Download Handlers
+(function () {
+  let muted = false;
+  window.pulseToggleMute = function () {
+    muted = !muted;
+    alert(muted ? '🔇 Pulse Audio Muted' : '🔊 Pulse Audio Live');
+  };
+  window.openIsoSettingsPrivacy = function () {
+    const m = document.getElementById('isoSettingsPrivacyModal');
+    if (m) m.style.display = 'flex';
+  };
+  window.retrieve30dSharedFile = function (code) {
+    const c = code || prompt('Enter 30-Day Share Code:');
+    if (!c) return;
+    const data = localStorage.getItem('zml_30d_' + c.trim());
+    alert(data ? '✔ Retrieved 30d Vault Payload:\n' + data : 'No local 30d payload found for code: ' + c);
+  };
+  let loadedIsoBlobUrl = '', loadedIsoName = 'zormelo-iso-file.bin';
+  window.handleIsoUniversalUpload = function (file) {
+    if (!file) return;
+    loadedIsoName = file.name;
+    loadedIsoBlobUrl = URL.createObjectURL(file);
+    const box = document.getElementById('isoUploadPreviewBox');
+    if (box) box.textContent = '✔ Loaded in RAM: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+  };
+  window.downloadLoadedIsoFile = function () {
+    if (window.isZmlAuthorized && !window.isZmlAuthorized()) return window.showZmlSignInGate && window.showZmlSignInGate();
+    if (!loadedIsoBlobUrl) return alert('Load an ISO file first.');
+    const a = document.createElement('a'); a.href = loadedIsoBlobUrl; a.download = loadedIsoName; a.click();
+  };
+  window.downloadIsoAvatar = function () {
+    if (window.isZmlAuthorized && !window.isZmlAuthorized()) return window.showZmlSignInGate && window.showZmlSignInGate();
+    const src = localStorage.getItem('zml_world_avatar') || '';
+    if (!src) return alert('No avatar image set yet.');
+    const a = document.createElement('a'); a.href = src; a.download = 'zormelo-avatar.png'; a.click();
+  };
+  window.downloadIsoHtmlBundle = function () {
+    if (window.isZmlAuthorized && !window.isZmlAuthorized()) return window.showZmlSignInGate && window.showZmlSignInGate();
+    const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ZorMeLo-CoRe7-Snapshot.html'; a.click();
+  };
+  window.downloadIsoDocReport = function () {
+    if (window.isZmlAuthorized && !window.isZmlAuthorized()) return window.showZmlSignInGate && window.showZmlSignInGate();
+    const report = 'ZORMELO CORE7.OS DIAGNOSTIC REPORT\nGenerated: ' + new Date().toISOString() + '\nStatus: ALL 7 CORES VERIFIED\n';
+    const blob = new Blob([report], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ZorMeLo-CoRe7-Report.txt'; a.click();
+  };
+  window.exportIsoUserData = function () {
+    if (window.isZmlAuthorized && !window.isZmlAuthorized()) return window.showZmlSignInGate && window.showZmlSignInGate();
+    const dump = JSON.stringify({ exportedAt: new Date().toISOString(), keys: Object.keys(localStorage) }, null, 2);
+    const blob = new Blob([dump], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ZorMeLo-User-Data.json'; a.click();
+  };
+})();

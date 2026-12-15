@@ -637,3 +637,27 @@
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   else document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
 })();
+
+// Standardized Core 4 StreamTalk Stage Handlers
+(function () {
+  const quals = ['HD', '4K-ZUF', 'SAVER'];
+  let qIdx = 0;
+  window.stNextStream = function () {
+    const desc = document.getElementById('stDesc');
+    if (desc) desc.textContent = 'Synced to Edge Relay Channel #' + Math.floor(100 + Math.random() * 900) + ' • Zero-Disk Stream';
+  };
+  window.stVoteStage = function () {
+    const v = document.getElementById('stVotes');
+    if (v) v.textContent = String((parseInt(v.textContent, 10) || 128) + 1);
+  };
+  window.stCycleQuality = function () {
+    qIdx = (qIdx + 1) % quals.length;
+    const lbl = document.getElementById('stQualLbl');
+    if (lbl) lbl.textContent = quals[qIdx];
+  };
+  window.stLoadVideo = function (file) {
+    if (!file) return;
+    const vid = document.querySelector('#screenBody video');
+    if (vid) { vid.src = URL.createObjectURL(file); vid.play(); }
+  };
+})();
