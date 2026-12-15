@@ -225,6 +225,57 @@
     SEVEN_CORES.forEach(c => mirrorCoreToCache(c));
   }, 30000);
 
+  
+  function injectIntoAdminPanel() {
+    const adminHeader = Array.from(document.querySelectorAll("*")).find(
+      el => el.children.length === 0 && /Admin|System Control|Diagnostics/i.test(el.textContent) && el.offsetParent !== null
+    );
+    const adminBtn = Array.from(document.querySelectorAll("header button")).find(b => b.textContent.trim() === "Admin");
+    if (!adminHeader || document.getElementById("adminEmbeddedCacheBox")) return;
+
+    const container = adminHeader.closest("div[style*=\"border\"], section, div") || adminHeader.parentElement;
+    if (!container || container.tagName === "HEADER") return;
+
+    const box = document.createElement("div");
+    box.id = "adminEmbeddedCacheBox";
+    box.style.cssText = "margin-top:10px;padding:12px;background:#0b1324;border:1px solid #38bdf8;border-radius:12px;";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:800;color:#38bdf8;">🛡️ ADMIN • 7(REALENGINE + CACHE) CONTROLLER</span>
+        <span style="font-size:10px;color:#10b981;font-weight:700;">K=${REAL_ENGINE_CONSTANT.K} LOCKED</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="adminUnlockCacheBtn" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px;font-size:11px;font-weight:700;">🔐 Unlock &amp; Open 7-Core Switcher</button>
+        <button type="button" id="adminQuickSweepBtn" style="flex:1;background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:11px;font-weight:700;">⚡ Silent Cache Seal (1→7)</button>
+      </div>
+    `;
+    container.appendChild(box);
+
+    const verifyPin = () => {
+      const saved = localStorage.getItem("zormelo_admin_pin_v1");
+      if (!saved) {
+        const created = prompt("Set a 4-digit Admin PIN to protect Cache Controls:");
+        if (!created || created.trim().length < 4) return false;
+        localStorage.setItem("zormelo_admin_pin_v1", created.trim());
+        return true;
+      }
+      const entered = prompt("Enter Admin PIN:");
+      if (entered !== saved) { alert("Incorrect Admin PIN."); return false; }
+      return true;
+    };
+
+    document.getElementById("adminUnlockCacheBtn").onclick = () => {
+      if (verifyPin()) openCacheControllerModal();
+    };
+    document.getElementById("adminQuickSweepBtn").onclick = () => {
+      if (verifyPin()) sweepAllSevenCores(false);
+    };
+  }
+
+  const adminObs = new MutationObserver(injectIntoAdminPanel);
+  if (document.body) adminObs.observe(document.body, { childList: true, subtree: true });
+  else document.addEventListener("DOMContentLoaded", () => adminObs.observe(document.body, { childList: true, subtree: true }));
+
   window.REAL_ENGINE_CONSTANT = REAL_ENGINE_CONSTANT;
   window.openCacheController = openCacheControllerModal;
   window.sweepAllSevenCores = sweepAllSevenCores;
