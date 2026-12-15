@@ -711,3 +711,149 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ZorMeLo-User-Data.json'; a.click();
   };
 })();
+
+// Standardized Core7 Dropdown Action Menus (De-clutters buttons for full-width writing & clean UI)
+(function () {
+  const CORE_MENUS = [
+    {
+      match: 'ZorMeLo Pulse',
+      label: '▾ Pulse Tools',
+      hideLabels: ['Mute:', 'End & Purge', 'Copy Room Token', 'Share'],
+      items: [
+        { text: '🔇 Toggle Mute', run: () => window.pulseToggleMute && window.pulseToggleMute() },
+        { text: '📋 Copy Room Token', run: () => window.pulseCopyRoomId && window.pulseCopyRoomId() },
+        { text: '📤 Share Room Link', run: () => document.getElementById('pulseShareBtn')?.click() },
+        { text: '💬 Toggle ISO 639 CC', run: () => window.pulseToggleCaptions && window.pulseToggleCaptions() },
+        { text: '⏹ End & Purge Room', run: () => window.pulseEndSession && window.pulseEndSession() }
+      ]
+    },
+    {
+      match: 'ZorMeLo World',
+      label: '▾ World Tools',
+      hideLabels: ['Edit ID', 'Attach Photo', 'Video Path', 'Voice Input'],
+      items: [
+        { text: '✏️ Edit Node Identity', run: () => window.worldToggleProfileEdit && window.worldToggleProfileEdit() },
+        { text: '🖼 Attach Photo', run: () => document.querySelector('#screenBody input[type="file"]')?.click() },
+        { text: '🎬 Link Video Path (URL/File)', run: () => window.worldAttachVideoPath && window.worldAttachVideoPath() },
+        { text: '📤 Export World JSON', run: () => window.worldExportJson && window.worldExportJson() }
+      ]
+    },
+    {
+      match: 'ZorMeLo Lens',
+      label: '▾ Lens Tools',
+      hideLabels: ['Flip Lens', 'Mode:', 'Torch:', 'Scan ISO QR', 'Optical Grid', 'Stop & Purge'],
+      items: [
+        { text: '🔄 Flip Camera Lens', run: () => window.lensFlipCam && window.lensFlipCam() },
+        { text: '👁 Cycle Vision Mode', run: () => window.lensCycleMode && window.lensCycleMode() },
+        { text: '🔦 Toggle Torch', run: () => window.lensToggleTorch && window.lensToggleTorch() },
+        { text: '📷 Scan ISO 18004 QR', run: () => window.lensScanQr && window.lensScanQr() },
+        { text: '#️⃣ Toggle Optical Grid', run: () => window.lensToggleGrid && window.lensToggleGrid() },
+        { text: '⏹ Stop & Purge Camera', run: () => window.lensStopCam && window.lensStopCam() }
+      ]
+    },
+    {
+      match: 'StreamTalk',
+      label: '▾ Stage Tools',
+      hideLabels: ['Vote', 'Mode:', 'Load Video', 'Publish Video Path'],
+      items: [
+        { text: '⭐ Vote Stage', run: () => window.stVoteStage && window.stVoteStage() },
+        { text: '📶 Cycle Bitrate Quality', run: () => window.stCycleQuality && window.stCycleQuality() },
+        { text: '🎥 Load Local Video', run: () => document.querySelector('#screenBody input[type="file"]')?.click() },
+        { text: '🔗 Publish Video Path (URL)', run: () => window.stLoadVideo && window.stLoadVideo(null) }
+      ]
+    },
+    {
+      match: 'ZorMeLo Tube',
+      label: '▾ Tube Tools',
+      hideLabels: ['Speed:', 'Load Broadcast', 'Theater View', 'Publish Video Path'],
+      items: [
+        { text: '⏩ Cycle Playback Speed', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Speed:'))?.click() },
+        { text: '📺 Load Broadcast', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Load Broadcast'))?.click() },
+        { text: '🔗 Publish Video Path (URL)', run: () => window.stLoadVideo && window.stLoadVideo(null) },
+        { text: '🖥 Toggle Theater View', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Theater View'))?.click() }
+      ]
+    },
+    {
+      match: 'ZorMeLo Direct',
+      label: '▾ Direct Tools',
+      hideLabels: ['Mode: 15s Burn', 'Digital CV & QR', 'Encrypted Files', 'Jobs & ISO 4217'],
+      items: [
+        { text: '🔥 Toggle 15s Auto-Burn', run: () => window.dirToggleMode && window.dirToggleMode() },
+        { text: '🪪 Digital CV & ISO QR', run: () => window.dirToggleTab && window.dirToggleTab('cv') },
+        { text: '📎 Encrypted Files', run: () => window.dirToggleTab && window.dirToggleTab('files') },
+        { text: '💼 Jobs & ISO 4217', run: () => window.dirToggleTab && window.dirToggleTab('jobs') },
+        { text: '🧹 Burn All Direct RAM', run: () => window.dirBurnAll && window.dirBurnAll() }
+      ]
+    },
+    {
+      match: 'ZorMeLo Search',
+      label: '▾ Search Tools',
+      hideLabels: ['Voice', 'Read Aloud', 'HTML', 'Word', 'JSON', 'Clear'],
+      items: [
+        { text: '🎙 Voice Query Input', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.trim() === 'Voice')?.click() },
+        { text: '🔊 Read Synthesis Aloud', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Read Aloud'))?.click() },
+        { text: '⬇ Export HTML Report', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('HTML'))?.click() },
+        { text: '⬇ Export Word (.doc)', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Word'))?.click() },
+        { text: '⬇ Export JSON Data', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('JSON'))?.click() },
+        { text: '🗑 Clear Synthesis', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Clear'))?.click() }
+      ]
+    }
+  ];
+
+  function mountCoreDropdowns() {
+    const screen = document.getElementById('screenBody');
+    if (!screen) return;
+    const cfg = CORE_MENUS.find(m => screen.innerText.includes(m.match));
+    if (!cfg) return;
+
+    // 1. Move secondary buttons into clean dropdown menu
+    screen.querySelectorAll('button, label').forEach(el => {
+      const txt = el.textContent.trim();
+      if (cfg.hideLabels.some(h => txt.includes(h))) {
+        el.style.display = 'none';
+      }
+    });
+
+    // 2. Mount standardized dropdown button next to Back button
+    const backBtn = Array.from(screen.querySelectorAll('button')).find(b => b.textContent.includes('Back'));
+    if (!backBtn || document.getElementById('coreActionDropdownWrap')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'coreActionDropdownWrap';
+    wrap.style.cssText = 'position:relative;display:inline-block;margin-right:6px;';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.textContent = cfg.label;
+    toggle.style.cssText = 'background:#0284c7;color:#fff;border:1px solid #38bdf8;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
+
+    const menu = document.createElement('div');
+    menu.style.cssText = 'display:none;position:absolute;right:0;top:115%;min-width:210px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:6px;z-index:9999;box-shadow:0 12px 28px rgba(0,0,0,0.65);';
+
+    cfg.items.forEach(item => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.textContent = item.text;
+      row.style.cssText = 'display:block;width:100%;text-align:left;background:transparent;color:#f8fafc;border:none;border-radius:8px;padding:9px 10px;font-size:12.5px;font-weight:600;cursor:pointer;';
+      row.onmouseenter = () => { row.style.background = '#1e293b'; };
+      row.onmouseleave = () => { row.style.background = 'transparent'; };
+      row.onclick = () => {
+        menu.style.display = 'none';
+        item.run();
+      };
+      menu.appendChild(row);
+    });
+
+    toggle.onclick = (e) => {
+      e.stopPropagation();
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    };
+    document.addEventListener('click', () => { menu.style.display = 'none'; });
+
+    wrap.appendChild(toggle);
+    wrap.appendChild(menu);
+    backBtn.parentElement.insertBefore(wrap, backBtn);
+  }
+
+  new MutationObserver(mountCoreDropdowns).observe(document.documentElement, { childList: true, subtree: true });
+})();
