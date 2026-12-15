@@ -7696,5 +7696,106 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 })();
 </script>
 
+
+<script>
+(function(){
+  const CORE_CONST = Object.freeze({ K: 10, Z_UC: 0.497, CORE_COUNT: 7 });
+
+  window.izraiSecurityShield = {
+    tamperAlerts: 0,
+    lastAuditIso: new Date().toISOString(),
+    adminUnlockedUntil: 0,
+
+    sanitizeText(str){
+      return String(str || '')
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/on\w+\s*=\s*(['"]).*?/gi, '')
+        .replace(/javascript:/gi, '')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    },
+
+    verifyEngineIntegrity(){
+      let healed = false;
+      if(window.izraiCacheDeck){
+        if(window.izraiCacheDeck.coreEnginesLocked !== CORE_CONST.CORE_COUNT || window.izraiCacheDeck.engineConstant !== CORE_CONST.K){
+          window.izraiCacheDeck.coreEnginesLocked = CORE_CONST.CORE_COUNT;
+          window.izraiCacheDeck.engineConstant = CORE_CONST.K;
+          healed = true;
+        }
+        if(window.izraiCacheDeck.watermark !== CORE_CONST.Z_UC){
+          window.izraiCacheDeck.watermark = CORE_CONST.Z_UC;
+          healed = true;
+        }
+      }
+      if(window.izraiOpticalK10 && window.izraiOpticalK10.K !== CORE_CONST.K){
+        window.izraiOpticalK10.K = CORE_CONST.K;
+        healed = true;
+      }
+      if(typeof window.walletGHS === 'number' && (isNaN(window.walletGHS) || window.walletGHS < 0)){
+        window.walletGHS = 0;
+        if(typeof window.syncWalletUI === 'function') window.syncWalletUI();
+        healed = true;
+      }
+      if(healed){
+        this.tamperAlerts++;
+      }
+      this.lastAuditIso = new Date().toISOString();
+      this.updateAdminBadge();
+    },
+
+    exportVaultSnapshot(){
+      const snapshot = {
+        standard: 'ISO-8601-CORE7-BACKUP',
+        exportedAt: new Date().toISOString(),
+        constants: CORE_CONST,
+        profile: localStorage.getItem('zml_core_profile') || '{}',
+        directProfile: localStorage.getItem('zml_direct_profile') || '{}',
+        worldPosts: localStorage.getItem('zml_world_posts') || '[]',
+        pulseAlerts: localStorage.getItem('zml_pulse_alerts') || '[]',
+        searchHistory: localStorage.getItem('zml_search_history') || '[]'
+      };
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'core7-vault-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    updateAdminBadge(){
+      const deck = document.getElementById('zml7EngineDeck');
+      if(!deck) return;
+      let bar = document.getElementById('zmlSecurityStrip');
+      if(!bar){
+        bar = document.createElement('div');
+        bar.id = 'zmlSecurityStrip';
+        bar.style.cssText = 'margin-top:8px;padding:7px 9px;background:#050811;border:1px solid #10b981;border-radius:8px;font-size:10.5px;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;';
+        deck.appendChild(bar);
+      }
+      bar.innerHTML =
+        '<div>🛡️ <b style="color:#10b981;">ENGINE & XSS SHIELD ACTIVE</b> · K=' + CORE_CONST.K + ' FROZEN · HEALS: <b style="color:#fbbf24;">' + this.tamperAlerts + '</b></div>'
+        + '<button type="button" onclick="window.izraiSecurityShield.exportVaultSnapshot()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">📦 Export ISO Backup</button>';
+    }
+  };
+
+  // Block inline script injection in all input/textarea fields
+  document.addEventListener('change', function(e){
+    const el = e.target;
+    if(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && typeof el.value === 'string'){
+      if(/<script|javascript:|onerror\s*=|onload\s*=/i.test(el.value)){
+        el.value = el.value.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '').replace(/javascript:|onerror\s*=|onload\s*=/gi, '');
+        window.izraiSecurityShield.tamperAlerts++;
+      }
+    }
+  }, true);
+
+  setInterval(function(){
+    window.izraiSecurityShield.verifyEngineIntegrity();
+  }, 2000);
+})();
+</script>
+
 </body>
 </html>
