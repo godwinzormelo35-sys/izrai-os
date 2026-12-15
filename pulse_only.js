@@ -574,3 +574,85 @@
     };
   }
 })();
+
+// Standardized Master Pass & Unified Download/Install Gate Integration
+(function () {
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return btoa(str);
+  }
+
+  window.verifyMasterPass = async function (candidate) {
+    const val = (candidate || '').trim();
+    if (!val) return false;
+    const savedHash = localStorage.getItem('ZML_MASTER_HASH');
+    const candHash = await sha256Hex(val);
+    if (savedHash && candHash === savedHash) {
+      sessionStorage.setItem('ZML_MASTER_ACTIVE', '1');
+      localStorage.setItem('ZML_SIGNED_IN', '1');
+      if (typeof window.zmlInstallAuthorized !== 'undefined') window.zmlInstallAuthorized = true;
+      if (typeof window.zmlUserSignedIn !== 'undefined') window.zmlUserSignedIn = true;
+      return true;
+    }
+    return false;
+  };
+
+  // Enhance setNewAdminPin to also save Master Pass SHA-256 hash
+  const origSetPin = window.setNewAdminPin;
+  window.setNewAdminPin = async function () {
+    const pass = prompt('Set Master Pass / Admin PIN (min 4 chars, stored as SHA-256 hash):');
+    if (!pass || pass.trim().length < 4) return alert('Master Pass must be at least 4 characters.');
+    const hash = await sha256Hex(pass.trim());
+    localStorage.setItem('ZML_MASTER_HASH', hash);
+    sessionStorage.setItem('ZML_MASTER_ACTIVE', '1');
+    if (pass.trim().length === 4 && typeof adminPin !== 'undefined') {
+      try { adminPin = pass.trim(); } catch (e) {}
+    }
+    alert('✔ Master Pass updated & active (SHA-256 secured on this device).');
+  };
+
+  // Allow Master Pass inside completeZmlSignIn token field
+  const origSignIn = window.completeZmlSignIn;
+  if (typeof origSignIn === 'function') {
+    window.completeZmlSignIn = async function () {
+      const tokEl = document.getElementById('authTokenIn');
+      const rawTok = tokEl ? tokEl.value.trim() : '';
+      if (rawTok && await window.verifyMasterPass(rawTok)) {
+        const gate = document.getElementById('zmlAuthGate');
+        if (gate) gate.style.display = 'none';
+        if (tokEl) tokEl.value = '';
+        alert('✔ Master Pass Verified: Full Owner & Download Access Granted.');
+        return;
+      }
+      return origSignIn.apply(this, arguments);
+    };
+  }
+
+  // Unified Authorization Check for All Downloads
+  window.isZmlAuthorized = function () {
+    return (
+      sessionStorage.getItem('ZML_MASTER_ACTIVE') === '1' ||
+      localStorage.getItem('ZML_SIGNED_IN') === '1' ||
+      !!localStorage.getItem('ZML_USER_TOKEN') ||
+      (typeof window.zmlInstallAuthorized !== 'undefined' && window.zmlInstallAuthorized === true) ||
+      (typeof window.zmlUserSignedIn !== 'undefined' && window.zmlUserSignedIn === true)
+    );
+  };
+
+  // Override requireDownloadToken so Master Pass & Signed-In Tokens both pass cleanly
+  ['downloadIsoHtmlBundle', 'downloadLoadedIsoFile', 'worldExportJson', 'lensDownloadSnap'].forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === 'function') {
+      window[fnName] = function () {
+        if (!window.isZmlAuthorized()) {
+          if (typeof window.showZmlSignInGate === 'function') window.showZmlSignInGate('Enter ZML-TK-* Install Token or your Master Pass:');
+          return;
+        }
+        return orig.apply(this, arguments);
+      };
+    }
+  });
+})();
