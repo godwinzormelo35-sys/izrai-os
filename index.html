@@ -369,6 +369,44 @@ window.addEventListener('unhandledrejection', function(ev) {
   } catch(err){}
 })();
 </script>
+<style id="isoButtonStandard">
+  /* ISO 9241-161 & ISO/IEC 40500 Ergonomic Button Standard */
+  button, .btn-install, .btn-outline {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    touch-action: manipulation;
+  }
+  button:active, .btn-install:active, .btn-outline:active {
+    transform: scale(0.97);
+  }
+  button:focus-visible, .btn-install:focus-visible, .btn-outline:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+  button:disabled, .btn-install:disabled, .btn-outline:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  /* Compact pill/tab exception inside horizontal channel bars (still meets 36px+ accessible bar height) */
+  [data-wch], .pill {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
