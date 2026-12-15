@@ -1,6 +1,7 @@
 (function () {
   const K_CONSTANT = 10;
   const CV_KEY = 'zormelo_direct_cv_profile';
+  const ARCHIVE_CACHE_KEY = 'zormelo_direct_pioneers_cache_v2';
 
   let cvProfile = Object.assign({
     name: 'Global Edge Professional',
@@ -12,82 +13,104 @@
     try { return JSON.parse(localStorage.getItem(CV_KEY) || '{}'); } catch (e) { return {}; }
   })());
 
-  const PIONEERS_ARCHIVE = [
-    // SCIENCE (5)
+  const BASE_PIONEERS = [
+    // WORLD LEADERS & RULERS (CURRENT & HISTORICAL)
+    { domain: 'World Leaders', name: 'John Dramani Mahama', era: 'President of Ghana (Current)', work: 'Head of State and Commander-in-Chief of the Republic of Ghana, leading national economic renewal, infrastructure, and digital modernization.' },
+    { domain: 'World Leaders', name: 'Bola Ahmed Tinubu', era: 'President of Nigeria (Current)', work: 'President of the Federal Republic of Nigeria and ECOWAS regional leader advancing West African economic integration and energy reform.' },
+    { domain: 'World Leaders', name: 'Cyril Ramaphosa', era: 'President of South Africa (Current)', work: 'Head of State of South Africa, constitutional negotiator, and leader in continental African trade and G20 diplomacy.' },
+    { domain: 'World Leaders', name: 'William Ruto', era: 'President of Kenya (Current)', work: 'President of the Republic of Kenya, championing East African green energy, climate finance, and digital economy expansion.' },
+    { domain: 'World Leaders', name: 'Paul Kagame', era: 'President of Rwanda (Current)', work: 'President of Rwanda, recognized for post-conflict reconstruction, digital governance, and pan-African institutional reform.' },
+    { domain: 'World Leaders', name: 'Donald Trump', era: 'President of the United States (Current)', work: '45th and 47th President of the United States, shaping global trade policy, domestic industrial strategy, and international diplomacy.' },
+    { domain: 'World Leaders', name: 'Keir Starmer', era: 'Prime Minister of the United Kingdom (Current)', work: 'Prime Minister of the United Kingdom and Leader of the Labour Party, focusing on public service reform and international partnerships.' },
+    { domain: 'World Leaders', name: 'Emmanuel Macron', era: 'President of France (Current)', work: 'President of the French Republic, leading European strategic autonomy, AI governance summits, and global climate accords.' },
+    { domain: 'World Leaders', name: 'Xi Jinping', era: 'President of China (Current)', work: 'President of the People’s Republic of China, overseeing global infrastructure initiatives, technological manufacturing, and trade networks.' },
+    { domain: 'World Leaders', name: 'Narendra Modi', era: 'Prime Minister of India (Current)', work: 'Prime Minister of India, driving digital public infrastructure (UPI), space exploration, and Global South diplomacy.' },
+    { domain: 'World Leaders', name: 'Luiz Inácio Lula da Silva', era: 'President of Brazil (Current)', work: 'President of Brazil, leading Amazon rainforest conservation, social inclusion programs, and BRICS/G20 cooperation.' },
+    { domain: 'World Leaders', name: 'Osei Tutu I (c. 1660–1717)', era: 'Asantehene & Founder of Ashanti Empire', work: 'Co-founder and first ruler of the Ashanti Empire alongside Okomfo Anokye, uniting the Akan states under the Golden Stool.' },
+    { domain: 'World Leaders', name: 'Jerry John Rawlings (1947–2020)', era: 'Former President of Ghana', work: 'Ghanaian statesman who oversaw Ghana’s transition to the Fourth Republic in 1992 and championed grassroots accountability.' },
+    { domain: 'World Leaders', name: 'Haile Selassie I (1892–1975)', era: 'Emperor of Ethiopia', work: 'Modernized Ethiopia’s constitution and education system and helped establish the Organisation of African Unity (OAU) in Addis Ababa.' },
+    { domain: 'World Leaders', name: 'Nelson Mandela (1918–2013)', era: 'First Democratic President of South Africa', work: 'Anti-apartheid revolutionary and Nobel Peace Laureate who led South Africa’s peaceful transition to multiracial democracy.' },
+    { domain: 'World Leaders', name: 'Queen Nzinga of Ndongo & Matamba (1583–1663)', era: 'Sovereign Ruler (Angola)', work: 'Brilliant military strategist and diplomat who defended her kingdoms against colonial expansion for over three decades.' },
+    { domain: 'World Leaders', name: 'Cyrus the Great (c. 600–530 BCE)', era: 'Founder of the Achaemenid Empire', work: 'Founded the First Persian Empire and issued the Cyrus Cylinder, celebrated as an early charter of religious tolerance and human rights.' },
+
+    // SCIENCE
     { domain: 'Science', name: 'Marie Curie (1867–1934)', era: 'Physics & Chemistry', work: 'Pioneered radioactivity research, isolated polonium and radium, and became the first person to win Nobel Prizes in two scientific fields.' },
     { domain: 'Science', name: 'Ibn al-Haytham (965–1040)', era: 'Optics & Scientific Method', work: 'Authored the Book of Optics (Kitab al-Manazir), proving vision occurs when light enters the eye and establishing experimental methodology.' },
-    { domain: 'Science', name: 'Albert Einstein (1879–1955)', era: 'Theoretical Physics', work: 'Formulated Special and General Relativity and explained the photoelectric effect, reshaping modern physics and cosmology.' },
-    { domain: 'Science', name: 'Rosalind Franklin (1920–1958)', era: 'Molecular Biophysics', work: 'Captured X-ray diffraction Photo 51, revealing the double-helix structure of DNA and advancing molecular biology.' },
     { domain: 'Science', name: 'Allotey Francis Kofi Ampenyin (1932–2017)', era: 'Mathematical Physics (Ghana)', work: 'Renowned Ghanaian mathematical physicist who established the Allotey Formalism in soft X-ray spectroscopy.' },
 
-    // MEDICINE (5)
+    // MEDICINE
     { domain: 'Medicine', name: 'Avicenna / Ibn Sina (980–1037)', era: 'Clinical Medicine', work: 'Wrote The Canon of Medicine, systematizing clinical pharmacology, infectious quarantine, and evidence-based medical diagnosis.' },
     { domain: 'Medicine', name: 'Tu Youyou (b. 1930)', era: 'Pharmaceutical Medicine', work: 'Discovered artemisinin from traditional herbal archives, revolutionizing global malaria treatment and saving millions of lives.' },
-    { domain: 'Medicine', name: 'Alexander Fleming (1881–1955)', era: 'Microbiology & Antibiotics', work: 'Discovered penicillin in 1928, ushering in the era of modern antibiotics and transforming infectious disease care.' },
-    { domain: 'Medicine', name: 'Elizabeth Blackwell (1821–1910)', era: 'Medical Education & Public Health', work: 'First woman to earn a medical degree in the United States, pioneering preventive medicine and clinical hygiene.' },
-    { domain: 'Medicine', name: 'Raphael Armattoe (1913–1953)', era: 'Tropical Medicine & Anthropology (Ghana)', work: 'Ghanaian physician and researcher from Volta Region who investigated tropical diseases and West African medical traditions.' },
 
-    // AGRICULTURE (5)
+    // AGRICULTURE
     { domain: 'Agriculture', name: 'Tetteh Quarshie (1842–1892)', era: 'West African Agronomy (Ghana)', work: 'Introduced cocoa cultivation to Mampong-Akuapem in Ghana, transforming regional agriculture and global cocoa production.' },
     { domain: 'Agriculture', name: 'George Washington Carver (1864–1943)', era: 'Soil Science & Crop Rotation', work: 'Restored depleted farmlands through nitrogen-fixing crop rotation and developed hundreds of sustainable agricultural products.' },
-    { domain: 'Agriculture', name: 'Norman Borlaug (1914–2009)', era: 'Agronomy & Food Security', work: 'Developed high-yield, disease-resistant wheat varieties, sparking the Green Revolution and preventing widespread famine.' },
-    { domain: 'Agriculture', name: 'Wangari Maathai (1940–2011)', era: 'Agroforestry & Ecology', work: 'Founded the Green Belt Movement, mobilizing communities across Africa to plant over 50 million trees and restore watersheds.' },
-    { domain: 'Agriculture', name: 'Esther Afua Ocloo (1919–2002)', era: 'Agribusiness & Food Processing (Ghana)', work: 'Pioneered indigenous food preservation and agribusiness enterprise in Ghana, co-founding Women’s World Banking.' },
 
-    // SOFTWARE (5)
+    // SOFTWARE
     { domain: 'Software', name: 'Ada Lovelace (1815–1852)', era: 'Algorithmic Computing', work: 'Wrote the first machine algorithm for Charles Babbage’s Analytical Engine, envisioning programmable symbolic computing.' },
     { domain: 'Software', name: 'Grace Hopper (1906–1992)', era: 'Compilers & COBOL', work: 'Invented the first linker/compiler (A-0) and championed human-readable programming languages that shaped modern software.' },
-    { domain: 'Software', name: 'Margaret Hamilton (b. 1936)', era: 'Fault-Tolerant Software', work: 'Led flight software engineering for NASA’s Apollo missions, pioneering asynchronous priority scheduling and self-recovering systems.' },
-    { domain: 'Software', name: 'Alan Turing (1912–1954)', era: 'Computer Science & AI', work: 'Formalized computation via the Turing Machine and laid the mathematical foundations of modern software and artificial intelligence.' },
-    { domain: 'Software', name: 'Linus Torvalds (b. 1969)', era: 'Operating Systems & Git', work: 'Created the Linux kernel and Git version control system—powering global servers, Android devices, and open-source collaboration.' },
 
-    // DISCOVERERS (5)
+    // DISCOVERERS
     { domain: 'Discoverers', name: 'Katherine Johnson (1918–2020)', era: 'Orbital Mechanics', work: 'Calculated critical launch windows and orbital trajectories for Project Mercury and Apollo 11 moon landings.' },
     { domain: 'Discoverers', name: 'Ibn Battuta (1304–1369)', era: 'Global Exploration', work: 'Traveled over 117,000 km across Africa, the Middle East, India, and China, documenting medieval trade and cultures in the Rihla.' },
-    { domain: 'Discoverers', name: 'Zheng He (1371–1433)', era: 'Maritime Navigation', work: 'Commanded treasure fleets across the Indian Ocean to East Africa, advancing celestial navigation and diplomatic exchange.' },
-    { domain: 'Discoverers', name: 'Mae Jemison (b. 1956)', era: 'Space Exploration & Medicine', work: 'Physician and engineer who became the first African American woman to travel into space aboard Space Shuttle Endeavour.' },
-    { domain: 'Discoverers', name: 'Alexander von Humboldt (1769–1859)', era: 'Biogeography & Earth Systems', work: 'Mapped isothermal lines and interconnected ecosystems across continents, founding modern environmental science.' },
 
-    // JEWISH PHILOSOPHY (5)
+    // JEWISH PHILOSOPHY
     { domain: 'Jewish Philosophy', name: 'Moses Maimonides / Rambam (1138–1204)', era: 'Rationalist Ethics & Law', work: 'Synthesized Aristotelian philosophy with Jewish jurisprudence in Guide for the Perplexed and Mishneh Torah.' },
     { domain: 'Jewish Philosophy', name: 'Baruch Spinoza (1632–1677)', era: 'Metaphysics & Ethics', work: 'Authored Ethics, advancing rationalism, freedom of thought, and a unified philosophical view of nature and mind.' },
     { domain: 'Jewish Philosophy', name: 'Martin Buber (1878–1965)', era: 'Philosophy of Dialogue', work: 'Developed the "I and Thou" (Ich und Du) framework emphasizing authentic human encounter, empathy, and ethical community.' },
-    { domain: 'Jewish Philosophy', name: 'Hannah Arendt (1906–1975)', era: 'Political Philosophy & Action', work: 'Explored civic responsibility, human plurality, and the vita activa in The Human Condition and Origins of Totalitarianism.' },
-    { domain: 'Jewish Philosophy', name: 'Philo of Alexandria (c. 20 BCE–50 CE)', era: 'Hellenistic-Jewish Synthesis', work: 'Bridged biblical wisdom with Greek Stoic and Platonic philosophy through allegorical interpretation and Logos theory.' },
 
-    // RELIGIONS (5)
+    // RELIGIONS
     { domain: 'Religions', name: 'Jalal al-Din Rumi (1207–1273)', era: 'Spiritual Wisdom & Poetry', work: 'Composed the Masnavi, exploring universal love, spiritual introspection, and harmony across human traditions.' },
     { domain: 'Religions', name: 'Thomas Aquinas (1225–1274)', era: 'Natural Law & Theology', work: 'Wrote Summa Theologiae, harmonizing faith with classical reason and shaping ethics and jurisprudence.' },
-    { domain: 'Religions', name: 'Guru Nanak (1469–1539)', era: 'Sikhism & Human Equality', work: 'Founded Sikhism, teaching devotion to one truth, selfless service (seva), and equality beyond caste or status.' },
-    { domain: 'Religions', name: 'Al-Ghazali (1058–1111)', era: 'Islamic Ethics & Epistemology', work: 'Authored The Revival of the Religious Sciences, uniting ethical discipline, jurisprudence, and spiritual reflection.' },
-    { domain: 'Religions', name: 'Confucius (551–479 BCE)', era: 'Social Harmony & Virtue Ethics', work: 'Taught filial piety, moral integrity (ren), and ethical governance that shaped East Asian philosophy for millennia.' },
 
-    // HISTORY (5)
+    // HISTORY
     { domain: 'History', name: 'Yaa Asantewaa (1840–1921)', era: 'Leadership & Sovereignty (Ghana)', work: 'Queen Mother of Ejisu who led the 1900 Ashanti defense of the Golden Stool, standing as an enduring symbol of courage.' },
     { domain: 'History', name: 'Kofi Annan (1938–2018)', era: 'Global Diplomacy (Ghana)', work: 'Ghanaian diplomat and 7th UN Secretary-General who championed global peacekeeping, public health funds, and human rights.' },
     { domain: 'History', name: 'Mansa Musa (c. 1280–1337)', era: 'West African Statecraft & Learning', work: 'Ruler of the Mali Empire who transformed Timbuktu into a global center of scholarship, libraries, and architecture.' },
     { domain: 'History', name: 'Kwame Nkrumah (1909–1972)', era: 'Pan-Africanism & Independence (Ghana)', work: 'Led Ghana to independence in 1957 and championed continental African unity, education, and industrial self-reliance.' },
-    { domain: 'History', name: 'Ibn Khaldun (1332–1406)', era: 'Historiography & Sociology', work: 'Authored the Muqaddimah, pioneering scientific historiography, economic cycles, and social cohesion theory (asabiyyah).' },
 
-    // LITERATURE (5)
-    { domain: 'Literature', name: 'Chinua Achebe (1930–2013)', era: 'Modern World Literature', work: 'Authored Things Fall Apart, redefining African storytelling in global literature with profound historical and cultural depth.' },
+    // LITERATURE
+    { domain: 'Literature', name: 'Chinua Achebe (1930–2013)', era: 'Modern World Literature', work: 'Authored Things Fall Apart, redefining African storytelling in global literature with profound historical depth.' },
     { domain: 'Literature', name: 'Ama Ata Aidoo (1942–2023)', era: 'Ghanaian Drama & Prose', work: 'Celebrated playwright and novelist whose works like Anowa and Changes examined society, education, and resilience.' },
-    { domain: 'Literature', name: 'Wole Soyinka (b. 1934)', era: 'Drama & Poetics', work: 'First sub-Saharan African Nobel Laureate in Literature, renowned for plays and essays blending Yoruba mythology with modern drama.' },
-    { domain: 'Literature', name: 'William Shakespeare (1564–1616)', era: 'World Drama & Poetry', work: 'Wrote 39 plays and 154 sonnets exploring ambition, justice, mercy, and the full spectrum of human psychology.' },
-    { domain: 'Literature', name: 'Toni Morrison (1931–2019)', era: 'Literary Fiction & Memory', work: 'Nobel Prize-winning novelist whose works like Beloved and Song of Solomon illuminated history, memory, and community.' },
 
-    // PSYCHOLOGY (5)
+    // PSYCHOLOGY
     { domain: 'Psychology', name: 'Viktor Frankl (1905–1997)', era: 'Logotherapy & Resilience', work: 'Authored Man’s Search for Meaning, demonstrating how purpose and inner freedom sustain human resilience under adversity.' },
-    { domain: 'Psychology', name: 'Carl Jung (1875–1961)', era: 'Analytical Psychology', work: 'Introduced archetypes, the collective unconscious, and psychological types that transformed personality theory.' },
-    { domain: 'Psychology', name: 'Lev Vygotsky (1896–1934)', era: 'Cognitive & Social Development', work: 'Developed Sociocultural Theory and the Zone of Proximal Development, showing how language and community shape thought.' },
-    { domain: 'Psychology', name: 'Jean Piaget (1896–1980)', era: 'Developmental Epistemology', work: 'Mapped the stages of cognitive development in children, revolutionizing educational psychology worldwide.' },
-    { domain: 'Psychology', name: 'Mamie Phipps Clark (1917–1983)', era: 'Social & Identity Psychology', work: 'Conducted groundbreaking research on self-esteem and identity development that shaped modern civil rights jurisprudence.' }
+    { domain: 'Psychology', name: 'Carl Jung (1875–1961)', era: 'Analytical Psychology', work: 'Introduced archetypes, the collective unconscious, and psychological types that transformed personality theory.' }
   ];
+
+  // Auto-expanding pool fetched live from Wikipedia REST API
+  const LIVE_DISCOVERY_TOPICS = [
+    { domain: 'World Leaders', slug: 'Mark_Carney' },
+    { domain: 'World Leaders', slug: 'Shigeru_Ishiba' },
+    { domain: 'World Leaders', slug: 'Claudia_Sheinbaum' },
+    { domain: 'World Leaders', slug: 'Julius_Nyerere' },
+    { domain: 'World Leaders', slug: 'Augustus' },
+    { domain: 'World Leaders', slug: 'Elizabeth_I' },
+    { domain: 'Science', slug: 'Rosalind_Franklin' },
+    { domain: 'Medicine', slug: 'Alexander_Fleming' },
+    { domain: 'Agriculture', slug: 'Wangari_Maathai' },
+    { domain: 'Software', slug: 'Margaret_Hamilton_(software_engineer)' },
+    { domain: 'Discoverers', slug: 'Mae_Jemison' },
+    { domain: 'Jewish Philosophy', slug: 'Hannah_Arendt' },
+    { domain: 'Religions', slug: 'Guru_Nanak' },
+    { domain: 'History', slug: 'Ibn_Khaldun' },
+    { domain: 'Literature', slug: 'Wole_Soyinka' },
+    { domain: 'Psychology', slug: 'Lev_Vygotsky' }
+  ];
+
+  let pioneersArchive = (() => {
+    try {
+      const cached = JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '[]');
+      if (Array.isArray(cached) && cached.length >= BASE_PIONEERS.length) return cached;
+    } catch (e) {}
+    return [...BASE_PIONEERS];
+  })();
 
   let pioneerIndex = 0;
   let pioneerDomainFilter = 'ALL';
   let pioneerPaused = false;
   let pioneerTimer = null;
+  let autoSyncStatus = 'STANDBY';
 
   const fallbackJobs = [
     { id: 'CORE-101', role: 'Senior WebRTC & Edge Telemetry Engineer', org: 'CoRe7 Mesh Labs', location: 'Worldwide / Remote', budget: 'GHS 8,500.00 / Escrow', url: '' },
@@ -122,9 +145,46 @@
     }
   }
 
+  async function autoUpdatePioneersArchive() {
+    if (!navigator.onLine) {
+      autoSyncStatus = 'OFFLINE CACHE';
+      return;
+    }
+    autoSyncStatus = 'SYNCING LIVE...';
+    renderPioneerCard();
+
+    let addedCount = 0;
+    const batch = LIVE_DISCOVERY_TOPICS.slice(0, K_CONSTANT + 6);
+    for (const item of batch) {
+      try {
+        const res = await fetch(`https://wikipedia.org{item.slug}`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && data.title && data.extract) {
+          const exists = pioneersArchive.some(p => p.name.toLowerCase().includes(data.title.toLowerCase()));
+          if (!exists) {
+            pioneersArchive.push({
+              domain: item.domain,
+              name: `${data.title} [LIVE SYNC]`,
+              era: data.description || item.domain,
+              work: data.extract.slice(0, 210) + (data.extract.length > 210 ? '...' : '')
+            });
+            addedCount++;
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (addedCount > 0) {
+      try { localStorage.setItem(ARCHIVE_CACHE_KEY, JSON.stringify(pioneersArchive)); } catch (e) {}
+    }
+    autoSyncStatus = `LIVE AUTO-SYNC (${pioneersArchive.length})`;
+    renderPioneerCard();
+  }
+
   function getFilteredPioneers() {
-    if (pioneerDomainFilter === 'ALL') return PIONEERS_ARCHIVE;
-    return PIONEERS_ARCHIVE.filter(p => p.domain === pioneerDomainFilter);
+    if (pioneerDomainFilter === 'ALL') return pioneersArchive;
+    return pioneersArchive.filter(p => p.domain === pioneerDomainFilter);
   }
 
   function renderPioneerCard() {
@@ -133,12 +193,12 @@
     const list = getFilteredPioneers();
     if (!list.length) return;
     const item = list[pioneerIndex % list.length];
-    const cleanWikiQuery = encodeURIComponent(item.name.replace(/\s*\(.*?\)\s*/g, '').split('/')[0].trim());
+    const cleanWikiQuery = encodeURIComponent(item.name.replace(/\[LIVE SYNC\]|\(.*?\)/g, '').split('/')[0].trim());
 
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span style="font-size:10px;font-weight:700;color:#fbbf24;text-transform:uppercase;">🏛️ ${item.domain} · ${item.era}</span>
-        <span style="font-size:9.5px;color:#64748b;">${(pioneerIndex % list.length) + 1}/${list.length} · Auto ${K_CONSTANT}s</span>
+        <span style="font-size:9.5px;color:#10b981;">${autoSyncStatus} · ${(pioneerIndex % list.length) + 1}/${list.length}</span>
       </div>
       <div style="font-size:12.5px;font-weight:700;color:#f8fafc;margin-bottom:3px;">${item.name}</div>
       <div style="font-size:11px;color:#cbd5e1;line-height:1.4;margin-bottom:7px;">${item.work}</div>
@@ -147,6 +207,7 @@
         <button type="button" id="pioneerPauseBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">${pioneerPaused ? '▶' : '⏸'}</button>
         <button type="button" id="pioneerNextBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">▶</button>
         <a href="https://wikipedia.org{cleanWikiQuery}" target="_blank" rel="noopener noreferrer" style="background:#1e293b;color:#10b981;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;text-decoration:none;">📖 Bio</a>
+        <button type="button" id="pioneerSyncNowBtn" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">🔄 Sync</button>
         <button type="button" id="pioneerCiteBtn" style="margin-left:auto;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;">💬 Cite</button>
       </div>
     `;
@@ -163,6 +224,7 @@
       pioneerPaused = !pioneerPaused;
       renderPioneerCard();
     };
+    document.getElementById('pioneerSyncNowBtn').onclick = () => autoUpdatePioneersArchive();
     document.getElementById('pioneerCiteBtn').onclick = () => {
       injectMessageToDirectInput(`[WORLD ARCHIVE • ${item.domain}] ${item.name} (${item.era}): ${item.work}`);
     };
@@ -289,19 +351,19 @@
     suite.style.cssText = 'margin-top:10px;padding:12px;background:#0f172a;border:1px solid #1e293b;border-radius:12px;';
 
     const trustPct = Math.min(100, Math.round((cvProfile.endorsements / K_CONSTANT) * 100));
-    const domains = ['ALL', ...new Set(PIONEERS_ARCHIVE.map(p => p.domain))];
+    const domains = ['ALL', ...new Set(pioneersArchive.map(p => p.domain))];
 
     suite.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px;">
-        <span style="font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:0.4px;">💼 GLOBAL CAREERS, 50 PIONEERS &amp; K=${K_CONSTANT} CV</span>
+        <span style="font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:0.4px;">💼 GLOBAL CAREERS, LEADERS &amp; K=${K_CONSTANT} CV</span>
         <span id="directTrustBadge" style="font-size:10.5px;font-weight:700;color:#10b981;">Trust: ${trustPct}% (${cvProfile.endorsements}/${K_CONSTANT})</span>
       </div>
 
       <div style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:9px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
-          <span style="font-size:10px;font-weight:700;color:#94a3b8;">CONTINUOUS 50-PIONEER ARCHIVE</span>
+          <span style="font-size:10px;font-weight:700;color:#94a3b8;">WORLD LEADERS &amp; PIONEERS ARCHIVE</span>
           <select id="pioneerDomainSelect" style="background:#0f172a;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;">
-            ${domains.map(d => `<option value="${d}">${d === 'ALL' ? 'All 10 Disciplines (50)' : d}</option>`).join('')}
+            ${domains.map(d => `<option value="${d}">${d === 'ALL' ? 'All 11 Disciplines' : d}</option>`).join('')}
           </select>
         </div>
         <div id="directPioneerDisplay"></div>
@@ -350,6 +412,7 @@
     };
     renderPioneerCard();
     startPioneerLoop();
+    autoUpdatePioneersArchive();
 
     suite.querySelectorAll('.direct-subtab').forEach(btn => {
       btn.onclick = () => {
