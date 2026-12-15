@@ -7496,5 +7496,205 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 })();
 </script>
 
+
+<script>
+(function(){
+  window.izraiProfileMgr = {
+    data: JSON.parse(localStorage.getItem('zml_core_profile') || '{"name":"Core7 Member","handle":"@node_user","bio":"Creator & Innovator · Core7.0S"}'),
+
+    save(){
+      const n = (document.getElementById('zmlProfNameIn')?.value || '').trim();
+      const h = (document.getElementById('zmlProfHandleIn')?.value || '').trim();
+      const b = (document.getElementById('zmlProfBioIn')?.value || '').trim();
+      if(n) this.data.name = n;
+      if(h) this.data.handle = h.startsWith('@') ? h : '@' + h;
+      if(b) this.data.bio = b;
+      this.data.iso = new Date().toISOString();
+      localStorage.setItem('zml_core_profile', JSON.stringify(this.data));
+      if(window.izraiPreserve) window.izraiPreserve('user_profile', this.data.handle, this.data);
+      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 1, 4], 25000);
+      this.refreshAllBadges();
+      const ed = document.getElementById('zmlProfEditorModal');
+      if(ed) ed.style.display = 'none';
+    },
+
+    openEditor(){
+      let ed = document.getElementById('zmlProfEditorModal');
+      if(!ed){
+        ed = document.createElement('div');
+        ed.id = 'zmlProfEditorModal';
+        ed.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;';
+        ed.innerHTML =
+          '<div style="width:100%;max-width:360px;background:#0b1220;border:1px solid #10b981;border-radius:12px;padding:14px;color:#f8fafc;font-family:system-ui,sans-serif;">'
+          + '<div style="font-size:13px;font-weight:800;color:#34d399;margin-bottom:8px;">👤 CORE7 USER PROFILE (100% FREE · ISO 8601)</div>'
+          + '<input id="zmlProfNameIn" type="text" placeholder="Display Name" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:12px;" />'
+          + '<input id="zmlProfHandleIn" type="text" placeholder="@handle" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:12px;" />'
+          + '<input id="zmlProfBioIn" type="text" placeholder="Short Bio / Cultural or Creator Tag" style="width:100%;margin-bottom:9px;background:#050811;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:12px;" />'
+          + '<div style="display:flex;gap:6px;">'
+          + '<button type="button" onclick="window.izraiProfileMgr.save()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:7px;font-size:11.5px;font-weight:700;cursor:pointer;">💾 Save Profile</button>'
+          + '<button type="button" onclick="document.getElementById(\'zmlProfEditorModal\').style.display=\'none\'" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:7px;padding:7px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">Cancel</button>'
+          + '</div></div>';
+        document.body.appendChild(ed);
+      }
+      ed.style.display = 'flex';
+      document.getElementById('zmlProfNameIn').value = this.data.name || '';
+      document.getElementById('zmlProfHandleIn').value = this.data.handle || '';
+      document.getElementById('zmlProfBioIn').value = this.data.bio || '';
+    },
+
+    mountBadge(targetId, badgeId){
+      const host = document.getElementById(targetId);
+      if(!host || document.getElementById(badgeId)) return;
+      const bar = document.createElement('div');
+      bar.id = badgeId;
+      bar.className = 'zml-prof-strip';
+      bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;margin-bottom:7px;background:#050811;border:1px solid #1e293b;border-radius:8px;font-size:11px;color:#e2e8f0;';
+      host.insertBefore(bar, host.firstChild);
+      this.refreshAllBadges();
+    },
+
+    refreshAllBadges(){
+      document.querySelectorAll('.zml-prof-strip').forEach(bar => {
+        bar.innerHTML =
+          '<div><b style="color:#34d399;">👤 ' + this.data.name.replace(/</g, '&lt;') + '</b> <span style="color:#38bdf8;">' + this.data.handle.replace(/</g, '&lt;') + '</span><div style="font-size:10px;color:#94a3b8;">' + this.data.bio.replace(/</g, '&lt;') + '</div></div>'
+          + '<button type="button" onclick="window.izraiProfileMgr.openEditor()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;">✏️ Profile</button>';
+      });
+    },
+
+    attachDeleteButtons(){
+      document.querySelectorAll('#worldFeedList .feed-item').forEach(card => {
+        const btnRow = card.querySelector('button[onclick*="toggleP2PThread"]')?.parentNode;
+        if(btnRow && !btnRow.querySelector('.zml-del-btn')){
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'zml-del-btn';
+          del.textContent = '🗑️ Delete';
+          del.style.cssText = 'background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;margin-left:auto;';
+          del.onclick = function(){
+            const txt = card.innerText || '';
+            card.remove();
+            try {
+              const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+              const filtered = saved.filter(p => !txt.includes(p.text));
+              localStorage.setItem('zml_world_posts', JSON.stringify(filtered));
+            } catch(e){}
+          };
+          btnRow.appendChild(del);
+        }
+      });
+
+      document.querySelectorAll('#pulseLiveFeedBox > div').forEach(row => {
+        if(!row.querySelector('.zml-del-btn')){
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.style.alignItems = 'center';
+          row.style.gap = '6px';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'zml-del-btn';
+          del.textContent = '🗑️';
+          del.style.cssText = 'background:transparent;border:none;color:#f87171;cursor:pointer;font-size:11px;';
+          del.onclick = function(){
+            const raw = row.textContent || '';
+            row.remove();
+            try {
+              const saved = JSON.parse(localStorage.getItem('zml_pulse_alerts') || '[]');
+              localStorage.setItem('zml_pulse_alerts', JSON.stringify(saved.filter(a => !raw.includes(a.text))));
+            } catch(e){}
+          };
+          row.appendChild(del);
+        }
+      });
+
+      document.querySelectorAll('#directChatBox > div').forEach(msg => {
+        if(!msg.querySelector('.zml-del-btn')){
+          msg.style.display = 'flex';
+          msg.style.justifyContent = 'space-between';
+          msg.style.alignItems = 'center';
+          msg.style.gap = '6px';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'zml-del-btn';
+          del.textContent = '🗑️';
+          del.style.cssText = 'background:transparent;border:none;color:#f87171;cursor:pointer;font-size:11px;';
+          del.onclick = function(){
+            const raw = msg.textContent || '';
+            msg.remove();
+            try {
+              const saved = JSON.parse(localStorage.getItem('zml_direct_vault_msgs') || '[]');
+              localStorage.setItem('zml_direct_vault_msgs', JSON.stringify(saved.filter(m => !raw.includes(m.text))));
+            } catch(e){}
+          };
+          msg.appendChild(del);
+        }
+      });
+
+      document.querySelectorAll('#dJobsList > div').forEach((jobCard, idx) => {
+        if(!jobCard.querySelector('.zml-del-btn')){
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'zml-del-btn';
+          del.textContent = '🗑️';
+          del.style.cssText = 'background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:4px 6px;font-size:10.5px;cursor:pointer;';
+          del.onclick = function(){
+            if(window.izraiDirectPro){
+              window.izraiDirectPro.jobs.splice(idx, 1);
+              localStorage.setItem('zml_direct_jobs', JSON.stringify(window.izraiDirectPro.jobs));
+              window.izraiDirectPro.renderJobs();
+            }
+          };
+          jobCard.appendChild(del);
+        }
+      });
+
+      document.querySelectorAll('#stChatFeed > div, #tubeChatList > div').forEach(row => {
+        if(!row.querySelector('.zml-del-btn')){
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.style.alignItems = 'center';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'zml-del-btn';
+          del.textContent = '🗑️';
+          del.style.cssText = 'background:transparent;border:none;color:#f87171;cursor:pointer;font-size:11px;';
+          del.onclick = function(){ row.remove(); };
+          row.appendChild(del);
+        }
+      });
+
+      const sBar = document.getElementById('searchCore7Bar');
+      if(sBar && !sBar.querySelector('.zml-del-btn')){
+        const hdr = sBar.firstElementChild;
+        if(hdr){
+          const clr = document.createElement('button');
+          clr.type = 'button';
+          clr.className = 'zml-del-btn';
+          clr.textContent = '🗑️ Clear';
+          clr.style.cssText = 'background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;cursor:pointer;';
+          clr.onclick = function(){
+            if(window.izraiSearchCore7){
+              window.izraiSearchCore7.history = [];
+              localStorage.removeItem('zml_search_history');
+              window.izraiSearchCore7.renderHistory();
+            }
+            const out = document.getElementById('searchRes');
+            if(out) out.innerHTML = '';
+          };
+          hdr.appendChild(clr);
+        }
+      }
+    }
+  };
+
+  setInterval(function(){
+    window.izraiProfileMgr.mountBadge('worldCore2Bar', 'profStripWorld');
+    window.izraiProfileMgr.mountBadge('pulseCore1Deck', 'profStripPulse');
+    window.izraiProfileMgr.mountBadge('streamTalkCore4Deck', 'profStripTalk');
+    window.izraiProfileMgr.mountBadge('tubeCore6Deck', 'profStripTube');
+    window.izraiProfileMgr.attachDeleteButtons();
+  }, 800);
+})();
+</script>
+
 </body>
 </html>
