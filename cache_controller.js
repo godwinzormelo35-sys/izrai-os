@@ -7,7 +7,7 @@
     attenuationLocked: true
   });
 
-  const DB_NAME = 'ZorMeLo_Business_Cache_DB';
+  const DB_NAME = "ZorMeLo_Business_Cache_7Store_DB";
   const STORE_NAME = 'core_records';
 
   const SEVEN_CORES = [
