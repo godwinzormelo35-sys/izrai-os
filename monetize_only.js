@@ -187,3 +187,69 @@
 
   new MutationObserver(injectMonetizeButtons).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+// Master-Pass AES-256-GCM Encrypted Persistence for all 12 API Key Pots
+(function () {
+  const VAULT_STORAGE_KEY = 'zml_vault_cipher_v1';
+
+  async function getVaultCryptoKey() {
+    const seed = localStorage.getItem('ZML_MASTER_HASH') || 'ZORMELO_CORE7_DEFAULT_SEED_K10';
+    const enc = new TextEncoder().encode(seed.padEnd(32, '0').slice(0, 32));
+    return crypto.subtle.importKey('raw', enc, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+
+  window.persistRamApiVault = async function () {
+    if (!Array.isArray(window.ramApiVault) || !window.crypto?.subtle) return;
+    try {
+      const key = await getVaultCryptoKey();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const payload = new TextEncoder().encode(JSON.stringify(window.ramApiVault));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload);
+      const packed = {
+        iv: Array.from(iv),
+        data: Array.from(new Uint8Array(cipher))
+      };
+      localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(packed));
+    } catch (e) {}
+  };
+
+  window.restoreRamApiVault = async function () {
+    const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+    if (!raw || !window.crypto?.subtle) return false;
+    try {
+      const packed = JSON.parse(raw);
+      const key = await getVaultCryptoKey();
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: new Uint8Array(packed.iv) },
+        key,
+        new Uint8Array(packed.data)
+      );
+      const restored = JSON.parse(new TextDecoder().decode(plain));
+      if (Array.isArray(restored) && restored.length > 0) {
+        window.ramApiVault = restored;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  // Hook loadKeyPot & quick-key loaders so every key save persists automatically
+  ['loadKeyPot', 'saveQuickKeySlot', 'authorizeApiKey'].forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === 'function' && !orig._vaultPersisted) {
+      window[fnName] = function () {
+        const res = orig.apply(this, arguments);
+        setTimeout(() => window.persistRamApiVault(), 50);
+        return res;
+      };
+      window[fnName]._vaultPersisted = true;
+    }
+  });
+
+  // Auto-restore all 12 keys immediately on boot
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => window.restoreRamApiVault());
+  } else {
+    window.restoreRamApiVault();
+  }
+})();
