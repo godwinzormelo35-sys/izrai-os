@@ -516,7 +516,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="pill active" onclick="goHome()">🏠 Core7</button>
     <button type="button" class="pill active" id="viewModeBtn" onclick="toggleAdminMode()">👤 Customer</button>
     <button type="button" class="pill" id="blindBtn" onclick="toggleBlind()">👁️ Blind</button>
-    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" onclick="openScreen('profile')">🛡️ ISO</button><button type="button" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
+    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
     <button type="button" class="pill" style="border-color:#38bdf8;color:#38bdf8;" onclick="openScreen('zai')">🌐 ZorMeLo<span class="zml-blue-beacon">NEW</span></button>
   </div>
   <button type="button" class="telemetry" onclick="openScreen('diag')">
@@ -532,7 +532,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;"><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:100%;box-sizing:border-box;">👤</div><div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Global Network → Worldwide • 0B Disk</p></div></div>
       <div class="os-actions">
         <button type="button" class="btn-outline" onclick="openScreen('profile')">👤 Profile</button>
-        <button type="button" class="btn-outline" onclick="openScreen('admin')">🛡️ Admin</button>
+        
         <div style="display:none;"><button type="button" class="btn-outline" id="heroSignInBtn" style="flex:1;border-color:#38bdf8;color:#38bdf8;padding:7px 8px;font-size:11px;" onclick="showZmlSignInGate()">🔐 Sign In / Sign Up</button><button type="button" class="btn-outline" id="heroSignOutBtn" style="display:none;flex:1;border-color:#ef4444;color:#ef4444;padding:7px 8px;font-size:11px;" onclick="safeZmlSignOut()">🚪 Safe Sign Out</button></div><div style="display:none;"><button type="button" class="btn-outline" id="heroSignInBtn_dup1" style="flex:1;border-color:#38bdf8;color:#38bdf8;padding:7px 8px;font-size:11px;" onclick="showZmlSignInGate()">🔐 Sign In / Sign Up</button><button type="button" class="btn-outline" id="heroSignOutBtn_dup1" style="display:none;flex:1;border-color:#ef4444;color:#ef4444;padding:7px 8px;font-size:11px;" onclick="safeZmlSignOut()">🚪 Safe Sign Out</button></div><button type="button" class="btn-outline" onclick="openScreen('account')">🔐 Sign In</button><button type="button" class="btn-outline" id="heroSignOutBtn_dup1_dup2" style="display:none;border-color:#ef4444;color:#ef4444;" onclick="safeZmlSignOut()">🚪 Sign Out</button><button type="button" class="btn-outline" onclick="openScreen('vault')">🔐 Vault</button>
         <button type="button" class="btn-install" onclick="triggerInstall()">📲 Install</button><button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="safeZmlSignOut()">🚪 Sign Out</button>
       </div>
@@ -5724,7 +5724,7 @@ async function runOmniSearch(){
       });
     };
 
-    const _origOpenAdmin12 = window.openScreen;
+    var _origOpenAdmin12 = window.openScreen;
     if(typeof _origOpenAdmin12 === 'function'){
       window.openScreen = function(k){
         _origOpenAdmin12(k);
@@ -8197,7 +8197,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  const _origOpen = window.openScreen;
+  var _origOpen = window.openScreen;
   window.openScreen = function(k) {
     if (_origOpen) _origOpen(k);
     setTimeout(() => {
@@ -14052,7 +14052,7 @@ async function runOmniSearch(){
       });
     };
 
-    const _origOpenAdmin12 = window.openScreen;
+    var _origOpenAdmin12 = window.openScreen;
     if(typeof _origOpenAdmin12 === 'function'){
       window.openScreen = function(k){
         _origOpenAdmin12(k);
@@ -16525,7 +16525,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  const _origOpen = window.openScreen;
+  var _origOpen = window.openScreen;
   window.openScreen = function(k) {
     if (_origOpen) _origOpen(k);
     setTimeout(() => {
@@ -22380,7 +22380,7 @@ async function runOmniSearch(){
       });
     };
 
-    const _origOpenAdmin12 = window.openScreen;
+    var _origOpenAdmin12 = window.openScreen;
     if(typeof _origOpenAdmin12 === 'function'){
       window.openScreen = function(k){
         _origOpenAdmin12(k);
@@ -24853,7 +24853,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  const _origOpen = window.openScreen;
+  var _origOpen = window.openScreen;
   window.openScreen = function(k) {
     if (_origOpen) _origOpen(k);
     setTimeout(() => {
@@ -30708,7 +30708,7 @@ async function runOmniSearch(){
       });
     };
 
-    const _origOpenAdmin12 = window.openScreen;
+    var _origOpenAdmin12 = window.openScreen;
     if(typeof _origOpenAdmin12 === 'function'){
       window.openScreen = function(k){
         _origOpenAdmin12(k);
@@ -33181,7 +33181,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  const _origOpen = window.openScreen;
+  var _origOpen = window.openScreen;
   window.openScreen = function(k) {
     if (_origOpen) _origOpen(k);
     setTimeout(() => {
