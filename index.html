@@ -779,7 +779,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       '</div>'
   },
   direct: {
-    title:'💬 Direct P2P',
+    title:'💬 ZorMeLo Direct',
     html:'' +
       '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-05 • SERVERLESS DTLS/SRTP • 15s AUTO-BURN</div>' +
       '<div id="directChatBox" style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;min-height:130px;margin-bottom:8px;font-size:12px;color:#cbd5e1;">' +
@@ -4330,7 +4330,7 @@ async function runOmniSearch(){
       { id:'POT-02', api:'API-02', name:'Sovereign Platform Treasury', iso:'ISO 4217', pct:'15%', def:'Collects 2% marketplace, 5% creator tip & 10% subscription splits.' },
       { id:'POT-03', api:'API-03', name:'Mineral Lab & Optical Core', iso:'ISO/IEC 17025', pct:'15%', def:'$1,000 USD (₵15,800 GHS) Mineral Lab licenses, 4-mode NVG & ISO 18004 QR.' },
       { id:'POT-04', api:'API-04', name:'StreamTalk & Neural Sentry', iso:'ISO/IEC 25010', pct:'10%', def:'Vertical Shorts, Boost ₵5, Sub ₵10, optical sentry & WCAG AAA Deaf CC.' },
-      { id:'POT-05', api:'API-05', name:'Direct P2P Encrypted Relay', iso:'ISO/IEC 29100', pct:'10%', def:'Serverless DTLS/SRTP WebRTC end-to-end encrypted chat & 15s auto-burn.' },
+      { id:'POT-05', api:'API-05', name:'ZorMeLo Direct Encrypted Relay', iso:'ISO/IEC 29100', pct:'10%', def:'Serverless DTLS/SRTP WebRTC end-to-end encrypted chat & 15s auto-burn.' },
       { id:'POT-06', api:'API-06', name:'Turbo Synthesis & Video Core', iso:'ISO/IEC 25010', pct:'8%', def:'High-speed analytical synthesis & GPU-composited media streaming.' },
       { id:'POT-07', api:'API-07', name:'Live Web & Geo-Telemetry Index', iso:'ISO 6709', pct:'7%', def:'Real-time web index, WGS84 Haversine GPS & environmental telemetry.' },
       { id:'POT-08', api:'API-08', name:'Omni-Vision & Spectral Core', iso:'FIPS 180-4', pct:'5%', def:'Multimodal camera search, spectral assay matcher & SHA-256 integrity.' },
@@ -5299,7 +5299,7 @@ async function runOmniSearch(){
           '<option value="profile">👤 Profile &amp; Avatar</option>' +
           '<option value="admin">🛡️ Admin &amp; 12 Key Pots</option>' +
           '<option value="vault">🔐 Sovereign Vault (10 Pots)</option>' +
-          '<option value="direct">💬 Direct P2P &amp; Cloud Drive</option>';
+          '<option value="direct">💬 ZorMeLo Direct &amp; Cloud Drive</option>';
         sel.onchange = function(){
           if(this.value && typeof openScreen === 'function') openScreen(this.value);
           this.value = '';
