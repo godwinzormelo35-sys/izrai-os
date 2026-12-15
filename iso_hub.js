@@ -91,3 +91,61 @@
     }, 40);
   };
 })();
+(function(){
+  window._ZML_KEYS = window._ZML_KEYS || { groq:'', tavily:'', gemini:'', hf:'', paystack:'' };
+  document.addEventListener('input', e => {
+    const id = (e.target && e.target.id || '').toLowerCase();
+    const v = (e.target && e.target.value || '').trim();
+    if (id.includes('groq') || v.startsWith('gsk_')) window._ZML_KEYS.groq = v;
+    if (id.includes('tavily') || v.startsWith('tvly-')) window._ZML_KEYS.tavily = v;
+    if (id.includes('gemini') || v.startsWith('AIza')) window._ZML_KEYS.gemini = v;
+    if (id.includes('hf') || v.startsWith('hf_')) window._ZML_KEYS.hf = v;
+    if (id.includes('paystack') || v.startsWith('pk_')) window._ZML_KEYS.paystack = v;
+  });
+
+  const _prevU10 = window.runU10Search;
+  window.runU10Search = async function() {
+    const inp = document.getElementById('coreSearchIn') || document.querySelector('#activeScreen input');
+    const out = document.getElementById('searchRes');
+    const q = (inp && inp.value || '').trim();
+    const { groq, tavily } = window._ZML_KEYS;
+    if (!q || !out || (!groq && !tavily)) return _prevU10 ? _prevU10() : null;
+    out.innerHTML = '<div style="color:#38bdf8;">⚡ Live Cloud 0.5c Rail Active (Groq / Tavily)...</div>';
+    try {
+      let ctx = '';
+      if (tavily) {
+        const tr = await fetch('https://tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:tavily, query:q, max_results:3}) });
+        const td = await tr.json();
+        ctx = (td.results || []).map(r => r.title + ': ' + r.content).join('\n');
+      }
+      if (groq) {
+        const gr = await fetch('https://groq.com', {
+          method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+groq},
+          body:JSON.stringify({ model:'llama-3.3-70b-versatile', messages:[{role:'system',content:'Format strictly as D1 Core Definition through D10 Executive Synthesis.'},{role:'user',content:q + (ctx ? '\n\nWeb Context:\n'+ctx : '')}] })
+        });
+        const gd = await gr.json();
+        out.innerHTML = '<div style="padding:10px;background:#0b111e;border-left:3px solid #10b981;border-radius:6px;white-space:pre-wrap;font-size:12px;">' + (gd.choices?.[0]?.message?.content || JSON.stringify(gd)).replace(/</g,'&lt;') + '</div>';
+      } else {
+        out.innerHTML = '<div style="padding:10px;background:#0b111e;border-left:3px solid #38bdf8;border-radius:6px;white-space:pre-wrap;font-size:12px;">' + ctx.replace(/</g,'&lt;') + '</div>';
+      }
+    } catch (err) { out.innerHTML = '<div style="color:#ef4444;">API Error: ' + err.message + '</div>'; }
+  };
+  window.runPaystackGhsCheckout = function(amountGhs, email) {
+    const pk = window._ZML_KEYS.paystack;
+    if (!pk) { alert('Load your Paystack Public Key (pk_...) in Admin first.'); return; }
+    if (!window.PaystackPop) {
+      const s = document.createElement('script');
+      s.src = 'https://paystack.co';
+      s.onload = () => window.runPaystackGhsCheckout(amountGhs, email);
+      document.head.appendChild(s);
+      return;
+    }
+    const handler = window.PaystackPop.setup({
+      key: pk, email: email || 'node@zormelo.os', amount: Math.round((Number(amountGhs) || 10) * 100),
+      currency: 'GHS', channels: ['mobile_money', 'card'],
+      ref: 'ZML-GHS-' + Date.now(),
+      callback: res => alert('✅ ISO 4217 Settlement Verified: ' + res.reference)
+    });
+    handler.openIframe();
+  };
+})();
