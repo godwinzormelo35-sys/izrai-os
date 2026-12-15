@@ -783,18 +783,28 @@ window.addEventListener('unhandledrejection', function(ev) {
   lens: {
     title:'📷 ZorMeLo Lens',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-03/08 • 4-MODE VISION, K=10 WEBP SNAP, TORCH &amp; ISO 18004 QR</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
-        '<button type="button" class="btn-install" onclick="startLensVision()">📷 Start Camera</button>' +
-        '<button type="button" onclick="lensCycleVisionMode()">👁️ Mode: <span id="lensModeLbl">Standard</span></button>' +
-        '<button type="button" onclick="lensCaptureK10Snap()">📸 K=10 WebP Snap</button>' +
-        '<button type="button" onclick="toggleLensTorch()">🔦 LED Torch</button>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-03/08 • 4-MODE GPU VISION, K=10 WEBP CAPTURE, TORCH &amp; ISO 18004 QR</div>' +
+      '<div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #233047;background:#090d16;margin-bottom:10px;">' +
+        '<video id="lensVideo" autoplay muted playsinline style="width:100%;min-height:210px;max-height:260px;display:block;object-fit:cover;"></video>' +
+        '<div id="lensGridOverlay" style="display:none;position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(56,189,248,0.35) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,0.35) 1px,transparent 1px);background-size:33.33% 33.33%;"></div>' +
+        '<span id="lensHudBadge" style="position:absolute;top:8px;left:8px;background:rgba(9,13,22,0.82);color:#10b981;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;font-family:monospace;">STANDBY • 0B DISK</span>' +
       '</div>' +
-      '<video id="lensVideo" autoplay playsinline style="width:100%;border-radius:10px;background:#090d16;min-height:190px;border:1px solid #233047;margin-bottom:8px;object-fit:cover;"></video>' +
-      '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
-        '<button type="button" style="flex:1;" onclick="lensScanIsoQr()">🔲 Scan ISO 18004 QR</button>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
+        '<button type="button" class="btn-install" onclick="lensStartCam()">📷 Start Camera</button>' +
+        '<button type="button" onclick="lensFlipCam()">🔄 Flip Lens</button>' +
+        '<button type="button" onclick="lensCycleMode()">👁️ Mode: <span id="lensModeLbl">Standard</span></button>' +
+        '<button type="button" onclick="lensToggleTorch()">🔦 Torch: <span id="lensTorchLbl">OFF</span></button>' +
+        '<button type="button" class="btn-install" onclick="lensSnapK10()">📸 K=10 WebP Snap</button>' +
+        '<button type="button" onclick="lensScanQr()">🔲 Scan ISO QR</button>' +
+        '<button type="button" onclick="lensToggleGrid()">#️⃣ Optical Grid</button>' +
+        '<button type="button" style="background:#991b1b !important;" onclick="lensStopCam()">⏹ Stop &amp; Purge</button>' +
       '</div>' +
-      '<div id="lensStatus" aria-live="polite" style="font-size:12px;color:#10b981;padding:10px;background:#0b111e;border-radius:8px;border:1px solid #233047;">Ready: Zero-disk GPU optical buffer &amp; ISO/IEC 27701 EXIF-stripper active.</div>'
+      '<div id="lensSnapBox" style="display:none;background:#0b111e;border:1px solid #10b981;border-radius:10px;padding:10px;margin-bottom:8px;">' +
+        '<div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:6px;">✅ K=10 WEBP CAPTURE (EXIF/GPS STRIPPED • ISO/IEC 27701)</div>' +
+        '<img id="lensSnapImg" alt="Captured K=10 WebP frame" style="width:100%;max-height:170px;object-fit:contain;border-radius:8px;margin-bottom:8px;background:#090d16;" />' +
+        '<button type="button" class="btn-install" style="width:100%;" onclick="lensDownloadSnap()">⬇ Download Clean WebP</button>' +
+      '</div>' +
+      '<div id="lensStatus" aria-live="polite" style="font-size:12px;color:#cbd5e1;padding:10px;background:#0b111e;border-radius:8px;border:1px solid #233047;">Ready: Hardware camera, 4-mode GPU filter &amp; ISO 18004 QR decoder standing by.</div>'
   },
   talk: {
     title:'🎬 StreamTalk',
@@ -8367,6 +8377,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script src="iso_hub.js"></script>
 <script src="pulse_only.js"></script>
+<script src="lens_only.js"></script>
 </body></html>';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html' }));
