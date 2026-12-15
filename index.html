@@ -902,15 +902,21 @@ window.addEventListener('unhandledrejection', function(ev) {
   search: {
     title:'🔍 ZorMeLo Search',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-06/07/08 • UNIFIED U₁₀(M) 10-POINT CANONICAL ENGINE</div>' +
-      '<label for="coreSearchIn" style="display:block;font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Canonical Query Input (M)</label>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-06/07/08 • UNIFIED U₁₀(M) 10-POINT CANONICAL SYNTHESIS &amp; EXPORT</div>' +
+      '<label for="coreSearchIn" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Canonical Query Input (M)</label>' +
       '<div class="row" style="margin-bottom:8px;">' +
-        '<input id="coreSearchIn" placeholder="Enter topic or question M for U₁₀(M) Synthesis..." style="flex:1;min-height:44px;margin-bottom:0;" />' +
-        '<button type="button" class="btn-install" style="width:auto;padding:0 16px;" onclick="runU10Search()">Run U₁₀</button>' +
+        '<input id="coreSearchIn" placeholder="Ask anything for U₁₀(M) 10-Point Synthesis..." style="flex:1;min-height:44px;margin-bottom:0;" onkeydown="if(event.key===\'Enter\')u10Execute()" />' +
+        '<button type="button" class="btn-install" style="width:auto;padding:0 16px;" onclick="u10Execute()">Run U₁₀</button>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
-        '<button type="button" style="flex:1;" onclick="readU10Aloud()">🔊 Read U₁₀ Aloud</button>' +
-        '<button type="button" style="flex:1;" onclick="clearU10Search()">🗑️ Clear Results</button>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">' +
+        '<button type="button" onclick="u10VoiceIn()">🎙️ Voice</button>' +
+        '<button type="button" onclick="u10SpeakOut()">🔊 Read Aloud</button>' +
+        '<button type="button" style="background:#991b1b !important;" onclick="u10Clear()">🗑 Clear</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">' +
+        '<button type="button" onclick="u10Export(\'html\')">⬇ HTML</button>' +
+        '<button type="button" onclick="u10Export(\'doc\')">⬇ Word</button>' +
+        '<button type="button" onclick="u10Export(\'json\')">⬇ JSON</button>' +
       '</div>' +
       '<div id="searchRes" aria-live="polite" style="font-size:12px;color:#f8fafc;line-height:1.5;">Ready for 10-Point Canonical Synthesis (D₁ … D₁₀).</div>'
   },
@@ -8429,6 +8435,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 <script src="world_only.js"></script>
 <script src="talk_only.js"></script>
 <script src="tube_only.js"></script>
+<script src="search_only.js"></script>
 </body></html>';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html' }));
