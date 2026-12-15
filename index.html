@@ -8261,180 +8261,91 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 })();
 </script>
 
-<div id="isoSettingsPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="isoModalTitle" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(9,13,22,0.94);align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
-  <div style="width:100%;max-width:420px;background:#151e2e;border:1px solid #10b981;border-radius:14px;padding:18px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.7);">
+<div id="isoSettingsPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="isoModalTitle" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(9,13,22,0.95);align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;">
+  <div style="width:100%;max-width:440px;background:#151e2e;border:1px solid #10b981;border-radius:14px;padding:16px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.75);margin:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h2 id="isoModalTitle" style="font-size:15px;font-weight:800;color:#10b981;margin:0;">🛡️ ISO SETTINGS, PRIVACY &amp; PROFILE</h2>
-      <button type="button" aria-label="Close Settings and Privacy" onclick="document.getElementById('isoSettingsPrivacyModal').style.display='none'" style="min-height:44px;min-width:44px;background:#1e293b;border:1px solid #334155;color:#f8fafc;">✕</button>
+      <h2 id="isoModalTitle" style="font-size:15px;font-weight:800;color:#10b981;margin:0;">🛡️ ISO SETTINGS, MEDIA I/O &amp; PROFILE</h2>
+      <button type="button" aria-label="Close ISO Hub" onclick="document.getElementById('isoSettingsPrivacyModal').style.display='none'" style="min-width:44px;">✕</button>
     </div>
 
-    <!-- ISO/IEC 19794-5 & 27701 Avatar + Labeled Profile Fields -->
+    <!-- 1. PROFILE PHOTO PORTION (ISO/IEC 19794-5 & 27701) -->
     <div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:8px;">1. IDENTITY &amp; ISO 1:1 AVATAR (EXIF STRIPPED)</div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-        <img id="isoProfAvPreview" src="icon-512.png" alt="User profile avatar" style="width:56px;height:56px;border-radius:50%;border:2px solid #10b981;object-fit:cover;" />
-        <label style="flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;padding:8px 12px;">
-          📷 Upload 1:1 Avatar (WebP)
-          <input type="file" accept="image/*" style="display:none;" onchange="if(window.processIsoAvatar)window.processIsoAvatar(this.files[0], u=>{document.getElementById('isoProfAvPreview').src=u;})" />
-        </label>
+      <div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:8px;">1. PROFILE PHOTO PORTION (ISO/IEC 19794-5 • 1:1 WEBP)</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="position:relative;width:72px;height:72px;flex-shrink:0;">
+          <img id="isoProfAvPreview" src="icon-512.png" alt="ISO 1:1 Profile Portrait" style="width:72px;height:72px;border-radius:50%;border:2px solid #10b981;object-fit:cover;object-position:50% 35%;" />
+          <span style="position:absolute;bottom:-2px;right:-2px;background:#10b981;color:#03150e;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">1:1</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+          <label style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#283852,#162032);border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;padding:8px 12px;">
+            📷 Upload Profile Photo
+            <input type="file" accept="image/*" style="display:none;" onchange="window.processIsoAvatar(this.files[0], u=>{document.getElementById('isoProfAvPreview').src=u;})" />
+          </label>
+          <button type="button" onclick="window.downloadIsoAvatar()" style="font-size:11.5px;">⬇ Download WebP Avatar</button>
+        </div>
       </div>
-      <label for="isoNameIn" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Display Name (ISO 8601 Session)</label>
+      <div style="font-size:10.5px;color:#94a3b8;margin-bottom:8px;">Centered head-and-shoulders framing (512×512 WebP) • EXIF/GPS auto-stripped.</div>
+
+      <label for="isoNameIn" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:3px;">Display Name</label>
       <input id="isoNameIn" type="text" placeholder="Enter full name or alias" style="width:100%;min-height:44px;background:#151e2e;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:8px 10px;margin-bottom:8px;" />
-      <label for="isoHandleIn" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Node Handle</label>
+      <label for="isoHandleIn" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:3px;">Node Handle</label>
       <input id="isoHandleIn" type="text" placeholder="@node_user" style="width:100%;min-height:44px;background:#151e2e;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:8px 10px;margin-bottom:8px;" />
-      <label for="isoBioIn" style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Role / Bio</label>
-      <input id="isoBioIn" type="text" placeholder="Creator &amp; Innovator • CoRe7.OS" style="width:100%;min-height:44px;background:#151e2e;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:8px 10px;" />
+      <label for="isoBioIn" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:3px;">Role / Bio</label>
+      <input id="isoBioIn" type="text" placeholder="Engineer &amp; Innovator • CoRe7.OS" style="width:100%;min-height:44px;background:#151e2e;border:1px solid #334155;color:#f8fafc;border-radius:8px;padding:8px 10px;" />
     </div>
 
-    <!-- ISO 9241-110 & ISO/IEC 40500 Accessibility & System Settings -->
+    <!-- 2. UNIVERSAL UPLOADS & DOWNLOADS (PDF, DOCS, HTML, ZIP, PHOTO, VIDEO) -->
     <div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:8px;">2. SYSTEM &amp; ACCESSIBILITY SETTINGS (ISO 9241 / 40500)</div>
+      <div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:6px;">2. ISO FILE &amp; MEDIA TRANSFER (PDF • DOCS • HTML • ZIP • PHOTO • VIDEO)</div>
+      <label style="width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#10b981,#059669);color:#03150e;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;padding:10px 14px;margin-bottom:8px;">
+        📤 Upload PDF, Doc, HTML, ZIP, Photo or Video
+        <input id="isoUniversalFileIn" type="file" accept=".pdf,.doc,.docx,.txt,.md,.html,.htm,.zip,image/*,video/*" style="display:none;" onchange="window.handleIsoUniversalUpload(this.files[0])" />
+      </label>
+      <div id="isoUploadPreviewBox" aria-live="polite" style="font-size:11.5px;color:#cbd5e1;background:#151e2e;border:1px solid #233047;border-radius:8px;padding:8px;margin-bottom:8px;">
+        No file loaded in RAM yet. Supports ISO 32000 PDF, DOCX, HTML, ISO 21320 ZIP, WebP/JPEG Photos &amp; MP4/WebM Video.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="window.downloadLoadedIsoFile()">⬇ Download Uploaded</button>
+        <button type="button" onclick="window.downloadIsoHtmlBundle()">⬇ Export HTML Snapshot</button>
+        <button type="button" onclick="window.downloadIsoDocReport()">⬇ Export Word (.doc)</button>
+        <button type="button" onclick="window.exportIsoUserData()">⬇ Export JSON Vault</button>
+      </div>
+    </div>
+
+    <!-- 3. SYSTEM SETTINGS & PRIVACY GOVERNANCE (ISO 9241-110 & 27701) -->
+    <div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:6px;">3. SETTINGS &amp; PRIVACY GOVERNANCE (ISO 9241 / 27701)</div>
       <label style="display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:12px;cursor:pointer;">
         <span>Live Captions &amp; Visual Alerts (ISO 639)</span>
         <input id="setIsoCaptions" type="checkbox" checked style="width:20px;height:20px;" />
       </label>
       <label style="display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:12px;cursor:pointer;">
-        <span>Voice Readout Assistance (Screen Reader)</span>
+        <span>Voice Readout Assistance (Blind Mode)</span>
         <input id="setIsoVoice" type="checkbox" style="width:20px;height:20px;" />
       </label>
-    </div>
-
-    <!-- ISO/IEC 27701 & 29184 Privacy Controls -->
-    <div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:12px;">
-      <div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:6px;">3. PRIVACY &amp; DATA GOVERNANCE (ISO/IEC 27701 &amp; 29184)</div>
-      <p style="font-size:11px;color:#94a3b8;line-height:1.4;margin-bottom:8px;">Zero-Disk Policy (0B Disk): Data stays in volatile RAM unless exported by you. EXIF/GPS metadata is stripped automatically on upload.</p>
       <label style="display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:12px;cursor:pointer;">
-        <span>Auto-Strip EXIF / GPS Metadata</span>
+        <span>Auto-Strip EXIF / GPS Metadata (ISO 27701)</span>
         <input id="privStripExif" type="checkbox" checked style="width:20px;height:20px;" />
       </label>
       <label style="display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:12px;cursor:pointer;">
-        <span>Allow External Cloud AI Calls (Opt-In)</span>
+        <span>External Cloud AI Calls (Opt-In)</span>
         <input id="privCloudOptIn" type="checkbox" checked style="width:20px;height:20px;" />
       </label>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button type="button" onclick="exportIsoUserData()" style="flex:1;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;">⬇ Export JSON</button>
-        <button type="button" onclick="wipeIsoRamSession()" style="flex:1;background:#450a0a;border:1px solid #ef4444;color:#fca5a5;">🗑 Wipe RAM Data</button>
-      </div>
+      <button type="button" onclick="wipeIsoRamSession()" style="width:100%;margin-top:6px;background:#450a0a;border:1px solid #ef4444;color:#fca5a5;">🗑 Wipe All RAM Session Data</button>
     </div>
 
-    <!-- ISO 9241-161 Primary Commit & Safe Cancel Buttons -->
+    <!-- PRIMARY COMMIT & CANCEL -->
     <div style="display:flex;gap:8px;">
-      <button type="button" onclick="saveIsoSettingsProfile()" style="flex:2;background:#10b981;border:none;color:#04130d;">💾 Save Settings &amp; Profile</button>
-      <button type="button" onclick="document.getElementById('isoSettingsPrivacyModal').style.display='none'" style="flex:1;background:#1e293b;border:1px solid #475569;color:#f8fafc;">Cancel</button>
+      <button type="button" class="btn-install" onclick="saveIsoSettingsProfile()" style="flex:2;">💾 Save Profile &amp; Settings</button>
+      <button type="button" onclick="document.getElementById('isoSettingsPrivacyModal').style.display='none'" style="flex:1;">Cancel</button>
     </div>
-    <div id="isoModalStatus" aria-live="polite" style="font-size:11px;color:#38bdf8;margin-top:8px;text-align:center;"></div>
+    <div id="isoModalStatus" aria-live="polite" style="font-size:11.5px;color:#38bdf8;margin-top:8px;text-align:center;"></div>
   </div>
 </div>
-<script>
-(function(){
-  window.openIsoSettingsPrivacy = function() {
-    const m = document.getElementById('isoSettingsPrivacyModal');
-    if (m) m.style.display = 'flex';
-  };
-  window.saveIsoSettingsProfile = function() {
-    window._zmlIsoProfile = {
-      name: (document.getElementById('isoNameIn')?.value || 'Core7 Member').trim(),
-      handle: (document.getElementById('isoHandleIn')?.value || '@node_user').trim(),
-      bio: (document.getElementById('isoBioIn')?.value || 'Creator & Innovator • CoRe7.OS').trim(),
-      captions: !!document.getElementById('setIsoCaptions')?.checked,
-      voice: !!document.getElementById('setIsoVoice')?.checked,
-      stripExif: !!document.getElementById('privStripExif')?.checked,
-      cloudOptIn: !!document.getElementById('privCloudOptIn')?.checked,
-      updatedAt: new Date().toISOString()
-    };
-    const st = document.getElementById('isoModalStatus');
-    if (st) st.textContent = '✅ Saved in Volatile RAM (ISO 8601: ' + window._zmlIsoProfile.updatedAt + ')';
-    setTimeout(() => {
-      const m = document.getElementById('isoSettingsPrivacyModal');
-      if (m) m.style.display = 'none';
-    }, 700);
-  };
-  window.exportIsoUserData = function() {
-    const payload = JSON.stringify({ os: 'ZorMeLo CoRe7.OS', standard: 'ISO/IEC 27701', exportedAt: new Date().toISOString(), profile: window._zmlIsoProfile || {} }, null, 2);
-    const blob = new Blob([payload], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'zormelo_core7_iso_data.json';
-    a.click();
-  };
-  window.wipeIsoRamSession = function() {
-    if (!confirm('ISO 9241-110 Confirmation: Purge all volatile RAM profile, keys, and session data now?')) return;
-    window._zmlIsoProfile = null;
-    window._zmlRamAvatar = null;
-    window._ZML_KEYS = { groq: '', tavily: '', gemini: '', hf: '', paystack: '' };
-    const st = document.getElementById('isoModalStatus');
-    if (st) st.textContent = '🗑 All Volatile RAM Profile, Keys & Session Data Purged (0B Disk).';
-  };
-})();
-</script>
-
-<script>
-(function(){
-  const _origWorldInit = window.izraiWorldHub?.init;
-  if (window.izraiWorldHub) {
-    window.izraiWorldHub.init = function() {
-      if (_origWorldInit) _origWorldInit.call(this);
-      const feed = document.getElementById('worldFeedList');
-      if (feed && !feed.querySelector('[data-cat]')) {
-        const samples = [
-          ['WORLD CULTURE', '🌍 GLOBAL HERITAGE & CULTURAL EXCHANGE', 'Live cross-continental cultural broadcasts synchronized at 0.5c/lane.'],
-          ['AFRICA CULTURE', '🥁 AFRICA CULTURE • VOLTA & ACCRA NODE', 'Traditional rhythms, oral history archives, and live community showcases from South Dayi & Accra.'],
-          ['ASIA CULTURE', '🏮 ASIA CULTURE • TOKYO & SINGAPORE EDGE', 'Tech innovation forums, calligraphy exhibitions, and regional broadcasts.'],
-          ['AMERICA CULTURE', '🗽 AMERICA CULTURE • PAN-AMERICAN STAGE', 'Live music stages, open science talks, and cultural storytelling.'],
-          ['EUROPE CULTURE', '🏛️ EUROPE CULTURE • GENEVA & BERLIN MESH', 'Classical arts, engineering symposiums, and ISO standards forums.'],
-          ['POETRY & STORY', '📜 POETRY & STORY RECITATION', 'Spoken-word performances and folklore preserved in zero-disk RAM streams.'],
-          ['INTERSCHOOL GAME', '🏆 INTERSCHOOL QUIZ & STEM CHALLENGE', 'Live regional school debates, math sprints, and science competitions.'],
-          ['P2P SHOWCASE', '🤝 FREE P2P ITEM & SKILL SHOWCASE', 'Direct peer-to-peer community listings with zero platform fees (ISO 4217).']
-        ];
-        feed.insertAdjacentHTML('beforeend', samples.map(([cat, tag, msg]) =>
-          '<div class="feed-item" data-cat="' + cat + '" style="margin-top:8px;padding:10px;background:#0b111e;border:1px solid #233047;border-radius:10px;">' +
-            '<span class="tag" style="color:#10b981;font-weight:800;font-size:10.5px;">' + tag + '</span>' +
-            '<div style="margin-top:4px;font-size:12px;color:#e2e8f0;">' + msg + '</div>' +
-          '</div>'
-        ).join(''));
-      }
-      // Make active channel button visually highlighted with emerald gradient
-      this.setChannel = function(ch) {
-        this.activeChannel = ch;
-        document.querySelectorAll('#worldCore2Bar [data-wch]').forEach(btn => {
-          const on = btn.getAttribute('data-wch') === ch;
-          btn.style.setProperty('background', on ? 'linear-gradient(180deg, #10b981 0%, #059669 100%)' : 'linear-gradient(180deg, #283852 0%, #162032 100%)', 'important');
-          btn.style.setProperty('color', on ? '#03150e' : '#f8fafc', 'important');
-          btn.style.setProperty('border-color', on ? '#34d399' : '#41577a', 'important');
-        });
-        document.querySelectorAll('#worldFeedList .feed-item[data-cat]').forEach(card => {
-          card.style.display = (ch === 'ALL' || card.getAttribute('data-cat') === ch) ? 'block' : 'none';
-        });
-      };
-      // Ensure K=10 Snap always attaches a verified WebP optical frame with immediate visual confirmation
-      this.snapFromK10 = function() {
-        let img = (window.izraiOpticalK10 && window.izraiOpticalK10.captureWebP10x) ? window.izraiOpticalK10.captureWebP10x() : '';
-        if (!img) {
-          const c = document.createElement('canvas'); c.width = 320; c.height = 180;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#090d16'; ctx.fillRect(0,0,320,180);
-          ctx.strokeStyle = '#10b981'; ctx.strokeRect(8,8,304,164);
-          ctx.fillStyle = '#10b981'; ctx.font = 'bold 13px monospace';
-          ctx.fillText('K=10 WEBP OPTICAL FRAME', 20, 42);
-          ctx.fillStyle = '#38bdf8'; ctx.font = '11px monospace';
-          ctx.fillText('ISO 8601: ' + new Date().toISOString(), 20, 70);
-          ctx.fillText('0B DISK • VOLATILE RAM CAPTURE', 20, 96);
-          img = c.toDataURL('image/webp', 0.85);
-        }
-        this.attachedWebP = img;
-        const b = document.getElementById('worldSnapBadge');
-        if (b) {
-          b.style.display = 'block';
-          b.innerHTML = '✅ <b>WebP 10× Optical Frame Attached (0B Disk)</b> — Ready to broadcast!';
-        }
-      };
-    };
-  }
-})();
-</script>
 
 <script id="isoUnifiedHandlers">
 (function(){
+  // Core 03 Lens handlers
   const _modes = ['Standard', 'Night Vision', 'Thermal', 'Mineral'];
   const _filters = ['none', 'contrast(1.4) brightness(1.2) hue-rotate(85deg)', 'invert(0.9) hue-rotate(180deg) saturate(2)', 'contrast(1.6) saturate(1.8) sepia(0.35)'];
   let _mIdx = 0;
@@ -8455,6 +8366,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     const st = document.getElementById('lensStatus');
     if (st) st.innerHTML = '🔲 <b>ISO 18004 QR Optical Decoder Active:</b> Point camera at any ZorMeLo Token or Digital CV QR badge.';
   };
+
+  // Core 06 Tube 5-Continent channels
   window.selectTubeContinent = function(cont) {
     const card = document.getElementById('tubeStageCard');
     if (!card) return;
@@ -8473,6 +8386,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       '<div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Streaming via API-09 Zero-Disk WebP Media Transcoder at 0.5c/lane.</div>' +
       '<button type="button" class="btn-install" style="width:100%;" onclick="syncTubeAvatar()">▶ Launch 3-Pillar Exhibition Stage</button>';
   };
+
+  // Core 05 ZorMeLo Direct handlers
   let _burnMode = true;
   window.toggleDirectMode = function() {
     _burnMode = !_burnMode;
@@ -8491,6 +8406,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Verified CoRe7.OS Node • Zero Ad Tracking • 0B Disk</div>' +
       '</div>';
   };
+
+  // Core 07 Search voice/clear handlers
   window.readU10Aloud = function() {
     const out = document.getElementById('searchRes');
     if (out && 'speechSynthesis' in window) {
@@ -8504,7 +8421,113 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     if (inp) inp.value = '';
     if (out) out.textContent = 'Ready for 10-Point Canonical Synthesis (D₁ … D₁₀).';
   };
+
+  // Universal Upload & Download Engine (PDF, Docs, HTML, ZIP, Photo, Video)
+  window._zmlRamUpload = null;
+  window.handleIsoUniversalUpload = async function(file) {
+    if (!file) return;
+    const box = document.getElementById('isoUploadPreviewBox');
+    const buf = await file.arrayBuffer();
+    const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+    const sha = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    const url = URL.createObjectURL(file);
+    window._zmlRamUpload = { name: file.name, type: file.type || 'application/octet-stream', size: file.size, url: url, sha256: sha, uploadedAt: new Date().toISOString() };
+
+    let previewHtml = '';
+    if (file.type.startsWith('image/')) {
+      previewHtml = '<img src="' + url + '" alt="Uploaded image preview" style="max-width:100%;max-height:140px;border-radius:6px;margin-top:6px;display:block;" />';
+    } else if (file.type.startsWith('video/')) {
+      previewHtml = '<video src="' + url + '" controls playsinline style="max-width:100%;max-height:160px;border-radius:6px;margin-top:6px;display:block;"></video>';
+    }
+    if (box) {
+      box.innerHTML =
+        '<div style="color:#10b981;font-weight:800;">✅ Loaded in Volatile RAM (0B Disk): ' + file.name.replace(/</g,'&lt;') + '</div>' +
+        '<div style="font-size:10.5px;color:#94a3b8;">Size: ' + (file.size / 1024).toFixed(1) + ' KB • SHA-256: ' + sha + '… • ISO 8601: ' + window._zmlRamUpload.uploadedAt + '</div>' +
+        previewHtml;
+    }
+  };
+
+  window.downloadLoadedIsoFile = function() {
+    const st = document.getElementById('isoModalStatus');
+    if (!window._zmlRamUpload) {
+      if (st) st.textContent = '⚠️ Upload a PDF, Doc, HTML, ZIP, Photo, or Video first.';
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = window._zmlRamUpload.url;
+    a.download = window._zmlRamUpload.name;
+    a.click();
+    if (st) st.textContent = '⬇ Downloaded: ' + window._zmlRamUpload.name;
+  };
+
+  window.downloadIsoAvatar = function() {
+    const st = document.getElementById('isoModalStatus');
+    const src = window._zmlRamAvatar || document.getElementById('isoProfAvPreview')?.src;
+    if (!src) return;
+    const a = document.createElement('a');
+    a.href = src;
+    a.download = 'zormelo_iso_avatar_512.webp';
+    a.click();
+    if (st) st.textContent = '⬇ Downloaded ISO 1:1 WebP Avatar (512×512).';
+  };
+
+  window.downloadIsoHtmlBundle = function() {
+    const p = window._zmlIsoProfile || { name: 'Core7 Member', handle: '@node_user', bio: 'CoRe7.OS Node' };
+    const htmlDoc = '<!doctype html><html lang="en"><meta charset="utf-8"><title>ZorMeLo CoRe7.OS Export</title><body style="font-family:sans-serif;background:#0b111e;color:#f8fafc;padding:24px;"><h1>ZorMeLo CoRe7.OS — ISO Verified Snapshot</h1><p><b>Operator:</b> ' + p.name + ' (' + p.handle + ')</p><p><b>Bio:</b> ' + p.bio + '</p><p><b>ISO 8601 Timestamp:</b> ' + new Date().toISOString() + '</p></body></html>';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html' }));
+    a.download = 'zormelo_core7_snapshot.html';
+    a.click();
+  };
+
+  window.downloadIsoDocReport = function() {
+    const p = window._zmlIsoProfile || { name: 'Core7 Member', handle: '@node_user', bio: 'CoRe7.OS Node' };
+    const docHtml = '<html><head><meta charset="utf-8"></head><body><h1>ZorMeLo CoRe7.OS — Official Session Document</h1><p><b>Operator:</b> ' + p.name + ' (' + p.handle + ')</p><p><b>Role:</b> ' + p.bio + '</p><p><b>Exported (ISO 8601):</b> ' + new Date().toISOString() + '</p><p><b>Compliance:</b> ISO 9241 / ISO 25010 / ISO 27701 (0B Disk Volatile RAM)</p></body></html>';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([docHtml], { type: 'application/msword' }));
+    a.download = 'zormelo_core7_report.doc';
+    a.click();
+  };
+
+  // Settings, Privacy & Profile modal handlers
+  window.openIsoSettingsPrivacy = function() {
+    const m = document.getElementById('isoSettingsPrivacyModal');
+    if (m) m.style.display = 'flex';
+  };
+  window.saveIsoSettingsProfile = function() {
+    window._zmlIsoProfile = {
+      name: (document.getElementById('isoNameIn')?.value || 'Core7 Member').trim(),
+      handle: (document.getElementById('isoHandleIn')?.value || '@node_user').trim(),
+      bio: (document.getElementById('isoBioIn')?.value || 'Engineer & Innovator • CoRe7.OS').trim(),
+      captions: !!document.getElementById('setIsoCaptions')?.checked,
+      voice: !!document.getElementById('setIsoVoice')?.checked,
+      stripExif: !!document.getElementById('privStripExif')?.checked,
+      cloudOptIn: !!document.getElementById('privCloudOptIn')?.checked,
+      updatedAt: new Date().toISOString()
+    };
+    const st = document.getElementById('isoModalStatus');
+    if (st) st.textContent = '✅ Saved in Volatile RAM (ISO 8601: ' + window._zmlIsoProfile.updatedAt + ')';
+    setTimeout(() => {
+      const m = document.getElementById('isoSettingsPrivacyModal');
+      if (m) m.style.display = 'none';
+    }, 650);
+  };
+  window.exportIsoUserData = function() {
+    const payload = JSON.stringify({ os: 'ZorMeLo CoRe7.OS', standard: 'ISO/IEC 27701', exportedAt: new Date().toISOString(), profile: window._zmlIsoProfile || {}, uploadedFile: window._zmlRamUpload ? { name: window._zmlRamUpload.name, size: window._zmlRamUpload.size, sha256: window._zmlRamUpload.sha256 } : null }, null, 2);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+    a.download = 'zormelo_core7_iso_data.json';
+    a.click();
+  };
+  window.wipeIsoRamSession = function() {
+    if (!confirm('ISO 9241-110 Confirmation: Purge all volatile RAM profile, uploaded files, keys, and session data now?')) return;
+    window._zmlIsoProfile = null;
+    window._zmlRamAvatar = null;
+    window._zmlRamUpload = null;
+    window._ZML_KEYS = { groq: '', tavily: '', gemini: '', hf: '', paystack: '' };
+    const st = document.getElementById('isoModalStatus');
+    if (st) st.textContent = '🗑 All Volatile RAM Profile, Files, Keys & Session Data Purged (0B Disk).';
+  };
 })();
 </script>
 </body>
-</html>
