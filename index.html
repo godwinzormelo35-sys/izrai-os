@@ -753,7 +753,7 @@ window.addEventListener('unhandledrejection', function(ev) {
         '</div>' +
         '<div id="worldAttachNote" style="font-size:11px;color:#10b981;margin-top:6px;"></div>' +
       '</div>' +
-      '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">' +
         '<button type="button" class="pill" onclick="worldFilter(\'ALL\')">🌐 All Nodes</button>' +
         '<button type="button" class="pill" onclick="worldFilter(\'TELEMETRY\')">📡 Telemetry</button>' +
         '<button type="button" class="pill" onclick="worldFilter(\'COMMUNITY\')">🤝 P2P Showcase</button>' +
@@ -5879,7 +5879,7 @@ async function runOmniSearch(){
       if(st) st.textContent = 'PING COMPLETE: ' + online + '/' + vault.length + ' ONLINE';
     };
 
-    const _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
+    var _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
     if(_origOpenQk){
       window.openScreen = function(k){
         _origOpenQk(k);
@@ -14207,7 +14207,7 @@ async function runOmniSearch(){
       if(st) st.textContent = 'PING COMPLETE: ' + online + '/' + vault.length + ' ONLINE';
     };
 
-    const _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
+    var _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
     if(_origOpenQk){
       window.openScreen = function(k){
         _origOpenQk(k);
@@ -22535,7 +22535,7 @@ async function runOmniSearch(){
       if(st) st.textContent = 'PING COMPLETE: ' + online + '/' + vault.length + ' ONLINE';
     };
 
-    const _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
+    var _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
     if(_origOpenQk){
       window.openScreen = function(k){
         _origOpenQk(k);
@@ -30863,7 +30863,7 @@ async function runOmniSearch(){
       if(st) st.textContent = 'PING COMPLETE: ' + online + '/' + vault.length + ' ONLINE';
     };
 
-    const _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
+    var _origOpenQk = typeof openScreen === 'function' ? openScreen : null;
     if(_origOpenQk){
       window.openScreen = function(k){
         _origOpenQk(k);
@@ -33315,7 +33315,6 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 </div>
 
 
-<script src="iso_hub.js"></script>
 <script src="pulse_only.js"></script>
 <script src="lens_only.js"></script>
 <script src="direct_only.js"></script>
