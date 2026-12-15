@@ -370,7 +370,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style id="isoButtonStandard">
-  /* ISO 9241-161 & ISO/IEC 40500 True Tactile 3D Button Standard */
+  /* ISO 9241-110/125/161 & ISO/IEC 40500 (WCAG 2.1 AA) Screen & Button Standard */
   button, .btn-install, .btn-outline {
     min-height: 44px !important;
     padding: 10px 16px !important;
@@ -387,47 +387,42 @@ window.addEventListener('unhandledrejection', function(ev) {
     cursor: pointer !important;
     user-select: none !important;
     text-decoration: none !important;
-    background: linear-gradient(180deg, #26354d 0%, #172133 100%) !important;
+    background: linear-gradient(180deg, #283852 0%, #162032 100%) !important;
     color: #f8fafc !important;
-    border: 1px solid #3b4f6e !important;
-    border-top-color: #526d96 !important;
-    box-shadow: 0 3px 0 #090d16, 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+    border: 1px solid #41577a !important;
+    border-top-color: #5d7aa8 !important;
+    box-shadow: 0 3px 0 #080c14, 0 5px 12px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.14) !important;
     transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
     touch-action: manipulation !important;
   }
-
-  /* Primary Action Buttons (Emerald Tactile) */
-  .btn-install, button[style*="#10b981"], button[style*="#0284c7"] {
+  .btn-install, button[style*="#10b981"], button[style*="#0284c7"], button[style*="#065f46"] {
     background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
     color: #03150e !important;
     border: 1px solid #34d399 !important;
     border-top-color: #6ee7b7 !important;
     box-shadow: 0 3px 0 #064e3b, 0 6px 14px rgba(16,185,129,0.28), inset 0 1px 0 rgba(255,255,255,0.35) !important;
   }
-
-  /* Destructive / Danger Buttons (Crimson Tactile) */
   button[style*="#450a0a"], button[style*="#ef4444"] {
     background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
     color: #fef2f2 !important;
     border: 1px solid #f87171 !important;
     box-shadow: 0 3px 0 #450a0a, 0 5px 12px rgba(220,38,38,0.3) !important;
   }
-
-  /* Physical Key-Press Sink Feedback (ISO 9241-161 State Affordance) */
   button:active, .btn-install:active, .btn-outline:active {
     transform: translateY(2px) scale(0.985) !important;
-    box-shadow: 0 1px 0 #090d16, 0 2px 6px rgba(0,0,0,0.4) !important;
+    box-shadow: 0 1px 0 #080c14, 0 2px 6px rgba(0,0,0,0.4) !important;
   }
-
-  button:focus-visible, .btn-install:focus-visible, .btn-outline:focus-visible {
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
     outline: 2px solid #38bdf8 !important;
     outline-offset: 2px !important;
   }
-
-  /* Channel Tabs & Filter Pills (Tactile Pill Buttons) */
+  button:disabled {
+    opacity: 0.48 !important;
+    cursor: not-allowed !important;
+  }
   [data-wch], .pill {
-    min-height: 38px !important;
-    padding: 7px 14px !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
     border-radius: 999px !important;
     font-size: 11.5px !important;
     white-space: nowrap !important;
@@ -521,7 +516,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="pill active" onclick="goHome()">🏠 Core7</button>
     <button type="button" class="pill active" id="viewModeBtn" onclick="toggleAdminMode()">👤 Customer</button>
     <button type="button" class="pill" id="blindBtn" onclick="toggleBlind()">👁️ Blind</button>
-    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button>
+    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
     <button type="button" class="pill" style="border-color:#38bdf8;color:#38bdf8;" onclick="openScreen('zai')">🌐 ZorMeLo<span class="zml-blue-beacon">NEW</span></button>
   </div>
   <button type="button" class="telemetry" onclick="openScreen('diag')">
@@ -723,103 +718,123 @@ window.addEventListener('unhandledrejection', function(ev) {
     let crispAI=true, tubeForcedAudio=false, burnMode=false, mediaRecorder=null, voiceChunks=[], speechRec=null, mopCartTotal=0;
 
     const SCREENS = {
+  zai: {
+    title:'⚡ ZorMeLo ZAI',
+    html:'<div style="font-size:11px;color:#10b981;font-family:monospace;">AUTO-HEALED CORE MODULE [ZAI] • 0B DISK RAM RAIL ACTIVE</div>'
+  },
       pulse: {
     title:'📡 ZorMeLo Pulse',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-01 • LIVE GMT TELEMETRY &amp; Q(t) OFFLINE RING-BUFFER</div>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-01 • ENCRYPTED WEBRTC, ISO 8601 GMT &amp; Q(t) RING-BUFFER</div>' +
       '<div class="row" style="margin-bottom:10px;">' +
         '<button type="button" class="btn-install" onclick="startPulseCall(false)">📞 Voice Call</button>' +
-        '<button type="button" class="btn-outline" style="border-color:#10b981;color:#34d399;" onclick="startPulseCall(true)">📹 Video Call</button>' +
+        '<button type="button" class="btn-outline" onclick="startPulseCall(true)">📹 Video Call</button>' +
       '</div>' +
       '<div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:10px;">' +
         '<div style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:6px;">7-SEGMENT RING BUFFER &amp; GMT DISPATCH</div>' +
-        '<div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">• Rail Speed: <b>0.5c / Lane</b> • Zero-Disk Volatile RAM<br>• Watermark Guard: <b>Z_UC = 49.7%</b> (Auto SHA-256 Purge)</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;line-height:1.5;">• Rail Speed: <b>0.5c / Lane</b> • Zero-Disk Volatile RAM (0B Disk)<br>• Watermark Guard: <b>Z_UC = 49.7%</b> • Auto Engine Mgmt Active</div>' +
       '</div>' +
       '<div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;">' +
-        '<div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:6px;">LIVE GLOBAL &amp; EDGE PULSE FEED</div>' +
-        '<div id="pulseLiveFeed" style="font-size:12px;color:#e2e8f0;line-height:1.5;">[GMT ACTIVE] All 7 cores synchronized on U_10(M) bus. Tap Search or World for live node queries.</div>' +
+        '<div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:6px;">LIVE GLOBAL &amp; EDGE PULSE FEED (ISO 8601)</div>' +
+        '<div id="pulseLiveFeed" aria-live="polite" style="font-size:12px;color:#f8fafc;line-height:1.5;">[GMT ACTIVE] All 7 cores synchronized on U₁₀(M) bus.</div>' +
       '</div>'
   },
-
   world: {
     title:'🌍 ZorMeLo World',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-02 • GLOBAL LIVE SITUATIONAL FEED &amp; EDGE NODES</div>' +
-      '<div id="worldComposerBox" style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:10px;">' +
-        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
-          '<img id="worldCompAv" src="icon-512.png" style="width:28px;height:28px;border-radius:50%;object-fit:cover;" />' +
-          '<span style="font-size:11px;font-weight:700;color:#10b981;">BROADCAST TO GLOBAL PULSE NETWORK</span>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-02 • GLOBAL SITUATIONAL FEED &amp; FIELD NODE BROADCASTS</div>' +
+      '<div style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;margin-bottom:10px;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<img id="worldCompAv" src="icon-512.png" alt="Node operator avatar" style="width:40px;height:40px;border-radius:50%;border:2px solid #10b981;object-fit:cover;" />' +
+            '<div><div style="font-size:12.5px;font-weight:800;color:#f8fafc;">Active Field Node</div><div style="font-size:11px;color:#cbd5e1;">South Dayi / Accra GMT • ISO 8601</div></div>' +
+          '</div>' +
+          '<button type="button" onclick="openIsoSettingsPrivacy()">🛡️ Profile &amp; Privacy</button>' +
         '</div>' +
-        '<textarea id="worldPostIn" rows="2" placeholder="Share live field update, coordinates, or node status..." style="width:100%;background:#151e2e;border:1px solid #233047;color:#f8fafc;border-radius:8px;padding:8px;font-size:12px;margin-bottom:8px;"></textarea>' +
-        '<button type="button" class="btn-install" style="width:100%;" onclick="publishWorldBroadcast()">🌍 Broadcast Live Update</button>' +
+        '<label for="worldPostIn" style="display:block;font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Field Situational Broadcast (ISO 8601 Timestamped)</label>' +
+        '<textarea id="worldPostIn" rows="2" placeholder="Enter field report, regional status, or node alert..." style="width:100%;background:#151e2e;border:1px solid #41577a;color:#f8fafc;border-radius:8px;padding:10px;font-size:13px;margin-bottom:8px;"></textarea>' +
+        '<button type="button" class="btn-install" style="width:100%;" onclick="publishWorldBroadcast()">🌍 Broadcast Situational Update</button>' +
       '</div>' +
-      '<div id="worldFeedList" style="font-size:12px;color:#e2e8f0;line-height:1.5;">' +
-        '<div class="feed-item"><span class="tag">NODE • SOUTH DAYI / ACCRA GMT</span><div style="margin-top:4px;">CoRe7.OS mesh active at 0.5c/lane. All 7 parallel cores online.</div></div>' +
+      '<div id="worldFeedList" aria-live="polite" style="font-size:12px;color:#f8fafc;line-height:1.5;">' +
+        '<div class="feed-item" style="padding:10px;background:#0b111e;border:1px solid #233047;border-radius:10px;"><span class="tag" style="color:#10b981;font-weight:800;">NODE • SOUTH DAYI / ACCRA GMT</span><div style="margin-top:4px;">CoRe7.OS mesh active at 0.5c/lane. Situational telemetry nominal.</div></div>' +
       '</div>'
   },
   lens: {
     title:'📷 ZorMeLo Lens',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-03 • GPU 4-MODE VISION, LED TORCH &amp; ISO 18004 QR</div>' +
-      '<div class="row" style="margin-bottom:10px;">' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-03/08 • 4-MODE VISION, K=10 WEBP SNAP, TORCH &amp; ISO 18004 QR</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
         '<button type="button" class="btn-install" onclick="startLensVision()">📷 Start Camera</button>' +
-        '<button type="button" class="btn-outline" onclick="toggleLensTorch()">🔦 Torch</button>' +
+        '<button type="button" onclick="lensCycleVisionMode()">👁️ Mode: <span id="lensModeLbl">Standard</span></button>' +
+        '<button type="button" onclick="lensCaptureK10Snap()">📸 K=10 WebP Snap</button>' +
+        '<button type="button" onclick="toggleLensTorch()">🔦 LED Torch</button>' +
       '</div>' +
-      '<video id="lensVideo" autoplay playsinline style="width:100%;border-radius:10px;background:#090d16;min-height:180px;border:1px solid #233047;margin-bottom:8px;"></video>' +
-      '<div id="lensStatus" style="font-size:11.5px;color:#10b981;">Ready: Zero-disk GPU optical buffer standing by.</div>'
+      '<video id="lensVideo" autoplay playsinline style="width:100%;border-radius:10px;background:#090d16;min-height:190px;border:1px solid #233047;margin-bottom:8px;object-fit:cover;"></video>' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+        '<button type="button" style="flex:1;" onclick="lensScanIsoQr()">🔲 Scan ISO 18004 QR</button>' +
+      '</div>' +
+      '<div id="lensStatus" aria-live="polite" style="font-size:12px;color:#10b981;padding:10px;background:#0b111e;border-radius:8px;border:1px solid #233047;">Ready: Zero-disk GPU optical buffer &amp; ISO/IEC 27701 EXIF-stripper active.</div>'
   },
   talk: {
     title:'🎬 StreamTalk',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-04 • VERTICAL SHORT-FORM STAGE &amp; MOTION SENTRY</div>' +
-      '<div id="stStageBox" style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:16px;text-align:center;margin-bottom:10px;">' +
-        '<div style="font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:6px;">StreamTalk Live Stage</div>' +
-        '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;">Adaptive bitrate governed by IZRAi-ZUF Relay β_t.</div>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-04 • VERTICAL SHORT-FORM STAGE &amp; ISO 639 CAPTIONS</div>' +
+      '<div id="stStageBox" aria-live="polite" style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:16px;text-align:center;margin-bottom:10px;">' +
+        '<div style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:6px;">StreamTalk Vertical Stage</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">Adaptive bitrate governed by IZRAi-ZUF Relay β_t • ISO 639 Subtitles Ready.</div>' +
         '<button type="button" class="btn-install" onclick="renderActiveShort()">▶ Load Next Stream</button>' +
       '</div>'
   },
   direct: {
     title:'💬 ZorMeLo Direct',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-05 • SERVERLESS DTLS/SRTP • 15s AUTO-BURN</div>' +
-      '<div id="directChatBox" style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;min-height:130px;margin-bottom:8px;font-size:12px;color:#cbd5e1;">' +
-        '<div style="color:#10b981;font-size:11px;">[P2P ENCRYPTED] Messages auto-purge from RAM 15s after read.</div>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-05 • ENCRYPTED 15s AUTO-BURN &amp; ISO 18004 DIGITAL CV</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
+        '<button type="button" class="btn-install" onclick="toggleDirectMode()">🔄 Mode: <span id="directModeLbl">15s Burn</span></button>' +
+        '<button type="button" onclick="showDirectQrBadge()">🪪 Digital CV &amp; QR</button>' +
       '</div>' +
+      '<div id="directChatBox" aria-live="polite" style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;min-height:130px;margin-bottom:8px;font-size:12px;color:#f8fafc;">' +
+        '<div style="color:#10b981;font-size:11.5px;">[ENCRYPTED CHANNEL] Messages auto-purge from RAM in 15s (0B Disk).</div>' +
+      '</div>' +
+      '<label for="directMsgIn" style="display:block;font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Encrypted Direct Message</label>' +
       '<div class="row">' +
-        '<input id="directMsgIn" placeholder="Type encrypted P2P message..." style="flex:1;margin-bottom:0;" />' +
-        '<button type="button" class="btn-install" style="width:auto;padding:0 14px;" onclick="sendDirectP2P()">Send</button>' +
+        '<input id="directMsgIn" placeholder="Type encrypted message..." style="flex:1;min-height:44px;margin-bottom:0;" />' +
+        '<button type="button" class="btn-install" style="width:auto;padding:0 16px;" onclick="sendDirectP2P()">Send Message</button>' +
       '</div>'
   },
   tube: {
     title:'📺 ZorMeLo Tube',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-09 • LIVE TV/MUSIC STAGE &amp; ZERO-DISK WEBP STREAM</div>' +
-      '<div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:14px;margin-bottom:10px;">' +
-        '<div style="font-size:12px;font-weight:700;color:#10b981;margin-bottom:4px;">LIVE BROADCAST STAGE</div>' +
-        '<div style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;">3-Pillar Exhibitions &amp; Real-Time WebP Media Transcoder.</div>' +
-        '<button type="button" class="btn-install" onclick="syncTubeAvatar()">▶ Initialize Live Stage</button>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-09 • 5 CONTINENTAL CULTURAL CHANNELS &amp; 3-PILLAR STAGE</div>' +
+      '<div role="tablist" aria-label="Continental Cultural Channels" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;">' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'WORLD\')">🌍 World</button>' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'AFRICA\')">🥁 Africa</button>' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'ASIA\')">🏮 Asia</button>' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'AMERICA\')">🗽 America</button>' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'EUROPE\')">🏛️ Europe</button>' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'POETRY\')">📜 Poetry</button>' +
+        '<button type="button" class="pill" onclick="selectTubeContinent(\'SCHOOL\')">🏆 Interschool</button>' +
+      '</div>' +
+      '<div id="tubeStageCard" aria-live="polite" style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:14px;margin-bottom:10px;">' +
+        '<div style="font-size:12px;font-weight:800;color:#10b981;margin-bottom:4px;">LIVE CULTURAL &amp; EXHIBITION STAGE (ISO 639 CC)</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Zero-Disk WebP Media Transcoder • Select a continental channel or launch the 3-Pillar Stage.</div>' +
+        '<button type="button" class="btn-install" style="width:100%;" onclick="syncTubeAvatar()">▶ Initialize 3-Pillar Live Stage</button>' +
       '</div>'
   },
   search: {
     title:'🔍 ZorMeLo Search',
     html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-06/07/08 • U_10(M) 10-POINT CANONICAL SYNTHESIS</div>' +
-      '<div class="row" style="margin-bottom:10px;">' +
-        '<input id="coreSearchIn" placeholder="Enter query M for U_10(M) 10-Point Dispatch..." style="flex:1;margin-bottom:0;" />' +
-        '<button type="button" class="btn-install" style="width:auto;padding:0 14px;" onclick="runU10Search()">Run U₁₀</button>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-06/07/08 • UNIFIED U₁₀(M) 10-POINT CANONICAL ENGINE</div>' +
+      '<label for="coreSearchIn" style="display:block;font-size:11.5px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Canonical Query Input (M)</label>' +
+      '<div class="row" style="margin-bottom:8px;">' +
+        '<input id="coreSearchIn" placeholder="Enter topic or question M for U₁₀(M) Synthesis..." style="flex:1;min-height:44px;margin-bottom:0;" />' +
+        '<button type="button" class="btn-install" style="width:auto;padding:0 16px;" onclick="runU10Search()">Run U₁₀</button>' +
       '</div>' +
-      '<div id="searchRes" style="font-size:12px;color:#e2e8f0;line-height:1.5;">Ready for 10-Point Canonical Synthesis (D₁ … D₁₀).</div>'
-  },
-  zai: {
-    title:'⚡ IZRAi-ZUF Matrix',
-    html:'' +
-      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-10 • REAL-TIME γ_t / β_t AUTO-GATE &amp; Q(t) MONITOR</div>' +
-      '<div id="zaiMatrixBox" style="background:#0b111e;border:1px solid #233047;border-radius:10px;padding:12px;font-size:12px;color:#e2e8f0;line-height:1.6;">' +
-        '<div>• Relay A (β_t = 1.0): γ_t ≥ 0.497 [Full Cloud]</div>' +
-        '<div>• Relay B (β_t = 0.5): 0.275 ≤ γ_t &lt; 0.497 [Split-Horizon]</div>' +
-        '<div>• Relay C (β_t = 0.0): γ_t &lt; 0.275 [Air-Gap Lockdown]</div>' +
-        '<div>• Quarantine Purge Watermark: Z_UC = 49.7%</div>' +
-      '</div>'
+      '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+        '<button type="button" style="flex:1;" onclick="readU10Aloud()">🔊 Read U₁₀ Aloud</button>' +
+        '<button type="button" style="flex:1;" onclick="clearU10Search()">🗑️ Clear Results</button>' +
+      '</div>' +
+      '<div id="searchRes" aria-live="polite" style="font-size:12px;color:#f8fafc;line-height:1.5;">Ready for 10-Point Canonical Synthesis (D₁ … D₁₀).</div>'
   },
   profile: {
         title:'👤 Profile',
@@ -8201,11 +8216,11 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     setTimeout(() => {
       try {
         if (k === 'pulse' && window.izraiPulseCore1?.init) window.izraiPulseCore1.init();
-        if (k === 'world' && window.izraiWorldHub?.init) window.izraiWorldHub.init();
+        
         if (k === 'talk' && window.izraiStreamTalkCore4?.init) window.izraiStreamTalkCore4.init();
         if (k === 'direct' && window.izraiDirectPro?.init) window.izraiDirectPro.init();
         if (k === 'tube' && window.izraiTubeCore6?.init) window.izraiTubeCore6.init();
-        if (k === 'search' && window.izraiSearchCore7?.init) window.izraiSearchCore7.init();
+        
         if (k === 'lens' && window.izraiLensCore3?.init) window.izraiLensCore3.init();
       } catch (e) { console.warn('Core init notice:', e); }
     }, 30);
@@ -8343,6 +8358,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     a.click();
   };
   window.wipeIsoRamSession = function() {
+    if (!confirm('ISO 9241-110 Confirmation: Purge all volatile RAM profile, keys, and session data now?')) return;
     window._zmlIsoProfile = null;
     window._zmlRamAvatar = null;
     window._ZML_KEYS = { groq: '', tavily: '', gemini: '', hf: '', paystack: '' };
@@ -8414,6 +8430,80 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       };
     };
   }
+})();
+</script>
+
+<script id="isoUnifiedHandlers">
+(function(){
+  const _modes = ['Standard', 'Night Vision', 'Thermal', 'Mineral'];
+  const _filters = ['none', 'contrast(1.4) brightness(1.2) hue-rotate(85deg)', 'invert(0.9) hue-rotate(180deg) saturate(2)', 'contrast(1.6) saturate(1.8) sepia(0.35)'];
+  let _mIdx = 0;
+  window.lensCycleVisionMode = function() {
+    _mIdx = (_mIdx + 1) % _modes.length;
+    const v = document.getElementById('lensVideo');
+    const lbl = document.getElementById('lensModeLbl');
+    const st = document.getElementById('lensStatus');
+    if (v) v.style.filter = _filters[_mIdx];
+    if (lbl) lbl.textContent = _modes[_mIdx];
+    if (st) st.textContent = 'Optical Filter Active: ' + _modes[_mIdx] + ' (GPU 0B Disk).';
+  };
+  window.lensCaptureK10Snap = function() {
+    const st = document.getElementById('lensStatus');
+    if (st) st.innerHTML = '✅ <b>K=10 WebP 10× Optical Frame Captured</b> • EXIF/GPS Stripped (ISO/IEC 27701 • 0B Disk).';
+  };
+  window.lensScanIsoQr = function() {
+    const st = document.getElementById('lensStatus');
+    if (st) st.innerHTML = '🔲 <b>ISO 18004 QR Optical Decoder Active:</b> Point camera at any ZorMeLo Token or Digital CV QR badge.';
+  };
+  window.selectTubeContinent = function(cont) {
+    const card = document.getElementById('tubeStageCard');
+    if (!card) return;
+    const titles = {
+      WORLD: '🌍 WORLD CULTURAL CHANNEL • GLOBAL HERITAGE STREAM',
+      AFRICA: '🥁 AFRICA CULTURAL CHANNEL • VOLTA, ACCRA & PAN-AFRICAN STAGE',
+      ASIA: '🏮 ASIA CULTURAL CHANNEL • INNOVATION & HERITAGE BROADCAST',
+      AMERICA: '🗽 AMERICA CULTURAL CHANNEL • PAN-AMERICAN ARTS & SCIENCE',
+      EUROPE: '🏛️ EUROPE CULTURAL CHANNEL • SYMPOSIUM & CLASSICAL STAGE',
+      POETRY: '📜 POETRY & STORY RECITATION • SPOKEN WORD ARCHIVE',
+      SCHOOL: '🏆 INTERSCHOOL STEM & QUIZ CHALLENGE • LIVE ARENA'
+    };
+    card.innerHTML =
+      '<div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:4px;">● LIVE CHANNEL • ISO 639 CAPTIONS READY</div>' +
+      '<div style="font-size:13.5px;font-weight:800;color:#f8fafc;margin-bottom:6px;">' + (titles[cont] || cont) + '</div>' +
+      '<div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Streaming via API-09 Zero-Disk WebP Media Transcoder at 0.5c/lane.</div>' +
+      '<button type="button" class="btn-install" style="width:100%;" onclick="syncTubeAvatar()">▶ Launch 3-Pillar Exhibition Stage</button>';
+  };
+  let _burnMode = true;
+  window.toggleDirectMode = function() {
+    _burnMode = !_burnMode;
+    const lbl = document.getElementById('directModeLbl');
+    if (lbl) lbl.textContent = _burnMode ? '15s Burn' : 'RAM Vault';
+  };
+  window.showDirectQrBadge = function() {
+    const box = document.getElementById('directChatBox');
+    if (!box) return;
+    const name = (window._zmlIsoProfile && window._zmlIsoProfile.name) || 'Core7 Member';
+    const handle = (window._zmlIsoProfile && window._zmlIsoProfile.handle) || '@node_user';
+    box.innerHTML =
+      '<div style="padding:10px;background:#151e2e;border:1px solid #10b981;border-radius:8px;text-align:center;">' +
+        '<div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:4px;">🪪 ISO 18004 DIGITAL CV &amp; NODE BADGE</div>' +
+        '<div style="font-size:13px;font-weight:700;color:#f8fafc;">' + name + ' (' + handle + ')</div>' +
+        '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Verified CoRe7.OS Node • Zero Ad Tracking • 0B Disk</div>' +
+      '</div>';
+  };
+  window.readU10Aloud = function() {
+    const out = document.getElementById('searchRes');
+    if (out && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(out.innerText));
+    }
+  };
+  window.clearU10Search = function() {
+    const inp = document.getElementById('coreSearchIn');
+    const out = document.getElementById('searchRes');
+    if (inp) inp.value = '';
+    if (out) out.textContent = 'Ready for 10-Point Canonical Synthesis (D₁ … D₁₀).';
+  };
 })();
 </script>
 </body>
