@@ -725,32 +725,39 @@ window.addEventListener('unhandledrejection', function(ev) {
       pulse: {
     title:'📡 ZorMeLo Pulse',
     html:'' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">' +
-        '<button type="button" class="btn-install" id="pulseTabChats" onclick="switchPulseTab(\'chats\')">💬 Chats</button>' +
-        '<button type="button" id="pulseTabChannels" onclick="switchPulseTab(\'channels\')">📢 Channels</button>' +
-        '<button type="button" id="pulseTabStatus" onclick="switchPulseTab(\'status\')">⭕ Status</button>' +
-      '</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
-        '<button type="button" class="btn-install" onclick="startPulseCall(false)">📞 Voice Call</button>' +
-        '<button type="button" onclick="startPulseCall(true)">📹 Video Call</button>' +
-      '</div>' +
-      '<div id="pulseViewArea" aria-live="polite" style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;min-height:175px;max-height:290px;overflow-y:auto;margin-bottom:8px;">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:#151e2e;border-radius:8px;margin-bottom:8px;">' +
-          '<div style="display:flex;align-items:center;gap:8px;"><img src="icon-512.png" alt="Node chat" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" /><div><div style="font-size:12.5px;font-weight:800;color:#f8fafc;">South Dayi • Accra Mesh</div><div style="font-size:11px;color:#10b981;">● Encrypted Thread • Online</div></div></div>' +
-          '<span style="font-size:10px;color:#94a3b8;">GMT</span>' +
+      '<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-01 • WEBRTC COMMS, ISO 639 LIVE CC &amp; 7-SEGMENT Q(t) TELEMETRY</div>' +
+      '<div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;margin-bottom:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<span style="font-size:11px;font-weight:800;color:#10b981;">1. ENCRYPTED WEBRTC CALL CONSOLE (0B DISK)</span>' +
+          '<span id="pulseRoomBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">STANDBY</span>' +
         '</div>' +
-        '<div id="pulseMsgStream" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#f8fafc;">' +
-          '<div style="align-self:flex-start;background:#151e2e;border:1px solid #233047;padding:8px 10px;border-radius:10px;max-width:85%;">Welcome to ZorMeLo Pulse (0B Disk Encrypted Messenger).</div>' +
+        '<video id="pulseLocalVid" autoplay muted playsinline style="display:none;width:100%;max-height:170px;border-radius:8px;background:#090d16;border:1px solid #10b981;margin-bottom:8px;object-fit:cover;"></video>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
+          '<button type="button" class="btn-install" onclick="pulseStartSession(false)">📞 Voice Call</button>' +
+          '<button type="button" class="btn-install" onclick="pulseStartSession(true)">📹 Video Call</button>' +
+          '<button type="button" onclick="pulseToggleMute()">🎙️ Mute: <span id="pulseMuteLbl">OFF</span></button>' +
+          '<button type="button" style="background:#991b1b !important;" onclick="pulseEndSession()">⏹ End &amp; Purge</button>' +
         '</div>' +
+        '<button type="button" style="width:100%;" onclick="pulseCopyRoomId()">📋 Copy Encrypted Room Token</button>' +
       '</div>' +
-      '<div id="pulseAttachBanner" style="display:none;font-size:11px;color:#38bdf8;background:#0b111e;border:1px solid #233047;border-radius:8px;padding:6px 10px;margin-bottom:8px;"></div>' +
-      '<div style="display:flex;gap:6px;align-items:center;">' +
-        '<label aria-label="Attach File or Media" style="min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#283852,#162032);border:1px solid #41577a;border-radius:10px;cursor:pointer;font-size:16px;">' +
-          '📎<input type="file" accept=".pdf,.doc,.docx,.txt,.html,.zip,image/*,video/*,audio/*" style="display:none;" onchange="attachPulseFile(this.files[0])" />' +
-        '</label>' +
-        '<input id="pulseChatIn" aria-label="Message input" placeholder="Message or voice note..." style="flex:1;min-height:44px;margin-bottom:0;" />' +
-        '<button type="button" onclick="sendPulseVoiceNote()" aria-label="Record Voice Note" style="min-width:44px;padding:0 10px;">🎙️</button>' +
-        '<button type="button" class="btn-install" onclick="sendPulseChat()" style="width:auto;padding:0 14px;">Send</button>' +
+      '<div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;margin-bottom:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="font-size:11px;font-weight:800;color:#38bdf8;">2. ISO 639 LIVE CAPTIONS &amp; WAVEFORM</span>' +
+          '<button type="button" style="min-height:36px !important;padding:6px 10px !important;font-size:11px !important;" onclick="pulseToggleCaptions()">💬 CC: <span id="pulseCcLbl">ON</span></button>' +
+        '</div>' +
+        '<div id="pulseWaveRow" style="display:flex;align-items:flex-end;gap:4px;height:24px;margin-bottom:8px;">' +
+          '<span style="flex:1;height:40%;background:#10b981;border-radius:3px;"></span><span style="flex:1;height:75%;background:#38bdf8;border-radius:3px;"></span><span style="flex:1;height:55%;background:#10b981;border-radius:3px;"></span><span style="flex:1;height:90%;background:#38bdf8;border-radius:3px;"></span><span style="flex:1;height:50%;background:#10b981;border-radius:3px;"></span><span style="flex:1;height:80%;background:#38bdf8;border-radius:3px;"></span><span style="flex:1;height:45%;background:#10b981;border-radius:3px;"></span>' +
+        '</div>' +
+        '<div id="pulseCcBox" aria-live="polite" style="font-size:12px;color:#f8fafc;background:#151e2e;padding:8px;border-radius:8px;border-left:3px solid #38bdf8;">[ISO 639 CC] Ready for real-time speech-to-text &amp; Deaf/Blind call alerts.</div>' +
+      '</div>' +
+      '<div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;">' +
+        '<div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:6px;">3. 7-SEGMENT RING BUFFER &amp; ISO 8601 GMT DISPATCH</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">• Speed: <b>0.5c / Lane</b> • Guard: <b>Z_UC = 49.7%</b> • Node: <b>Accra / South Dayi GMT</b></div>' +
+        '<div class="row" style="margin-bottom:8px;">' +
+          '<input id="pulsePingIn" placeholder="Send live GMT pulse alert..." style="flex:1;min-height:44px;margin-bottom:0;" />' +
+          '<button type="button" class="btn-install" style="width:auto;padding:0 14px;" onclick="pulseSendPing()">📡 Ping</button>' +
+        '</div>' +
+        '<div id="pulseLiveFeed" aria-live="polite" style="font-size:12px;color:#e2e8f0;line-height:1.5;">[GMT ACTIVE] U₁₀(M) telemetry bus synchronized.</div>' +
       '</div>'
   },
   world: {
@@ -8359,6 +8366,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 
 <script src="iso_hub.js"></script>
+<script src="pulse_only.js"></script>
 </body></html>';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html' }));
