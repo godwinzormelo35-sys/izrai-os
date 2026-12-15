@@ -30,9 +30,10 @@
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: 'coreId' });
-        }
+        SEVEN_CORES.forEach(c => {
+          const sName = "store_" + c.num + "_" + c.id;
+          if (!db.objectStoreNames.contains(sName)) db.createObjectStore(sName, { keyPath: "coreId" });
+        });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -69,9 +70,10 @@
 
     try {
       const db = await openBusinessDB();
+      const storeName = "store_" + coreObj.num + "_" + coreObj.id;
       await new Promise((res, rej) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(record);
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(record);
         tx.oncomplete = () => res();
         tx.onerror = () => rej(tx.error);
       });
@@ -84,16 +86,31 @@
   async function readAllPreservedRecords() {
     try {
       const db = await openBusinessDB();
-      return await new Promise((res, rej) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => res(req.result || []);
-        req.onerror = () => rej(req.error);
-      });
-    } catch (e) {
-      return [];
-    }
+      const all = [];
+      for (const c of SEVEN_CORES) {
+        const sName = "store_" + c.num + "_" + c.id;
+        if (!db.objectStoreNames.contains(sName)) continue;
+        const rows = await new Promise((res) => {
+          const tx = db.transaction(sName, "readonly");
+          const req = tx.objectStore(sName).getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => res([]);
+        });
+        all.push(...rows);
+      }
+      return all;
+    } catch (e) { return []; }
   }
+
+  // Auto-heal profile picture from 7-store IndexedDB if localStorage was cleared
+  (async function autoRecoverProfileFrom7Stores() {
+    if (localStorage.getItem("zormelo_core7_universal_profile_v1")) return;
+    const recs = await readAllPreservedRecords();
+    const withAvatar = recs.find(r => r.profileSnapshot && (r.profileSnapshot.avatar || r.profileSnapshot.name));
+    if (withAvatar) {
+      localStorage.setItem("zormelo_core7_universal_profile_v1", JSON.stringify(withAvatar.profileSnapshot));
+    }
+  })();
 
   async function switchAndCacheCore(idx, switchScreen = true) {
     const coreObj = SEVEN_CORES[idx % SEVEN_CORES.length];
