@@ -1267,7 +1267,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       { cat:'ISOTOPE', sym:'¹⁴C', name:'Carbon-14 (Radiocarbon)', mass:'14.003 u', state:'6p⁺ • 8n⁰ (t½ 5,730 yr)', bond:'Beta-Minus Emitter', use:'Archaeological, geological & paleoclimate radiocarbon dating.' }
     ];
 
-    let mineralLicenseUnlocked = false, mineralAutoCalibrated = false, gpsBaseCoord = null, minScanStream = null, minScanRaf = null, surveyWaypoints = [], assayLedger = [];
+    let mineralLicenseUnlocked = true, mineralAutoCalibrated = false, gpsBaseCoord = null, minScanStream = null, minScanRaf = null, surveyWaypoints = [], assayLedger = [];
 
     function unlockMineralLicense(curr){
       if(curr === 'USD'){

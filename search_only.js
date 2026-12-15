@@ -67,3 +67,88 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   };
 })();
+
+// ZorMeLo New Mineral Discovery & Attribution Engine (Science Discovery Module)
+(function () {
+  const DISC_STORAGE_KEY = 'zml_zormelo_discoveries';
+
+  function loadSavedDiscoveries() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DISC_STORAGE_KEY) || '[]');
+      if (Array.isArray(saved) && typeof MATTER_DATABASE !== 'undefined') {
+        saved.forEach(item => {
+          if (!MATTER_DATABASE.some(m => m.discId === item.discId)) {
+            MATTER_DATABASE.unshift(item);
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  window.registerZormeloMineralDiscovery = function () {
+    const name = (prompt('New Mineral / Specimen Name (e.g., Zormelonite-GH):') || '').trim();
+    if (!name) return;
+    const sym = (prompt('Chemical Formula / Symbol (e.g., Zm₂O₃ • Voltaite):', 'Zm-X₁') || 'Zm-X₁').trim();
+    const mohs = parseFloat(prompt('Mohs Hardness (1.0 - 10.0):', '6.5')) || 6.5;
+    const sg = parseFloat(prompt('Specific Gravity (SG g/cm³):', '4.12')) || 4.12;
+    const origin = (prompt('Discovery Origin / GPS Sector:', 'South Dayi • Volta Basin, Ghana') || 'South Dayi • Volta Basin, Ghana').trim();
+
+    const discId = 'ZORMELO-DISC-' + new Date().getUTCFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+    const entry = {
+      cat: 'MINERAL',
+      discId,
+      sym,
+      name: `${name} [ZorMeLo Discovery]`,
+      formula: sym,
+      mohs,
+      sg,
+      streak: 'Verified Field Assay',
+      luster: 'Sub-Metallic / Vitreous',
+      mag: 'Assayed',
+      origin: `${origin} • Discovered & Assigned to ZorMeLo (${discId})`,
+      use: `Official ZorMeLo Mineral Discovery (${discId}) — cataloged in CoRe7 Science Discovery Registry.`,
+      discoverer: 'ZorMeLo',
+      discoveredAt: new Date().toISOString()
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(DISC_STORAGE_KEY) || '[]');
+      saved.unshift(entry);
+      localStorage.setItem(DISC_STORAGE_KEY, JSON.stringify(saved));
+    } catch (e) {}
+
+    if (typeof MATTER_DATABASE !== 'undefined') {
+      MATTER_DATABASE.unshift(entry);
+    }
+
+    const box = document.getElementById('elementDetailBox');
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="background:#022c22;border:1px solid #10b981;border-radius:10px;padding:10px;">
+          <div style="font-size:12px;font-weight:800;color:#10b981;">🏆 NEW ZORMELO MINERAL DISCOVERY REGISTERED</div>
+          <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:4px;">${entry.name} (${entry.formula})</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;"><strong>Registry ID:</strong> ${discId} • <strong>Assigned Discoverer:</strong> ZorMeLo</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong>Mohs:</strong> ${mohs} • <strong>SG:</strong> ${sg} • <strong>Origin:</strong> ${origin}</div>
+        </div>
+      `;
+    }
+    if (typeof renderMatterChips === 'function') renderMatterChips('MINERAL');
+  };
+
+  function mountZormeloDiscoveryControls() {
+    loadSavedDiscoveries();
+    const row = document.getElementById('matterChipRow');
+    if (!row || document.getElementById('zormeloNewDiscoveryBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'zormeloNewDiscoveryBtn';
+    btn.type = 'button';
+    btn.textContent = '🔬 Register ZorMeLo Discovery';
+    btn.style.cssText = 'background:linear-gradient(135deg,#059669,#0284c7);color:#fff;border:1px solid #34d399;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;margin-bottom:6px;width:100%;cursor:pointer;';
+    btn.onclick = window.registerZormeloMineralDiscovery;
+    row.parentElement.insertBefore(btn, row);
+  }
+
+  new MutationObserver(mountZormeloDiscoveryControls).observe(document.documentElement, { childList: true, subtree: true });
+})();
