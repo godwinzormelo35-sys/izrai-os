@@ -8128,5 +8128,25 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   };
 })();
 </script>
+
+<script>
+(function(){
+  const _origOpen = window.openScreen;
+  window.openScreen = function(k) {
+    if (_origOpen) _origOpen(k);
+    setTimeout(() => {
+      try {
+        if (k === 'pulse' && window.izraiPulseCore1?.init) window.izraiPulseCore1.init();
+        if (k === 'world' && window.izraiWorldHub?.init) window.izraiWorldHub.init();
+        if (k === 'talk' && window.izraiStreamTalkCore4?.init) window.izraiStreamTalkCore4.init();
+        if (k === 'direct' && window.izraiDirectPro?.init) window.izraiDirectPro.init();
+        if (k === 'tube' && window.izraiTubeCore6?.init) window.izraiTubeCore6.init();
+        if (k === 'search' && window.izraiSearchCore7?.init) window.izraiSearchCore7.init();
+        if (k === 'lens' && window.izraiLensCore3?.init) window.izraiLensCore3.init();
+      } catch (e) { console.warn('Core init notice:', e); }
+    }, 30);
+  };
+})();
+</script>
 </body>
 </html>
