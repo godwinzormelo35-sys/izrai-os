@@ -403,6 +403,8 @@
       </div>
     `;
 
+    Array.from(document.querySelectorAll("div")).forEach(d => { if (d.textContent.includes("LINKEDIN PROFESSIONAL SUITE") && !d.querySelector("#directExecutiveSuite") && d.children.length < 6) d.style.display = "none"; });
+    topGrid.parentElement.insertBefore(suite, topGrid.nextSibling);
     topGrid.parentElement.insertBefore(suite, topGrid.nextSibling);
 
     document.getElementById('pioneerDomainSelect').onchange = (e) => {
