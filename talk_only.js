@@ -1,26 +1,13 @@
 (function(){
-  let _idx = 0, _votes = 128, _qIdx = 0;
-  const _streams = [
-    { tag:'STREAM #01 • EDGE TELEMETRY REPORT', title:'CoRe7 Edge Mesh & Zero-Disk Stream', desc:'Vertical short-form stage governed by IZRAi-ZUF Relay β_t.', cc:'[ISO 639 CC] Real-time speech-to-text & visual telemetry synchronized.' },
-    { tag:'STREAM #02 • CREATOR INNOVATION STAGE', title:'Zero-Server-Cost Web Architecture', desc:'Client-side GPU & RAM execution without cloud bottleneck.', cc:'[ISO 639 CC] Local compute handles 100% of frame rendering.' },
-    { tag:'STREAM #03 • STEM & APPLIED SCIENCES', title:'Applied Physics & Electronics Demonstration', desc:'Live technical demonstration across CoRe7.OS nodes.', cc:'[ISO 639 CC] Live subtitles active for Deaf/HoH accessibility.' }
+  let _i=0,_v=128,_q=0;
+  const _s=[
+    ['STREAM #01 • EDGE TELEMETRY','CoRe7 Edge Mesh & Zero-Disk Stream','Vertical stage governed by IZRAi-ZUF Relay β_t.','[ISO 639 CC] Real-time speech-to-text synchronized.'],
+    ['STREAM #02 • CREATOR STAGE','Zero-Server-Cost Web Architecture','Client-side GPU & RAM execution without cloud lock-in.','[ISO 639 CC] Local compute handles 100% of rendering.'],
+    ['STREAM #03 • APPLIED SCIENCES','Physics & Electronics Demonstration','Live technical showcase across CoRe7.OS nodes.','[ISO 639 CC] Live subtitles active for accessibility.']
   ];
-  const _quals = [['HD', '1.2 Mbps HD'], ['ECO', '480 kbps Eco'], ['AUDIO', '64 kbps Audio-Only']];
-  window.stNextStream = () => {
-    _idx = (_idx + 1) % _streams.length;
-    const s = _streams[_idx];
-    const v = document.getElementById('stVideoPlayer'); if (v) { v.pause(); v.style.display = 'none'; }
-    document.getElementById('stTag').textContent = s.tag;
-    document.getElementById('stTitle').textContent = s.title;
-    document.getElementById('stDesc').textContent = s.desc;
-    document.getElementById('stCaptionBar').textContent = s.cc;
-  };
-  window.stVoteStage = () => { _votes++; const el = document.getElementById('stVotes'); if (el) el.textContent = _votes; };
-  window.stCycleQuality = () => { _qIdx = (_qIdx + 1) % _quals.length; document.getElementById('stQualLbl').textContent = _quals[_qIdx][0]; document.getElementById('stBitrateBadge').textContent = _quals[_qIdx][1]; };
-  window.stLoadVideo = f => {
-    if (!f) return;
-    const v = document.getElementById('stVideoPlayer'); if (v) { v.src = URL.createObjectURL(f); v.style.display = 'block'; v.play(); }
-    document.getElementById('stTag').textContent = 'LOCAL RAM STREAM • 0B DISK';
-    document.getElementById('stTitle').textContent = f.name;
-  };
+  window.stNextStream=()=>{_i=(_i+1)%3;const v=document.getElementById('stVideoPlayer');if(v){v.pause();v.style.display='none';}document.getElementById('stTag').textContent=_s[_i][0];document.getElementById('stTitle').textContent=_s[_i][1];document.getElementById('stDesc').textContent=_s[_i][2];document.getElementById('stCaptionBar').textContent=_s[_i][3];};
+  const _qs=[['HD','1.2 Mbps HD'],['ECO','480 kbps Eco'],['AUDIO','64 kbps Audio-Only']];
+  window.stVoteStage=()=>{_v++;document.getElementById('stVotes').textContent=_v;};
+  window.stCycleQuality=()=>{_q=(_q+1)%3;document.getElementById('stQualLbl').textContent=_qs[_q][0];document.getElementById('stBitrateBadge').textContent=_qs[_q][1];};
+  window.stLoadVideo=f=>{if(!f)return;const v=document.getElementById('stVideoPlayer');if(v){v.src=URL.createObjectURL(f);v.style.display='block';v.play();}document.getElementById('stTag').textContent='LOCAL RAM STREAM • 0B DISK';document.getElementById('stTitle').textContent=f.name;};
 })();
