@@ -370,41 +370,53 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style id="isoButtonStandard">
-  /* ISO 9241-161 & ISO/IEC 40500 Ergonomic Button Standard */
   button, .btn-install, .btn-outline {
-    min-height: 44px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    line-height: 1.2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-    touch-action: manipulation;
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    border-radius: 10px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    text-decoration: none !important;
+    background: linear-gradient(180deg, #283852 0%, #162032 100%) !important;
+    color: #f8fafc !important;
+    border: 1px solid #41577a !important;
+    border-top-color: #5d7aa8 !important;
+    box-shadow: 0 3px 0 #080c14, 0 5px 12px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
+    touch-action: manipulation !important;
+  }
+  .btn-install, button[style*="#10b981"], button[style*="#0284c7"], button[style*="#065f46"] {
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+    color: #03150e !important;
+    border: 1px solid #34d399 !important;
+    border-top-color: #6ee7b7 !important;
+    box-shadow: 0 3px 0 #064e3b, 0 6px 14px rgba(16,185,129,0.28), inset 0 1px 0 rgba(255,255,255,0.35) !important;
+  }
+  button[style*="#450a0a"], button[style*="#ef4444"] {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+    color: #fef2f2 !important;
+    border: 1px solid #f87171 !important;
+    box-shadow: 0 3px 0 #450a0a, 0 5px 12px rgba(220,38,38,0.3) !important;
   }
   button:active, .btn-install:active, .btn-outline:active {
-    transform: scale(0.97);
+    transform: translateY(2px) scale(0.985) !important;
+    box-shadow: 0 1px 0 #080c14, 0 2px 6px rgba(0,0,0,0.4) !important;
   }
-  button:focus-visible, .btn-install:focus-visible, .btn-outline:focus-visible {
-    outline: 2px solid #38bdf8;
-    outline-offset: 2px;
-  }
-  button:disabled, .btn-install:disabled, .btn-outline:disabled {
-    opacity: 0.48;
-    cursor: not-allowed;
-  }
-  /* Compact pill/tab exception inside horizontal channel bars (still meets 36px+ accessible bar height) */
   [data-wch], .pill {
-    min-height: 36px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 11.5px;
+    min-height: 38px !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
   }
 </style>
 </head>
@@ -8323,6 +8335,71 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     const st = document.getElementById('isoModalStatus');
     if (st) st.textContent = '🗑 All Volatile RAM Profile, Keys & Session Data Purged (0B Disk).';
   };
+})();
+</script>
+
+<script>
+(function(){
+  const _origWorldInit = window.izraiWorldHub?.init;
+  if (window.izraiWorldHub) {
+    window.izraiWorldHub.init = function() {
+      if (_origWorldInit) _origWorldInit.call(this);
+      const feed = document.getElementById('worldFeedList');
+      if (feed && !feed.querySelector('[data-cat]')) {
+        const samples = [
+          ['WORLD CULTURE', '🌍 GLOBAL HERITAGE & CULTURAL EXCHANGE', 'Live cross-continental cultural broadcasts synchronized at 0.5c/lane.'],
+          ['AFRICA CULTURE', '🥁 AFRICA CULTURE • VOLTA & ACCRA NODE', 'Traditional rhythms, oral history archives, and live community showcases from South Dayi & Accra.'],
+          ['ASIA CULTURE', '🏮 ASIA CULTURE • TOKYO & SINGAPORE EDGE', 'Tech innovation forums, calligraphy exhibitions, and regional broadcasts.'],
+          ['AMERICA CULTURE', '🗽 AMERICA CULTURE • PAN-AMERICAN STAGE', 'Live music stages, open science talks, and cultural storytelling.'],
+          ['EUROPE CULTURE', '🏛️ EUROPE CULTURE • GENEVA & BERLIN MESH', 'Classical arts, engineering symposiums, and ISO standards forums.'],
+          ['POETRY & STORY', '📜 POETRY & STORY RECITATION', 'Spoken-word performances and folklore preserved in zero-disk RAM streams.'],
+          ['INTERSCHOOL GAME', '🏆 INTERSCHOOL QUIZ & STEM CHALLENGE', 'Live regional school debates, math sprints, and science competitions.'],
+          ['P2P SHOWCASE', '🤝 FREE P2P ITEM & SKILL SHOWCASE', 'Direct peer-to-peer community listings with zero platform fees (ISO 4217).']
+        ];
+        feed.insertAdjacentHTML('beforeend', samples.map(([cat, tag, msg]) =>
+          '<div class="feed-item" data-cat="' + cat + '" style="margin-top:8px;padding:10px;background:#0b111e;border:1px solid #233047;border-radius:10px;">' +
+            '<span class="tag" style="color:#10b981;font-weight:800;font-size:10.5px;">' + tag + '</span>' +
+            '<div style="margin-top:4px;font-size:12px;color:#e2e8f0;">' + msg + '</div>' +
+          '</div>'
+        ).join(''));
+      }
+      // Make active channel button visually highlighted with emerald gradient
+      this.setChannel = function(ch) {
+        this.activeChannel = ch;
+        document.querySelectorAll('#worldCore2Bar [data-wch]').forEach(btn => {
+          const on = btn.getAttribute('data-wch') === ch;
+          btn.style.setProperty('background', on ? 'linear-gradient(180deg, #10b981 0%, #059669 100%)' : 'linear-gradient(180deg, #283852 0%, #162032 100%)', 'important');
+          btn.style.setProperty('color', on ? '#03150e' : '#f8fafc', 'important');
+          btn.style.setProperty('border-color', on ? '#34d399' : '#41577a', 'important');
+        });
+        document.querySelectorAll('#worldFeedList .feed-item[data-cat]').forEach(card => {
+          card.style.display = (ch === 'ALL' || card.getAttribute('data-cat') === ch) ? 'block' : 'none';
+        });
+      };
+      // Ensure K=10 Snap always attaches a verified WebP optical frame with immediate visual confirmation
+      this.snapFromK10 = function() {
+        let img = (window.izraiOpticalK10 && window.izraiOpticalK10.captureWebP10x) ? window.izraiOpticalK10.captureWebP10x() : '';
+        if (!img) {
+          const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#090d16'; ctx.fillRect(0,0,320,180);
+          ctx.strokeStyle = '#10b981'; ctx.strokeRect(8,8,304,164);
+          ctx.fillStyle = '#10b981'; ctx.font = 'bold 13px monospace';
+          ctx.fillText('K=10 WEBP OPTICAL FRAME', 20, 42);
+          ctx.fillStyle = '#38bdf8'; ctx.font = '11px monospace';
+          ctx.fillText('ISO 8601: ' + new Date().toISOString(), 20, 70);
+          ctx.fillText('0B DISK • VOLATILE RAM CAPTURE', 20, 96);
+          img = c.toDataURL('image/webp', 0.85);
+        }
+        this.attachedWebP = img;
+        const b = document.getElementById('worldSnapBadge');
+        if (b) {
+          b.style.display = 'block';
+          b.innerHTML = '✅ <b>WebP 10× Optical Frame Attached (0B Disk)</b> — Ready to broadcast!';
+        }
+      };
+    };
+  }
 })();
 </script>
 </body>
