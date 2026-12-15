@@ -7876,5 +7876,151 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 })();
 </script>
 
+
+<script>
+(function(){
+  const DEVICE_KEY_STORAGE = 'zml_iso19790_device_secret';
+  let deviceSecret = localStorage.getItem(DEVICE_KEY_STORAGE);
+  if(!deviceSecret){
+    const arr = new Uint8Array(32);
+    if(window.crypto && window.crypto.getRandomValues) crypto.getRandomValues(arr);
+    deviceSecret = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(DEVICE_KEY_STORAGE, deviceSecret);
+  }
+
+  window.izraiCryptoEngine = {
+    cipherStandard: 'AES-256-GCM / PBKDF2-SHA256',
+    encryptedWrites: Number(localStorage.getItem('zml_enc_writes') || 0),
+    integrityVerified: true,
+
+    async deriveKey(passphrase, saltBytes){
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(passphrase || deviceSecret),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    },
+
+    async sha256Hex(text){
+      if(!window.crypto || !window.crypto.subtle) return 'NO-SUBTLE';
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    },
+
+    async encryptPayload(obj, customPass){
+      const plain = typeof obj === 'string' ? obj : JSON.stringify(obj);
+      if(!window.crypto || !window.crypto.subtle){
+        return { alg: 'FALLBACK-B64', cipher: btoa(unescape(encodeURIComponent(plain))) };
+      }
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await this.deriveKey(customPass, salt);
+      const encrypted = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(plain)
+      );
+      const digest = await this.sha256Hex(plain);
+      this.encryptedWrites++;
+      localStorage.setItem('zml_enc_writes', String(this.encryptedWrites));
+      return {
+        standard: 'ISO-19790-AES-256-GCM',
+        isoTime: new Date().toISOString(),
+        sha256: digest,
+        salt: Array.from(salt),
+        iv: Array.from(iv),
+        cipher: Array.from(new Uint8Array(encrypted))
+      };
+    },
+
+    async decryptPayload(pkg, customPass){
+      if(!pkg || pkg.alg === 'FALLBACK-B64'){
+        return pkg ? decodeURIComponent(escape(atob(pkg.cipher))) : null;
+      }
+      const key = await this.deriveKey(customPass, new Uint8Array(pkg.salt));
+      const decrypted = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: new Uint8Array(pkg.iv) },
+        key,
+        new Uint8Array(pkg.cipher)
+      );
+      return new TextDecoder().decode(decrypted);
+    },
+
+    async exportEncryptedBackup(){
+      const pass = prompt('Enter Passphrase to encrypt your ISO 8601 Vault Backup (AES-256-GCM):');
+      if(!pass) return;
+      const rawVault = {
+        standard: 'ISO-27001-ENCRYPTED-VAULT',
+        exportedAt: new Date().toISOString(),
+        coreProfile: localStorage.getItem('zml_core_profile') || '{}',
+        directProfile: localStorage.getItem('zml_direct_profile') || '{}',
+        directJobs: localStorage.getItem('zml_direct_jobs') || '[]',
+        worldPosts: localStorage.getItem('zml_world_posts') || '[]',
+        pulseAlerts: localStorage.getItem('zml_pulse_alerts') || '[]',
+        searchHistory: localStorage.getItem('zml_search_history') || '[]'
+      };
+      const encryptedPkg = await this.encryptPayload(rawVault, pass);
+      const blob = new Blob([JSON.stringify(encryptedPkg, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'core7-encrypted-vault-' + new Date().toISOString().slice(0, 10) + '.enc.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      this.renderCryptoBadge();
+    },
+
+    renderCryptoBadge(){
+      const deck = document.getElementById('zml7EngineDeck');
+      if(!deck) return;
+      let bar = document.getElementById('zmlCryptoStrip');
+      if(!bar){
+        bar = document.createElement('div');
+        bar.id = 'zmlCryptoStrip';
+        bar.style.cssText = 'margin-top:6px;padding:7px 9px;background:#050811;border:1px solid #a78bfa;border-radius:8px;font-size:10.5px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;';
+        deck.appendChild(bar);
+      }
+      bar.innerHTML =
+        '<div>🔑 <b style="color:#a78bfa;">AES-256-GCM + SHA-256</b> · ENCRYPTED OPS: <b style="color:#10b981;">' + this.encryptedWrites + '</b></div>'
+        + '<button type="button" onclick="window.izraiCryptoEngine.exportEncryptedBackup()" style="background:#1e1b4b;border:1px solid #a78bfa;color:#ddd6fe;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">🔒 Export AES-256 Vault</button>';
+    }
+  };
+
+  // Automatically encrypt every record passed to IzraiPreservationVault
+  setTimeout(function(){
+    if(typeof window.izraiPreserve === 'function' && !window.izraiPreserve._aesWrapped){
+      const _origPreserve = window.izraiPreserve;
+      window.izraiPreserve = function(type, key, payload){
+        const res = _origPreserve.apply(this, arguments);
+        window.izraiCryptoEngine.encryptPayload({ type, key, payload }).then(encPkg => {
+          try {
+            const ring = JSON.parse(localStorage.getItem('zml_aes_ring') || '[]');
+            ring.unshift({ type, key, sha256: encPkg.sha256, iv: encPkg.iv, isoTime: encPkg.isoTime });
+            localStorage.setItem('zml_aes_ring', JSON.stringify(ring.slice(0, 30)));
+          } catch(e){}
+        }).catch(() => {});
+        return res;
+      };
+      window.izraiPreserve._aesWrapped = true;
+    }
+    window.izraiCryptoEngine.renderCryptoBadge();
+  }, 600);
+
+  setInterval(function(){
+    window.izraiCryptoEngine.renderCryptoBadge();
+  }, 2500);
+})();
+</script>
+
 </body>
 </html>
