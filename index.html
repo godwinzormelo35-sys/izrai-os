@@ -3384,18 +3384,6 @@ async function runOmniSearch(){
       const log = document.getElementById('chatLog');
       if(log) log.innerHTML = '<div style="text-align:center;font-size:10.5px;color:#94a3b8;padding:4px;">🧹 Chat scrubbed from RAM • ' + gmtNow() + '</div>';
     }
-    function syncDirectAvatar(){
-      const d = document.getElementById('directUserAvatar');
-      if(d) d.innerHTML = profAvatarUrl ? '<img src="' + profAvatarUrl + '" style="width:100%;height:100%;object-fit:cover;" />' : '👤';
-    }
-    function togglePairDrawer(){
-      const d = document.getElementById('pairDrawer');
-      if(d) d.style.display = (d.style.display === 'none') ? 'block' : 'none';
-    }
-    function clearDirectChat(){
-      const log = document.getElementById('chatLog');
-      if(log) log.innerHTML = '<div style="text-align:center;font-size:10.5px;color:#94a3b8;padding:4px;">🧹 Chat scrubbed from RAM • ' + gmtNow() + '</div>';
-    }
     let p2pMsgCount = 0, p2pRttMs = 0, typingTimer = null;
 
     function updateDirectMetrics(){
