@@ -152,3 +152,167 @@
 
   new MutationObserver(mountZormeloDiscoveryControls).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+// Real-Time ZorMeLo Mineral Discovery Sync (GPS + BroadcastChannel + World Feed + Supabase)
+(function () {
+  const DISC_KEY = 'zml_zormelo_discoveries';
+  const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('zormelo_mineral_live') : null;
+
+  function getSupabaseCreds() {
+    const v = window.ramApiVault || [];
+    const url = (v[6]?.extKey || '').trim().replace(/\/$/, '');
+    const anon = (v[10]?.extKey || '').trim();
+    return url.startsWith('http') && anon ? { url, anon } : null;
+  }
+
+  async function pushDiscoveryToCloud(entry) {
+    const sb = getSupabaseCreds();
+    if (!sb) return;
+    try {
+      await fetch(`${sb.url}/rest/v1/zormelo_discoveries`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': sb.anon,
+          'Authorization': `Bearer ${sb.anon}`,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(entry)
+      });
+    } catch (e) {}
+  }
+
+  async function pullCloudDiscoveries() {
+    const sb = getSupabaseCreds();
+    if (!sb) return;
+    try {
+      const res = await fetch(`${sb.url}/rest/v1/zormelo_discoveries?select=*&order=discoveredAt.desc&limit=50`, {
+        headers: { 'apikey': sb.anon, 'Authorization': `Bearer ${sb.anon}` }
+      });
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length) {
+        const local = JSON.parse(localStorage.getItem(DISC_KEY) || '[]');
+        let added = 0;
+        rows.forEach(r => {
+          if (r.discId && !local.some(x => x.discId === r.discId)) {
+            local.unshift(r);
+            if (Array.isArray(window.MATTER_DATABASE)) window.MATTER_DATABASE.unshift(r);
+            added++;
+          }
+        });
+        if (added > 0) {
+          localStorage.setItem(DISC_KEY, JSON.stringify(local.slice(0, 100)));
+          refreshLiveDiscoveryUI();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function refreshLiveDiscoveryUI() {
+    const saved = JSON.parse(localStorage.getItem(DISC_KEY) || '[]');
+    if (Array.isArray(window.MATTER_DATABASE)) {
+      saved.forEach(item => {
+        if (item.discId && !window.MATTER_DATABASE.some(m => m.discId === item.discId)) {
+          window.MATTER_DATABASE.unshift(item);
+        }
+      });
+    }
+    const badge = document.getElementById('zmlLiveDiscCount');
+    if (badge) badge.textContent = `${saved.length} LIVE`;
+    if (typeof window.filterSearchMatter === 'function') window.filterSearchMatter('MINERAL');
+  }
+
+  function captureLiveGps() {
+    return new Promise(resolve => {
+      if (!navigator.geolocation) return resolve('South Dayi, Volta Basin, Ghana');
+      navigator.geolocation.getCurrentPosition(
+        pos => resolve(`${pos.coords.latitude.toFixed(5)}°N, ${pos.coords.longitude.toFixed(5)}°E (Field GPS)`),
+        () => resolve('South Dayi, Volta Basin, Ghana'),
+        { timeout: 3000 }
+      );
+    });
+  }
+
+  // Override with Real-Time GPS + Cross-Core Broadcast + Cloud Sync
+  window.registerZormeloMineralDiscovery = async function () {
+    const name = (prompt('New Mineral / Specimen Name (e.g., Zormelonite-GH):') || '').trim();
+    if (!name) return;
+    const sym = (prompt('Chemical Formula / Symbol (e.g., Zm₂O₃):', 'Zm-X₁') || 'Zm-X₁').trim();
+    const mohs = parseFloat(prompt('Mohs Hardness (1.0 - 10.0):', '6.5')) || 6.5;
+    const sg = parseFloat(prompt('Specific Gravity (SG g/cm³):', '4.12')) || 4.12;
+    const defaultLoc = await captureLiveGps();
+    const origin = (prompt('Discovery Origin / Live GPS Coordinates:', defaultLoc) || defaultLoc).trim();
+
+    const discId = 'ZORMELO-DISC-' + new Date().getUTCFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+    const ts = new Date().toISOString();
+    const entry = {
+      cat: 'MINERAL',
+      discId,
+      sym,
+      name: `${name} [ZorMeLo Discovery]`,
+      formula: sym,
+      mohs,
+      sg,
+      streak: 'Real-Time Field Assay',
+      luster: 'Sub-Metallic / Vitreous',
+      mag: 'Assayed',
+      origin: `${origin} • Discovered & Assigned to ZorMeLo (${discId})`,
+      use: `Official ZorMeLo Mineral Discovery (${discId}) — real-time entry in CoRe7 Science Discovery Registry.`,
+      discoverer: 'ZorMeLo',
+      discoveredAt: ts
+    };
+
+    // 1. Save locally & inject into active MATTER_DATABASE immediately
+    const saved = JSON.parse(localStorage.getItem(DISC_KEY) || '[]');
+    saved.unshift(entry);
+    localStorage.setItem(DISC_KEY, JSON.stringify(saved.slice(0, 100)));
+    if (Array.isArray(window.MATTER_DATABASE)) window.MATTER_DATABASE.unshift(entry);
+
+    // 2. Broadcast in real time to ZorMeLo World Mesh Feed
+    try {
+      const worldPosts = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+      worldPosts.unshift({
+        id: 'post_' + Date.now(),
+        author: 'ZorMeLo Science Discovery',
+        text: `🏆 NEW MINERAL DISCOVERY (${discId}): ${name} (${sym}) • Mohs ${mohs}, SG ${sg} • Origin: ${origin} • Assigned to ZorMeLo.`,
+        ts: ts.slice(0, 19).replace('T', ' ') + ' UTC'
+      });
+      localStorage.setItem('zml_world_posts', JSON.stringify(worldPosts.slice(0, 50)));
+    } catch (e) {}
+
+    // 3. Broadcast across open tabs & sync to Supabase cloud
+    if (channel) channel.postMessage({ type: 'NEW_DISCOVERY', entry });
+    pushDiscoveryToCloud(entry);
+    refreshLiveDiscoveryUI();
+
+    const box = document.getElementById('elementDetailBox');
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="background:#022c22;border:1px solid #10b981;border-radius:10px;padding:10px;">
+          <div style="font-size:12px;font-weight:800;color:#10b981;">⚡ REAL-TIME ZORMELO DISCOVERY SYNCED</div>
+          <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:4px;">${entry.name} (${entry.formula})</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;"><strong>Registry ID:</strong> ${discId} • <strong>Assigned Discoverer:</strong> ZorMeLo</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong>Mohs:</strong> ${mohs} • <strong>SG:</strong> ${sg} • <strong>Live GPS:</strong> ${origin}</div>
+        </div>
+      `;
+    }
+  };
+
+  if (channel) channel.onmessage = () => refreshLiveDiscoveryUI();
+  window.addEventListener('storage', e => { if (e.key === DISC_KEY) refreshLiveDiscoveryUI(); });
+
+  // Live Discovery Counter & 15s Real-Time Sync Poll
+  setInterval(() => {
+    const panel = document.getElementById('zmlScienceMineralPanel');
+    if (panel && !document.getElementById('zmlLiveDiscCount')) {
+      const hdr = panel.querySelector('span');
+      if (hdr) {
+        const count = JSON.parse(localStorage.getItem(DISC_KEY) || '[]').length;
+        hdr.id = 'zmlLiveDiscCount';
+        hdr.textContent = `${count} LIVE`;
+      }
+    }
+    pullCloudDiscoveries();
+  }, 15000);
+})();
