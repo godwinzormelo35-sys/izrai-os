@@ -751,13 +751,13 @@ window.addEventListener('unhandledrejection', function(ev) {
         '<div id="pulseCcBox" aria-live="polite" style="font-size:12px;color:#f8fafc;background:#151e2e;padding:8px;border-radius:8px;border-left:3px solid #38bdf8;">[ISO 639 CC] Ready for real-time speech-to-text &amp; Deaf/Blind call alerts.</div>' +
       '</div>' +
       '<div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;">' +
-        '<div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:6px;">3. 7-SEGMENT RING BUFFER &amp; ISO 8601 GMT DISPATCH</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">• Speed: <b>0.5c / Lane</b> • Guard: <b>Z_UC = 49.7%</b> • Node: <b>Accra / South Dayi GMT</b></div>' +
+        '<div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:6px;">3. 7-SEGMENT RING BUFFER &amp; ISO 8601 UTC/GMT DISPATCH</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">• Speed: <b>0.5c / Lane</b> • Guard: <b>Z_UC = 49.7%</b> • Clock: <b>ISO 8601 UTC/GMT</b></div>' +
         '<div class="row" style="margin-bottom:8px;">' +
-          '<input id="pulsePingIn" placeholder="Send live GMT pulse alert..." style="flex:1;min-height:44px;margin-bottom:0;" />' +
+          '<input id="pulsePingIn" placeholder="Send live UTC/GMT pulse alert..." style="flex:1;min-height:44px;margin-bottom:0;" onkeydown="if(event.key===\'Enter\')pulseSendPing()" />' +
           '<button type="button" class="btn-install" style="width:auto;padding:0 14px;" onclick="pulseSendPing()">📡 Ping</button>' +
         '</div>' +
-        '<div id="pulseLiveFeed" aria-live="polite" style="font-size:12px;color:#e2e8f0;line-height:1.5;">[GMT ACTIVE] U₁₀(M) telemetry bus synchronized.</div>' +
+        '<div id="pulseLiveFeed" aria-live="polite" style="font-size:12px;color:#e2e8f0;line-height:1.5;">[UTC/GMT ACTIVE] U₁₀(M) telemetry bus synchronized.</div>' +
       '</div>'
   },
   world: {

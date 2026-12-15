@@ -12,7 +12,7 @@
       _stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!isVideo });
       if (vid) { vid.srcObject = _stream; vid.style.display = isVideo ? 'block' : 'none'; }
     } catch (e) {
-      if (feed) feed.innerHTML += '<br><span style="color:#f59e0b;">⚠️ Hardware note: ' + e.message + ' (Signaling room still active).</span>';
+      if (feed) feed.innerHTML += '<br><span style="color:#f59e0b;">⚠️ Hardware note: ' + e.message + ' (Signaling room active).</span>';
     }
   };
   window.pulseToggleMute = function() {
@@ -50,8 +50,8 @@
     const cc = document.getElementById('pulseCcBox');
     const txt = (inp && inp.value || '').trim();
     if (!txt || !feed) return;
-    const ts = new Date().toISOString().slice(11, 19) + ' GMT';
-    feed.innerHTML = '📡 <b>[' + ts + ']</b> ' + txt.replace(/</g,'&lt;') + '<br>' + feed.innerHTML;
+    const ts = new Date().toISOString().slice(11, 19) + ' UTC';
+    feed.innerHTML = '📡 <b>[' + ts + ']</b> ' + txt.split('<').join('&lt;') + '<br>' + feed.innerHTML;
     if (_ccOn && cc) cc.textContent = '[ISO 639 CC • ' + ts + '] ' + txt;
     inp.value = '';
   };
