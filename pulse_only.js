@@ -857,3 +857,38 @@
 
   new MutationObserver(mountCoreDropdowns).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+// Standardized Core7 Primary + Fallback Key Router across all 12 API Pots
+(function () {
+  const CORE_KEY_CHAINS = {
+    pulse:  [0, 3, 6, 10],       // P2P Relay -> Render -> Supabase
+    world:  [6, 10, 2, 3],       // Supabase URL/Anon -> Cloudinary -> Render
+    lens:   [5, 7, 1, 2],        // Gemini Vision -> HuggingFace -> Groq -> Cloudinary
+    talk:   [2, 3, 11, 6],       // Cloudinary -> Render -> Supabase
+    direct: [0, 6, 10, 9],       // P2P Relay -> Supabase -> Paystack
+    tube:   [2, 3, 11, 6],       // Cloudinary -> Render -> Supabase
+    search: [4, 1, 5, 7, 8],     // Tavily -> Groq -> Gemini -> HuggingFace -> Ollama
+    vault:  [9, 6, 10, 3]        // Paystack -> Supabase -> Render
+  };
+
+  window.resolveCoreKey = function (core) {
+    const vault = window.ramApiVault || [];
+    const chain = CORE_KEY_CHAINS[(core || '').toLowerCase()] || [1, 5, 4, 7];
+    for (const idx of chain) {
+      const slot = vault[idx];
+      if (slot && slot.active && slot.extKey && slot.extKey.trim()) {
+        return { ok: true, slotIndex: idx, key: slot.extKey.trim(), scope: slot.scope || ('POT-' + (idx + 1)) };
+      }
+    }
+    return { ok: false, slotIndex: chain[0], key: '', scope: 'OFFLINE_STANDBY' };
+  };
+
+  window.getCore7WiringHealth = function () {
+    const report = {};
+    Object.keys(CORE_KEY_CHAINS).forEach(core => {
+      const res = window.resolveCoreKey(core);
+      report[core.toUpperCase()] = res.ok ? `ACTIVE (${res.scope})` : `STANDBY (Load Pot ${String(res.slotIndex + 1).padStart(2, '0')})`;
+    });
+    return report;
+  };
+})();
