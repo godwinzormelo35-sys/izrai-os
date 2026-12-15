@@ -24,6 +24,54 @@
     { id: 'searchProSuite', label: '🌐 Quick U₁₀ Queries & ZAi' }
   ];
 
+  // Global Mobile Alignment & Anti-Clipping Styles across all 7 Cores
+  function injectGlobalAlignmentCSS() {
+    if (document.getElementById('core7GlobalLayoutCSS')) return;
+    const style = document.createElement('style');
+    style.id = 'core7GlobalLayoutCSS';
+    style.textContent = `
+      /* Prevent top bar (Core7 Admin Blind Deaf ISO) from clipping on narrow phones */
+      header nav, header > div:first-child {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        overflow-x: auto !important;
+      }
+      header button {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+        flex-shrink: 1 !important;
+      }
+      /* Keep Share Room / Join / Call buttons crisp and aligned */
+      #pulseShareJoinRow {
+        display: grid !important;
+        grid-template-columns: auto 1fr auto !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      #pulseShareJoinRow button, #pulseShareJoinRow input {
+        white-space: nowrap !important;
+        min-width: 0 !important;
+        height: 38px !important;
+        box-sizing: border-box !important;
+      }
+      /* Neat single-row labels in Pulse Settings */
+      #pulseSettingsDrawer label {
+        white-space: nowrap !important;
+        font-size: 10.5px !important;
+      }
+      /* Uniform card spacing across all 7 Cores */
+      .core7-universal-identity-bar select,
+      .core7-suite-dropdown {
+        cursor: pointer;
+        outline: none;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   let profile = Object.assign({
     name: 'Global Edge Node',
     handle: '@core7_node',
@@ -95,46 +143,25 @@
 
   function applySnapshotPayload(data) {
     if (!data || typeof data !== 'object') return;
-    if (data.profile) {
-      profile = Object.assign(profile, data.profile);
-      saveProfile();
-    }
-    if (data.coreInbox) {
-      coreInbox = data.coreInbox;
-      saveInbox();
-    }
-    if (data.cvProfile) {
-      try { localStorage.setItem('zormelo_direct_cv_profile', JSON.stringify(data.cvProfile)); } catch (e) {}
-    }
-    if (data.pulseSettings) {
-      try { localStorage.setItem('zormelo_pulse_settings', JSON.stringify(data.pulseSettings)); } catch (e) {}
-    }
+    if (data.profile) { profile = Object.assign(profile, data.profile); saveProfile(); }
+    if (data.coreInbox) { coreInbox = data.coreInbox; saveInbox(); }
+    if (data.cvProfile) { try { localStorage.setItem('zormelo_direct_cv_profile', JSON.stringify(data.cvProfile)); } catch (e) {} }
+    if (data.pulseSettings) { try { localStorage.setItem('zormelo_pulse_settings', JSON.stringify(data.pulseSettings)); } catch (e) {} }
   }
 
   async function uploadToDropbox(token, statusEl) {
-    if (!token) {
-      statusEl.textContent = '⚠ Enter your Dropbox Access Token first.';
-      statusEl.style.color = '#fbbf24';
-      return;
-    }
+    if (!token) { statusEl.textContent = '⚠ Enter your Dropbox Access Token first.'; statusEl.style.color = '#fbbf24'; return; }
     statusEl.textContent = '⏳ Uploading CoRe7 snapshot to Dropbox...';
     statusEl.style.color = '#38bdf8';
-
     try {
-      const payload = JSON.stringify(buildFullSnapshotPayload(), null, 2);
       const res = await fetch('https://dropboxapi.com', {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + token,
           'Content-Type': 'application/octet-stream',
-          'Dropbox-API-Arg': JSON.stringify({
-            path: '/ZorMeLo_CoRe7/zormelo_core7_latest.json',
-            mode: 'overwrite',
-            autorename: false,
-            mute: true
-          })
+          'Dropbox-API-Arg': JSON.stringify({ path: '/ZorMeLo_CoRe7/zormelo_core7_latest.json', mode: 'overwrite', autorename: false, mute: true })
         },
-        body: payload
+        body: JSON.stringify(buildFullSnapshotPayload(), null, 2)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const meta = await res.json();
@@ -147,14 +174,9 @@
   }
 
   async function restoreFromDropbox(token, statusEl) {
-    if (!token) {
-      statusEl.textContent = '⚠ Enter your Dropbox Access Token first.';
-      statusEl.style.color = '#fbbf24';
-      return;
-    }
+    if (!token) { statusEl.textContent = '⚠ Enter your Dropbox Access Token first.'; statusEl.style.color = '#fbbf24'; return; }
     statusEl.textContent = '⏳ Downloading snapshot from Dropbox...';
     statusEl.style.color = '#38bdf8';
-
     try {
       const res = await fetch('https://dropboxapi.com', {
         method: 'POST',
@@ -182,7 +204,6 @@
       modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.9);z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
       document.body.appendChild(modal);
     }
-
     const savedToken = localStorage.getItem(DROPBOX_TOKEN_KEY) || '';
     modal.innerHTML = `
       <div style="width:100%;max-width:400px;background:#0f172a;border:1px solid #38bdf8;border-radius:16px;padding:14px;color:#f8fafc;">
@@ -204,19 +225,13 @@
         <div id="dropboxSyncStatus" style="font-size:10.5px;color:#38bdf8;">Ready • Token stored locally only.</div>
       </div>
     `;
-
     modal.style.display = 'flex';
     const tokenInp = document.getElementById('dropboxTokenInput');
     const statusEl = document.getElementById('dropboxSyncStatus');
-
     document.getElementById('closeDropboxModalBtn').onclick = () => { modal.style.display = 'none'; };
-    tokenInp.oninput = () => {
-      try { localStorage.setItem(DROPBOX_TOKEN_KEY, tokenInp.value.trim()); } catch (e) {}
-    };
-
+    tokenInp.oninput = () => { try { localStorage.setItem(DROPBOX_TOKEN_KEY, tokenInp.value.trim()); } catch (e) {} };
     document.getElementById('dbxUploadBtn').onclick = () => uploadToDropbox(tokenInp.value.trim(), statusEl);
     document.getElementById('dbxRestoreBtn').onclick = () => restoreFromDropbox(tokenInp.value.trim(), statusEl);
-
     document.getElementById('dbxLocalExportBtn').onclick = () => {
       const blob = new Blob([JSON.stringify(buildFullSnapshotPayload(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -226,20 +241,14 @@
       URL.revokeObjectURL(a.href);
       statusEl.textContent = '✔ Local JSON snapshot downloaded.';
     };
-
     document.getElementById('dbxLocalImportBtn').onclick = () => document.getElementById('dbxLocalFileInp').click();
     document.getElementById('dbxLocalFileInp').onchange = (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try {
-          applySnapshotPayload(JSON.parse(r.result));
-          statusEl.textContent = '✔ Snapshot restored from file!';
-          statusEl.style.color = '#10b981';
-        } catch (err) {
-          statusEl.textContent = '❌ Invalid JSON snapshot file.';
-        }
+        try { applySnapshotPayload(JSON.parse(r.result)); statusEl.textContent = '✔ Snapshot restored from file!'; statusEl.style.color = '#10b981'; }
+        catch (err) { statusEl.textContent = '❌ Invalid JSON snapshot file.'; }
       };
       r.readAsText(f);
     };
@@ -266,11 +275,9 @@
       text: text,
       time: new Date().toISOString().slice(11, 19) + 'Z'
     };
-
     coreInbox[targetId] = coreInbox[targetId] || [];
     coreInbox[targetId].unshift(entry);
     saveInbox();
-
     if (navigator.vibrate) { try { navigator.vibrate([70, 35, 110]); } catch (e) {} }
 
     if (targetId === 'zai' && typeof window.openZaiUniversal === 'function') {
@@ -282,17 +289,13 @@
       return;
     }
 
-    if (typeof window.openScreen === 'function') {
-      window.openScreen(targetId);
-    }
+    if (typeof window.openScreen === 'function') window.openScreen(targetId);
 
     setTimeout(() => {
       const targetInput = Array.from(document.querySelectorAll('textarea, input[type="text"], input:not([type])')).find(
         el => el.offsetParent !== null && !el.id.includes('Join') && !el.id.includes('Search') && !el.id.includes('cv')
       );
-      if (targetInput && !targetInput.value) {
-        targetInput.value = `[From ${sourceCore}] ${text}`;
-      }
+      if (targetInput && !targetInput.value) targetInput.value = `[From ${sourceCore}] ${text}`;
     }, 200);
   }
 
@@ -321,12 +324,7 @@
         </div>
       `).join('')}
     `;
-
-    box.querySelector('.core7-clear-inbox-btn').onclick = () => {
-      coreInbox[coreId] = [];
-      saveInbox();
-      box.style.display = 'none';
-    };
+    box.querySelector('.core7-clear-inbox-btn').onclick = () => { coreInbox[coreId] = []; saveInbox(); box.style.display = 'none'; };
     box.querySelectorAll('.core7-inbox-del-btn').forEach(btn => {
       btn.onclick = () => {
         const id = btn.getAttribute('data-id');
@@ -337,7 +335,6 @@
     });
   }
 
-  // 1. Clean Top Profile Bar with Native Dropdown Menu Box (<select>)
   function injectUniversalCoreHeader() {
     const backBtn = Array.from(document.querySelectorAll('button')).find(
       b => b.offsetParent !== null && /Back/i.test(b.textContent)
@@ -354,7 +351,7 @@
 
     const wrapper = document.createElement('div');
     wrapper.innerHTML = `
-      <div class="core7-universal-identity-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:6px 9px;margin:6px 0 8px 0;">
+      <div class="core7-universal-identity-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:6px 9px;margin:8px 0 8px 0;">
         <div style="display:flex;align-items:center;gap:7px;cursor:pointer;min-width:0;" class="core7-avatar-trigger" title="Tap to edit Profile">
           <div class="core7-universal-avatar-slot">${avatarHtml(30)}</div>
           <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
@@ -387,7 +384,6 @@
     const dropdown = wrapper.querySelector('.core7-header-dropdown');
 
     wrapper.querySelector('.core7-avatar-trigger').onclick = () => fileInp.click();
-
     fileInp.onchange = (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
@@ -403,18 +399,11 @@
       const val = e.target.value;
       e.target.value = '';
       if (!val) return;
-
-      if (val === 'AVATAR') {
-        fileInp.click();
-      } else if (val === 'DROPBOX') {
-        openDropboxVaultModal();
-      } else if (val === 'INBOX') {
-        if (inboxBox.style.display === 'none') {
-          renderCoreSpecificInbox(inboxBox);
-          inboxBox.style.display = 'block';
-        } else {
-          inboxBox.style.display = 'none';
-        }
+      if (val === 'AVATAR') fileInp.click();
+      else if (val === 'DROPBOX') openDropboxVaultModal();
+      else if (val === 'INBOX') {
+        if (inboxBox.style.display === 'none') { renderCoreSpecificInbox(inboxBox); inboxBox.style.display = 'block'; }
+        else inboxBox.style.display = 'none';
       } else if (val.startsWith('SHARE:')) {
         const dest = val.split(':')[1];
         const textInput = Array.from(document.querySelectorAll('textarea, input[type="text"], input:not([type])')).find(
@@ -422,11 +411,8 @@
         );
         const msg = (textInput ? textInput.value.trim() : '') || prompt(`Write message from ${coreName} to share:`);
         if (!msg) return;
-
         if (dest === 'EXTERNAL') {
-          if (navigator.share) {
-            try { await navigator.share({ title: `ZorMeLo (${coreName})`, text: msg }); return; } catch (err) {}
-          }
+          if (navigator.share) { try { await navigator.share({ title: `ZorMeLo (${coreName})`, text: msg }); return; } catch (err) {} }
           if (navigator.clipboard) await navigator.clipboard.writeText(msg);
           alert('Copied to clipboard:\n\n' + msg);
         } else {
@@ -436,7 +422,6 @@
     };
   }
 
-  // 2. Replace Stacked Panels with a Clean Dropdown Menu Box (<select>) on Every Core
   function wrapProSuitesInDropdownBox() {
     PRO_SUITES.forEach(cfg => {
       const suiteEl = document.getElementById(cfg.id);
@@ -446,7 +431,8 @@
       suiteEl.style.display = 'none';
 
       const selectBox = document.createElement('select');
-      selectBox.style.cssText = 'width:100%;margin-top:8px;background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:10px;padding:9px 11px;font-size:11.5px;font-weight:700;';
+      selectBox.className = 'core7-suite-dropdown';
+      selectBox.style.cssText = 'width:100%;margin-top:10px;background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:10px;padding:10px 12px;font-size:11.5px;font-weight:700;';
       selectBox.innerHTML = `
         <option value="CLOSED">⚡ ${cfg.label} (Select to Open ▾)</option>
         <option value="OPEN">✅ Open ${cfg.label}</option>
@@ -461,7 +447,6 @@
     });
   }
 
-  // 3. Compact Post Action Dropdown / Delete Control
   function attachUniversalPostControls() {
     const selectors = [
       '.feed-item',
@@ -491,9 +476,7 @@
         if (!dest) return;
         const raw = item.innerText.replace(/📤 Share to\.\.\. ▾|🗑️/g, '').trim();
         if (dest === 'EXTERNAL') {
-          if (navigator.share) {
-            try { await navigator.share({ title: 'ZorMeLo Post', text: raw }); return; } catch (err) {}
-          }
+          if (navigator.share) { try { await navigator.share({ title: 'ZorMeLo Post', text: raw }); return; } catch (err) {} }
           if (navigator.clipboard) await navigator.clipboard.writeText(raw);
           alert('Copied to clipboard:\n\n' + raw);
         } else {
@@ -520,6 +503,7 @@
   }
 
   function runCoreIdentityPass() {
+    injectGlobalAlignmentCSS();
     injectUniversalCoreHeader();
     wrapProSuitesInDropdownBox();
     attachUniversalPostControls();
