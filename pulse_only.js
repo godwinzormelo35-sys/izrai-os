@@ -459,3 +459,118 @@
     };
   }
 })();
+
+// Standardized Missing Handlers & Download Token Gate Enforcement
+(function () {
+  function requireDownloadToken() {
+    const tok = localStorage.getItem('ZML_USER_TOKEN') || sessionStorage.getItem('ZML_USER_TOKEN') || '';
+    if (!tok.trim()) {
+      if (typeof window.showZmlSignInGate === 'function') {
+        window.showZmlSignInGate();
+      } else {
+        alert('Download Token Required: Please generate or enter your ZML_USER_TOKEN first.');
+      }
+      return false;
+    }
+    return true;
+  }
+
+  // Wrap existing bundle/file downloads with Token Gate check
+  ['downloadIsoHtmlBundle', 'downloadLoadedIsoFile'].forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === 'function' && !orig._tokenGated) {
+      window[fnName] = function () {
+        if (!requireDownloadToken()) return;
+        return orig.apply(this, arguments);
+      };
+      window[fnName]._tokenGated = true;
+    }
+  });
+
+  // ISO Settings Save
+  if (typeof window.saveIsoSettingsProfile !== 'function') {
+    window.saveIsoSettingsProfile = function () {
+      const cfg = {
+        voice: !!(document.getElementById('setIsoVoice') && document.getElementById('setIsoVoice').checked),
+        stripExif: !!(document.getElementById('privStripExif') && document.getElementById('privStripExif').checked),
+        cloudOptIn: !!(document.getElementById('privCloudOptIn') && document.getElementById('privCloudOptIn').checked),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem('zml_iso_settings', JSON.stringify(cfg));
+      const st = document.getElementById('isoModalStatus');
+      if (st) st.textContent = '✔ ISO Profile & Privacy Settings saved (' + cfg.updatedAt.slice(11, 19) + 'Z)';
+    };
+  }
+
+  // World Save Identity & Token-Gated JSON Export
+  if (typeof window.worldSaveIdentity !== 'function') {
+    window.worldSaveIdentity = function () {
+      const inp = document.querySelector('#screenBody input');
+      const val = inp ? inp.value.trim() : 'CoRe7-Node';
+      localStorage.setItem('zml_world_identity', val || 'CoRe7-Node');
+      alert('✔ World Node Identity saved: ' + (val || 'CoRe7-Node'));
+    };
+  }
+
+  if (typeof window.worldExportJson !== 'function') {
+    window.worldExportJson = function () {
+      if (!requireDownloadToken()) return;
+      const payload = {
+        app: 'ZorMeLo CoRe7.OS',
+        exportedAt: new Date().toISOString(),
+        identity: localStorage.getItem('zml_world_identity') || 'CoRe7-Node',
+        posts: JSON.parse(localStorage.getItem('zml_world_posts') || '[]')
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'zormelo-world-feed.json';
+      a.click();
+    };
+  }
+
+  // Multi-Lens K=10 WebP Snap & Token-Gated Download
+  let lastLensWebpUrl = '';
+  if (typeof window.lensSnapK10 !== 'function') {
+    window.lensSnapK10 = function () {
+      const vid = document.querySelector('#screenBody video');
+      const box = document.getElementById('lensSnapBox');
+      const canvas = document.createElement('canvas');
+      canvas.width = (vid && vid.videoWidth) || 640;
+      canvas.height = (vid && vid.videoHeight) || 360;
+      const ctx = canvas.getContext('2d');
+      if (vid && vid.readyState >= 2) {
+        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('ZorMeLo Multi-Lens K=10 Telemetry Frame', 24, 60);
+        ctx.fillText(new Date().toISOString(), 24, 95);
+      }
+      lastLensWebpUrl = canvas.toDataURL('image/webp', 0.85);
+      if (box) {
+        box.style.display = 'block';
+        let img = box.querySelector('img');
+        if (!img) {
+          img = document.createElement('img');
+          img.style.cssText = 'width:100%;border-radius:8px;margin-bottom:8px;display:block;';
+          box.prepend(img);
+        }
+        img.src = lastLensWebpUrl;
+      }
+    };
+  }
+
+  if (typeof window.lensDownloadSnap !== 'function') {
+    window.lensDownloadSnap = function () {
+      if (!requireDownloadToken()) return;
+      if (!lastLensWebpUrl) window.lensSnapK10();
+      const a = document.createElement('a');
+      a.href = lastLensWebpUrl;
+      a.download = 'zormelo-k10-snap.webp';
+      a.click();
+    };
+  }
+})();
