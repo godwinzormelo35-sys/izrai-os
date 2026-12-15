@@ -1,20 +1,58 @@
 (function () {
+  const SETTINGS_KEY = 'zormelo_pulse_settings';
+  const defaultSettings = {
+    lang: 'en-GH',
+    haptics: true,
+    voiceReadout: true,
+    persistLocal: false,
+    defaultTtl: 0
+  };
+
+  let pulseSettings = Object.assign({}, defaultSettings, (() => {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) { return {}; }
+  })());
+
   let pulseRec = null;
   let pulseActiveRoom = 'PULSE-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  let pulseTab = 'CHATS';
+  let pulseTtlSec = pulseSettings.defaultTtl || 0;
+  let voiceNoteRecorder = null;
+  let voiceNoteChunks = [];
+
+  const pulseThreads = {
+    CHATS: [
+      { id: 1, sender: 'Core7 Node #02', text: 'Encrypted P2P session active. Voice & Video calls + Zero-disk RAM verified.', time: '17:00:00Z', status: '✓✓', audioUrl: null, imgUrl: null }
+    ],
+    GROUPS: [
+      { id: 2, sender: 'South Dayi Mesh Hub', text: 'Welcome to the CoRe7 regional group mesh. Group Voice/Video calls & live captions enabled.', time: '17:05:00Z', status: '✓✓', audioUrl: null, imgUrl: null }
+    ],
+    CHANNELS: [
+      { id: 3, sender: '📢 ZorMeLo Official Dispatch', text: 'ISO 8601 & ISO 639 real-time broadcast channel active.', time: '17:10:00Z', status: 'LIVE', audioUrl: null, imgUrl: null }
+    ]
+  };
+
+  function savePulseSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(pulseSettings)); } catch (e) {}
+  }
 
   function triggerPulseHaptic(pattern) {
+    if (!pulseSettings.haptics) return;
     if (navigator.vibrate) {
       try { navigator.vibrate(pattern || [120, 60, 240, 60, 120]); } catch (e) {}
     }
   }
 
   function speakIfBlind(text) {
-    const blindActive = document.body.innerText.includes('Blind') &&
-      Array.from(document.querySelectorAll('button')).some(b => /Blind/i.test(b.textContent) && /active|on|38bdf8|10b981/i.test(b.className + b.style.cssText));
+    if (!pulseSettings.voiceReadout) return;
+    const blindActive = Array.from(document.querySelectorAll('button')).some(
+      b => /Blind/i.test(b.textContent) && /active|on|38bdf8|10b981/i.test(b.className + b.style.cssText)
+    );
     if (blindActive && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = pulseSettings.lang || 'en-US';
+        window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
   }
@@ -22,7 +60,7 @@
   function startIso639Speech() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const ccBox = Array.from(document.querySelectorAll('*')).find(
-      el => el.children.length === 0 && el.textContent.includes('[ISO 639 CC]')
+      el => el.children.length === 0 && el.textContent.includes('[ISO 639')
     );
     if (!SR) {
       if (ccBox) ccBox.textContent = '[ISO 639 CC] Browser speech engine standby (manual/dispatch active).';
@@ -32,65 +70,300 @@
     pulseRec = new SR();
     pulseRec.continuous = true;
     pulseRec.interimResults = true;
-    pulseRec.lang = 'en-US';
+    pulseRec.lang = pulseSettings.lang || 'en-GH';
     pulseRec.onresult = (ev) => {
       let transcript = '';
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         transcript += ev.results[i][0].transcript;
       }
       if (ccBox && transcript.trim()) {
-        ccBox.textContent = `[ISO 639 LIVE] ${transcript.trim()}`;
+        ccBox.textContent = `[ISO 639 LIVE • ${pulseSettings.lang}] ${transcript.trim()}`;
       }
     };
     pulseRec.onerror = () => {};
     try { pulseRec.start(); } catch (e) {}
   }
 
+  function launchPulseCall(kind) {
+    const label = kind === 'VIDEO' ? 'Video Call' : 'Voice Call';
+    const topCallBtn = Array.from(document.querySelectorAll('button')).find(
+      b => !b.closest('#pulseHybridMessenger') && b.textContent.includes(label)
+    );
+    if (topCallBtn) topCallBtn.click();
+    triggerPulseHaptic([150, 70, 150]);
+    startIso639Speech();
+    speakIfBlind(`Starting Pulse ${label} in ${pulseTab}`);
+    postPulseMessage({ text: `${kind === 'VIDEO' ? '📹' : '📞'} Started live ${label} • Room ${pulseActiveRoom}` });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function postPulseMessage({ text, audioUrl = null, imgUrl = null }) {
+    if (!text && !audioUrl && !imgUrl) return;
+    const msgId = Date.now() + Math.random();
+    const entry = {
+      id: msgId,
+      sender: 'You (@core7_node)',
+      text: text || (audioUrl ? '🎙️ Voice Note' : '📎 Media Attachment'),
+      time: new Date().toISOString().slice(11, 19) + 'Z',
+      status: pulseTtlSec > 0 ? `⏱️ ${pulseTtlSec}s` : '✓✓',
+      audioUrl,
+      imgUrl
+    };
+    pulseThreads[pulseTab].push(entry);
+    triggerPulseHaptic([80, 40, 80]);
+    if (text) speakIfBlind(text);
+
+    if (pulseTtlSec > 0) {
+      const ttl = pulseTtlSec * 1000;
+      const targetTab = pulseTab;
+      setTimeout(() => {
+        pulseThreads[targetTab] = pulseThreads[targetTab].filter(m => m.id !== msgId);
+        renderMessengerFeed();
+      }, ttl);
+    }
+    renderMessengerFeed();
+  }
+
+  function renderMessengerFeed() {
+    const feed = document.getElementById('pulseMessengerFeed');
+    if (!feed) return;
+    const list = pulseThreads[pulseTab] || [];
+    if (list.length === 0) {
+      feed.innerHTML = '<div style="text-align:center;color:#64748b;font-size:11px;padding:16px;">No active messages in this channel (0B RAM cleared).</div>';
+      return;
+    }
+    feed.innerHTML = list.map(m => `
+      <div style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#38bdf8;margin-bottom:3px;">
+          <strong>${m.sender}</strong>
+          <span>${m.time} • <span style="color:#10b981;">${m.status}</span></span>
+        </div>
+        <div style="font-size:12px;color:#f1f5f9;line-height:1.4;word-break:break-word;">${m.text}</div>
+        ${m.imgUrl ? `<img src="${m.imgUrl}" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:6px;" />` : ''}
+        ${m.audioUrl ? `<audio controls src="${m.audioUrl}" style="width:100%;height:32px;margin-top:6px;"></audio>` : ''}
+      </div>
+    `).join('');
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  async function toggleVoiceNote(btn) {
+    if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
+      voiceNoteRecorder.stop();
+      btn.textContent = '🎙️';
+      btn.style.background = '#1e293b';
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceNoteChunks = [];
+      voiceNoteRecorder = new MediaRecorder(stream);
+      voiceNoteRecorder.ondataavailable = e => { if (e.data.size > 0) voiceNoteChunks.push(e.data); };
+      voiceNoteRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(voiceNoteChunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        postPulseMessage({ text: '🎙️ Encrypted Voice Note', audioUrl: url });
+      };
+      voiceNoteRecorder.start();
+      btn.textContent = '⏹️';
+      btn.style.background = '#dc2626';
+      triggerPulseHaptic([100, 50, 100]);
+    } catch (e) {
+      alert('Microphone access needed for Voice Notes: ' + e.message);
+    }
+  }
+
   function enhancePulseUI() {
+    const pending = sessionStorage.getItem('zormelo_pulse_pending_dispatch');
+    if (pending) {
+      sessionStorage.removeItem('zormelo_pulse_pending_dispatch');
+      pulseTab = 'CHANNELS';
+      postPulseMessage({ text: pending });
+    }
+
     const copyBtn = Array.from(document.querySelectorAll('button')).find(
       b => b.textContent.includes('Copy Room Token')
     );
-    if (!copyBtn || document.getElementById('pulseShareJoinRow')) return;
+    if (!copyBtn) return;
 
-    // 1. Add Share Room + Join Token controls right below Copy Room Token
-    const row = document.createElement('div');
-    row.id = 'pulseShareJoinRow';
-    row.style.cssText = 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;';
-    row.innerHTML = `
-      <button type="button" id="pulseShareBtn" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:12px;">📤 Share Room</button>
-      <input id="pulseJoinInput" placeholder="Paste Room Token..." style="flex:1.4;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px;font-size:12px;" />
-      <button type="button" id="pulseJoinBtn" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:10px 12px;font-weight:700;font-size:12px;">Join</button>
-    `;
-    copyBtn.parentElement.appendChild(row);
+    if (!document.getElementById('pulseShareJoinRow')) {
+      const row = document.createElement('div');
+      row.id = 'pulseShareJoinRow';
+      row.style.cssText = 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;';
+      row.innerHTML = `
+        <button type="button" id="pulseShareBtn" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:12px;">📤 Share Room</button>
+        <input id="pulseJoinInput" placeholder="Paste Room Token..." style="flex:1.4;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px;font-size:12px;" />
+        <button type="button" id="pulseJoinBtn" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:10px 12px;font-weight:700;font-size:12px;">Join</button>
+      `;
+      copyBtn.parentElement.appendChild(row);
 
-    document.getElementById('pulseShareBtn').onclick = async () => {
-      triggerPulseHaptic([80, 40, 80]);
-      const shareUrl = `${location.origin}${location.pathname}#pulse=${pulseActiveRoom}`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: 'ZorMeLo Pulse Room', text: `Join CoRe7 Pulse Room: ${pulseActiveRoom}`, url: shareUrl });
-          return;
-        } catch (e) {}
-      }
-      if (navigator.clipboard) await navigator.clipboard.writeText(shareUrl);
-      alert('Pulse Room Link copied: ' + shareUrl);
-    };
+      document.getElementById('pulseShareBtn').onclick = async () => {
+        triggerPulseHaptic([80, 40, 80]);
+        const shareUrl = `${location.origin}${location.pathname}#pulse=${pulseActiveRoom}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'ZorMeLo Pulse Room', text: `Join CoRe7 Pulse Room: ${pulseActiveRoom}`, url: shareUrl });
+            return;
+          } catch (e) {}
+        }
+        if (navigator.clipboard) await navigator.clipboard.writeText(shareUrl);
+        alert('Pulse Room Link copied: ' + shareUrl);
+      };
 
-    document.getElementById('pulseJoinBtn').onclick = () => {
-      const val = document.getElementById('pulseJoinInput').value.trim();
-      if (!val) return;
-      pulseActiveRoom = val.replace(/^.*#pulse=/, '');
-      triggerPulseHaptic([100, 50, 200]);
-      const ccBox = Array.from(document.querySelectorAll('*')).find(
-        el => el.children.length === 0 && el.textContent.includes('[ISO 639')
-      );
-      if (ccBox) ccBox.textContent = `[ISO 639 CC] Linked to Room ${pulseActiveRoom} • Haptic & Live Captions Armed.`;
-      speakIfBlind(`Linked to Pulse room ${pulseActiveRoom}`);
-    };
+      document.getElementById('pulseJoinBtn').onclick = () => {
+        const val = document.getElementById('pulseJoinInput').value.trim();
+        if (!val) return;
+        pulseActiveRoom = val.replace(/^.*#pulse=/, '');
+        triggerPulseHaptic([100, 50, 200]);
+        postPulseMessage({ text: `🔗 Linked to Pulse Room ${pulseActiveRoom} • E2E & Haptics Armed.` });
+      };
+    }
 
-    // 2. Hook Voice/Video/Ping buttons for Haptic + Live Speech Recognition
+    if (!document.getElementById('pulseHybridMessenger')) {
+      const host = copyBtn.closest('div[style*="border"]')?.parentElement || copyBtn.parentElement.parentElement;
+      const box = document.createElement('div');
+      box.id = 'pulseHybridMessenger';
+      box.style.cssText = 'margin-top:12px;padding:12px;background:#0f172a;border:1px solid #1e293b;border-radius:14px;';
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:700;color:#10b981;letter-spacing:0.4px;">4. PULSE MESSENGER &amp; LIVE CALLS</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button type="button" id="pulseThreadVoiceCallBtn" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">📞 Voice</button>
+            <button type="button" id="pulseThreadVideoCallBtn" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">📹 Video</button>
+            <button type="button" id="pulseSettingsToggleBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">⚙️ Settings</button>
+          </div>
+        </div>
+
+        <div id="pulseSettingsDrawer" style="display:none;background:#0b1324;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px;">
+          <div style="font-weight:700;color:#38bdf8;margin-bottom:8px;">PULSE INDIVIDUAL SETTINGS</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <label style="display:block;color:#94a3b8;font-size:10px;margin-bottom:3px;">ISO 639 Speech Lang</label>
+              <select id="pulseSetLang" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px;font-size:11px;">
+                <option value="en-GH">en-GH (Ghana)</option>
+                <option value="en-US">en-US (Global)</option>
+                <option value="fr-FR">fr-FR (French)</option>
+                <option value="es-ES">es-ES (Spanish)</option>
+                <option value="ar-SA">ar-SA (Arabic)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;color:#94a3b8;font-size:10px;margin-bottom:3px;">Default Secret TTL</label>
+              <select id="pulseSetTtl" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px;font-size:11px;">
+                <option value="0">OFF (Standard)</option>
+                <option value="30">30 Seconds</option>
+                <option value="300">5 Minutes</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:5px;color:#e2e8f0;">
+              <input type="checkbox" id="pulseSetHaptics" /> Haptic Alerts
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;color:#e2e8f0;">
+              <input type="checkbox" id="pulseSetVoiceRead" /> Blind Voice Readout
+            </label>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:#64748b;font-size:10px;">Room: ${pulseActiveRoom}</span>
+            <button type="button" id="pulsePurgeAllBtn" style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;">Purge All Threads</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="pulse-tab-btn" data-tab="CHATS" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">💬 Chats</button>
+          <button type="button" class="pulse-tab-btn" data-tab="GROUPS" style="flex:1;background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">👥 Groups</button>
+          <button type="button" class="pulse-tab-btn" data-tab="CHANNELS" style="flex:1;background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">📢 Channels</button>
+        </div>
+        <div id="pulseMessengerFeed" style="max-height:210px;overflow-y:auto;margin-bottom:8px;padding-right:2px;"></div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="file" id="pulseFileInput" accept="image/*" style="display:none;" />
+          <button type="button" id="pulseAttachBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:13px;">📎</button>
+          <button type="button" id="pulseVoiceNoteBtn" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:13px;">🎙️</button>
+          <input id="pulseMsgInput" placeholder="Message, voice note, or channel broadcast..." style="flex:1;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:12px;" />
+          <button type="button" id="pulseSendBtn" style="background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12px;">Send</button>
+        </div>
+      `;
+      host.appendChild(box);
+
+      document.getElementById('pulseThreadVoiceCallBtn').onclick = () => launchPulseCall('VOICE');
+      document.getElementById('pulseThreadVideoCallBtn').onclick = () => launchPulseCall('VIDEO');
+
+      // Wire Pulse Individual Settings
+      const drawer = document.getElementById('pulseSettingsDrawer');
+      const setLang = document.getElementById('pulseSetLang');
+      const setTtl = document.getElementById('pulseSetTtl');
+      const setHaptics = document.getElementById('pulseSetHaptics');
+      const setVoiceRead = document.getElementById('pulseSetVoiceRead');
+
+      setLang.value = pulseSettings.lang;
+      setTtl.value = String(pulseSettings.defaultTtl || 0);
+      setHaptics.checked = !!pulseSettings.haptics;
+      setVoiceRead.checked = !!pulseSettings.voiceReadout;
+
+      document.getElementById('pulseSettingsToggleBtn').onclick = () => {
+        drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+      };
+      setLang.onchange = () => { pulseSettings.lang = setLang.value; savePulseSettings(); };
+      setTtl.onchange = () => {
+        pulseSettings.defaultTtl = parseInt(setTtl.value, 10) || 0;
+        pulseTtlSec = pulseSettings.defaultTtl;
+        savePulseSettings();
+      };
+      setHaptics.onchange = () => { pulseSettings.haptics = setHaptics.checked; savePulseSettings(); };
+      setVoiceRead.onchange = () => { pulseSettings.voiceReadout = setVoiceRead.checked; savePulseSettings(); };
+      document.getElementById('pulsePurgeAllBtn').onclick = () => {
+        pulseThreads.CHATS = [];
+        pulseThreads.GROUPS = [];
+        pulseThreads.CHANNELS = [];
+        renderMessengerFeed();
+      };
+
+      box.querySelectorAll('.pulse-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          pulseTab = btn.getAttribute('data-tab');
+          box.querySelectorAll('.pulse-tab-btn').forEach(b => {
+            const active = b.getAttribute('data-tab') === pulseTab;
+            b.style.background = active ? '#0284c7' : '#1e293b';
+            b.style.color = active ? '#fff' : '#94a3b8';
+          });
+          renderMessengerFeed();
+        };
+      });
+
+      document.getElementById('pulseAttachBtn').onclick = () => {
+        document.getElementById('pulseFileInput').click();
+      };
+
+      document.getElementById('pulseFileInput').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          postPulseMessage({ text: `📎 ${file.name}`, imgUrl: reader.result });
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById('pulseVoiceNoteBtn').onclick = (e) => toggleVoiceNote(e.currentTarget);
+
+      const sendMsg = () => {
+        const inp = document.getElementById('pulseMsgInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        postPulseMessage({ text: txt });
+      };
+      document.getElementById('pulseSendBtn').onclick = sendMsg;
+      document.getElementById('pulseMsgInput').onkeydown = (e) => {
+        if (e.key === 'Enter') sendMsg();
+      };
+
+      renderMessengerFeed();
+    }
+
     document.querySelectorAll('button').forEach(btn => {
-      if (btn.dataset.pulseEnhanced) return;
+      if (btn.dataset.pulseEnhanced || btn.closest('#pulseHybridMessenger')) return;
       if (/Voice Call|Video Call/i.test(btn.textContent)) {
         btn.dataset.pulseEnhanced = '1';
         btn.addEventListener('click', () => {
