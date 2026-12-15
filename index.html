@@ -7359,5 +7359,142 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 })();
 </script>
 
+
+<script>
+(function(){
+  window.izraiTubeCore6 = {
+    channel: 'WORLD CULTURAL TV',
+    quality: 'AUTO (3G/4G/5G)',
+    ccOn: false,
+    recog: null,
+
+    init(){
+      const stage = document.getElementById('tubeStageView');
+      if(!stage || document.getElementById('tubeCore6Deck')) return;
+
+      const deck = document.createElement('div');
+      deck.id = 'tubeCore6Deck';
+      deck.style.cssText = 'margin-top:8px;padding:9px;background:#0b1220;border:1px solid #1e293b;border-radius:10px;color:#f8fafc;font-size:11px;';
+      deck.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:5px;flex-wrap:wrap;">'
+        + '<span style="font-weight:800;color:#fbbf24;">📺 TUBE API-09 · LIVE BROADCAST & EXHIBITION STAGE</span>'
+        + '<span style="font-size:10px;background:#78350f;color:#fde68a;padding:2px 7px;border-radius:999px;font-weight:700;">C6 TUBE · K=10</span>'
+        + '</div>'
+        + '<div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">'
+        + ['WORLD CULTURAL TV', 'AFRICA CULTURAL TV', 'ASIA CULTURAL TV', 'AMERICA CULTURAL TV', 'EUROPE CULTURAL TV', 'LIVE MUSIC STAGE', 'COMEDY & EXHIBITIONS'].map(ch =>
+            '<button type="button" data-tubech="' + ch + '" onclick="window.izraiTubeCore6.setChannel(this.getAttribute(\'data-tubech\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (ch === 'WORLD CULTURAL TV' ? '#78350f' : '#0f172a') + ';border:1px solid ' + (ch === 'WORLD CULTURAL TV' ? '#f59e0b' : '#334155') + ';color:#fff;">' + ch + '</button>'
+          ).join('')
+        + '</div>'
+        + '<div id="tubeNowPlaying" style="padding:6px 8px;margin-bottom:6px;background:#050811;border:1px solid #1e293b;border-radius:7px;color:#38bdf8;font-family:monospace;font-size:10.5px;">ON AIR: WORLD CULTURAL TV · BITRATE: AUTO (3G/4G/5G) · ISO 8601</div>'
+        + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">'
+        + '<button type="button" onclick="window.izraiTubeCore6.broadcastK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">📡 Broadcast K=10 Cam</button>'
+        + '<button type="button" onclick="window.izraiTubeCore6.cycleBitrate()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">📶 Adaptive Quality</button>'
+        + '<button type="button" onclick="window.izraiTubeCore6.toggleCC()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
+        + '</div>'
+        + '<video id="tubeBroadcastVid" playsinline muted style="display:none;width:100%;max-height:185px;object-fit:cover;border-radius:8px;border:1px solid #f59e0b;margin-bottom:6px;"></video>'
+        + '<div id="tubeCcBox" style="display:none;margin-bottom:6px;padding:6px 8px;background:#050811;border-left:2px solid #10b981;border-radius:5px;color:#a7f3d0;font-size:11px;">👂 [ISO 639 CC]: Tube broadcast captions ready...</div>'
+        + '<div style="padding:5px 8px;margin-bottom:6px;background:rgba(56,189,248,0.08);border:1px dashed #38bdf8;border-radius:6px;font-size:10px;color:#7dd3fc;">📣 BROADCAST SPONSOR SLOT (ISO 4217): Low-Cost Cultural & Event Ad Placement</div>'
+        + '<div style="display:flex;gap:5px;">'
+        + '<input id="tubeChatIn" type="text" placeholder="Broadcast viewer comment (isolated Tube P2P)..." style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
+        + '<button type="button" onclick="window.izraiTubeCore6.postTubeChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '</div>'
+        + '<div id="tubeChatList" style="margin-top:5px;max-height:95px;overflow-y:auto;"></div>';
+
+      stage.appendChild(deck);
+    },
+
+    setChannel(ch){
+      this.channel = ch;
+      document.querySelectorAll('#tubeCore6Deck [data-tubech]').forEach(b => {
+        const on = b.getAttribute('data-tubech') === ch;
+        b.style.background = on ? '#78350f' : '#0f172a';
+        b.style.borderColor = on ? '#f59e0b' : '#334155';
+      });
+      this.updateBanner();
+      if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance('Tube channel switched to ' + ch));
+      }
+    },
+
+    cycleBitrate(){
+      const modes = ['AUTO (3G/4G/5G)', '720P HD', '360P DATA-SAVER', 'AUDIO-ONLY (<15 KB/s)'];
+      const next = modes[(modes.indexOf(this.quality) + 1) % modes.length];
+      this.quality = next;
+      const vid = document.getElementById('tubeBroadcastVid');
+      if(vid && vid.srcObject){
+        vid.style.display = next.startsWith('AUDIO-ONLY') ? 'none' : 'block';
+      }
+      this.updateBanner();
+    },
+
+    updateBanner(){
+      const el = document.getElementById('tubeNowPlaying');
+      if(el) el.textContent = 'ON AIR: ' + this.channel + ' · BITRATE: ' + this.quality + ' · ' + new Date().toISOString().slice(11, 19) + ' UTC';
+    },
+
+    async broadcastK10(){
+      const vid = document.getElementById('tubeBroadcastVid');
+      if(!vid) return;
+      vid.style.display = 'block';
+      if(window.izraiCacheDeck && window.izraiCacheDeck.caches[5]){
+        window.izraiCacheDeck.caches[5].active = true;
+        window.izraiCacheDeck.lastHighTs = Date.now();
+      }
+      if(window.izraiOpticalK10){
+        await window.izraiOpticalK10.startPipeline(vid, 'API-09-TUBE');
+      }
+      this.updateBanner();
+    },
+
+    toggleCC(){
+      const box = document.getElementById('tubeCcBox');
+      if(!box) return;
+      this.ccOn = !this.ccOn;
+      box.style.display = this.ccOn ? 'block' : 'none';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(this.ccOn && SR){
+        try {
+          this.recog = new SR();
+          this.recog.continuous = true;
+          this.recog.interimResults = true;
+          this.recog.onresult = function(e){
+            const txt = Array.from(e.results).map(r => r[0].transcript).join(' ');
+            box.textContent = '👂 [ISO 639 CC]: ' + txt;
+          };
+          this.recog.start();
+        } catch(e){}
+      } else if(this.recog){
+        try { this.recog.stop(); } catch(e){}
+      }
+    },
+
+    postTubeChat(){
+      const inp = document.getElementById('tubeChatIn');
+      const list = document.getElementById('tubeChatList');
+      if(!inp || !list || !inp.value.trim()) return;
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:4px 6px;margin-bottom:3px;background:#050811;border-radius:5px;font-size:10.5px;';
+      row.textContent = '📺 [' + this.channel + '] ' + inp.value.trim();
+      list.prepend(row);
+      if(window.izraiPreserve) window.izraiPreserve('tube_chat', this.channel, { msg: inp.value.trim(), iso: new Date().toISOString() });
+      inp.value = '';
+    }
+  };
+
+  setTimeout(function(){
+    if(typeof window.syncTubeAvatar === 'function' && !window.syncTubeAvatar._c6Wrapped){
+      const _origTube = window.syncTubeAvatar;
+      window.syncTubeAvatar = function(){
+        const res = _origTube.apply(this, arguments);
+        window.izraiTubeCore6.init();
+        return res;
+      };
+      window.syncTubeAvatar._c6Wrapped = true;
+    }
+    window.izraiTubeCore6.init();
+  }, 450);
+})();
+</script>
+
 </body>
 </html>
