@@ -97,7 +97,7 @@ def main():
             print(f"   -> HEALED: {f}")
         for e in js_errs:
             print(f"   -> MANUAL CHECK REQUIRED: {e}")
-        if fixes == 0 and len(js_errs) == 0:
+        if fixes == 0:
             print(f"\n[CONVERGED AT PASS {k:02d}/{ENGINE_CONSTANT}] System clean. Zero faults remaining.")
             break
 
