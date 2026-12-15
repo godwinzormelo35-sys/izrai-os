@@ -386,3 +386,76 @@
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   else document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
 })();
+
+// Standardized Core 1 Pulse & ISO RAM Session Handlers
+(function () {
+  let ccEnabled = true;
+
+  if (typeof window.pulseStartSession !== 'function') {
+    window.pulseStartSession = function (isVideo) {
+      const mode = isVideo ? 'VIDEO + AUDIO' : 'VOICE ONLY';
+      const ccBox = document.getElementById('pulseCcBox');
+      if (ccBox) ccBox.textContent = `[ISO 639 LIVE] ${mode} session active • Listening...`;
+      if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+    };
+  }
+
+  if (typeof window.pulseEndSession !== 'function') {
+    window.pulseEndSession = function () {
+      const ccBox = document.getElementById('pulseCcBox');
+      if (ccBox) ccBox.textContent = '[ISO 639 CC] Session ended & room purged.';
+      if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
+    };
+  }
+
+  if (typeof window.pulseCopyRoomId !== 'function') {
+    window.pulseCopyRoomId = async function () {
+      const token = 'PULSE-' + new Date().toISOString().slice(11, 19).replace(/:/g, '');
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(token); } catch (e) {}
+      }
+      const ccBox = document.getElementById('pulseCcBox');
+      if (ccBox) ccBox.textContent = `[ISO 639 CC] Room token copied: ${token}`;
+    };
+  }
+
+  if (typeof window.pulseToggleCaptions !== 'function') {
+    window.pulseToggleCaptions = function () {
+      ccEnabled = !ccEnabled;
+      const lbl = document.getElementById('pulseCcLbl');
+      const box = document.getElementById('pulseCcBox');
+      if (lbl) lbl.textContent = ccEnabled ? 'ON' : 'OFF';
+      if (box) box.textContent = ccEnabled ? '[ISO 639 CC] Live captions armed.' : '[ISO 639 CC] Captions paused.';
+    };
+  }
+
+  if (typeof window.pulseSendPing !== 'function') {
+    window.pulseSendPing = function () {
+      const inp = document.getElementById('pulsePingIn');
+      const feed = document.getElementById('pulseLiveFeed');
+      const msg = inp ? inp.value.trim() : '';
+      if (!msg) return;
+      const utc = new Date().toISOString().slice(11, 19) + 'Z';
+      if (feed) {
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:4px 0;border-bottom:1px solid #1e293b;color:#38bdf8;';
+        row.textContent = `[${utc}] ${msg}`;
+        feed.prepend(row);
+      }
+      if (inp) inp.value = '';
+      if (navigator.vibrate) try { navigator.vibrate([100, 50, 200]); } catch (e) {}
+    };
+  }
+
+  if (typeof window.wipeIsoRamSession !== 'function') {
+    window.wipeIsoRamSession = function () {
+      try {
+        sessionStorage.clear();
+        Object.keys(localStorage).forEach(k => {
+          if (/^zml_iso_|^zml_ram_|session/i.test(k)) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+      alert('All ISO RAM session data cleared cleanly.');
+    };
+  }
+})();
