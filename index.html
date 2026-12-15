@@ -5716,10 +5716,11 @@ async function runOmniSearch(){
     if(typeof _origOpenAdmin12 === 'function'){
       window.openScreen = function(k){
         _origOpenAdmin12(k);
-        if(k === 'admin') setTimeout(window.ensureTwelveKeyPotCards, 30);
+        if(k === 'admin') [30, 150, 400].forEach(t => setTimeout(window.ensureTwelveKeyPotCards, t));
       };
     }
     window.ensureTwelveKeyPotCards();
+    if(typeof MutationObserver !== "undefined") { new MutationObserver(() => window.ensureTwelveKeyPotCards()).observe(document.body, { childList: true, subtree: true }); }
   </script>
   <script>
     window.mountQuickKeyLoader = function(){
