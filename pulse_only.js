@@ -192,8 +192,8 @@
       row.style.cssText = 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;';
       row.innerHTML = `
         <button type="button" id="pulseShareBtn" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;font-size:12px;">📤 Share</button>
-        <input id="pulseJoinInput" placeholder="Paste Room Token..." style="flex:1.4;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px;font-size:12px;" />
-        <button type="button" id="pulseJoinBtn" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:10px 12px;font-weight:700;font-size:12px;">Join</button>
+        <input id="pulseJoinInput" placeholder="Paste Room Token..." style="width:100%;box-sizing:border-box;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:11px 12px;font-size:14px;" />
+        <button type="button" id="pulseJoinBtn" style="flex:1;background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px;">Join</button>
       `;
       copyBtn.parentElement.appendChild(row);
 
