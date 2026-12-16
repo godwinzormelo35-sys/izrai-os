@@ -10,13 +10,20 @@
     { id: 'LIVE_MUSIC', label: '🎤 Live Music' }
   ];
 
+  const LANGS = [
+    { code: 'en-GH', label: '🇬🇭 English (GH)' },
+    { code: 'ee-GH', label: '🥁 Ewe (Volta)' },
+    { code: 'ak-GH', label: '👑 Twi / Akan' },
+    { code: 'fr-FR', label: '🌍 Français' }
+  ];
+
   const PILLARS = [
     { name: 'PILLAR 1 • LIVE VIDEO & ARTIST BROADCAST', desc: 'ISO/IEC 23008 adaptive video & live artist audio across CoRe7 nodes.' },
     { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING STAGE', desc: 'IZRAi-ZUF demonstrations, hardware telemetry, and field lectures.' },
     { name: 'PILLAR 3 • SOVEREIGN CREATOR & LIVE MUSIC HUB', desc: 'Direct artist streaming with zero-disk RAM delivery and GHS (₵) support.' }
   ];
 
-  const CONTINENTAL_STORIES = {
+  const FALLBACK_STORIES = {
     AFRICA: [
       { title: 'The Volta Basin & South Dayi Oral Chronicles', artist: '@volta_griots', text: 'Along the eastern banks of Lake Volta in South Dayi, elders and young innovators blend ancestral storytelling with solar-powered mesh networks to preserve heritage across generations.' },
       { title: 'Pan-African Science & Continental Unity', artist: '@accra_archives', text: 'From ancient astronomical alignments in Nabta Playa to modern zero-disk edge computing in Ghana, African thinkers pioneer resilient, self-reliant technologies.' }
@@ -47,6 +54,7 @@
   const SPEEDS = [1.0, 1.25, 1.5, 2.0, 0.75];
 
   let activeChannel = 'WORLD';
+  let activeLangIdx = 0;
   let pillarIdx = 0;
   let speedIdx = 0;
   let theaterMode = false;
@@ -55,6 +63,7 @@
   let narrating = false;
   let storyTimer = null;
   let storyCursor = 0;
+  let vizAnim = null;
 
   const tubeQueue = [
     {
@@ -87,6 +96,40 @@
     }
   }
 
+  function getVaultKey(potIdx) {
+    const v = window.ramApiVault || [];
+    const item = v[potIdx];
+    if (!item) return '';
+    return typeof item === 'string' ? item.trim() : (item.key || item.val || '').trim();
+  }
+
+  async function fetchLiveAiStory(channel, langLabel) {
+    const groqKey = getVaultKey(1); // POT-02 Groq
+    if (!groqKey) return null;
+    try {
+      const res = await fetch('https://groq.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+        body: JSON.stringify({
+          model: 'llama-3.1-8b-instant',
+          max_tokens: 140,
+          messages: [{
+            role: 'user',
+            content: `Write a vivid 2-sentence cultural, historical, or scientific broadcast story for the "${channel}" channel in ${langLabel}. Output strictly JSON: {"title":"...","text":"..."}`
+          }]
+        })
+      });
+      const data = await res.json();
+      const raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      const m = raw && raw.match(/\{[\s\S]*\}/);
+      if (m) {
+        const parsed = JSON.parse(m[0]);
+        if (parsed.title && parsed.text) return { title: parsed.title, artist: '@zai_story_engine', text: parsed.text };
+      }
+    } catch (e) {}
+    return null;
+  }
+
   window.tubeToggleMenu = function () {
     menuOpen = !menuOpen;
     window.renderTubeConsole();
@@ -97,6 +140,11 @@
     menuOpen = false;
     window.renderTubeConsole();
     if (narrating) window.tubePlayNextStory(true);
+  };
+
+  window.tubeCycleLang = function () {
+    activeLangIdx = (activeLangIdx + 1) % LANGS.length;
+    window.renderTubeConsole();
   };
 
   window.tubeCyclePillar = function () {
@@ -119,13 +167,19 @@
     window.renderTubeConsole();
   };
 
-  window.tubePlayNextStory = function (autoAdvance) {
+  window.tubePlayNextStory = async function (autoAdvance) {
     const scr = document.getElementById('activeScreen');
     if (!scr || !document.getElementById('zmlTubeOfficial')) { stopNarration(); return; }
 
-    const pool = CONTINENTAL_STORIES[activeChannel] || CONTINENTAL_STORIES.WORLD;
-    const story = pool[storyCursor % pool.length];
+    const lang = LANGS[activeLangIdx];
+    const pool = FALLBACK_STORIES[activeChannel] || FALLBACK_STORIES.WORLD;
+    let story = pool[storyCursor % pool.length];
     storyCursor++;
+
+    // Try live AI continental story generation first, fallback cleanly if offline
+    const aiStory = await fetchLiveAiStory(activeChannel, lang.label);
+    if (aiStory) story = aiStory;
+    if (!narrating) return;
 
     activeItem = {
       id: Date.now(),
@@ -144,7 +198,7 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(`${story.title}. ${story.text}`);
-        u.lang = (activeChannel === 'AFRICA' || activeChannel === 'POETRY' || activeChannel === 'INTERSCHOOL') ? 'en-GH' : 'en-US';
+        u.lang = lang.code;
         u.rate = SPEEDS[speedIdx];
         u.onend = function () {
           if (narrating && autoAdvance) {
@@ -235,6 +289,30 @@
     }
   };
 
+  function startAudioVisualizer() {
+    if (vizAnim) cancelAnimationFrame(vizAnim);
+    const canvas = document.getElementById('tubeAudioViz');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let phase = 0;
+    function draw() {
+      if (!document.getElementById('tubeAudioViz')) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const bars = 28;
+      const barW = (w / bars) - 2;
+      for (let i = 0; i < bars; i++) {
+        const amp = Math.abs(Math.sin(phase + i * 0.42)) * (h - 6) + 4;
+        ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#38bdf8';
+        ctx.fillRect(i * (barW + 2), h - amp, barW, amp);
+      }
+      phase += 0.08;
+      vizAnim = requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
   function bindMediaElement() {
     const vid = document.getElementById('tubeVideoPlayer');
     if (!vid || !activeItem || !activeItem.src) return;
@@ -260,6 +338,7 @@
     const scr = document.getElementById('activeScreen');
     if (!scr) return;
     const p = PILLARS[pillarIdx];
+    const lang = LANGS[activeLangIdx];
     const isMusic = activeChannel === 'LIVE_MUSIC' || (activeItem && activeItem.isAudio);
     const items = tubeQueue.filter(x => activeChannel === 'WORLD' || x.channel === activeChannel);
 
@@ -283,7 +362,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📺 ZorMeLo Tube • ${activeChannel.replace('_', ' ')}</div>
-            <div id="tubeIsoBadge" style="font-size:10px;color:#38bdf8;">● ISO 23008/639 • Pillar ${pillarIdx + 1}/3 • 0B Disk</div>
+            <div id="tubeIsoBadge" style="font-size:10px;color:#38bdf8;">● ISO 23008/639 • ${lang.label} • 0B Disk</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <button type="button" onclick="window.tubeToggleMenu()" style="background:${menuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
@@ -293,10 +372,10 @@
           </div>
         </div>
 
-        <!-- 2. Collapsible Dropdown Drawer (Channels + Stage Settings) -->
+        <!-- 2. Collapsible Dropdown Drawer (Channels, ISO 639 Language & Stage Settings) -->
         ${menuOpen ? `
           <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:8px;">
-            <div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:6px;letter-spacing:0.3px;">CONTINENTAL &amp; LIVE ARTIST CHANNELS</div>
+            <div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:6px;">CONTINENTAL &amp; LIVE ARTIST CHANNELS</div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:10px;">
               ${CHANNELS.map(c => `
                 <button type="button" onclick="window.tubeSetChannel('${c.id}')"
@@ -306,9 +385,12 @@
               `).join('')}
             </div>
 
-            <div style="font-size:10px;font-weight:800;color:#34d399;margin-bottom:6px;letter-spacing:0.3px;">STAGE &amp; PLAYBACK CONTROLS</div>
-            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
-              <button type="button" onclick="window.tubeCyclePillar()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">🎭 P-${pillarIdx + 1}/3</button>
+            <div style="font-size:10px;font-weight:800;color:#34d399;margin-bottom:6px;">STAGE, SPEED &amp; ISO 639 LANGUAGE</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:5px;">
+              <button type="button" onclick="window.tubeCycleLang()" style="background:#162033;color:#fbbf24;border:1px solid #2d3b55;font-weight:700;">🗣️ ${lang.label}</button>
+              <button type="button" onclick="window.tubeCyclePillar()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">🎭 Pillar ${pillarIdx + 1}/3</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
               <button type="button" onclick="window.tubeCycleSpeed()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">⏩ ${SPEEDS[speedIdx]}×</button>
               <button type="button" onclick="window.tubeToggleTheater()" style="background:${theaterMode ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🖥️ Wide</button>
               <button type="button" onclick="window.tubeToggleCC()" style="background:${ccEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">💬 CC</button>
@@ -316,37 +398,39 @@
           </div>
         ` : ''}
 
-        <!-- 3. Full-Space Video, Music & Continental Story Stage -->
+        <!-- 3. Full-Space Video, Live Artist Music & Continental Story Stage -->
         <div style="background:#050914;border:1px solid #1e293b;border-radius:12px;padding:8px;margin-bottom:8px;">
           ${activeItem && activeItem.src && !activeItem.isAudio ? `
             <video id="tubeVideoPlayer" controls playsinline style="width:100%;height:auto;max-height:${theaterMode ? '88vh' : '74vh'};object-fit:contain;border-radius:8px;background:#000;display:block;margin-bottom:7px;"></video>
           ` : ''}
 
           ${activeItem && activeItem.src && activeItem.isAudio ? `
-            <div style="background:radial-gradient(circle at top,#064e3b 0%,#090f1e 80%);border:1px solid #10b981;border-radius:10px;padding:14px;margin-bottom:7px;text-align:center;">
-              <div style="font-size:26px;margin-bottom:4px;">🎤🎶</div>
+            <div style="background:radial-gradient(circle at top,#064e3b 0%,#090f1e 80%);border:1px solid #10b981;border-radius:10px;padding:12px;margin-bottom:7px;text-align:center;">
+              <canvas id="tubeAudioViz" width="260" height="36" style="width:100%;height:36px;margin-bottom:6px;display:block;"></canvas>
               <div style="font-size:13.5px;font-weight:800;color:#fff;">${activeItem.title}</div>
               <div style="font-size:10.5px;color:#34d399;margin-bottom:8px;">${activeItem.artist} • Live Artist Audio Stream</div>
-              <audio id="tubeVideoPlayer" controls autoplay style="width:100%;height:34px;"></audio>
+              <audio id="tubeVideoPlayer" controls autoplay style="width:100%;height:34px;margin-bottom:6px;"></audio>
+              <button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Tip Artist (From ₵2)</button>
             </div>
           ` : ''}
 
           ${!activeItem || !activeItem.src ? `
             <div style="background:${isMusic ? 'radial-gradient(circle at top,#064e3b 0%,#0f172a 85%)' : '#0f172a'};border:1px solid ${isMusic ? '#10b981' : '#1e293b'};border-radius:10px;padding:14px;margin-bottom:7px;">
               <div style="font-size:10.5px;font-weight:800;color:${narrating || isMusic ? '#34d399' : '#38bdf8'};margin-bottom:4px;">
-                ${narrating ? `📖 CONTINENTAL AUTO-STORY • ${activeChannel}` : (isMusic ? '🎤 LIVE ARTIST MUSIC & AUDIO STAGE' : p.name)}
+                ${narrating ? `📖 LIVE AI CONTINENTAL STORY • ${activeChannel}` : (isMusic ? '🎤 LIVE ARTIST MUSIC & AUDIO STAGE' : p.name)}
               </div>
               <div style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:5px;">${activeItem ? activeItem.title : 'Ready for Broadcast'}</div>
               <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">
-                ${activeItem && activeItem.storyText ? activeItem.storyText : (isMusic ? 'Stream live performances, acoustic sessions, or upload artist audio tracks in zero-disk RAM.' : p.desc)}
+                ${activeItem && activeItem.storyText ? activeItem.storyText : (isMusic ? 'Stream live performances, acoustic sessions, or upload artist audio tracks with instant GHS (₵) fan tips.' : p.desc)}
               </div>
-              ${activeItem && activeItem.storyText ? `<div style="font-size:10px;color:#38bdf8;font-weight:700;margin-top:6px;">Narrator: ${activeItem.artist} • Multi-Accent Voice Synthesis</div>` : ''}
+              ${isMusic ? `<div style="margin-top:8px;"><button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Support Live Artist (₵)</button></div>` : ''}
+              ${activeItem && activeItem.storyText ? `<div style="font-size:10px;color:#38bdf8;font-weight:700;margin-top:6px;">Narrator: ${activeItem.artist} • ${lang.label}</div>` : ''}
             </div>
           ` : ''}
 
           ${ccEnabled ? `
             <div style="background:#0f172a;border-left:3px solid #10b981;padding:4px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:7px;">
-              [ISO 639 CC] Synchronized captions &amp; live audio metadata active.
+              [ISO 639 • ${lang.label}] Synchronized captions &amp; live audio metadata active.
             </div>
           ` : ''}
 
@@ -384,6 +468,7 @@
     `;
 
     bindMediaElement();
+    if (activeItem && activeItem.src && activeItem.isAudio) startAudioVisualizer();
   };
 
   window.SCREENS = window.SCREENS || {};
