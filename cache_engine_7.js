@@ -2,7 +2,7 @@
   const CORE_COUNT = 7;
   const STAGE_WEIGHT = 0.45;
   const TOTAL_CACHE_C = +(CORE_COUNT * STAGE_WEIGHT).toFixed(2); // 3.15
-  const REALIGN_WEIGHT = +(10 - TOTAL_CACHE_C).toFixed(2);       // 6.85
+  const REALIGN_WEIGHT = 6.85; // STRICTLY CONSTANT INVARIANT (LOCKED)
   const ENGINE_7K = Math.round(CORE_COUNT * (REALIGN_WEIGHT + TOTAL_CACHE_C)); // 70
   const STORAGE_KEY = 'zml_cache_engine_7_v1';
 
@@ -34,7 +34,7 @@
   }
 
   window.ZML_CACHE_ENGINE = {
-    constants: { CORE_COUNT, STAGE_WEIGHT, TOTAL_CACHE_C, REALIGN_WEIGHT, ENGINE_7K },
+    constants: Object.freeze({ CORE_COUNT, STAGE_WEIGHT, TOTAL_CACHE_C, REALIGN_WEIGHT, ENGINE_7K, REALIGN_LOCKED: true }),
     stages: STAGES,
 
     put: function (type, key, payload, requestedStage) {
@@ -105,7 +105,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
           <div>
             <div style="font-size:13.5px;font-weight:800;color:#38bdf8;">⚙️ 7-Stage Cache Engine (1–7)</div>
-            <div style="font-size:10px;color:#34d399;">7(${REALIGN_WEIGHT} + ${TOTAL_CACHE_C}) = ${ENGINE_7K} • 1-Year Retention Ready</div>
+            <div style="font-size:10px;color:#34d399;">7(${REALIGN_WEIGHT} CONSTANT + ${TOTAL_CACHE_C}) = ${ENGINE_7K} • Realign Locked</div>
           </div>
           <button type="button" onclick="document.getElementById('zmlCache7Modal').style.display='none'" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:4px 9px;min-height:28px;font-size:11px;font-weight:800;">✕</button>
         </div>
