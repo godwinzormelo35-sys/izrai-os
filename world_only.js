@@ -196,3 +196,41 @@ window.SCREENS.world = {
     </div>
   `
 };
+
+/* === FAILSAFE CORE ROUTER (ENSURES ALL 7 CORES ALWAYS OPEN ON TAP) === */
+(function () {
+  const nativeOpen = typeof window.openScreen === 'function' ? window.openScreen : null;
+
+  window.openScreen = function (k) {
+    const grid = document.getElementById('launcherGrid');
+    const scr = document.getElementById('activeScreen');
+    if (k === 'home') {
+      if (grid) grid.style.display = 'grid';
+      if (scr) { scr.classList.remove('active'); scr.style.display = 'none'; scr.innerHTML = ''; }
+      return;
+    }
+    if (nativeOpen) {
+      try {
+        nativeOpen(k);
+        if (scr && scr.classList.contains('active')) return;
+      } catch (e) {}
+    }
+    if (scr && window.SCREENS && window.SCREENS[k]) {
+      if (grid) grid.style.display = 'none';
+      scr.innerHTML = `<div class="screen-head"><h2 style="margin:0;font-size:15px;">${window.SCREENS[k].title || k.toUpperCase()}</h2><button type="button" onclick="openScreen('home')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button></div>${window.SCREENS[k].html || ''}`;
+      scr.classList.add('active');
+      scr.style.display = 'block';
+    }
+  };
+
+  document.addEventListener('click', function (ev) {
+    const card = ev.target && ev.target.closest('.core-card');
+    if (!card) return;
+    const oc = card.getAttribute('onclick') || '';
+    const m = oc.match(/openScreen\(['"]([^'"]+)['"]\)/);
+    if (m && m[1]) {
+      ev.preventDefault();
+      window.openScreen(m[1]);
+    }
+  }, true);
+})();
