@@ -252,7 +252,7 @@
 
         <div style="font-size:12px;color:#f1f5f9;line-height:1.4;margin-bottom:7px;">${p.text}</div>
 
-        ${p.photo ? `<img src="${p.photo}" style="width:100%;height:auto;max-height:75vh;object-fit:contain;background:#020617;border-radius:8px;margin-bottom:7px;border:1px solid #1e293b;cursor:zoom-in;">` : ''}
+        ${p.photo ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));background:#020617;border:1px solid #1e293b;border-radius:10px;overflow:hidden;margin-bottom:7px;"><img src="${p.photo}" onclick="window.worldOpenPhoto(this.src)" style="width:100%;height:auto;max-height:78vh;object-fit:contain;display:block;margin:0 auto;cursor:zoom-in;"></div>` : ''}
         ${p.video ? `<video src="${p.video}" controls ${worldProfile.autoPlayVideo ? 'autoplay muted' : ''} playsinline style="width:100%;max-height:220px;border-radius:8px;margin-bottom:7px;background:#020617;"></video>` : ''}
 
         ${p.comments.length ? `
