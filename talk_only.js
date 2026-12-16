@@ -402,61 +402,85 @@
 })();
 
 
-/* === STREAMER ENVIRONMENT & WEATHER FX ENGINE (18 LIVE SCENES) === */
+
+/* === STREAMER ENVIRONMENT, ARCHITECTURAL SCENERY & CUSTOM BACKDROP ENGINE === */
 (function () {
   const SCENES = [
     { id: 'NONE', label: '✨ Clean', filter: 'none' },
+    { id: 'EDEN', label: '🌺 Eden', filter: 'brightness(1.10) contrast(1.12) saturate(1.38)' },
+    { id: 'JERUSALEM', label: '🌈 Temple', filter: 'brightness(1.08) contrast(1.14) saturate(1.28) sepia(0.16)' },
+    { id: 'ROMAN', label: '🏛️ Roman', filter: 'brightness(1.06) contrast(1.16) saturate(1.15) sepia(0.22)' },
+    { id: 'BACKYARD', label: '🏡 Patio', filter: 'brightness(1.04) contrast(1.10) saturate(1.24) sepia(0.12)' },
     { id: 'STREAM', label: '🌊 Stream', filter: 'brightness(1.04) contrast(1.12) saturate(1.25) hue-rotate(-8deg)' },
     { id: 'LAKE', label: '🏞️ Lake', filter: 'brightness(0.98) contrast(1.15) saturate(1.18) hue-rotate(-14deg)' },
-    { id: 'SHADOWS', label: '🌑 Shadows', filter: 'brightness(0.78) contrast(1.55) saturate(0.75)' },
+    { id: 'WATERFALLS', label: '💦 Falls', filter: 'brightness(1.06) contrast(1.18) saturate(1.22)' },
     { id: 'SPRING', label: '🌸 Spring', filter: 'brightness(1.10) contrast(1.08) saturate(1.32) sepia(0.14)' },
-    { id: 'WATERFALLS', label: '💦 Waterfalls', filter: 'brightness(1.06) contrast(1.18) saturate(1.22)' },
     { id: 'RAIN', label: '🌧️ Rain', filter: 'brightness(0.86) contrast(1.25) saturate(0.85) hue-rotate(8deg)' },
     { id: 'SNOW', label: '❄️ Snow', filter: 'brightness(1.14) contrast(1.10) saturate(0.82)' },
+    { id: 'SHADOWS', label: '🌑 Shadows', filter: 'brightness(0.78) contrast(1.55) saturate(0.75)' },
     { id: 'SUNSET', label: '🌅 Sunset', filter: 'brightness(1.08) contrast(1.18) saturate(1.42) sepia(0.26) hue-rotate(-12deg)' },
-    { id: 'LIGHTNING', label: '⚡ Storm', filter: 'brightness(0.82) contrast(1.38) saturate(0.80) hue-rotate(14deg)' },
-    { id: 'CAMPFIRE', label: '🔥 Embers', filter: 'brightness(1.02) contrast(1.22) saturate(1.35) sepia(0.22)' },
-    { id: 'MIST', label: '🌫️ Mist', filter: 'brightness(1.06) contrast(0.88) saturate(0.85)' },
     { id: 'AURORA', label: '🌌 Aurora', filter: 'brightness(0.92) contrast(1.25) saturate(1.30) hue-rotate(22deg)' },
+    { id: 'CAMPFIRE', label: '🔥 Embers', filter: 'brightness(1.02) contrast(1.22) saturate(1.35) sepia(0.22)' },
     { id: 'OCEAN', label: '🏖️ Ocean', filter: 'brightness(1.05) contrast(1.14) saturate(1.28) hue-rotate(-10deg)' },
-    { id: 'AUTUMN', label: '🍂 Autumn', filter: 'brightness(1.04) contrast(1.16) saturate(1.30) sepia(0.28)' },
     { id: 'NEON', label: '🪩 Neon', filter: 'brightness(1.02) contrast(1.32) saturate(1.55) hue-rotate(18deg)' },
-    { id: 'HARMATTAN', label: '🏜️ Haze', filter: 'brightness(1.05) contrast(0.95) saturate(0.92) sepia(0.32)' },
-    { id: 'RAINBOW', label: '🌈 Rainbow', filter: 'brightness(1.12) contrast(1.10) saturate(1.30)' }
+    { id: 'CUSTOM', label: '🖼️ Custom', filter: 'brightness(1.04) contrast(1.08)' }
   ];
 
   let sceneIdx = 0;
+  let sceneDrawerOpen = false;
+  let customBgUrl = '';
   let fxAnim = null;
   let particles = [];
 
   function initParticles(sceneId, w, h) {
     particles = [];
-    const count = (sceneId === 'RAIN' || sceneId === 'WATERFALLS' || sceneId === 'LIGHTNING') ? 85 : 55;
+    const count = (sceneId === 'RAIN' || sceneId === 'WATERFALLS') ? 85 : 55;
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 3.5 + 1.2,
-        vx: (sceneId === 'RAIN' || sceneId === 'LIGHTNING') ? -1.6 :
-            (sceneId === 'STREAM' || sceneId === 'HARMATTAN') ? 2.2 : (Math.random() - 0.5) * 1.1,
+        r: Math.random() * 3.8 + 1.4,
+        vx: sceneId === 'RAIN' ? -1.5 : (sceneId === 'STREAM' ? 2.2 : (Math.random() - 0.5) * 1.1),
         vy: sceneId === 'WATERFALLS' ? (Math.random() * 7 + 6) :
-            (sceneId === 'RAIN' || sceneId === 'LIGHTNING') ? (Math.random() * 6.5 + 5) :
-            sceneId === 'CAMPFIRE' ? -(Math.random() * 2.4 + 1.0) :
-            sceneId === 'SNOW' ? (Math.random() * 1.4 + 0.6) :
-            (sceneId === 'SPRING' || sceneId === 'AUTUMN') ? (Math.random() * 1.5 + 0.6) : (Math.random() * 0.6 + 0.2),
-        phase: Math.random() * Math.PI * 2
+            sceneId === 'RAIN' ? (Math.random() * 6 + 5) :
+            sceneId === 'CAMPFIRE' ? -(Math.random() * 2.2 + 0.9) :
+            (sceneId === 'SNOW' || sceneId === 'EDEN') ? (Math.random() * 1.3 + 0.5) : (Math.random() * 0.8 + 0.3),
+        phase: Math.random() * Math.PI * 2,
+        isFlower: i % 3 === 0
       });
     }
+  }
+
+  function drawRainbowArc(ctx, w, h, alpha) {
+    const cols = ['239,68,68','245,158,11','234,179,8','16,185,129','59,130,246','168,85,247'];
+    cols.forEach((rgb, i) => {
+      ctx.strokeStyle = `rgba(${rgb},${alpha})`;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.36, w * 0.48 - i * 6, Math.PI, 0);
+      ctx.stroke();
+    });
   }
 
   function startSceneCanvas() {
     if (fxAnim) cancelAnimationFrame(fxAnim);
     const canvas = document.getElementById('stFxCanvas');
     const vid = document.getElementById('stStageVideo');
+    const shell = document.getElementById('stStageShell');
     const scene = SCENES[sceneIdx];
-    if (vid) vid.style.filter = scene.filter;
-    if (!canvas) return;
 
+    if (vid) vid.style.filter = scene.filter;
+    if (shell) {
+      if (scene.id === 'CUSTOM' && customBgUrl) {
+        shell.style.backgroundImage = `url("${customBgUrl}")`;
+        shell.style.backgroundSize = 'cover';
+        shell.style.backgroundPosition = 'center';
+      } else {
+        shell.style.backgroundImage = 'none';
+      }
+    }
+
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (scene.id === 'NONE') {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -473,6 +497,39 @@
       ctx.clearRect(0, 0, w, h);
       tick += 0.04;
 
+      if (scene.id === 'EDEN') {
+        const g = ctx.createLinearGradient(0, h * 0.65, 0, h);
+        g.addColorStop(0, 'rgba(16,185,129,0.05)');
+        g.addColorStop(1, 'rgba(6,95,70,0.52)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, h * 0.65, w, h * 0.35);
+      }
+
+      if (scene.id === 'JERUSALEM') {
+        drawRainbowArc(ctx, w, h, 0.24);
+        ctx.fillStyle = 'rgba(245,158,11,0.20)';
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.78, w * 0.24, Math.PI, 0);
+        ctx.fillRect(w * 0.16, h * 0.78, w * 0.68, h * 0.22);
+        ctx.fill();
+      }
+
+      if (scene.id === 'ROMAN') {
+        ctx.fillStyle = 'rgba(241,245,249,0.16)';
+        [0.06, 0.20, 0.74, 0.88].forEach(rx => {
+          ctx.fillRect(w * rx, h * 0.18, 16, h * 0.76);
+        });
+        ctx.fillRect(w * 0.04, h * 0.15, w * 0.92, 12);
+      }
+
+      if (scene.id === 'BACKYARD') {
+        const patio = ctx.createRadialGradient(w * 0.5, h * 0.85, 10, w * 0.5, h * 0.85, w * 0.65);
+        patio.addColorStop(0, 'rgba(251,191,36,0.28)');
+        patio.addColorStop(1, 'rgba(6,78,59,0.35)');
+        ctx.fillStyle = patio;
+        ctx.fillRect(0, h * 0.60, w, h * 0.40);
+      }
+
       if (scene.id === 'SHADOWS') {
         const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.14, w * 0.5, h * 0.5, w * 0.72);
         grad.addColorStop(0, 'rgba(0,0,0,0)');
@@ -481,84 +538,54 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      if (scene.id === 'SUNSET') {
-        const sGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
-        sGrad.addColorStop(0, 'rgba(249,115,22,0.34)');
-        sGrad.addColorStop(0.5, 'rgba(234,179,8,0.18)');
-        sGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sGrad;
-        ctx.fillRect(0, 0, w, h * 0.65);
-      }
-
-      if (scene.id === 'LIGHTNING' && Math.random() < 0.025) {
-        ctx.fillStyle = 'rgba(224,242,254,0.45)';
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      if (scene.id === 'AURORA') {
-        const aGrad = ctx.createLinearGradient(0, 0, w, h * 0.48);
-        aGrad.addColorStop(0, 'rgba(16,185,129,0.28)');
-        aGrad.addColorStop(0.5, 'rgba(56,189,248,0.24)');
-        aGrad.addColorStop(1, 'rgba(168,85,247,0.22)');
-        ctx.fillStyle = aGrad;
-        ctx.fillRect(0, 0, w, h * 0.48);
-      }
-
-      if (scene.id === 'NEON') {
-        ctx.strokeStyle = 'rgba(16,185,129,0.65)';
-        ctx.lineWidth = 5;
-        ctx.strokeRect(4, 4, w - 8, h - 8);
-      }
-
-      if (scene.id === 'RAINBOW') {
-        const cols = ['rgba(239,68,68,0.18)','rgba(245,158,11,0.18)','rgba(234,179,8,0.18)','rgba(16,185,129,0.18)','rgba(59,130,246,0.18)'];
-        cols.forEach((c, idx) => {
-          ctx.strokeStyle = c;
-          ctx.lineWidth = 7;
-          ctx.beginPath();
-          ctx.arc(w * 0.5, h * 0.42, w * 0.46 - idx * 7, Math.PI, 0);
-          ctx.stroke();
-        });
-      }
-
       if (scene.id === 'LAKE' || scene.id === 'STREAM' || scene.id === 'OCEAN') {
         const waterY = h * 0.68;
         const wGrad = ctx.createLinearGradient(0, waterY, 0, h);
         wGrad.addColorStop(0, 'rgba(14,165,233,0.08)');
-        wGrad.addColorStop(1, scene.id === 'OCEAN' ? 'rgba(2,132,199,0.52)' : 'rgba(6,182,212,0.45)');
+        wGrad.addColorStop(1, 'rgba(6,182,212,0.45)');
         ctx.fillStyle = wGrad;
         ctx.fillRect(0, waterY, w, h - waterY);
-
-        ctx.strokeStyle = scene.id === 'OCEAN' ? 'rgba(255,255,255,0.55)' : 'rgba(186,230,253,0.35)';
-        ctx.lineWidth = scene.id === 'OCEAN' ? 2.0 : 1.2;
+        ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+        ctx.lineWidth = 1.3;
         for (let r = 0; r < 6; r++) {
           const y = waterY + r * 18 + Math.sin(tick + r) * 3;
           ctx.beginPath();
           for (let x = 0; x <= w; x += 20) {
-            const wy = y + Math.sin(x * 0.03 + tick * (scene.id === 'STREAM' ? 2.5 : 1.2) + r) * 3.5;
+            const wy = y + Math.sin(x * 0.03 + tick * 1.8 + r) * 3;
             if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
           }
           ctx.stroke();
         }
       }
 
-      if (scene.id === 'WATERFALLS' || scene.id === 'MIST' || scene.id === 'HARMATTAN') {
-        const mist = ctx.createLinearGradient(0, h * 0.62, 0, h);
-        mist.addColorStop(0, 'rgba(224,242,254,0)');
-        mist.addColorStop(1, scene.id === 'HARMATTAN' ? 'rgba(217,119,6,0.35)' : 'rgba(224,242,254,0.45)');
-        ctx.fillStyle = mist;
-        ctx.fillRect(0, h * 0.62, w, h * 0.38);
-      }
-
       for (const p of particles) {
-        p.x += p.vx + (scene.id === 'SNOW' || scene.id === 'SPRING' || scene.id === 'AUTUMN' ? Math.sin(tick + p.phase) * 0.7 : 0);
+        p.x += p.vx + Math.sin(tick + p.phase) * 0.65;
         p.y += p.vy;
         if (p.y > h) { p.y = -8; p.x = Math.random() * w; }
         if (p.y < -10) { p.y = h + 6; p.x = Math.random() * w; }
         if (p.x < 0) p.x = w;
         if (p.x > w) p.x = 0;
 
-        if (scene.id === 'RAIN' || scene.id === 'LIGHTNING') {
+        if (scene.id === 'EDEN') {
+          if (p.isFlower) {
+            ctx.fillStyle = 'rgba(244,63,94,0.88)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(253,224,71,0.95)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        } else if (scene.id === 'RAIN') {
           ctx.strokeStyle = 'rgba(147,197,253,0.58)';
           ctx.lineWidth = 1.1;
           ctx.beginPath();
@@ -572,25 +599,20 @@
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p.x, p.y + 22);
           ctx.stroke();
-        } else if (scene.id === 'CAMPFIRE') {
-          ctx.fillStyle = 'rgba(251,146,60,0.88)';
+        } else if (scene.id === 'CAMPFIRE' || scene.id === 'BACKYARD') {
+          ctx.fillStyle = 'rgba(251,191,36,0.85)';
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
           ctx.fill();
-        } else if (scene.id === 'SNOW' || scene.id === 'AURORA') {
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        } else if (scene.id === 'SNOW') {
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
-        } else if (scene.id === 'SPRING' || scene.id === 'AUTUMN') {
-          ctx.fillStyle = scene.id === 'AUTUMN' ? 'rgba(245,158,11,0.85)' : 'rgba(251,207,232,0.82)';
-          ctx.beginPath();
-          ctx.ellipse(p.x, p.y, p.r + 1.5, p.r * 0.6, tick + p.phase, 0, Math.PI * 2);
-          ctx.fill();
         } else {
-          ctx.fillStyle = scene.id === 'HARMATTAN' ? 'rgba(253,230,138,0.42)' : 'rgba(125,211,252,0.45)';
+          ctx.fillStyle = 'rgba(253,224,71,0.55)';
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -600,13 +622,24 @@
     renderLoop();
   }
 
-  window.stCycleSceneFx = function () {
-    sceneIdx = (sceneIdx + 1) % SCENES.length;
-    const lbl = document.getElementById('stSceneLbl');
-    if (lbl) lbl.textContent = SCENES[sceneIdx].label.split(' ')[1] || 'Clean';
-    const icon = document.getElementById('stSceneIcon');
-    if (icon) icon.textContent = SCENES[sceneIdx].label.split(' ')[0] || '✨';
-    startSceneCanvas();
+  window.stSelectSceneIdx = function (idx) {
+    sceneIdx = idx;
+    sceneDrawerOpen = false;
+    window.renderTalkConsole();
+  };
+
+  window.stUploadCustomBg = function (file) {
+    if (!file) return;
+    customBgUrl = URL.createObjectURL(file);
+    sceneIdx = SCENES.findIndex(s => s.id === 'CUSTOM');
+    sceneDrawerOpen = false;
+    window.renderTalkConsole();
+  };
+
+  window.stToggleSceneDrawer = function () {
+    sceneDrawerOpen = !sceneDrawerOpen;
+    const box = document.getElementById('stSceneDrawerBox');
+    if (box) box.style.display = sceneDrawerOpen ? 'block' : 'none';
   };
 
   const prevRenderTalk = window.renderTalkConsole;
@@ -614,7 +647,9 @@
     window.renderTalkConsole = function () {
       prevRenderTalk.apply(this, arguments);
       const shell = document.getElementById('stStageShell');
-      if (shell && !document.getElementById('stFxCanvas')) {
+      if (!shell) return;
+
+      if (!document.getElementById('stFxCanvas')) {
         const c = document.createElement('canvas');
         c.id = 'stFxCanvas';
         c.width = 360;
@@ -622,19 +657,45 @@
         c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
         shell.appendChild(c);
       }
-      const rail = shell && shell.querySelector('div[style*="right:10px"]');
-      if (rail && !document.getElementById('stSceneFxBtn')) {
-        const curScene = SCENES[sceneIdx];
-        const parts = curScene.label.split(' ');
-        const btn = document.createElement('button');
-        btn.id = 'stSceneFxBtn';
-        btn.className = 'st-rail-btn';
-        btn.type = 'button';
-        btn.onclick = window.stCycleSceneFx;
-        btn.style.cssText = 'background:rgba(15,23,42,0.85);border:1px solid #38bdf8;color:#38bdf8;';
-        btn.innerHTML = `<span id="stSceneIcon" style="font-size:14px;line-height:1;">${parts[0]}</span><span id="stSceneLbl" style="font-size:8px;font-weight:800;margin-top:2px;">${parts[1]}</span>`;
-        rail.insertBefore(btn, rail.children[2] || null);
+
+      // Add compact Scenes dropdown trigger in top bar
+      const topRight = shell.querySelector('div[style*="top:10px"] > div:last-child');
+      if (topRight && !document.getElementById('stScenesDropBtn')) {
+        const cur = SCENES[sceneIdx];
+        const b = document.createElement('button');
+        b.id = 'stScenesDropBtn';
+        b.type = 'button';
+        b.onclick = window.stToggleSceneDrawer;
+        b.style.cssText = 'background:rgba(15,23,42,0.85);color:#38bdf8;border:1px solid #38bdf8;border-radius:999px;padding:4px 9px;min-height:28px;font-size:10.5px;font-weight:800;';
+        b.textContent = `${cur.label} ▾`;
+        topRight.prepend(b);
       }
+
+      // Add collapsible Scenic Backdrops Drawer
+      if (!document.getElementById('stSceneDrawerBox')) {
+        const drawer = document.createElement('div');
+        drawer.id = 'stSceneDrawerBox';
+        drawer.style.cssText = `display:${sceneDrawerOpen ? 'block' : 'none'};position:absolute;top:46px;left:10px;right:10px;z-index:6;background:rgba(15,23,42,0.95);border:1px solid #38bdf8;border-radius:12px;padding:9px;max-height:52vh;overflow-y:auto;`;
+        drawer.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:10px;font-weight:800;color:#38bdf8;">SCENIC BACKDROPS &amp; GARDENS (0B DISK)</span>
+            <label style="background:#10b981;color:#042f2e;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:800;cursor:pointer;">
+              🖼️ Upload Backdrop
+              <input type="file" accept="image/*" onchange="window.stUploadCustomBg(this.files[0])" style="display:none;">
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+            ${SCENES.map((s, idx) => `
+              <button type="button" onclick="window.stSelectSceneIdx(${idx})"
+                style="background:${idx === sceneIdx ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;border-radius:7px;padding:5px 3px;min-height:28px;font-size:10px;font-weight:700;">
+                ${s.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        shell.appendChild(drawer);
+      }
+
       startSceneCanvas();
     };
   }
