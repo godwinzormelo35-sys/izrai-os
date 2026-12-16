@@ -88,7 +88,7 @@
 
   let activeItem = tubeQueue[0];
 
-  function stopNarration() {
+  window.tubeStopNarration = function () {
     narrating = false;
     if (storyTimer) { clearTimeout(storyTimer); storyTimer = null; }
     if ('speechSynthesis' in window) {
@@ -169,7 +169,7 @@
 
   window.tubePlayNextStory = async function (autoAdvance) {
     const scr = document.getElementById('activeScreen');
-    if (!scr || !document.getElementById('zmlTubeOfficial')) { stopNarration(); return; }
+    if (!scr || !document.getElementById('zmlTubeOfficial')) { if(window.tubeStopNarration)window.tubeStopNarration(); return; }
 
     const lang = LANGS[activeLangIdx];
     const pool = FALLBACK_STORIES[activeChannel] || FALLBACK_STORIES.WORLD;
@@ -212,7 +212,7 @@
 
   window.tubeToggleAutoStory = function () {
     if (narrating) {
-      stopNarration();
+      if(window.tubeStopNarration)window.tubeStopNarration();
       window.renderTubeConsole();
       return;
     }
@@ -222,7 +222,7 @@
 
   window.tubeLoadMedia = function (file) {
     if (!file) return;
-    stopNarration();
+    if(window.tubeStopNarration)window.tubeStopNarration();
     const url = URL.createObjectURL(file);
     const isAudio = file.type.startsWith('audio/');
     const item = {
@@ -243,7 +243,7 @@
   window.tubeAddUrl = function () {
     const url = prompt('Enter Video or Live Music Stream URL (https://...mp4 / .mp3 / .m3u8):');
     if (!url || !url.trim()) return;
-    stopNarration();
+    if(window.tubeStopNarration)window.tubeStopNarration();
     const title = prompt('Enter Broadcast or Track Title:', 'Live Artist Stream') || 'Live Artist Stream';
     const isAudio = /\.(mp3|ogg|wav|aac|flac)(\?|$)/i.test(url.trim()) || activeChannel === 'LIVE_MUSIC';
     const item = {
@@ -263,7 +263,7 @@
   window.tubePlayItem = function (id) {
     const item = tubeQueue.find(x => x.id === id);
     if (!item) return;
-    stopNarration();
+    if(window.tubeStopNarration)window.tubeStopNarration();
     activeItem = item;
     window.renderTubeConsole();
   };
@@ -368,7 +368,7 @@
             <button type="button" onclick="window.tubeToggleMenu()" style="background:${menuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
               📂 Menu ${menuOpen ? '▴' : '▾'}
             </button>
-            <button type="button" onclick="stopNarration();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="if(window.tubeStopNarration)window.tubeStopNarration();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀ Back</button>
           </div>
         </div>
 
