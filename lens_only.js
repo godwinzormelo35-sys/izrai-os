@@ -1,7 +1,9 @@
 (function () {
   const CORE_COUNT = 7;
-  const ENGINE_K = 10;
-  const ENGINE_7K = CORE_COUNT * ENGINE_K; // 7 x K = 70
+  const CACHE_ENGINE = +(0.45 * CORE_COUNT).toFixed(2); // 3.15
+  const REALIGN_ENGINE = +(10 - CACHE_ENGINE).toFixed(2); // 6.85
+  const ENGINE_K = +(REALIGN_ENGINE + CACHE_ENGINE).toFixed(2); // 10
+  const ENGINE_7K = Math.round(CORE_COUNT * (REALIGN_ENGINE + CACHE_ENGINE)); // 70
   window.ZML_LENS_K = ENGINE_K;
   window.ZML_LENS_7K = ENGINE_7K;
 
@@ -75,7 +77,7 @@
 
     const hud = document.getElementById('lensK10Hud');
     if (hud) {
-      hud.textContent = `7×K=${ENGINE_7K} (K=${ENGINE_K}) • ${lensMode} • ${lensZoom.toFixed(1)}×/${ENGINE_K}× • EXP ${lensExp}/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}`;
+      hud.textContent = `7(${REALIGN_ENGINE}+${CACHE_ENGINE})=${ENGINE_7K} • ${lensMode} • ${lensZoom.toFixed(1)}×/${ENGINE_K}× • EXP ${lensExp}/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}`;
     }
   }
 
@@ -216,7 +218,7 @@
     kBurstVault.unshift({
       id: Date.now(),
       ts: new Date().toISOString().slice(11, 19) + 'Z',
-      meta: `7×K=${ENGINE_7K} (K=${ENGINE_K}) • ${c.width}×${c.height} • ${lensMode} • ${lensZoom.toFixed(1)}×`,
+      meta: `7(${REALIGN_ENGINE}+${CACHE_ENGINE})=${ENGINE_7K} • ${c.width}×${c.height} • ${lensMode} • ${lensZoom.toFixed(1)}×`,
       url
     });
     applyK10Pipeline();
@@ -418,7 +420,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px;">
           <div style="min-width:0;">
             <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📷 ZorMeLo Lens • Studio 7×K=${ENGINE_7K}</div>
-            <div id="lensK10Hud" style="font-size:9.5px;font-family:monospace;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">7×K=${ENGINE_7K} (K=${ENGINE_K}) • PORTRAIT • 1.0×/${ENGINE_K}× • EXP 6/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}</div>
+            <div id="lensK10Hud" style="font-size:9.5px;font-family:monospace;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">7(${REALIGN_ENGINE}+${CACHE_ENGINE})=${ENGINE_7K} • PORTRAIT • 1.0×/${ENGINE_K}× • EXP 6/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}</div>
           </div>
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
             <button id="lensRingBtn" type="button" onclick="window.lensToggleRingLight()" title="Selfie Ring Light" style="background:${ringLightOn ? '#fef3c7' : '#162033'};color:${ringLightOn ? '#0f172a' : '#fde68a'};border:1px solid #f59e0b;font-weight:800;">💡</button>
