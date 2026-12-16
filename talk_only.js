@@ -1,199 +1,381 @@
 (function () {
-  const quals = ['HD', '4K-ZUF', 'SAVER'];
+  const QUALITIES = ['720p HD', '480p SD', '1080p Full', '360p Lite'];
   let qIdx = 0;
-  let feedIdx = 0;
+  let isMuted = false;
+  let activeFeed = 'FOR_YOU'; // FOR_YOU | TRENDING
+  let currentIdx = 0;
+  let camRecStream = null;
+  let camRecorder = null;
+  let camChunks = [];
 
-  function getStageVideos() {
-    try { return JSON.parse(localStorage.getItem('zml_stage_videos') || '[]'); }
-    catch (e) { return []; }
+  const streams = [
+    {
+      id: 301,
+      feed: 'FOR_YOU',
+      creator: '@creator_01',
+      title: 'Zero-Disk Adaptive Video Stream • Live Stage',
+      sub: 'Global Mesh • ISO/IEC 23008 & 639-1 CC',
+      src: '',
+      likes: 128,
+      liked: false,
+      comments: ['Smooth adaptive playback!']
+    },
+    {
+      id: 302,
+      feed: 'TRENDING',
+      creator: '@science_stage',
+      title: 'Real-Time Optical Telemetry & Edge Computing',
+      sub: 'Trending Channel • 0B Disk RAM Stream',
+      src: '',
+      likes: 94,
+      liked: false,
+      comments: []
+    }
+  ];
+
+  function getFilteredStreams() {
+    if (activeFeed === 'TRENDING') {
+      const list = streams.filter(s => s.feed === 'TRENDING');
+      return list.length ? list : streams;
+    }
+    return streams;
   }
 
-  function saveStageVideos(list) {
-    localStorage.setItem('zml_stage_videos', JSON.stringify(list.slice(0, 30)));
-    renderStreamTalkStage();
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '00:00';
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(Math.floor(sec % 60)).padStart(2, '0');
+    return `${m}:${s}`;
   }
 
-  window.stPrevStream = function () {
-    const list = getStageVideos();
-    if (list.length > 0) {
-      feedIdx = (feedIdx - 1 + list.length) % list.length;
-      playStageVideo(list[feedIdx]);
+  window.stSwitchFeed = function (feed) {
+    activeFeed = feed;
+    currentIdx = 0;
+    window.renderTalkConsole();
+  };
+
+  window.stToggleMute = function () {
+    isMuted = !isMuted;
+    const vid = document.getElementById('stStageVideo');
+    if (vid) vid.muted = isMuted;
+    const btn = document.getElementById('stMuteBtn');
+    if (btn) btn.textContent = isMuted ? '🔇' : '🔊';
+  };
+
+  window.stCycleQuality = function () {
+    qIdx = (qIdx + 1) % QUALITIES.length;
+    const lbl = document.getElementById('stRailQual');
+    if (lbl) lbl.textContent = QUALITIES[qIdx].split(' ')[0];
+  };
+
+  window.stSeekVideo = function (pct) {
+    const vid = document.getElementById('stStageVideo');
+    if (!vid || !isFinite(vid.duration) || vid.duration <= 0) return;
+    vid.currentTime = (Number(pct) / 100) * vid.duration;
+  };
+
+  window.stVoteStage = function () {
+    const list = getFilteredStreams();
+    const cur = list[currentIdx];
+    if (!cur) return;
+    cur.liked = !cur.liked;
+    cur.likes += cur.liked ? 1 : -1;
+    const lbl = document.getElementById('stRailVotes');
+    if (lbl) lbl.textContent = String(cur.likes);
+    const btn = document.getElementById('stLikeBtn');
+    if (btn) btn.style.borderColor = cur.liked ? '#f43f5e' : '#334155';
+  };
+
+  window.stAddComment = function () {
+    const list = getFilteredStreams();
+    const cur = list[currentIdx];
+    if (!cur) return;
+    const txt = prompt(`Comment on ${cur.creator}'s stream:`);
+    if (txt && txt.trim()) {
+      cur.comments.push(`@viewer: ${txt.trim()}`);
+      window.renderTalkConsole();
+    }
+  };
+
+  window.stShareStream = function () {
+    const list = getFilteredStreams();
+    const cur = list[currentIdx];
+    if (!cur) return;
+    const msg = `${cur.creator}: ${cur.title} (ZorMeLo StreamTalk)`;
+    if (navigator.share) {
+      navigator.share({ title: 'ZorMeLo StreamTalk', text: msg }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).catch(() => {});
+      alert('Stream info copied!');
+    }
+  };
+
+  window.stLoadVideo = function (file) {
+    if (!file) {
+      const url = prompt('Enter Video Stream URL (https://...mp4 / .webm):');
+      if (!url || !url.trim()) return;
+      const title = prompt('Enter Video Title:', 'Live Creator Stream') || 'Live Creator Stream';
+      streams.unshift({
+        id: Date.now(),
+        feed: activeFeed,
+        creator: '@creator',
+        title: title.trim(),
+        sub: 'Live Stream • 0B Disk RAM',
+        src: url.trim(),
+        likes: 1,
+        liked: true,
+        comments: []
+      });
+      currentIdx = 0;
+      window.renderTalkConsole();
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    streams.unshift({
+      id: Date.now(),
+      feed: activeFeed,
+      creator: '@creator',
+      title: file.name,
+      sub: 'Uploaded Media • 0B Disk RAM',
+      src: url,
+      likes: 1,
+      liked: true,
+      comments: []
+    });
+    currentIdx = 0;
+    window.renderTalkConsole();
+  };
+
+  window.stToggleQuickCam = async function () {
+    const btn = document.getElementById('stQuickCamBtn');
+    if (camRecorder && camRecorder.state === 'recording') {
+      camRecorder.stop();
+      return;
+    }
+    try {
+      camRecStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      camChunks = [];
+      camRecorder = new MediaRecorder(camRecStream);
+      camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
+      camRecorder.onstop = () => {
+        const blob = new Blob(camChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        if (camRecStream) camRecStream.getTracks().forEach(t => t.stop());
+        streams.unshift({
+          id: Date.now(),
+          feed: activeFeed,
+          creator: '@creator',
+          title: `Live Clip (${new Date().toISOString().slice(11, 19)}Z)`,
+          sub: 'Camera Capture • 0B Disk RAM',
+          src: url,
+          likes: 1,
+          liked: true,
+          comments: []
+        });
+        currentIdx = 0;
+        window.renderTalkConsole();
+      };
+      camRecorder.start();
+      if (btn) { btn.style.background = '#dc2626'; btn.innerHTML = '<span style="font-size:14px;">⏹️</span><span style="font-size:8.5px;font-weight:800;">Stop</span>'; }
+    } catch (e) {
+      alert('Camera access unavailable: ' + e.message);
     }
   };
 
   window.stNextStream = function () {
-    const list = getStageVideos();
-    const desc = document.getElementById('stDesc');
-    if (list.length > 0) {
-      feedIdx = (feedIdx + 1) % list.length;
-      playStageVideo(list[feedIdx]);
-    } else if (desc) {
-      desc.textContent = 'Synced to Edge Relay Channel #' + Math.floor(100 + Math.random() * 900) + ' • Zero-Disk Stream';
+    const list = getFilteredStreams();
+    if (!list.length) return;
+    currentIdx = (currentIdx + 1) % list.length;
+    window.renderTalkConsole();
+  };
+
+  window.stPrevStream = function () {
+    const list = getFilteredStreams();
+    if (!list.length) return;
+    currentIdx = (currentIdx - 1 + list.length) % list.length;
+    window.renderTalkConsole();
+  };
+
+  window.stSelectStream = function (idx) {
+    currentIdx = idx;
+    window.renderTalkConsole();
+  };
+
+  window.stDeleteStream = function (id) {
+    const idx = streams.findIndex(x => x.id === id);
+    if (idx !== -1) {
+      streams.splice(idx, 1);
+      const list = getFilteredStreams();
+      if (currentIdx >= list.length) currentIdx = Math.max(0, list.length - 1);
+      window.renderTalkConsole();
     }
   };
 
-  window.stVoteStage = function () {
-    const v = document.getElementById('stVotes');
-    const railV = document.getElementById('ttRailVotes');
-    const nextVal = String((parseInt((v && v.textContent) || (railV && railV.textContent) || '128', 10) || 128) + 1);
-    if (v) v.textContent = nextVal;
-    if (railV) railV.textContent = nextVal;
-  };
+  function bindTimelineScrubber() {
+    const vid = document.getElementById('stStageVideo');
+    const bar = document.getElementById('stScrubberBar');
+    const timeLbl = document.getElementById('stTimeCode');
+    if (!vid || !bar || !timeLbl) return;
 
-  window.stCycleQuality = function () {
-    qIdx = (qIdx + 1) % quals.length;
-    const lbl = document.getElementById('stQualLbl');
-    const railQ = document.getElementById('ttRailQual');
-    if (lbl) lbl.textContent = quals[qIdx];
-    if (railQ) railQ.textContent = quals[qIdx];
-  };
-
-  window.stToggleMute = function () {
-    const vid = document.getElementById('ttStageVideo');
-    const btn = document.getElementById('ttMuteBtn');
-    if (!vid) return;
-    vid.muted = !vid.muted;
-    if (btn) btn.textContent = vid.muted ? '🔇' : '🔊';
-  };
-
-  window.stLoadVideo = function (file) {
-    if (file) {
-      const url = URL.createObjectURL(file);
-      const list = getStageVideos();
-      const item = { id: 'vid_' + Date.now(), title: file.name, src: url, ts: new Date().toISOString().slice(11, 19) + 'Z' };
-      list.unshift(item);
-      feedIdx = 0;
-      saveStageVideos(list);
-      playStageVideo(item);
-      return;
-    }
-    const path = prompt('Enter Video Stream Path / URL (https://...mp4):');
-    if (!path || !path.trim()) return;
-    const title = prompt('Enter Video Title:', 'CoRe7 Edge Broadcast') || 'CoRe7 Edge Broadcast';
-    const list = getStageVideos();
-    const item = { id: 'vid_' + Date.now(), title: title.trim(), src: path.trim(), ts: new Date().toISOString().slice(11, 19) + 'Z' };
-    list.unshift(item);
-    feedIdx = 0;
-    saveStageVideos(list);
-    playStageVideo(item);
-  };
-
-  window.stDeleteVideo = function (id) {
-    feedIdx = 0;
-    saveStageVideos(getStageVideos().filter(v => v.id !== id));
-  };
-
-  function playStageVideo(itemOrSrc) {
-    const item = typeof itemOrSrc === 'string' ? { title: 'CoRe7 Live Stream', src: itemOrSrc } : itemOrSrc;
-    const vid = document.getElementById('ttStageVideo');
-    const titleEl = document.getElementById('ttStreamTitle');
-    const subEl = document.getElementById('ttStreamSub');
-    if (titleEl) titleEl.textContent = item.title || 'CoRe7 Edge Mesh Stream';
-    if (subEl) subEl.textContent = item.src ? `LIVE STREAM • ${item.src}` : 'Edge Relay Channel #232 • Zero-Disk';
-    if (vid && item.src) {
-      vid.src = item.src;
-      vid.play().catch(() => {});
-    }
+    const update = () => {
+      const dur = vid.duration || 0;
+      const cur = vid.currentTime || 0;
+      bar.value = dur > 0 ? String((cur / dur) * 100) : '0';
+      timeLbl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+    };
+    vid.addEventListener('timeupdate', update);
+    vid.addEventListener('loadedmetadata', update);
   }
 
-  function renderStreamTalkStage() {
-    const screen = document.getElementById('activeScreen');
-    if (!screen) return;
+  window.renderTalkConsole = function () {
+    const scr = document.getElementById('activeScreen');
+    if (!scr) return;
+    const list = getFilteredStreams();
+    const cur = list[currentIdx] || { id: 0, feed: activeFeed, creator: '@creator', title: 'Standby Stage', sub: '0B Disk RAM', src: '', likes: 0, liked: false, comments: [] };
 
-    // Keep ZorMeLo Tube queue support intact
-    if (screen.innerText.includes('ZorMeLo Tube') && !screen.innerText.includes('StreamTalk')) {
-      return;
-    }
-    if (!screen.innerText.includes('StreamTalk') && screen.dataset.zmlStreamTalk !== '1') return;
+    scr.innerHTML = `
+      <div id="zmlStreamTalkOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
+        <style>
+          #zmlStreamTalkOfficial .st-rail-btn {
+            width: 44px !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            border-radius: 50% !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+        </style>
 
-    const list = getStageVideos();
-    const current = list[feedIdx] || {
-      title: 'CoRe7 Edge Mesh & Zero-Disk Stream',
-      src: ''
-    };
-    const votes = (document.getElementById('stVotes') && document.getElementById('stVotes').textContent) || '128';
+        <!-- Full-Viewport Vertical Creator Stage -->
+        <div id="stStageShell" style="position:relative;width:100%;height:calc(100dvh - 96px);min-height:490px;max-height:790px;background:radial-gradient(circle at 30% 20%,#0f2942 0%,#050914 80%);border-radius:16px;overflow:hidden;border:1px solid #1e293b;user-select:none;">
 
-    if (screen.dataset.zmlStreamTalk !== '1') {
-      screen.dataset.zmlStreamTalk = '1';
-      screen.innerHTML = `
-        <div id="ttStageShell" style="position:relative;width:100%;height:78vh;min-height:480px;max-height:760px;background:radial-gradient(circle at 30% 20%,#0f2942 0%,#050914 75%);border-radius:16px;overflow:hidden;border:1px solid #1e293b;user-select:none;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
-          <!-- Full-Screen Vertical Video Layer -->
-          <video id="ttStageVideo" playsinline loop autoplay muted
-            onclick="this.paused ? this.play() : this.pause()"
-            ondblclick="window.stVoteStage()"
-            style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#020617;"></video>
+          <!-- Full-Fit Video Layer -->
+          ${cur.src ? `
+            <video id="stStageVideo" src="${cur.src}" playsinline loop autoplay ${isMuted ? 'muted' : ''}
+              onclick="this.paused ? this.play() : this.pause()"
+              ondblclick="window.stVoteStage()"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#020617;"></video>
+          ` : ''}
 
-          <!-- Subtle Top & Bottom Gradient Vignettes -->
-          <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,23,0.72) 0%,rgba(2,6,23,0.05) 35%,rgba(2,6,23,0.12) 60%,rgba(2,6,23,0.92) 100%);"></div>
+          <!-- Subtle Gradient Vignette -->
+          <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,23,0.78) 0%,rgba(2,6,23,0.0) 28%,rgba(2,6,23,0.12) 60%,rgba(2,6,23,0.95) 100%);"></div>
 
-          <!-- Top Floating Bar -->
-          <div style="position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:4;">
-            <div style="display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.72);backdrop-filter:blur(6px);padding:5px 10px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);">
-              <span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>
-              <span style="font-size:11px;font-weight:800;letter-spacing:0.3px;">StreamTalk • For You</span>
+          <!-- Top Floating Bar with Standard Feed Switcher (For You | Trending) -->
+          <div style="position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:5px;z-index:4;">
+            <div style="display:flex;align-items:center;background:rgba(15,23,42,0.82);backdrop-filter:blur(6px);padding:3px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);">
+              <button type="button" onclick="window.stSwitchFeed('FOR_YOU')"
+                style="background:${activeFeed === 'FOR_YOU' ? '#0284c7' : 'transparent'};color:${activeFeed === 'FOR_YOU' ? '#fff' : '#94a3b8'};border:none;border-radius:999px;padding:4px 10px;min-height:26px;font-size:10.5px;font-weight:800;">
+                🌐 For You
+              </button>
+              <button type="button" onclick="window.stSwitchFeed('TRENDING')"
+                style="background:${activeFeed === 'TRENDING' ? '#10b981' : 'transparent'};color:${activeFeed === 'TRENDING' ? '#042f2e' : '#94a3b8'};border:none;border-radius:999px;padding:4px 10px;min-height:26px;font-size:10.5px;font-weight:800;">
+                🔥 Trending
+              </button>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button id="ttMuteBtn" type="button" onclick="window.stToggleMute()" style="background:rgba(15,23,42,0.75);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:5px 9px;font-size:12px;">🔇</button>
-              <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:rgba(15,23,42,0.75);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
+
+            <div style="display:flex;align-items:center;gap:5px;">
+              <button id="stMuteBtn" type="button" onclick="window.stToggleMute()" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 8px;min-height:28px;font-size:11.5px;">${isMuted ? '🔇' : '🔊'}</button>
+              <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 9px;min-height:28px;font-size:10.5px;font-weight:700;">◀ Back</button>
             </div>
           </div>
 
-          <!-- Center Swipe Hint Pill (when no custom video loaded yet) -->
-          <div id="ttEmptyHint" style="position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3;">
-            <div style="font-size:28px;margin-bottom:4px;">🎬</div>
-            <div style="font-size:12px;font-weight:800;color:#e2e8f0;">Swipe Up ⬆️ for Next Stream</div>
-            <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Double-tap video to Vote • Tap + to Post</div>
-          </div>
+          <!-- Center Hint (When No Video Loaded Yet) -->
+          ${!cur.src ? `
+            <div style="position:absolute;top:37%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3;width:82%;">
+              <div style="font-size:30px;margin-bottom:4px;">🎬</div>
+              <div style="font-size:13px;font-weight:800;color:#e2e8f0;">${activeFeed === 'TRENDING' ? 'Trending Stream' : 'For You Stream'} (${currentIdx + 1}/${list.length})</div>
+              <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">Swipe Up ⬆️ for Next • Tap 📁 File to upload • Tap ⏺️ Cam to record</div>
+            </div>
+          ` : ''}
 
-          <!-- StreamTalk Floating Right Action Rail -->
-          <div style="position:absolute;right:10px;bottom:86px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:4;">
-            <button type="button" onclick="window.stVoteStage()" style="background:rgba(15,23,42,0.75);border:1px solid #334155;color:#f8fafc;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;">
-              <span style="font-size:16px;line-height:1;">❤️</span>
-              <span id="ttRailVotes" style="font-size:9.5px;font-weight:800;margin-top:2px;">${votes}</span>
+          <!-- Standard Right Action Rail -->
+          <div style="position:absolute;right:10px;bottom:112px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4;">
+            <button id="stLikeBtn" class="st-rail-btn" type="button" onclick="window.stVoteStage()" style="background:rgba(15,23,42,0.82);border:1px solid ${cur.liked ? '#f43f5e' : '#334155'};color:#f8fafc;">
+              <span style="font-size:15px;line-height:1;">❤️</span>
+              <span id="stRailVotes" style="font-size:9px;font-weight:800;margin-top:2px;">${cur.likes}</span>
             </button>
 
-            <button type="button" onclick="window.stCycleQuality()" style="background:rgba(15,23,42,0.75);border:1px solid #334155;color:#38bdf8;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;">
-              <span style="font-size:14px;line-height:1;">📶</span>
-              <span id="ttRailQual" style="font-size:9px;font-weight:800;margin-top:2px;">${quals[qIdx]}</span>
+            <button class="st-rail-btn" type="button" onclick="window.stAddComment()" style="background:rgba(15,23,42,0.82);border:1px solid #334155;color:#f8fafc;">
+              <span style="font-size:15px;line-height:1;">💬</span>
+              <span style="font-size:9px;font-weight:800;margin-top:2px;">${cur.comments.length}</span>
             </button>
 
-            <button type="button" onclick="window.stLoadVideo(null)" style="background:#10b981;border:none;color:#042f2e;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-weight:900;">
-              <span style="font-size:18px;line-height:1;">➕</span>
-              <span style="font-size:8.5px;font-weight:800;">URL</span>
+            <button class="st-rail-btn" type="button" onclick="window.stCycleQuality()" style="background:rgba(15,23,42,0.82);border:1px solid #334155;color:#38bdf8;">
+              <span style="font-size:13px;line-height:1;">📶</span>
+              <span id="stRailQual" style="font-size:8.5px;font-weight:800;margin-top:2px;">${QUALITIES[qIdx].split(' ')[0]}</span>
             </button>
 
-            <label style="background:#0284c7;color:#ffffff;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;">
+            <label class="st-rail-btn" style="background:#0284c7;color:#ffffff;cursor:pointer;">
               <span style="font-size:15px;line-height:1;">📁</span>
-              <span style="font-size:8.5px;font-weight:800;">File</span>
+              <span style="font-size:8.5px;font-weight:800;margin-top:1px;">File</span>
               <input type="file" accept="video/*" onchange="window.stLoadVideo(this.files[0])" style="display:none;">
             </label>
 
-            <button type="button" onclick="window.stPrevStream()" style="background:rgba(15,23,42,0.75);border:1px solid #334155;color:#f8fafc;width:40px;height:40px;border-radius:50%;font-size:13px;padding:0;">⬆️</button>
-            <button type="button" onclick="window.stNextStream()" style="background:rgba(15,23,42,0.75);border:1px solid #334155;color:#f8fafc;width:40px;height:40px;border-radius:50%;font-size:13px;padding:0;">⬇️</button>
+            <button id="stQuickCamBtn" class="st-rail-btn" type="button" onclick="window.stToggleQuickCam()" style="background:#10b981;border:none;color:#042f2e;font-weight:900;">
+              <span style="font-size:14px;line-height:1;">⏺️</span>
+              <span style="font-size:8.5px;font-weight:800;margin-top:1px;">Cam</span>
+            </button>
+
+            <button class="st-rail-btn" type="button" onclick="window.stShareStream()" style="background:rgba(15,23,42,0.82);border:1px solid #334155;color:#34d399;">
+              <span style="font-size:14px;line-height:1;">📤</span>
+              <span style="font-size:8.5px;font-weight:800;margin-top:1px;">Share</span>
+            </button>
+
+            <div style="display:flex;gap:4px;">
+              <button type="button" onclick="window.stPrevStream()" style="background:rgba(15,23,42,0.82);border:1px solid #334155;color:#f8fafc;width:30px;height:30px;min-height:30px;border-radius:50%;font-size:11px;padding:0;">⬆️</button>
+              <button type="button" onclick="window.stNextStream()" style="background:rgba(15,23,42,0.82);border:1px solid #334155;color:#f8fafc;width:30px;height:30px;min-height:30px;border-radius:50%;font-size:11px;padding:0;">⬇️</button>
+            </div>
           </div>
 
-          <!-- Bottom Creator, Live CC & Tip Bar -->
-          <div style="position:absolute;left:10px;right:64px;bottom:10px;z-index:4;">
-            <div style="font-size:13px;font-weight:800;color:#ffffff;margin-bottom:2px;" id="ttStreamTitle">@core7_node • ${current.title}</div>
-            <div style="font-size:10.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;" id="ttStreamSub">
-              ${current.src || 'Synced to Edge Relay Channel #232 • 0B Disk Stream'}
+          <!-- Bottom Caption, Video Timeline Scrubber & Tip Bar -->
+          <div style="position:absolute;left:12px;right:62px;bottom:10px;z-index:4;">
+            <div style="font-size:12.5px;font-weight:800;color:#ffffff;margin-bottom:2px;">${cur.creator} • ${cur.title}</div>
+            <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">${cur.sub}</div>
+
+            ${cur.comments.length ? `
+              <div style="background:rgba(15,23,42,0.82);border-left:2px solid #38bdf8;padding:3px 7px;border-radius:5px;font-size:10px;color:#e2e8f0;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                💬 ${cur.comments[cur.comments.length - 1]}
+              </div>
+            ` : ''}
+
+            <!-- Interactive Video Timeline Scrubber -->
+            <div style="display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.82);padding:4px 8px;border-radius:8px;border:1px solid #1e293b;margin-bottom:6px;">
+              <input id="stScrubberBar" type="range" min="0" max="100" step="0.5" value="0" oninput="window.stSeekVideo(this.value)"
+                style="flex:1;height:4px;accent-color:#10b981;cursor:pointer;">
+              <span id="stTimeCode" style="font-size:9.5px;font-family:monospace;color:#38bdf8;font-weight:700;white-space:nowrap;">00:00 / 00:00</span>
             </div>
-            <div style="background:rgba(15,23,42,0.78);border-left:3px solid #10b981;padding:4px 8px;border-radius:6px;font-size:10.5px;color:#e2e8f0;margin-bottom:7px;">
-              [ISO 639-1 CC] Real-time speech-to-text synchronized.
-            </div>
+
             <button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()"
-              style="width:100%;background:linear-gradient(90deg,#059669,#0284c7);color:#ffffff;border:none;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:800;text-align:left;">
+              style="width:100%;background:linear-gradient(90deg,#059669,#0284c7);color:#ffffff;border:none;border-radius:9px;padding:7px 10px;min-height:32px;font-size:11px;font-weight:800;text-align:left;">
               💸 Tip Creator / PPV Pass (95% Host • From ₵2 / $0.20)
             </button>
           </div>
         </div>
 
-        <!-- Compact Saved Queue Strip Below Stage -->
-        <div id="zmlStageVideoQueue" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
-      `;
+        <!-- Compact Stream Playlist & Delete Strip Below Stage -->
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+          ${list.map((s, idx) => `
+            <div style="background:#0f172a;border:1px solid ${idx === currentIdx ? '#10b981' : '#1e293b'};border-radius:9px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div onclick="window.stSelectStream(${idx})" style="min-width:0;flex:1;cursor:pointer;">
+                <div style="font-size:11.5px;font-weight:800;color:${idx === currentIdx ? '#34d399' : '#f8fafc'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${idx === currentIdx ? '▶️' : '🎬'} ${s.creator} • ${s.title}
+                </div>
+                <div style="font-size:9.5px;color:#94a3b8;">${s.sub} • ❤️ ${s.likes}</div>
+              </div>
+              <button type="button" onclick="window.stDeleteStream(${s.id})" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 7px;min-height:28px;font-size:10px;font-weight:700;">🗑️</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
 
-      // Bind Touch Swipe Up / Down Gestures (StreamTalk navigation)
-      const shell = document.getElementById('ttStageShell');
+    bindTimelineScrubber();
+
+    const shell = document.getElementById('stStageShell');
+    if (shell) {
       let startY = 0;
       shell.addEventListener('touchstart', e => {
         if (e.touches && e.touches[0]) startY = e.touches[0].clientY;
@@ -201,39 +383,20 @@
       shell.addEventListener('touchend', e => {
         if (!e.changedTouches || !e.changedTouches[0]) return;
         const diffY = startY - e.changedTouches[0].clientY;
-        if (diffY > 45) window.stNextStream();       // Swipe Up -> Next Video
-        else if (diffY < -45) window.stPrevStream(); // Swipe Down -> Previous Video
-      }, { passive: true });
-
-      if (current.src) playStageVideo(current);
-    }
-
-    const hint = document.getElementById('ttEmptyHint');
-    if (hint) hint.style.display = current.src ? 'none' : 'block';
-
-    const box = document.getElementById('zmlStageVideoQueue');
-    if (box) {
-      box.innerHTML = list.map((v, i) => `
-        <div style="background:#0f172a;border:1px solid ${i === feedIdx ? '#10b981' : '#1e293b'};border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div onclick="window.stPlayIndex(${i})" style="min-width:0;flex:1;cursor:pointer;">
-            <div style="font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎬 ${v.title}</div>
-            <div style="font-size:10px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${v.src}</div>
-          </div>
-          <button type="button" onclick="stDeleteVideo('${v.id}')" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️</button>
-        </div>
-      `).join('');
-    }
-  }
-
-  window.stPlayIndex = function (i) {
-    const list = getStageVideos();
-    if (list[i]) {
-      feedIdx = i;
-      playStageVideo(list[i]);
-      renderStreamTalkStage();
+        if (diffY > 45) window.stNextStream();
+        else if (diffY < -45) window.stPrevStream();
+      });
     }
   };
 
-  new MutationObserver(renderStreamTalkStage).observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(renderStreamTalkStage, 150);
+  window.SCREENS = window.SCREENS || {};
+  window.SCREENS.talk = { title: '🎬 StreamTalk', html: '' };
+
+  const origOpenScreen = window.openScreen;
+  if (typeof origOpenScreen === 'function') {
+    window.openScreen = function (k) {
+      origOpenScreen.apply(this, arguments);
+      if (k === 'talk') window.renderTalkConsole();
+    };
+  }
 })();
