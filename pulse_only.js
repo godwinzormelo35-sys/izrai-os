@@ -892,3 +892,59 @@
     return report;
   };
 })();
+
+/* === COMPACT PULSE UI OVERRIDE (UNCONGESTED MOBILE VIEW) === */
+(function () {
+  if (document.getElementById('zmlPulseCompactStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'zmlPulseCompactStyle';
+  st.textContent = `
+    #activeScreen .zml-pulse-compact button,
+    #activeScreen.zml-pulse-compact button {
+      min-height: 32px !important;
+      padding: 5px 7px !important;
+      font-size: 11px !important;
+      border-radius: 8px !important;
+    }
+    #activeScreen.zml-pulse-compact input {
+      min-height: 32px !important;
+      padding: 5px 8px !important;
+      font-size: 11.5px !important;
+    }
+    #activeScreen.zml-pulse-compact > div > div[style*="border-radius:12px"],
+    #activeScreen.zml-pulse-compact div[style*="border-radius: 12px"] {
+      padding: 8px !important;
+      margin-bottom: 6px !important;
+      border-radius: 10px !important;
+    }
+    #activeScreen.zml-pulse-compact div[style*="grid-template-columns:1fr 1fr"],
+    #activeScreen.zml-pulse-compact div[style*="grid-template-columns: 1fr 1fr"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 5px !important;
+      margin-bottom: 6px !important;
+    }
+    #activeScreen.zml-pulse-compact div[style*="grid-template-columns:repeat(3"],
+    #activeScreen.zml-pulse-compact div[style*="grid-template-columns: repeat(3"] {
+      gap: 5px !important;
+      margin-bottom: 6px !important;
+    }
+    #activeScreen.zml-pulse-compact #pulseCcBox,
+    #activeScreen.zml-pulse-compact #pulseLiveFeed {
+      padding: 5px 7px !important;
+      font-size: 11px !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  function tagPulseCompact() {
+    const scr = document.getElementById('activeScreen');
+    if (!scr) return;
+    if (scr.innerText.includes('WEBRTC CALL CONSOLE') || scr.innerText.includes('PULSE MESSENGER')) {
+      scr.classList.add('zml-pulse-compact');
+    } else {
+      scr.classList.remove('zml-pulse-compact');
+    }
+  }
+  new MutationObserver(tagPulseCompact).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(tagPulseCompact, 120);
+})();
