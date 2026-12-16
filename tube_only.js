@@ -138,6 +138,18 @@
     if (tEl) tEl.textContent = item.title;
 
     if (vid && item.src) {
+      vid.onloadedmetadata = function () {
+        const w = vid.videoWidth || 16;
+        const h = vid.videoHeight || 9;
+        const isPortrait = h > w;
+        vid.style.aspectRatio = w + " / " + h;
+        vid.style.width = "100%";
+        vid.style.height = "auto";
+        vid.style.maxHeight = theaterMode ? "86vh" : (isPortrait ? "72vh" : "46vh");
+        vid.style.objectFit = "contain";
+        const badge = document.getElementById("tubeBitrateBadge");
+        if (badge) badge.textContent = `● ISO 23008 • ${w}×${h} (${isPortrait ? "Portrait" : "Landscape"})`;
+      };
       vid.src = item.src;
       vid.style.display = 'block';
       vid.playbackRate = SPEEDS[speedIdx];
