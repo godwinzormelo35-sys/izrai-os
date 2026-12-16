@@ -57,6 +57,11 @@
       const now = Date.now();
       const found = (state.items || []).find(x => x.key === key && (!x.expiresAt || x.expiresAt > now));
       if (!found) return null;
+      // Rolling 365-day auto-renewal for Stage 7 Sovereign items (Infinite active lifecycle)
+      if (found.stage === 7) {
+        found.expiresAt = now + Math.round(365 * 86400 * 1000);
+        saveState();
+      }
       // Auto-Switch promotion on repeated access
       if (state.autoSwitch && found.stage < 7) {
         found.hits = (found.hits || 0) + 1;
