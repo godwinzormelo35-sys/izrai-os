@@ -14,18 +14,28 @@
     try { return JSON.parse(localStorage.getItem(CV_KEY) || '{}'); } catch (e) { return {}; }
   })());
 
-  let activeTab = 'JOBS'; // JOBS | CV | ARCHIVE
+  let activeTab = 'ARCHIVE'; // ARCHIVE | JOBS | CV
   let suiteMenuOpen = false;
   let burnEnabled = true;
   let jobQuery = '';
+  let selectedDisc = 'ALL';
   let archiveIdx = 0;
+  let autoStreamOn = false;
+  let streamTimer = null;
 
-  const LEADERS_ARCHIVE = [
-    { disc: 'World Leaders', name: 'John Dramani Mahama', era: 'President of Ghana (Current)', bio: 'Leading national economic modernization, 24-hour industrial growth, infrastructure renewal, and regional diplomacy.' },
-    { disc: 'Pan-African Pioneers', name: 'Osagyefo Dr. Kwame Nkrumah', era: '1909–1972 • First President of Ghana', bio: 'Led Ghana to independence in 1957 and championed continental unity, hydroelectric industrialization, and African self-reliance.' },
-    { disc: 'Music & Culture', name: 'Dr. Ephraim Amu', era: '1899–1995 • Master Composer & Educator', bio: 'Pioneered Ghanaian choral musicology, indigenous instrumentation, and cultural education.' },
-    { disc: 'Mathematical Physics', name: 'Prof. Francis Allotey', era: '1932–2017 • Mathematical Physicist', bio: 'Formulated the Allotey Formalism in soft X-ray spectroscopy and championed computer science education across Africa.' },
-    { disc: 'Pure Mathematics', name: 'Bernhard Riemann', era: '1826–1866 • Mathematician', bio: 'Developed Riemannian geometry and formulated the 1859 Riemann Hypothesis on the distribution of prime numbers.' }
+  const GLOBAL_ARCHIVE = [
+    { disc: 'WORLD_LEADERS', tag: 'World Leaders • Present', name: 'John Dramani Mahama', era: 'President of Ghana (Current) • West Africa', contrib: '24-Hour Economic Modernization & Regional Integration', bio: 'Leading Ghana’s infrastructure renewal, agricultural value-chain expansion, digital modernization, and West African diplomatic cooperation.' },
+    { disc: 'WORLD_LEADERS', tag: 'World Leaders • Past', name: 'Osagyefo Dr. Kwame Nkrumah', era: '1909–1972 • First President of Ghana', contrib: 'Pan-African Unity & Hydro-Industrialization', bio: 'Led Ghana to independence in 1957, championed African continental unity, founded key national universities, and spearheaded the Akosombo hydroelectric project.' },
+    { disc: 'WORLD_LEADERS', tag: 'World Leaders • Past', name: 'Nelson Rolihlahla Mandela', era: '1918–2013 • First Democratic President of South Africa', contrib: 'Human Rights, Reconciliation & Constitutional Democracy', bio: 'Dismantled apartheid through decades of sacrifice, establishing a model of peaceful reconciliation and human dignity for humanity.' },
+    { disc: 'WORLD_LEADERS', tag: 'World Leaders • Present', name: 'Luiz Inácio Lula da Silva', era: 'President of Brazil (Current) • South America', contrib: 'Amazon Biosphere Protection & Global South Cooperation', bio: 'Championing poverty reduction, rainforest preservation, renewable biofuels, and equitable Global South development.' },
+    { disc: 'PHYSICS_MATH', tag: 'Scholars • Mathematical Physics', name: 'Prof. Francis Kofi Ampenyin Allotey', era: '1932–2017 • Ghana', contrib: 'The Allotey Formalism in Soft X-Ray Spectroscopy', bio: 'Pioneered theoretical physics and computer science education across Africa, establishing mathematical modeling frameworks used globally.' },
+    { disc: 'PHYSICS_MATH', tag: 'Scholars • Pure Mathematics', name: 'Bernhard Riemann', era: '1826–1866 • Germany', contrib: 'Riemannian Geometry & The Riemann Hypothesis', bio: 'Created the geometric foundation used in Einstein’s General Relativity and formulated the famous 1859 hypothesis on prime numbers.' },
+    { disc: 'PHYSICS_MATH', tag: 'Scholars • Theoretical Physics', name: 'Albert Einstein', era: '1879–1955 • Germany / USA', contrib: 'Special & General Relativity and Photoelectric Effect', bio: 'Transformed humanity’s understanding of spacetime, gravitation, energy-mass equivalence (E=mc²), and quantum light.' },
+    { disc: 'PHYSICS_MATH', tag: 'Scholars • Mathematics & Computing', name: 'Katherine Johnson', era: '1918–2020 • USA', contrib: 'Orbital Mechanics & Crewed Spaceflight Navigation', bio: 'Calculated exact orbital trajectories for early human spaceflights and Apollo moon missions, advancing aerospace mathematics.' },
+    { disc: 'ENGINEERING_AI', tag: 'Scholars • Computing & Algorithms', name: 'Muhammad ibn Musa al-Khwarizmi', era: 'c. 780–850 • Baghdad (House of Wisdom)', contrib: 'Foundations of Algebra & Algorithmic Computation', bio: 'Authored the foundational treatise on algebra (Al-Jabr) and introduced systematic algorithmic problem-solving to global mathematics.' },
+    { disc: 'ENGINEERING_AI', tag: 'Scholars • Modern Edge & Space Systems', name: 'Dr. Thomas Mensah', era: '1950–2024 • Kumasi, Ghana / USA', contrib: 'Fiber-Optic Manufacturing & High-Speed Waveguides', bio: 'Pioneered high-speed fiber-optic drawing techniques that enabled modern global broadband internet and high-speed communications.' },
+    { disc: 'MEDICINE_LIFE', tag: 'Scholars • Medicine & Chemistry', name: 'Tu Youyou', era: 'Born 1930 • China (Nobel Laureate)', contrib: 'Discovery of Artemisinin Antimalarial Therapy', bio: 'Combined traditional botanical knowledge with modern chemistry to discover artemisinin, saving millions of lives across Africa and Asia.' },
+    { disc: 'CULTURE_HUMANITIES', tag: 'Scholars • Musicology & Heritage', name: 'Dr. Ephraim Amu', era: '1899–1995 • Peki, Volta / Ghana', contrib: 'African Musicology, Indigenous Organology & Education', bio: 'Composed timeless choral works including "Yen Ara Asase Ni" and elevated indigenous African rhythms and instruments in academic scholarship.' }
   ];
 
   const GLOBAL_JOBS = [
@@ -35,8 +45,21 @@
   ];
 
   const directLog = [
-    { ts: new Date().toISOString().slice(11, 19) + 'Z', text: '🔒 [AES-256-GCM] Direct P2P channel ready (15s Auto-Burn RAM • 0B Disk).' }
+    { ts: new Date().toISOString().slice(11, 19) + 'Z', text: '🔒 [AES-256-GCM] Direct P2P & Historical Broadcast active (0B Disk).' }
   ];
+
+  function getArchiveList() {
+    if (selectedDisc === 'ALL') return GLOBAL_ARCHIVE;
+    return GLOBAL_ARCHIVE.filter(x => x.disc === selectedDisc);
+  }
+
+  function stopAutoStream() {
+    autoStreamOn = false;
+    if (streamTimer) { clearTimeout(streamTimer); streamTimer = null; }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
 
   function saveCv() {
     try { localStorage.setItem(CV_KEY, JSON.stringify(cvProfile)); } catch (e) {}
@@ -57,9 +80,63 @@
   };
 
   window.dirSelectTab = function (tab) {
+    if (tab !== 'ARCHIVE') stopAutoStream();
     activeTab = tab;
     suiteMenuOpen = false;
     window.renderDirectConsole();
+  };
+
+  window.dirSetDisc = function (disc) {
+    selectedDisc = disc;
+    archiveIdx = 0;
+    window.renderDirectConsole();
+    if (autoStreamOn) window.dirPlayArchiveStream(true);
+  };
+
+  window.dirNextLeader = function (step) {
+    const list = getArchiveList();
+    if (!list.length) return;
+    archiveIdx = (archiveIdx + step + list.length) % list.length;
+    window.renderDirectConsole();
+    if (autoStreamOn) window.dirPlayArchiveStream(true);
+  };
+
+  window.dirPlayArchiveStream = function (autoAdvance) {
+    const scr = document.getElementById('activeScreen');
+    if (!scr || !document.getElementById('zmlDirectOfficial')) { stopAutoStream(); return; }
+    const list = getArchiveList();
+    const item = list[archiveIdx % list.length];
+    if (!item) return;
+
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(`${item.name}. ${item.era}. Contribution: ${item.contrib}. ${item.bio}`);
+        u.lang = 'en-GH';
+        u.rate = 0.96;
+        u.onend = function () {
+          if (autoStreamOn && autoAdvance) {
+            streamTimer = setTimeout(() => {
+              archiveIdx = (archiveIdx + 1) % list.length;
+              window.renderDirectConsole();
+              window.dirPlayArchiveStream(true);
+            }, 1400);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  };
+
+  window.dirToggleAutoStream = function () {
+    if (autoStreamOn) {
+      stopAutoStream();
+      window.renderDirectConsole();
+      return;
+    }
+    autoStreamOn = true;
+    window.renderDirectConsole();
+    window.dirPlayArchiveStream(true);
   };
 
   window.dirToggleBurn = function () {
@@ -102,22 +179,6 @@
     URL.revokeObjectURL(a.href);
   };
 
-  window.dirNextLeader = function (step) {
-    archiveIdx = (archiveIdx + step + LEADERS_ARCHIVE.length) % LEADERS_ARCHIVE.length;
-    window.renderDirectConsole();
-  };
-
-  window.dirNarrateLeader = function () {
-    const item = LEADERS_ARCHIVE[archiveIdx];
-    if (!item || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(`${item.name}. ${item.era}. ${item.bio}`);
-      u.lang = 'en-GH';
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
-  };
-
   function postDirectLog(text) {
     const entry = { id: Date.now() + Math.random(), ts: new Date().toISOString().slice(11, 19) + 'Z', text };
     directLog.unshift(entry);
@@ -150,7 +211,7 @@
   function renderLogStrip() {
     const box = document.getElementById('dirEphemeralFeed');
     if (!box) return;
-    box.innerHTML = directLog.slice(0, 3).map(m => `
+    box.innerHTML = directLog.slice(0, 2).map(m => `
       <div style="font-size:11px;color:#cbd5e1;padding:5px 8px;background:#070d19;border-left:2px solid #10b981;border-radius:6px;">
         <span style="color:#64748b;font-family:monospace;font-size:9.5px;">[${m.ts}]</span> ${m.text}
       </div>
@@ -180,58 +241,93 @@
     if (!scr) return;
     const hash = await sha256Short(JSON.stringify(cvProfile));
     const trustPct = Math.round((cvProfile.endorsements / K_TRUST) * 100);
-    const leader = LEADERS_ARCHIVE[archiveIdx];
+    const list = getArchiveList();
+    const cur = list[archiveIdx % list.length] || GLOBAL_ARCHIVE[0];
 
     scr.innerHTML = `
       <div id="zmlDirectOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;display:flex;flex-direction:column;gap:10px;">
         <style>
-          #zmlDirectOfficial button {
+          #zmlDirectOfficial button, #zmlDirectOfficial select {
             min-height: 34px !important;
             border-radius: 9px !important;
             font-size: 11px !important;
-            white-space: nowrap !important;
           }
         </style>
 
-        <!-- 1. Clean 2-Button Header with Collapsible Dropdown Menu -->
+        <!-- 1. Clean 2-Button Header with Dropdown Drawer -->
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="min-width:0;">
-            <div style="font-size:15px;font-weight:800;letter-spacing:-0.2px;">💼 ZorMeLo Direct</div>
-            <div style="font-size:10px;color:#38bdf8;">Executive &amp; Career Suite • ISO 18004/4217 • 0B Disk</div>
+            <div style="font-size:15px;font-weight:800;">💼 ZorMeLo Direct</div>
+            <div style="font-size:10px;color:#38bdf8;">Global Scholars, World Leaders &amp; Career Suite • 0B Disk</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <button type="button" onclick="window.dirToggleSuiteMenu()" style="background:${suiteMenuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:800;">
               📂 Menu ${suiteMenuOpen ? '▴' : '▾'}
             </button>
-            <button type="button" onclick="if('speechSynthesis' in window)window.speechSynthesis.cancel();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="stopAutoStream();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:700;">◀ Back</button>
           </div>
         </div>
 
-        <!-- 2. Collapsible Dropdown Drawer (Replaces Clustered Button Rows) -->
+        <!-- 2. Collapsible Dropdown Drawer -->
         ${suiteMenuOpen ? `
           <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
-            <div style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:0.4px;">EXECUTIVE WORKSPACE SECTIONS</div>
+            <div style="font-size:10px;font-weight:800;color:#38bdf8;">WORKSPACES &amp; SECURITY CONTROLS</div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-              <button type="button" onclick="window.dirSelectTab('JOBS')" style="background:${activeTab === 'JOBS' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🌐 Global Jobs</button>
-              <button type="button" onclick="window.dirSelectTab('CV')" style="background:${activeTab === 'CV' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🪪 Verified CV</button>
-              <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="background:${activeTab === 'ARCHIVE' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🏛️ Archive</button>
+              <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="background:${activeTab === 'ARCHIVE' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🏛️ Scholars</button>
+              <button type="button" onclick="window.dirSelectTab('JOBS')" style="background:${activeTab === 'JOBS' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🌐 Jobs</button>
+              <button type="button" onclick="window.dirSelectTab('CV')" style="background:${activeTab === 'CV' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🪪 CV</button>
             </div>
-            <div style="font-size:10px;font-weight:800;color:#34d399;letter-spacing:0.4px;">SECURITY &amp; SESSION CONTROLS</div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-              <button type="button" onclick="window.dirToggleBurn()" style="background:${burnEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🔥 15s Auto-Burn: ${burnEnabled ? 'ON' : 'OFF'}</button>
+              <button type="button" onclick="window.dirToggleBurn()" style="background:${burnEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🔥 15s Burn: ${burnEnabled ? 'ON' : 'OFF'}</button>
               <button type="button" onclick="window.dirExportCv()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">⬇️ Export CV JSON</button>
             </div>
           </div>
         ` : ''}
 
-        <!-- 3. Single Clean 3-Tab Navigation Bar -->
+        <!-- 3. Clean 3-Tab Switcher -->
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#0b1324;padding:4px;border-radius:11px;border:1px solid #1e293b;">
+          <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="background:${activeTab === 'ARCHIVE' ? '#0284c7' : 'transparent'};color:${activeTab === 'ARCHIVE' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🏛️ Scholars &amp; Leaders</button>
           <button type="button" onclick="window.dirSelectTab('JOBS')" style="background:${activeTab === 'JOBS' ? '#0284c7' : 'transparent'};color:${activeTab === 'JOBS' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🌐 Global Jobs</button>
           <button type="button" onclick="window.dirSelectTab('CV')" style="background:${activeTab === 'CV' ? '#0284c7' : 'transparent'};color:${activeTab === 'CV' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🪪 Verified CV</button>
-          <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="background:${activeTab === 'ARCHIVE' ? '#0284c7' : 'transparent'};color:${activeTab === 'ARCHIVE' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🏛️ Leaders (${LEADERS_ARCHIVE.length})</button>
         </div>
 
-        <!-- 4. Active Workspace Content (1 Clean Section at a Time) -->
+        <!-- 4A. GLOBAL SCHOLARS & WORLD LEADERS HISTORICAL STREAM -->
+        ${activeTab === 'ARCHIVE' ? `
+          <div style="background:radial-gradient(circle at top right,#0f2942 0%,#0b1324 75%);border:1px solid #1e293b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <select onchange="window.dirSetDisc(this.value)" style="flex:1;background:#020617;color:#38bdf8;border:1px solid #334155;padding:5px 8px;font-weight:800;">
+                <option value="ALL" ${selectedDisc === 'ALL' ? 'selected' : ''}>🌍 All Global Scholars &amp; Leaders (${GLOBAL_ARCHIVE.length})</option>
+                <option value="WORLD_LEADERS" ${selectedDisc === 'WORLD_LEADERS' ? 'selected' : ''}>👑 World Leaders (Past &amp; Present)</option>
+                <option value="PHYSICS_MATH" ${selectedDisc === 'PHYSICS_MATH' ? 'selected' : ''}>🔭 Physics &amp; Mathematics</option>
+                <option value="ENGINEERING_AI" ${selectedDisc === 'ENGINEERING_AI' ? 'selected' : ''}>⚙️ Engineering &amp; Computing</option>
+                <option value="MEDICINE_LIFE" ${selectedDisc === 'MEDICINE_LIFE' ? 'selected' : ''}>🧬 Medicine &amp; Life Sciences</option>
+                <option value="CULTURE_HUMANITIES" ${selectedDisc === 'CULTURE_HUMANITIES' ? 'selected' : ''}>🎼 Musicology &amp; Culture</option>
+              </select>
+              <span style="font-size:10.5px;color:#34d399;font-weight:800;white-space:nowrap;">${(archiveIdx % list.length) + 1} / ${list.length}</span>
+            </div>
+
+            <div style="background:#070d19;border:1px solid #243454;border-radius:11px;padding:12px;">
+              <div style="font-size:10px;font-weight:800;color:#fbbf24;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">${cur.tag}</div>
+              <div style="font-size:16px;font-weight:800;color:#ffffff;margin-bottom:2px;">${cur.name}</div>
+              <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:8px;">${cur.era}</div>
+
+              <div style="background:#0f172a;border-left:3px solid #10b981;padding:6px 9px;border-radius:6px;margin-bottom:8px;">
+                <div style="font-size:9.5px;font-weight:800;color:#34d399;">CONTRIBUTION TO HUMANITY</div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">${cur.contrib}</div>
+              </div>
+
+              <div style="font-size:12px;color:#cbd5e1;line-height:1.5;">${cur.bio}</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+              <button type="button" onclick="window.dirNextLeader(-1)" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">◀ Prev</button>
+              <button type="button" onclick="window.dirToggleAutoStream()" style="background:${autoStreamOn ? '#b91c1c' : '#10b981'};color:${autoStreamOn ? '#fff' : '#042f2e'};border:none;font-weight:800;">${autoStreamOn ? '⏹️ Stop Stream' : '▶️ Auto-Stream'}</button>
+              <button type="button" onclick="window.dirNextLeader(1)" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">Next ▶</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- 4B. GLOBAL JOBS -->
         ${activeTab === 'JOBS' ? `
           <div style="display:flex;flex-direction:column;gap:10px;">
             <input type="text" value="${jobQuery}" oninput="window.dirFilterJobs(this.value)" placeholder="Search global contracts, roles, locations..."
@@ -240,6 +336,7 @@
           </div>
         ` : ''}
 
+        <!-- 4C. ISO 18004 VERIFIED CV -->
         ${activeTab === 'CV' ? `
           <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -252,23 +349,6 @@
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
               <button type="button" onclick="window.dirSaveCv()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">✓ Sign &amp; Hash CV</button>
               <button type="button" onclick="window.dirExportCv()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:800;">⬇️ Export JSON</button>
-            </div>
-          </div>
-        ` : ''}
-
-        ${activeTab === 'ARCHIVE' ? `
-          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:10px;font-weight:800;color:#fbbf24;text-transform:uppercase;">${leader.disc}</span>
-              <span style="font-size:10px;color:#34d399;font-weight:700;">Record ${archiveIdx + 1} / ${LEADERS_ARCHIVE.length}</span>
-            </div>
-            <div style="font-size:14.5px;font-weight:800;color:#f8fafc;">${leader.name}</div>
-            <div style="font-size:11px;color:#38bdf8;font-weight:700;">${leader.era}</div>
-            <div style="font-size:12px;color:#e2e8f0;line-height:1.45;">${leader.bio}</div>
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px;">
-              <button type="button" onclick="window.dirNextLeader(-1)" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">◀ Prev</button>
-              <button type="button" onclick="window.dirNarrateLeader()" style="background:#0284c7;color:#fff;border:none;font-weight:800;">🔊 Bio</button>
-              <button type="button" onclick="window.dirNextLeader(1)" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">Next ▶</button>
             </div>
           </div>
         ` : ''}
