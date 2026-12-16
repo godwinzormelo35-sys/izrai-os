@@ -10,7 +10,7 @@
 
   function saveStageVideos(list) {
     localStorage.setItem('zml_stage_videos', JSON.stringify(list.slice(0, 30)));
-    renderTikTokStage();
+    renderStreamTalkStage();
   }
 
   window.stPrevStream = function () {
@@ -96,7 +96,7 @@
     }
   }
 
-  function renderTikTokStage() {
+  function renderStreamTalkStage() {
     const screen = document.getElementById('activeScreen');
     if (!screen) return;
 
@@ -104,7 +104,7 @@
     if (screen.innerText.includes('ZorMeLo Tube') && !screen.innerText.includes('StreamTalk')) {
       return;
     }
-    if (!screen.innerText.includes('StreamTalk') && screen.dataset.zmlTiktok !== '1') return;
+    if (!screen.innerText.includes('StreamTalk') && screen.dataset.zmlStreamTalk !== '1') return;
 
     const list = getStageVideos();
     const current = list[feedIdx] || {
@@ -113,8 +113,8 @@
     };
     const votes = (document.getElementById('stVotes') && document.getElementById('stVotes').textContent) || '128';
 
-    if (screen.dataset.zmlTiktok !== '1') {
-      screen.dataset.zmlTiktok = '1';
+    if (screen.dataset.zmlStreamTalk !== '1') {
+      screen.dataset.zmlStreamTalk = '1';
       screen.innerHTML = `
         <div id="ttStageShell" style="position:relative;width:100%;height:78vh;min-height:480px;max-height:760px;background:radial-gradient(circle at 30% 20%,#0f2942 0%,#050914 75%);border-radius:16px;overflow:hidden;border:1px solid #1e293b;user-select:none;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
           <!-- Full-Screen Vertical Video Layer -->
@@ -145,7 +145,7 @@
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Double-tap video to Vote • Tap + to Post</div>
           </div>
 
-          <!-- TikTok Floating Right Action Rail -->
+          <!-- StreamTalk Floating Right Action Rail -->
           <div style="position:absolute;right:10px;bottom:86px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:4;">
             <button type="button" onclick="window.stVoteStage()" style="background:rgba(15,23,42,0.75);border:1px solid #334155;color:#f8fafc;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;">
               <span style="font-size:16px;line-height:1;">❤️</span>
@@ -192,7 +192,7 @@
         <div id="zmlStageVideoQueue" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
       `;
 
-      // Bind Touch Swipe Up / Down Gestures (TikTok navigation)
+      // Bind Touch Swipe Up / Down Gestures (StreamTalk navigation)
       const shell = document.getElementById('ttStageShell');
       let startY = 0;
       shell.addEventListener('touchstart', e => {
@@ -230,10 +230,10 @@
     if (list[i]) {
       feedIdx = i;
       playStageVideo(list[i]);
-      renderTikTokStage();
+      renderStreamTalkStage();
     }
   };
 
-  new MutationObserver(renderTikTokStage).observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(renderTikTokStage, 150);
+  new MutationObserver(renderStreamTalkStage).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(renderStreamTalkStage, 150);
 })();
