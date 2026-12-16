@@ -58,6 +58,8 @@
   let pillarIdx = 0;
   let speedIdx = 0;
   let theaterMode = false;
+  let superHdOn = true;
+  let smartFill = false;
   let ccEnabled = true;
   let autoNext = true;
   let loopTrack = false;
@@ -157,6 +159,24 @@
 
   window.tubeCycleSpeed = function () {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
+    window.renderTubeConsole();
+  };
+
+  
+  window.tubeApplyVideoOptics = function () {
+    const vid = document.getElementById("tubeVideoPlayer");
+    if (!vid || vid.tagName !== "VIDEO") return;
+    vid.style.objectFit = smartFill ? "cover" : "contain";
+    vid.style.filter = superHdOn ? "url(#zmlSuperHdFilter) contrast(1.08) saturate(1.14) brightness(1.03)" : "none";
+  };
+
+  window.tubeToggleSuperHd = function () {
+    superHdOn = !superHdOn;
+    window.renderTubeConsole();
+  };
+
+  window.tubeToggleSmartFill = function () {
+    smartFill = !smartFill;
     window.renderTubeConsole();
   };
 
@@ -358,7 +378,8 @@
       vid.style.width = '100%';
       vid.style.height = 'auto';
       vid.style.maxHeight = theaterMode ? '88vh' : (isPortrait ? '74vh' : '52vh');
-      vid.style.objectFit = 'contain';
+      vid.style.objectFit = smartFill ? 'cover' : 'contain';
+      window.tubeApplyVideoOptics();
       const badge = document.getElementById('tubeIsoBadge');
       if (badge) badge.textContent = `● ISO 23008 • ${w}×${h} (${isPortrait ? 'Portrait' : 'Landscape'})`;
     };
@@ -385,6 +406,13 @@
 
     scr.innerHTML = `
       <div id="zmlTubeOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
+        <svg width="0" height="0" style="position:absolute;pointer-events:none;">
+          <defs>
+            <filter id="zmlSuperHdFilter">
+              <feConvolveMatrix order="3" kernelMatrix="0 -0.35 0 -0.35 2.4 -0.35 0 -0.35 0" preserveAlpha="true"/>
+            </filter>
+          </defs>
+        </svg>
         <style>
           #zmlTubeOfficial button, #zmlTubeOfficial label {
             min-height: 32px !important;
@@ -433,13 +461,13 @@
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
               <button type="button" onclick="window.tubeCycleSpeed()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">⏩ ${SPEEDS[speedIdx]}×</button>
-              <button type="button" onclick="window.tubeToggleTheater()" style="background:${theaterMode ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🖥️ Wide</button>
+              <button type="button" onclick="window.tubeToggleSmartFill()" style="background:${smartFill ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">📐 ${smartFill ? 'Fill' : 'Auto-Fit'}</button>
               <button type="button" onclick="window.tubeToggleCC()" style="background:${ccEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">💬 CC</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px;">
               <button type="button" onclick="window.tubeToggleAutoNext()" style="background:${autoNext ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">⏭️ Auto: ${autoNext ? 'ON' : 'OFF'}</button>
               <button type="button" onclick="window.tubeToggleLoop()" style="background:${loopTrack ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🔁 Loop: ${loopTrack ? 'ON' : 'OFF'}</button>
-              <button type="button" onclick="window.tubeTriggerPiP()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">🪟 Mini PiP</button>
+              <button type="button" onclick="window.tubeToggleSuperHd()" style="background:${superHdOn ? '#10b981' : '#162033'};color:${superHdOn ? '#042f2e' : '#fff'};border:1px solid #2d3b55;font-weight:800;">✨ Super HD</button>
             </div>
           </div>
         ` : ''}
@@ -517,6 +545,7 @@
     `;
 
     bindMediaElement();
+    window.tubeApplyVideoOptics();
     if (activeItem && activeItem.src && activeItem.isAudio) startAudioVisualizer();
   };
 
