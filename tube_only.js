@@ -1,9 +1,9 @@
 (function () {
-  const CHANNELS = ['WORLD', 'AFRICA', 'ASIA', 'AMERICA', 'EUROPE', 'POETRY', 'INTERSCHOOL'];
+  const CHANNELS = ['WORLD', 'AFRICA', 'ASIA', 'AMERICA', 'EUROPE', 'POETRY', 'INTERSCHOOL', 'LIVE_MUSIC'];
   const PILLARS = [
-    { name: 'PILLAR 1 • LIVE TELEMETRY & EDGE BROADCAST', desc: 'Real-time WebP video & audio stream synchronized across CoRe7 nodes.', bitrate: '1.4 Mbps WebP-Stream' },
-    { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING EXHIBITION', desc: 'Interactive hardware schematics, IZRAi-ZUF physics, and live field demonstrations.', bitrate: '980 kbps Adaptive' },
-    { name: 'PILLAR 3 • SOVEREIGN CREATOR & GLOBAL STAGE', desc: 'Zero-disk creator broadcasts with instant Paystack/MoMo settlement rail (API-10).', bitrate: '1.2 Mbps Low-Latency' }
+    { name: 'PILLAR 1 • LIVE VIDEO & ARTIST BROADCAST', desc: 'ISO/IEC 23008 adaptive video & live artist audio across CoRe7 nodes.' },
+    { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING STAGE', desc: 'IZRAi-ZUF demonstrations, hardware telemetry, and field lectures.' },
+    { name: 'PILLAR 3 • SOVEREIGN CREATOR & LIVE MUSIC HUB', desc: 'Direct artist streaming with zero-disk RAM delivery and GHS (₵) support.' }
   ];
   const SPEEDS = [1.0, 1.25, 1.5, 2.0, 0.75];
 
@@ -12,51 +12,53 @@
   let speedIdx = 0;
   let theaterMode = false;
   let ccEnabled = true;
+  let menuOpen = false;
+  let liveMusicMode = false;
 
   const tubeQueue = [
     {
       id: 201,
-      channel: 'AFRICA',
-      title: 'South Dayi & Volta Basin Solar Mesh Field Report',
+      channel: 'LIVE_MUSIC',
+      title: 'Volta & South Dayi Live Acoustic / Highlife Session',
+      artist: '@southdayi_live_stage',
       src: '',
-      duration: 'LIVE • 0B RAM',
-      pillar: 'Pillar 1'
+      isAudio: true,
+      duration: 'LIVE AUDIO • 0B RAM'
     },
     {
       id: 202,
-      channel: 'WORLD',
-      title: 'IZRAi-ZUF Engine Constant K=10 Optical & Physics Demo',
+      channel: 'AFRICA',
+      title: 'South Dayi Solar Mesh Field Broadcast',
+      artist: '@core7_node',
       src: '',
-      duration: '04:18 • Adaptive',
-      pillar: 'Pillar 2'
+      isAudio: false,
+      duration: 'ISO 23008 • 0B RAM'
     }
   ];
 
   let activeItem = tubeQueue[0];
 
+  window.tubeToggleMenu = function () {
+    menuOpen = !menuOpen;
+    window.renderTubeConsole();
+  };
+
+  window.tubeToggleLiveMusic = function () {
+    liveMusicMode = !liveMusicMode;
+    if (liveMusicMode) activeChannel = 'LIVE_MUSIC';
+    window.renderTubeConsole();
+  };
+
   window.tubeSetChannel = function (ch) {
     activeChannel = ch;
-    CHANNELS.forEach(c => {
-      const btn = document.getElementById('tubeCh_' + c);
-      if (btn) {
-        btn.style.background = c === ch ? '#0284c7' : '#162033';
-        btn.style.color = c === ch ? '#ffffff' : '#cbd5e1';
-      }
-    });
-    renderTubePlaylist();
+    liveMusicMode = (ch === 'LIVE_MUSIC');
+    menuOpen = false;
+    window.renderTubeConsole();
   };
 
   window.tubeCyclePillar = function () {
     pillarIdx = (pillarIdx + 1) % PILLARS.length;
-    const p = PILLARS[pillarIdx];
-    const numEl = document.getElementById('tubePillarNum');
-    const titleEl = document.getElementById('tubePillarTitle');
-    const descEl = document.getElementById('tubePillarDesc');
-    const bitEl = document.getElementById('tubeBitrateBadge');
-    if (numEl) numEl.textContent = String(pillarIdx + 1);
-    if (titleEl) titleEl.textContent = p.name;
-    if (descEl) descEl.textContent = p.desc;
-    if (bitEl) bitEl.textContent = p.bitrate;
+    window.renderTubeConsole();
   };
 
   window.tubeCycleSpeed = function () {
@@ -71,58 +73,49 @@
   window.tubeToggleTheater = function () {
     theaterMode = !theaterMode;
     const vid = document.getElementById('tubeVideoPlayer');
-    if (vid) vid.style.maxHeight = theaterMode ? '340px' : '210px';
-    const btn = document.getElementById('tubeTheaterBtn');
-    if (btn) {
-      btn.style.background = theaterMode ? '#0284c7' : '#162033';
-      btn.style.color = theaterMode ? '#ffffff' : '#cbd5e1';
+    if (vid && vid.videoHeight) {
+      const isPortrait = vid.videoHeight > vid.videoWidth;
+      vid.style.maxHeight = theaterMode ? '88vh' : (isPortrait ? '74vh' : '52vh');
     }
+    window.renderTubeConsole();
   };
 
   window.tubeToggleCC = function () {
     ccEnabled = !ccEnabled;
-    const cc = document.getElementById('tubeCcStrip');
-    if (cc) cc.style.display = ccEnabled ? 'block' : 'none';
-  };
-
-  window.tubeTogglePiP = async function () {
-    const vid = document.getElementById('tubeVideoPlayer');
-    if (vid && document.pictureInPictureEnabled && vid.src) {
-      try {
-        if (document.pictureInPictureElement) await document.exitPictureInPicture();
-        else await vid.requestPictureInPicture();
-      } catch (e) {}
-    } else {
-      alert('Load a video stream first to use Picture-in-Picture.');
-    }
+    window.renderTubeConsole();
   };
 
   window.tubeLoadMedia = function (file) {
     if (!file) return;
     const url = URL.createObjectURL(file);
+    const isAudio = file.type.startsWith('audio/');
     const item = {
       id: Date.now(),
-      channel: activeChannel,
+      channel: isAudio ? 'LIVE_MUSIC' : activeChannel,
       title: file.name,
+      artist: '@core7_artist',
       src: url,
-      duration: 'LOCAL RAM • 0B DISK',
-      pillar: `Pillar ${pillarIdx + 1}`
+      isAudio,
+      duration: isAudio ? 'LIVE AUDIO • 0B RAM' : 'LOCAL VIDEO • 0B RAM'
     };
+    if (isAudio) liveMusicMode = true;
     tubeQueue.unshift(item);
     window.tubePlayItem(item.id);
   };
 
   window.tubeAddUrl = function () {
-    const url = prompt('Enter Video or Audio Stream URL (https://...mp4 / .webm / .mp3):');
+    const url = prompt('Enter Video or Live Music Stream URL (https://...mp4 / .mp3 / .m3u8):');
     if (!url || !url.trim()) return;
-    const title = prompt('Enter Broadcast Title:', 'CoRe7 Edge Media Stream') || 'CoRe7 Edge Media Stream';
+    const title = prompt('Enter Broadcast or Track Title:', 'Live Artist Stream') || 'Live Artist Stream';
+    const isAudio = /\.(mp3|ogg|wav|aac|flac)(\?|$)/i.test(url.trim()) || liveMusicMode;
     const item = {
       id: Date.now(),
-      channel: activeChannel,
+      channel: isAudio ? 'LIVE_MUSIC' : activeChannel,
       title: title.trim(),
+      artist: '@live_stage',
       src: url.trim(),
-      duration: 'STREAM • LIVE',
-      pillar: `Pillar ${pillarIdx + 1}`
+      isAudio,
+      duration: 'LIVE STREAM • 0B RAM'
     };
     tubeQueue.unshift(item);
     window.tubePlayItem(item.id);
@@ -132,35 +125,8 @@
     const item = tubeQueue.find(x => x.id === id);
     if (!item) return;
     activeItem = item;
-    const vid = document.getElementById('tubeVideoPlayer');
-    const ph = document.getElementById('tubeStagePlaceholder');
-    const tEl = document.getElementById('tubeActiveTitle');
-    if (tEl) tEl.textContent = item.title;
-
-    if (vid && item.src) {
-      vid.onloadedmetadata = function () {
-        const w = vid.videoWidth || 16;
-        const h = vid.videoHeight || 9;
-        const isPortrait = h > w;
-        vid.style.aspectRatio = w + " / " + h;
-        vid.style.width = "100%";
-        vid.style.height = "auto";
-        vid.style.maxHeight = theaterMode ? "86vh" : (isPortrait ? "72vh" : "46vh");
-        vid.style.objectFit = "contain";
-        const badge = document.getElementById("tubeBitrateBadge");
-        if (badge) badge.textContent = `● ISO 23008 • ${w}×${h} (${isPortrait ? "Portrait" : "Landscape"})`;
-      };
-      vid.src = item.src;
-      vid.style.display = 'block';
-      vid.playbackRate = SPEEDS[speedIdx];
-      vid.play().catch(() => {});
-      if (ph) ph.style.display = 'none';
-    } else if (vid && ph) {
-      vid.pause();
-      vid.style.display = 'none';
-      ph.style.display = 'flex';
-    }
-    renderTubePlaylist();
+    liveMusicMode = Boolean(item.isAudio);
+    window.renderTubeConsole();
   };
 
   window.tubeDeleteItem = function (id) {
@@ -168,121 +134,172 @@
     if (idx !== -1) {
       tubeQueue.splice(idx, 1);
       if (activeItem && activeItem.id === id) {
-        activeItem = tubeQueue[0] || { id: 0, channel: activeChannel, title: 'Standby Broadcast Stage', src: '', duration: '0B RAM', pillar: 'Pillar 1' };
-        window.tubePlayItem(activeItem.id);
+        activeItem = tubeQueue[0] || { id: 0, channel: 'WORLD', title: 'Standby Stage', artist: '@core7_node', src: '', isAudio: false, duration: '0B RAM' };
       }
-      renderTubePlaylist();
+      window.renderTubeConsole();
     }
   };
 
   window.tubeShareVideo = function () {
-    const title = activeItem ? activeItem.title : 'ZorMeLo Tube Broadcast';
+    const title = activeItem ? `${activeItem.title} (${activeItem.artist})` : 'ZorMeLo Tube Live Stage';
     if (navigator.share) {
       navigator.share({ title: 'ZorMeLo Tube', text: title }).catch(() => {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(title).catch(() => {});
-      alert('Broadcast title copied!');
+      alert('Stream link/title copied!');
     }
   };
 
-  function renderTubePlaylist() {
-    const listEl = document.getElementById('tubeQueueList');
-    if (!listEl) return;
-    const items = tubeQueue.filter(x => activeChannel === 'WORLD' || x.channel === activeChannel);
-    if (!items.length) {
-      listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:11px;padding:12px;">No broadcasts in ${activeChannel} yet. Tap 📁 Load File or 🔗 Stream URL above.</div>`;
-      return;
-    }
-    listEl.innerHTML = items.map(item => {
-      const isPlaying = activeItem && activeItem.id === item.id;
-      return `
-        <div style="background:#0f172a;border:1px solid ${isPlaying ? '#10b981' : '#1e293b'};border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div onclick="window.tubePlayItem(${item.id})" style="min-width:0;flex:1;cursor:pointer;">
-            <div style="font-size:11.5px;font-weight:800;color:${isPlaying ? '#34d399' : '#f8fafc'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              ${isPlaying ? '▶️' : '🎬'} ${item.title}
-            </div>
-            <div style="font-size:9.5px;color:#94a3b8;">${item.channel} • ${item.pillar} • ${item.duration}</div>
-          </div>
-          <button type="button" onclick="window.tubeDeleteItem(${item.id})" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 7px;font-size:10px;font-weight:700;">🗑️</button>
-        </div>
-      `;
-    }).join('');
+  function bindMediaElement() {
+    const vid = document.getElementById('tubeVideoPlayer');
+    if (!vid || !activeItem || !activeItem.src) return;
+    vid.onloadedmetadata = function () {
+      if (activeItem.isAudio) return;
+      const w = vid.videoWidth || 16;
+      const h = vid.videoHeight || 9;
+      const isPortrait = h > w;
+      vid.style.aspectRatio = w + ' / ' + h;
+      vid.style.width = '100%';
+      vid.style.height = 'auto';
+      vid.style.maxHeight = theaterMode ? '88vh' : (isPortrait ? '74vh' : '52vh');
+      vid.style.objectFit = 'contain';
+      const badge = document.getElementById('tubeIsoBadge');
+      if (badge) badge.textContent = `● ISO 23008 • ${w}×${h} (${isPortrait ? 'Portrait' : 'Landscape'})`;
+    };
+    vid.src = activeItem.src;
+    vid.playbackRate = SPEEDS[speedIdx];
+    vid.play().catch(() => {});
   }
 
   window.renderTubeConsole = function () {
     const scr = document.getElementById('activeScreen');
     if (!scr) return;
     const p = PILLARS[pillarIdx];
-    const chIcons = { WORLD: '🌍', AFRICA: '🦁', ASIA: '🏮', AMERICA: '🗽', EUROPE: '🏰', POETRY: '📜', INTERSCHOOL: '🏆' };
+    const items = tubeQueue.filter(x => activeChannel === 'WORLD' || x.channel === activeChannel);
 
     scr.innerHTML = `
-      <div style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
-        <!-- Header -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
-          <div>
-            <div style="font-size:14px;font-weight:800;">📺 ZorMeLo Tube</div>
-            <div style="font-size:10px;color:#38bdf8;">ISO/IEC 23008 / 639 • 3-Pillar Stage • 0B Disk</div>
-          </div>
-          <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
-        </div>
+      <div id="zmlTubeOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
+        <style>
+          #zmlTubeOfficial button, #zmlTubeOfficial label {
+            min-height: 30px !important;
+            padding: 4px 7px !important;
+            font-size: 10.5px !important;
+            white-space: nowrap !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            border-radius: 7px !important;
+          }
+        </style>
 
-        <!-- Continental & Cultural Channel Pills -->
-        <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">
-          ${CHANNELS.map(c => `
-            <button id="tubeCh_${c}" type="button" onclick="window.tubeSetChannel('${c}')"
-              style="background:${c === activeChannel ? '#0284c7' : '#162033'};color:${c === activeChannel ? '#ffffff' : '#cbd5e1'};border:1px solid #2d3b55;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:700;white-space:nowrap;flex-shrink:0;">
-              ${chIcons[c]} ${c[0] + c.slice(1).toLowerCase()}
+        <!-- Compact Single-Row Header with Dropdown Menu Trigger -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px;">
+          <div style="min-width:0;">
+            <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📺 ZorMeLo Tube • ${activeChannel.replace('_', ' ')}</div>
+            <div id="tubeIsoBadge" style="font-size:9.5px;color:#38bdf8;">● ISO 23008/639 • Pillar ${pillarIdx + 1}/3 • 0B Disk</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+            <button type="button" onclick="window.tubeToggleMenu()" style="background:${menuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
+              📂 Menu ${menuOpen ? '▴' : '▾'}
             </button>
-          `).join('')}
+            <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀</button>
+          </div>
         </div>
 
-        <!-- Broadcast Stage Card -->
-        <div style="background:#090d16;border:1px solid #1e293b;border-radius:12px;padding:9px;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <span id="tubeBitrateBadge" style="font-size:10px;font-weight:800;color:#10b981;">● ${p.bitrate}</span>
-            <button type="button" onclick="window.tubeToggleCC()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:6px;padding:2px 7px;font-size:9.5px;font-weight:700;">ISO 639 CC</button>
+        <!-- Collapsible Dropdown Drawer (Saves Screen Space When Closed) -->
+        ${menuOpen ? `
+          <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:8px;margin-bottom:7px;">
+            <div style="font-size:9.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;">CONTINENTAL &amp; LIVE ARTIST CHANNELS</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;">
+              ${CHANNELS.map(c => `
+                <button type="button" onclick="window.tubeSetChannel('${c}')"
+                  style="background:${c === activeChannel ? '#0284c7' : '#162033'};color:${c === activeChannel ? '#fff' : '#cbd5e1'};border:1px solid #2d3b55;font-weight:700;">
+                  ${c === 'LIVE_MUSIC' ? '🎤 Live Music' : c[0] + c.slice(1).toLowerCase()}
+                </button>
+              `).join('')}
+            </div>
+            <div style="font-size:9.5px;font-weight:800;color:#34d399;margin-bottom:5px;">STAGE &amp; PLAYBACK CONTROLS</div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
+              <button type="button" onclick="window.tubeCyclePillar()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">🎭 P-${pillarIdx + 1}/3</button>
+              <button type="button" onclick="window.tubeCycleSpeed()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">⏩ <span id="tubeSpeedLbl">${SPEEDS[speedIdx]}×</span></button>
+              <button type="button" onclick="window.tubeToggleTheater()" style="background:${theaterMode ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🖥️ Wide</button>
+              <button type="button" onclick="window.tubeToggleCC()" style="background:${ccEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">💬 CC</button>
+            </div>
           </div>
+        ` : ''}
 
-          <!-- Video Player / Stage Display -->
-          <video id="tubeVideoPlayer" controls playsinline style="display:${activeItem && activeItem.src ? 'block' : 'none'};width:100%;max-height:210px;border-radius:8px;background:#000;margin-bottom:6px;"></video>
+        <!-- Spacious Video & Live Artist Stage -->
+        <div style="background:#050914;border:1px solid #1e293b;border-radius:12px;padding:7px;margin-bottom:7px;">
+          ${activeItem && activeItem.src && !activeItem.isAudio ? `
+            <video id="tubeVideoPlayer" controls playsinline style="width:100%;height:auto;max-height:${theaterMode ? '88vh' : '74vh'};object-fit:contain;border-radius:8px;background:#000;display:block;margin-bottom:6px;"></video>
+          ` : ''}
 
-          <div id="tubeStagePlaceholder" style="display:${activeItem && activeItem.src ? 'none' : 'flex'};flex-direction:column;justify-content:center;background:#0f172a;border:1px solid #1e293b;border-radius:9px;padding:12px;margin-bottom:6px;">
-            <div id="tubePillarTitle" style="font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:3px;">${p.name}</div>
-            <div id="tubeActiveTitle" style="font-size:13px;font-weight:800;color:#f8fafc;margin-bottom:4px;">${activeItem ? activeItem.title : 'Ready for Broadcast'}</div>
-            <div id="tubePillarDesc" style="font-size:11px;color:#cbd5e1;line-height:1.35;">${p.desc}</div>
-          </div>
+          ${activeItem && activeItem.src && activeItem.isAudio ? `
+            <div style="background:radial-gradient(circle at top,#064e3b 0%,#090f1e 80%);border:1px solid #10b981;border-radius:10px;padding:12px;margin-bottom:6px;text-align:center;">
+              <div style="font-size:24px;margin-bottom:4px;">🎤🎶</div>
+              <div style="font-size:13px;font-weight:800;color:#fff;">${activeItem.title}</div>
+              <div style="font-size:10.5px;color:#34d399;margin-bottom:8px;">${activeItem.artist} • Live Artist Audio Stream</div>
+              <audio id="tubeVideoPlayer" controls autoplay style="width:100%;height:34px;"></audio>
+            </div>
+          ` : ''}
 
-          <div id="tubeCcStrip" style="background:#0f172a;border-left:3px solid #10b981;padding:4px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:7px;">
-            [ISO 639 CC] Adaptive audio &amp; closed captions active • 0B Disk RAM.
-          </div>
+          ${!activeItem || !activeItem.src ? `
+            <div style="background:${liveMusicMode ? 'radial-gradient(circle at top,#064e3b 0%,#0f172a 80%)' : '#0f172a'};border:1px solid ${liveMusicMode ? '#10b981' : '#1e293b'};border-radius:9px;padding:12px;margin-bottom:6px;">
+              <div style="font-size:10.5px;font-weight:800;color:${liveMusicMode ? '#34d399' : '#38bdf8'};margin-bottom:3px;">
+                ${liveMusicMode ? '🎤 LIVE ARTIST MUSIC & AUDIO STAGE' : p.name}
+              </div>
+              <div style="font-size:13px;font-weight:800;color:#f8fafc;margin-bottom:3px;">${activeItem ? activeItem.title : 'Ready for Broadcast'}</div>
+              <div style="font-size:10.5px;color:#cbd5e1;line-height:1.35;">
+                ${liveMusicMode ? 'Stream live performances, acoustic sessions, or upload audio tracks with instant GHS (₵) fan support.' : p.desc}
+              </div>
+            </div>
+          ` : ''}
 
-          <!-- 3x2 Compact Stage Controls -->
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
-            <button type="button" onclick="window.tubeCyclePillar()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:7px;padding:6px 3px;font-size:10.5px;font-weight:700;">🎭 Pillar (<span id="tubePillarNum">${pillarIdx + 1}</span>/3)</button>
-            <button type="button" onclick="window.tubeCycleSpeed()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:7px;padding:6px 3px;font-size:10.5px;font-weight:700;">⏩ <span id="tubeSpeedLbl">1.0×</span></button>
-            <button id="tubeTheaterBtn" type="button" onclick="window.tubeToggleTheater()" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:6px 3px;font-size:10.5px;font-weight:700;">🖥️ Theater</button>
+          ${ccEnabled ? `
+            <div style="background:#0f172a;border-left:3px solid #10b981;padding:3px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:6px;">
+              [ISO 639 CC] Synchronized captions &amp; live audio metadata active.
+            </div>
+          ` : ''}
 
-            <label style="background:#10b981;color:#042f2e;border-radius:7px;padding:6px 3px;font-size:10.5px;font-weight:800;text-align:center;cursor:pointer;">
-              📁 Load File
+          <!-- Slim 1-Row Primary Media & Live Music Strip -->
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
+            <label style="background:#10b981;color:#042f2e;font-weight:800;cursor:pointer;">
+              📁 Media
               <input type="file" accept="video/*,audio/*" onchange="window.tubeLoadMedia(this.files[0])" style="display:none;">
             </label>
-            <button type="button" onclick="window.tubeAddUrl()" style="background:#0284c7;color:#ffffff;border:none;border-radius:7px;padding:6px 3px;font-size:10.5px;font-weight:800;">🔗 Stream URL</button>
-            <button type="button" onclick="window.tubeShareVideo()" style="background:#162033;color:#34d399;border:1px solid #2d3b55;border-radius:7px;padding:6px 3px;font-size:10.5px;font-weight:700;">📤 Share</button>
+            <button type="button" onclick="window.tubeAddUrl()" style="background:#0284c7;color:#fff;border:none;font-weight:800;">🔗 Stream</button>
+            <button type="button" onclick="window.tubeToggleLiveMusic()" style="background:${liveMusicMode ? '#059669' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🎤 Music</button>
+            <button type="button" onclick="window.tubeShareVideo()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">📤 Share</button>
           </div>
         </div>
 
-        <!-- Zero-Disk Broadcast Queue -->
-        <div style="font-size:10.5px;font-weight:800;color:#34d399;margin-bottom:5px;">CHANNEL BROADCAST QUEUE (0B DISK RAM)</div>
-        <div id="tubeQueueList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <!-- Compact Broadcast & Artist Track Queue -->
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${items.map(item => {
+            const isPlaying = activeItem && activeItem.id === item.id;
+            return `
+              <div style="background:#0f172a;border:1px solid ${isPlaying ? '#10b981' : '#1e293b'};border-radius:9px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div onclick="window.tubePlayItem(${item.id})" style="min-width:0;flex:1;cursor:pointer;">
+                  <div style="font-size:11.5px;font-weight:800;color:${isPlaying ? '#34d399' : '#f8fafc'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    ${item.isAudio ? '🎵' : '🎬'} ${item.title}
+                  </div>
+                  <div style="font-size:9.5px;color:#94a3b8;">${item.artist} • ${item.duration}</div>
+                </div>
+                <button type="button" onclick="window.tubeDeleteItem(${item.id})" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;font-weight:700;">🗑️</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
-    renderTubePlaylist();
+
+    bindMediaElement();
   };
 
   window.SCREENS = window.SCREENS || {};
   window.SCREENS.tube = { title: '📺 ZorMeLo Tube', html: '' };
 
-  // Strictly scoped listener: mounts ONLY when openScreen('tube') is called
   const origOpenScreen = window.openScreen;
   if (typeof origOpenScreen === 'function') {
     window.openScreen = function (k) {
