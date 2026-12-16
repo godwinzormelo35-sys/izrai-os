@@ -323,7 +323,7 @@
       (gate.querySelector('div > div') || gate).appendChild(btn);
     }
 
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen) return;
 
     if (screen.innerText.includes('ACCOUNT POTS') && !document.getElementById('vaultMonetizeBtn')) {
@@ -408,7 +408,7 @@
 // Guarantee API-11 POT & API-12 POT Render Right After API-10 POT in Admin Master Control Console
 (function () {
   function mountPot11And12Cards() {
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen || !screen.innerText.includes('Admin Master Control Console')) return;
     if (document.getElementById('zmlApiPot11Card')) return;
 

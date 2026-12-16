@@ -12,7 +12,7 @@
   }
 
   window.worldToggleProfileEdit = function () {
-    const inp = document.querySelector('#screenBody input[placeholder*="Price"], #screenBody input[type="text"]');
+    const inp = document.querySelector('#activeScreen input[placeholder*="Price"], #activeScreen input[type="text"]');
     const current = localStorage.getItem('zml_world_identity') || 'Global Edge Node';
     const next = prompt('Update World Node Identity:', current);
     if (next && next.trim()) {
@@ -26,7 +26,7 @@
     const reader = new FileReader();
     reader.onload = e => {
       localStorage.setItem('zml_world_avatar', e.target.result);
-      const img = document.querySelector('#screenBody img');
+      const img = document.querySelector('#activeScreen img');
       if (img) img.src = e.target.result;
     };
     reader.readAsDataURL(file);
@@ -64,7 +64,7 @@
   function updateMediaBadge(msg) {
     let badge = document.getElementById('worldMediaStatus');
     if (!badge) {
-      const ta = document.querySelector('#screenBody textarea');
+      const ta = document.querySelector('#activeScreen textarea');
       if (!ta) return;
       badge = document.createElement('div');
       badge.id = 'worldMediaStatus';
@@ -75,8 +75,8 @@
   }
 
   window.worldPublish = function () {
-    const ta = document.querySelector('#screenBody textarea');
-    const priceInp = document.querySelector('#screenBody input[placeholder*="Price"]');
+    const ta = document.querySelector('#activeScreen textarea');
+    const priceInp = document.querySelector('#activeScreen input[placeholder*="Price"]');
     const text = ta ? ta.value.trim() : '';
     const price = priceInp ? priceInp.value.trim() : '';
     if (!text && !pendingMedia.src) return alert('Write a broadcast message or attach a photo/video path first.');
@@ -110,7 +110,7 @@
   };
 
   function renderWorldPosts() {
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen || !screen.innerText.includes('ZorMeLo World')) return;
 
     // Inject Video Path button beside Attach Photo if missing

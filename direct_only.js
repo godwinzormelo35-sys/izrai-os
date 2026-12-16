@@ -485,15 +485,15 @@
     alert('Direct P2P Relay Mode switched (Zero-Disk E2E).');
   };
   window.dirToggleTab = function (tab) {
-    document.querySelectorAll('#screenBody [data-dir-tab]').forEach(el => {
+    document.querySelectorAll('#activeScreen [data-dir-tab]').forEach(el => {
       el.style.display = el.getAttribute('data-dir-tab') === tab ? 'block' : 'none';
     });
   };
   window.dirSendMsg = function () {
-    const inp = document.querySelector('#screenBody input[type="text"]');
+    const inp = document.querySelector('#activeScreen input[type="text"]');
     const msg = inp ? inp.value.trim() : '';
     if (!msg) return;
-    const box = document.querySelector('#screenBody .feed-item') || document.getElementById('screenBody');
+    const box = document.querySelector('#activeScreen .feed-item') || document.getElementById('activeScreen');
     if (box) {
       const p = document.createElement('div');
       p.style.cssText = 'padding:6px 10px;margin-top:6px;background:#0f172a;border-left:3px solid #38bdf8;border-radius:6px;font-size:12px;';

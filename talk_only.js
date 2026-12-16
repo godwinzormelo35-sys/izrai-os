@@ -58,7 +58,7 @@
   };
 
   function playStageVideo(src) {
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen) return;
     let vid = screen.querySelector('video');
     if (!vid) {
@@ -73,7 +73,7 @@
   }
 
   function renderStageVideos() {
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen || (!screen.innerText.includes('StreamTalk') && !screen.innerText.includes('ZorMeLo Tube'))) return;
 
     // Add Set Video Path button on StreamTalk / Tube

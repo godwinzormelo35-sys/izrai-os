@@ -505,7 +505,7 @@
   // World Save Identity & Token-Gated JSON Export
   if (typeof window.worldSaveIdentity !== 'function') {
     window.worldSaveIdentity = function () {
-      const inp = document.querySelector('#screenBody input');
+      const inp = document.querySelector('#activeScreen input');
       const val = inp ? inp.value.trim() : 'CoRe7-Node';
       localStorage.setItem('zml_world_identity', val || 'CoRe7-Node');
       alert('✔ World Node Identity saved: ' + (val || 'CoRe7-Node'));
@@ -533,7 +533,7 @@
   let lastLensWebpUrl = '';
   if (typeof window.lensSnapK10 !== 'function') {
     window.lensSnapK10 = function () {
-      const vid = document.querySelector('#screenBody video');
+      const vid = document.querySelector('#activeScreen video');
       const box = document.getElementById('lensSnapBox');
       const canvas = document.createElement('canvas');
       canvas.width = (vid && vid.videoWidth) || 640;
@@ -733,7 +733,7 @@
       hideLabels: ['Edit ID', 'Attach Photo', 'Video Path', 'Voice Input'],
       items: [
         { text: '✏️ Edit Node Identity', run: () => window.worldToggleProfileEdit && window.worldToggleProfileEdit() },
-        { text: '🖼 Attach Photo', run: () => document.querySelector('#screenBody input[type="file"]')?.click() },
+        { text: '🖼 Attach Photo', run: () => document.querySelector('#activeScreen input[type="file"]')?.click() },
         { text: '🎬 Link Video Path (URL/File)', run: () => window.worldAttachVideoPath && window.worldAttachVideoPath() },
         { text: '📤 Export World JSON', run: () => window.worldExportJson && window.worldExportJson() }
       ]
@@ -758,7 +758,7 @@
       items: [
         { text: '⭐ Vote Stage', run: () => window.stVoteStage && window.stVoteStage() },
         { text: '📶 Cycle Bitrate Quality', run: () => window.stCycleQuality && window.stCycleQuality() },
-        { text: '🎥 Load Local Video', run: () => document.querySelector('#screenBody input[type="file"]')?.click() },
+        { text: '🎥 Load Local Video', run: () => document.querySelector('#activeScreen input[type="file"]')?.click() },
         { text: '🔗 Publish Video Path (URL)', run: () => window.stLoadVideo && window.stLoadVideo(null) }
       ]
     },
@@ -767,10 +767,10 @@
       label: '▾ Tube Tools',
       hideLabels: ['Speed:', 'Load Broadcast', 'Theater View', 'Publish Video Path'],
       items: [
-        { text: '⏩ Cycle Playback Speed', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Speed:'))?.click() },
-        { text: '📺 Load Broadcast', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Load Broadcast'))?.click() },
+        { text: '⏩ Cycle Playback Speed', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('Speed:'))?.click() },
+        { text: '📺 Load Broadcast', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('Load Broadcast'))?.click() },
         { text: '🔗 Publish Video Path (URL)', run: () => window.stLoadVideo && window.stLoadVideo(null) },
-        { text: '🖥 Toggle Theater View', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Theater View'))?.click() }
+        { text: '🖥 Toggle Theater View', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('Theater View'))?.click() }
       ]
     },
     {
@@ -790,18 +790,18 @@
       label: '▾ Search Tools',
       hideLabels: ['Voice', 'Read Aloud', 'HTML', 'Word', 'JSON', 'Clear'],
       items: [
-        { text: '🎙 Voice Query Input', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.trim() === 'Voice')?.click() },
-        { text: '🔊 Read Synthesis Aloud', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Read Aloud'))?.click() },
-        { text: '⬇ Export HTML Report', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('HTML'))?.click() },
-        { text: '⬇ Export Word (.doc)', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Word'))?.click() },
-        { text: '⬇ Export JSON Data', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('JSON'))?.click() },
-        { text: '🗑 Clear Synthesis', run: () => Array.from(document.querySelectorAll('#screenBody button')).find(b => b.textContent.includes('Clear'))?.click() }
+        { text: '🎙 Voice Query Input', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.trim() === 'Voice')?.click() },
+        { text: '🔊 Read Synthesis Aloud', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('Read Aloud'))?.click() },
+        { text: '⬇ Export HTML Report', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('HTML'))?.click() },
+        { text: '⬇ Export Word (.doc)', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('Word'))?.click() },
+        { text: '⬇ Export JSON Data', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('JSON'))?.click() },
+        { text: '🗑 Clear Synthesis', run: () => Array.from(document.querySelectorAll('#activeScreen button')).find(b => b.textContent.includes('Clear'))?.click() }
       ]
     }
   ];
 
   function mountCoreDropdowns() {
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen) return;
     const cfg = CORE_MENUS.find(m => screen.innerText.includes(m.match));
     if (!cfg) return;

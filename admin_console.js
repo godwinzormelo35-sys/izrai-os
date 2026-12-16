@@ -56,7 +56,7 @@
   }
 
   function enhanceAdminControlScreen() {
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen || !screen.innerText.includes('Admin Master Control Console')) return;
 
     const vault = window.ramApiVault || [];

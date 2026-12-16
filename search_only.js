@@ -398,7 +398,7 @@
 
   function forceMountEarthSpaceExplorer() {
     ensureSpaceDb();
-    const screen = document.getElementById('screenBody');
+    const screen = document.getElementById('activeScreen');
     if (!screen) return;
     const isSearch = screen.innerText.includes('ZorMeLo Search') || !!document.getElementById('searchQueryIn') || !!document.querySelector('[placeholder*="canonical query"]');
     if (!isSearch || document.getElementById('zmlScienceMineralPanel')) return;

@@ -284,7 +284,7 @@
     try {
       if (lensStream) lensStream.getTracks().forEach(t => t.stop());
       lensStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
-      const vid = document.querySelector('#screenBody video');
+      const vid = document.querySelector('#activeScreen video');
       if (vid) { vid.srcObject = lensStream; vid.play(); }
     } catch (e) {
       alert('Camera standby: ' + e.message);
@@ -300,7 +300,7 @@
     if (lbl) lbl.textContent = modes[modeIdx];
   };
   window.lensScanQr = async function () {
-    const vid = document.querySelector('#screenBody video');
+    const vid = document.querySelector('#activeScreen video');
     if ('BarcodeDetector' in window && vid && vid.readyState >= 2) {
       try {
         const codes = await new BarcodeDetector().detect(vid);
@@ -311,7 +311,7 @@
   };
   window.lensStopCam = function () {
     if (lensStream) { lensStream.getTracks().forEach(t => t.stop()); lensStream = null; }
-    const vid = document.querySelector('#screenBody video');
+    const vid = document.querySelector('#activeScreen video');
     if (vid) vid.srcObject = null;
   };
 })();
