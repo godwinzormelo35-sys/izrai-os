@@ -316,3 +316,139 @@
     pullCloudDiscoveries();
   }, 15000);
 })();
+
+// Earth & Space Mineral Exploration + Direct openScreen('search') Hook + Cache Reset
+(function () {
+  const SPACE_MINERALS = [
+    { cat: 'SPACE', sym: 'Arm', name: 'Armalcolite (Lunar Titanium-Iron Oxide)', formula: '(Mg,Fe²⁺)Ti₂O₅', mohs: 6.0, sg: 4.64, origin: 'Moon (Mare Tranquillitatis) & High-Temp Basalts', use: 'Lunar titanium extraction & aerospace ceramics.' },
+    { cat: 'SPACE', sym: 'Trq', name: 'Tranquillityite (Lunar Silicate)', formula: 'Fe²⁺₈Ti₃Zr₂Si₃O₂₄', mohs: 5.5, sg: 4.70, origin: 'Moon (Sea of Tranquillity) & Pilbara Craton', use: 'Radiometric U-Pb dating of lunar & planetary crust.' },
+    { cat: 'SPACE', sym: '³He', name: 'Lunar Helium-3 Regolith', formula: '³He / Ilmenite Matrix', mohs: 5.5, sg: 4.72, origin: 'Lunar Mare Regolith (Solar Wind Implanted)', use: 'Aneutronic fusion propulsion & clean space energy.' },
+    { cat: 'SPACE', sym: 'Kam', name: 'Kamacite & Taenite (Meteoric Fe-Ni)', formula: 'α-(Fe,Ni) / γ-(Fe,Ni)', mohs: 4.5, sg: 7.90, origin: 'M-Type Asteroids & Iron-Nickel Meteorites', use: 'Asteroid mining metallurgy & orbital manufacturing.' },
+    { cat: 'SPACE', sym: 'Sch', name: 'Schreibersite (Meteoric Phosphide)', formula: '(Fe,Ni)₃P', mohs: 6.5, sg: 7.10, origin: 'Iron & Stony-Iron Meteorites', use: 'Astrobiology prebiotic phosphorus & planetary core tracer.' }
+  ];
+
+  function ensureSpaceDb() {
+    if (!Array.isArray(window.MATTER_DATABASE)) return;
+    SPACE_MINERALS.forEach(sm => {
+      if (!window.MATTER_DATABASE.some(m => m.name === sm.name)) window.MATTER_DATABASE.push(sm);
+    });
+  }
+
+  window.registerZormeloMineralDiscovery = async function () {
+    const choice = (prompt('Select Discovery Domain:\nType EARTH for Terrestrial / Field GPS\nType SPACE for Lunar / Planetary / Meteorite', 'EARTH') || 'EARTH').trim().toUpperCase();
+    const isSpace = choice.startsWith('S');
+    const domain = isSpace ? 'SPACE' : 'EARTH';
+
+    const name = (prompt(`New ${domain} Mineral / Specimen Name (e.g., ${isSpace ? 'Zormeloite-Lunar' : 'Zormelonite-GH'}):`) || '').trim();
+    if (!name) return;
+    const sym = (prompt('Chemical Formula / Symbol (e.g., Zm₂TiO₅):', 'Zm-X₁') || 'Zm-X₁').trim();
+    const mohs = parseFloat(prompt('Mohs Hardness (1.0 - 10.0):', '6.5')) || 6.5;
+    const sg = parseFloat(prompt('Specific Gravity (SG g/cm³):', isSpace ? '4.85' : '4.12')) || 4.12;
+
+    let defaultLoc = isSpace ? 'Lunar South Pole • Shackleton Sector (Deep Space)' : 'South Dayi, Volta Basin, Ghana';
+    if (!isSpace && navigator.geolocation) {
+      defaultLoc = await new Promise(resolve => {
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve(`${pos.coords.latitude.toFixed(5)}°N, ${pos.coords.longitude.toFixed(5)}°E (Field GPS)`),
+          () => resolve(defaultLoc),
+          { timeout: 3000 }
+        );
+      });
+    }
+    const origin = (prompt(isSpace ? 'Celestial Body / Orbital Sector:' : 'Discovery Origin / Live GPS:', defaultLoc) || defaultLoc).trim();
+
+    const discId = `ZORMELO-${domain}-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const ts = new Date().toISOString();
+    const entry = {
+      cat: isSpace ? 'SPACE' : 'MINERAL',
+      domain,
+      discId,
+      sym,
+      name: `${name} [ZorMeLo ${isSpace ? 'Space' : 'Earth'} Discovery]`,
+      formula: sym,
+      mohs,
+      sg,
+      origin: `${origin} • Discovered & Assigned to ZorMeLo (${discId})`,
+      use: `Official ZorMeLo ${domain} Mineral Discovery (${discId}) — CoRe7 Earth & Space Registry.`,
+      discoverer: 'ZorMeLo',
+      discoveredAt: ts
+    };
+
+    const DISC_KEY = 'zml_zormelo_discoveries';
+    const saved = JSON.parse(localStorage.getItem(DISC_KEY) || '[]');
+    saved.unshift(entry);
+    localStorage.setItem(DISC_KEY, JSON.stringify(saved.slice(0, 100)));
+    ensureSpaceDb();
+    if (Array.isArray(window.MATTER_DATABASE)) window.MATTER_DATABASE.unshift(entry);
+
+    if (typeof window.filterSearchMatter === 'function') window.filterSearchMatter(isSpace ? 'SPACE' : 'MINERAL');
+    const box = document.getElementById('elementDetailBox');
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="background:#022c22;border:1px solid #10b981;border-radius:10px;padding:10px;">
+          <div style="font-size:12px;font-weight:800;color:#10b981;">${isSpace ? '🪐' : '🌍'} REAL-TIME ${domain} DISCOVERY REGISTERED</div>
+          <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:4px;">${entry.name} (${entry.formula})</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;"><strong>Registry ID:</strong> ${discId} • <strong>Discoverer:</strong> ZorMeLo</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong>Mohs:</strong> ${mohs} • <strong>SG:</strong> ${sg} • <strong>Sector:</strong> ${origin}</div>
+        </div>
+      `;
+    }
+  };
+
+  function forceMountEarthSpaceExplorer() {
+    ensureSpaceDb();
+    const screen = document.getElementById('screenBody');
+    if (!screen) return;
+    const isSearch = screen.innerText.includes('ZorMeLo Search') || !!document.getElementById('searchQueryIn') || !!document.querySelector('[placeholder*="canonical query"]');
+    if (!isSearch || document.getElementById('zmlScienceMineralPanel')) return;
+
+    const count = JSON.parse(localStorage.getItem('zml_zormelo_discoveries') || '[]').length;
+    const panel = document.createElement('div');
+    panel.id = 'zmlScienceMineralPanel';
+    panel.style.cssText = 'margin-top:14px;background:#0f172a;border:1px solid #10b981;border-radius:14px;padding:12px;';
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#10b981;">🌍🪐 Earth & Space Mineral Explorer</div>
+          <div style="font-size:10.5px;color:#94a3b8;">UNSEALED • Terrestrial, Lunar, Asteroid & ZorMeLo Registry</div>
+        </div>
+        <span id="zmlLiveDiscCount" style="background:#022c22;color:#34d399;border:1px solid #10b981;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:700;">${count} LIVE</span>
+      </div>
+
+      <button type="button" id="zormeloNewDiscoveryBtn" onclick="registerZormeloMineralDiscovery()" style="background:linear-gradient(135deg,#059669,#0284c7);color:#fff;border:1px solid #34d399;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;margin-bottom:8px;width:100%;cursor:pointer;">
+        🏆 Register & Assign New ZorMeLo Discovery (Earth / Space)
+      </button>
+
+      <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
+        <button type="button" onclick="filterSearchMatter('MINERAL')" style="flex:1;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:6px;font-size:11px;font-weight:700;">🌍 Earth</button>
+        <button type="button" onclick="filterSearchMatter('SPACE')" style="flex:1;background:#1e293b;color:#f59e0b;border:1px solid #334155;border-radius:8px;padding:6px;font-size:11px;font-weight:700;">🪐 Space</button>
+        <button type="button" onclick="filterSearchMatter('ISOTOPE')" style="flex:1;background:#1e293b;color:#c084fc;border:1px solid #334155;border-radius:8px;padding:6px;font-size:11px;font-weight:700;">☢ Isotopes</button>
+        <button type="button" onclick="filterSearchMatter('ALL')" style="flex:1;background:#1e293b;color:#10b981;border:1px solid #334155;border-radius:8px;padding:6px;font-size:11px;font-weight:700;">🌐 All</button>
+      </div>
+
+      <div id="matterChipRow" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;"></div>
+      <div id="elementDetailBox" style="display:none;margin-top:8px;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;font-size:12px;color:#e2e8f0;"></div>
+    `;
+    screen.appendChild(panel);
+    if (typeof window.filterSearchMatter === 'function') window.filterSearchMatter('MINERAL');
+  }
+
+  // Hook directly into openScreen + 300ms monitor so it NEVER misses
+  const origOpenScreen = window.openScreen;
+  if (typeof origOpenScreen === 'function' && !origOpenScreen._mineralHooked) {
+    window.openScreen = function (scr) {
+      const res = origOpenScreen.apply(this, arguments);
+      setTimeout(forceMountEarthSpaceExplorer, 40);
+      setTimeout(forceMountEarthSpaceExplorer, 200);
+      return res;
+    };
+    window.openScreen._mineralHooked = true;
+  }
+  setInterval(forceMountEarthSpaceExplorer, 400);
+
+  // Unregister any old Service Worker so browser immediately pulls latest Search UI
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+  }
+})();
