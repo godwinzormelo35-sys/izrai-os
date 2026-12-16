@@ -10,13 +10,13 @@
   "theme_color": "#0b111e",
   "icons": [
     {
-      "src": "zormelo_icon.jpg?v=7os",
+      "src": "zormelo_icon.jpg?v=7os2",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "zormelo_icon.jpg?v=7os",
+      "src": "zormelo_icon.jpg?v=7os2",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"
