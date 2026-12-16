@@ -41,7 +41,10 @@
       } else if (lensMode === 'GOLDEN') {
         vid.style.filter = `brightness(${(1.09 * expGain).toFixed(2)}) contrast(${(1.10 * contrastBoost).toFixed(2)}) saturate(1.24) sepia(0.18) hue-rotate(-6deg)`;
       } else if (lensMode === 'NIGHT') {
-        vid.style.filter = `brightness(${(1.45 * expGain).toFixed(2)}) contrast(${(1.32 * contrastBoost).toFixed(2)}) saturate(0.92)`;
+        // 7(6.85 Realign + 3.15 Cache) = 70 Low-Light & Emerald Phosphor Night Vision
+        const nightGain = +(1.65 + (CACHE_ENGINE / ENGINE_K) * expGain).toFixed(2);
+        const edgeLock = +(1.45 + (REALIGN_ENGINE / ENGINE_K) * 0.45).toFixed(2);
+        vid.style.filter = `brightness(${nightGain}) contrast(${edgeLock}) sepia(1) hue-rotate(85deg) saturate(2.6)`;
       } else if (lensMode === 'DOC') {
         vid.style.filter = `grayscale(1) contrast(${(1.85 * contrastBoost).toFixed(2)}) brightness(${(1.1 * expGain).toFixed(2)})`;
       } else {
@@ -440,7 +443,7 @@
             <button id="lensMode_NATURAL" type="button" onclick="window.lensSetMode('NATURAL')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">☀️ Natural</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px;">
-            <button id="lensMode_NIGHT" type="button" onclick="window.lensSetMode('NIGHT')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">🌙 Night K×1.45</button>
+            <button id="lensMode_NIGHT" type="button" onclick="window.lensSetMode('NIGHT')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">🌙 Night Vision 70</button>
             <button id="lensMode_DOC" type="button" onclick="window.lensSetMode('DOC')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">📄 Doc Scan</button>
           </div>
 
