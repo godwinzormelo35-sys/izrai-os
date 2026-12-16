@@ -404,3 +404,40 @@
   }
 })();
 
+
+// Guarantee API-11 POT & API-12 POT Render Right After API-10 POT in Admin Master Control Console
+(function () {
+  function mountPot11And12Cards() {
+    const screen = document.getElementById('screenBody');
+    if (!screen || !screen.innerText.includes('Admin Master Control Console')) return;
+    if (document.getElementById('zmlApiPot11Card')) return;
+
+    const btn10 = Array.from(screen.querySelectorAll('button')).find(
+      b => (b.getAttribute('onclick') || '').replace(/\s+/g, '') === 'loadKeyPot(9)'
+    );
+    if (!btn10 || !btn10.parentElement || !btn10.parentElement.parentElement) return;
+
+    const card10 = btn10.parentElement;
+    const grid = card10.parentElement;
+    const vault = window.ramApiVault || [];
+
+    const specs = [
+      { id: 'zmlApiPot11Card', idx: 10, hdr: 'API-11 POT', title: '11. Supabase Anon Key (eyJ...)' },
+      { id: 'zmlApiPot12Card', idx: 11, hdr: 'API-12 POT', title: '12. Render Service URL (https://...)' }
+    ];
+
+    specs.forEach(s => {
+      const clone = card10.cloneNode(true);
+      clone.id = s.id;
+      const isOn = !!(vault[s.idx] && vault[s.idx].active);
+      clone.innerHTML = clone.innerHTML
+        .replace(/API-10 POT/g, s.hdr)
+        .replace(/10\.\s*Paystack Public Key\s*\(pk_\.\.\.\)/g, s.title)
+        .replace(/loadKeyPot\(9\)/g, `loadKeyPot(${s.idx})`);
+      grid.appendChild(clone);
+    });
+  }
+
+  new MutationObserver(mountPot11And12Cards).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(mountPot11And12Cards, 300);
+})();
