@@ -59,6 +59,9 @@
   let speedIdx = 0;
   let theaterMode = false;
   let ccEnabled = true;
+  let autoNext = true;
+  let loopTrack = false;
+  let liveApplause = 24;
   let menuOpen = false;
   let narrating = false;
   let storyTimer = null;
@@ -160,6 +163,36 @@
   window.tubeToggleTheater = function () {
     theaterMode = !theaterMode;
     window.renderTubeConsole();
+  };
+
+  
+  window.tubeToggleAutoNext = function () {
+    autoNext = !autoNext;
+    window.renderTubeConsole();
+  };
+
+  window.tubeToggleLoop = function () {
+    loopTrack = !loopTrack;
+    const vid = document.getElementById("tubeVideoPlayer");
+    if (vid) vid.loop = loopTrack;
+    window.renderTubeConsole();
+  };
+
+  window.tubeTriggerPiP = async function () {
+    const vid = document.getElementById("tubeVideoPlayer");
+    if (!vid || vid.tagName !== "VIDEO") return alert("Play a video first to pop out Picture-in-Picture.");
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await vid.requestPictureInPicture();
+    } catch (e) {
+      alert("Picture-in-Picture unavailable: " + e.message);
+    }
+  };
+
+  window.tubeCheerStage = function () {
+    liveApplause++;
+    const el = document.getElementById("tubeCheerCount");
+    if (el) el.textContent = String(liveApplause);
   };
 
   window.tubeToggleCC = function () {
@@ -330,7 +363,15 @@
       if (badge) badge.textContent = `● ISO 23008 • ${w}×${h} (${isPortrait ? 'Portrait' : 'Landscape'})`;
     };
     vid.src = activeItem.src;
+    vid.loop = loopTrack;
     vid.playbackRate = SPEEDS[speedIdx];
+    vid.onended = function () {
+      if (!loopTrack && autoNext && tubeQueue.length > 1) {
+        const curI = tubeQueue.findIndex(x => x.id === activeItem.id);
+        const nextItem = tubeQueue[(curI + 1) % tubeQueue.length];
+        if (nextItem) window.tubePlayItem(nextItem.id);
+      }
+    };
     vid.play().catch(() => {});
   }
 
@@ -395,6 +436,11 @@
               <button type="button" onclick="window.tubeToggleTheater()" style="background:${theaterMode ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🖥️ Wide</button>
               <button type="button" onclick="window.tubeToggleCC()" style="background:${ccEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">💬 CC</button>
             </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px;">
+              <button type="button" onclick="window.tubeToggleAutoNext()" style="background:${autoNext ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">⏭️ Auto: ${autoNext ? 'ON' : 'OFF'}</button>
+              <button type="button" onclick="window.tubeToggleLoop()" style="background:${loopTrack ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🔁 Loop: ${loopTrack ? 'ON' : 'OFF'}</button>
+              <button type="button" onclick="window.tubeTriggerPiP()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">🪟 Mini PiP</button>
+            </div>
           </div>
         ` : ''}
 
@@ -430,7 +476,10 @@
 
           ${ccEnabled ? `
             <div style="background:#0f172a;border-left:3px solid #10b981;padding:4px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:7px;">
-              [ISO 639 • ${lang.label}] Synchronized captions &amp; live audio metadata active.
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span>[ISO 639 • ${lang.label}] Live captions active.</span>
+                <button type="button" onclick="window.tubeCheerStage()" style="background:#162033;color:#fbbf24;border:1px solid #334155;padding:2px 7px !important;min-height:24px !important;font-size:10px !important;font-weight:800;">👏 <span id="tubeCheerCount">${liveApplause}</span></button>
+              </div>
             </div>
           ` : ''}
 
