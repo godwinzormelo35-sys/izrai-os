@@ -400,3 +400,183 @@
     };
   }
 })();
+
+/* === STREAMER ENVIRONMENT & WEATHER FX ENGINE (STREAM, LAKE, SHADOWS, SPRING, WATERFALLS, RAIN, SNOW) === */
+(function () {
+  const SCENES = [
+    { id: 'NONE', label: '✨ Clean', filter: 'none' },
+    { id: 'STREAM', label: '🌊 Stream', filter: 'brightness(1.04) contrast(1.12) saturate(1.25) hue-rotate(-8deg)' },
+    { id: 'LAKE', label: '🏞️ Lake', filter: 'brightness(0.98) contrast(1.15) saturate(1.18) hue-rotate(-14deg)' },
+    { id: 'SHADOWS', label: '🌑 Shadows', filter: 'brightness(0.78) contrast(1.55) saturate(0.75)' },
+    { id: 'SPRING', label: '🌸 Spring', filter: 'brightness(1.10) contrast(1.08) saturate(1.32) sepia(0.14)' },
+    { id: 'WATERFALLS', label: '💦 Waterfalls', filter: 'brightness(1.06) contrast(1.18) saturate(1.22)' },
+    { id: 'RAIN', label: '🌧️ Rain', filter: 'brightness(0.86) contrast(1.25) saturate(0.85) hue-rotate(8deg)' },
+    { id: 'SNOW', label: '❄️ Snow', filter: 'brightness(1.14) contrast(1.10) saturate(0.82)' }
+  ];
+
+  let sceneIdx = 0;
+  let fxAnim = null;
+  let particles = [];
+
+  function initParticles(sceneId, w, h) {
+    particles = [];
+    const count = sceneId === 'RAIN' || sceneId === 'WATERFALLS' ? 85 : 55;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 3.5 + 1.2,
+        vx: sceneId === 'RAIN' ? -1.4 : (sceneId === 'STREAM' ? 2.4 : (Math.random() - 0.5) * 1.1),
+        vy: sceneId === 'WATERFALLS' ? (Math.random() * 7 + 6) :
+            sceneId === 'RAIN' ? (Math.random() * 6 + 5) :
+            sceneId === 'SNOW' ? (Math.random() * 1.4 + 0.6) :
+            sceneId === 'SPRING' ? (Math.random() * 1.2 + 0.5) : (Math.random() * 0.6 + 0.2),
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function startSceneCanvas() {
+    if (fxAnim) cancelAnimationFrame(fxAnim);
+    const canvas = document.getElementById('stFxCanvas');
+    const vid = document.getElementById('stStageVideo');
+    const scene = SCENES[sceneIdx];
+    if (vid) vid.style.filter = scene.filter;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (scene.id === 'NONE') {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    initParticles(scene.id, canvas.width, canvas.height);
+    let tick = 0;
+
+    function renderLoop() {
+      if (!document.getElementById('stFxCanvas')) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      tick += 0.04;
+
+      if (scene.id === 'SHADOWS') {
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.14, w * 0.5, h * 0.5, w * 0.72);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(2,6,23,0.82)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (scene.id === 'LAKE' || scene.id === 'STREAM') {
+        const waterY = h * 0.68;
+        const wGrad = ctx.createLinearGradient(0, waterY, 0, h);
+        wGrad.addColorStop(0, 'rgba(14,165,233,0.08)');
+        wGrad.addColorStop(1, scene.id === 'LAKE' ? 'rgba(3,105,161,0.48)' : 'rgba(6,182,212,0.45)');
+        ctx.fillStyle = wGrad;
+        ctx.fillRect(0, waterY, w, h - waterY);
+
+        ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+        ctx.lineWidth = 1.2;
+        for (let r = 0; r < 6; r++) {
+          const y = waterY + r * 18 + Math.sin(tick + r) * 3;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 20) {
+            const wy = y + Math.sin(x * 0.03 + tick * (scene.id === 'STREAM' ? 2.5 : 1.1) + r) * 3;
+            if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+        }
+      }
+
+      if (scene.id === 'WATERFALLS') {
+        const mist = ctx.createLinearGradient(0, h * 0.72, 0, h);
+        mist.addColorStop(0, 'rgba(224,242,254,0)');
+        mist.addColorStop(1, 'rgba(224,242,254,0.45)');
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+      }
+
+      for (const p of particles) {
+        p.x += p.vx + (scene.id === 'SNOW' || scene.id === 'SPRING' ? Math.sin(tick + p.phase) * 0.6 : 0);
+        p.y += p.vy;
+        if (p.y > h) { p.y = -8; p.x = Math.random() * w; }
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+
+        if (scene.id === 'RAIN') {
+          ctx.strokeStyle = 'rgba(147,197,253,0.55)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 3, p.y + 12);
+          ctx.stroke();
+        } else if (scene.id === 'WATERFALLS') {
+          ctx.strokeStyle = 'rgba(224,242,254,0.42)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x, p.y + 22);
+          ctx.stroke();
+        } else if (scene.id === 'SNOW') {
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (scene.id === 'SPRING') {
+          ctx.fillStyle = 'rgba(251,207,232,0.82)';
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.r + 1.5, p.r * 0.6, tick + p.phase, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(125,211,252,0.45)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      fxAnim = requestAnimationFrame(renderLoop);
+    }
+    renderLoop();
+  }
+
+  window.stCycleSceneFx = function () {
+    sceneIdx = (sceneIdx + 1) % SCENES.length;
+    const lbl = document.getElementById('stSceneLbl');
+    if (lbl) lbl.textContent = SCENES[sceneIdx].label.split(' ')[1] || 'Clean';
+    const icon = document.getElementById('stSceneIcon');
+    if (icon) icon.textContent = SCENES[sceneIdx].label.split(' ')[0] || '✨';
+    startSceneCanvas();
+  };
+
+  const prevRenderTalk = window.renderTalkConsole;
+  if (typeof prevRenderTalk === 'function') {
+    window.renderTalkConsole = function () {
+      prevRenderTalk.apply(this, arguments);
+      const shell = document.getElementById('stStageShell');
+      if (shell && !document.getElementById('stFxCanvas')) {
+        const c = document.createElement('canvas');
+        c.id = 'stFxCanvas';
+        c.width = 360;
+        c.height = 640;
+        c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
+        shell.appendChild(c);
+      }
+      const rail = shell && shell.querySelector('div[style*="right:10px"]');
+      if (rail && !document.getElementById('stSceneFxBtn')) {
+        const curScene = SCENES[sceneIdx];
+        const parts = curScene.label.split(' ');
+        const btn = document.createElement('button');
+        btn.id = 'stSceneFxBtn';
+        btn.className = 'st-rail-btn';
+        btn.type = 'button';
+        btn.onclick = window.stCycleSceneFx;
+        btn.style.cssText = 'background:rgba(15,23,42,0.85);border:1px solid #38bdf8;color:#38bdf8;';
+        btn.innerHTML = `<span id="stSceneIcon" style="font-size:14px;line-height:1;">${parts[0]}</span><span id="stSceneLbl" style="font-size:8px;font-weight:800;margin-top:2px;">${parts[1]}</span>`;
+        rail.insertBefore(btn, rail.children[2] || null);
+      }
+      startSceneCanvas();
+    };
+  }
+})();
