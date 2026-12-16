@@ -238,7 +238,7 @@
     }
 
     feed.innerHTML = filtered.map(p => `
-      <div style="background:#0f172a;border:1px solid ${p.price ? '#10b981' : '#1e293b'};border-radius:12px;padding:10px;">
+      <div style="background:#0f172a;border:1px solid ${p.price ? '#10b981' : '#1e293b'};border-radius:12px;padding:11px;margin-bottom:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:7px;min-width:0;">
             ${avatarBadge(p.avatar, p.author, 28)}
@@ -351,7 +351,7 @@
         </div>
 
         <!-- Live Feed -->
-        <div id="worldFeedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="worldFeedList" style="display:flex;flex-direction:column;gap:14px;"></div>
       </div>
     `;
     renderWorldFeed();

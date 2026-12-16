@@ -284,9 +284,9 @@
         ` : ''}
 
         <!-- Spacious Message Feed -->
-        <div id="wtChatFeed" style="flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(circle at top,#0c162c 0%,#060b16 100%);">
+        <div id="wtChatFeed" style="flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at top,#0c162c 0%,#060b16 100%);">
           ${msgs.map(m => `
-            <div style="align-self:${m.mine ? 'flex-end' : 'flex-start'};max-width:85%;background:${m.mine ? '#065f46' : '#131f38'};border:1px solid ${m.mine ? '#10b981' : '#243454'};border-radius:${m.mine ? '12px 12px 2px 12px' : '12px 12px 12px 2px'};padding:7px 10px;">
+            <div style="align-self:${m.imgUrl ? 'center' : (m.mine ? 'flex-end' : 'flex-start')};width:${m.imgUrl ? '94%' : 'auto'};max-width:${m.imgUrl ? '94%' : '85%'};margin-bottom:6px;background:${m.mine ? '#065f46' : '#131f38'};border:1px solid ${m.mine ? '#10b981' : '#243454'};border-radius:${m.mine ? '12px 12px 2px 12px' : '12px 12px 12px 2px'};padding:7px 10px;">
               ${!m.mine ? `<div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:2px;">${m.sender}</div>` : ''}
               <div style="font-size:12.5px;color:#f8fafc;line-height:1.4;word-break:break-word;">${m.text}</div>
               ${m.imgUrl ? `<img src="${m.imgUrl}" style="display:block;width:100%;max-width:100%;height:auto;object-fit:contain;border-radius:8px;margin:6px auto 2px auto;">` : ''}
