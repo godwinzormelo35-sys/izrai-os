@@ -152,4 +152,47 @@
 
   new MutationObserver(renderWorldPosts).observe(document.documentElement, { childList: true, subtree: true });
 })();
-SCREENS.world = {};
+
+/* === RESTORE FULL ZORMELO WORLD (FACEBOOK-STYLE FEED, MARKET & HUBS) === */
+window.SCREENS = window.SCREENS || {};
+window.SCREENS.world = {
+  title: '🌐 ZorMeLo World',
+  html: `
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:0.3px;">🌍 SOCIAL FEED • MARKET • HUBS (0B DISK)</span>
+        <button type="button" onclick="if(typeof worldToggleProfileEdit==='function')worldToggleProfileEdit()" style="background:#1e293b;color:#34d399;border:1px solid #334155;border-radius:7px;padding:3px 8px;font-size:10px;font-weight:700;">👤 Edit Handle</button>
+      </div>
+      <textarea rows="2" placeholder="Share an update, listing, or broadcast across South Dayi & Global Mesh..." style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;margin-bottom:6px;"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input type="text" placeholder="Price (₵)" style="width:82px;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 8px;font-size:11px;">
+        <label style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">
+          📷 Photo
+          <input type="file" accept="image/*" onchange="if(typeof worldAttachPhoto==='function')worldAttachPhoto(this.files[0])" style="display:none;">
+        </label>
+        <label style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">
+          🎬 Video
+          <input type="file" accept="video/*" onchange="if(typeof worldAttachVideo==='function')worldAttachVideo(this.files[0])" style="display:none;">
+        </label>
+        <button type="button" onclick="if(typeof worldPublish==='function')worldPublish()" style="margin-left:auto;background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 14px;font-size:11.5px;font-weight:800;">📢 Post</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;">
+      <button type="button" onclick="if(typeof worldFilter==='function')worldFilter('all')" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:800;">🌐 All Feed</button>
+      <button type="button" onclick="if(typeof worldFilter==='function')worldFilter('GHS')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;">🛒 Market (₵)</button>
+      <button type="button" onclick="if(typeof worldFilter==='function')worldFilter('Hub')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;">🏘️ South Dayi Hub</button>
+      <button type="button" onclick="if(typeof openScreen==='function')openScreen('pulse')" style="background:#162033;color:#34d399;border:1px solid #2d3b55;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;">💬 Pulse Chat</button>
+    </div>
+
+    <div id="worldFeedContainer" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="feed-item" style="background:#0f172a;border:1px solid #1e293b;border-radius:11px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:800;color:#38bdf8;">@core7_node • South Dayi Hub</span>
+          <span style="font-size:10px;color:#34d399;font-weight:700;">● LIVE MESH</span>
+        </div>
+        <div style="font-size:12px;color:#e2e8f0;line-height:1.4;">Welcome to ZorMeLo World — post updates, list items in ₵ (GHS), or share photos &amp; videos directly across the zero-disk mesh.</div>
+      </div>
+    </div>
+  `
+};
