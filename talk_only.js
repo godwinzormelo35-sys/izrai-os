@@ -418,6 +418,7 @@
     { id: 'RAIN', label: '🌧️ Rain', filter: 'brightness(0.86) contrast(1.25) saturate(0.85) hue-rotate(8deg)' },
     { id: 'SNOW', label: '❄️ Snow', filter: 'brightness(1.14) contrast(1.10) saturate(0.82)' },
     { id: 'SHADOWS', label: '🌑 Shadows', filter: 'brightness(0.78) contrast(1.55) saturate(0.75)' },
+    { id: 'NIGHT70', label: '🌙 Night70', filter: 'brightness(1.75) contrast(1.58) sepia(1) hue-rotate(85deg) saturate(2.6)' },
     { id: 'SUNSET', label: '🌅 Sunset', filter: 'brightness(1.08) contrast(1.18) saturate(1.42) sepia(0.26) hue-rotate(-12deg)' },
     { id: 'AURORA', label: '🌌 Aurora', filter: 'brightness(0.92) contrast(1.25) saturate(1.30) hue-rotate(22deg)' },
     { id: 'CAMPFIRE', label: '🔥 Embers', filter: 'brightness(1.02) contrast(1.22) saturate(1.35) sepia(0.22)' },
