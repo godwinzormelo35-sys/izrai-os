@@ -452,3 +452,94 @@
     navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
   }
 })();
+
+// Single-Card Inline Discovery Form + Immediate Category Chip Population
+(function () {
+  window.openInlineDiscoveryForm = function () {
+    const box = document.getElementById('elementDetailBox');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:12px;font-weight:800;color:#10b981;">🏆 NEW ZORMELO MINERAL DISCOVERY</div>
+        <select id="zmlDiscDomainIn" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;">
+          <option value="EARTH">🌍 EARTH (Terrestrial / Field GPS)</option>
+          <option value="SPACE">🪐 SPACE (Lunar / Planetary / Meteorite)</option>
+        </select>
+        <input id="zmlDiscNameIn" placeholder="Mineral Name (e.g., Zormelonite-GH)" style="width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;" />
+        <input id="zmlDiscSymIn" placeholder="Formula / Symbol (e.g., Zm₂TiO₅)" style="width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;" />
+        <div style="display:flex;gap:6px;">
+          <input id="zmlDiscMohsIn" type="number" step="0.1" placeholder="Mohs (6.5)" style="flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;" />
+          <input id="zmlDiscSgIn" type="number" step="0.01" placeholder="SG (4.12)" style="flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;" />
+        </div>
+        <input id="zmlDiscOriginIn" placeholder="Origin / GPS Sector (Auto-fills GPS if blank)" style="width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;" />
+        <button type="button" onclick="submitInlineZormeloDiscovery()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:800;cursor:pointer;">✔ Save & Assign to ZorMeLo</button>
+      </div>
+    `;
+  };
+
+  window.registerZormeloMineralDiscovery = window.openInlineDiscoveryForm;
+
+  window.submitInlineZormeloDiscovery = async function () {
+    const domain = (document.getElementById('zmlDiscDomainIn')?.value || 'EARTH').toUpperCase();
+    const isSpace = domain === 'SPACE';
+    const name = (document.getElementById('zmlDiscNameIn')?.value || '').trim();
+    if (!name) return alert('Enter a mineral or specimen name.');
+    const sym = (document.getElementById('zmlDiscSymIn')?.value || 'Zm-X₁').trim();
+    const mohs = parseFloat(document.getElementById('zmlDiscMohsIn')?.value) || 6.5;
+    const sg = parseFloat(document.getElementById('zmlDiscSgIn')?.value) || 4.12;
+    let origin = (document.getElementById('zmlDiscOriginIn')?.value || '').trim();
+
+    if (!origin) {
+      origin = isSpace ? 'Lunar South Pole • Shackleton Sector' : 'South Dayi, Volta Basin, Ghana';
+      if (!isSpace && navigator.geolocation) {
+        origin = await new Promise(r => navigator.geolocation.getCurrentPosition(
+          p => r(`${p.coords.latitude.toFixed(5)}°N, ${p.coords.longitude.toFixed(5)}°E (Field GPS)`),
+          () => r(origin), { timeout: 2500 }
+        ));
+      }
+    }
+
+    const discId = `ZORMELO-${domain}-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const ts = new Date().toISOString();
+    const entry = {
+      cat: isSpace ? 'SPACE' : 'MINERAL',
+      domain, discId, sym,
+      name: `${name} [ZorMeLo ${isSpace ? 'Space' : 'Earth'} Discovery]`,
+      formula: sym, mohs, sg,
+      origin: `${origin} • Assigned to ZorMeLo (${discId})`,
+      use: `Official ZorMeLo ${domain} Discovery (${discId}) — CoRe7 Registry.`,
+      discoverer: 'ZorMeLo', discoveredAt: ts
+    };
+
+    const DISC_KEY = 'zml_zormelo_discoveries';
+    const saved = JSON.parse(localStorage.getItem(DISC_KEY) || '[]');
+    saved.unshift(entry);
+    localStorage.setItem(DISC_KEY, JSON.stringify(saved.slice(0, 100)));
+    if (Array.isArray(window.MATTER_DATABASE)) window.MATTER_DATABASE.unshift(entry);
+
+    const badge = document.getElementById('zmlLiveDiscCount');
+    if (badge) badge.textContent = `${saved.length} LIVE`;
+    if (typeof window.filterSearchMatter === 'function') window.filterSearchMatter(isSpace ? 'SPACE' : 'MINERAL');
+
+    const box = document.getElementById('elementDetailBox');
+    if (box) {
+      box.innerHTML = `
+        <div style="background:#022c22;border:1px solid #10b981;border-radius:10px;padding:10px;">
+          <div style="font-size:12px;font-weight:800;color:#10b981;">${isSpace ? '🪐' : '🌍'} ${domain} DISCOVERY ASSIGNED TO ZORMELO</div>
+          <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:4px;">${entry.name} (${entry.formula})</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;"><strong>ID:</strong> ${discId} • <strong>Mohs:</strong> ${mohs} • <strong>SG:</strong> ${sg}</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong>Sector:</strong> ${origin}</div>
+        </div>
+      `;
+    }
+  };
+
+  // Auto-populate chips whenever Search opens
+  setInterval(() => {
+    const row = document.getElementById('matterChipRow');
+    if (row && !row.children.length && typeof window.filterSearchMatter === 'function') {
+      window.filterSearchMatter('ALL');
+    }
+  }, 400);
+})();
