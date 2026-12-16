@@ -401,7 +401,8 @@
   }
 })();
 
-/* === STREAMER ENVIRONMENT & WEATHER FX ENGINE (STREAM, LAKE, SHADOWS, SPRING, WATERFALLS, RAIN, SNOW) === */
+
+/* === STREAMER ENVIRONMENT & WEATHER FX ENGINE (18 LIVE SCENES) === */
 (function () {
   const SCENES = [
     { id: 'NONE', label: '✨ Clean', filter: 'none' },
@@ -411,7 +412,17 @@
     { id: 'SPRING', label: '🌸 Spring', filter: 'brightness(1.10) contrast(1.08) saturate(1.32) sepia(0.14)' },
     { id: 'WATERFALLS', label: '💦 Waterfalls', filter: 'brightness(1.06) contrast(1.18) saturate(1.22)' },
     { id: 'RAIN', label: '🌧️ Rain', filter: 'brightness(0.86) contrast(1.25) saturate(0.85) hue-rotate(8deg)' },
-    { id: 'SNOW', label: '❄️ Snow', filter: 'brightness(1.14) contrast(1.10) saturate(0.82)' }
+    { id: 'SNOW', label: '❄️ Snow', filter: 'brightness(1.14) contrast(1.10) saturate(0.82)' },
+    { id: 'SUNSET', label: '🌅 Sunset', filter: 'brightness(1.08) contrast(1.18) saturate(1.42) sepia(0.26) hue-rotate(-12deg)' },
+    { id: 'LIGHTNING', label: '⚡ Storm', filter: 'brightness(0.82) contrast(1.38) saturate(0.80) hue-rotate(14deg)' },
+    { id: 'CAMPFIRE', label: '🔥 Embers', filter: 'brightness(1.02) contrast(1.22) saturate(1.35) sepia(0.22)' },
+    { id: 'MIST', label: '🌫️ Mist', filter: 'brightness(1.06) contrast(0.88) saturate(0.85)' },
+    { id: 'AURORA', label: '🌌 Aurora', filter: 'brightness(0.92) contrast(1.25) saturate(1.30) hue-rotate(22deg)' },
+    { id: 'OCEAN', label: '🏖️ Ocean', filter: 'brightness(1.05) contrast(1.14) saturate(1.28) hue-rotate(-10deg)' },
+    { id: 'AUTUMN', label: '🍂 Autumn', filter: 'brightness(1.04) contrast(1.16) saturate(1.30) sepia(0.28)' },
+    { id: 'NEON', label: '🪩 Neon', filter: 'brightness(1.02) contrast(1.32) saturate(1.55) hue-rotate(18deg)' },
+    { id: 'HARMATTAN', label: '🏜️ Haze', filter: 'brightness(1.05) contrast(0.95) saturate(0.92) sepia(0.32)' },
+    { id: 'RAINBOW', label: '🌈 Rainbow', filter: 'brightness(1.12) contrast(1.10) saturate(1.30)' }
   ];
 
   let sceneIdx = 0;
@@ -420,17 +431,19 @@
 
   function initParticles(sceneId, w, h) {
     particles = [];
-    const count = sceneId === 'RAIN' || sceneId === 'WATERFALLS' ? 85 : 55;
+    const count = (sceneId === 'RAIN' || sceneId === 'WATERFALLS' || sceneId === 'LIGHTNING') ? 85 : 55;
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
         r: Math.random() * 3.5 + 1.2,
-        vx: sceneId === 'RAIN' ? -1.4 : (sceneId === 'STREAM' ? 2.4 : (Math.random() - 0.5) * 1.1),
+        vx: (sceneId === 'RAIN' || sceneId === 'LIGHTNING') ? -1.6 :
+            (sceneId === 'STREAM' || sceneId === 'HARMATTAN') ? 2.2 : (Math.random() - 0.5) * 1.1,
         vy: sceneId === 'WATERFALLS' ? (Math.random() * 7 + 6) :
-            sceneId === 'RAIN' ? (Math.random() * 6 + 5) :
+            (sceneId === 'RAIN' || sceneId === 'LIGHTNING') ? (Math.random() * 6.5 + 5) :
+            sceneId === 'CAMPFIRE' ? -(Math.random() * 2.4 + 1.0) :
             sceneId === 'SNOW' ? (Math.random() * 1.4 + 0.6) :
-            sceneId === 'SPRING' ? (Math.random() * 1.2 + 0.5) : (Math.random() * 0.6 + 0.2),
+            (sceneId === 'SPRING' || sceneId === 'AUTUMN') ? (Math.random() * 1.5 + 0.6) : (Math.random() * 0.6 + 0.2),
         phase: Math.random() * Math.PI * 2
       });
     }
@@ -463,49 +476,90 @@
       if (scene.id === 'SHADOWS') {
         const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.14, w * 0.5, h * 0.5, w * 0.72);
         grad.addColorStop(0, 'rgba(0,0,0,0)');
-        grad.addColorStop(1, 'rgba(2,6,23,0.82)');
+        grad.addColorStop(1, 'rgba(2,6,23,0.84)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
       }
 
-      if (scene.id === 'LAKE' || scene.id === 'STREAM') {
+      if (scene.id === 'SUNSET') {
+        const sGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        sGrad.addColorStop(0, 'rgba(249,115,22,0.34)');
+        sGrad.addColorStop(0.5, 'rgba(234,179,8,0.18)');
+        sGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sGrad;
+        ctx.fillRect(0, 0, w, h * 0.65);
+      }
+
+      if (scene.id === 'LIGHTNING' && Math.random() < 0.025) {
+        ctx.fillStyle = 'rgba(224,242,254,0.45)';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (scene.id === 'AURORA') {
+        const aGrad = ctx.createLinearGradient(0, 0, w, h * 0.48);
+        aGrad.addColorStop(0, 'rgba(16,185,129,0.28)');
+        aGrad.addColorStop(0.5, 'rgba(56,189,248,0.24)');
+        aGrad.addColorStop(1, 'rgba(168,85,247,0.22)');
+        ctx.fillStyle = aGrad;
+        ctx.fillRect(0, 0, w, h * 0.48);
+      }
+
+      if (scene.id === 'NEON') {
+        ctx.strokeStyle = 'rgba(16,185,129,0.65)';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+      }
+
+      if (scene.id === 'RAINBOW') {
+        const cols = ['rgba(239,68,68,0.18)','rgba(245,158,11,0.18)','rgba(234,179,8,0.18)','rgba(16,185,129,0.18)','rgba(59,130,246,0.18)'];
+        cols.forEach((c, idx) => {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.42, w * 0.46 - idx * 7, Math.PI, 0);
+          ctx.stroke();
+        });
+      }
+
+      if (scene.id === 'LAKE' || scene.id === 'STREAM' || scene.id === 'OCEAN') {
         const waterY = h * 0.68;
         const wGrad = ctx.createLinearGradient(0, waterY, 0, h);
         wGrad.addColorStop(0, 'rgba(14,165,233,0.08)');
-        wGrad.addColorStop(1, scene.id === 'LAKE' ? 'rgba(3,105,161,0.48)' : 'rgba(6,182,212,0.45)');
+        wGrad.addColorStop(1, scene.id === 'OCEAN' ? 'rgba(2,132,199,0.52)' : 'rgba(6,182,212,0.45)');
         ctx.fillStyle = wGrad;
         ctx.fillRect(0, waterY, w, h - waterY);
 
-        ctx.strokeStyle = 'rgba(186,230,253,0.35)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = scene.id === 'OCEAN' ? 'rgba(255,255,255,0.55)' : 'rgba(186,230,253,0.35)';
+        ctx.lineWidth = scene.id === 'OCEAN' ? 2.0 : 1.2;
         for (let r = 0; r < 6; r++) {
           const y = waterY + r * 18 + Math.sin(tick + r) * 3;
           ctx.beginPath();
           for (let x = 0; x <= w; x += 20) {
-            const wy = y + Math.sin(x * 0.03 + tick * (scene.id === 'STREAM' ? 2.5 : 1.1) + r) * 3;
+            const wy = y + Math.sin(x * 0.03 + tick * (scene.id === 'STREAM' ? 2.5 : 1.2) + r) * 3.5;
             if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
           }
           ctx.stroke();
         }
       }
 
-      if (scene.id === 'WATERFALLS') {
-        const mist = ctx.createLinearGradient(0, h * 0.72, 0, h);
+      if (scene.id === 'WATERFALLS' || scene.id === 'MIST' || scene.id === 'HARMATTAN') {
+        const mist = ctx.createLinearGradient(0, h * 0.62, 0, h);
         mist.addColorStop(0, 'rgba(224,242,254,0)');
-        mist.addColorStop(1, 'rgba(224,242,254,0.45)');
+        mist.addColorStop(1, scene.id === 'HARMATTAN' ? 'rgba(217,119,6,0.35)' : 'rgba(224,242,254,0.45)');
         ctx.fillStyle = mist;
-        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+        ctx.fillRect(0, h * 0.62, w, h * 0.38);
       }
 
       for (const p of particles) {
-        p.x += p.vx + (scene.id === 'SNOW' || scene.id === 'SPRING' ? Math.sin(tick + p.phase) * 0.6 : 0);
+        p.x += p.vx + (scene.id === 'SNOW' || scene.id === 'SPRING' || scene.id === 'AUTUMN' ? Math.sin(tick + p.phase) * 0.7 : 0);
         p.y += p.vy;
         if (p.y > h) { p.y = -8; p.x = Math.random() * w; }
+        if (p.y < -10) { p.y = h + 6; p.x = Math.random() * w; }
         if (p.x < 0) p.x = w;
         if (p.x > w) p.x = 0;
 
-        if (scene.id === 'RAIN') {
-          ctx.strokeStyle = 'rgba(147,197,253,0.55)';
+        if (scene.id === 'RAIN' || scene.id === 'LIGHTNING') {
+          ctx.strokeStyle = 'rgba(147,197,253,0.58)';
           ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -518,18 +572,23 @@
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p.x, p.y + 22);
           ctx.stroke();
-        } else if (scene.id === 'SNOW') {
+        } else if (scene.id === 'CAMPFIRE') {
+          ctx.fillStyle = 'rgba(251,146,60,0.88)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (scene.id === 'SNOW' || scene.id === 'AURORA') {
           ctx.fillStyle = 'rgba(255,255,255,0.85)';
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
-        } else if (scene.id === 'SPRING') {
-          ctx.fillStyle = 'rgba(251,207,232,0.82)';
+        } else if (scene.id === 'SPRING' || scene.id === 'AUTUMN') {
+          ctx.fillStyle = scene.id === 'AUTUMN' ? 'rgba(245,158,11,0.85)' : 'rgba(251,207,232,0.82)';
           ctx.beginPath();
           ctx.ellipse(p.x, p.y, p.r + 1.5, p.r * 0.6, tick + p.phase, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillStyle = 'rgba(125,211,252,0.45)';
+          ctx.fillStyle = scene.id === 'HARMATTAN' ? 'rgba(253,230,138,0.42)' : 'rgba(125,211,252,0.45)';
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2);
           ctx.fill();
