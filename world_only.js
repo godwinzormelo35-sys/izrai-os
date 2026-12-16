@@ -47,6 +47,31 @@
     }
   ];
 
+  
+  function persistWorldPosts() {
+    try {
+      const serializable = worldPosts.slice(0, 40).map(item => Object.assign({}, item, {
+        photo: (item.photo && item.photo.startsWith("data:")) ? item.photo : null,
+        video: null
+      }));
+      if (window.ZML_CACHE_ENGINE) {
+        window.ZML_CACHE_ENGINE.put("POST", "zml_world_feed_posts", serializable, 7);
+      }
+      localStorage.setItem("zml_world_saved_posts", JSON.stringify(serializable));
+    } catch (e) {}
+  }
+
+  function restoreWorldPosts() {
+    try {
+      const cached = (window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.get("zml_world_feed_posts")) ||
+                     JSON.parse(localStorage.getItem("zml_world_saved_posts") || "null");
+      if (Array.isArray(cached) && cached.length) {
+        worldPosts.length = 0;
+        cached.forEach(x => worldPosts.push(x));
+      }
+    } catch (e) {}
+  }
+
   function saveWorldProfile() {
     try { localStorage.setItem('zml_world_profile', JSON.stringify(worldProfile)); } catch (e) {}
   }
@@ -96,11 +121,15 @@
 
   window.worldPurgeAllPosts = function () {
     worldPosts.length = 0;
+    persistWorldPosts();
     renderWorldFeed();
   };
 
   window.worldAttachPhoto = function (file) {
     if (!file) return;
+    const r = new FileReader();
+    r.onload = function(ev){ pendingPhoto = ev.target.result; };
+    r.readAsDataURL(file);
     pendingPhoto = URL.createObjectURL(file);
     pendingVideo = null;
     updateAttachmentPreview(`📷 Photo attached: ${file.name}`);
@@ -159,6 +188,7 @@
     if (txtEl) txtEl.value = '';
     if (priceEl) priceEl.value = '';
     window.worldClearMedia();
+    persistWorldPosts();
     renderWorldFeed();
   };
 
@@ -171,6 +201,7 @@
         btn.style.color = c === cat ? '#ffffff' : '#cbd5e1';
       }
     });
+    persistWorldPosts();
     renderWorldFeed();
   };
 
@@ -179,6 +210,7 @@
     if (!p) return;
     p.liked = !p.liked;
     p.likes += p.liked ? 1 : -1;
+    persistWorldPosts();
     renderWorldFeed();
   };
 
@@ -273,6 +305,7 @@
   }
 
   window.renderWorldConsole = function () {
+    restoreWorldPosts();
     const scr = document.getElementById('activeScreen');
     if (!scr) return;
     scr.innerHTML = `
@@ -354,6 +387,7 @@
         <div id="worldFeedList" style="display:flex;flex-direction:column;gap:14px;"></div>
       </div>
     `;
+    persistWorldPosts();
     renderWorldFeed();
   };
 
