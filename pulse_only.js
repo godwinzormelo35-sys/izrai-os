@@ -214,7 +214,7 @@
     }[pulseTab];
 
     scr.innerHTML = `
-      <div id="zmlPulseOfficial" style="display:flex;flex-direction:column;height:80vh;min-height:480px;max-height:780px;background:#070d19;border:1px solid #1e293b;border-radius:14px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
+      <div id="zmlPulseOfficial" style="display:flex;flex-direction:column;height:calc(100dvh - 84px);min-height:540px;background:#070d19;border:1px solid #1e293b;border-radius:14px;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
         <style>
           #zmlPulseOfficial button { min-height: 28px !important; line-height: 1.1 !important; }
           #zmlPulseOfficial input { min-height: 36px !important; }
@@ -284,7 +284,7 @@
         ` : ''}
 
         <!-- Spacious Message Feed -->
-        <div id="wtChatFeed" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(circle at top,#0c162c 0%,#060b16 100%);">
+        <div id="wtChatFeed" style="flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(circle at top,#0c162c 0%,#060b16 100%);">
           ${msgs.map(m => `
             <div style="align-self:${m.mine ? 'flex-end' : 'flex-start'};max-width:85%;background:${m.mine ? '#065f46' : '#131f38'};border:1px solid ${m.mine ? '#10b981' : '#243454'};border-radius:${m.mine ? '12px 12px 2px 12px' : '12px 12px 12px 2px'};padding:7px 10px;">
               ${!m.mine ? `<div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:2px;">${m.sender}</div>` : ''}
@@ -297,7 +297,7 @@
         </div>
 
         <!-- Official Full-Width Bottom Message Composer -->
-        <div style="background:#0f172a;padding:7px 8px;border-top:1px solid #1e293b;display:flex;align-items:center;gap:6px;">
+        <div style="background:#0f172a;padding:9px 10px;border-top:1px solid #1e293b;display:flex;align-items:center;gap:6px;">
           <div style="flex:1;min-width:0;display:flex;align-items:center;background:#020617;border:1px solid #334155;border-radius:20px;padding:2px 6px 2px 12px;">
             <input id="wtMsgInput" onkeydown="if(event.key==='Enter')window.wtSendComposer()"
               placeholder="${pulseTab === 'CHANNELS' ? 'Write broadcast dispatch...' : 'Write a message...'}"
