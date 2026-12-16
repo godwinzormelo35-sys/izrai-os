@@ -289,7 +289,7 @@
             <div style="align-self:${m.mine ? 'flex-end' : 'flex-start'};max-width:85%;background:${m.mine ? '#065f46' : '#131f38'};border:1px solid ${m.mine ? '#10b981' : '#243454'};border-radius:${m.mine ? '12px 12px 2px 12px' : '12px 12px 12px 2px'};padding:7px 10px;">
               ${!m.mine ? `<div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:2px;">${m.sender}</div>` : ''}
               <div style="font-size:12.5px;color:#f8fafc;line-height:1.4;word-break:break-word;">${m.text}</div>
-              ${m.imgUrl ? `<img src="${m.imgUrl}" style="max-width:100%;border-radius:8px;margin-top:5px;">` : ''}
+              ${m.imgUrl ? `<img src="${m.imgUrl}" style="display:block;width:100%;max-width:100%;height:auto;object-fit:contain;border-radius:8px;margin:6px auto 2px auto;">` : ''}
               ${m.audioUrl ? `<audio controls src="${m.audioUrl}" style="width:100%;height:30px;margin-top:5px;"></audio>` : ''}
               <div style="font-size:9px;color:${m.mine ? '#a7f3d0' : '#94a3b8'};text-align:right;margin-top:3px;">${m.time} ${m.status}</div>
             </div>
