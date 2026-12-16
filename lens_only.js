@@ -1,6 +1,9 @@
 (function () {
+  const CORE_COUNT = 7;
   const ENGINE_K = 10;
+  const ENGINE_7K = CORE_COUNT * ENGINE_K; // 7 x K = 70
   window.ZML_LENS_K = ENGINE_K;
+  window.ZML_LENS_7K = ENGINE_7K;
 
   let lensStream = null;
   let lensFacing = 'user'; // Default to flattering front portrait or rear via Flip
@@ -72,7 +75,7 @@
 
     const hud = document.getElementById('lensK10Hud');
     if (hud) {
-      hud.textContent = `K=${ENGINE_K} • ${lensMode} • ${lensZoom.toFixed(1)}×/${ENGINE_K}× • EXP ${lensExp}/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}`;
+      hud.textContent = `7×K=${ENGINE_7K} (K=${ENGINE_K}) • ${lensMode} • ${lensZoom.toFixed(1)}×/${ENGINE_K}× • EXP ${lensExp}/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}`;
     }
   }
 
@@ -213,7 +216,7 @@
     kBurstVault.unshift({
       id: Date.now(),
       ts: new Date().toISOString().slice(11, 19) + 'Z',
-      meta: `K=${ENGINE_K} • ${c.width}×${c.height} • ${lensMode} • ${lensZoom.toFixed(1)}×`,
+      meta: `7×K=${ENGINE_7K} (K=${ENGINE_K}) • ${c.width}×${c.height} • ${lensMode} • ${lensZoom.toFixed(1)}×`,
       url
     });
     applyK10Pipeline();
@@ -274,7 +277,7 @@
     r = Math.round(r / px); g = Math.round(g / px); b = Math.round(b / px);
     const lux = Math.round(((0.299 * r + 0.587 * g + 0.114 * b) / 255) * 1000);
     if (out) {
-      out.innerHTML = `<span style="color:#38bdf8;font-weight:700;">📊 K=${ENGINE_K} Studio Meter:</span> ~${lux} Lux • Sensor ${vid.videoWidth}×${vid.videoHeight} HD`;
+      out.innerHTML = `<span style="color:#38bdf8;font-weight:700;">📊 7×K=${ENGINE_7K} Studio Meter:</span> ~${lux} Lux • Sensor ${vid.videoWidth}×${vid.videoHeight} HD`;
     }
   };
 
@@ -414,8 +417,8 @@
         <!-- Clean Header with Ring-Light & Controls Dropdown -->
         <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px;">
           <div style="min-width:0;">
-            <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📷 ZorMeLo Lens • Studio K=${ENGINE_K}</div>
-            <div id="lensK10Hud" style="font-size:9.5px;font-family:monospace;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">K=${ENGINE_K} • PORTRAIT • 1.0×/${ENGINE_K}× • EXP 6/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}</div>
+            <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📷 ZorMeLo Lens • Studio 7×K=${ENGINE_7K}</div>
+            <div id="lensK10Hud" style="font-size:9.5px;font-family:monospace;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">7×K=${ENGINE_7K} (K=${ENGINE_K}) • PORTRAIT • 1.0×/${ENGINE_K}× • EXP 6/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}</div>
           </div>
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
             <button id="lensRingBtn" type="button" onclick="window.lensToggleRingLight()" title="Selfie Ring Light" style="background:${ringLightOn ? '#fef3c7' : '#162033'};color:${ringLightOn ? '#0f172a' : '#fde68a'};border:1px solid #f59e0b;font-weight:800;">💡</button>
@@ -441,7 +444,7 @@
 
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
             <span style="font-size:10px;color:#38bdf8;font-weight:800;width:52px;">Zoom 10×</span>
-            <input type="range" min="1" max="${ENGINE_K}" step="0.5" value="${lensZoom}" oninput="window.lensSetZoom(this.value)" style="flex:1;accent-color:#10b981;">
+            <input type="range" min="1" max="${ENGINE_K}" step="0.14" value="${lensZoom}" oninput="window.lensSetZoom(this.value)" style="flex:1;accent-color:#10b981;">
             <span style="font-size:9.5px;color:#94a3b8;">K=${ENGINE_K}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
@@ -463,7 +466,7 @@
           <video id="lensLiveVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:contain;background:#020617;"></video>
           <div id="lensViewfinderHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);">
             <div style="font-size:28px;margin-bottom:4px;">✨</div>
-            <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">K=${ENGINE_K} Studio Portrait Optics</div>
+            <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">7×K=${ENGINE_7K} Studio Portrait Optics</div>
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Tap Start below • Tap 💡 for Soft Ring-Light</div>
           </div>
         </div>
