@@ -1,0 +1,72 @@
+[
+  {
+    "id": "c1",
+    "name": "Sarah Jenkins",
+    "username": "@sarah_ux",
+    "avatar": "https://unsplash.com",
+    "folder": "Personal",
+    "online": true,
+    "verified": true,
+    "unread": 2,
+    "lastTime": "10:15 AM",
+    "messages": [
+      {
+        "id": "m1",
+        "sender": "them",
+        "text": "Welcome to ZorMeLo Pulse v4! Tap any message to react, edit, or delete.",
+        "time": "10:12 AM",
+        "read": true,
+        "reactions": [
+          "🔥"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c2",
+    "name": "Accra Tech Founders",
+    "username": "@accratech",
+    "avatar": "https://unsplash.com",
+    "folder": "Work",
+    "isGroup": true,
+    "members": "14,280 members",
+    "unread": 1,
+    "lastTime": "09:48 AM",
+    "messages": [
+      {
+        "id": "g1",
+        "sender": "them",
+        "senderName": "Kofi Asante",
+        "text": "Topic #funding is live!",
+        "time": "09:30 AM",
+        "read": true,
+        "reactions": []
+      }
+    ]
+  },
+  {
+    "id": "c3",
+    "name": "ZorMeLo Global Pulse",
+    "username": "@pulse_official",
+    "avatar": "https://unsplash.com",
+    "folder": "Channels",
+    "isChannel": true,
+    "verified": true,
+    "members": "84.5K subscribers",
+    "unread": 0,
+    "lastTime": "Yesterday",
+    "messages": [
+      {
+        "id": "ch1",
+        "sender": "them",
+        "text": "v4.0 Live: Edit Messages, Delete for Everyone, Emoji Reactions & Upgraded Video Calls!",
+        "time": "Yesterday",
+        "read": true,
+        "reactions": [
+          "❤️",
+          "🚀"
+        ]
+      }
+    ]
+  }
+]
