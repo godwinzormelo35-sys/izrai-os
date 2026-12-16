@@ -152,5 +152,4 @@
 
   new MutationObserver(renderWorldPosts).observe(document.documentElement, { childList: true, subtree: true });
 })();
-SCREENS.world={title:"World",
-SCREENS.world={title:"World",
+SCREENS.world = {};
