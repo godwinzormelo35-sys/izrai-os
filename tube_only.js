@@ -1233,8 +1233,8 @@
 /* === ZORMELO STANDING-WAVE POLYRHYTHMIC PHYSICS LOOP ENGINE === */
 (function(){
   let polyTm = null, polyStep = 0, echoFeedback = 0.35, polyMode = "12/8 AFRO";
-  const BELL_12 =; // Classic 12-pulse polyrhythmic timeline
-  const CROSS_9 =;       // 9-pulse asymmetrical physics phase
+  const BELL_12 = [1,0,1,0,1,1,0,1,0,1,0,1]; // Classic 12-pulse polyrhythmic timeline
+  const CROSS_9 = [1,0,1,0,1,0,1,1,0];       // 9-pulse asymmetrical physics phase
 
   window.zmlTogglePolyLoop = function(btn){
     if(polyTm){
