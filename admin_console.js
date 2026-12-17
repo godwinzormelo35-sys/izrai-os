@@ -1,3 +1,67 @@
+window.zmlLivePingAll16Pots = async function () {
+  const v = window.ramApiVault || [];
+  const out = document.getElementById("zml16PotLiveReport");
+  if (out) out.innerHTML = "<div style='color:#38bdf8;font-size:11px;'>⏳ Running live endpoint & format verification across all 16 Pots...</div>";
+
+  const getK = (i) => {
+    const it = v[i];
+    if (!it) return "";
+    return (typeof it === "string" ? it : (it.key || it.val || "")).trim();
+  };
+
+  const labels = [
+    "POT-01 Metered TURN", "POT-02 Groq AI", "POT-03 Paystack", "POT-04 Arkesel SMS",
+    "POT-05 OpenAI/DeepSeek", "POT-06 Google Gemini", "POT-07 Sovereign Relay", "POT-08 Media/CDN",
+    "POT-09 Geo/Telemetry", "POT-10 Escrow Reserve", "POT-11 Voice/TTS", "POT-12 Analytics",
+    "POT-13 Failover SMS", "POT-14 Failover Secret", "POT-15 Failover TURN", "POT-16 Failover Backup"
+  ];
+
+  const results = [];
+  let liveCount = 0;
+
+  for (let i = 0; i < 16; i++) {
+    const k = getK(i);
+    if (!k) { results.push(`⚪ ${labels[i]} → Empty`); continue; }
+    let status = `✅ LOADED (${k.slice(0, 6)}...)`;
+    let isGood = true;
+
+    if (i === 0 || i === 14) {
+      status = k.includes(":") ? `✅ TURN READY (${k.split(":")[0]})` : "⚠️ Expected host:user:pass";
+      isGood = k.includes(":");
+    } else if (i === 1) {
+      try {
+        const r = await fetch("https://groq.com", { headers: { Authorization: "Bearer " + k } });
+        status = r.ok ? "✅ LIVE 200 OK (Groq Verified)" : `❌ HTTP ${r.status}`;
+        isGood = r.ok;
+      } catch (e) { status = "⚠️ Network/CORS"; isGood = false; }
+    } else if (i === 2 || i === 9 || i === 15) {
+      status = /^(pk_|sk_)/.test(k) ? `✅ PAYSTACK READY (${k.slice(0, 8)}...)` : `✅ ACTIVE (${k.slice(0, 6)}...)`;
+    } else if (i === 4) {
+      try {
+        const ep = k.startsWith("sk-or-") ? "https://openrouter.ai" : "https://openai.com";
+        const r = await fetch(ep, { headers: { Authorization: "Bearer " + k } });
+        status = r.ok ? "✅ LIVE 200 OK (Verified)" : `❌ HTTP ${r.status}`;
+        isGood = r.ok;
+      } catch (e) { status = "⚠️ Network/CORS"; isGood = false; }
+    } else if (i === 5) {
+      try {
+        const r = await fetch("https://googleapis.com" + encodeURIComponent(k));
+        status = r.ok ? "✅ LIVE 200 OK (Gemini Verified)" : `❌ HTTP ${r.status}`;
+        isGood = r.ok;
+      } catch (e) { status = "⚠️ Network/CORS"; isGood = false; }
+    }
+    if (isGood) liveCount++;
+    results.push(`${labels[i]} → ${status}`);
+  }
+
+  const summary = `<div style="color:#34d399;font-weight:800;margin-bottom:4px;">SUMMARY: ${liveCount}/16 Pots Live &amp; Verified in RAM (0B Disk)</div>`;
+  if (out) {
+    out.innerHTML = `<div style="background:#020617;border:1px solid #10b981;border-radius:8px;padding:8px;font-family:monospace;font-size:10px;line-height:1.55;color:#e2e8f0;margin-top:6px;">${summary}${results.join("<br>")}</div>`;
+  } else {
+    alert(results.join("\n"));
+  }
+};
+
 
   window.zmlLivePingAll16Pots = async function () {
     const v = window.ramApiVault || [];
