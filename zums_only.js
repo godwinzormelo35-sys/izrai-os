@@ -296,7 +296,7 @@
 })();
 (function () {
   window.zumsCopyCitation = function (title, ts, digest) {
-    const cite = `ZorMeLo Research Engine (ZUMS). (${ts.slice(0, 4)}). ${title}. South Dayi / Accra Node: ZorMeLo.7OS [SHA-256: ${digest}].`;
+    const cite = `ZorMeLo Research Engine (ZUMS). (${ts.slice(0, 4)}). ${title}. Origin Node: South Dayi / Accra, Ghana (Principal Architect: Godwin ZorMeLo • ZorMeLo.7OS) [SHA-256: ${digest}].`;
     if (navigator.clipboard) navigator.clipboard.writeText(cite).catch(() => {});
     alert("📋 Citation Copied:\n\n" + cite);
   };
