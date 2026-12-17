@@ -1476,3 +1476,69 @@
     renderZone("ALL");
   }, 800);
 })();
+
+/* === ZORMELO STUDIO LIVE ANIMATED STAGE ENVIRONMENTS (0B SERVER DISK) === */
+(function(){
+  const STAGES = [
+    ["EDEN","🌸 Garden of Eden","#064e3b","#34d399"],
+    ["SNOW","❄️ Falling Snow","#0f172a","#e0f2fe"],
+    ["BUSH","🔥 Burning Bush","#451a03","#fb923c"],
+    ["RIVER","🌊 Riverside","#082f49","#38bdf8"],
+    ["MOUNTAIN","⛰️ On Mountain","#1e1b4b","#c7d2fe"],
+    ["HILLSIDE","🌿 On Hillside","#14532d","#86efac"]
+  ];
+  let curStage = "EDEN", pts = Array.from({length:48},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,s:0.002+Math.random()*0.005}));
+
+  setInterval(()=>{
+    const bar = document.getElementById("zmlStudioBar");
+    const deck = document.getElementById("zmlAcousticDeck");
+    if(!bar || !deck || document.getElementById("zmlStageBar")) return;
+
+    bar.style.position = "relative"; bar.style.overflow = "hidden";
+    const bg = document.createElement("canvas");
+    bg.id = "zmlStageCanvas";
+    bg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.55;";
+    bar.insertBefore(bg, bar.firstChild);
+    deck.style.position = "relative"; deck.style.zIndex = "1"; deck.style.background = "rgba(9,13,22,0.82)";
+
+    const sBar = document.createElement("div");
+    sBar.id = "zmlStageBar";
+    sBar.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;";
+    sBar.innerHTML = STAGES.map(([id,lbl])=>`<button type="button" data-st="${id}" style="padding:5px 3px;border-radius:6px;border:1px solid #334155;background:${id==="EDEN"?"#059669":"#0f172a"};color:#fff;font-size:9.5px;font-weight:800;">${lbl}</button>`).join("");
+    deck.insertBefore(sBar, deck.firstChild);
+
+    sBar.querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{
+        curStage = b.dataset.st;
+        sBar.querySelectorAll("button").forEach(x=>x.style.background = x===b ? "#059669" : "#0f172a");
+      };
+    });
+
+    const c = bg.getContext("2d");
+    setInterval(()=>{
+      const w = bg.width = bar.offsetWidth || 340, h = bg.height = bar.offsetHeight || 520;
+      const cfg = STAGES.find(s=>s[0]===curStage) || STAGES[0];
+      const g = c.createLinearGradient(0,0,0,h);
+      g.addColorStop(0, cfg[2]); g.addColorStop(1, "#020617");
+      c.fillStyle = g; c.fillRect(0,0,w,h);
+
+      if(curStage==="RIVER" || curStage==="HILLSIDE" || curStage==="MOUNTAIN"){
+        c.fillStyle = curStage==="RIVER" ? "rgba(56,189,248,0.18)" : "rgba(34,197,94,0.16)";
+        c.beginPath(); c.moveTo(0,h);
+        for(let x=0; x<=w; x+=20){
+          const y = h*0.72 + Math.sin(x*0.015 + Date.now()*0.002)*(curStage==="MOUNTAIN"?38:14);
+          c.lineTo(x,y);
+        }
+        c.lineTo(w,h); c.fill();
+      }
+
+      pts.forEach(p=>{
+        c.fillStyle = cfg[3];
+        c.beginPath(); c.arc(p.x*w, p.y*h, p.r, 0, Math.PI*2); c.fill();
+        if(curStage==="SNOW"){ p.y += p.s; p.x += Math.sin(p.y*10)*0.001; if(p.y>1) p.y=0; }
+        else if(curStage==="BUSH" || curStage==="EDEN"){ p.y -= p.s; p.x += Math.cos(p.y*12)*0.0015; if(p.y<0) p.y=1; }
+        else { p.x += p.s; if(p.x>1) p.x=0; }
+      });
+    }, 55);
+  }, 750);
+})();
