@@ -901,3 +901,59 @@
     }
   };
 })();
+(function () {
+  const s = String.fromCharCode(47);
+  const hp = "https:" + s + s;
+
+  const VERIFIED_RADIOS = [
+    { name: "📻 BBC World Service (200 OK)", url: hp + "stream." + "live.vc.bbcmedia.co.uk" + s + "bbc_world_service" },
+    { name: "📻 BBC Radio 4 / Global News", url: hp + "stream." + "live.vc.bbcmedia.co.uk" + s + "bbc_radio_fourfm" },
+    { name: "📻 RFI English Live (Africa)", url: hp + "rfienanglais64k." + "ice.infomaniak.ch" + s + "rfienanglais-64.mp3" },
+    { name: "📻 RFI Afrique Live (West Africa)", url: hp + "rfiafrique64k." + "ice.infomaniak.ch" + s + "rfiafrique-64.mp3" },
+    { name: "📻 Accra Highlife & K=10 Live Synth", url: "K10_SYNTH" }
+  ];
+
+  let k10RadioTimer = null;
+  window.zmlPlayVerifiedRadio = function (idx) {
+    const r = VERIFIED_RADIOS[idx];
+    if (!r) return;
+    if (k10RadioTimer) { clearInterval(k10RadioTimer); k10RadioTimer = null; }
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const lbl = document.getElementById("zmlNowPlayingLbl");
+    if (vid) { vid.pause(); vid.style.display = "none"; }
+    if (lbl) lbl.textContent = "🔴 LIVE: " + r.name + " • K=10";
+
+    if (r.url === "K10_SYNTH") {
+      if (aud) { aud.pause(); aud.style.display = "none"; }
+      const notes = [261.63, 329.63, 392.00, 440.00, 523.25, 392.00];
+      let step = 0;
+      if (typeof window.tubePlayPad === "function") window.tubePlayPad("KORA", notes[0]);
+      k10RadioTimer = setInterval(() => {
+        step++;
+        if (typeof window.tubePlayPad === "function") window.tubePlayPad("KORA", notes[step % notes.length]);
+      }, 497);
+      return;
+    }
+
+    if (aud) {
+      aud.style.display = "block";
+      aud.src = r.url;
+      aud.onerror = () => {
+        if (lbl) lbl.textContent = "⚡ Switching to K=10 Accra Synth Backup...";
+        window.zmlPlayVerifiedRadio(4);
+      };
+      aud.play().catch(() => {});
+    }
+  };
+
+  setInterval(function () {
+    const box = document.getElementById("zmlLiveTvRadioBox");
+    if (!box || document.getElementById("zmlVerifiedRadioGrid")) return;
+    const grid = document.createElement("div");
+    grid.id = "zmlVerifiedRadioGrid";
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:6px;border-top:1px solid #1e293b;padding-top:6px;";
+    grid.innerHTML = VERIFIED_RADIOS.map((r, i) => `<button type="button" onclick="window.zmlPlayVerifiedRadio(${i})" style="background:#0f172a;color:#34d399;border:1px solid #10b981;border-radius:7px;padding:6px 5px;font-size:9.5px;font-weight:800;text-align:left;">${r.name}</button>`).join("");
+    box.appendChild(grid);
+  }, 500);
+})();
