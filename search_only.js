@@ -161,6 +161,7 @@
   };
 
   window.zumsStepTour = function (delta) {
+    TOUR_ROUTES.INFINITE_UNIVERSE = TOUR_ROUTES.INFINITE_UNIVERSE || { title: '♾️ Infinite Universe Continuous Scan', stops: [...TOUR_ROUTES.GHANA_VOLTA.stops, ...TOUR_ROUTES.SPACE_COSMOS.stops] };
     const stops = TOUR_ROUTES[tourRouteKey].stops;
     tourStopIdx = (tourStopIdx + delta + stops.length) % stops.length;
     window.renderSearchConsole();
@@ -169,7 +170,8 @@
 
   window.zumsNarrateTourStop = function (autoNext) {
     if (!document.getElementById("zumsTourCard") || scanMode !== "TOUR") { window.zumsStopTour(); return; }
-    const route = TOUR_ROUTES[tourRouteKey];
+    TOUR_ROUTES.INFINITE_UNIVERSE = TOUR_ROUTES.INFINITE_UNIVERSE || { title: '♾️ Infinite Universe Continuous Scan', stops: [...TOUR_ROUTES.GHANA_VOLTA.stops, ...TOUR_ROUTES.SPACE_COSMOS.stops] };
+            const route = TOUR_ROUTES[tourRouteKey];
     const stop = route.stops[tourStopIdx % route.stops.length];
     if ("speechSynthesis" in window) {
       try {
@@ -485,6 +487,7 @@
                 <select onchange="window.zumsSelectTourRoute(this.value)" style="flex:1;background:#020617;color:#fb923c;border:1px solid #f97316;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;">
                   <option value="GHANA_VOLTA" ${tourRouteKey==='GHANA_VOLTA'?'selected':''}>🇬🇭 Volta Basin &amp; Ghana Expedition (5 Stops)</option>
                   <option value="SPACE_COSMOS" ${tourRouteKey==='SPACE_COSMOS'?'selected':''}>🚀 Earth-to-Deep-Space Cosmic Tour (4 Stops)</option>
+                  <option value="INFINITE_UNIVERSE" ${tourRouteKey==='INFINITE_UNIVERSE'?'selected':''}>♾️ Infinite Universe Continuous Scan (All Sectors)</option>
                 </select>
                 <span style="font-size:10.5px;font-weight:800;color:#34d399;white-space:nowrap;">${(tourStopIdx % route.stops.length) + 1} / ${route.stops.length}</span>
               </div>
