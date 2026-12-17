@@ -508,7 +508,7 @@
       <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026</div>
     </div>
     <span style="background:#eab308;color:#0f172a;border-radius:8px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Open ZUMS</span>`;
-    pulseTile.parentElement.insertBefore(card, pulseTile);
+    if(pulseTile && pulseTile.parentElement === pulseTile.parentNode && !document.querySelector("#launcherGrid [onclick*=zums]")) pulseTile.parentElement.insertBefore(card, pulseTile);
   }
   setInterval(fixSoftwordsAndMountZums, 350);
 })();
