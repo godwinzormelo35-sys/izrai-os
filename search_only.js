@@ -1,3 +1,26 @@
+
+  window.zmlSearchCheckout = function (tier) {
+    const v = window.ramApiVault || [];
+    const it = v[9] || v[15]; // POT-10 Paystack Pub (pk_...) + RSV-16 Backup
+    const pk = !it ? "" : (typeof it === "string" ? it : (it.extKey || it.key || it.val || "")).trim();
+    const isMining = (tier === "MINING");
+    const amtGhs = isMining ? 1500000 : 5000; // GHS 15,000 ($1,000) or GHS 50 ($5) in pesewas
+    const label = isMining ? "Commercial S.G. Mining Suite ($1,000 / GHS 15,000)" : "VIP Infinite Universe Tour ($5 / GHS 50)";
+    if (!pk || !window.PaystackPop) {
+      alert(`💳 ${label}\n• POT-10 Paystack Key: ${pk ? pk.slice(0, 10) + "..." : "Not Loaded in Admin Vault"}\n• Load POT-10 (pk_...) in 🛡️ Admin to launch live Paystack popup!`);
+      return;
+    }
+    const handler = window.PaystackPop.setup({
+      key: pk,
+      email: "explorer@zormelo.7os",
+      amount: amtGhs,
+      currency: "GHS",
+      ref: "ZML-SRCH-" + Date.now(),
+      callback: function (res) { alert(`✅ Payment Verified (${res.reference})!\nUnlocked: ${label}`); }
+    });
+    handler.openIframe();
+  };
+
 (function () {
 
   window.u10Execute = async function () {
