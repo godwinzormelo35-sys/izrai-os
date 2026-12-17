@@ -1,5 +1,37 @@
 (function () {
 
+  const ZML_TV_CHANNELS = [
+    { id: "GTV", name: "GTV Ghana (GBC)", url: "https://youtube.com", badge: "🇬🇭 FREE LIVE" },
+    { id: "JOY", name: "Joy News TV (Ghana)", url: "https://youtube.com", badge: "🇬🇭 LIVE NEWS" },
+    { id: "NASA", name: "NASA TV Live Space", url: "https://youtube.com", badge: "🚀 24/7 SPACE" },
+    { id: "AJE", name: "Al Jazeera English", url: "https://youtube.com", badge: "🌍 GLOBAL LIVE" },
+    { id: "F24", name: "France 24 English", url: "https://youtube.com", badge: "🌐 LIVE STREAM" }
+  ];
+  let zmlTvOpen = false;
+  let zmlActiveTv = ZML_TV_CHANNELS[0];
+
+  window.tubeToggleUniversalTv = function (chId) {
+    if (typeof chId === "string") {
+      const f = ZML_TV_CHANNELS.find(c => c.id === chId);
+      if (f) { zmlActiveTv = f; zmlTvOpen = true; }
+    } else {
+      zmlTvOpen = !zmlTvOpen;
+    }
+    if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+  };
+
+  window.tubeCustomTvUrl = function () {
+    const raw = prompt("Paste YouTube Live or HLS Stream URL:", zmlActiveTv.url);
+    if (!raw || !raw.trim()) return;
+    let u = raw.trim();
+    const ym = u.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+    if (ym) u = `https://youtube.com{ym[1]}?autoplay=1`;
+    zmlActiveTv = { id: "CUSTOM", name: "Custom Live Broadcast", url: u, badge: "📡 CUSTOM" };
+    zmlTvOpen = true;
+    if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+  };
+
+
   let tubeProUnlocked = false;
   window.tubeCheckoutMedia = function (plan) {
     const isPro = plan === "PRO";
