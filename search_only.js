@@ -235,6 +235,73 @@
     window.renderSearchConsole();
   };
 
+  
+  let liveCanvasTimer = null;
+  let liveTick = 0;
+
+  function startLiveZumsTelemetry() {
+    if (liveCanvasTimer) clearInterval(liveCanvasTimer);
+    liveCanvasTimer = setInterval(() => {
+      const canvas = document.getElementById("zumsLiveWaveCanvas");
+      if (!canvas || tab !== "SCANNER") {
+        clearInterval(liveCanvasTimer);
+        liveCanvasTimer = null;
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const col = COLORS[scanMatch.grp] || "#38bdf8";
+      liveTick += 0.18;
+
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle grid
+      ctx.strokeStyle = "rgba(56,189,248,0.12)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+
+      // Real-time m/z + V1/V2 attenuation harmonic wave
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 4) {
+        const freq = (scanMatch.massU % 12) * 0.03 + 0.05;
+        const amp = (h * 0.34) * (0.65 + 0.35 * Math.sin(x * 0.02 + liveTick));
+        const y = h * 0.5 + Math.sin(x * freq + liveTick * 2.2) * amp * Math.cos(x * 0.015 - liveTick);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const tel = document.getElementById("zumsLiveTelStrip");
+      if (tel) {
+        const hz = (68.5 + 3.15 * Math.abs(Math.sin(liveTick))).toFixed(2);
+        tel.textContent = `● LIVE ZUMS • ${hz} Hz • 7(6.85+3.15)=70 • Zc=100 • Match ${scanConf}% • 0B DISK`;
+      }
+    }, 120);
+  }
+
+  window.zumsBroadcastLive = function () {
+    const canvas = document.getElementById("zumsLiveWaveCanvas");
+    const waveImg = canvas ? canvas.toDataURL("image/webp", 0.92) : "";
+    const zuf = +(scanMatch.massU * 7).toFixed(3);
+    window.zumsStopScanner();
+    if (typeof window.openScreen === "function") window.openScreen("world");
+    setTimeout(() => {
+      const feed = document.getElementById("worldFeedList");
+      if (feed) {
+        const card = document.createElement("div");
+        card.style.cssText = "background:#0f172a;border:1.5px solid #38bdf8;border-radius:12px;padding:11px;margin-bottom:8px;";
+        card.innerHTML = `<div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:3px;">📡 ZUMS LIVE TELEMETRY BROADCAST • ${new Date().toISOString().slice(11,19)}Z</div>
+          <div style="font-size:13.5px;font-weight:800;color:#fff;">${scanMatch.name} (${scanMatch.formula})</div>
+          <div style="font-size:11px;font-family:monospace;color:#fbbf24;margin:3px 0;">ZUF-70: ${zuf} • SI Mass: ${scanMatch.massU} u • Confidence: ${scanConf}%</div>
+          <div style="font-size:10.5px;color:#cbd5e1;margin-bottom:6px;">📍 ${scanMatch.community} • 📏 ${scanMatch.distance} • ⬇️ ${scanMatch.depth}</div>
+          ${waveImg ? `<img src="${waveImg}" style="display:block;width:100%;height:96px;object-fit:cover;border-radius:8px;border:1px solid #1e293b;">` : ""}`;
+        feed.prepend(card);
+      }
+    }, 120);
+  };
+
   window.zumsCaptureAndIdentify = function () {
     const vid = document.getElementById('zumsScannerVideo');
     let r = 210, g = 180, b = 80;
@@ -864,8 +931,15 @@ cat << 'EOF' > ~/zormelo_core7/search_only.js
               <button type="button" onclick="window.zumsSaveScanToAtlas()" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:800;">📌 Save</button>
               <button type="button" onclick="window.zumsStopScanner()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:8px;padding:7px;font-size:10.5px;font-weight:700;">⏹️ Stop</button>
             </div>
+            <div style="background:#020617;border:1px solid #1e293b;border-radius:9px;padding:6px;">
+              <div id="zumsLiveTelStrip" style="font-size:9.5px;font-family:monospace;color:#34d399;font-weight:800;margin-bottom:4px;">● LIVE ZUMS • 70.00 Hz • 7(6.85+3.15)=70 • Zc=100 • Match ${scanConf}% • 0B DISK</div>
+              <canvas id="zumsLiveWaveCanvas" width="320" height="76" style="width:100%;height:76px;display:block;border-radius:6px;"></canvas>
+            </div>
             <div style="background:#070d19;border-left:4px solid ${mCol};border-radius:8px;padding:9px;">
-              <div style="font-size:12.5px;font-weight:800;color:${mCol};">${scanMatch.name} (${scanMatch.formula})</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:12.5px;font-weight:800;color:${mCol};">${scanMatch.name} (${scanMatch.formula})</span>
+                <button type="button" onclick="window.zumsBroadcastLive()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:4px 8px;min-height:26px;font-size:10px;font-weight:800;">📡 Broadcast</button>
+              </div>
               <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;margin:3px 0;">Match: ${scanConf}% • ZUF-70: ${mZuf} • Mass: ${scanMatch.massU} u</div>
               <div style="font-size:10.5px;color:#cbd5e1;">📍 ${scanMatch.community} • 📏 ${scanMatch.distance} • ⬇️ ${scanMatch.depth}</div>
             </div>
@@ -920,6 +994,9 @@ cat << 'EOF' > ~/zormelo_core7/search_only.js
         ` : ''}
       </div>
     `;
+  };
+
+  if (tab === "SCANNER") startLiveZumsTelemetry();
   };
 
   window.SCREENS = window.SCREENS || {};
