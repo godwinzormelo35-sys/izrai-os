@@ -53,7 +53,7 @@
     return GLOBAL_ARCHIVE.filter(x => x.disc === selectedDisc);
   }
 
-  function stopAutoStream() {
+  window.dirStopAutoStream = function () {
     autoStreamOn = false;
     if (streamTimer) { clearTimeout(streamTimer); streamTimer = null; }
     if ('speechSynthesis' in window) {
@@ -80,7 +80,7 @@
   };
 
   window.dirSelectTab = function (tab) {
-    if (tab !== 'ARCHIVE') stopAutoStream();
+    if (tab !== 'ARCHIVE') if(window.dirStopAutoStream)window.dirStopAutoStream();
     activeTab = tab;
     suiteMenuOpen = false;
     window.renderDirectConsole();
@@ -103,7 +103,7 @@
 
   window.dirPlayArchiveStream = function (autoAdvance) {
     const scr = document.getElementById('activeScreen');
-    if (!scr || !document.getElementById('zmlDirectOfficial')) { stopAutoStream(); return; }
+    if (!scr || !document.getElementById('zmlDirectOfficial')) { if(window.dirStopAutoStream)window.dirStopAutoStream(); return; }
     const list = getArchiveList();
     const item = list[archiveIdx % list.length];
     if (!item) return;
@@ -130,7 +130,7 @@
 
   window.dirToggleAutoStream = function () {
     if (autoStreamOn) {
-      stopAutoStream();
+      if(window.dirStopAutoStream)window.dirStopAutoStream();
       window.renderDirectConsole();
       return;
     }
@@ -264,7 +264,7 @@
             <button type="button" onclick="window.dirToggleSuiteMenu()" style="background:${suiteMenuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:800;">
               📂 Menu ${suiteMenuOpen ? '▴' : '▾'}
             </button>
-            <button type="button" onclick="stopAutoStream();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="if(window.dirStopAutoStream)window.dirStopAutoStream();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:700;">◀ Back</button>
           </div>
         </div>
 
