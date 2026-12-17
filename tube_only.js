@@ -1091,3 +1091,102 @@
     }
   };
 })();
+
+/* === ZORMELO MASTER POWER SWITCH & CUSTOM MUSIC TUNING CONSOLE === */
+(function(){
+  let powerOn = true, scaleMode = "HIGHLIFE", octShift = 1, speedMs = 140, customG = 1.03, customR = 0.88, autoTimers = [];
+  const SCALES = {
+    HIGHLIFE: [261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25,783.99,880.00,1046.50],
+    MAJOR:    [261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25,587.33,659.25,783.99,1046.50,1567.98],
+    MINOR:    [261.63,293.66,311.13,349.23,392.00,415.30,466.16,523.25,622.25,783.99,1046.50],
+    SACRED:   [261.63,277.18,329.63,349.23,392.00,415.30,493.88,523.25,659.25,783.99,1046.50]
+  };
+
+  window.zmlStopAll = function(){
+    autoTimers.forEach(clearTimeout); autoTimers = [];
+    if(window.zmlToggleRhythm && document.querySelector("#zmlAcousticDeck button")?.textContent?.includes("STOP")) window.zmlToggleRhythm();
+    const o = document.getElementById("zmlZmReadout");
+    if(o) o.textContent = powerOn ? "STOPPED | Ready for Strike or Custom Play" : "STUDIO POWER: OFF";
+  };
+
+  window.zmlMasterSwitch = function(btn){
+    powerOn = !powerOn;
+    btn.textContent = powerOn ? "POWER: ON" : "POWER: OFF";
+    btn.style.background = powerOn ? "#10b981" : "#334155";
+    const body = document.getElementById("zmlCustomPanel");
+    if(body) body.style.opacity = powerOn ? "1" : "0.4";
+    if(!powerOn) window.zmlStopAll();
+  };
+
+  const origPlay = window.zmlPlayNote;
+  window.zmlPlayNote = function(f, lbl){
+    if(!powerOn) return;
+    if(origPlay) origPlay(f * octShift, lbl);
+  };
+
+  window.zmlStrikeCascade = function(){
+    if(!powerOn) return;
+    window.zmlStopAll();
+    const tube = +(document.getElementById("zmlTubeIn")?.value || 1);
+    const baseMat = +(document.getElementById("zmlMatSel")?.value || 0);
+    const sc = SCALES[scaleMode] || SCALES.HIGHLIFE;
+    const o = document.getElementById("zmlZmReadout");
+    for(let n=0; n<200; n++){
+      const tm = setTimeout(()=>{
+        if(!powerOn) return;
+        const mIdx = (baseMat + (n * ((tube % 37) + 1))) % 200;
+        const sg1 = 0.15 + (mIdx/199)*22.44;
+        const sg2 = 0.15 + (((mIdx+1)%200)/199)*22.44;
+        const refl = Math.abs(sg2 - sg1) / (sg2 + sg1);
+        const freq = sc[(n + (tube % 7) + Math.round(refl*4)) % sc.length];
+        window.zmlPlayNote(freq, `Seg ${n+1}/200`);
+        if(o) o.textContent = `ON | ${scaleMode} | T#${tube} Seg ${n+1}/200 | G=${customG} R=${customR}`;
+      }, n * speedMs);
+      autoTimers.push(tm);
+    }
+  };
+
+  setInterval(()=>{
+    const deck = document.getElementById("zmlAcousticDeck");
+    if(!deck || document.getElementById("zmlTopBar")) return;
+    const top = document.createElement("div");
+    top.id = "zmlTopBar";
+    top.style.cssText = "display:flex;gap:5px;margin-bottom:8px;align-items:center;";
+    top.innerHTML = `
+      <button type="button" onclick="window.zmlMasterSwitch(this)" style="flex:1;background:#10b981;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:11px;">POWER: ON</button>
+      <button type="button" onclick="window.zmlStopAll()" style="flex:1;background:#ef4444;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:11px;">STOP ALL</button>
+      <button type="button" id="zmlOctBtn" style="flex:1;background:#1e293b;color:#fbbf24;border:1px solid #475569;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;">OCTAVE: 1x</button>
+    `;
+    deck.insertBefore(top, deck.firstChild);
+
+    const panel = document.createElement("div");
+    panel.id = "zmlCustomPanel";
+    panel.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
+    panel.innerHTML = `
+      <div style="font-size:9.5px;color:#fbbf24;font-weight:800;margin-bottom:4px;">CUSTOM MUSIC TUNING & SCALE MOOD</div>
+      <div id="zmlMoodRow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px;">
+        ${["HIGHLIFE","MAJOR","MINOR","SACRED"].map(m=>`<button type="button" data-m="${m}" style="padding:5px 2px;border-radius:5px;border:1px solid #334155;background:${m==="HIGHLIFE"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:800;">${m}</button>`).join("")}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+        <label style="font-size:9.5px;">Gain G^n<input id="zmlCG" type="range" min="0.95" max="1.12" step="0.01" value="1.03" style="width:100%;"></label>
+        <label style="font-size:9.5px;">Ring R<input id="zmlCR" type="range" min="0.20" max="0.99" step="0.01" value="0.88" style="width:100%;"></label>
+        <label style="font-size:9.5px;">Wave Speed<input id="zmlCS" type="range" min="60" max="300" step="10" value="140" style="width:100%;"></label>
+      </div>
+    `;
+    deck.appendChild(panel);
+
+    document.getElementById("zmlOctBtn").onclick = function(){
+      octShift = octShift === 1 ? 2 : (octShift === 2 ? 0.5 : 1);
+      this.textContent = `OCTAVE: ${octShift}x`;
+    };
+    panel.querySelectorAll("#zmlMoodRow button").forEach(b=>{
+      b.onclick = ()=>{
+        scaleMode = b.dataset.m;
+        panel.querySelectorAll("#zmlMoodRow button").forEach(x=>x.style.background = x.dataset.m===scaleMode ? "#0284c7" : "#0f172a");
+      };
+    });
+    document.getElementById("zmlCG").oninput = e=>{ customG = +e.target.value; };
+    document.getElementById("zmlCR").oninput = e=>{ customR = +e.target.value; };
+    document.getElementById("zmlCS").oninput = e=>{ speedMs = +e.target.value; };
+  }, 650);
+})();
