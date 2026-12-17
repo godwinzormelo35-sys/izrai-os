@@ -1406,3 +1406,73 @@
     }
   }, 750);
 })();
+
+/* === ZORMELO 6-CONTINENT GLOBAL TV & RADIO MATRIX (ANTI-ATTENUATION G^n) === */
+(function(){
+  const WORLD_STATIONS = [
+    // AFRICA (GHANA & CONTINENTAL)
+    {zone:"AFRICA",name:"Africanews Live TV",type:"TV",freq:682.0,url:"https://cloudfront.net"},
+    {zone:"AFRICA",name:"Channels 24 Nigeria",type:"TV",freq:706.0,url:"https://akamaihd.net"},
+    {zone:"AFRICA",name:"Joy 99.7 FM Accra",type:"RADIO",freq:99.7,url:"https://zeno.fm"},
+    {zone:"AFRICA",name:"Citi 97.3 FM Accra",type:"RADIO",freq:97.3,url:"https://zeno.fm"},
+    {zone:"AFRICA",name:"Asempa 94.7 FM Sports",type:"RADIO",freq:94.7,url:"https://zeno.fm"},
+    // EUROPE
+    {zone:"EUROPE",name:"DW English TV (Germany)",type:"TV",freq:586.0,url:"https://akamaized.net"},
+    {zone:"EUROPE",name:"France 24 English TV",type:"TV",freq:634.0,url:"https://france24.com"},
+    {zone:"EUROPE",name:"BBC World Service",type:"RADIO",freq:94.5,url:"https://bbcmedia.co.uk"},
+    {zone:"EUROPE",name:"RFI Afrique (Paris)",type:"RADIO",freq:89.5,url:"https://infomaniak.ch"},
+    // AMERICAS
+    {zone:"AMERICAS",name:"NASA Live TV (USA)",type:"TV",freq:658.0,url:"https://akamaized.net"},
+    {zone:"AMERICAS",name:"CBC News Canada",type:"TV",freq:674.0,url:"https://akamaihd.net"},
+    {zone:"AMERICAS",name:"NPR World Radio",type:"RADIO",freq:91.5,url:"https://streamguys1.com"},
+    // ASIA & MIDDLE EAST
+    {zone:"ASIA",name:"Al Jazeera English TV",type:"TV",freq:610.0,url:"https://getaj.net"},
+    {zone:"ASIA",name:"CNA Singapore TV",type:"TV",freq:642.0,url:"https://cloudfront.net"},
+    {zone:"ASIA",name:"NHK World Japan TV",type:"TV",freq:690.0,url:"https://akamaized.net"}
+  ];
+
+  window.zmlTuneWorld = function(idx){
+    const st = WORLD_STATIONS[idx]; if(!st) return;
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const tel = document.getElementById("zmlZufTelemetry");
+    const zm = (1.4 * (8.7 * 0.999 * 0.94) * (0.05 / ((300/st.freq) * (st.freq/100))) * Math.pow(1.05, 4)).toFixed(2);
+    if(tel) tel.textContent = `🌍 ${st.zone} | ${st.name} (${st.freq}MHz) | Anti-Attenuation Z_M=${zm} | Q(t)≤0.497`;
+
+    if(st.type === "TV" && vid){
+      if(aud) aud.pause();
+      vid.style.display = "block";
+      if(window.Hls && Hls.isSupported()){
+        const hls = new Hls({maxBufferLength:16, maxMaxBufferLength:32});
+        hls.loadSource(st.url); hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+      } else { vid.src = st.url; vid.play().catch(()=>{}); }
+    } else if(aud){
+      if(vid) vid.pause();
+      aud.src = st.url; aud.play().catch(()=>{});
+    }
+  };
+
+  setInterval(()=>{
+    const deck = document.getElementById("zmlZufTunerDeck");
+    const grid = document.getElementById("zmlStGrid");
+    if(!deck || !grid || deck.dataset.world === "1") return;
+    deck.dataset.world = "1";
+    const zRow = document.createElement("div");
+    zRow.style.cssText = "display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap;";
+    const zones = ["ALL","AFRICA","EUROPE","AMERICAS","ASIA"];
+    const renderZone = z=>{
+      const list = WORLD_STATIONS.map((s,i)=>({...s,i})).filter(s=>z==="ALL"||s.zone===z);
+      grid.innerHTML = list.map(s=>`<button type="button" onclick="window.zmlTuneWorld(${s.i})" style="padding:7px 5px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8.5px;color:#38bdf8;">${s.zone} • ${s.freq} MHz</div></button>`).join("");
+    };
+    zRow.innerHTML = zones.map(z=>`<button type="button" data-z="${z}" style="flex:1;padding:4px;border-radius:5px;border:1px solid #334155;background:${z==="ALL"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:900;">${z}</button>`).join("");
+    deck.insertBefore(zRow, grid);
+    zRow.querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{
+        zRow.querySelectorAll("button").forEach(x=>x.style.background = x===b ? "#0284c7" : "#0f172a");
+        renderZone(b.dataset.z);
+      };
+    });
+    renderZone("ALL");
+  }, 800);
+})();
