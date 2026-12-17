@@ -8485,7 +8485,7 @@ window.u10Execute = window.u10Execute || async function () {
   };
 
   window.zmlRenderAvatarBadge = function () {
-    const btn = document.getElementById("zmlTopAvatarBtn");
+    const hdr = document.getElementById("zmlHeaderAvatar"); if (hdr) hdr.innerHTML = window.ZML_USER_AVATAR ? `<img src="${window.ZML_USER_AVATAR}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;"><span>Me</span>` : `📸 Avatar`; const btn = document.getElementById("zmlTopAvatarBtn");
     if (!btn) return;
     if (window.ZML_USER_AVATAR) {
       btn.innerHTML = `<img src="${window.ZML_USER_AVATAR}" alt="Avatar" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid #fbbf24;"><span>My Profile</span>`;
