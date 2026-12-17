@@ -183,6 +183,40 @@
       }
     }
   }, 500);
+
+  // Guarantee ZUMS (ZorMeLo Universal Multi-Synthesis) visibility & screen route
+  window.SCREENS = window.SCREENS || {};
+  window.SCREENS.zums = { title: "ZUMS • ZorMeLo Universal Multi-Synthesis", html: "" };
+  const origOpenZums = window.openScreen;
+  if (typeof origOpenZums === "function") {
+    window.openScreen = function (k) {
+      if (k === "zums") {
+        origOpenZums.call(this, "search");
+        setTimeout(() => {
+          const h = document.querySelector("#activeScreen b, #activeScreen h2, #activeScreen h3");
+          if (h && !h.textContent.includes("ZUMS")) h.textContent = "ZUMS • ZorMeLo Search (K=10)";
+        }, 60);
+        return;
+      }
+      return origOpenZums.apply(this, arguments);
+    };
+  }
+
+  setInterval(function () {
+    const scr = document.getElementById("activeScreen");
+    if (!scr || !scr.textContent.includes("ZorMeLo Search")) return;
+    if (!document.getElementById("zmlZumsBanner")) {
+      const topBar = document.getElementById("zmlCleanDropdownBar");
+      if (topBar && topBar.parentElement) {
+        const zb = document.createElement("div");
+        zb.id = "zmlZumsBanner";
+        zb.style.cssText = "background:linear-gradient(90deg,#0f172a,#1e1b4b);border:1px solid #fbbf24;border-radius:8px;padding:6px 9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;";
+        zb.innerHTML = `<span style="font-size:11px;font-weight:900;color:#fbbf24;">⚡ ZUMS • ZorMeLo Universal Multi-Synthesis (K=10)</span><span style="font-size:9.5px;color:#34d399;font-family:monospace;">ACTIVE • 0B Disk</span>`;
+        topBar.parentElement.insertBefore(zb, topBar);
+      }
+    }
+  }, 500);
+
 })();
 (function () {
   const ramSearchHistory = [];
