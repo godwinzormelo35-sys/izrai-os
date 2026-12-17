@@ -106,3 +106,94 @@
     home.prepend(tile);
   }, 500);
 })();
+(function () {
+  const zumsResultsHistory = [];
+
+  window.zumsLogResult = function (category, title, detail) {
+    const ts = new Date().toISOString();
+    zumsResultsHistory.unshift({ category, title, detail, ts });
+    if (zumsResultsHistory.length > 15) zumsResultsHistory.pop();
+    window.zumsRenderResultsFeed();
+  };
+
+  window.zumsRenderResultsFeed = function () {
+    const box = document.getElementById("zumsUnifiedResultsBox");
+    if (!box) return;
+    if (!zumsResultsHistory.length) {
+      box.innerHTML = "<div style='color:#64748b;font-size:10.5px;'>No live sessions recorded yet — launch a Voice Tour or run an S.G. Mineral Assay above to display results here.</div>";
+      return;
+    }
+    box.innerHTML = zumsResultsHistory.map(r => `
+      <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:7px 8px;margin-bottom:5px;">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:#38bdf8;margin-bottom:2px;">
+          <b>[${r.category}]</b><span>${r.ts}</span>
+        </div>
+        <div style="font-size:11px;font-weight:800;color:#fbbf24;margin-bottom:2px;">${r.title}</div>
+        <div style="font-size:10.5px;color:#e2e8f0;line-height:1.4;">${r.detail}</div>
+      </div>
+    `).join("");
+  };
+
+  window.zumsExportAllResultsToSoftwords = function () {
+    if (!zumsResultsHistory.length) { alert("Run a Tour or S.G. Assay first to generate ZUMS results!"); return; }
+    const report = [
+      "ZUMS UNIFIED RESULTS & COMMERCIAL LEDGER (ISO 80000 / ISO 4217 / ISO 8601)",
+      "Origin: South Dayi / Accra, Ghana | Constant K=10 (7(6.85+3.15)=70) | 0B Server Disk",
+      "-------------------------------------------------------------------------",
+      ...zumsResultsHistory.map((r, idx) => `${idx + 1}. [${r.ts}] ${r.category} — ${r.title}\n   ${r.detail.replace(/<[^>]+>/g, " ")}`)
+    ].join("\n\n");
+    if (typeof window.openScreen === "function") window.openScreen("softwords");
+    setTimeout(() => {
+      if (typeof window.swUpdateDoc === "function") {
+        window.swUpdateDoc("ZUMS Unified Results & Commercial Ledger", report);
+        if (typeof window.renderSoftwordsConsole === "function") window.renderSoftwordsConsole();
+      }
+    }, 120);
+  };
+
+  // Wrap Tour & S.G. Assay functions so every result automatically displays in the ZUMS Unified Results Feed
+  const origTour = window.zmlStartUniverseTour;
+  if (typeof origTour === "function") {
+    window.zmlStartUniverseTour = function (tier) {
+      origTour.apply(this, arguments);
+      const sel = document.getElementById("zumsTourSelect");
+      const routeLabel = sel ? sel.options[sel.selectedIndex].text : "Volta Basin & South Dayi";
+      const log = document.getElementById("zumsTourDisplay");
+      window.zumsLogResult(`TOUR • ${tier}`, routeLabel, log ? log.innerText : "Guided voice tour executed.");
+    };
+  }
+
+  const origAssay = window.zmlCalcSgGold;
+  if (typeof origAssay === "function") {
+    window.zmlCalcSgGold = function () {
+      origAssay.apply(this, arguments);
+      const res = document.getElementById("zumsSgResult");
+      if (res && res.textContent.includes("S.G. =")) {
+        const mat = (document.getElementById("zumsMatType") || {}).value || "GOLD";
+        window.zumsLogResult("S.G. ASSAY & FINANCE", `${mat} Hydrostatic Valuation`, res.innerText.replace("📄 Send Certified Assay Report to Softwords Pro", "").trim());
+      }
+    };
+  }
+
+  // Inject the Unified ZUMS Results Display container inside ZUMS screen
+  const origRenderZums = window.renderZumsStandalone;
+  if (typeof origRenderZums === "function") {
+    window.renderZumsStandalone = function () {
+      origRenderZums.apply(this, arguments);
+      const scr = document.getElementById("activeScreen");
+      if (!scr || document.getElementById("zumsResultsPanel")) return;
+      const panel = document.createElement("div");
+      panel.id = "zumsResultsPanel";
+      panel.style.cssText = "background:#090d16;border:1.5px solid #10b981;border-radius:11px;padding:10px;margin-top:8px;";
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="font-size:11px;color:#34d399;">📊 ZUMS LIVE RESULTS &amp; LEDGER DISPLAY (K=10)</b>
+          <button type="button" onclick="window.zumsExportAllResultsToSoftwords()" style="background:#10b981;color:#042f2e;border:none;border-radius:6px;padding:4px 8px;font-size:9.5px;font-weight:900;">📄 Export All</button>
+        </div>
+        <div id="zumsUnifiedResultsBox"></div>
+      `;
+      scr.appendChild(panel);
+      window.zumsRenderResultsFeed();
+    };
+  }
+})();
