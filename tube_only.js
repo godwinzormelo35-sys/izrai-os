@@ -69,7 +69,7 @@
     const ghs = isPro ? 75 : 10;
     const v = window.ramApiVault || [];
     const item = v[9] || v[15]; // POT-10 Paystack Pub (pk_...) + RSV-16 Backup // POT-03 primary + POT-16 Reserve Failover
-    const pk = item ? (typeof item === "string" ? item.trim() : (item.key || item.val || "").trim()) : "";
+    const pk = item ? (typeof item === "string" ? item.trim() : (item.extKey || item.key || item.val || "").trim()) : "";
     if (pk && window.PaystackPop && typeof window.PaystackPop.setup === "function") {
       const email = prompt(`Enter email for ${label}:`, "viewer@zormelo.com");
       if (!email) return;

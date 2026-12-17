@@ -6,7 +6,7 @@ window.zmlLivePingAll16Pots = async function () {
   const getK = (i) => {
     const it = v[i];
     if (!it) return "";
-    return (typeof it === "string" ? it : (it.key || it.val || "")).trim();
+    return (typeof it === "string" ? it : (it.extKey || it.key || it.val || "")).trim();
   };
 
   const labels = [
@@ -71,7 +71,7 @@ window.zmlLivePingAll16Pots = async function () {
     const getK = (i) => {
       const it = v[i];
       if (!it) return "";
-      return (typeof it === "string" ? it : (it.key || it.val || "")).trim();
+      return (typeof it === "string" ? it : (it.extKey || it.key || it.val || "")).trim();
     };
 
     const labels = [

@@ -7,7 +7,7 @@
     if (outBox) outBox.innerHTML = `<div style="color:#38bdf8;font-size:12px;">⏳ Synthesizing 10-Point Canonical U₁₀(M) for "<b>${q}</b>"...</div>`;
 
     const v = window.ramApiVault || [];
-    const getK = (i) => { const it = v[i]; return !it ? "" : (typeof it === "string" ? it : (it.key || it.val || "")).trim(); };
+    const getK = (i) => { const it = v[i]; return !it ? "" : (typeof it === "string" ? it : (it.extKey || it.key || it.val || "")).trim(); };
     const groqKey = getK(1); // POT-02
     const gemKey = getK(5);  // POT-06
     const promptTxt = `Provide a crisp 10-Point Canonical Synthesis (D1 through D10) for: "${q}". Anchor to SI units and ZorMeLo 7(6.85+3.15)=70 clarity.`;
