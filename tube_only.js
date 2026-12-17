@@ -1621,3 +1621,49 @@
     }, 55);
   }, 800);
 })();
+
+/* === ZORMELO AUTO-UPDATING LIVING SCENERY ENGINE (0B SERVER DISK) === */
+(function(){
+  let autoCycle = true, scIdx = 0;
+
+  setInterval(()=>{
+    const sBar = document.getElementById("zmlStageBar");
+    if(!sBar || sBar.dataset.autoWired === "1") return;
+    sBar.dataset.autoWired = "1";
+
+    const ctrl = document.createElement("button");
+    ctrl.type = "button";
+    ctrl.id = "zmlAutoSceneBtn";
+    ctrl.textContent = "🔄 AUTO-SCENERY: ON (12s)";
+    ctrl.style.cssText = "grid-column:1 / -1;padding:6px;border-radius:6px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-size:9.5px;font-weight:900;";
+    ctrl.onclick = ()=>{
+      autoCycle = !autoCycle;
+      ctrl.textContent = autoCycle ? "🔄 AUTO-SCENERY: ON (12s)" : "🔒 SCENERY LOCKED (MANUAL)";
+      ctrl.style.background = autoCycle ? "#0284c7" : "#334155";
+    };
+    sBar.insertBefore(ctrl, sBar.firstChild);
+
+    // If user manually taps any of the 15 scene buttons, lock onto their choice automatically
+    sBar.querySelectorAll("[data-sc]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        autoCycle = false;
+        ctrl.textContent = "🔒 SCENERY LOCKED (MANUAL)";
+        ctrl.style.background = "#334155";
+      });
+    });
+
+    // Self-updating scenery timer (advances smoothly every 12 seconds when ON)
+    setInterval(()=>{
+      if(!autoCycle) return;
+      const btns = Array.from(sBar.querySelectorAll("[data-sc]"));
+      if(!btns.length) return;
+      scIdx = (scIdx + 1) % btns.length;
+      const target = btns[scIdx];
+      // Trigger visual scene update without disabling autoCycle
+      target.dispatchEvent(new Event("click"));
+      autoCycle = true;
+      ctrl.textContent = `🔄 AUTO-SCENERY: ${target.textContent}`;
+      ctrl.style.background = "#0284c7";
+    }, 12000);
+  }, 850);
+})();
