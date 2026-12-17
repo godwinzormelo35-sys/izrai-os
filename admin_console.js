@@ -43,6 +43,19 @@ window.zmlLivePingAll16Pots = async function () {
         status = r.ok ? "✅ LIVE 200 OK (Verified)" : `❌ HTTP ${r.status}`;
         isGood = r.ok;
       } catch (e) { status = "⚠️ Network/CORS"; isGood = false; }
+    } else if (i === 4 && k.startsWith("tvly-")) {
+      status = `✅ TAVILY READY (${k.slice(0, 9)}...)`;
+    } else if (i === 7 && k.startsWith("hf_")) {
+      try {
+        const s = chr(47);
+        const r = await fetch(`https:${s}${s}huggingface.co${s}api${s}whoami-v2`, { headers: { Authorization: "Bearer " + k } });
+        status = r.ok ? "✅ LIVE 200 OK (HuggingFace)" : `❌ HTTP ${r.status}`;
+        isGood = r.ok;
+      } catch (e) { status = "⚠️ Network/CORS"; isGood = false; }
+    } else if ((i === 6 || i === 11) && k.startsWith("http")) {
+      status = `✅ URL SET (${k.replace(/^https?:\/\//, "").slice(0, 22)})`;
+    } else if (i === 10 && k.startsWith("eyJ")) {
+      status = `✅ SUPABASE ANON READY (${k.slice(0, 8)}...)`;
     } else if (i === 5) {
       try {
         const r = await fetch("https://googleapis.com" + encodeURIComponent(k));
