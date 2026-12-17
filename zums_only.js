@@ -4,8 +4,8 @@
   const INVARIANT = "7(6.85+3.15)=70";
   const TOURS = {
     VOLTA: {
-      title: "Volta Basin, South Dayi & Accra Heritage Tour",
-      free: "Welcome to South Dayi and the Volta Basin, Ghana — exploring Lake Volta hydrology, Akan & Ewe acoustic heritage, and tropical solar engineering at 0B Server Disk.",
+      title: "Volta Basin, Accra & Accra Heritage Tour",
+      free: "Welcome to Accra and the Volta Basin, Ghana — exploring Lake Volta hydrology, Akan & Ewe acoustic heritage, and tropical solar engineering at 0B Server Disk.",
       vip: "VIP Expedition Active: Aerial telemetry from Mount Afadjato and Lake Volta across the Akosombo hydro-grid to Accra's sovereign digital hub, governed by Constant K = 10 and 7(6.85 + 3.15) = 70."
     },
     COSMOS: {
@@ -47,7 +47,7 @@
       label = `Quartz Index: <b>${purity.toFixed(1)}%</b>`;
     }
     const estGhs = estUsd * 15.2, estEur = estUsd * 0.92;
-    lastAssayReport = `ZUMS CERTIFIED S.G. & FINANCIAL ASSAY\nOrigin: South Dayi / Accra, Ghana | ${new Date().toISOString()}\nMaterial: ${mat} | Air: ${wAir.toFixed(2)}g | Water: ${wWat.toFixed(2)}g | S.G.: ${sg.toFixed(3)} g/cm³\n${label.replace(/<[^>]+>/g, "")}\nValuation: $${estUsd.toFixed(2)} USD | GHS ${estGhs.toFixed(2)} | EUR €${estEur.toFixed(2)}\nConstant K=${K} (${INVARIANT}) • 0B Server Disk`;
+    lastAssayReport = `ZUMS CERTIFIED S.G. & FINANCIAL ASSAY\nOrigin: Accra, Ghana | ${new Date().toISOString()}\nMaterial: ${mat} | Air: ${wAir.toFixed(2)}g | Water: ${wWat.toFixed(2)}g | S.G.: ${sg.toFixed(3)} g/cm³\n${label.replace(/<[^>]+>/g, "")}\nValuation: $${estUsd.toFixed(2)} USD | GHS ${estGhs.toFixed(2)} | EUR €${estEur.toFixed(2)}\nConstant K=${K} (${INVARIANT}) • 0B Server Disk`;
     out.innerHTML = `<div style="background:#020617;border:1px solid #10b981;border-radius:8px;padding:7px;margin-top:4px;"><div style="color:#fbbf24;font-weight:900;">S.G. = ${sg.toFixed(3)} g/cm³ • ${label}</div><div style="color:#34d399;font-weight:800;margin-top:2px;">💰 $${estUsd.toFixed(2)} USD • GHS ${estGhs.toFixed(2)} • €${estEur.toFixed(2)} EUR</div><button type="button" onclick="window.zumsExportAssayToSoftwords()" style="margin-top:5px;width:100%;background:#1e1b4b;color:#e9d5ff;border:1px solid #a855f7;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">📄 Send Certified Assay Report to Softwords Pro</button></div>`;
   };
 
@@ -78,8 +78,8 @@
   window.renderZumsStandalone = function () {
     const scr = document.getElementById("activeScreen");
     if (!scr) return;
-    scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra & South Dayi, Ghana • Dec 17, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
-      <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; South Dayi</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
+    scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
+      <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; Accra</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
       <div style="background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#fbbf24;">💰 FINANCIAL &amp; S.G. MINERAL ASSAY</span><select id="zumsMatType" style="background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="GOLD">24K Gold (19.32)</option><option value="SILVER">Pure Silver (10.49)</option><option value="QUARTZ">Volta Quartz (2.65)</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:5px;"><input id="zumsWair" type="number" step="0.01" placeholder="Air Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><input id="zumsWwat" type="number" step="0.01" placeholder="Water Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><button type="button" onclick="window.zmlCalcSgGold()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;">Assay</button></div><div id="zumsSgResult" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Enter dry air weight &amp; submerged water weight for instant GHS/USD/EUR valuation.</div><button type="button" onclick="if(window.zmlSearchCheckout)window.zmlSearchCheckout('MINING')" style="width:100%;background:#1e1b4b;color:#fbbf24;border:1px solid #eab308;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">💎 Unlock Commercial Mining Suite ($1,000 / GHS 15,000)</button></div>
       <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; Live STEM →</button>`;
   };
@@ -102,7 +102,7 @@
     tile.id = "zmlStandaloneZumsTile";
     tile.onclick = function () { if (window.openScreen) window.openScreen("zums"); };
     tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:11px 12px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;";
-    tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div><div style="font-size:10px;color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra & South Dayi, Ghana • Global Student Launch (Dec 17, 2026)</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
+    tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div><div style="font-size:10px;color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Global Student Launch (Dec 17, 2026)</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
     home.prepend(tile);
   }, 500);
 
@@ -112,7 +112,7 @@
     const ban = document.createElement("div");
     ban.id = "zumsLaunchProclamation";
     ban.style.cssText = "background:linear-gradient(90deg,#0f172a,#1e1b4b);border:1px solid #fbbf24;border-radius:9px;padding:7px 9px;margin-bottom:8px;font-size:10px;color:#e2e8f0;line-height:1.45;";
-    ban.innerHTML = `<b style="color:#fbbf24;">🌍 GLOBAL LAUNCH • DEC 17, 2026 — WELCOME WORLD STUDENTS</b><br>Engineered in <b>Accra &amp; South Dayi, Ghana</b> by <b>Engineer Godwin ZorMeLo</b>. Explore live autonomous discoveries, scientific SVG graphs, hydrostatic S.G. mineral assays &amp; infinite STEM synthesis (<b>0B Server Disk</b>).`;
+    ban.innerHTML = `<b style="color:#fbbf24;">🌍 GLOBAL LAUNCH • DEC 17, 2026 — WELCOME WORLD STUDENTS</b><br>Engineered in <b>Accra, Ghana</b> by <b>Engineer Godwin ZorMeLo</b>. Explore live autonomous discoveries, scientific SVG graphs, hydrostatic S.G. mineral assays &amp; infinite STEM synthesis (<b>0B Server Disk</b>).`;
     const firstCard = scr.querySelector("div:nth-child(2)");
     if (firstCard) scr.insertBefore(ban, firstCard);
   }, 500);
@@ -150,7 +150,7 @@
     if (!zumsResultsHistory.length) { alert("Run a Tour or S.G. Assay first to generate ZUMS results!"); return; }
     const report = [
       "ZUMS UNIFIED RESULTS & COMMERCIAL LEDGER (ISO 80000 / ISO 4217 / ISO 8601)",
-      "Origin: South Dayi / Accra, Ghana | Constant K=10 (7(6.85+3.15)=70) | 0B Server Disk",
+      "Origin: Accra, Ghana | Constant K=10 (7(6.85+3.15)=70) | 0B Server Disk",
       "-------------------------------------------------------------------------",
       ...zumsResultsHistory.map((r, idx) => `${idx + 1}. [${r.ts}] ${r.category} — ${r.title}\n   ${r.detail.replace(/<[^>]+>/g, " ")}`)
     ].join("\n\n");
@@ -169,7 +169,7 @@
     window.zmlStartUniverseTour = function (tier) {
       origTour.apply(this, arguments);
       const sel = document.getElementById("zumsTourSelect");
-      const routeLabel = sel ? sel.options[sel.selectedIndex].text : "Volta Basin & South Dayi";
+      const routeLabel = sel ? sel.options[sel.selectedIndex].text : "Volta Basin & Accra";
       const log = document.getElementById("zumsTourDisplay");
       window.zumsLogResult(`TOUR • ${tier}`, routeLabel, log ? log.innerText : "Guided voice tour executed.");
     };
@@ -308,7 +308,7 @@
 })();
 (function () {
   window.zumsCopyCitation = function (title, ts, digest) {
-    const cite = `ZorMeLo Research Engine (ZUMS). (${ts.slice(0, 4)}). ${title}. Origin Node: South Dayi / Accra, Ghana (Principal Architect: Godwin ZorMeLo • ZorMeLo.7OS) [SHA-256: ${digest}].`;
+    const cite = `ZorMeLo Research Engine (ZUMS). (${ts.slice(0, 4)}). ${title}. Origin Node: Accra, Ghana (Principal Architect: Godwin ZorMeLo • ZorMeLo.7OS) [SHA-256: ${digest}].`;
     if (navigator.clipboard) navigator.clipboard.writeText(cite).catch(() => {});
     alert("📋 Citation Copied:\n\n" + cite);
   };
@@ -457,7 +457,7 @@
     tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:12px;margin-bottom:4px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
     tile.innerHTML = `<div>
       <div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
-      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra &amp; South Dayi, Ghana • Dec 17, 2026</div>
+      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026</div>
     </div>
     <span style="background:#eab308;color:#0f172a;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Launch</span>`;
     gridParent.insertBefore(tile, pulseCard);

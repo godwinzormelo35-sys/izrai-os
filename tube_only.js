@@ -135,7 +135,7 @@
       { title: 'National Science & Maths Quiz — Continental Challenge', artist: '@interschool_arena', text: 'Students from senior high schools across Ghana and West Africa compete in real-time physics, chemistry, and mathematics problem-solving rounds.' }
     ],
     LIVE_MUSIC: [
-      { title: 'Volta & Accra, Ghana Live Acoustic / Highlife Session', artist: '@southdayi_live_stage', text: 'Live guitar, percussion, and vocal sessions streamed directly from the Volta basin with zero disk footprint.' }
+      { title: 'Volta & Accra, Ghana Live Acoustic / Highlife Session', artist: '@accra_live_stage', text: 'Live guitar, percussion, and vocal sessions streamed directly from the Volta basin with zero disk footprint.' }
     ],
     WORLD: [
       { title: 'One Planet, Seven Cores — Global Cultural Relay', artist: '@zormelo_world_stage', text: 'Broadcasting live stories, poetry, science, and music across Africa, Asia, the Americas, and Europe with zero disk footprint.' }
@@ -166,7 +166,7 @@
       id: 201,
       channel: 'LIVE_MUSIC',
       title: 'Volta & Accra, Ghana Live Acoustic / Highlife Session',
-      artist: '@southdayi_live_stage',
+      artist: '@accra_live_stage',
       src: '',
       isAudio: true,
       duration: 'LIVE AUDIO • 0B RAM'
@@ -1024,7 +1024,7 @@
         <div style="font-size:11.5px;font-weight:900;color:#fbbf24;margin-bottom:5px;">🌍 GHANA, VOLTA BASIN &amp; WORLD CULTURE STAGE</div>
         <div id="zmlCultureStoryText" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:8px;margin-bottom:6px;line-height:1.45;">Select a cultural archive below to explore traditions, musicology, and voice narration (en-GH).</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-          <button type="button" onclick="window.zmlPlayCultureStory('South Dayi &amp; Volta Ewe Heritage','Home of Agbadza, Borborbor, Kente weaving, and Lake Volta harmonic traditions anchored in South Dayi, Ghana.')" style="background:#162033;color:#34d399;border:1px solid #10b981;border-radius:7px;padding:7px 5px;font-size:9.5px;font-weight:800;">🥁 South Dayi &amp; Volta</button>
+          <button type="button" onclick="window.zmlPlayCultureStory('Accra &amp; Volta Heritage','Home of Agbadza, Borborbor, Kente weaving, and Lake Volta harmonic traditions anchored in Accra, Ghana.')" style="background:#162033;color:#34d399;border:1px solid #10b981;border-radius:7px;padding:7px 5px;font-size:9.5px;font-weight:800;">🥁 Accra &amp; Volta</button>
           <button type="button" onclick="window.zmlPlayCultureStory('Akan, Ga &amp; Dagbani Royal Arts','Celebrating Adinkra symbology, Atumpan talking drums, Homowo harvest, and Northern Kora/Goje storytelling.')" style="background:#162033;color:#38bdf8;border:1px solid #38bdf8;border-radius:7px;padding:7px 5px;font-size:9.5px;font-weight:800;">👑 Ghana Royal Traditions</button>
           <button type="button" onclick="window.zmlPlayCultureStory('200-Material Acoustic Heritage','Preserving indigenous African bamboo, gourd, bronze, and hardwood resonance curves inside the ZUF Studio (K=10).')" style="background:#162033;color:#fbbf24;border:1px solid #eab308;border-radius:7px;padding:7px 5px;font-size:9.5px;font-weight:800;">🎼 Indigenous Acoustics</button>
           <button type="button" onclick="window.zmlPlayCultureStory('World Civilizations &amp; Languages','Connecting 10 global &amp; Ghanaian languages (Ewe, Twi, Ga, Hausa, Hebrew, Arabic, French, English, Spanish, Chinese).')" style="background:#162033;color:#e9d5ff;border:1px solid #a855f7;border-radius:7px;padding:7px 5px;font-size:9.5px;font-weight:800;">🌐 Global Civilizations</button>
