@@ -464,3 +464,51 @@
   }
   setInterval(mountZumsFlagshipCard, 400);
 })();
+(function () {
+  function fixSoftwordsAndMountZums() {
+    // 1. Guarantee ZorMeLoSoftwords opens when tapped anywhere
+    document.querySelectorAll("div,button").forEach(el => {
+      if (!el._swFixed && el.textContent && el.textContent.trim().startsWith("ZorMeLoSoftwords (Docs")) {
+        el._swFixed = true;
+        el.style.cursor = "pointer";
+        el.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const home = document.getElementById("homeScreen");
+          const act = document.getElementById("activeScreen");
+          if (home) home.style.display = "none";
+          if (act) act.style.display = "block";
+          if (typeof window.renderSoftwordsConsole === "function") window.renderSoftwordsConsole();
+          else if (typeof window.openScreen === "function") window.openScreen("softwords");
+        };
+      }
+    });
+
+    // 2. Mount ZUMS flagship card right above ZorMeLo Pulse inside the Core7 grid
+    if (document.getElementById("zmlCore7ZumsCard")) return;
+    const pulseTile = Array.from(document.querySelectorAll("div")).find(
+      d => d.textContent && d.textContent.trim().startsWith("ZorMeLo Pulse") && d.parentElement && d.parentElement.children.length >= 4
+    );
+    if (!pulseTile) return;
+
+    const card = document.createElement("div");
+    card.id = "zmlCore7ZumsCard";
+    card.onclick = function () {
+      const home = document.getElementById("homeScreen");
+      const act = document.getElementById("activeScreen");
+      if (home) home.style.display = "none";
+      if (act) {
+        act.style.display = "block";
+        if (typeof window.renderZumsStandalone === "function") window.renderZumsStandalone();
+      }
+    };
+    card.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:14px;padding:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
+    card.innerHTML = `<div>
+      <div style="font-size:13.5px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
+      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026</div>
+    </div>
+    <span style="background:#eab308;color:#0f172a;border-radius:8px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Open ZUMS</span>`;
+    pulseTile.parentElement.insertBefore(card, pulseTile);
+  }
+  setInterval(fixSoftwordsAndMountZums, 350);
+})();
