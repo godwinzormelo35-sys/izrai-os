@@ -1411,8 +1411,8 @@
 (function(){
   const WORLD_STATIONS = [
     // AFRICA (GHANA & CONTINENTAL)
-    {zone:"AFRICA",name:"Africanews Live TV",type:"TV",freq:682.0,url:"https://cloudfront.net"},
-    {zone:"AFRICA",name:"Channels 24 Nigeria",type:"TV",freq:706.0,url:"https://akamaihd.net"},
+    {zone:"AFRICA",name:"Africanews Live TV",type:"TV",freq:682.0,url:"https://akamaized.net"},
+    {zone:"AFRICA",name:"Channels 24 Nigeria",type:"TV",freq:706.0,url:"https://akamaized.net"},
     {zone:"AFRICA",name:"Joy 99.7 FM Accra",type:"RADIO",freq:99.7,url:"https://zeno.fm"},
     {zone:"AFRICA",name:"Citi 97.3 FM Accra",type:"RADIO",freq:97.3,url:"https://zeno.fm"},
     {zone:"AFRICA",name:"Asempa 94.7 FM Sports",type:"RADIO",freq:94.7,url:"https://zeno.fm"},
@@ -1423,11 +1423,11 @@
     {zone:"EUROPE",name:"RFI Afrique (Paris)",type:"RADIO",freq:89.5,url:"https://infomaniak.ch"},
     // AMERICAS
     {zone:"AMERICAS",name:"NASA Live TV (USA)",type:"TV",freq:658.0,url:"https://akamaized.net"},
-    {zone:"AMERICAS",name:"CBC News Canada",type:"TV",freq:674.0,url:"https://akamaihd.net"},
+    {zone:"AMERICAS",name:"CBC News Canada",type:"TV",freq:674.0,url:"https://akamaized.net"},
     {zone:"AMERICAS",name:"NPR World Radio",type:"RADIO",freq:91.5,url:"https://streamguys1.com"},
     // ASIA & MIDDLE EAST
     {zone:"ASIA",name:"Al Jazeera English TV",type:"TV",freq:610.0,url:"https://getaj.net"},
-    {zone:"ASIA",name:"CNA Singapore TV",type:"TV",freq:642.0,url:"https://cloudfront.net"},
+    {zone:"ASIA",name:"CNA Singapore TV",type:"TV",freq:642.0,url:"https://akamaized.net"},
     {zone:"ASIA",name:"NHK World Japan TV",type:"TV",freq:690.0,url:"https://akamaized.net"}
   ];
 
