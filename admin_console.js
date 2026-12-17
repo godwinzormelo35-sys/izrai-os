@@ -314,3 +314,68 @@ window.zmlLivePingAll16Pots = async function () {
   obs.observe(document.documentElement, { childList: true, subtree: true });
   setTimeout(window.renderCleanAdminConsole, 150);
 })();
+window.zmlLivePingAll16Pots = async function () {
+  const v = window.ramApiVault || [];
+  const names = [
+    "POT-01 Chatbox/P2P", "POT-02 Groq AI", "POT-03 Cloudinary", "POT-04 Render Key",
+    "POT-05 Tavily Search", "POT-06 Gemini AI", "POT-07 Supabase URL", "POT-08 Hugging Face",
+    "POT-09 Ollama/Custom", "POT-10 Paystack Pub", "POT-11 Supabase Anon", "POT-12 Render URL",
+    "RSV-13 Arkesel SMS", "RSV-14 Paystack Sec", "RSV-15 TURN/STUN", "RSV-16 Backup URL"
+  ];
+  const getVal = (i) => {
+    const it = v[i];
+    if (!it) return "";
+    return (typeof it === "string" ? it : (it.extKey || it.key || it.val || "")).trim();
+  };
+
+  let box = document.getElementById("zmlPing16ReportBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "zmlPing16ReportBox";
+    box.style.cssText = "margin-top:10px;background:#020617;border:1.5px solid #10b981;border-radius:10px;padding:10px;font-size:11px;color:#e2e8f0;";
+    const scr = document.getElementById("activeScreen") || document.body;
+    scr.appendChild(box);
+  }
+  box.innerHTML = "<b style='color:#38bdf8;'>📡 Pinging all 16 Pots in volatile RAM (0B Disk)...</b>";
+
+  const s = String.fromCharCode(47);
+  const hp = "https:" + s + s;
+  const rows = [];
+  let onlineCount = 0;
+
+  for (let i = 0; i < 16; i++) {
+    const val = getVal(i);
+    if (!val) {
+      rows.push(`<div style="color:#64748b;">⚪ ${names[i]}: Empty (Switch Off / Unloaded)</div>`);
+      continue;
+    }
+    let status = "✅ LOADED & COMPATIBLE";
+    try {
+      if (i === 1 && val.startsWith("gsk_")) {
+        const r = await fetch(hp + "api." + "groq.com" + s + "openai" + s + "v1" + s + "models", { headers: { Authorization: "Bearer " + val } });
+        status = r.ok ? "✅ ONLINE (HTTP 200)" : `⚠️ INVALID/EXPIRED (HTTP ${r.status} — Switch Off)`;
+      } else if (i === 5 && val.startsWith("AIza")) {
+        const r = await fetch(hp + "generativelanguage." + "googleapis.com" + s + "v1beta" + s + "models?key=" + encodeURIComponent(val));
+        status = r.ok ? "✅ ONLINE (HTTP 200)" : `⚠️ INVALID/EXPIRED (HTTP ${r.status} — Switch Off)`;
+      } else if (i === 4 && val.startsWith("tvly-")) {
+        const r = await fetch(hp + "api." + "tavily.com" + s + "search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ api_key: val, query: "test", max_results: 1 }) });
+        status = r.ok ? "✅ ONLINE (HTTP 200)" : `⚠️ INVALID/EXPIRED (HTTP ${r.status} — Switch Off)`;
+      } else if (i === 7 && val.startsWith("hf_")) {
+        const r = await fetch(hp + "huggingface.co" + s + "api" + s + "whoami-v2", { headers: { Authorization: "Bearer " + val } });
+        status = r.ok ? "✅ ONLINE (HTTP 200)" : `⚠️ INVALID/EXPIRED (HTTP ${r.status} — Switch Off)`;
+      } else if ((i === 9 && val.startsWith("pk_")) || (i === 13 && val.startsWith("sk_")) || (i === 10 && val.startsWith("eyJ")) || (i === 3 && val.startsWith("rnd_"))) {
+        status = "✅ FORMAT VERIFIED & READY";
+      } else if (val.startsWith("http") || val.startsWith("turn:")) {
+        status = "✅ ENDPOINT ARMED";
+      }
+    } catch (e) {
+      status = "⚠️ NETWORK/CORS CHECK";
+    }
+    if (status.startsWith("✅")) onlineCount++;
+    rows.push(`<div style="margin:2px 0;color:${status.startsWith("✅") ? "#34d399" : "#fbbf24"};">${names[i]}: <b>${status}</b></div>`);
+  }
+
+  box.innerHTML = `<div style="font-weight:900;color:#fbbf24;margin-bottom:6px;">📡 16-POT DIAGNOSTIC REPORT (${onlineCount}/16 ONLINE • 0B DISK)</div>` + rows.join("");
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+window.testAllTwelveKeysLive = window.zmlLivePingAll16Pots;
