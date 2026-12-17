@@ -651,3 +651,90 @@
     };
   }
 })();
+(function () {
+  const ZML_200_TUBE_MATERIALS = Array.from({ length: 200 }, (_, i) => {
+    const base = [
+      ["Volta Calabash", 0.65], ["Rosewood", 0.90], ["Volta Quartz", 2.65],
+      ["Acoustic Copper", 8.96], ["Pure Silver", 10.49], ["24K Gold", 19.32], ["Osmium", 22.59]
+    ][i % 7];
+    return { id: i + 1, name: `${base[0]} #${i + 1}`, sg: +(base[1] + (i * 0.01)).toFixed(2) };
+  });
+  let studioVoice = "TRUMPET", autoAttenOn = true, autoTimer = null, studioCtx = null, mediaRec = null, recChunks = [], recUrl = "";
+  function getCtx() { if (!studioCtx) studioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (studioCtx.state === "suspended") studioCtx.resume(); return studioCtx; }
+
+  function playOneHit(type, freq) {
+    const ctx = getCtx(), now = ctx.currentTime;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    const f0 = freq || 261.63;
+    osc.type = (studioVoice === "GUITAR" || studioVoice === "KORA" || studioVoice === "CHOIR") ? "triangle" : (studioVoice === "FLUTE" ? "sine" : (studioVoice === "SAX" ? "sawtooth" : "square"));
+    osc.frequency.setValueAtTime(type === "KICK" ? 120 : f0, now);
+    if (type === "KICK") osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+    g.gain.setValueAtTime(0.45, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.46);
+  }
+
+  window.tubeSetStudioVoice = function (v) { studioVoice = v; };
+  window.tubeStopAutoAtten = function () { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } };
+  window.tubePlayPad = function (type, freq) {
+    playOneHit(type, freq);
+    if (!autoAttenOn) return;
+    if (autoTimer) clearInterval(autoTimer);
+    let step = 0; const ratios = [1, 1.5, 1.25, 2, 0.75, 1.333];
+    autoTimer = setInterval(() => { step++; playOneHit(type, (freq || 261.63) * ratios[step % ratios.length]); }, 497);
+  };
+  let studioOpen = false, camStream = null;
+  window.zmlToggleTubeCam = async function () {
+    const vid = document.getElementById("zmlStudioCamVid");
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; if (vid) vid.srcObject = null; return; }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (vid) { vid.srcObject = camStream; vid.play().catch(() => {}); }
+    } catch (e) { alert("Allow camera/mic to record music video: " + e.message); }
+  };
+
+  window.zmlToggleTubeRec = function () {
+    if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); return; }
+    if (!camStream) { alert("Tap Live Cam first to capture video + audio!"); return; }
+    recChunks = []; mediaRec = new MediaRecorder(camStream);
+    mediaRec.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      recUrl = URL.createObjectURL(new Blob(recChunks, { type: "video/webm" }));
+      const dl = document.getElementById("zmlStudioDlLink");
+      if (dl) { dl.href = recUrl; dl.style.display = "inline-block"; }
+    };
+    mediaRec.start(); alert("Recording music video... Tap Record again to finish!");
+  };
+
+  window.zmlOpenStudioBox = function () {
+    studioOpen = !studioOpen;
+    const b = document.getElementById("zmlStudioBody");
+    if (!b) return;
+    if (!studioOpen) { window.tubeStopAutoAtten(); b.innerHTML = ""; return; }
+    const v = [["TRUMPET","Trumpet"],["GUITAR","Guitar"],["BALAFON","Balafon"],["STRINGS","Strings"],["SYNTH","Synth"],["KORA","Kora"],["FLUTE","Atenteben"],["SAX","Sax"],["BELL","Gankogui"],["CHOIR","Choir"]];
+    const k = [["C4",261.63],["D4",293.66],["E4",329.63],["G4",392.00],["A4",440.00],["C5",523.25],["D5",587.33]];
+    b.innerHTML = `<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:9.5px;color:#34d399;font-family:monospace;">200-Material Tube Active: ${ZML_200_TUBE_MATERIALS[0].name} -> ${ZML_200_TUBE_MATERIALS[199].name}</div>
+      <video id="zmlStudioCamVid" autoplay muted playsinline style="width:100%;max-height:150px;background:#020617;border:1px solid #334155;border-radius:8px;"></video>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;">${v.map(([id,lb])=>`<button type="button" onclick="window.tubeSetStudioVoice('${id}')" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:5px;padding:5px 2px;font-size:9px;font-weight:800;">${lb}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;">${k.map(([n,f])=>`<button type="button" onpointerdown="window.tubePlayPad('SYNTH',${f})" style="background:#f8fafc;color:#0f172a;border:none;border-radius:5px;padding:10px 0;font-size:9.5px;font-weight:900;">${n}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+        <button type="button" onclick="window.tubeStopAutoAtten()" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9.5px;font-weight:800;">Silence</button>
+        <button type="button" onclick="window.zmlToggleTubeCam()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9.5px;font-weight:800;">Live Cam</button>
+        <button type="button" onclick="window.zmlToggleTubeRec()" style="background:#eab308;color:#0f172a;border:none;border-radius:6px;padding:6px;font-size:9.5px;font-weight:800;">Record</button>
+        <a id="zmlStudioDlLink" download="ZorMeLo_Studio.webm" style="display:none;background:#10b981;color:#042f2e;text-align:center;text-decoration:none;border-radius:6px;padding:6px;font-size:9.5px;font-weight:800;">Save Video</a>
+      </div>
+    </div>`;
+  };
+
+  setInterval(function () {
+    const scr = document.getElementById("activeScreen");
+    if (!scr || !scr.textContent.includes("ZorMeLo Tube") || document.getElementById("zmlStudioBar")) return;
+    const box = document.createElement("div");
+    box.id = "zmlStudioBar";
+    box.style.cssText = "margin:8px 0;background:#0f172a;border:1.5px solid #eab308;border-radius:10px;padding:8px 10px;";
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><b style="color:#fbbf24;font-size:12px;">ZUF 200-Material Acoustic &amp; Video Studio</b><button type="button" onclick="window.zmlOpenStudioBox()" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:6px 10px;font-size:11px;font-weight:800;">Open Studio</button></div><div id="zmlStudioBody"></div>`;
+    scr.prepend(box);
+  }, 500);
+})();
