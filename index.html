@@ -2114,7 +2114,7 @@ async function runOmniSearch(){
     function renderZaiMatrix(){
       const cv=document.getElementById('zaiRadialCanvas');
       if(cv){ const ctx=cv.getContext('2d'), cx=160, cy=72; ctx.fillStyle='#070d19'; ctx.fillRect(0,0,320,145); for(let i=0;i<24;i++){ const a=(i/24)*Math.PI*2, rx=cx+Math.cos(a)*125, ry=cy+Math.sin(a)*56; ctx.strokeStyle=i%2===0?'rgba(56,189,248,0.45)':'rgba(16,185,129,0.45)'; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(rx,ry); ctx.stroke(); ctx.fillStyle=i%2===0?'#38bdf8':'#10b981'; ctx.beginPath(); ctx.arc(rx,ry,3,0,Math.PI*2); ctx.fill(); } ctx.fillStyle='#0f172a'; ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,cy,32,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle='#f8fafc'; ctx.font='bold 10px system-ui'; ctx.textAlign='center'; ctx.fillText('ZorMeLo U(Ai)',cx,cy+3); }
-      const g=document.getElementById('zaiDomainGrid'); if(g) g.innerHTML=ZAI_DOMAINS.map(function(d,i){ return '<button type="button" onclick="selectZaiDomain('+i+')" style="background:#0f172a;border:1px solid #233047;border-radius:8px;padding:7px 4px;cursor:pointer;text-align:center;"><strong style="font-size:10px;display:block;">'+d.name+'</strong></button>'; }).join('');
+      const g=document.getElementById('zaiDomainGrid'); if(g) g.innerHTML=ZAI_DOMAINS.map(function(d,i){ return '<button type="button" onclick="selectZaiDomain('+i+')" style="grid-column:1/-1;background:#0f172a;border:1px solid #233047;border-radius:8px;padding:7px 4px;cursor:pointer;text-align:center;"><strong style="font-size:10px;display:block;">'+d.name+'</strong></button>'; }).join('');
     }
     function selectZaiDomain(i){ const d=ZAI_DOMAINS[i]; document.getElementById('zaiDomainDetail').innerHTML='<span class="tag">U(Ai) • '+gmtNow()+'</span><strong>'+d.name+'</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-install" onclick="openScreen(\'search\');setTimeout(function(){document.getElementById(\'omniInput\').value=\''+d.topic+'\';runOmniSearch();},50);">📘 10-Part Brief</button><button type="button" class="btn-outline" onclick="openScreen(\''+d.lane+'\')">⚡ Open Core</button></div>'; }
     function setAdminGate(v,btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');}); btn.classList.add('active'); runSuperEngine(); renderVaultMatrix(); }
@@ -8552,6 +8552,6 @@ D10 (Summary): Concise executive summary synthesis.`;
 </script>
 
 </script>
-<script src="u10_helpers.js?v=8"></script>
+<script src="u10_helpers.js?v=9"></script>
 </body></html>
 

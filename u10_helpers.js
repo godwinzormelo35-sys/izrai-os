@@ -217,6 +217,22 @@
     }
   }, 500);
 
+
+  const prevOpenUnified = window.openScreen;
+  if (typeof prevOpenUnified === "function") {
+    window.openScreen = function (k) {
+      if (k === "zums" || k === "zai") {
+        prevOpenUnified.call(this, "search");
+        setTimeout(() => {
+          const h = document.querySelector("#activeScreen b, #activeScreen h2, #activeScreen h3");
+          if (h) h.textContent = "ZAi UNIVERSAL • ZUMS (K=10)";
+        }, 60);
+        return;
+      }
+      return prevOpenUnified.apply(this, arguments);
+    };
+  }
+
 })();
 (function () {
   const ramSearchHistory = [];
@@ -376,7 +392,7 @@
       zb.style.gap = "6px";
       zb.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-          <span style="font-size:11px;font-weight:900;color:#fbbf24;">⚡ ZUMS REAL-TIME DISCOVERY (K=10)</span>
+          <span style="font-size:11px;font-weight:900;color:#fbbf24;">⚡ ZAi UNIVERSAL • ZUMS LIVE (K=10)</span>
           <div style="display:flex;gap:4px;">
             <button type="button" onclick="window.zmlTriggerNextDiscovery(true)" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:800;">Next + Announce</button>
             <button id="zmlZumsAnnounceBtn" type="button" onclick="window.zmlToggleZumsAnnounce()" style="background:#10b981;color:#042f2e;border:none;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:800;">🔊 Voice Announce: ON</button>
