@@ -1229,3 +1229,53 @@
     }, 60);
   }, 700);
 })();
+
+/* === ZORMELO STANDING-WAVE POLYRHYTHMIC PHYSICS LOOP ENGINE === */
+(function(){
+  let polyTm = null, polyStep = 0, echoFeedback = 0.35, polyMode = "12/8 AFRO";
+  const BELL_12 =; // Classic 12-pulse polyrhythmic timeline
+  const CROSS_9 =;       // 9-pulse asymmetrical physics phase
+
+  window.zmlTogglePolyLoop = function(btn){
+    if(polyTm){
+      clearInterval(polyTm); polyTm = null;
+      if(btn) btn.textContent = "POLYRHYTHM LOOP: OFF";
+      if(btn) btn.style.background = "#1e293b";
+      return;
+    }
+    if(btn){ btn.textContent = "POLYRHYTHM LOOP: ON"; btn.style.background = "#7c3aed"; }
+    const pat = polyMode === "12/8 AFRO" ? BELL_12 : CROSS_9;
+    const sc = [261.63,293.66,329.63,392.00,440.00,523.25,659.25,783.99,1046.50];
+    polyTm = setInterval(()=>{
+      const idx = polyStep % pat.length;
+      if(pat[idx] && window.zmlPlayNote){
+        const tube = +(document.getElementById("zmlTubeIn")?.value || 1);
+        const f = sc[(idx + (tube % 5)) % sc.length];
+        window.zmlPlayNote(f, `Poly ${idx+1}/${pat.length}`);
+        if(echoFeedback > 0.15){
+          setTimeout(()=>{ if(window.zmlPlayNote) window.zmlPlayNote(f * 1.5, "Standing Echo"); }, Math.round(180 * echoFeedback));
+        }
+      }
+      polyStep++;
+    }, 165);
+  };
+
+  setInterval(()=>{
+    const panel = document.getElementById("zmlCustomPanel");
+    if(!panel || document.getElementById("zmlPolyBox")) return;
+    const box = document.createElement("div");
+    box.id = "zmlPolyBox";
+    box.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:5px;align-items:center;";
+    box.innerHTML = `
+      <button type="button" onclick="window.zmlTogglePolyLoop(this)" style="background:#1e293b;color:#e9d5ff;border:1px solid #8b5cf6;border-radius:6px;padding:6px 4px;font-weight:900;font-size:9.5px;">POLYRHYTHM LOOP: OFF</button>
+      <button type="button" id="zmlPolyType" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px 4px;font-weight:800;font-size:9.5px;">12/8 AFRO</button>
+      <label style="font-size:9px;color:#cbd5e1;">Echo Γ<input id="zmlEchoIn" type="range" min="0" max="0.85" step="0.05" value="0.35" style="width:100%;"></label>
+    `;
+    panel.appendChild(box);
+    document.getElementById("zmlPolyType").onclick = function(){
+      polyMode = polyMode === "12/8 AFRO" ? "9-PULSE PHASE" : "12/8 AFRO";
+      this.textContent = polyMode;
+    };
+    document.getElementById("zmlEchoIn").oninput = e=>{ echoFeedback = +e.target.value; };
+  }, 750);
+})();
