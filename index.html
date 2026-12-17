@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+(function(){
+  const BUILD_ID = "zml_build_2026_12_17_v9";
+  if (localStorage.getItem("zml_active_build") !== BUILD_ID) {
+    localStorage.setItem("zml_active_build", BUILD_ID);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+    }
+    if ("caches" in window) {
+      caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => location.reload());
+    }
+  }
+})();
+</script>
+
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Permissions-Policy" content="interest-cohort=(), browsing-topics=()" />
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
