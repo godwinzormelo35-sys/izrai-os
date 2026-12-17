@@ -1,6 +1,4 @@
 (function () {
-  // POT-15 (idx 14) Reserve TURN Relay Failover
-  window.zmlGetTurnPot = function () { const v = window.ramApiVault || []; return v[14] || v[0] || ''; // RSV-15 TURN/STUN Relay + POT-01 P2P };
   const RELAY_PREFIX = 'zml_pulse_room_v1_';
   let activeRoom = 'PULSE-70';
   let peerPc = null;
@@ -181,3 +179,4 @@
     };
   }
 })();
+window.zmlGetTurnPot = function () { const v = window.ramApiVault || []; const it = v[14] || v[0]; return !it ? '' : (typeof it === 'string' ? it : (it.extKey || it.key || it.val || '')).trim(); };
