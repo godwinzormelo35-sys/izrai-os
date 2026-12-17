@@ -1,6 +1,6 @@
 (function () {
   function getBox() {
-    return Array.from(document.querySelectorAll("#activeScreen div")).find(d => d.textContent && (d.textContent.includes("D1 (") || d.textContent.includes("Ready for 10-Point"))) || document.getElementById("u10OutputBox");
+    return Array.from(document.querySelectorAll("#activeScreen div")).find(d => d.textContent && (d.textContent.includes("1. Filter & Scope") || d.textContent.includes("Ready for 10-Point"))) || document.getElementById("u10OutputBox");
   }
   window.ZAI_ACTIVE_DOMAIN = "All Domains";
   window.zmlSetUaiDomain = function (dom) {
@@ -62,7 +62,7 @@
     const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
     if (inp) inp.value = "";
     const b = getBox();
-    if (b) b.textContent = "Ready for 10-Point Canonical Synthesis (D₁ ... D₁₀).";
+    if (b) b.textContent = "Ready for 10-Point Canonical Synthesis (1 ... 10).";
   };
   setInterval(function () {
     const scr = document.getElementById("activeScreen");
