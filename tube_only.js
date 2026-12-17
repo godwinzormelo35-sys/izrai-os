@@ -1657,3 +1657,53 @@
     }, 12000);
   }, 850);
 })();
+
+/* === ZORMELO COMPACT DUAL-DROPDOWN & FULL VIDEO STAGE EXPANDER === */
+(function(){
+  setInterval(()=>{
+    const iRow = document.getElementById("zmlIR");
+    const sSel = document.getElementById("zmlSceneSelect");
+    const deck = document.getElementById("zmlAcousticDeck");
+    if(!iRow || !sSel || !deck || deck.dataset.compact === "1") return;
+    const iBtns = Array.from(iRow.querySelectorAll("button"));
+    if(iBtns.length < 12) return;
+    deck.dataset.compact = "1";
+
+    // Hide the 12-button grid and replace with 1 compact Instrument dropdown
+    iRow.style.display = "none";
+    const iSel = document.createElement("select");
+    iSel.id = "zmlInstSelect";
+    iSel.style.cssText = "width:100%;padding:8px 6px;border-radius:8px;border:1px solid #fbbf24;background:#0f172a;color:#f8fafc;font-size:11px;font-weight:800;";
+    iSel.innerHTML = iBtns.map(b=>`<option value="${b.dataset.i}">🎼 ${b.textContent}</option>`).join("");
+    iSel.onchange = ()=>{
+      const target = iBtns.find(b=>b.dataset.i === iSel.value);
+      if(target) target.click();
+    };
+
+    // Place Scenery Dropdown + Instrument Dropdown side-by-side on 1 row
+    const sBar = document.getElementById("zmlStageBar");
+    sBar.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;";
+    sSel.style.padding = "8px 6px";
+    sBar.appendChild(iSel);
+
+    // Add a 1-tap "Expand Stage / Video" button in Top Bar to collapse/expand controls
+    const top = document.getElementById("zmlTopBar");
+    if(top){
+      let mini = false;
+      const vBtn = document.createElement("button");
+      vBtn.type = "button";
+      vBtn.textContent = "📺 STAGE VIEW";
+      vBtn.style.cssText = "flex:1;background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px 4px;font-weight:900;font-size:10px;";
+      vBtn.onclick = ()=>{
+        mini = !mini;
+        vBtn.textContent = mini ? "🎛️ SHOW RACK" : "📺 STAGE VIEW";
+        Array.from(deck.children).forEach(el=>{
+          if(el.id !== "zmlTopBar" && el.id !== "zmlStageBar" && el.id !== "zmlZmReadout"){
+            el.style.display = mini ? "none" : "";
+          }
+        });
+      };
+      top.appendChild(vBtn);
+    }
+  }, 950);
+})();
