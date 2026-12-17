@@ -15,7 +15,7 @@
     let answer = "";
     if (groqKey) {
       try {
-        const r = await fetch("https://https://groq.com", {
+        const r = await fetch("https://https://groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + groqKey },
           body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: promptTxt }], temperature: 0.4 })
@@ -26,7 +26,7 @@
     }
     if (!answer && gemKey) {
       try {
-        const r = await fetch("https://https://googleapis.com" + encodeURIComponent(gemKey), {
+        const r = await fetch("https://https://googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(gemKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }] }] })
