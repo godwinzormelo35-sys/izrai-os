@@ -7,6 +7,35 @@
     { id: "AJE", name: "Al Jazeera English", url: "https://youtube.com", badge: "🌍 GLOBAL LIVE" },
     { id: "F24", name: "France 24 English", url: "https://youtube.com", badge: "🌐 LIVE STREAM" }
   ];
+  
+  const ZML_RADIO_STATIONS = [
+    { id: "JOYFM", name: "Joy 99.7 FM (Accra)", url: "https://streamguys.com", badge: "🇬🇭 GHANA NEWS & TALK" },
+    { id: "CITIFM", name: "Citi 97.3 FM (Accra)", url: "https://radioca.st", badge: "🇬🇭 LIVE FM" },
+    { id: "PEACEFM", name: "Peace 104.3 FM (Twi)", url: "https://zeno.fm", badge: "🇬🇭 AKAN / LOCAL" },
+    { id: "BBCWS", name: "BBC World Service", url: "https://bbcmedia.co.uk", badge: "🌍 GLOBAL RADIO" },
+    { id: "VOLTAFM", name: "Volta & Ewe Culture Stream", url: "https://zeno.fm", badge: "🇬🇭 VOLTA BASIN" }
+  ];
+  let zmlRadioOpen = false;
+  let zmlActiveRadio = ZML_RADIO_STATIONS[0];
+
+  window.tubeToggleUniversalRadio = function (stId) {
+    if (typeof stId === "string") {
+      const f = ZML_RADIO_STATIONS.find(s => s.id === stId);
+      if (f) { zmlActiveRadio = f; zmlRadioOpen = true; }
+    } else {
+      zmlRadioOpen = !zmlRadioOpen;
+    }
+    if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+  };
+
+  window.tubeCustomRadioUrl = function () {
+    const raw = prompt("Paste Direct MP3 / AAC / Icecast Radio Stream URL:", zmlActiveRadio.url);
+    if (!raw || !raw.trim()) return;
+    zmlActiveRadio = { id: "CUSTOM_FM", name: "Custom Sovereign FM", url: raw.trim(), badge: "📻 CUSTOM STREAM" };
+    zmlRadioOpen = true;
+    if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+  };
+
   let zmlTvOpen = false;
   let zmlActiveTv = ZML_TV_CHANNELS[0];
 
