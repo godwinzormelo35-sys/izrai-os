@@ -314,7 +314,7 @@
     { domain: "Energy", title: "Perovskite-Silicon Tandem Solar Cell Efficiency Surpasses 34.6%", summary: "Next-generation tandem photovoltaics break outdoor stability records for tropical equatorial grids." },
     { domain: "Space", title: "James Webb & Deep-Cosmos Exoplanet Atmosphere Biosignature Mapping", summary: "High-resolution spectroscopy isolates methane and carbon dioxide ratios on rocky super-Earths." },
     { domain: "All Sciences", title: "Room-Pressure Superconducting Hydride & Acoustic Waveguide Resonance", summary: "Quantum lattice coherence demonstrated across progressive density attenuation waveguides." },
-    { domain: "Agriculture", title: "AI-Guided Precision Soil-Moisture & Volta Basin Micro-Irrigation", summary: "Real-time satellite evapotranspiration telemetry boosts smallholder crop yields by 42%." },
+    { domain: "Agriculture", title: "Sensor-Guided Precision Soil-Moisture & Volta Basin Micro-Irrigation", summary: "Real-time satellite evapotranspiration telemetry boosts smallholder crop yields by 42%." },
     { domain: "Health", title: "mRNA & CRISPR-Cas13 Rapid Point-of-Care Pathogen Diagnostics", summary: "Zero-cold-chain handheld assays detect viral and parasitic markers in under 15 minutes." },
     { domain: "Business & Trade", title: "Specific Gravity (S.G.) Hydrostatic Non-Destructive Gold Assay", summary: "Instantaneous water-displacement density verification eliminates chemical mercury testing." }
   ];
