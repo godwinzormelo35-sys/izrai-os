@@ -171,3 +171,58 @@
     injectZaiCard();
   }
 })();
+
+
+(function () {
+  window.ZAI_UNIVERSAL_K = 10;
+  window.ZAI_UNIVERSAL_DOMAINS = [
+    "All Countries", "All Sciences", "All Languages", "All Platforms", "All Knowledge",
+    "Technology", "Security", "Business", "Trade", "Jobs", "Agriculture", "Transport",
+    "Energy", "Health", "Food", "Sports", "Home", "Ocean", "Space", "Forest",
+    "Religion", "Art", "Music", "Money", "School", "Family", "Children",
+    "Law", "Culture", "History", "Politics", "Geography", "Weather", "News"
+  ];
+
+  window.zmlRenderUaiUniversalHubSvg = function (topic) {
+    const qLabel = (topic || "UNIVERSAL").slice(0, 22).toUpperCase();
+    return `<div style="margin:10px 0;background:linear-gradient(135deg,#020617,#0f172a);border:1.5px solid #eab308;border-radius:12px;padding:10px;text-align:center;">
+      <div style="font-size:10.5px;font-weight:900;color:#fbbf24;letter-spacing:0.4px;">ZAi UNIVERSAL • U(Ai) • CONSTANT K = 10</div>
+      <div style="font-size:9px;color:#38bdf8;margin-bottom:6px;">For Everything, For Everyone, For Everywhere • Active: ${qLabel}</div>
+      <svg viewBox="0 0 360 150" style="width:100%;max-width:380px;height:145px;">
+        <defs>
+          <radialGradient id="uaiGold" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+            <stop offset="75%" stop-color="#0f172a" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#eab308" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <!-- Radial Bidirectional Links -->
+        <line x1="180" y1="75" x2="55" y2="24" stroke="#38bdf8" stroke-width="1.4"/>
+        <line x1="180" y1="75" x2="305" y2="24" stroke="#38bdf8" stroke-width="1.4"/>
+        <line x1="180" y1="75" x2="45" y2="75" stroke="#fbbf24" stroke-width="1.5"/>
+        <line x1="180" y1="75" x2="315" y2="75" stroke="#fbbf24" stroke-width="1.5"/>
+        <line x1="180" y1="75" x2="55" y2="126" stroke="#10b981" stroke-width="1.4"/>
+        <line x1="180" y1="75" x2="305" y2="126" stroke="#10b981" stroke-width="1.4"/>
+        <!-- Surrounding Universal Domain Nodes -->
+        <rect x="6" y="10" width="96" height="24" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="54" y="25" fill="#e2e8f0" font-size="8" font-weight="bold" text-anchor="middle">ALL SCIENCES • TECH</text>
+        <rect x="258" y="10" width="96" height="24" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="306" y="25" fill="#e2e8f0" font-size="8" font-weight="bold" text-anchor="middle">ALL COUNTRIES • LANG</text>
+        <rect x="4" y="63" width="84" height="24" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="46" y="78" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">LAW • SECURITY</text>
+        <rect x="272" y="63" width="84" height="24" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="314" y="78" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">HEALTH • ENERGY</text>
+        <rect x="6" y="114" width="96" height="24" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+        <text x="54" y="129" fill="#34d399" font-size="8" font-weight="bold" text-anchor="middle">CULTURE • MUSIC • ART</text>
+        <rect x="258" y="114" width="96" height="24" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+        <text x="306" y="129" fill="#34d399" font-size="8" font-weight="bold" text-anchor="middle">SPACE • OCEAN • EARTH</text>
+        <!-- Central Gold-Ringed U(Ai) Universal Core -->
+        <circle cx="180" cy="75" r="42" fill="url(#uaiGold)" stroke="#fbbf24" stroke-width="3"/>
+        <circle cx="180" cy="75" r="35" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="180" y="69" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">ZAi</text>
+        <text x="180" y="80" fill="#fbbf24" font-size="8" font-weight="800" text-anchor="middle">U(Ai) • K=10</text>
+        <text x="180" y="90" fill="#38bdf8" font-size="6.8" font-weight="bold" text-anchor="middle">UNIVERSAL</text>
+      </svg>
+    </div>`;
+  };
+})();
