@@ -92,3 +92,73 @@
     }
   }, 500);
 })();
+(function () {
+  let stemAnimId = null, stemPhase = 0, activeStemSubj = "Physics";
+
+  const origPreset = window.zmlLoadStemPreset;
+  window.zmlLoadStemPreset = function (subj) {
+    activeStemSubj = subj || "Physics";
+    if (typeof origPreset === "function") origPreset(subj);
+  };
+
+  function startLiveStemCanvasLoop() {
+    if (stemAnimId) return;
+    let lastTs = performance.now(), frames = 0, fps = 60;
+    function tick(now) {
+      stemAnimId = requestAnimationFrame(tick);
+      const cvs = document.getElementById("zmlStemLiveCanvas");
+      if (!cvs) return;
+      frames++;
+      if (now - lastTs >= 500) {
+        fps = Math.round((frames * 1000) / (now - lastTs));
+        frames = 0; lastTs = now;
+      }
+      stemPhase += 0.06;
+      const ctx = cvs.getContext("2d");
+      const w = cvs.width, h = cvs.height, mid = h / 2;
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+
+      // Real-time subject physics/math waveform
+      ctx.beginPath();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = activeStemSubj === "Physics" ? "#38bdf8" : (activeStemSubj === "Mathematics" ? "#fbbf24" : (activeStemSubj === "Chemistry" ? "#a855f7" : "#10b981"));
+      for (let x = 0; x < w; x++) {
+        const t = x / 28;
+        let y = mid;
+        if (activeStemSubj === "Physics") y = mid + Math.sin(t * 2.2 - stemPhase) * 16 * Math.cos(t * 0.4 + stemPhase * 0.3);
+        else if (activeStemSubj === "Mathematics") y = mid + (Math.sin(t * 1.5 + stemPhase) + 0.5 * Math.cos(t * 3 - stemPhase)) * 12;
+        else if (activeStemSubj === "Chemistry") y = mid - Math.tanh((x - w / 2) / 35 + Math.sin(stemPhase) * 0.6) * 18;
+        else if (activeStemSubj === "Biology") y = mid + Math.sin(t * 1.8 - stemPhase) * 14 + Math.sin(t * 5 + stemPhase) * 4;
+        else y = mid + Math.exp(-x / 190) * Math.sin(t * 3.1 - stemPhase * 1.4) * 22;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const tel = document.getElementById("zmlStemTelemetryBar");
+      if (tel) {
+        const energyJ = (6.626e-34 * (4.5e14 + Math.sin(stemPhase) * 1.2e13)).toExponential(3);
+        const rad = (stemPhase % (2 * Math.PI)).toFixed(2);
+        tel.textContent = `LIVE ${activeStemSubj.toUpperCase()} • ${fps} FPS • φ=${rad} rad • E=${energyJ} J • K=10 • 0B Disk`;
+      }
+    }
+    stemAnimId = requestAnimationFrame(tick);
+  }
+
+  setInterval(function () {
+    const stemBox = document.getElementById("zmlAdvStemBar");
+    if (!stemBox) return;
+    if (!document.getElementById("zmlStemLiveCanvas")) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "margin-top:6px;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:4px;";
+      wrap.innerHTML = `<div id="zmlStemTelemetryBar" style="font-size:8.5px;font-family:monospace;color:#38bdf8;margin-bottom:3px;">LIVE TELEMETRY • 60 FPS • K=10</div>
+        <canvas id="zmlStemLiveCanvas" width="320" height="54" style="width:100%;height:52px;display:block;border-radius:5px;"></canvas>`;
+      stemBox.appendChild(wrap);
+      startLiveStemCanvasLoop();
+    }
+  }, 500);
+})();
