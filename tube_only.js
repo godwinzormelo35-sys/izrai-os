@@ -812,3 +812,54 @@
     else scr.prepend(box);
   }, 500);
 })();
+(function () {
+  window.zmlSetTvQuality = function (mode) {
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    if (!vid) return;
+    // Adjust playback resolution hint & HLS quality level if active
+    if (window.Hls && vid._hlsInstance && vid._hlsInstance.levels && vid._hlsInstance.levels.length) {
+      const h = vid._hlsInstance;
+      if (mode === "AUTO") h.currentLevel = -1;
+      else if (mode === "LOW") h.currentLevel = 0;
+      else h.currentLevel = h.levels.length - 1;
+    }
+  };
+
+  window.zmlToggleTvPiP = async function () {
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    if (!vid || vid.style.display === "none") { alert("Start a Live TV channel first!"); return; }
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else if (vid.requestPictureInPicture) await vid.requestPictureInPicture();
+      else alert("Picture-in-Picture not supported on this browser.");
+    } catch (e) {}
+  };
+
+  window.zmlStopAllStreams = function () {
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const lbl = document.getElementById("zmlNowPlayingLbl");
+    if (vid) { vid.pause(); vid.style.display = "none"; }
+    if (aud) { aud.pause(); aud.style.display = "none"; }
+    if (lbl) lbl.textContent = "Stopped • $0 FREE";
+  };
+
+  setInterval(function () {
+    const box = document.getElementById("zmlLiveTvRadioBox");
+    if (!box || document.getElementById("zmlBroadcastBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "zmlBroadcastBar";
+    bar.style.cssText = "display:grid;grid-template-columns:1.2fr 1fr 0.8fr;gap:4px;margin-bottom:6px;";
+    bar.innerHTML = `
+      <select onchange="window.zmlSetTvQuality(this.value)" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:4px;font-size:9.5px;font-weight:800;">
+        <option value="AUTO">📶 Quality: Auto HD</option>
+        <option value="HIGH">✨ Lock Max HD</option>
+        <option value="LOW">📉 Data Saver (360p)</option>
+      </select>
+      <button type="button" onclick="window.zmlToggleTvPiP()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px;font-size:9.5px;font-weight:800;">🪟 PiP Mini-TV</button>
+      <button type="button" onclick="window.zmlStopAllStreams()" style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:5px;font-size:9.5px;font-weight:800;">⏹️ Stop</button>
+    `;
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    if (vid && vid.parentElement) vid.parentElement.insertBefore(bar, vid);
+  }, 500);
+})();
