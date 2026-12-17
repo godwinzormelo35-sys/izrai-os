@@ -1027,3 +1027,167 @@
     }
   }, 400);
 })();
+
+/* === ZORMELO UNIFIED ACOUSTIC STUDIO (200 MATERIALS x 1000 TUBES + LIVE MIC) === */
+(function(){
+  const MATS = [
+    ["Bamboo (Ghanaian)",0.40,0.992,0.72],["Odum Hardwood",0.68,0.994,0.78],["Mahogany (African)",0.56,0.993,0.76],
+    ["Calabash Gourd",0.32,0.991,0.68],["Sitka Spruce",0.42,0.995,0.80],["African Blackwood",1.27,0.997,0.86],
+    ["Fused Quartz",2.20,0.9999,0.96],["Extruded Aluminium",2.70,0.998,0.88],["Titanium Grade 5",4.43,0.9985,0.90],
+    ["Mild Steel",7.85,0.996,0.87],["Stainless Steel 304",8.00,0.998,0.91],["Type K Copper",8.96,0.999,0.93],
+    ["Plumbing Brass",8.50,0.997,0.91],["Bell Bronze (80/20)",8.70,0.9992,0.95],["Pure Silver (999)",10.49,0.9995,0.97],
+    ["24K Gold-Plated",19.30,0.9998,0.98],["Platinum (999)",21.45,0.9999,0.99],["Osmium Core",22.59,0.9999,0.99]
+  ];
+  // Expand deterministically to 200 pure graded materials (SG 0.15 -> 22.59, Purity 99.0% -> 99.999%)
+  const MAT200 = Array.from({length:200}, (_,i)=>{
+    const base = MATS[i % MATS.length];
+    const sg = +(0.15 + (i/199)*22.44).toFixed(3);
+    const pp = +(0.990 + (i/199)*0.0099).toFixed(5);
+    const ring = +(0.65 + (i/199)*0.34).toFixed(3);
+    return {id:i+1, name:`${base[0]} #${String(i+1).padStart(3,"0")}`, sg, pp, ring};
+  });
+
+  const SCALE = [261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25,587.33,659.25,698.46,783.99,880.00,987.77,1046.50,1567.98];
+  let ctx, masterGain, destNode, micStream, micSource, micGain, recorder, chunks=[];
+  let state = {tube:1, matIdx:0, gainG:1.03, ringR:0.88, bpm:118, steps:[1,0,1,1,0,1,0,1], timer:null, stepIdx:0};
+
+  function ensureAudio(){
+    if(!ctx){
+      ctx = new (window.AudioContext||window.webkitAudioContext)();
+      masterGain = ctx.createGain(); masterGain.gain.value = 0.85;
+      destNode = ctx.createMediaStreamDestination();
+      masterGain.connect(ctx.destination); masterGain.connect(destNode);
+    }
+    if(ctx.state==="suspended") ctx.resume();
+  }
+
+  // Z_M = k * (S.G. * PP * R) * (D / (L * f)) * G^n
+  function playZormeloStage(stageN, freqHz, mat){
+    ensureAudio();
+    const D = 0.05; // 50mm standard bore
+    const L = Math.max(0.10, 5.40 - (stageN * 0.026)); // 540cm -> 10cm Calabash Gourd taper
+    const k = 1.4;
+    const zm = k * (mat.sg * mat.pp * state.ringR) * (D / (L * (freqHz/261.63))) * Math.pow(state.gainG, stageN % 20);
+    const amp = Math.min(0.45, Math.max(0.03, zm * 0.08));
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filt = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+
+    osc.type = mat.sg > 8.0 ? "triangle" : (mat.sg > 2.0 ? "sine" : "sawtooth");
+    osc.frequency.setValueAtTime(freqHz, now);
+    filt.type = "bandpass";
+    filt.frequency.setValueAtTime(freqHz * (1 + (mat.sg/15)), now);
+    filt.Q.setValueAtTime(Math.min(28, 2 + (mat.pp - 0.99)*2200), now);
+
+    const dur = 0.25 + (state.ringR * 1.1);
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.exponentialRampToValueAtTime(amp, now + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+    osc.connect(filt); filt.connect(env); env.connect(masterGain);
+    osc.start(now); osc.stop(now + dur + 0.02);
+    return zm.toFixed(3);
+  }
+
+  window.zmlStrikeCascade = function(){
+    ensureAudio();
+    const out = document.getElementById("zmlZmReadout");
+    for(let n=0; n<16; n++){
+      const mIdx = (state.matIdx + (n * ((state.tube % 37) + 1))) % 200;
+      const mat = MAT200[mIdx];
+      const freq = SCALE[(n + (state.tube % 8)) % SCALE.length];
+      setTimeout(()=>{
+        const zm = playZormeloStage(n+1, freq, mat);
+        if(out) out.textContent = `Tube #${String(state.tube).padStart(4,"0")} | Stage ${n+1}/200: ${mat.name} (SG ${mat.sg}) | Z_M = ${zm} ZU/s`;
+      }, n * 95);
+    }
+  };
+
+  window.zmlToggleRhythm = function(){
+    if(state.timer){ clearInterval(state.timer); state.timer=null; return; }
+    ensureAudio();
+    state.timer = setInterval(()=>{
+      if(state.steps[state.stepIdx % 8]){
+        const mIdx = (state.matIdx + (state.stepIdx * ((state.tube % 29)+1))) % 200;
+        const freq = SCALE[(state.stepIdx + (state.tube % 7)) % SCALE.length];
+        playZormeloStage(state.stepIdx+1, freq, MAT200[mIdx]);
+      }
+      state.stepIdx++;
+    }, Math.round(60000 / state.bpm / 2));
+  };
+
+  window.zmlArmMic = async function(btn){
+    ensureAudio();
+    if(micStream){
+      micStream.getTracks().forEach(t=>t.stop()); micStream=null;
+      btn.textContent="🎙️ Arm Studio Mic"; btn.style.background="#0f172a"; return;
+    }
+    try{
+      micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      micSource = ctx.createMediaStreamSource(micStream);
+      micGain = ctx.createGain(); micGain.gain.value = 1.2;
+      micSource.connect(micGain); micGain.connect(masterGain);
+      btn.textContent="🟢 Mic Live (Tap to Mute)"; btn.style.background="#065f46";
+    }catch(e){ alert("Allow microphone access to record vocals in Studio."); }
+  };
+
+  window.zmlToggleRec = function(btn){
+    ensureAudio();
+    if(recorder && recorder.state==="recording"){
+      recorder.stop(); btn.textContent="⏺️ Record Song"; btn.style.background="#7f1d1d"; return;
+    }
+    chunks=[];
+    recorder = new MediaRecorder(destNode.stream);
+    recorder.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+    recorder.onstop = ()=>{
+      const blob = new Blob(chunks, {type:"audio/webm"});
+      const url = URL.createObjectURL(blob);
+      const box = document.getElementById("zmlRecPlayback");
+      if(box) box.innerHTML = `<audio controls src="${url}" style="width:100%;height:32px;margin-top:6px;"></audio><a href="${url}" download="zormelo_studio_tube_${state.tube}.webm" style="color:#38bdf8;font-size:11px;font-weight:800;">⬇️ Save Song (0B Server Disk)</a>`;
+    };
+    recorder.start();
+    btn.textContent="⏹️ Stop & Render Song"; btn.style.background="#dc2626";
+  };
+
+  function mountZormeloStudio(){
+    const bar = document.getElementById("zmlStudioBar");
+    if(!bar || document.getElementById("zmlAcousticDeck")) return;
+    const deck = document.createElement("div");
+    deck.id = "zmlAcousticDeck";
+    deck.style.cssText = "margin-top:10px;padding:10px;background:#090d16;border:1px solid #1e293b;border-radius:12px;color:#e2e8f0;font-family:sans-serif;";
+    deck.innerHTML = `
+      <div style="font-size:12px;font-weight:900;color:#fbbf24;letter-spacing:.4px;">🎺 ZORMELO Z_M ORCHESTRA (200 MATERIALS × 1,000 TUBES)</div>
+      <div id="zmlZmReadout" style="font-size:10.5px;color:#38bdf8;margin:4px 0 8px;">Ready: Tube #0001 | Bamboo → Calabash Gourd Loudspeaker</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+        <label style="font-size:10px;">Tube # (1–1000)<input id="zmlTubeIn" type="number" min="1" max="1000" value="1" style="width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px;"></label>
+        <label style="font-size:10px;">Lead Material (1–200)<select id="zmlMatSel" style="width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px;">${MAT200.map((m,i)=>`<option value="${i}">${m.name} (SG:${m.sg})</option>`).join("")}</select></label>
+        <label style="font-size:10px;">Gain G^n (${state.gainG})<input id="zmlGainIn" type="range" min="0.95" max="1.12" step="0.01" value="1.03" style="width:100%;"></label>
+        <label style="font-size:10px;">Ring R (${state.ringR})<input id="zmlRingIn" type="range" min="0.20" max="0.99" step="0.01" value="0.88" style="width:100%;"></label>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button type="button" onclick="window.zmlStrikeCascade()" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:900;font-size:11px;">⚡ STRIKE TUBE CASCADE</button>
+        <button type="button" onclick="window.zmlToggleRhythm()" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:900;font-size:11px;">🥁 RHYTHM LOOP</button>
+      </div>
+      <div id="zmlStepRow" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:10px;">
+        ${state.steps.map((v,i)=>`<button type="button" data-s="${i}" style="padding:6px 0;border-radius:6px;border:1px solid #334155;background:${v?"#10b981":"#0f172a"};color:#fff;font-size:10px;font-weight:800;">N${i+1}</button>`).join("")}
+      </div>
+      <div style="border-top:1px solid #1e293b;padding-top:8px;display:flex;gap:6px;">
+        <button type="button" onclick="window.zmlArmMic(this)" style="flex:1;background:#0f172a;color:#34d399;border:1px solid #10b981;border-radius:8px;padding:8px;font-weight:900;font-size:11px;">🎙️ Arm Studio Mic</button>
+        <button type="button" onclick="window.zmlToggleRec(this)" style="flex:1;background:#7f1d1d;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:900;font-size:11px;">⏺️ Record Song</button>
+      </div>
+      <div id="zmlRecPlayback"></div>
+    `;
+    bar.appendChild(deck);
+    document.getElementById("zmlTubeIn").oninput = e=>{ state.tube = Math.max(1,Math.min(1000,+e.target.value||1)); };
+    document.getElementById("zmlMatSel").onchange = e=>{ state.matIdx = +e.target.value||0; };
+    document.getElementById("zmlGainIn").oninput = e=>{ state.gainG = +e.target.value; };
+    document.getElementById("zmlRingIn").oninput = e=>{ state.ringR = +e.target.value; };
+    deck.querySelectorAll("#zmlStepRow button").forEach(b=>{
+      b.onclick = ()=>{ const idx=+b.dataset.s; state.steps[idx]^=1; b.style.background=state.steps[idx]?"#10b981":"#0f172a"; };
+    });
+  }
+
+  setInterval(mountZormeloStudio, 600);
+})();
