@@ -1048,3 +1048,77 @@
     }
   }, 500);
 })();
+(function () {
+  window.zmlSetTubePage = function (page) {
+    const scr = document.getElementById("activeScreen");
+    if (!scr) return;
+
+    const tvRadioBox = document.getElementById("zmlLiveTvRadioBox");
+    const studioBar = document.getElementById("zmlStudioBar");
+    const cultureBox = document.getElementById("zmlCulturePageBox");
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const bBar = document.getElementById("zmlBroadcastBar");
+    const radioGrid = document.getElementById("zmlVerifiedRadioGrid");
+
+    // Identify native Tube cards (Continental Channels, Artist Stage, Broadcast Queue)
+    const tubeBlocks = Array.from(scr.children).filter(el => {
+      if (!el.id || !["zmlTubePageTabs", "zmlLiveTvRadioBox", "zmlStudioBar", "zmlCulturePageBox"].includes(el.id)) {
+        const txt = el.textContent || "";
+        return txt.includes("Continental") || txt.includes("Artist") || txt.includes("Broadcast") || txt.includes("Queue");
+      }
+      return false;
+    });
+
+    document.querySelectorAll(".zml-tube-tab").forEach(b => {
+      const act = b.getAttribute("data-page") === page;
+      b.style.background = act ? "#eab308" : "#0f172a";
+      b.style.color = act ? "#0f172a" : "#38bdf8";
+      b.style.borderColor = act ? "#fbbf24" : "#334155";
+    });
+
+    // Hide all 4 pages first so only the chosen page occupies full screen
+    if (tvRadioBox) tvRadioBox.style.display = "none";
+    if (studioBar) {
+      studioBar.style.display = "none";
+      if (studioBar.parentElement && studioBar.parentElement !== scr) studioBar.parentElement.style.display = "none";
+    }
+    if (cultureBox) cultureBox.style.display = "none";
+    tubeBlocks.forEach(el => { el.style.display = "none"; });
+
+    if (page === "TVRADIO") {
+      if (tvRadioBox) {
+        tvRadioBox.style.display = "block";
+        if (bBar) bBar.style.display = "grid";
+        tvRadioBox.querySelectorAll("button").forEach(btn => { btn.style.display = ""; });
+        if (radioGrid) radioGrid.style.display = "grid";
+        if (aud) aud.style.display = "block";
+      }
+    } else if (page === "TUBE") {
+      tubeBlocks.forEach(el => { el.style.display = "block"; });
+    } else if (page === "STUDIO") {
+      if (studioBar) {
+        if (studioBar.parentElement && studioBar.parentElement !== scr) studioBar.parentElement.style.display = "block";
+        studioBar.style.display = "block";
+      }
+    } else if (page === "CULTURE") {
+      if (cultureBox) cultureBox.style.display = "block";
+    }
+  };
+
+  setInterval(function () {
+    const scr = document.getElementById("activeScreen");
+    if (!scr || !scr.textContent.includes("ZorMeLo Tube")) return;
+    const tabs = document.getElementById("zmlTubePageTabs");
+    if (tabs && !tabs._v2FullPage) {
+      tabs._v2FullPage = true;
+      tabs.innerHTML = `
+        <button type="button" class="zml-tube-tab" data-page="TVRADIO" onclick="window.zmlSetTubePage('TVRADIO')" style="background:#eab308;color:#0f172a;border:1px solid #fbbf24;border-radius:8px;padding:7px 2px;font-size:9.5px;font-weight:900;">📺 TV+Radio</button>
+        <button type="button" class="zml-tube-tab" data-page="TUBE" onclick="window.zmlSetTubePage('TUBE')" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:7px 2px;font-size:9.5px;font-weight:900;">🎬 Tube</button>
+        <button type="button" class="zml-tube-tab" data-page="STUDIO" onclick="window.zmlSetTubePage('STUDIO')" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:7px 2px;font-size:9.5px;font-weight:900;">🎹 Studio</button>
+        <button type="button" class="zml-tube-tab" data-page="CULTURE" onclick="window.zmlSetTubePage('CULTURE')" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:7px 2px;font-size:9.5px;font-weight:900;">🌍 Culture</button>
+      `;
+      window.zmlSetTubePage("TVRADIO");
+    }
+  }, 400);
+})();
