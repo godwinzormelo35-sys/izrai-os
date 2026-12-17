@@ -67,12 +67,32 @@
         `D5–D10 (Applied Synthesis): Connects Air, Earth S.G., Space, and Sovereign Edge Intelligence (Load POT-02 Groq or POT-06 Gemini in Admin Vault for full live AI expansion).`
       ].join("\n\n");
     }
-    if (outBox) {
+  
+  // POT-05 (idx 4) Tavily Live Web Grounding Cards
+  const tvKey = getK(4);
+  let webCardsHtml = "";
+  if (tvKey && tvKey.startsWith("tvly-")) {
+    try {
+      const tr = await fetch("https://https://tavily.com/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key: tvKey, query: q, max_results: 3 })
+      });
+      const tj = await tr.json();
+      if (tj && Array.isArray(tj.results) && tj.results.length) {
+        webCardsHtml = `<div style="margin-top:10px;border-top:1px solid #334155;padding-top:8px;"><div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:5px;">🌐 LIVE WEB GROUNDING (TAVILY POT-05)</div>` +
+          tj.results.map(item => `<a href="${item.url}" target="_blank" rel="noopener" style="display:block;background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;margin-bottom:5px;text-decoration:none;"><div style="font-size:11px;font-weight:800;color:#fbbf24;">${item.title}</div><div style="font-size:10px;color:#94a3b8;">${(item.content || "").slice(0, 110)}...</div></a>`).join("") +
+          `</div>`;
+      }
+    } catch (e) {}
+  }
+
+  if (outBox) {
       outBox.style.whiteSpace = "pre-wrap";
       outBox.style.color = "#e2e8f0";
       outBox.style.fontSize = "12px";
       outBox.style.lineHeight = "1.55";
-      outBox.textContent = answer;
+      outBox.innerHTML = `<div style="white-space:pre-wrap;">${answer}</div>` + webCardsHtml;
     } else {
       alert(answer);
     }
