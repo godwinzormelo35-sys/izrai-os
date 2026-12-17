@@ -1,4 +1,60 @@
 (function () {
+
+  window.u10Execute = async function () {
+    const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+    const q = (inp && inp.value ? inp.value : "what is science").trim();
+    const outBox = Array.from(document.querySelectorAll("#activeScreen div")).find(d => d.textContent && d.textContent.includes("Ready for 10-Point Canonical Synthesis")) || document.getElementById("u10OutputBox");
+    if (outBox) outBox.innerHTML = `<div style="color:#38bdf8;font-size:12px;">⏳ Synthesizing 10-Point Canonical U₁₀(M) for "<b>${q}</b>"...</div>`;
+
+    const v = window.ramApiVault || [];
+    const getK = (i) => { const it = v[i]; return !it ? "" : (typeof it === "string" ? it : (it.key || it.val || "")).trim(); };
+    const groqKey = getK(1); // POT-02
+    const gemKey = getK(5);  // POT-06
+    const promptTxt = `Provide a crisp 10-Point Canonical Synthesis (D1 through D10) for: "${q}". Anchor to SI units and ZorMeLo 7(6.85+3.15)=70 clarity.`;
+
+    let answer = "";
+    if (groqKey) {
+      try {
+        const r = await fetch("https://groq.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + groqKey },
+          body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: promptTxt }], temperature: 0.4 })
+        });
+        const j = await r.json();
+        if (j && j.choices && j.choices[0]) answer = j.choices[0].message.content;
+      } catch (e) {}
+    }
+    if (!answer && gemKey) {
+      try {
+        const r = await fetch("https://googleapis.com" + encodeURIComponent(gemKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }] }] })
+        });
+        const j = await r.json();
+        if (j && j.candidates && j.candidates[0]) answer = j.candidates[0].content.parts[0].text;
+      } catch (e) {}
+    }
+    if (!answer) {
+      answer = [
+        `D1 (Core Definition): ${q} — systematic empirical inquiry grounded in reproducible measurement.`,
+        `D2 (SI & Quantitative Metric): Governed by ISO 80000 SI units and conservation invariants.`,
+        `D3 (Empirical Observation): Hypothesis testing through controlled physical & mathematical observation.`,
+        `D4 (Universal Invariant): 7(6.85 + 3.15) = 70 • Z_UC = 0.497 • Zc = 100.`,
+        `D5–D10 (Applied Synthesis): Connects Air, Earth S.G., Space, and Sovereign Edge Intelligence (Load POT-02 Groq or POT-06 Gemini in Admin Vault for full live AI expansion).`
+      ].join("\n\n");
+    }
+    if (outBox) {
+      outBox.style.whiteSpace = "pre-wrap";
+      outBox.style.color = "#e2e8f0";
+      outBox.style.fontSize = "12px";
+      outBox.style.lineHeight = "1.55";
+      outBox.textContent = answer;
+    } else {
+      alert(answer);
+    }
+  };
+
   const CACHE_C = 3.15, REALIGN_C = 6.85, ENGINE_7K = 70, ZC = 100;
   const Z_UC = 0.497, CACHE_7X = +(Z_UC * 7 * 7).toFixed(3);
   const SYMS = "H,He,Li,Be,B,C,N,O,F,Ne,Na,Mg,Al,Si,P,S,Cl,Ar,K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr,Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe,Cs,Ba,La,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn,Fr,Ra,Ac,Th,Pa,U,Np,Pu,Am,Cm,Bk,Cf,Es,Fm,Md,No,Lr,Rf,Db,Sg,Bh,Hs,Mt,Ds,Rg,Cn,Nh,Fl,Mc,Lv,Ts,Og".split(",");
