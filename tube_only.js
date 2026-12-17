@@ -1,4 +1,33 @@
 (function () {
+
+  let tubeProUnlocked = false;
+  window.tubeCheckoutMedia = function (plan) {
+    const isPro = plan === "PRO";
+    const label = isPro ? "Universal Media & Creator Pass ($9.99/mo • GHS 75/mo)" : "Single Offline HD Download ($1.99 • GHS 10)";
+    const ghs = isPro ? 75 : 10;
+    const v = window.ramApiVault || [];
+    const item = v[2];
+    const pk = item ? (typeof item === "string" ? item.trim() : (item.key || item.val || "").trim()) : "";
+    if (pk && window.PaystackPop && typeof window.PaystackPop.setup === "function") {
+      const email = prompt(`Enter email for ${label}:`, "viewer@zormelo.com");
+      if (!email) return;
+      window.PaystackPop.setup({
+        key: pk, email: email.trim(), amount: ghs * 100, currency: "GHS",
+        ref: "ZML-TUBE-" + plan + "-" + Date.now(),
+        callback: function () {
+          if (isPro) tubeProUnlocked = true;
+          alert(`✅ ${label} Activated!`);
+          if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+        }
+      }).openIframe();
+      return;
+    }
+    if (confirm(`${label}\n• Lowest Worldwide Rate (ISO 4217 • Paystack POT-03)\n• Activate Preview Pass now?`)) {
+      if (isPro) tubeProUnlocked = true;
+      if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+    }
+  };
+
   const CHANNELS = [
     { id: 'WORLD', label: '🌍 World' },
     { id: 'AFRICA', label: '🦁 Africa' },
