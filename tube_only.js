@@ -1190,3 +1190,42 @@
     document.getElementById("zmlCS").oninput = e=>{ speedMs = +e.target.value; };
   }, 650);
 })();
+
+/* === ZORMELO FULL-PAGE GLOBAL STUDIO ROOM UPGRADE === */
+(function(){
+  setInterval(()=>{
+    const bar = document.getElementById("zmlStudioBar");
+    const deck = document.getElementById("zmlAcousticDeck");
+    if(!bar || !deck || document.getElementById("zmlStudioRoomHdr")) return;
+
+    bar.style.cssText += ";width:100%;min-height:86vh;padding:12px;box-sizing:border-box;background:radial-gradient(circle at top,#0f172a 0%,#030712 100%);border-radius:14px;";
+    deck.style.cssText += ";padding:14px;background:rgba(9,13,22,0.94);border:1px solid #334155;box-shadow:0 12px 35px rgba(0,0,0,0.65);";
+
+    const hdr = document.createElement("div");
+    hdr.id = "zmlStudioRoomHdr";
+    hdr.style.cssText = "margin-bottom:10px;padding:10px;background:linear-gradient(90deg,#1e1b4b,#0f172a,#064e3b);border:1px solid #38bdf8;border-radius:10px;text-align:center;";
+    hdr.innerHTML = `
+      <div style="font-size:13px;font-weight:900;color:#fbbf24;letter-spacing:.8px;">🌍 ZORMELO GLOBAL ACOUSTIC & VOCAL STUDIO ROOM</div>
+      <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">Unified Z_M Engine • 200 Pure Materials × 1,000 Tubes • Full Band & Live Mic • 0B Disk</div>
+      <canvas id="zmlWaveScope" height="44" style="width:100%;height:44px;margin-top:8px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"></canvas>
+    `;
+    deck.insertBefore(hdr, deck.firstChild);
+
+    const cv = document.getElementById("zmlWaveScope");
+    const c2d = cv.getContext("2d");
+    let phase = 0;
+    setInterval(()=>{
+      const w = cv.width = cv.offsetWidth || 300, h = cv.height;
+      c2d.fillStyle = "#020617"; c2d.fillRect(0,0,w,h);
+      const active = document.getElementById("zmlZmReadout")?.textContent?.includes("ON |") || document.getElementById("zmlZmReadout")?.textContent?.includes("Stg");
+      c2d.strokeStyle = active ? "#38bdf8" : "#334155";
+      c2d.lineWidth = 2; c2d.beginPath();
+      for(let x=0; x<w; x+=4){
+        const amp = active ? (12 + Math.sin(x*0.04 + phase)*7) : 2;
+        const y = h/2 + Math.sin(x*0.06 + phase*2)*amp;
+        x===0 ? c2d.moveTo(x,y) : c2d.lineTo(x,y);
+      }
+      c2d.stroke(); phase += 0.25;
+    }, 60);
+  }, 700);
+})();
