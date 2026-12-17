@@ -81,7 +81,7 @@
       const tj = await tr.json();
       if (tj && Array.isArray(tj.results) && tj.results.length) {
         webCardsHtml = `<div style="margin-top:10px;border-top:1px solid #334155;padding-top:8px;"><div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:5px;">🌐 LIVE WEB GROUNDING (TAVILY POT-05)</div>` +
-          tj.results.map(item => `<a href="${item.url}" target="_blank" rel="noopener" style="display:block;background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;margin-bottom:5px;text-decoration:none;"><div style="font-size:11px;font-weight:800;color:#fbbf24;">${item.title}</div><div style="font-size:10px;color:#94a3b8;">${(item.content || "").slice(0, 110)}...</div></a>`).join("") +
+          tj.results.map(item => `<a href="${item.url}" target="_blank" rel="noopener" style="display:block;background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;margin-bottom:5px;text-decoration:none;"><div style="font-size:11px;font-weight:800;color:#fbbf24;">${item.title}</div><div style="font-size:10px;color:#94a3b8;">${(item.content || "").slice(0, 110)}...</div></a>`).join("\n\n") +
           `</div>`;
       }
     } catch (e) {}
