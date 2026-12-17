@@ -1347,3 +1347,62 @@
     draw();
   }, 700);
 })();
+
+/* === ZORMELO YOUTH FOOTBALL & SPORTS TV + GHANA MATCHDAY RADIO === */
+(function(){
+  const SPORTS_CH = [
+    // FREE-TO-AIR GLOBAL SPORTS & FOOTBALL TV (HLS .m3u8)
+    {name:"FIFA+ Football TV",type:"SPORTS",freq:722.0,mirrors:["https://amagi.tv"]},
+    {name:"Red Bull TV Sports",type:"SPORTS",freq:738.0,mirrors:["https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"]},
+    {name:"Real Madrid TV",type:"SPORTS",freq:754.0,mirrors:["https://akamaized.net"]},
+    {name:"SportsGrid Live",type:"SPORTS",freq:770.0,mirrors:["https://amagi.tv"]},
+    {name:"ATG Live Sport",type:"SPORTS",freq:786.0,mirrors:["https://httpcache0-00688-cacheliveedge0.dna.qbrick.com/00688-cacheliveedge0/out/u/atg_sdi_1_free.m3u8"]},
+    // GHANA LIVE FOOTBALL & SPORTS COMMENTARY RADIO
+    {name:"Asempa 94.7 FM (Sports)",type:"SPORTS",freq:94.7,mirrors:["https://zeno.fm"]},
+    {name:"Happy 98.9 FM (Accra)",type:"SPORTS",freq:98.9,mirrors:["https://zeno.fm"]},
+    {name:"Joy 99.7 FM (Sports)",type:"SPORTS",freq:99.7,mirrors:["https://zeno.fm"]},
+    {name:"Peace 104.3 FM (Sports)",type:"SPORTS",freq:104.3,mirrors:["https://zeno.fm"]}
+  ];
+
+  window.zmlTuneSport = function(idx){
+    const st = SPORTS_CH[idx]; if(!st) return;
+    const url = st.mirrors[0];
+    const isTv = url.includes(".m3u8");
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const tel = document.getElementById("zmlZufTelemetry");
+    const zm = (1.4 * (8.7 * 0.999 * 0.92) * (0.05 / ((300/st.freq) * (st.freq/100))) * 1.04).toFixed(2);
+    if(tel) tel.textContent = `⚽ LIVE SPORTS | ${st.name} (${st.freq}MHz) | γ=0.92 β=1.0 | Z_M=${zm}`;
+
+    if(isTv && vid){
+      if(aud) aud.pause();
+      vid.style.display = "block";
+      if(window.Hls && Hls.isSupported()){
+        const hls = new Hls({maxBufferLength:14, maxMaxBufferLength:28});
+        hls.loadSource(url); hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+      } else { vid.src = url; vid.play().catch(()=>{}); }
+    } else if(aud){
+      if(vid) vid.pause();
+      aud.src = url; aud.play().catch(()=>{});
+    }
+  };
+
+  setInterval(()=>{
+    const deck = document.getElementById("zmlZufTunerDeck");
+    const grid = document.getElementById("zmlStGrid");
+    if(!deck || !grid || deck.dataset.sports === "1") return;
+    deck.dataset.sports = "1";
+    const bar = deck.querySelector("[data-f='ALL']")?.parentElement;
+    if(bar){
+      const sb = document.createElement("button");
+      sb.type = "button"; sb.dataset.f = "SPORTS"; sb.textContent = "⚽ SPORTS";
+      sb.style.cssText = "flex:1;padding:5px;border-radius:6px;border:none;background:#059669;color:#fff;font-size:9.5px;font-weight:900;";
+      sb.onclick = ()=>{
+        deck.querySelectorAll("[data-f]").forEach(x=>x.style.background = x===sb ? "#059669" : "#1e293b");
+        grid.innerHTML = SPORTS_CH.map((s,i)=>`<button type="button" onclick="window.zmlTuneSport(${i})" style="padding:7px 5px;border-radius:7px;border:1px solid #10b981;background:#064e3b;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">⚽ ${s.name}<div style="font-size:8.5px;color:#6ee7b7;">${s.freq} MHz • Live Matchday</div></button>`).join("");
+      };
+      bar.appendChild(sb);
+    }
+  }, 750);
+})();
