@@ -119,6 +119,89 @@
     window.renderSearchConsole();
   };
 
+  
+  const TOUR_ROUTES = {
+    GHANA_VOLTA: {
+      title: "🇬🇭 Volta Basin & Ghana Resource Expedition",
+      stops: [
+        { name: "Stop 1 • South Dayi & Peki Quartzite Ridge", coords: "6.6500°N, 0.3200°E", dist: "0 km (Origin Node)", depth: "2 m – 120 m", sg: "2.65 (SiO₂)", note: "Togo Structural Unit crystalline quartz & Volta Lake clean atmospheric baseline (AQI 28)." },
+        { name: "Stop 2 • Lake Bosumtwi Meteorite Impact Crater", coords: "6.5030°N, 1.4160°W", dist: "175 km W", depth: "15 m – 350 m", sg: "7.87 (Fe-Ni)", note: "1.07-million-year-old meteorite impact structure rich in Widmanstätten iron-nickel alloys." },
+        { name: "Stop 3 • Ewoyaa Lithium Pegmatite Belt", coords: "5.2680°N, 1.0450°W", dist: "198 km SW", depth: "35 m – 280 m", sg: "3.18 (LiAlSi₂O₆)", note: "High-grade spodumene hard-rock lithium deposit powering clean grid energy storage." },
+        { name: "Stop 4 • Obuasi & Tarkwa Birimian Gold Reef", coords: "6.2020°N, 1.6680°W", dist: "215 km SW", depth: "450 m – 3,200 m", sg: "19.32 (¹⁹⁷Au)", note: "Deep Birimian quartz-vein gold reef verified at V₁ = 10.19 mL under Zc = 100." },
+        { name: "Stop 5 • Cape Three Points & Sankofa Offshore", coords: "4.7420°N, 2.0890°W", dist: "340 km SW", depth: "3,100 m – 4,350 m", sg: "0.82 (C₈H₁₈ / CH₄)", note: "Deep-water Cretaceous light sweet crude oil and natural gas reservoirs." }
+      ]
+    },
+    SPACE_COSMOS: {
+      title: "🚀 Earth-to-Deep-Space Cosmic Tour",
+      stops: [
+        { name: "Stop 1 • Earth Stratosphere & Ozone Shield", coords: "Altitude 25 km ASL", dist: "2.50 × 10⁴ m", depth: "15 km – 50 km", sg: "0.00004 (O₃)", note: "UV-absorbing stratospheric ozone and hydroxyl radical atmospheric boundary." },
+        { name: "Stop 2 • Lunar Mare Tranquillitatis (³He Base)", coords: "0.6741°N, 23.4730°E (Moon)", dist: "3.844 × 10⁸ m", depth: "0.5 m – 5.0 m", sg: "4.72 (FeTiO₃ / ³He)", note: "Solar-wind implanted Helium-3 aneutronic fusion isotope and lunar titanium ore." },
+        { name: "Stop 3 • Solar Photosphere & Corona Plasma", coords: "Heliosphere Center", dist: "1.496 × 10¹¹ m (1 AU)", depth: "500 km – 2,100 km", sg: "0.0001 (¹H⁺)", note: "High-velocity solar wind hydrogen & helium plasma stream." },
+        { name: "Stop 4 • Main Asteroid Belt Metallic Core", coords: "2.2 AU – 3.2 AU Orbit", dist: "3.29 × 10¹¹ m", depth: "Core Alloy", sg: "7.87 (⁵⁶Fe-⁵⁸Ni)", note: "Planetary core iron-nickel and platinum-group asteroid bodies." }
+      ]
+    }
+  };
+
+  let tourRouteKey = "GHANA_VOLTA";
+  let tourStopIdx = 0;
+  let tourPlaying = false;
+  let tourTimer = null;
+
+  window.zumsStopTour = function () {
+    tourPlaying = false;
+    if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
+    if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  };
+
+  window.zumsSelectTourRoute = function (k) {
+    window.zumsStopTour();
+    tourRouteKey = k;
+    tourStopIdx = 0;
+    window.renderSearchConsole();
+  };
+
+  window.zumsStepTour = function (delta) {
+    const stops = TOUR_ROUTES[tourRouteKey].stops;
+    tourStopIdx = (tourStopIdx + delta + stops.length) % stops.length;
+    window.renderSearchConsole();
+    if (tourPlaying) window.zumsNarrateTourStop(true);
+  };
+
+  window.zumsNarrateTourStop = function (autoNext) {
+    if (!document.getElementById("zumsTourCard") || scanMode !== "TOUR") { window.zumsStopTour(); return; }
+    const route = TOUR_ROUTES[tourRouteKey];
+    const stop = route.stops[tourStopIdx % route.stops.length];
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(`${stop.name}. Coordinates: ${stop.coords}. Distance: ${stop.dist}. Depth: ${stop.depth}. Specific Gravity: ${stop.sg}. ${stop.note}`);
+        u.lang = "en-GH";
+        u.rate = 0.96;
+        u.onend = function () {
+          if (tourPlaying && autoNext) {
+            tourTimer = setTimeout(() => {
+              tourStopIdx = (tourStopIdx + 1) % route.stops.length;
+              window.renderSearchConsole();
+              window.zumsNarrateTourStop(true);
+            }, 1300);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  };
+
+  window.zumsToggleTourPlay = function () {
+    if (tourPlaying) {
+      window.zumsStopTour();
+      window.renderSearchConsole();
+      return;
+    }
+    tourPlaying = true;
+    window.renderSearchConsole();
+    window.zumsNarrateTourStop(true);
+  };
+
   let scanMode = 'EARTH', stream = null, scanZoom = 1.0, scanTorch = false;
   let targetSg = 2.65, airTempC = 35.0, airIdx = 0, earthIdx = 0, spaceIdx = 0, scanConf = 97.5;
   let lastSolved = solveFormula('SiO2'), waveTimer = null, tick = 0;
@@ -240,11 +323,12 @@
           <button type="button" onclick="window.zumsStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;min-height:30px;font-size:11px;font-weight:700;">◀ Back</button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#0b1324;padding:4px;border-radius:10px;border:1px solid #1e293b;">
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#0b1324;padding:4px;border-radius:10px;border:1px solid #1e293b;">
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('AIR')" style="background:${scanMode==='AIR'?'#22c55e':'transparent'};color:${scanMode==='AIR'?'#042f2e':'#94a3b8'};">🌬️ Air</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('EARTH')" style="background:${scanMode==='EARTH'?'#eab308':'transparent'};color:${scanMode==='EARTH'?'#0f172a':'#94a3b8'};">🌍 Earth</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('SPACE')" style="background:${scanMode==='SPACE'?'#06b6d4':'transparent'};color:${scanMode==='SPACE'?'#042f2e':'#94a3b8'};">🚀 Space</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('GEO')" style="background:${scanMode==='GEO'?'#38bdf8':'transparent'};color:${scanMode==='GEO'?'#042f2e':'#94a3b8'};">🌦️ Geo</button>
+          <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('TOUR')" style="background:${scanMode==='TOUR'?'#f97316':'transparent'};color:#fff;">🧭 Tour</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('SOLVER')" style="background:${scanMode==='SOLVER'?'#a855f7':'transparent'};color:#fff;">⚛️ ZUF</button>
         </div>
 
@@ -254,7 +338,7 @@
           <button type="button" onclick="window.searchRunFormula()" style="background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:0 12px;font-size:11px;font-weight:800;">Solve</button>
         </div>
 
-        ${(scanMode !== 'SOLVER' && scanMode !== 'GEO') ? `
+        ${(scanMode !== 'SOLVER' && scanMode !== 'GEO' && scanMode !== 'TOUR') ? `
           <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;">
             <div style="position:relative;height:25vh;min-height:155px;background:#020617;border-radius:9px;overflow:hidden;border:1px solid #1e293b;">
               <video id="zumsCamVid" autoplay muted playsinline style="width:100%;height:100%;object-fit:contain;"></video>
@@ -391,6 +475,44 @@
           </div>
         ` : ''}
 
+        
+        ${scanMode === 'TOUR' ? `
+          ${(() => {
+            const route = TOUR_ROUTES[tourRouteKey];
+            const stop = route.stops[tourStopIdx % route.stops.length];
+            return `<div id="zumsTourCard" style="background:radial-gradient(circle at top right,#1e293b 0%,#0b1324 80%);border:1.5px solid #f97316;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <select onchange="window.zumsSelectTourRoute(this.value)" style="flex:1;background:#020617;color:#fb923c;border:1px solid #f97316;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;">
+                  <option value="GHANA_VOLTA" ${tourRouteKey==='GHANA_VOLTA'?'selected':''}>🇬🇭 Volta Basin &amp; Ghana Expedition (5 Stops)</option>
+                  <option value="SPACE_COSMOS" ${tourRouteKey==='SPACE_COSMOS'?'selected':''}>🚀 Earth-to-Deep-Space Cosmic Tour (4 Stops)</option>
+                </select>
+                <span style="font-size:10.5px;font-weight:800;color:#34d399;white-space:nowrap;">${(tourStopIdx % route.stops.length) + 1} / ${route.stops.length}</span>
+              </div>
+
+              <div style="background:#070d19;border-left:4px solid #f97316;border-radius:8px;padding:9px;">
+                <div style="font-size:10px;font-weight:800;color:#fb923c;">🧭 UNIVERSAL EXPLORER TOUR CENTER</div>
+                <div style="font-size:14px;font-weight:800;color:#fff;margin:2px 0;">${stop.name}</div>
+                <div style="font-size:10.5px;font-family:monospace;color:#38bdf8;">🌐 ${stop.coords}</div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+
+                <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">📏 SI DISTANCE</div><div style="font-size:10px;font-family:monospace;color:#38bdf8;font-weight:800;">${stop.dist}</div></div>
+                <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">⬇️ SI DEPTH/ALT</div><div style="font-size:10px;font-family:monospace;color:#34d399;font-weight:800;">${stop.depth}</div></div>
+                <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">⚖️ S.G. / FORMULA</div><div style="font-size:10px;font-family:monospace;color:#fbbf24;font-weight:800;">${stop.sg}</div></div>
+              </div>
+
+              <div style="background:#070d19;padding:8px 10px;border-radius:8px;font-size:11.5px;color:#e2e8f0;line-height:1.45;">${stop.note}</div>
+
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+                <button type="button" onclick="window.zumsStepTour(-1)" style="background:#162033;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px;font-size:11px;font-weight:800;">◀ Prev</button>
+                <button type="button" onclick="window.zumsToggleTourPlay()" style="background:${tourPlaying?'#b91c1c':'#10b981'};color:${tourPlaying?'#fff':'#042f2e'};border:none;border-radius:8px;padding:7px;font-size:11px;font-weight:800;">${tourPlaying?'⏹️ Stop Tour':'🎙️ Start Tour'}</button>
+                <button type="button" onclick="window.zumsStepTour(1)" style="background:#162033;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px;font-size:11px;font-weight:800;">Next ▶</button>
+              </div>
+            </div>`;
+          })()}
+        ` : ''}
+
         ${scanMode === 'SOLVER' ? `
           <div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;flex-wrap:wrap;gap:4px;">
@@ -405,7 +527,7 @@
         ` : ''}
       </div>
     `;
-    if (scanMode !== 'SOLVER' && scanMode !== 'GEO') startWaveLoop();
+    if (scanMode !== 'SOLVER' && scanMode !== 'GEO' && scanMode !== 'TOUR') startWaveLoop();
   };
 
   window.SCREENS = window.SCREENS || {};
