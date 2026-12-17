@@ -1,86 +1,93 @@
 (function () {
   "use strict";
   const K = 10;
+  const INVARIANT = "7(6.85+3.15)=70";
+  const TOURS = {
+    VOLTA: {
+      title: "Volta Basin, South Dayi & Accra Heritage Tour",
+      free: "Welcome to South Dayi and the Volta Basin, Ghana — exploring Lake Volta hydrology, Akan & Ewe acoustic heritage, and tropical solar engineering at 0B Server Disk.",
+      vip: "VIP Expedition Active: Aerial telemetry from Mount Afadjato and Lake Volta across the Akosombo hydro-grid to Accra's sovereign digital hub, governed by Constant K = 10 and 7(6.85 + 3.15) = 70."
+    },
+    COSMOS: {
+      title: "Infinite Universe: Earth to Orion & Andromeda",
+      free: "Free Cosmos Tour: Ascending from Accra's equatorial latitude through Earth's magnetosphere to lunar orbit and the inner solar system.",
+      vip: "VIP Deep-Space Tour Active: Navigating exoplanet biosignature spectra, neutron star timing arrays, and galactic filaments under Constant K = 10."
+    },
+    ENERGY: {
+      title: "Global Clean Energy & Mineral Science Tour",
+      free: "Free Energy Tour: Exploring non-destructive Specific Gravity (S.G.) mineral testing and equatorial perovskite-silicon solar grids.",
+      vip: "VIP Industrial Tour Active: Full spectroscopic & hydrostatic mineral assay workflows, rare-earth metallurgy, and sovereign treasury modeling."
+    }
+  };
+  let lastAssayReport = "";
 
   window.zmlCalcSgGold = function () {
     const wAir = parseFloat((document.getElementById("zumsWair") || {}).value || "0");
     const wWat = parseFloat((document.getElementById("zumsWwat") || {}).value || "0");
+    const mat = (document.getElementById("zumsMatType") || {}).value || "GOLD";
     const out = document.getElementById("zumsSgResult");
     if (!out) return;
     if (wAir <= 0 || wAir <= wWat) {
-      out.textContent = "Enter valid Weight in Air > Weight in Water (grams).";
+      out.innerHTML = "<span style='color:#f87171;'>Enter valid Weight in Air &gt; Weight in Water (grams).</span>";
       return;
     }
     const sg = wAir / (wAir - wWat);
-    const karat = Math.min(24, Math.max(0, ((sg - 10.5) / (19.32 - 10.5)) * 24));
-    const estUsd = (wAir * (karat / 24) * 85.5).toFixed(2);
-    const estGhs = (parseFloat(estUsd) * 15.2).toFixed(2);
-    out.innerHTML = `<b style="color:#fbbf24;">S.G. = ${sg.toFixed(2)} g/cm³</b> • Est. Purity: <b>${karat.toFixed(1)}K</b><br>Est. Value: <b style="color:#34d399;">$${estUsd} USD (GHS ${estGhs})</b> • K=${K}`;
+    let label = "", estUsd = 0;
+    if (mat === "GOLD") {
+      const karat = Math.min(24, Math.max(0, ((sg - 10.5) / (19.32 - 10.5)) * 24));
+      estUsd = wAir * (karat / 24) * 85.5;
+      label = `Est. Gold Purity: <b>${karat.toFixed(1)}K</b> (${((karat / 24) * 100).toFixed(1)}%)`;
+    } else if (mat === "SILVER") {
+      const purity = Math.min(100, Math.max(0, (sg / 10.49) * 100));
+      estUsd = wAir * (purity / 100) * 1.05;
+      label = `Est. Silver Purity: <b>${purity.toFixed(1)}%</b>`;
+    } else {
+      const purity = Math.min(100, Math.max(0, (sg / 2.65) * 100));
+      estUsd = wAir * 0.45;
+      label = `Quartz Index: <b>${purity.toFixed(1)}%</b>`;
+    }
+    const estGhs = estUsd * 15.2, estEur = estUsd * 0.92;
+    lastAssayReport = `ZUMS CERTIFIED S.G. & FINANCIAL ASSAY\nOrigin: South Dayi / Accra, Ghana | ${new Date().toISOString()}\nMaterial: ${mat} | Air: ${wAir.toFixed(2)}g | Water: ${wWat.toFixed(2)}g | S.G.: ${sg.toFixed(3)} g/cm³\n${label.replace(/<[^>]+>/g, "")}\nValuation: $${estUsd.toFixed(2)} USD | GHS ${estGhs.toFixed(2)} | EUR €${estEur.toFixed(2)}\nConstant K=${K} (${INVARIANT}) • 0B Server Disk`;
+    out.innerHTML = `<div style="background:#020617;border:1px solid #10b981;border-radius:8px;padding:7px;margin-top:4px;"><div style="color:#fbbf24;font-weight:900;">S.G. = ${sg.toFixed(3)} g/cm³ • ${label}</div><div style="color:#34d399;font-weight:800;margin-top:2px;">💰 $${estUsd.toFixed(2)} USD • GHS ${estGhs.toFixed(2)} • €${estEur.toFixed(2)} EUR</div><button type="button" onclick="window.zumsExportAssayToSoftwords()" style="margin-top:5px;width:100%;background:#1e1b4b;color:#e9d5ff;border:1px solid #a855f7;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">📄 Send Certified Assay Report to Softwords Pro</button></div>`;
+  };
+
+  window.zumsExportAssayToSoftwords = function () {
+    if (!lastAssayReport) return;
+    if (typeof window.openScreen === "function") window.openScreen("softwords");
+    setTimeout(() => {
+      if (typeof window.swUpdateDoc === "function") {
+        window.swUpdateDoc("ZUMS Certified Mineral & Financial Assay", lastAssayReport);
+        if (typeof window.renderSoftwordsConsole === "function") window.renderSoftwordsConsole();
+      }
+    }, 120);
   };
 
   window.zmlStartUniverseTour = function (tier) {
+    const routeKey = (document.getElementById("zumsTourSelect") || {}).value || "VOLTA";
+    const tObj = TOURS[routeKey] || TOURS.VOLTA;
     const log = document.getElementById("zumsTourDisplay");
-    const script = tier === "VIP"
-      ? "VIP Infinite Tour Active: From Lake Volta and South Dayi across Earth's magnetosphere to the Orion Nebula and Andromeda Galaxy, governed by Constant K = 10 and 7(6.85 + 3.15) = 70."
-      : "Free Discovery Tour: Welcome to Accra and the Volta Basin, Ghana — exploring Earth sciences, clean energy, and universal discovery at 0B Server Disk.";
-    if (log) log.textContent = "🎙️ " + script;
+    const script = tier === "VIP" ? tObj.vip : tObj.free;
+    if (log) log.innerHTML = `<b style="color:#fbbf24;">${tObj.title}</b><br>🎙️ ${script}`;
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(script);
-      u.lang = "en-GH";
+      const u = new SpeechSynthesisUtterance(script); u.lang = "en-GH";
       window.speechSynthesis.speak(u);
     }
-    if (tier === "VIP" && typeof window.zmlSearchCheckout === "function") {
-      window.zmlSearchCheckout("VIP");
-    }
+    if (tier === "VIP" && typeof window.zmlSearchCheckout === "function") window.zmlSearchCheckout("VIP");
   };
-
   window.renderZumsStandalone = function () {
     const scr = document.getElementById("activeScreen");
     if (!scr) return;
-    scr.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div>
-          <b style="font-size:15px;color:#fbbf24;">⚡ ZUMS • Universal Multi-Synthesis</b>
-          <div style="font-size:9.5px;color:#38bdf8;">Tours, Financial Valuation &amp; Real-Time Discovery • K=${K} • 0B Disk</div>
-        </div>
-        <button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button>
-      </div>
-
-      <!-- 1. Infinite Universe & Ghana Heritage Tours -->
-      <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;">
-        <div style="font-size:11.5px;font-weight:900;color:#38bdf8;margin-bottom:4px;">🌍 INFINITE UNIVERSE &amp; VOLTA HERITAGE TOURS</div>
-        <div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Select a guided voice-narrated tour below (Ghana &amp; Deep Cosmos).</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button>
-          <button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Universe Tour ($5 / GHS 50)</button>
-        </div>
-      </div>
-
-      <!-- 2. Financial & Specific Gravity (S.G.) Mineral Assay Desk -->
-      <div style="background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:10px;margin-bottom:8px;">
-        <div style="font-size:11.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">💰 FINANCIAL &amp; SPECIFIC GRAVITY (S.G.) MINERAL ASSAY</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:6px;">
-          <input id="zumsWair" type="number" step="0.01" placeholder="Air Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;">
-          <input id="zumsWwat" type="number" step="0.01" placeholder="Water Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;">
-          <button type="button" onclick="window.zmlCalcSgGold()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;">Assay S.G.</button>
-        </div>
-        <div id="zumsSgResult" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Non-destructive hydrostatic density &amp; GHS/USD valuation (Accra Standard).</div>
-        <button type="button" onclick="if(window.zmlSearchCheckout)window.zmlSearchCheckout('MINING')" style="width:100%;background:#1e1b4b;color:#fbbf24;border:1px solid #eab308;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">💎 Unlock Commercial Mining Suite ($1,000 / GHS 15,000)</button>
-      </div>
-
-      <!-- 3. Direct Bridge to K=10 Structured Synthesis -->
-      <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; STEM Stream →</button>
-    `;
+    scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZUMS • Tours, Mineral Assay &amp; Finance</b><div style="font-size:9.5px;color:#38bdf8;">South Dayi / Accra Node • Constant K=10 • 0B Disk</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
+      <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; South Dayi</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
+      <div style="background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#fbbf24;">💰 FINANCIAL &amp; S.G. MINERAL ASSAY</span><select id="zumsMatType" style="background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="GOLD">24K Gold (19.32)</option><option value="SILVER">Pure Silver (10.49)</option><option value="QUARTZ">Volta Quartz (2.65)</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:5px;"><input id="zumsWair" type="number" step="0.01" placeholder="Air Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><input id="zumsWwat" type="number" step="0.01" placeholder="Water Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><button type="button" onclick="window.zmlCalcSgGold()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;">Assay</button></div><div id="zumsSgResult" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Enter dry air weight &amp; submerged water weight for instant GHS/USD/EUR valuation.</div><button type="button" onclick="if(window.zmlSearchCheckout)window.zmlSearchCheckout('MINING')" style="width:100%;background:#1e1b4b;color:#fbbf24;border:1px solid #eab308;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">💎 Unlock Commercial Mining Suite ($1,000 / GHS 15,000)</button></div>
+      <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; Live STEM →</button>`;
   };
-
-  // Mount standalone ZUMS card on Home Screen & intercept openScreen('zums')
   const origOpen = window.openScreen;
   if (typeof origOpen === "function") {
     window.openScreen = function (k) {
       if (k === "zums") {
-        const home = document.getElementById("homeScreen");
-        const act = document.getElementById("activeScreen");
+        const home = document.getElementById("homeScreen"), act = document.getElementById("activeScreen");
         if (home) home.style.display = "none";
         if (act) { act.style.display = "block"; window.renderZumsStandalone(); }
         return;
@@ -88,7 +95,6 @@
       return origOpen.apply(this, arguments);
     };
   }
-
   setInterval(function () {
     const home = document.getElementById("homeScreen");
     if (!home || home.style.display === "none" || document.getElementById("zmlStandaloneZumsTile")) return;
@@ -96,7 +102,7 @@
     tile.id = "zmlStandaloneZumsTile";
     tile.onclick = function () { if (window.openScreen) window.openScreen("zums"); };
     tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:11px 12px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;";
-    tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZUMS • Tours, Mineral Assay &amp; Discovery</div><div style="font-size:10px;color:#38bdf8;">Infinite Universe Tours ($0/$5) • S.G. Gold Valuation ($1,000) • K=10</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
+    tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZUMS • Tours, Mineral Assay &amp; Finance</div><div style="font-size:10px;color:#38bdf8;">Volta &amp; Cosmos Tours ($0/$5) • S.G. Gold Valuation ($1,000) • K=10</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
     home.prepend(tile);
   }, 500);
 })();
