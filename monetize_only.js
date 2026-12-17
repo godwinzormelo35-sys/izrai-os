@@ -1,4 +1,7 @@
 (function () {
+  // POT-13 (idx 12) Reserve SMS & POT-14 (idx 13) Reserve Signing Secret
+  window.zmlGetSmsFailover = function () { const v = window.ramApiVault || []; return v[3] || v[12] || ''; };
+  window.zmlGetSigningSecret = function () { const v = window.ramApiVault || []; return v[13] || ''; };
   const ESCROW_FEE_RATE = 0.03; // 3% platform fee on Vault/World escrow
   const STREAM_FEE_RATE = 0.05; // 5% platform fee (95% goes to creator)
 

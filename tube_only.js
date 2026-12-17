@@ -68,7 +68,7 @@
     const label = isPro ? "Universal Media & Creator Pass ($9.99/mo • GHS 75/mo)" : "Single Offline HD Download ($1.99 • GHS 10)";
     const ghs = isPro ? 75 : 10;
     const v = window.ramApiVault || [];
-    const item = v[2];
+    const item = v[2] || v[15]; // POT-03 primary + POT-16 Reserve Failover
     const pk = item ? (typeof item === "string" ? item.trim() : (item.key || item.val || "").trim()) : "";
     if (pk && window.PaystackPop && typeof window.PaystackPop.setup === "function") {
       const email = prompt(`Enter email for ${label}:`, "viewer@zormelo.com");
