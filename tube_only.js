@@ -863,3 +863,41 @@
     if (vid && vid.parentElement) vid.parentElement.insertBefore(bar, vid);
   }, 500);
 })();
+(function () {
+  const ZML_K = 10;
+  const ZML_INVARIANT = "7(6.85+3.15)=70";
+  const ZML_ZUC = 0.497;
+  let kCamStream = null;
+
+  window.zmlToggleTubeCam = async function () {
+    const vid = document.getElementById("zmlStudioCamVid");
+    let hud = document.getElementById("zmlCamConstantHud");
+    if (kCamStream) {
+      kCamStream.getTracks().forEach(t => t.stop());
+      kCamStream = null;
+      if (vid) vid.srcObject = null;
+      if (hud) hud.remove();
+      return;
+    }
+    try {
+      // Tie camera resolution & frame rate directly to Constant K = 10 (30fps = 3*K, 720p = 72*K)
+      kCamStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 128 * ZML_K }, height: { ideal: 72 * ZML_K }, frameRate: { ideal: 3 * ZML_K } },
+        audio: { echoCancellation: true, noiseSuppression: true }
+      });
+      if (vid && vid.parentElement) {
+        vid.srcObject = kCamStream;
+        vid.play().catch(() => {});
+        if (!hud) {
+          hud = document.createElement("div");
+          hud.id = "zmlCamConstantHud";
+          hud.style.cssText = "font-size:9px;font-family:monospace;color:#fbbf24;background:#020617;border:1px solid #eab308;border-radius:6px;padding:3px 6px;margin-top:3px;text-align:center;";
+          hud.textContent = `CAM LOCKED TO K=${ZML_K} (${3*ZML_K} FPS • ${ZML_INVARIANT} • Z_UC=${ZML_ZUC} • 0B Disk)`;
+          vid.parentElement.insertBefore(hud, vid.nextSibling);
+        }
+      }
+    } catch (e) {
+      alert("Allow camera/mic to lock TV Camera to Constant K=10: " + e.message);
+    }
+  };
+})();
