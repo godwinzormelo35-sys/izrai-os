@@ -584,6 +584,14 @@ window.addEventListener('unhandledrejection', function(ev) {
       </div>
     </div>
     <div id="launcherGrid" class="grid">
+<!-- ZUMS_CORE7_CARD_START -->
+<button type="button" class="core-card" onclick="openScreen('zums')" style="grid-column:1/-1;border:1.5px solid #eab308;background:linear-gradient(135deg,#090d16,#1e1b4b);">
+  <div class="core-icon">⚡</div>
+  <h2 style="color:#fbbf24;">ZorMeLo Universal Mass Spectrometer (ZUMS)</h2>
+  <p style="color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026 • Autonomous Discovery, 10-Hazard Early Warning &amp; S.G. Assay</p>
+</button>
+<!-- ZUMS_CORE7_CARD_END -->
+
       <button type="button" class="core-card" onclick="openScreen('pulse')"><div class="core-icon">📡</div><h2>ZorMeLo Pulse</h2><p>Live GMT news &amp; Q(t) offline ring-buffer</p></button>
       <button type="button" class="core-card" onclick="openScreen('world')"><div class="core-icon">🌍</div><h2>ZorMeLo World</h2><p>Global Social Mesh, Market &amp; Hubs</p></button>
       <button type="button" class="core-card" onclick="openScreen('lens')"><div class="core-icon">📷</div><h2>ZorMeLo Lens</h2><p>Engine-Coupled Multi-Cam &amp; WebP 10×</p></button>
@@ -592,7 +600,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       <button type="button" class="core-card" onclick="openScreen('tube')"><div class="core-icon">📺</div><h2>ZorMeLo Tube</h2><p>Adaptive video, audio &amp; web media hub</p></button>
       <button type="button" class="core-card full" onclick="openScreen('search')"><div class="core-icon">🔍</div><h2>ZorMeLo Search</h2><p>10-Part Knowledge Engine &amp; Cross-Core Discovery</p></button>
     </div>
-    <button type="button" onclick="openScreen('softwords')" style="width:100%;margin-bottom:8px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px 12px;color:#38bdf8;font-weight:800;font-size:12px;">ZorMeLoSoftwords (Docs, Lyrics & Teleprompter) - $0 FREE</button>
+    <button type="button" onclick="openScreen('softwords');if(window.renderSoftwordsConsole)window.renderSoftwordsConsole();" style="width:100%;margin-bottom:8px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px 12px;color:#38bdf8;font-weight:800;font-size:12px;">ZorMeLoSoftwords (Docs, Lyrics & Teleprompter) - $0 FREE</button>
 <div id="activeScreen" class="screen"></div>
   </div>
   <div class="cc-banner" id="ccBanner">[DEAF CC ACTIVE]: ZorMeLo CoRe7.OS online • Zero-cache ring buffer healthy.</div>
