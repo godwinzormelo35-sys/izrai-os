@@ -1,26 +1,27 @@
 (function () {
   const CACHE_C = 3.15, REALIGN_C = 6.85, ENGINE_7K = 70, ZC = 100;
+  const Z_UC = 0.497, CACHE_7X = +(Z_UC * 7 * 7).toFixed(3);
   const SYMS = "H,He,Li,Be,B,C,N,O,F,Ne,Na,Mg,Al,Si,P,S,Cl,Ar,K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr,Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe,Cs,Ba,La,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn,Fr,Ra,Ac,Th,Pa,U,Np,Pu,Am,Cm,Bk,Cf,Es,Fm,Md,No,Lr,Rf,Db,Sg,Bh,Hs,Mt,Ds,Rg,Cn,Nh,Fl,Mc,Lv,Ts,Og".split(",");
   const MASSES = [1.008,4.0026,6.94,9.0122,10.81,12.011,14.007,15.999,18.998,20.18,22.99,24.305,26.982,28.085,30.974,32.06,35.45,39.948,39.098,40.078,44.956,47.867,50.942,51.996,54.938,55.845,58.933,58.693,63.546,65.38,69.723,72.63,74.922,78.971,79.904,83.798,85.468,87.62,88.906,91.224,92.906,95.95,98,101.07,102.91,106.42,107.87,112.41,114.82,118.71,121.76,127.6,126.9,131.29,132.91,137.33,138.91,140.12,140.91,144.24,145,150.36,151.96,157.25,158.93,162.5,164.93,167.26,168.93,173.05,174.97,178.49,180.95,183.84,186.21,190.23,192.22,195.08,196.97,200.59,204.38,207.2,208.98,209,210,222,223,226,227,232.04,231.04,238.03,237,244,243,247,247,251,252,257,258,259,266,267,268,269,270,277,278,281,282,285,286,289,290,293,294,294];
   const ATOMIC_MASS = Object.fromEntries(SYMS.map((s, i) => [s, MASSES[i]]));
 
   const AIR_SCANS = [
-    { name: 'Volta Basin & Tropical Atmosphere', formula: 'N₂ (78.08%) • O₂ (20.95%) • •OH', aqi: '28 (GOOD)', pm25: '6.8 µg/m³', co2: '421 ppm', community: 'South Dayi, Peki & Volta Lake', altitude: '0 m – 1,200 m ASL', massU: 28.97, sg: 0.001225, color: '#22c55e', note: 'Clean tropical air with active hydroxyl radical cleansing.' },
-    { name: 'Harmattan Silica Aerosol Layer', formula: 'SiO₂ Dust • O₃ • PM₁₀', aqi: '84 (MODERATE)', pm25: '26.4 µg/m³', co2: '426 ppm', community: 'West African Sahel–Volta Belt', altitude: '150 m – 3,500 m ASL', massU: 60.083, sg: 0.00129, color: '#f59e0b', note: 'Fine mineral quartz aerosol in dry northeasterly winds.' }
+    { name: 'Volta Basin & Tropical Atmosphere', formula: 'N₂ (78.08%) • O₂ (20.95%) • •OH', aqi: '28 (GOOD)', pm25: 6.8, co2: '421 ppm', community: 'South Dayi, Peki & Volta Lake', altitude: '0 m – 1,200 m ASL', color: '#22c55e', note: 'Clean tropical air with active hydroxyl radical cleansing.' },
+    { name: 'Harmattan Silica Aerosol Layer', formula: 'SiO₂ Dust • O₃ • PM₁₀', aqi: '84 (MODERATE)', pm25: 26.4, co2: '426 ppm', community: 'West African Sahel–Volta Belt', altitude: '150 m – 3,500 m ASL', color: '#f59e0b', note: 'Fine mineral quartz aerosol in dry northeasterly winds.' }
   ];
 
   const EARTH_SCANS = [
-    { isNew: false, name: 'Voltaian Crystalline Quartz & Silica', formula: 'SiO2', massU: 60.083, sg: 2.65, rgb:, community: 'South Dayi, Kpeve & Peki (Volta)', distance: '0 km – 18 km', depth: '2 m – 120 m', color: '#a855f7', note: 'Piezoelectric quartz & semiconductor-grade silica.' },
-    { isNew: false, name: 'Birimian Native Gold (¹⁹⁷Au)', formula: 'Au', massU: 196.97, sg: 19.32, rgb:, community: 'Obuasi, Tarkwa & Volta Margin', distance: '215 km SW', depth: '450 m – 3,200 m', color: '#eab308', note: 'Monoisotopic precious metal verified at V₁ = 10.19 mL.' },
-    { isNew: false, name: 'Ewoyaa Lithium Spodumene', formula: 'LiAlSi2O6', massU: 186.09, sg: 3.18, rgb:, community: 'Ewoyaa & Mfantseman (Central)', distance: '198 km SW', depth: '35 m – 280 m', color: '#f43f5e', note: 'Battery-grade hard-rock lithium ore.' },
-    { isNew: false, name: 'Jubilee Light Crude Hydrocarbon', formula: 'C8H18', massU: 114.23, sg: 0.82, rgb:, community: 'Cape Three Points (Offshore)', distance: '340 km SW', depth: '3,400 m – 4,350 m', color: '#10b981', note: 'Light sweet crude oil (API 37°).' },
-    { isNew: false, name: 'Sankofa Natural Gas (CH₄)', formula: 'CH4', massU: 16.043, sg: 0.00066, rgb:, community: 'Sankofa & Atuabo Basin', distance: '330 km SW', depth: '3,100 m – 3,900 m', color: '#10b981', note: 'Clean methane hydrocarbon gas field.' }
+    { isNew: false, name: 'Voltaian Crystalline Quartz & Silica', formula: 'SiO2', massU: 60.083, sg: 2.65, community: 'South Dayi, Kpeve & Peki (Volta)', distance: '0 km – 18 km', depth: '2 m – 120 m', color: '#a855f7', note: 'Piezoelectric quartz & semiconductor-grade silica.' },
+    { isNew: false, name: 'Birimian Native Gold (¹⁹⁷Au)', formula: 'Au', massU: 196.97, sg: 19.32, community: 'Obuasi, Tarkwa & Volta Margin', distance: '215 km SW', depth: '450 m – 3,200 m', color: '#eab308', note: 'Monoisotopic precious metal verified at V₁ = 10.19 mL.' },
+    { isNew: false, name: 'Ewoyaa Lithium Spodumene', formula: 'LiAlSi2O6', massU: 186.09, sg: 3.18, community: 'Ewoyaa & Mfantseman (Central)', distance: '198 km SW', depth: '35 m – 280 m', color: '#f43f5e', note: 'Battery-grade hard-rock lithium ore.' },
+    { isNew: false, name: 'Jubilee Light Crude Hydrocarbon', formula: 'C8H18', massU: 114.23, sg: 0.82, community: 'Cape Three Points (Offshore)', distance: '340 km SW', depth: '3,400 m – 4,350 m', color: '#10b981', note: 'Light sweet crude oil (API 37°).' },
+    { isNew: false, name: 'Sankofa Natural Gas (CH₄)', formula: 'CH4', massU: 16.043, sg: 0.00066, community: 'Sankofa & Atuabo Basin', distance: '330 km SW', depth: '3,100 m – 3,900 m', color: '#10b981', note: 'Clean methane hydrocarbon gas field.' }
   ];
 
   const SPACE_SCANS = [
-    { isNew: false, name: 'Lunar Helium-3 & Ilmenite', formula: '3He / FeTiO3', massU: 3.016, sg: 4.72, rgb:, community: 'Mare Tranquillitatis (Moon)', distance: '3.844 × 10⁸ m (384,400 km)', depth: '0.5 m – 5.0 m', color: '#06b6d4', note: 'Solar-wind implanted fusion isotope & titanium-iron oxide.' },
-    { isNew: false, name: 'Iron-Nickel Widmanstätten Meteorite', formula: 'Fe-Ni (⁵⁶Fe)', massU: 55.845, sg: 7.87, rgb:, community: 'Lake Bosumtwi / Asteroid Belt', distance: '175 km W / 3.29 × 10¹¹ m', depth: '15 m – 350 m', color: '#38bdf8', note: 'Planetary core iron-nickel alloy verified at V₁ = 7.09 mL.' },
-    { isNew: false, name: 'Solar Corona Ionized Plasma', formula: '¹H⁺ / ⁴He²⁺', massU: 1.008, sg: 0.0001, rgb:, community: 'Heliosphere / Solar Photosphere', distance: '1.496 × 10¹¹ m (1.00 AU)', depth: '500 km – 2,100 km', color: '#fbbf24', note: 'High-velocity solar wind cation stream.' }
+    { isNew: false, name: 'Lunar Helium-3 & Ilmenite', formula: '3He / FeTiO3', massU: 3.016, sg: 4.72, community: 'Mare Tranquillitatis (Moon)', distance: '3.844 × 10⁸ m (384,400 km)', depth: '0.5 m – 5.0 m', color: '#06b6d4', note: 'Solar-wind implanted fusion isotope & titanium-iron oxide.' },
+    { isNew: false, name: 'Iron-Nickel Widmanstätten Meteorite', formula: 'Fe-Ni (⁵⁶Fe)', massU: 55.845, sg: 7.87, community: 'Lake Bosumtwi / Asteroid Belt', distance: '175 km W / 3.29 × 10¹¹ m', depth: '15 m – 350 m', color: '#38bdf8', note: 'Planetary core iron-nickel alloy verified at V₁ = 7.09 mL.' },
+    { isNew: false, name: 'Solar Corona Ionized Plasma', formula: '¹H⁺ / ⁴He²⁺', massU: 1.008, sg: 0.0001, community: 'Heliosphere / Solar Photosphere', distance: '1.496 × 10¹¹ m (1.00 AU)', depth: '500 km – 2,100 km', color: '#fbbf24', note: 'High-velocity solar wind cation stream.' }
   ];
 
   function computeUnified(massU, sg) {
@@ -60,7 +61,154 @@
     return Object.assign({ formula: clean, cat, massU: +mass.toFixed(4) }, computeUnified(mass, sg));
   }
 
-  window.ZML_SCAN_CORE = { AIR_SCANS, EARTH_SCANS, SPACE_SCANS, computeUnified, solveFormula };
+  let scanMode = 'EARTH', stream = null, scanZoom = 1.0, scanTorch = false;
+  let targetSg = 2.65, airTempC = 35.0, airIdx = 0, earthIdx = 0, spaceIdx = 0, scanConf = 97.5;
+  let lastSolved = solveFormula('SiO2'), waveTimer = null, tick = 0;
+
+  window.filterSearchMatter = function (v) { const i = document.getElementById('zmlSearchQueryIn'); if (i && typeof v === 'string') i.value = v; window.searchRunFormula(); };
+  window.zumsSetDomain = function (m) { if (m === 'SOLVER') window.zumsStopCam(); scanMode = m; window.renderSearchConsole(); };
+  window.zumsSetZoom = function (val) { scanZoom = Math.min(10, Math.max(1, Number(val) || 1)); const v = document.getElementById('zumsCamVid'); if (v) v.style.transform = `scale(${scanZoom.toFixed(1)})`; };
+  window.zumsToggleTorch = function () { scanTorch = !scanTorch; try { const tr = stream && stream.getVideoTracks()[0]; if (tr) tr.applyConstraints({ advanced: [{ torch: scanTorch }] }).catch(() => {}); } catch (e) {} window.renderSearchConsole(); };
+  window.zumsUpdateAirTemp = function (c) { airTempC = Math.max(-50, Math.min(65, Number(c) || 35.0)); window.renderSearchConsole(); };
+
+  window.zumsMatchBySg = function (sgVal) {
+    targetSg = Math.max(0.0001, Math.min(25.0, Number(sgVal) || 2.65));
+    const pool = scanMode === 'SPACE' ? SPACE_SCANS : EARTH_SCANS;
+    let bi = 0, bd = Infinity;
+    pool.forEach((it, idx) => { const d = Math.abs((Number(it.sg) || 2.65) - targetSg); if (d < bd) { bd = d; bi = idx; } });
+    if (scanMode === 'SPACE') spaceIdx = bi; else { scanMode = 'EARTH'; earthIdx = bi; }
+    scanConf = Math.max(76, Math.min(99.8, +(100 - bd * 4.2).toFixed(1)));
+    window.renderSearchConsole();
+  };
+
+  window.zumsStartCam = async function () {
+    const v = document.getElementById('zumsCamVid'); if (!v) return;
+    window.zumsStopCam();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      v.srcObject = stream; await v.play().catch(() => {});
+      const h = document.getElementById('zumsCamHint'); if (h) h.style.display = 'none';
+    } catch (e) { alert('Camera error: ' + e.message); }
+  };
+  window.zumsStopCam = function () { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } const v = document.getElementById('zumsCamVid'); if (v) v.srcObject = null; };
+
+  window.zumsExecuteDomainScan = function () {
+    const v = document.getElementById('zumsCamVid');
+    let r = 180, g = 195, b = 210;
+    if (v && v.videoWidth) {
+      const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+      const ctx = c.getContext('2d'); ctx.drawImage(v, 0, 0, 32, 32);
+      const d = ctx.getImageData(8, 8, 16, 16).data;
+      let tr = 0, tg = 0, tb = 0, n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { tr += d[i]; tg += d[i + 1]; tb += d[i + 2]; }
+      r = Math.round(tr / n); g = Math.round(tg / n); b = Math.round(tb / n);
+    }
+    if (scanMode === 'AIR') { airIdx = (r > 190 && g > 170 && b < 140) ? 1 : 0; scanConf = 98.2; window.renderSearchConsole(); }
+    else {
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const estSg = r > 175 && g > 140 && b < 95 ? 19.32 : (lum > 0.72 ? 2.65 : (lum < 0.25 ? 0.82 : 3.18));
+      window.zumsMatchBySg(estSg);
+    }
+  };
+
+  window.zumsCycleResult = function (step) {
+    if (scanMode === 'AIR') airIdx = (airIdx + step + AIR_SCANS.length) % AIR_SCANS.length;
+    else if (scanMode === 'EARTH') { earthIdx = (earthIdx + step + EARTH_SCANS.length) % EARTH_SCANS.length; targetSg = EARTH_SCANS[earthIdx].sg; }
+    else if (scanMode === 'SPACE') { spaceIdx = (spaceIdx + step + SPACE_SCANS.length) % SPACE_SCANS.length; targetSg = SPACE_SCANS[spaceIdx].sg; }
+
+    window.renderSearchConsole();
+  };
+
+  window.zumsRegisterNewDiscovery = function () {
+    const name = prompt('New Pulsating Discovery Name (After Zormelo):'); if (!name || !name.trim()) return;
+    const formula = prompt('Formula (e.g., SiO2, Au, C8H18, 3He, NH4+, OH•):', 'SiO2') || 'SiO2';
+    const sg = Number(prompt('Specific Gravity (S.G. Marker, e.g., 2.65 or 19.32):', String(targetSg))) || 2.65;
+    const community = prompt('Community / Basin / Celestial Location:', 'South Dayi / Volta Basin') || 'South Dayi';
+    const distance = prompt('SI Distance (m or km):', '8.4 km') || '0 km';
+    const depth = prompt('SI Depth (m or km):', '640 m') || '100 m';
+    const s = solveFormula(formula);
+    const entry = { isNew: true, name: name.trim(), formula: formula.trim(), massU: s ? s.massU : 70, sg, community: community.trim(), distance: distance.trim(), depth: depth.trim(), color: '#38bdf8', note: 'NEW • Pulsating After Zormelo • S.G. & SI Verified.' };
+    if (scanMode === 'SPACE') { SPACE_SCANS.unshift(entry); spaceIdx = 0; }
+    else { EARTH_SCANS.unshift(entry); earthIdx = 0; scanMode = 'EARTH'; }
+    targetSg = sg; window.renderSearchConsole();
+  };
+
+  window.searchRunFormula = function (preset) {
+    const i = document.getElementById('zmlSearchQueryIn');
+    if (preset && i) i.value = preset;
+    const q = i ? i.value.trim() : ''; if (!q) return;
+    const res = solveFormula(q);
+    if (res) { lastSolved = res; scanMode = 'SOLVER'; window.renderSearchConsole(); }
+  };
+
+  function startWaveLoop() {
+    if (waveTimer) clearInterval(waveTimer);
+    waveTimer = setInterval(() => {
+      const c = document.getElementById('zumsWaveCanvas');
+      if (!c || scanMode === 'SOLVER') { clearInterval(waveTimer); waveTimer = null; return; }
+      const ctx = c.getContext('2d'), w = c.width, h = c.height;
+      const obj = scanMode === 'AIR' ? AIR_SCANS[airIdx] : (scanMode === 'EARTH' ? EARTH_SCANS[earthIdx] : SPACE_SCANS[spaceIdx]);
+      tick += 0.2;
+      ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = obj.color || '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = 0; x <= w; x += 4) {
+        const y = h * 0.5 + Math.sin(x * 0.06 + tick * 2) * (h * 0.32) * Math.cos(x * 0.02 - tick);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }, 120);
+  }
+
+  window.renderSearchConsole = function () {
+    const scr = document.getElementById('activeScreen'); if (!scr) return;
+    const air = AIR_SCANS[airIdx], earth = EARTH_SCANS[earthIdx], space = SPACE_SCANS[spaceIdx];
+    const earthT = computeUnified(earth.massU, earth.sg), spaceT = computeUnified(space.massU, space.sg);
+    const s = lastSolved || solveFormula('SiO2');
+    const tKelvin = +(airTempC + 273.15).toFixed(2);
+    const eThermal = +(Z_UC * 1.5 * 1.380649e-23 * tKelvin * 1e21).toFixed(4);
+
+    scr.innerHTML = `
+      <div style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+        <style>
+          @keyframes zmlPulse { 0%,100%{box-shadow:0 0 5px #38bdf8} 50%{box-shadow:0 0 18px #facc15} }
+          .zml-new-pulse { animation: zmlPulse 1.6s infinite; }
+          .zml-dom-btn { border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:800;border:none;min-height:32px; }
+        </style>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div>
+            <div style="font-size:14.5px;font-weight:800;">🛰️ ZorMeLo Universal Scanner</div>
+            <div style="font-size:10px;color:#38bdf8;">S.G. Primary Marker • Z_UC=0.497 (7×C=${CACHE_7X}) • 7(6.85+3.15)=70</div>
+          </div>
+          <button type="button" onclick="window.zumsStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;min-height:30px;font-size:11px;font-weight:700;">◀ Back</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#0b1324;padding:4px;border-radius:10px;border:1px solid #1e293b;">
+          <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('AIR')" style="background:${scanMode==='AIR'?'#22c55e':'transparent'};color:${scanMode==='AIR'?'#042f2e':'#94a3b8'};">🌬️ Air</button>
+          <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('EARTH')" style="background:${scanMode==='EARTH'?'#eab308':'transparent'};color:${scanMode==='EARTH'?'#0f172a':'#94a3b8'};">🌍 Earth</button>
+          <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('SPACE')" style="background:${scanMode==='SPACE'?'#06b6d4':'transparent'};color:${scanMode==='SPACE'?'#042f2e':'#94a3b8'};">🚀 Space</button>
+          <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('SOLVER')" style="background:${scanMode==='SOLVER'?'#a855f7':'transparent'};color:#fff;">⚛️ ZUF</button>
+        </div>
+
+        <div style="display:flex;gap:6px;">
+          <input id="zmlSearchQueryIn" onkeydown="if(event.key==='Enter')window.searchRunFormula()" placeholder="Formula: SiO2, Au, Fe, 3He, CH4, C8H18, NH4+, OH•..."
+            style="flex:1;min-width:0;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:12px;">
+          <button type="button" onclick="window.searchRunFormula()" style="background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:0 12px;font-size:11px;font-weight:800;">Solve</button>
+        </div>
+
+        ${scanMode !== 'SOLVER' ? `
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;">
+            <div style="position:relative;height:25vh;min-height:155px;background:#020617;border-radius:9px;overflow:hidden;border:1px solid #1e293b;">
+              <video id="zumsCamVid" autoplay muted playsinline style="width:100%;height:100%;object-fit:contain;"></video>
+              <div id="zumsCamHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);">
+                <div style="font-size:24px;">${scanMode==='AIR'?'🌬️':(scanMode==='EARTH'?'🌍':'🚀')}</div>
+                <div style="font-size:11.5px;font-weight:800;">${scanMode==='AIR'?'Universal Air Quality Sensor':(scanMode==='EARTH'?'Specific Gravity (S.G.) Earth Scanner':'Universal Space & Cosmic Scanner')}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:10px;color:#fbbf24;font-weight:800;">⚖️ S.G. Marker:</span>
+              <input type="number" step="0.01" min="0.0001" max="25" value="${targetSg}" onchange="window.zumsMatchBySg(this.value)" style="width:68px;background:#020617;color:#fbbf24;border:1px solid #f59e0b;border-radius:6px;padding:3px 6px;font-size:11px;font-family:monospace;font-weight:800;">
+              <span style="font-size:9.5px;color:#34d399;font-family:monospace;">7×C=${CACHE_7X}</span>
+            </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:10px;color:#38bdf8;font-weight:800;">10× Optic</span>
               <input type="range" min="1" max="10" step="0.5" value="${scanZoom}" oninput="window.zumsSetZoom(this.value)" style="flex:1;accent-color:#10b981;">
@@ -79,35 +227,37 @@
         ${scanMode === 'AIR' ? `
           <div style="background:#0f172a;border:1.5px solid ${air.color};border-left:5px solid ${air.color};border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:7px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;font-weight:800;color:${air.color};">🌬️ AIR QUALITY FINDINGS (${scanConf}% LOCK)</span>
+              <span style="font-size:10px;font-weight:800;color:${air.color};">🌬️ AIR QUALITY • Z_UC=0.497 (${scanConf}% LOCK)</span>
               <div style="display:flex;gap:4px;">
                 <button type="button" onclick="window.zumsCycleResult(-1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:10px;">◀</button>
                 <button type="button" onclick="window.zumsCycleResult(1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:10px;">▶</button>
               </div>
             </div>
             <div style="font-size:14px;font-weight:800;">${air.name}</div>
-            <div style="font-size:10.5px;font-family:monospace;color:#38bdf8;">${air.formula}</div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#070d19;padding:6px 8px;border-radius:7px;">
+              <span style="font-size:10px;font-family:monospace;color:#34d399;font-weight:800;">T=${tKelvin}K • E_th=${eThermal} zJ</span>
+              <label style="font-size:9.5px;color:#fbbf24;font-weight:800;">°C: <input type="number" step="0.5" value="${airTempC}" onchange="window.zumsUpdateAirTemp(this.value)" style="width:48px;background:#020617;color:#fbbf24;border:1px solid #f59e0b;border-radius:5px;padding:2px 4px;font-size:10px;font-weight:800;"></label>
+            </div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-              <div style="background:#070d19;padding:6px 8px;border-radius:7px;"><div style="font-size:8.5px;color:#94a3b8;">AIR QUALITY INDEX</div><div style="font-size:11.5px;font-weight:800;color:${air.color};">${air.aqi}</div></div>
-              <div style="background:#070d19;padding:6px 8px;border-radius:7px;"><div style="font-size:8.5px;color:#94a3b8;">PM2.5 &amp; CO₂</div><div style="font-size:11px;font-family:monospace;color:#fbbf24;font-weight:800;">${air.pm25} • ${air.co2}</div></div>
-              <div style="background:#070d19;padding:6px 8px;border-radius:7px;"><div style="font-size:8.5px;color:#94a3b8;">📍 COMMUNITY</div><div style="font-size:10.5px;font-weight:700;">${air.community}</div></div>
-              <div style="background:#070d19;padding:6px 8px;border-radius:7px;"><div style="font-size:8.5px;color:#94a3b8;">⬆️ SI ALTITUDE</div><div style="font-size:10.5px;font-family:monospace;color:#34d399;font-weight:800;">${air.altitude}</div></div>
+              <div style="background:#070d19;padding:6px 8px;border-radius:7px;"><div style="font-size:8.5px;color:#94a3b8;">AQI &amp; PM2.5</div><div style="font-size:11px;font-weight:800;color:${air.color};">${air.aqi} • ${air.pm25} µg/m³</div></div>
+              <div style="background:#070d19;padding:6px 8px;border-radius:7px;"><div style="font-size:8.5px;color:#94a3b8;">📍 COMMUNITY &amp; ALT</div><div style="font-size:10px;font-weight:700;">${air.community} (${air.altitude})</div></div>
             </div>
             <div style="font-size:11px;color:#cbd5e1;">${air.note}</div>
           </div>
         ` : ''}
 
         ${scanMode === 'EARTH' ? `
-          <div class="${earth.isNew ? 'zml-new-pulse' : ''}" style="background:#0f172a;border:1.5px solid ${earth.color};border-left:5px solid ${earth.color};border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:7px;">
+          <div class="${earth.isNew ? 'zml-new-pulse' : ''}" style="background:#0f172a;border:1.5px solid ${earth.color};border-left:5px solid ${earth.color};border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;font-weight:800;color:${earth.color};">🌍 EARTH SCAN FINDINGS (${scanConf}% LOCK)</span>
+              <span style="font-size:10px;font-weight:800;color:${earth.color};">🌍 EARTH SCAN • S.G. ${earth.sg} PRIMARY MARKER (${scanConf}%)</span>
               <div style="display:flex;gap:4px;">
                 <button type="button" onclick="window.zumsCycleResult(-1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:10px;">◀</button>
                 <button type="button" onclick="window.zumsCycleResult(1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:10px;">▶</button>
               </div>
             </div>
-            <div style="font-size:14px;font-weight:800;">${earth.name} (${earth.formula})</div>
-            <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;">SI Mass: ${earth.massU} u • S.G. ${earth.sg} • V₁: ${earthT.v1} mL • ZUF: ${earthT.zuf}</div>
+            <div style="font-size:13.5px;font-weight:800;">${earth.name} (${earth.formula})</div>
+            <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;">S.G. ${earth.sg} • Mass: ${earth.massU} u • V₁: ${earthT.v1} mL • ZUF: ${earthT.zuf}</div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
               <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">📍 COMMUNITY</div><div style="font-size:10px;font-weight:700;">${earth.community}</div></div>
               <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">📏 SI DISTANCE</div><div style="font-size:10px;font-family:monospace;color:#38bdf8;font-weight:800;">${earth.distance}</div></div>
@@ -118,18 +268,18 @@
         ` : ''}
 
         ${scanMode === 'SPACE' ? `
-          <div class="${space.isNew ? 'zml-new-pulse' : ''}" style="background:#0f172a;border:1.5px solid ${space.color};border-left:5px solid ${space.color};border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:7px;">
+          <div class="${space.isNew ? 'zml-new-pulse' : ''}" style="background:#0f172a;border:1.5px solid ${space.color};border-left:5px solid ${space.color};border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;font-weight:800;color:${space.color};">🚀 SPACE SCAN FINDINGS (${scanConf}% LOCK)</span>
+              <span style="font-size:10px;font-weight:800;color:${space.color};">🚀 SPACE SCAN • S.G. ${space.sg} (${scanConf}% LOCK)</span>
               <div style="display:flex;gap:4px;">
                 <button type="button" onclick="window.zumsCycleResult(-1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:10px;">◀</button>
                 <button type="button" onclick="window.zumsCycleResult(1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:10px;">▶</button>
               </div>
             </div>
-            <div style="font-size:14px;font-weight:800;">${space.name} (${space.formula})</div>
-            <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;">SI Mass: ${space.massU} u • V₁/V₂: ${spaceT.ratio} • Gz: ${spaceT.gz} • ZUF: ${spaceT.zuf}</div>
+            <div style="font-size:13.5px;font-weight:800;">${space.name} (${space.formula})</div>
+            <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;">Mass: ${space.massU} u • V₁/V₂: ${spaceT.ratio} • Gz: ${spaceT.gz} • ZUF: ${spaceT.zuf}</div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
-              <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">🌌 CELESTIAL BODY</div><div style="font-size:10px;font-weight:700;">${space.community}</div></div>
+              <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">🌌 BODY / SECTOR</div><div style="font-size:10px;font-weight:700;">${space.community}</div></div>
               <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">📏 SI DISTANCE</div><div style="font-size:10px;font-family:monospace;color:#38bdf8;font-weight:800;">${space.distance}</div></div>
               <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">⬇️ SI DEPTH</div><div style="font-size:10px;font-family:monospace;color:#34d399;font-weight:800;">${space.depth}</div></div>
             </div>
@@ -138,7 +288,7 @@
         ` : ''}
 
         ${scanMode === 'SOLVER' ? `
-          <div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;flex-wrap:wrap;gap:4px;">
               ${['SiO2','Au','Fe','3He','CH4','C8H18','NH4+','SO4^2-','OH•'].map(x => `<button type="button" onclick="window.searchRunFormula('${x}')" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:6px;padding:3px 7px;font-size:10px;font-family:monospace;font-weight:800;">${x}</button>`).join('')}
             </div>
@@ -158,8 +308,6 @@
   window.SCREENS.search = { title: '🛰️ ZorMeLo Universal Scanner', html: '' };
   const origOpen = window.openScreen;
   if (typeof origOpen === 'function') {
-
-
     window.openScreen = function (k) { origOpen.apply(this, arguments); if (k === 'search') window.renderSearchConsole(); };
   }
 })();
