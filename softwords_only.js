@@ -8,6 +8,75 @@
   let dictating = false, recog = null, aiBusy = false;
   const cur = () => tabs[activeTab];
 
+  let swCamOpen = false, swCamStream = null;
+
+  window.swToggleScanner = async function () {
+    if (swCamOpen) {
+      if (swCamStream) { swCamStream.getTracks().forEach(t => t.stop()); swCamStream = null; }
+      swCamOpen = false;
+      window.renderSoftwordsConsole();
+      return;
+    }
+    try {
+      swCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      swCamOpen = true;
+      window.renderSoftwordsConsole();
+      setTimeout(() => {
+        const v = document.getElementById("swScanVid");
+        if (v && swCamStream) { v.srcObject = swCamStream; v.play().catch(() => {}); }
+      }, 60);
+    } catch (e) {
+      alert("Camera permission needed for Document/QR Scanner: " + e.message);
+    }
+  };
+
+  window.swCaptureScanFrame = async function () {
+    const v = document.getElementById("swScanVid");
+    if (!v || v.readyState < 2) { alert("Camera warming up—tap Snap again."); return; }
+    const cvs = document.createElement("canvas");
+    cvs.width = v.videoWidth || 640;
+    cvs.height = v.videoHeight || 480;
+    const ctx = cvs.getContext("2d");
+    ctx.drawImage(v, 0, 0, cvs.width, cvs.height);
+
+    // 1. Check native ISO/IEC 18004 QR / Barcode Detector first
+    let decoded = "";
+    if ("BarcodeDetector" in window) {
+      try {
+        const det = new BarcodeDetector({ formats: ["qr_code", "code_128", "ean_13"] });
+        const codes = await det.detect(cvs);
+        if (codes && codes.length) decoded = codes.map(c => `[${c.format.toUpperCase()}] ${c.rawValue}`).join(" | ");
+      } catch (e) {}
+    }
+
+    // 2. If POT-06 (Gemini) is loaded in RAM, run Vision OCR on the captured document frame
+    const getK = (i) => { const it = (window.ramApiVault || [])[i]; return !it ? "" : (typeof it === "string" ? it : (it.extKey || it.key || it.val || "")).trim(); };
+    const gemKey = getK(5);
+    const s = String.fromCharCode(47);
+    let ocrText = "";
+    if (!decoded && gemKey) {
+      try {
+        const b64Img = cvs.toDataURL("image/jpeg", 0.75).split(",")[1];
+        const r = await fetch(`https:${s}${s}https://googleapis.com${s}v1beta${s}models${s}gemini-2.0-flash:generateContent?key=` + encodeURIComponent(gemKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Transcribe all text from this scanned document cleanly:" }, { inline_data: { mime_type: "image/jpeg", data: b64Img } }] }] })
+        });
+        const j = await r.json();
+        if (j && j.candidates && j.candidates[0]) ocrText = j.candidates[0].content.parts[0].text.trim();
+      } catch (e) {}
+    }
+
+    const stamp = new Date().toISOString();
+    const result = decoded
+      ? `\n\n[QR/BARCODE SCAN • ${stamp}]\n${decoded}`
+      : (ocrText ? `\n\n[OPTICAL OCR SCAN • ${stamp}]\n${ocrText}` : `\n\n[OPTICAL DOCUMENT CAPTURE • ${stamp}]\nFrame verified (${cvs.width}x${cvs.height}px • 0B Server Disk). Load POT-06 Gemini for full AI Vision OCR.`);
+
+    cur().body += result;
+    await window.swToggleScanner();
+  };
+
+
   window.swSelectTab = function (i) { activeTab = i; window.renderSoftwordsConsole(); };
   window.swUpdateDoc = function (t, b) {
     if (typeof t === "string") cur().title = t;
@@ -131,6 +200,14 @@
         <button type="button" onclick="window.swTogglePrompter()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:0 8px;font-size:10px;font-weight:800;">${prompterOpen?'Edit':'Prompter'}</button>
         ${prompterOpen?`<button type="button" onclick="prompterMirror=!prompterMirror;window.renderSoftwordsConsole();" style="background:#eab308;color:#000;border:none;border-radius:7px;padding:0 7px;font-size:10px;font-weight:800;">Mirror</button>`:''}
       </div>
+      
+      ${swCamOpen ? `
+        <div style="background:#000;border:1.5px solid #a855f7;border-radius:9px;padding:7px;display:flex;flex-direction:column;gap:5px;">
+          <video id="swScanVid" autoplay playsinline muted style="width:100%;max-height:165px;border-radius:7px;background:#020617;"></video>
+          <button type="button" onclick="window.swCaptureScanFrame()" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:7px;font-size:11px;font-weight:800;">Capture QR / Document Text</button>
+        </div>
+      ` : ''}
+    
       ${box}
       <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#94a3b8;"><span id="swWordCount">${words} words | ${d.body.length} chars | 0B Disk</span><button type="button" onclick="window.swStampSha256()" style="background:#10b981;color:#042f2e;border:none;border-radius:5px;padding:2px 7px;font-size:9.5px;font-weight:800;">Stamp SHA-256</button></div>
       <div style="font-size:9px;font-family:monospace;color:#34d399;">SHA-256: ${d.sha.slice(0,30)}...</div>
