@@ -738,3 +738,77 @@
     scr.prepend(box);
   }, 500);
 })();
+(function () {
+  const s = String.fromCharCode(47);
+  const hp = "https:" + s + s;
+
+  if (!window.Hls) {
+    const sc = document.createElement("script");
+    sc.src = hp + "cdn." + "jsdelivr.net" + s + "npm" + s + "hls.js@latest";
+    document.head.appendChild(sc);
+  }
+
+  const LIVE_CHANNELS = [
+    { type: "TV", name: "📺 Al Jazeera English HD", url: hp + "live-hls-web-aje." + "getaj.net" + s + "AJE" + s + "index.m3u8" },
+    { type: "TV", name: "📺 France 24 English", url: hp + "static." + "france24.com" + s + "live" + s + "F24_EN_LO_HLS" + s + "live_web.m3u8" },
+    { type: "TV", name: "📺 DW English TV", url: hp + "dwamdstream102." + "akamaized.net" + s + "hls" + s + "live" + s + "2015525" + s + "dwstream102" + s + "index.m3u8" },
+    { type: "TV", name: "📺 NASA Earth & Space", url: hp + "ntv1." + "akamaized.net" + s + "hls" + s + "live" + s + "2014075" + s + "NASA-NTV1-HLS" + s + "master.m3u8" },
+    { type: "RADIO", name: "📻 Citi FM 97.3 Accra", url: hp + "citi973." + "radioca.st" + s + "stream" },
+    { type: "RADIO", name: "📻 Joy FM 99.7 Accra", url: hp + "stream." + "zeno.fm" + s + "0r0xa854kwzuv" },
+    { type: "RADIO", name: "📻 Peace FM 104.3 Accra", url: hp + "stream." + "zeno.fm" + s + "25413231929uv" },
+    { type: "RADIO", name: "📻 BBC World Service", url: hp + "stream." + "live.vc.bbcmedia.co.uk" + s + "bbc_world_service" }
+  ];
+
+  let activeHls = null;
+  window.zmlPlayLiveStream = function (idx) {
+    const ch = LIVE_CHANNELS[idx];
+    if (!ch) return;
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const lbl = document.getElementById("zmlNowPlayingLbl");
+    if (lbl) lbl.textContent = "🔴 LIVE: " + ch.name;
+
+    if (activeHls) { try { activeHls.destroy(); } catch (e) {} activeHls = null; }
+    if (vid) { vid.pause(); vid.style.display = "none"; }
+    if (aud) { aud.pause(); aud.style.display = "none"; }
+
+    if (ch.type === "TV" && vid) {
+      vid.style.display = "block";
+      if (window.Hls && window.Hls.isSupported()) {
+        activeHls = new window.Hls();
+        activeHls.loadSource(ch.url);
+        activeHls.attachMedia(vid);
+        activeHls.on(window.Hls.Events.MANIFEST_PARSED, () => vid.play().catch(() => {}));
+      } else {
+        vid.src = ch.url;
+        vid.play().catch(() => {});
+      }
+    } else if (aud) {
+      aud.style.display = "block";
+      aud.src = ch.url;
+      aud.play().catch(() => {});
+    }
+  };
+
+  setInterval(function () {
+    const scr = document.getElementById("activeScreen");
+    if (!scr || !scr.textContent.includes("ZorMeLo Tube") || document.getElementById("zmlLiveTvRadioBox")) return;
+    const box = document.createElement("div");
+    box.id = "zmlLiveTvRadioBox";
+    box.style.cssText = "margin:8px 0;background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:9px;color:#f8fafc;";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <b style="font-size:11.5px;color:#38bdf8;">📺 FREE LIVE TV &amp; 📻 GHANA/GLOBAL RADIO</b>
+        <span id="zmlNowPlayingLbl" style="font-size:9.5px;color:#34d399;font-weight:800;">Ready • $0 FREE</span>
+      </div>
+      <video id="zmlLiveTvPlayer" controls playsinline style="display:none;width:100%;max-height:190px;background:#000;border-radius:8px;margin-bottom:6px;"></video>
+      <audio id="zmlLiveRadioPlayer" controls style="display:none;width:100%;height:36px;margin-bottom:6px;"></audio>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;">
+        ${LIVE_CHANNELS.map((c, i) => `<button type="button" onclick="window.zmlPlayLiveStream(${i})" style="background:#162033;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 5px;font-size:9.5px;font-weight:800;text-align:left;">${c.name}</button>`).join("")}
+      </div>
+    `;
+    const studioBar = document.getElementById("zmlStudioBar");
+    if (studioBar && studioBar.parentElement) studioBar.parentElement.insertBefore(box, studioBar.nextSibling);
+    else scr.prepend(box);
+  }, 500);
+})();
