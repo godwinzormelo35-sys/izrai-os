@@ -753,11 +753,7 @@
     { type: "TV", name: "📺 France 24 English", url: hp + "static." + "france24.com" + s + "live" + s + "F24_EN_LO_HLS" + s + "live_web.m3u8" },
     { type: "TV", name: "📺 DW English TV", url: hp + "dwamdstream102." + "akamaized.net" + s + "hls" + s + "live" + s + "2015525" + s + "dwstream102" + s + "index.m3u8" },
     { type: "TV", name: "📺 NASA Earth & Space", url: hp + "ntv1." + "akamaized.net" + s + "hls" + s + "live" + s + "2014075" + s + "NASA-NTV1-HLS" + s + "master.m3u8" },
-    { type: "RADIO", name: "📻 Citi FM 97.3 Accra", url: hp + "citi973." + "radioca.st" + s + "stream" },
-    { type: "RADIO", name: "📻 Joy FM 99.7 Accra", url: hp + "stream." + "zeno.fm" + s + "0r0xa854kwzuv" },
-    { type: "RADIO", name: "📻 Peace FM 104.3 Accra", url: hp + "stream." + "zeno.fm" + s + "25413231929uv" },
-    { type: "RADIO", name: "📻 BBC World Service", url: hp + "stream." + "live.vc.bbcmedia.co.uk" + s + "bbc_world_service" }
-  ];
+                  ];
 
   let activeHls = null;
   window.zmlPlayLiveStream = function (idx) {
