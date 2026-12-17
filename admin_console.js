@@ -10,10 +10,10 @@ window.zmlLivePingAll16Pots = async function () {
   };
 
   const labels = [
-    "POT-01 Metered TURN", "POT-02 Groq AI", "POT-03 Paystack", "POT-04 Arkesel SMS",
-    "POT-05 OpenAI/DeepSeek", "POT-06 Google Gemini", "POT-07 Sovereign Relay", "POT-08 Media/CDN",
-    "POT-09 Geo/Telemetry", "POT-10 Escrow Reserve", "POT-11 Voice/TTS", "POT-12 Analytics",
-    "POT-13 Failover SMS", "POT-14 Failover Secret", "POT-15 Failover TURN", "POT-16 Failover Backup"
+    "POT-01 Chatbox/P2P", "POT-02 Groq AI", "POT-03 Cloudinary", "POT-04 Render Key",
+    "POT-05 Tavily Search", "POT-06 Gemini AI", "POT-07 Supabase URL", "POT-08 Hugging Face",
+    "POT-09 Ollama URL/Key", "POT-10 Paystack Pub", "POT-11 Supabase Anon", "POT-12 Render URL",
+    "RSV-13 Arkesel SMS", "RSV-14 Paystack Sec", "RSV-15 TURN/STUN Relay", "RSV-16 Backup URL"
   ];
 
   const results = [];
@@ -274,7 +274,7 @@ window.zmlLivePingAll16Pots = async function () {
           <button type="button" onclick="openScreen('diag')" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:700;">🩺 Faults</button>
           <button type="button" onclick="exportVaultSnapshot()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:700;">💾 Export</button>
           <button type="button" onclick="issueUserInstallToken()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:700;">🎟️ Token</button>
-          <button type="button" onclick="testAllTwelveKeysLive()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:800;">📡 Ping 12</button>
+          <button type="button" onclick="testAllTwelveKeysLive()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:800;">📡 Ping 16</button>
           <button type="button" onclick="openZmlMonetizeModal()" style="background:#0284c7;color:#ffffff;border:none;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:800;">💎 Revenue</button>
         </div>
       </div>
