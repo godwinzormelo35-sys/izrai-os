@@ -26,7 +26,7 @@
       { id: 1, sender: 'Core7 Node #02', mine: false, text: 'Encrypted P2P session active. Direct Voice & Video calls + 0B RAM verified.', time: '15:20:00Z', status: '✓✓', audioUrl: null, imgUrl: null }
     ],
     GROUPS: [
-      { id: 2, sender: 'South Dayi Mesh Hub', mine: false, text: 'Regional group mesh online. Group Voice/Video calls & ISO 639 live captions active.', time: '15:22:00Z', status: '✓✓', audioUrl: null, imgUrl: null }
+      { id: 2, sender: 'Accra, Ghana Mesh Hub', mine: false, text: 'Regional group mesh online. Group Voice/Video calls & ISO 639 live captions active.', time: '15:22:00Z', status: '✓✓', audioUrl: null, imgUrl: null }
     ],
     CHANNELS: [
       { id: 3, sender: '📢 ZorMeLo Official Dispatch', mine: false, text: 'ISO 8601 UTC & ISO 639 real-time broadcast channel active.', time: '15:25:00Z', status: 'LIVE', audioUrl: null, imgUrl: null }
@@ -209,7 +209,7 @@
     const msgs = pulseThreads[pulseTab] || [];
     const tabMeta = {
       CHATS:    { title: 'Core7 Direct P2P', sub: 'Encrypted P2P • 0B Disk RAM', icon: '💬' },
-      GROUPS:   { title: 'South Dayi Mesh Hub', sub: 'Regional Group • Voice & Video', icon: '👥' },
+      GROUPS:   { title: 'Accra, Ghana Mesh Hub', sub: 'Regional Group • Voice & Video', icon: '👥' },
       CHANNELS: { title: 'ZorMeLo Dispatch', sub: 'Broadcast Mesh • UTC Telemetry', icon: '📢' }
     }[pulseTab];
 

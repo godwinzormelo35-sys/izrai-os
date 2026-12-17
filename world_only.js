@@ -3,7 +3,7 @@
 (function () {
   let worldProfile = Object.assign({
     handle: '@core7_node',
-    bio: 'CoRe7 Mesh Node • South Dayi, Ghana',
+    bio: 'CoRe7 Mesh Node • Accra, Ghana',
     avatar: '',
     showMarket: true,
     autoPlayVideo: false
@@ -21,7 +21,7 @@
       id: 101,
       author: worldProfile.handle,
       avatar: worldProfile.avatar,
-      hub: 'South Dayi Hub',
+      hub: 'Accra Hub',
       cat: 'HUB',
       price: '',
       text: 'Welcome to ZorMeLo World — your independent social mesh, GHS (₵) marketplace, and regional community hub. Everything runs in zero-disk RAM.',
@@ -166,7 +166,7 @@
     const hubEl = document.getElementById('worldPostHub');
     const text = txtEl ? txtEl.value.trim() : '';
     const price = priceEl ? priceEl.value.trim() : '';
-    const hub = hubEl ? hubEl.value : 'South Dayi Hub';
+    const hub = hubEl ? hubEl.value : 'Accra Hub';
 
     if (!text && !pendingPhoto && !pendingVideo) return;
 
@@ -360,7 +360,7 @@
           <div id="worldAttachPreview" style="display:none;align-items:center;justify-content:space-between;background:#0f172a;padding:4px 8px;border-radius:6px;margin-bottom:6px;"></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
             <select id="worldPostHub" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 6px;font-size:10.5px;font-weight:700;">
-              <option value="South Dayi Hub">🏘️ South Dayi</option>
+              <option value="Accra Hub">🏘️ Accra, Ghana</option>
               <option value="Volta Mesh">⚡ Volta Mesh</option>
               <option value="Global Feed">🌍 Global</option>
             </select>

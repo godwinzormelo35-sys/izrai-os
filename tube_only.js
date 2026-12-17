@@ -116,7 +116,7 @@
 
   const FALLBACK_STORIES = {
     AFRICA: [
-      { title: 'The Volta Basin & South Dayi Oral Chronicles', artist: '@volta_griots', text: 'Along the eastern banks of Lake Volta in South Dayi, elders and young innovators blend ancestral storytelling with solar-powered mesh networks to preserve heritage across generations.' },
+      { title: 'The Volta Basin & Accra, Ghana Oral Chronicles', artist: '@volta_griots', text: 'Along the eastern banks of Lake Volta in Accra, Ghana, elders and young innovators blend ancestral storytelling with solar-powered mesh networks to preserve heritage across generations.' },
       { title: 'Pan-African Science & Continental Unity', artist: '@accra_archives', text: 'From ancient astronomical alignments in Nabta Playa to modern zero-disk edge computing in Ghana, African thinkers pioneer resilient, self-reliant technologies.' }
     ],
     ASIA: [
@@ -135,7 +135,7 @@
       { title: 'National Science & Maths Quiz — Continental Challenge', artist: '@interschool_arena', text: 'Students from senior high schools across Ghana and West Africa compete in real-time physics, chemistry, and mathematics problem-solving rounds.' }
     ],
     LIVE_MUSIC: [
-      { title: 'Volta & South Dayi Live Acoustic / Highlife Session', artist: '@southdayi_live_stage', text: 'Live guitar, percussion, and vocal sessions streamed directly from the Volta basin with zero disk footprint.' }
+      { title: 'Volta & Accra, Ghana Live Acoustic / Highlife Session', artist: '@southdayi_live_stage', text: 'Live guitar, percussion, and vocal sessions streamed directly from the Volta basin with zero disk footprint.' }
     ],
     WORLD: [
       { title: 'One Planet, Seven Cores — Global Cultural Relay', artist: '@zormelo_world_stage', text: 'Broadcasting live stories, poetry, science, and music across Africa, Asia, the Americas, and Europe with zero disk footprint.' }
@@ -165,7 +165,7 @@
     {
       id: 201,
       channel: 'LIVE_MUSIC',
-      title: 'Volta & South Dayi Live Acoustic / Highlife Session',
+      title: 'Volta & Accra, Ghana Live Acoustic / Highlife Session',
       artist: '@southdayi_live_stage',
       src: '',
       isAudio: true,
@@ -174,7 +174,7 @@
     {
       id: 202,
       channel: 'AFRICA',
-      title: 'South Dayi Solar Mesh Field Broadcast',
+      title: 'Accra, Ghana Solar Mesh Field Broadcast',
       artist: '@core7_node',
       src: '',
       isAudio: false,

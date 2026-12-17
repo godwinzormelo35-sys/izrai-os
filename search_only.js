@@ -62,12 +62,12 @@
   const ATOMIC_MASS = Object.fromEntries(SYMS.map((s, i) => [s, MASSES[i]]));
 
   const AIR_SCANS = [
-    { name: 'Volta Basin & Tropical Atmosphere', formula: 'N₂ (78.08%) • O₂ (20.95%) • •OH', aqi: '28 (GOOD)', pm25: 6.8, co2: '421 ppm', community: 'South Dayi, Peki & Volta Lake', altitude: '0 m – 1,200 m ASL', color: '#22c55e', note: 'Clean tropical air with active hydroxyl radical cleansing.' },
+    { name: 'Volta Basin & Tropical Atmosphere', formula: 'N₂ (78.08%) • O₂ (20.95%) • •OH', aqi: '28 (GOOD)', pm25: 6.8, co2: '421 ppm', community: 'Accra, Ghana, Peki & Volta Lake', altitude: '0 m – 1,200 m ASL', color: '#22c55e', note: 'Clean tropical air with active hydroxyl radical cleansing.' },
     { name: 'Harmattan Silica Aerosol Layer', formula: 'SiO₂ Dust • O₃ • PM₁₀', aqi: '84 (MODERATE)', pm25: 26.4, co2: '426 ppm', community: 'West African Sahel–Volta Belt', altitude: '150 m – 3,500 m ASL', color: '#f59e0b', note: 'Fine mineral quartz aerosol in dry northeasterly winds.' }
   ];
 
   const EARTH_SCANS = [
-    { isNew: false, name: 'Voltaian Crystalline Quartz & Silica', formula: 'SiO2', massU: 60.083, sg: 2.65, community: 'South Dayi, Kpeve & Peki (Volta)', distance: '0 km – 18 km', depth: '2 m – 120 m', color: '#a855f7', note: 'Piezoelectric quartz & semiconductor-grade silica.' },
+    { isNew: false, name: 'Voltaian Crystalline Quartz & Silica', formula: 'SiO2', massU: 60.083, sg: 2.65, community: 'Accra, Ghana, Kpeve & Peki (Volta)', distance: '0 km – 18 km', depth: '2 m – 120 m', color: '#a855f7', note: 'Piezoelectric quartz & semiconductor-grade silica.' },
     { isNew: false, name: 'Birimian Native Gold (¹⁹⁷Au)', formula: 'Au', massU: 196.97, sg: 19.32, community: 'Obuasi, Tarkwa & Volta Margin', distance: '215 km SW', depth: '450 m – 3,200 m', color: '#eab308', note: 'Monoisotopic precious metal verified at V₁ = 10.19 mL.' },
     { isNew: false, name: 'Ewoyaa Lithium Spodumene', formula: 'LiAlSi2O6', massU: 186.09, sg: 3.18, community: 'Ewoyaa & Mfantseman (Central)', distance: '198 km SW', depth: '35 m – 280 m', color: '#f43f5e', note: 'Battery-grade hard-rock lithium ore.' },
     { isNew: false, name: 'Jubilee Light Crude Hydrocarbon', formula: 'C8H18', massU: 114.23, sg: 0.82, community: 'Cape Three Points (Offshore)', distance: '340 km SW', depth: '3,400 m – 4,350 m', color: '#10b981', note: 'Light sweet crude oil (API 37°).' },
@@ -84,7 +84,7 @@
     GHANA_VOLTA: {
       title: "🇬🇭 Volta Basin & Ghana Expedition",
       stops: [
-        { name: "Stop 1 • South Dayi & Peki Quartzite Ridge", coords: "6.6500°N, 0.3200°E", dist: "0 km (Origin Node)", depth: "2 m – 120 m", sg: "2.65 (SiO₂)", note: "Togo Structural Unit crystalline quartz & Volta Lake atmospheric baseline (AQI 28)." },
+        { name: "Stop 1 • Accra, Ghana & Peki Quartzite Ridge", coords: "6.6500°N, 0.3200°E", dist: "0 km (Origin Node)", depth: "2 m – 120 m", sg: "2.65 (SiO₂)", note: "Togo Structural Unit crystalline quartz & Volta Lake atmospheric baseline (AQI 28)." },
         { name: "Stop 2 • Lake Bosumtwi Meteorite Crater", coords: "6.5030°N, 1.4160°W", dist: "175 km W", depth: "15 m – 350 m", sg: "7.87 (Fe-Ni)", note: "1.07-million-year-old meteorite impact structure rich in Widmanstätten iron-nickel alloys." },
         { name: "Stop 3 • Ewoyaa Lithium Pegmatite Belt", coords: "5.2680°N, 1.0450°W", dist: "198 km SW", depth: "35 m – 280 m", sg: "3.18 (LiAlSi₂O₆)", note: "High-grade spodumene hard-rock lithium deposit powering clean grid storage." },
         { name: "Stop 4 • Obuasi & Tarkwa Birimian Gold Reef", coords: "6.2020°N, 1.6680°W", dist: "215 km SW", depth: "450 m – 3,200 m", sg: "19.32 (¹⁹⁷Au)", note: "Deep Birimian quartz-vein gold reef verified at V₁ = 10.19 mL under Zc = 100." },

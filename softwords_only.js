@@ -1,6 +1,6 @@
 (function () {
   let docTitle = "ZorMeLo Sovereign Report";
-  let docBody = "ZORMELO.7OS | OFFICIAL SOVEREIGN DOCUMENT\nOrigin: South Dayi, Volta Region, Ghana\nZero-Disk Edge-First (0B Server Disk) | 7(6.85 + 3.15) = 70\n\nWrite your research paper, mineral purity certificate, contract, or lyrics here...";
+  let docBody = "ZORMELO.7OS | OFFICIAL SOVEREIGN DOCUMENT\nOrigin: Accra, Greater Accra Region, Ghana\nZero-Disk Edge-First (0B Server Disk) | 7(6.85 + 3.15) = 70\n\nWrite your research paper, mineral purity certificate, contract, or lyrics here...";
   let prompterOpen = false, prompterSpeed = 2, prompterTimer = null, prompterMirror = false;
   let dictating = false, recog = null, lastSha256 = "Pending Stamp";
 
@@ -13,8 +13,8 @@
 
   window.swImportTemplate = function (k) {
     const now = new Date().toISOString();
-    if (k === "MINING") { docTitle = "Commercial S.G. Mineral Purity Certificate"; docBody = `ZORMELO COMMERCIAL ASSAY CERTIFICATE\nISO 8601: ${now}\nOrigin: South Dayi, Ghana\nVerified S.G.: 19.32 (24K Gold) / 2.65 (Quartz)\nLicense: $1,000 USD (ISO 4217)`; }
-    else if (k === "LYRICS") { docTitle = "ZUF 200-Material Lyrics Sheet"; docBody = `ZORMELO ZUF ATTENUATION STUDIO LYRICS\nISO 8601: ${now}\nWaveguide: Calabash (0.65) -> Quartz (2.65) -> Gold (19.32)\n\n[VERSE 1]\nFrom South Dayi to the universe...`; }
+    if (k === "MINING") { docTitle = "Commercial S.G. Mineral Purity Certificate"; docBody = `ZORMELO COMMERCIAL ASSAY CERTIFICATE\nISO 8601: ${now}\nOrigin: Accra, Ghana\nVerified S.G.: 19.32 (24K Gold) / 2.65 (Quartz)\nLicense: $1,000 USD (ISO 4217)`; }
+    else if (k === "LYRICS") { docTitle = "ZUF 200-Material Lyrics Sheet"; docBody = `ZORMELO ZUF ATTENUATION STUDIO LYRICS\nISO 8601: ${now}\nWaveguide: Calabash (0.65) -> Quartz (2.65) -> Gold (19.32)\n\n[VERSE 1]\nFrom Accra, Ghana to the universe...`; }
     else { docTitle = "ISO 4217 Escrow Agreement"; docBody = `ZORMELO DIRECT ESCROW CONTRACT\nISO 8601: ${now}\nCurrency: ISO 4217 (GHS / USD / EUR)\nVerified via SHA-256 & Zero-Disk Edge Privacy.`; }
     window.renderSoftwordsConsole();
   };

@@ -1398,7 +1398,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       [25, 50].forEach(function(r){ ctx.beginPath(); ctx.arc(160, 62, r, 0, Math.PI * 2); ctx.stroke(); });
       ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(160, 62, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#38bdf8'; ctx.font = '9px monospace';
-      const baseTxt = gpsBaseCoord ? (gpsBaseCoord.lat.toFixed(4) + '°N, ' + gpsBaseCoord.lon.toFixed(4) + '°E') : '6.7000°N, 0.2500°E (SOUTH DAYI / GH)';
+      const baseTxt = gpsBaseCoord ? (gpsBaseCoord.lat.toFixed(4) + '°N, ' + gpsBaseCoord.lon.toFixed(4) + '°E') : '6.7000°N, 0.2500°E (Accra, Ghana / GH)';
       ctx.fillText('BASE: ' + baseTxt, 8, 12);
       surveyWaypoints.forEach(function(wp, idx){
         const px = Math.max(12, Math.min(308, 160 + wp.dx));
@@ -8182,7 +8182,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   // C. Fix StreamTalk Live Stage
   let _shortIdx = 0;
   const _shorts = [
-    { tag: 'STREAM #01 • EDGE FIELD REPORT', title: 'South Dayi -> Accra GMT Mesh Sync', body: 'Live optical motion sentry active. Zero-disk RAM frame buffer holding Q(t) < 15%.' },
+    { tag: 'STREAM #01 • EDGE FIELD REPORT', title: 'Accra, Ghana -> Accra GMT Mesh Sync', body: 'Live optical motion sentry active. Zero-disk RAM frame buffer holding Q(t) < 15%.' },
     { tag: 'STREAM #02 • CORE7 TELEMETRY', title: 'IZRAi-ZUF Auto-Gate Live Demo', body: 'Dynamic β_t switching between Full Cloud (1.0), Split-Horizon (0.5), and Air-Gap (0.0).' },
     { tag: 'STREAM #03 • DEAF CC & WAVEFORM', title: 'Real-Time Live Captions & Audio Matrix', body: 'Sub-100ms speech-to-text overlay active for accessible field communications.' }
   ];
