@@ -38,7 +38,7 @@
     let answer = "";
     if (groqKey) {
       try {
-        const r = await fetch("https://https://groq.com/openai/v1/chat/completions", {
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + groqKey },
           body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{ role: "user", content: promptTxt }], temperature: 0.4 })
@@ -49,7 +49,7 @@
     }
     if (!answer && gemKey) {
       try {
-        const r = await fetch("https://https://googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(gemKey), {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(gemKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }] }] })
@@ -73,7 +73,7 @@
   let webCardsHtml = "";
   if (tvKey && tvKey.startsWith("tvly-")) {
     try {
-      const tr = await fetch("https://https://tavily.com/search", {
+      const tr = await fetch("https://api.tavily.com/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ api_key: tvKey, query: q, max_results: 3 })
