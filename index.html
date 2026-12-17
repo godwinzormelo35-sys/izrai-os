@@ -576,6 +576,10 @@ window.addEventListener('unhandledrejection', function(ev) {
       <button type="button" class="core-card full" onclick="openScreen('search')"><div class="core-icon">🔍</div><h2>ZorMeLo Search</h2><p>10-Part Knowledge Engine &amp; Cross-Core Discovery</p></button>
     </div>
     <button type="button" onclick="openScreen('softwords')" style="width:100%;margin-bottom:8px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px 12px;color:#38bdf8;font-weight:800;font-size:12px;">ZorMeLoSoftwords (Docs, Lyrics & Teleprompter) - $0 FREE</button>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:6px 10px;">
+  <button id="zmlTopAvatarBtn" type="button" onclick="window.zmlPickProfilePhoto()" style="background:transparent;border:none;color:#fbbf24;font-size:11.5px;font-weight:800;display:flex;align-items:center;gap:7px;padding:0;cursor:pointer;">📸 Set Profile Photo (0B Disk)</button>
+  <span style="font-size:9.5px;color:#34d399;font-family:monospace;">Accra, Ghana • Edge Avatar</span>
+</div>
 <div id="activeScreen" class="screen"></div>
   </div>
   <div class="cc-banner" id="ccBanner">[DEAF CC ACTIVE]: ZorMeLo CoRe7.OS online • Zero-cache ring buffer healthy.</div>
@@ -8438,5 +8442,62 @@ window.u10Execute = window.u10Execute || async function () {
   }
 };
 </script>
+<script>
+(function () {
+  window.ZML_USER_AVATAR = localStorage.getItem("zml_edge_avatar_v1") || "";
+
+  window.zmlPickProfilePhoto = function () {
+    let inp = document.getElementById("zmlAvatarFileIn");
+    if (!inp) {
+      inp = document.createElement("input");
+      inp.id = "zmlAvatarFileIn";
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.style.display = "none";
+      inp.onchange = function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const cvs = document.createElement("canvas");
+            cvs.width = 160;
+            cvs.height = 160;
+            const ctx = cvs.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 160, 160);
+            const dataUrl = cvs.toDataURL("image/jpeg", 0.82);
+            window.ZML_USER_AVATAR = dataUrl;
+            try { localStorage.setItem("zml_edge_avatar_v1", dataUrl); } catch (err) {}
+            window.zmlRenderAvatarBadge();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+      document.body.appendChild(inp);
+    }
+    inp.value = "";
+    inp.click();
+  };
+
+  window.zmlRenderAvatarBadge = function () {
+    const btn = document.getElementById("zmlTopAvatarBtn");
+    if (!btn) return;
+    if (window.ZML_USER_AVATAR) {
+      btn.innerHTML = `<img src="${window.ZML_USER_AVATAR}" alt="Avatar" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid #fbbf24;"><span>My Profile</span>`;
+    } else {
+      btn.innerHTML = `<span>📸 Set Profile Photo (0B Disk)</span>`;
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", window.zmlRenderAvatarBadge);
+  setTimeout(window.zmlRenderAvatarBadge, 300);
+})();
+</script>
+
 </body></html>
 
