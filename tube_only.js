@@ -162,25 +162,15 @@
   let vizAnim = null;
 
   const tubeQueue = [
-    {
-      id: 201,
-      channel: 'LIVE_MUSIC',
-      title: 'Volta & Accra, Ghana Live Acoustic / Highlife Session',
-      artist: '@accra_live_stage',
-      src: '',
-      isAudio: true,
-      duration: 'LIVE AUDIO • 0B RAM'
-    },
-    {
-      id: 202,
-      channel: 'AFRICA',
-      title: 'Accra, Ghana Solar Mesh Field Broadcast',
-      artist: '@core7_node',
-      src: '',
-      isAudio: false,
-      duration: 'ISO 23008 • 0B RAM'
-    }
-  ];
+  { id: 201, channel: "WORLD", title: "DW Global Live Broadcast (CoRe 7.OS)", artist: "@dw_global", src: "https://akamaized.net", isAudio: false, duration: "LIVE HLS • 0B DISK" },
+  { id: 202, channel: "AFRICA", title: "Africanews & Accra Live Relay", artist: "@zormelo_ghana", src: "https://akamaized.net", isAudio: false, duration: "LIVE HLS • 0B DISK" },
+  { id: 203, channel: "ASIA", title: "Al Jazeera English Live Broadcast", artist: "@aje_live", src: "https://getaj.net", isAudio: false, duration: "LIVE HLS • 0B DISK" },
+  { id: 204, channel: "AMERICA", title: "NASA Earth & Space Live TV", artist: "@nasa_tv", src: "https://akamaized.net", isAudio: false, duration: "LIVE HLS • 0B DISK" },
+  { id: 205, channel: "EUROPE", title: "France 24 Europe Live Broadcast", artist: "@france24_en", src: "https://france24.com", isAudio: false, duration: "LIVE HLS • 0B DISK" },
+  { id: 206, channel: "POETRY", title: "Pan-African Spoken Word & Cultural Verse", artist: "@volta_poets", src: "https://bbcmedia.co.uk", isAudio: true, duration: "LIVE AUDIO • 0B DISK" },
+  { id: 207, channel: "INTERSCHOOL", title: "Ghana Interschool Science & Debate Arena", artist: "@zormelo_edu", src: "https://streamguys1.com", isAudio: true, duration: "LIVE AUDIO • 0B DISK" },
+  { id: 208, channel: "LIVE_MUSIC", title: "Zormelo Z_M 200-Material Orchestra Live", artist: "@zormelo_studio", src: "https://infomaniak.ch", isAudio: true, duration: "Z_M ENGINE • 0B DISK" }
+];
 
   let activeItem = tubeQueue[0];
 
@@ -417,7 +407,7 @@
     if (idx !== -1) {
       tubeQueue.splice(idx, 1);
       if (activeItem && activeItem.id === id) {
-        activeItem = tubeQueue[0] || { id: 0, channel: 'WORLD', title: 'Standby Stage', artist: '@core7_node', src: '', isAudio: false, duration: '0B RAM' };
+        activeItem = tubeQueue[0] || { id: 0, channel: 'WORLD', title: 'Zormelo Live Global Stage', artist: '@core7_node', src: '', isAudio: false, duration: '0B RAM' };
       }
       window.renderTubeConsole();
     }
