@@ -73,7 +73,7 @@
   let webCardsHtml = "";
   if (tvKey && tvKey.startsWith("tvly-")) {
     try {
-      const tr = await fetch("https://tavily.com/search", {
+      const tr = await fetch("https://https://tavily.com/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ api_key: tvKey, query: q, max_results: 3 })
