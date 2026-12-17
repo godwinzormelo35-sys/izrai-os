@@ -252,3 +252,45 @@
     };
   }
 })();
+(function () {
+  let infMathTimer = null, infN = 10n, fibA = 34n, fibB = 55n;
+
+  window.zumsToggleInfiniteMath = function () {
+    const btn = document.getElementById("zumsInfMathBtn");
+    if (infMathTimer) {
+      clearInterval(infMathTimer);
+      infMathTimer = null;
+      if (btn) { btn.textContent = "∞ Infinite Math Stream: OFF"; btn.style.background = "#1e293b"; btn.style.color = "#38bdf8"; }
+      return;
+    }
+    if (btn) { btn.textContent = "∞ Infinite Math Stream: LIVE"; btn.style.background = "#10b981"; btn.style.color = "#042f2e"; }
+    const stepMath = () => {
+      infN += 1n;
+      const nextFib = fibA + fibB;
+      fibA = fibB; fibB = nextFib;
+      const kPow = 70n ** (infN % 25n + 1n);
+      const zetaApprox = (Math.PI * Math.PI / 6).toFixed(12);
+      if (typeof window.zumsLogResult === "function") {
+        window.zumsLogResult(
+          "∞ INFINITE MATH (BigInt • K=10)",
+          `Term n = ${infN.toString()} • Arbitrary-Precision Stream`,
+          `<b>F(${infN}):</b> ${fibB.toString().slice(0, 42)}${fibB.toString().length > 42 ? "... (" + fibB.toString().length + " digits)" : ""}<br><b>70^${(infN % 25n + 1n)}:</b> ${kPow.toString().slice(0, 36)}... • <b>ζ(2):</b> ${zetaApprox}`
+        );
+      }
+    };
+    stepMath();
+    infMathTimer = setInterval(stepMath, 2500);
+  };
+
+  setInterval(function () {
+    const box = document.getElementById("zumsAutoResearchBox");
+    if (!box || document.getElementById("zumsInfMathBtn")) return;
+    const btn = document.createElement("button");
+    btn.id = "zumsInfMathBtn";
+    btn.type = "button";
+    btn.onclick = window.zumsToggleInfiniteMath;
+    btn.style.cssText = "width:100%;margin-top:6px;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;";
+    btn.textContent = "∞ Infinite Math Stream: OFF";
+    box.appendChild(btn);
+  }, 500);
+})();
