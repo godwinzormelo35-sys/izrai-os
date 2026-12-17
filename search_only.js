@@ -61,6 +61,64 @@
     return Object.assign({ formula: clean, cat, massU: +mass.toFixed(4) }, computeUnified(mass, sg));
   }
 
+  
+  let geoData = {
+    lat: 6.65, lon: 0.32, place: "South Dayi, Volta Basin (Ghana)",
+    tempC: 27.5, rainMm: 0.0, precipProb: 15, windMs: 2.8, humidity: 78,
+    quakes: [
+      { mag: 4.6, place: "Mid-Atlantic Ridge / Gulf of Guinea Margin", depthKm: 10.0, time: "Live Baseline" },
+      { mag: 5.1, place: "East African Rift / Virunga Volcanic Sector", depthKm: 12.4, time: "Live Baseline" }
+    ],
+    volcanoes: [
+      { name: "Mount Cameroon (Fako)", region: "West/Central Africa • 1,120 km E", status: "NORMAL • Seismic Monitored", elev: "4,040 m" },
+      { name: "Nyiragongo & Nyamuragira", region: "East African Rift • 3,340 km SE", status: "ACTIVE • Thermal & Lava Lake Watch", elev: "3,470 m" }
+    ],
+    lastSync: "Tap Sync Live"
+  };
+
+  window.zumsSyncLiveGeoWeather = async function () {
+    const st = document.getElementById("zumsGeoSyncBadge");
+    if (st) st.textContent = "⏳ Syncing Live USGS + Open-Meteo...";
+    try {
+      if (navigator.geolocation) {
+        await new Promise(res => navigator.geolocation.getCurrentPosition(pos => {
+          geoData.lat = +pos.coords.latitude.toFixed(4);
+          geoData.lon = +pos.coords.longitude.toFixed(4);
+          geoData.place = `GPS (${geoData.lat}°, ${geoData.lon}°)`;
+          res();
+        }, () => res(), { timeout: 2500 }));
+      }
+      // 1. Live Weather & Rain Tracking (Open-Meteo, no API key)
+      const wRes = await fetch(`https://open-meteo.com{geoData.lat}&longitude=${geoData.lon}&current=temperature_2m,relative_humidity_2m,precipitation,rain,wind_speed_10m&hourly=precipitation_probability,rain&forecast_days=1&wind_speed_unit=ms`);
+      const wJson = await wRes.json();
+      if (wJson && wJson.current) {
+        geoData.tempC = wJson.current.temperature_2m;
+        airTempC = geoData.tempC;
+        geoData.rainMm = wJson.current.rain || wJson.current.precipitation || 0;
+        geoData.windMs = wJson.current.wind_speed_10m || 0;
+        geoData.humidity = wJson.current.relative_humidity_2m || 75;
+        if (wJson.hourly && wJson.hourly.precipitation_probability) {
+          geoData.precipProb = Math.max(...wJson.hourly.precipitation_probability.slice(0, 12));
+        }
+      }
+      // 2. Live Global Earthquakes (USGS M4.5+ Past Day, no API key)
+      const qRes = await fetch("https://usgs.gov");
+      const qJson = await qRes.json();
+      if (qJson && Array.isArray(qJson.features) && qJson.features.length) {
+        geoData.quakes = qJson.features.slice(0, 4).map(f => ({
+          mag: +(f.properties.mag || 0).toFixed(1),
+          place: f.properties.place || "Global Seismic Zone",
+          depthKm: +((f.geometry && f.geometry.coordinates && f.geometry.coordinates[2]) || 10).toFixed(1),
+          time: new Date(f.properties.time).toISOString().slice(11, 16) + "Z"
+        }));
+      }
+      geoData.lastSync = new Date().toISOString().slice(11, 19) + "Z";
+    } catch (e) {
+      geoData.lastSync = "Offline Cache";
+    }
+    window.renderSearchConsole();
+  };
+
   let scanMode = 'EARTH', stream = null, scanZoom = 1.0, scanTorch = false;
   let targetSg = 2.65, airTempC = 35.0, airIdx = 0, earthIdx = 0, spaceIdx = 0, scanConf = 97.5;
   let lastSolved = solveFormula('SiO2'), waveTimer = null, tick = 0;
@@ -182,10 +240,11 @@
           <button type="button" onclick="window.zumsStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;min-height:30px;font-size:11px;font-weight:700;">◀ Back</button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#0b1324;padding:4px;border-radius:10px;border:1px solid #1e293b;">
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#0b1324;padding:4px;border-radius:10px;border:1px solid #1e293b;">
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('AIR')" style="background:${scanMode==='AIR'?'#22c55e':'transparent'};color:${scanMode==='AIR'?'#042f2e':'#94a3b8'};">🌬️ Air</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('EARTH')" style="background:${scanMode==='EARTH'?'#eab308':'transparent'};color:${scanMode==='EARTH'?'#0f172a':'#94a3b8'};">🌍 Earth</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('SPACE')" style="background:${scanMode==='SPACE'?'#06b6d4':'transparent'};color:${scanMode==='SPACE'?'#042f2e':'#94a3b8'};">🚀 Space</button>
+          <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('GEO')" style="background:${scanMode==='GEO'?'#38bdf8':'transparent'};color:${scanMode==='GEO'?'#042f2e':'#94a3b8'};">🌦️ Geo</button>
           <button type="button" class="zml-dom-btn" onclick="window.zumsSetDomain('SOLVER')" style="background:${scanMode==='SOLVER'?'#a855f7':'transparent'};color:#fff;">⚛️ ZUF</button>
         </div>
 
@@ -195,7 +254,7 @@
           <button type="button" onclick="window.searchRunFormula()" style="background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:0 12px;font-size:11px;font-weight:800;">Solve</button>
         </div>
 
-        ${scanMode !== 'SOLVER' ? `
+        ${(scanMode !== 'SOLVER' && scanMode !== 'GEO') ? `
           <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;">
             <div style="position:relative;height:25vh;min-height:155px;background:#020617;border-radius:9px;overflow:hidden;border:1px solid #1e293b;">
               <video id="zumsCamVid" autoplay muted playsinline style="width:100%;height:100%;object-fit:contain;"></video>
@@ -287,6 +346,51 @@
           </div>
         ` : ''}
 
+        
+        ${scanMode === 'GEO' ? `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <!-- Live Weather & Rain Tracking -->
+            <div style="background:#0f172a;border:1.5px solid #38bdf8;border-left:5px solid #38bdf8;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span id="zumsGeoSyncBadge" style="font-size:10px;font-weight:800;color:#38bdf8;">🌦️ LIVE WEATHER &amp; RAIN RADAR (${geoData.lastSync})</span>
+                <button type="button" onclick="window.zumsSyncLiveGeoWeather()" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:4px 9px;min-height:26px;font-size:10px;font-weight:800;">🔄 Sync Live</button>
+              </div>
+              <div style="font-size:12.5px;font-weight:800;color:#fff;">📍 ${geoData.place}</div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+                <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">🌡️ TEMP (SI)</div><div style="font-size:11px;font-family:monospace;color:#fbbf24;font-weight:800;">${geoData.tempC}°C (${+(geoData.tempC+273.15).toFixed(1)}K)</div></div>
+                <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">🌧️ RAIN TRACK</div><div style="font-size:11px;font-family:monospace;color:#38bdf8;font-weight:800;">${geoData.rainMm} mm/h (${geoData.precipProb}%)</div></div>
+                <div style="background:#070d19;padding:6px;border-radius:7px;"><div style="font-size:8px;color:#94a3b8;">💨 WIND / RH</div><div style="font-size:11px;font-family:monospace;color:#34d399;font-weight:800;">${geoData.windMs} m/s • ${geoData.humidity}%</div></div>
+              </div>
+            </div>
+
+            <!-- Real-Time USGS Earthquake Telemetry -->
+            <div style="background:#0f172a;border:1.5px solid #f59e0b;border-left:5px solid #f59e0b;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:10px;font-weight:800;color:#fbbf24;">🌋 REAL-TIME EARTHQUAKE TELEMETRY (USGS M4.5+)</div>
+              ${geoData.quakes.map(q => `
+                <div style="background:#070d19;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:11px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${q.place}</div>
+                    <div style="font-size:9.5px;color:#94a3b8;">⬇️ Depth: ${q.depthKm} km • 🕒 ${q.time}</div>
+                  </div>
+                  <span style="font-size:11px;font-family:monospace;font-weight:800;background:#451a03;color:#fbbf24;border:1px solid #f59e0b;padding:2px 7px;border-radius:999px;white-space:nowrap;">M ${q.mag}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Global & Regional Volcano Detection -->
+            <div style="background:#0f172a;border:1.5px solid #ef4444;border-left:5px solid #ef4444;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:10px;font-weight:800;color:#f87171;">🔥 VOLCANO DETECTION &amp; THERMAL WATCH</div>
+              ${geoData.volcanoes.map(v => `
+                <div style="background:#070d19;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#fca5a5;"><span>${v.name}</span><span>⬆️ ${v.elev}</span></div>
+
+                  <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">${v.region} • ${v.status}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
         ${scanMode === 'SOLVER' ? `
           <div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;flex-wrap:wrap;gap:4px;">
@@ -301,7 +405,7 @@
         ` : ''}
       </div>
     `;
-    if (scanMode !== 'SOLVER') startWaveLoop();
+    if (scanMode !== 'SOLVER' && scanMode !== 'GEO') startWaveLoop();
   };
 
   window.SCREENS = window.SCREENS || {};
