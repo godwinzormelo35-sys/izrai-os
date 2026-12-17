@@ -1542,3 +1542,82 @@
     }, 55);
   }, 750);
 })();
+
+/* === ZORMELO 15 CHARMING ANIMATED STUDIO ENVIRONMENTS (0B DISK) === */
+(function(){
+  const SCENES = [
+    ["EDEN","🌸 Garden of Eden","#064e3b","#34d399","UP"],
+    ["FLOWERS","🌺 In Flowers","#4c0519","#fda4af","FALL"],
+    ["SPRING","🌷 On Spring","#065f46","#5eead4","WAVE"],
+    ["BED","🛏️ On Bed","#2e1065","#fde047","FLOAT"],
+    ["ROOM","🏠 In Room","#1e293b","#38bdf8","FLOAT"],
+    ["RAINS","🌧️ In Rains","#0f172a","#7dd3fc","RAIN"],
+    ["CLOUD","☁️ In Cloud","#1e3a8a","#f8fafc","DRIFT"],
+    ["DEW","💧 In Dew","#022c22","#a7f3d0","UP"],
+    ["STREAMS","🏞️ In Streams","#0c4a6e","#67e8f9","WAVE"],
+    ["RIVER","🌊 In River","#082f49","#38bdf8","WAVE"],
+    ["SNOW","❄️ Snow","#0f172a","#e0f2fe","FALL"],
+    ["BUSH","🔥 Burning Bush","#451a03","#fb923c","UP"],
+    ["MOUNTAIN","⛰️ On Mountain","#1e1b4b","#c7d2fe","DRIFT"],
+    ["HILLSIDE","🌿 On Hillside","#14532d","#86efac","WAVE"],
+    ["SUNSET","🌅 Golden Sunset","#7c2d12","#fde68a","FLOAT"]
+  ];
+  let activeSc = SCENES[0], parts = Array.from({length:55},()=>({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.8,s:0.002+Math.random()*0.006}));
+
+  setInterval(()=>{
+    const bar = document.getElementById("zmlStudioBar");
+    const sBar = document.getElementById("zmlStageBar");
+    if(!bar || !sBar || sBar.dataset.all15 === "1") return;
+    sBar.dataset.all15 = "1";
+    sBar.style.gridTemplateColumns = "repeat(3,1fr)";
+    sBar.innerHTML = SCENES.map(([id,lbl])=>`<button type="button" data-sc="${id}" style="padding:5px 2px;border-radius:6px;border:1px solid #334155;background:${id==="EDEN"?"#059669":"#0f172a"};color:#fff;font-size:9px;font-weight:800;">${lbl}</button>`).join("");
+    sBar.querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{
+        activeSc = SCENES.find(s=>s[0]===b.dataset.sc) || SCENES[0];
+        sBar.querySelectorAll("button").forEach(x=>x.style.background = x===b ? "#059669" : "#0f172a");
+      };
+    });
+
+    const oldCv = document.getElementById("zmlStageCanvas");
+    if(oldCv) oldCv.remove();
+    const cv = document.createElement("canvas");
+    cv.id = "zmlStageCanvas15";
+    cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.62;";
+    bar.insertBefore(cv, bar.firstChild);
+    const c = cv.getContext("2d");
+
+    setInterval(()=>{
+      const w = cv.width = bar.offsetWidth || 340, h = cv.height = bar.offsetHeight || 560;
+      const [id,,bg1,col,mot] = activeSc;
+      const g = c.createLinearGradient(0,0,0,h);
+      g.addColorStop(0, bg1); g.addColorStop(1, "#020617");
+      c.fillStyle = g; c.fillRect(0,0,w,h);
+
+      if(mot==="WAVE"){
+        c.fillStyle = col + "33";
+        c.beginPath(); c.moveTo(0,h);
+        for(let x=0; x<=w; x+=16){
+          const amp = id==="RIVER" ? 20 : (id==="STREAMS" ? 13 : 10);
+          c.lineTo(x, h*0.68 + Math.sin(x*0.02 + Date.now()*0.003)*amp);
+        }
+        c.lineTo(w,h); c.fill();
+      }
+
+      parts.forEach(p=>{
+        c.fillStyle = col; c.strokeStyle = col;
+        if(mot==="RAIN"){
+          c.lineWidth = 1.3; c.beginPath(); c.moveTo(p.x*w, p.y*h); c.lineTo(p.x*w-3, p.y*h+12); c.stroke();
+          p.y += p.s*2.4; p.x -= 0.001; if(p.y>1){ p.y=0; p.x=Math.random(); }
+        } else if(id==="CLOUD"){
+          c.globalAlpha = 0.22; c.beginPath(); c.arc(p.x*w, p.y*h*0.6, p.r*11, 0, Math.PI*2); c.fill(); c.globalAlpha = 1;
+          p.x += p.s*0.5; if(p.x>1.1) p.x=-0.1;
+        } else {
+          c.beginPath(); c.arc(p.x*w, p.y*h, p.r, 0, Math.PI*2); c.fill();
+          if(mot==="FALL"){ p.y += p.s; p.x += Math.sin(p.y*9)*0.0015; if(p.y>1) p.y=0; }
+          else if(mot==="UP"){ p.y -= p.s; p.x += Math.cos(p.y*10)*0.0015; if(p.y<0) p.y=1; }
+          else { p.x += p.s*0.7; p.y += Math.sin(p.x*8)*0.001; if(p.x>1) p.x=0; }
+        }
+      });
+    }, 55);
+  }, 800);
+})();
