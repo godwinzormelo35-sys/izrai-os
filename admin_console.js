@@ -1,3 +1,13 @@
+
+window.testAllTwelveKeysLive = window.testAllTwelveKeysLive || function () {
+  if (typeof window.zmlLivePingAll16Pots === "function") {
+    return window.zmlLivePingAll16Pots();
+  }
+  const v = window.ramApiVault || [];
+  const loaded = v.filter(it => it && (typeof it === "string" ? it.trim() : (it.extKey || it.key || it.val || "").trim())).length;
+  alert(`✅ Sovereign Multi-Currency & 16-Pot Vault Synced (${loaded}/16 Pots active in RAM • 0B Server Disk).`);
+};
+
 window.zmlLivePingAll16Pots = async function () {
   const v = window.ramApiVault || [];
   const out = document.getElementById("zml16PotLiveReport");
