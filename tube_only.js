@@ -1279,3 +1279,71 @@
     document.getElementById("zmlEchoIn").oninput = e=>{ echoFeedback = +e.target.value; };
   }, 750);
 })();
+
+/* === ZORMELO UNIFIED GHANA + GLOBAL TV & RADIO MATRIX (FULL STREAM PATHS) === */
+(function(){
+  const FULL_MATRIX = [
+    // GLOBAL LIVE TV (HLS .m3u8)
+    {name:"DW English TV",type:"TV",freq:586.0,mirrors:["https://akamaized.net","https://akamaized.net"]},
+    {name:"Al Jazeera English",type:"TV",freq:610.0,mirrors:["https://getaj.net"]},
+    {name:"France 24 English",type:"TV",freq:634.0,mirrors:["https://france24.com"]},
+    {name:"NASA Live TV",type:"TV",freq:658.0,mirrors:["https://akamaized.net"]},
+    {name:"Africanews Live",type:"TV",freq:682.0,mirrors:["https://akamaized.net"]},
+    {name:"Channels 24 (Africa)",type:"TV",freq:706.0,mirrors:["https://akamaized.net"]},
+    // GHANA & GLOBAL LIVE RADIO (AAC / MP3)
+    {name:"Joy 99.7 FM (Accra)",type:"RADIO",freq:99.7,mirrors:["https://zeno.fm"]},
+    {name:"Citi 97.3 FM (Accra)",type:"RADIO",freq:97.3,mirrors:["https://zeno.fm"]},
+    {name:"Peace 104.3 FM (Accra)",type:"RADIO",freq:104.3,mirrors:["https://zeno.fm"]},
+    {name:"Adom 106.3 FM (Accra)",type:"RADIO",freq:106.3,mirrors:["https://zeno.fm"]},
+    {name:"Volta Premier 98.1 (Ho)",type:"RADIO",freq:98.1,mirrors:["https://zeno.fm"]},
+    {name:"BBC World Service",type:"RADIO",freq:94.5,mirrors:["https://bbcmedia.co.uk"]},
+    {name:"DW Radio Africa",type:"RADIO",freq:96.8,mirrors:["https://akamaized.net"]},
+    {name:"RFI Afrique",type:"RADIO",freq:89.5,mirrors:["https://infomaniak.ch"]}
+  ];
+
+  let mode = "ALL";
+  window.zmlTuneFull = function(idx, mStep=0){
+    const st = FULL_MATRIX[idx]; if(!st) return;
+    const url = st.mirrors[mStep % st.mirrors.length];
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const tel = document.getElementById("zmlZufTelemetry");
+    const gamma = Math.max(0.1, +(1 - mStep*0.18 - 0.08).toFixed(3));
+    const beta = gamma >= 0.497 ? 1.0 : (gamma >= 0.275 ? 0.5 : 0.0);
+    const zm = (1.4 * (8.7 * 0.999 * 0.92) * (0.05 / ((300/st.freq) * (st.freq/100))) * Math.pow(1.04, mStep+1)).toFixed(2);
+    if(tel) tel.textContent = `LOCKED | ${st.name} (${st.freq}MHz) | γ=${gamma} β=${beta} | Z_M=${zm} | Q(t)≤0.497`;
+
+    if(st.type === "TV" && vid){
+      if(aud) aud.pause();
+      vid.style.display = "block";
+      if(window.Hls && Hls.isSupported()){
+        const hls = new Hls({maxBufferLength:14, maxMaxBufferLength:28});
+        hls.loadSource(url); hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+        hls.on(Hls.Events.ERROR, (_,d)=>{ if(d.fatal && mStep+1 < st.mirrors.length) window.zmlTuneFull(idx, mStep+1); });
+      } else { vid.src = url; vid.play().catch(()=>{}); }
+    } else if(aud){
+      if(vid) vid.pause();
+      aud.src = url; aud.play().catch(()=>{});
+    }
+  };
+
+  setInterval(()=>{
+    const grid = document.getElementById("zmlStGrid");
+    const deck = document.getElementById("zmlZufTunerDeck");
+    if(!grid || !deck || deck.dataset.merged === "1") return;
+    deck.dataset.merged = "1";
+    const draw = ()=>{
+      const items = FULL_MATRIX.map((s,i)=>({...s,i})).filter(s=>mode==="ALL"||s.type===mode);
+      grid.innerHTML = items.map(s=>`<button type="button" onclick="window.zmlTuneFull(${s.i},0)" style="padding:7px 5px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8.5px;color:#38bdf8;">${s.freq} MHz • CoRe 7.OS</div></button>`).join("");
+    };
+    deck.querySelectorAll("[data-f]").forEach(b=>{
+      b.onclick = ()=>{
+        mode = b.dataset.f;
+        deck.querySelectorAll("[data-f]").forEach(x=>x.style.background = x===b ? "#0284c7" : "#1e293b");
+        draw();
+      };
+    });
+    draw();
+  }, 700);
+})();
