@@ -26,6 +26,7 @@
       zmlRadioOpen = !zmlRadioOpen;
     }
     if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
+    if (zmlStudioOpen) setTimeout(runStudioSceneryLoop, 50);
   };
 
   window.tubeCustomRadioUrl = function () {
