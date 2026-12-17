@@ -1707,3 +1707,50 @@
     }
   }, 950);
 })();
+
+/* === ZORMELO 12-INSTRUMENT PHYSICS STUDIO EXPANSION === */
+(function(){
+  const EXTRA = [
+    ["HARP","Seperewa Harp"],["GYIL","Gyil Marimba"],["CELLO","Bowed Cello"],
+    ["FLUTE","Atenteben Flute"],["GONG","Fontomfrom Bell"],["QUARTZ","Quartz Synth"]
+  ];
+  const origNote = window.zmlPlayNote;
+  window.zmlPlayNote = function(f, lbl){
+    let inst = "CASCADE";
+    document.querySelectorAll("#zmlIR button").forEach(b=>{
+      if(b.style.background.includes("217")||b.style.background.includes("d97706")) inst = b.dataset.i;
+    });
+    if(!EXTRA.some(e=>e[0]===inst)){ if(origNote) origNote(f, lbl); return; }
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const now = ac.currentTime;
+    const tone = (fq, w, g, atk, rel, det=0)=>{
+      const o=ac.createOscillator(), fl=ac.createBiquadFilter(), ev=ac.createGain();
+      o.type=w; o.frequency.setValueAtTime(fq,now); o.detune.setValueAtTime(det,now);
+      fl.type="bandpass"; fl.frequency.setValueAtTime(fq*1.8,now); fl.Q.setValueAtTime(inst==="QUARTZ"?18:5,now);
+      ev.gain.setValueAtTime(0.001,now); ev.gain.exponentialRampToValueAtTime(g,now+atk);
+      ev.gain.exponentialRampToValueAtTime(0.0005,now+atk+rel);
+      o.connect(fl); fl.connect(ev); ev.connect(ac.destination); o.start(now); o.stop(now+atk+rel+0.03);
+    };
+    if(inst==="HARP"){ tone(f,"triangle",0.28,0.008,1.1); tone(f*2,"sine",0.14,0.005,0.7); }
+    else if(inst==="GYIL"){ tone(f,"sine",0.35,0.004,0.45); tone(f*4,"triangle",0.12,0.002,0.12); }
+    else if(inst==="CELLO"){ tone(f*0.5,"sawtooth",0.22,0.14,0.95,-4); tone(f,"sawtooth",0.18,0.14,0.95,4); }
+    else if(inst==="FLUTE"){ tone(f,"sine",0.26,0.06,0.65); tone(f*2,"sine",0.07,0.08,0.5); }
+    else if(inst==="GONG"){ tone(f*0.5,"sine",0.32,0.005,1.2); tone(f*2.41,"triangle",0.16,0.005,0.9); }
+    else if(inst==="QUARTZ"){ tone(f,"sawtooth",0.20,0.02,0.85,7); tone(f*1.5,"sine",0.18,0.02,0.85,-7); }
+    const o=document.getElementById("zmlZmReadout");
+    if(o) o.textContent=`ON | ${inst} | ${lbl} (${Math.round(f)}Hz) | Z_M Physics Active`;
+  };
+  setInterval(()=>{
+    const row = document.getElementById("zmlIR");
+    if(!row || row.children.length >= 12) return;
+    EXTRA.forEach(([id,lbl])=>{
+      const b = document.createElement("button");
+      b.type="button"; b.dataset.i=id; b.textContent=lbl;
+      b.style.cssText="padding:6px 2px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:10px;font-weight:800;";
+      b.onclick=()=>{
+        row.querySelectorAll("button").forEach(x=>x.style.background=x===b?"#d97706":"#0f172a");
+      };
+      row.appendChild(b);
+    });
+  }, 500);
+})();
