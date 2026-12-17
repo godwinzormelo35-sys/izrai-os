@@ -202,6 +202,39 @@
     if (vid) vid.srcObject = null;
   };
 
+  
+  let scanZoom = 1.0;
+  let scanTorch = false;
+  let scanConf = 94;
+
+  window.zumsSetScanZoom = function (val) {
+    scanZoom = Math.min(10, Math.max(1, Number(val) || 1));
+    const v = document.getElementById("zumsScannerVideo");
+    if (v) v.style.transform = `scale(${scanZoom.toFixed(1)})`;
+  };
+
+  window.zumsToggleScanTorch = function () {
+    scanTorch = !scanTorch;
+    try {
+      const tr = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+      if (tr && tr.applyConstraints) tr.applyConstraints({ advanced: [{ torch: scanTorch }] }).catch(() => {});
+    } catch (e) {}
+    window.renderSearchConsole();
+  };
+
+  window.zumsSaveScanToAtlas = function () {
+    if (!scanMatch) return;
+    MATTER_DB.unshift(Object.assign({}, scanMatch, {
+      isNew: true,
+      grp: "NEW_ZORMELO",
+      name: `Scanned • ${scanMatch.name}`,
+      note: `Field Scanner Lock (${scanConf}% match) • ZUF=${+(scanMatch.massU*7).toFixed(2)} • 0B Disk`
+    }));
+    tab = "DB";
+    filter = "ALL";
+    window.renderSearchConsole();
+  };
+
   window.zumsCaptureAndIdentify = function () {
     const vid = document.getElementById('zumsScannerVideo');
     let r = 210, g = 180, b = 80;
@@ -752,7 +785,7 @@ cat << 'EOF' > ~/zormelo_core7/search_only.js
       const dist = Math.hypot(r - item.rgb[0], g - item.rgb[1], b - item.rgb[2]);
       if (dist < bestD) { bestD = dist; best = item; }
     }
-    scanMatch = best; solved = solveZufMatter(best.formula); window.renderSearchConsole();
+    scanMatch = best; scanConf = Math.max(72, Math.min(99, Math.round(100 - bestDist / 4.5))); solved = solveZufMatter(best.formula); window.renderSearchConsole();
   };
 
   window.searchSolveZuf = function (preset) {
@@ -820,14 +853,20 @@ cat << 'EOF' > ~/zormelo_core7/search_only.js
               </div>
               <div style="position:absolute;top:50%;left:50%;width:64px;height:64px;transform:translate(-50%,-50%);border:2px solid #34d399;border-radius:50%;pointer-events:none;"></div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-              <button type="button" onclick="window.zumsStartScanner()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:7px;font-size:11px;font-weight:800;">▶️ Cam</button>
-              <button type="button" onclick="window.zumsCaptureAndIdentify()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:11px;font-weight:800;">📡 Scan Matter</button>
-              <button type="button" onclick="window.zumsStopScanner()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">⏹️ Stop</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:10px;color:#38bdf8;font-weight:800;">Macro 10×</span>
+              <input type="range" min="1" max="10" step="0.5" value="${scanZoom}" oninput="window.zumsSetScanZoom(this.value)" style="flex:1;accent-color:#10b981;">
+              <button type="button" onclick="window.zumsToggleScanTorch()" style="background:${scanTorch ? '#f59e0b' : '#162033'};color:${scanTorch ? '#0f172a' : '#fde68a'};border:1px solid #f59e0b;border-radius:7px;padding:3px 8px;font-size:10px;font-weight:800;">🔦</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
+              <button type="button" onclick="window.zumsStartScanner()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:800;">▶️ Cam</button>
+              <button type="button" onclick="window.zumsCaptureAndIdentify()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:800;">📡 Scan</button>
+              <button type="button" onclick="window.zumsSaveScanToAtlas()" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:800;">📌 Save</button>
+              <button type="button" onclick="window.zumsStopScanner()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:8px;padding:7px;font-size:10.5px;font-weight:700;">⏹️ Stop</button>
             </div>
             <div style="background:#070d19;border-left:4px solid ${mCol};border-radius:8px;padding:9px;">
               <div style="font-size:12.5px;font-weight:800;color:${mCol};">${scanMatch.name} (${scanMatch.formula})</div>
-              <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;margin:3px 0;">ZUF-70 Constant: ${mZuf} • Mass: ${scanMatch.massU} u</div>
+              <div style="font-size:10.5px;font-family:monospace;color:#fbbf24;margin:3px 0;">Match: ${scanConf}% • ZUF-70: ${mZuf} • Mass: ${scanMatch.massU} u</div>
               <div style="font-size:10.5px;color:#cbd5e1;">📍 ${scanMatch.community} • 📏 ${scanMatch.distance} • ⬇️ ${scanMatch.depth}</div>
             </div>
           </div>
