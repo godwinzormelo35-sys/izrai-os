@@ -438,3 +438,29 @@
     }).join("");
   };
 })();
+(function () {
+  function mountZumsFlagshipCard() {
+    if (document.getElementById("zmlStandaloneZumsTile")) return;
+    // Find the home grid by locating the "ZorMeLo Pulse" tile directly
+    const pulseCard = Array.from(document.querySelectorAll("div")).find(
+      d => d.children.length >= 2 && d.textContent && d.textContent.trim().startsWith("ZorMeLo Pulse")
+    );
+    const gridParent = pulseCard ? pulseCard.parentElement : null;
+    if (!gridParent) return;
+
+    const tile = document.createElement("div");
+    tile.id = "zmlStandaloneZumsTile";
+    tile.onclick = function () {
+      if (typeof window.openScreen === "function") window.openScreen("zums");
+      else if (typeof window.renderZumsStandalone === "function") window.renderZumsStandalone();
+    };
+    tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:12px;margin-bottom:4px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
+    tile.innerHTML = `<div>
+      <div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
+      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra &amp; South Dayi, Ghana • Dec 17, 2026</div>
+    </div>
+    <span style="background:#eab308;color:#0f172a;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Launch</span>`;
+    gridParent.insertBefore(tile, pulseCard);
+  }
+  setInterval(mountZumsFlagshipCard, 400);
+})();
