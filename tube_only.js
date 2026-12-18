@@ -1177,3 +1177,62 @@
     }
   };
 })();
+
+/* === DIRECT TV & RADIO + STUDIO RENDERER FOR ZORMELO TUBE 4-TAB SUITE === */
+(function(){
+  const STATIONS = [
+    {name:"Joy Prime TV",cat:"AFRICA",type:"TV",freq:"99.7",url:"https://mux.dev"},
+    {name:"GTV Ghana National",cat:"AFRICA",type:"TV",freq:"101.5",url:"https://mux.dev"},
+    {name:"Joy 99.7 FM Accra",cat:"AFRICA",type:"RADIO",freq:"99.7",url:"https://bbcmedia.co.uk"},
+    {name:"Citi 97.3 FM Ghana",cat:"AFRICA",type:"RADIO",freq:"97.3",url:"https://bbcmedia.co.uk"},
+    {name:"Peace 104.3 FM",cat:"AFRICA",type:"RADIO",freq:"104.3",url:"https://bbcmedia.co.uk"},
+    {name:"BBC World Service",cat:"EUROPE",type:"RADIO",freq:"94.1",url:"https://bbcmedia.co.uk"},
+    {name:"France 24 English",cat:"EUROPE",type:"TV",freq:"105.2",url:"https://mux.dev"},
+    {name:"NASA Space Live TV",cat:"USA",type:"TV",freq:"1420.4",url:"https://akamaized.net"},
+    {name:"Al Jazeera English",cat:"ASIA",type:"TV",freq:"108.0",url:"https://getaj.net"},
+    {name:"Global Sports Arena",cat:"SPORTS",type:"TV",freq:"102.8",url:"https://mux.dev"}
+  ];
+
+  window.zmlPlayDirectStation = function(idx){
+    const s = STATIONS[idx]; if(!s) return;
+    const vid = document.getElementById("zmlDirectTvVid");
+    const lbl = document.getElementById("zmlDirectTvNow");
+    if(lbl) lbl.textContent = `📡 ON AIR: ${s.name} (${s.cat} • ${s.freq} MHz • 0B Server Disk)`;
+    if(!vid) return;
+    if(window.Hls && Hls.isSupported() && s.url.includes(".m3u8")){
+      const h = new Hls(); h.loadSource(s.url); h.attachMedia(vid); h.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play());
+    } else { vid.src = s.url; vid.play().catch(()=>{}); }
+  };
+
+  window.zmlFilterDirectTv = function(cat){
+    const grid = document.getElementById("zmlDirectTvGrid");
+    if(!grid) return;
+    grid.innerHTML = STATIONS.map((s,i)=>({...s,i})).filter(s=>cat==="ALL"||s.type===cat||s.cat===cat).map(s=>`
+      <button type="button" onclick="window.zmlPlayDirectStation(${s.i})" style="padding:8px 6px;border-radius:7px;border:1px solid ${s.type==="TV"?"#38bdf8":"#10b981"};background:#0f172a;color:#fff;font-size:9.5px;font-weight:800;text-align:left;">
+        ${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8px;color:#94a3b8;margin-top:2px;">${s.cat} • ${s.freq} MHz</div>
+      </button>
+    `).join("");
+  };
+
+  const prevRender = window.renderTubeConsole;
+  window.renderTubeConsole = function(){
+    if(prevRender) prevRender();
+    const slot = document.getElementById("zmlSingleViewSlot");
+    const head = document.querySelector("#activeScreen .screen-head strong");
+    if(!slot || !head) return;
+    if(head.textContent.includes("TVRADIO")){
+      slot.innerHTML = `
+        <div style="padding:10px;background:#090d16;border:1.5px solid #38bdf8;border-radius:12px;color:#f8fafc;font-family:sans-serif;">
+          <div style="font-size:11.5px;font-weight:900;color:#38bdf8;margin-bottom:5px;">📺 CORE 7.OS LIVE TV & GLOBAL/GHANA RADIO CONSOLE</div>
+          <video id="zmlDirectTvVid" controls playsinline style="width:100%;max-height:190px;background:#000;border-radius:8px;border:1px solid #334155;margin-bottom:5px;"></video>
+          <div id="zmlDirectTvNow" style="font-size:9px;color:#34d399;margin-bottom:6px;font-weight:800;">Tap any TV or Radio station below to tune in (0B Server Disk):</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px;">
+            ${["ALL","TV","RADIO","SPORTS","AFRICA","EUROPE","USA","ASIA"].map(c=>`<button type="button" onclick="window.zmlFilterDirectTv('${c}')" style="padding:5px 2px;border-radius:5px;border:1px solid #334155;background:#0f172a;color:#38bdf8;font-size:8.5px;font-weight:900;">${c}</button>`).join("")}
+          </div>
+          <div id="zmlDirectTvGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;"></div>
+        </div>
+      `;
+      window.zmlFilterDirectTv("ALL");
+    }
+  };
+})();
