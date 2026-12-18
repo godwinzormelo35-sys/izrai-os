@@ -1853,3 +1853,88 @@
     grid.innerHTML = REAL_WORLD.map((s,i)=>`<button type="button" onclick="window.zmlTuneWorld(${i})" style="padding:7px 5px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8.5px;color:#38bdf8;">${s.zone} • ${s.freq} MHz</div></button>`).join("");
   }, 700);
 })();
+
+/* === ZORMELO UNIFIED & ORGANIZED GLOBAL TV + RADIO CONSOLE === */
+(function(){
+  const hp = "https://";
+  const ORGANIZED = [
+    // AFRICA & GHANA
+    {cat:"AFRICA",type:"TV",name:"Africanews Live TV",freq:682,url:hp+"africanews-en-hls.akamaized.net/hls/live/2016278/africanews/master.m3u8"},
+    {cat:"AFRICA",type:"TV",name:"Channels 24 Live TV",freq:706,url:hp+"channels24-hls.akamaized.net/hls/live/2031987/channels24/master.m3u8"},
+    {cat:"AFRICA",type:"RADIO",name:"BBC World Service",freq:94.5,url:hp+"stream.live.vc.bbcmedia.co.uk/bbc_world_service"},
+    {cat:"AFRICA",type:"RADIO",name:"RFI Afrique (West Africa)",freq:89.5,url:hp+"rfiafrique64k.ice.infomaniak.ch/rfiafrique-64.mp3"},
+    // EUROPE
+    {cat:"EUROPE",type:"TV",name:"DW English TV",freq:586,url:hp+"dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
+    {cat:"EUROPE",type:"TV",name:"France 24 English TV",freq:634,url:hp+"https://france24.com"},
+    {cat:"EUROPE",type:"RADIO",name:"BBC Radio 4 / Global",freq:92.5,url:hp+"stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm"},
+    // AMERICAS
+    {cat:"AMERICAS",type:"TV",name:"NASA Earth & Space TV",freq:658,url:hp+"ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8"},
+    {cat:"AMERICAS",type:"RADIO",name:"NPR World News Radio",freq:91.5,url:hp+"https://streamguys1.com"},
+    // ASIA & MIDDLE EAST
+    {cat:"ASIA",type:"TV",name:"Al Jazeera English HD",freq:610,url:hp+"live-hls-web-aje.getaj.net/AJE/index.m3u8"},
+    {cat:"ASIA",type:"TV",name:"NHK World Japan TV",freq:690,url:hp+"nhkwlive-ojp.akamaized.net/hls/live/2003459/nhkwlive-ojp-en/index.m3u8"},
+    // SPORTS & FOOTBALL
+    {cat:"SPORTS",type:"TV",name:"FIFA+ Football TV",freq:722,url:hp+"amg01796-amg01796c1-amgplt0159.playout.now3.amagi.tv/playlist/amg01796-fifaplus-fifaplus-amgplt0159/playlist.m3u8"},
+    {cat:"SPORTS",type:"TV",name:"Real Madrid TV",freq:754,url:hp+"rmtv.akamaized.net/hls/live/2043153/rmtv-en-web/master.m3u8"}
+  ];
+
+  window.zmlPlayOrg = function(idx){
+    const st = ORGANIZED[idx]; if(!st) return;
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const box = document.getElementById("zmlLiveTvRadioBox");
+    const tel = document.getElementById("zmlZufTelemetry");
+    document.querySelectorAll("video").forEach(v=>{ if(v !== vid) v.pause(); });
+    if(tel) tel.textContent = `${st.type==="TV"?"📺":"📻"} ${st.name} (${st.cat} • ${st.freq} MHz) | CoRe 7.OS`;
+    if(box) box.scrollIntoView({behavior:"smooth", block:"start"});
+    if(st.type === "TV" && vid){
+      if(aud){ aud.pause(); aud.style.display = "none"; }
+      vid.style.display = "block"; vid.style.minHeight = "210px"; vid.style.border = "2px solid #38bdf8";
+      if(window.Hls && Hls.isSupported()){
+        if(vid._hlsInstance) vid._hlsInstance.destroy();
+        const h = new Hls({maxBufferLength:16, maxMaxBufferLength:32});
+        vid._hlsInstance = h; h.loadSource(st.url); h.attachMedia(vid);
+        h.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+      } else { vid.src = st.url; vid.play().catch(()=>{}); }
+    } else if(aud){
+      if(vid){ vid.pause(); vid.style.display = "none"; }
+      aud.style.display = "block"; aud.src = st.url; aud.play().catch(()=>{});
+    }
+  };
+
+  setInterval(()=>{
+    const box = document.getElementById("zmlLiveTvRadioBox");
+    const deck = document.getElementById("zmlZufTunerDeck");
+    if(!box || !deck || deck.dataset.org === "1") return;
+    deck.dataset.org = "1";
+
+    // Hide the redundant old button grid at the bottom of zmlLiveTvRadioBox
+    Array.from(box.children).forEach(el=>{
+      if(el.id !== "zmlZufTunerDeck" && el.id !== "zmlLiveTvPlayer" && el.id !== "zmlLiveRadioPlayer" && !el.querySelector("#zmlLiveTvPlayer")){
+        if(el.querySelector("button[onclick*='zmlPlayLiveStream']")) el.style.display = "none";
+      }
+    });
+
+    const tabs = [["ALL","🌍 ALL"],["TV","📺 TV"],["RADIO","📻 RADIO"],["SPORTS","⚽ SPORTS"],["AFRICA","🇬🇭 AFRICA"],["EUROPE","🇪🇺 EUROPE"],["AMERICAS","🇺🇸 AMERICAS"],["ASIA","🌏 ASIA"]];
+    deck.innerHTML = `
+      <div style="font-size:11px;font-weight:900;color:#fbbf24;">🛰️ ZORMELO CORE 7.OS ORGANIZED TV & RADIO</div>
+      <div id="zmlZufTelemetry" style="font-size:9.5px;color:#34d399;margin:3px 0 6px;">Select any category or station below • 0B Disk</div>
+      <div id="zmlOrgTabs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px;">
+        ${tabs.map(([k,l])=>`<button type="button" data-k="${k}" style="padding:5px 2px;border-radius:5px;border:1px solid #334155;background:${k==="ALL"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:900;">${l}</button>`).join("")}
+      </div>
+      <div id="zmlOrgGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div>
+    `;
+
+    const draw = k=>{
+      const list = ORGANIZED.map((s,i)=>({...s,i})).filter(s=>k==="ALL"||s.type===k||s.cat===k);
+      document.getElementById("zmlOrgGrid").innerHTML = list.map(s=>`<button type="button" onclick="window.zmlPlayOrg(${s.i})" style="padding:7px 5px;border-radius:7px;border:1px solid ${s.type==="TV"?"#38bdf8":"#10b981"};background:#0f172a;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8.5px;color:#94a3b8;">${s.cat} • ${s.freq} MHz</div></button>`).join("");
+    };
+    deck.querySelectorAll("#zmlOrgTabs button").forEach(b=>{
+      b.onclick = ()=>{
+        deck.querySelectorAll("#zmlOrgTabs button").forEach(x=>x.style.background = x===b ? "#0284c7" : "#0f172a");
+        draw(b.dataset.k);
+      };
+    });
+    draw("ALL");
+  }, 750);
+})();
