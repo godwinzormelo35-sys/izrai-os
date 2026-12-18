@@ -1123,3 +1123,57 @@
     window.zmlSwitchTube4Tab(activeTab);
   }, 600);
 })();
+
+/* === ZORMELO TUBE ZERO-CLUSTER MASTER 4-TAB RENDERER (STUDIO | TV & RADIO | CULTURE | TUBE) === */
+(function(){
+  let curTab = "STUDIO";
+  const baseRender = window.renderTubeConsole;
+
+  window.zmlSetCleanTubeTab = function(t){
+    curTab = t;
+    window.renderTubeConsole();
+  };
+
+  window.renderTubeConsole = function(){
+    const scr = document.getElementById("activeScreen");
+    if(!scr) return;
+    if(curTab === "TUBE"){
+      if(baseRender) baseRender();
+      const head = scr.querySelector(".screen-head");
+      const nav = document.createElement("div");
+      nav.id = "zml4TabNav";
+      nav.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 8px;padding:6px;background:#050912;border:1.5px solid #38bdf8;border-radius:10px;";
+      nav.innerHTML = [["STUDIO","🎹 STUDIO"],["TVRADIO","📺 TV & RADIO"],["CULTURE","🇬🇭 CULTURE"],["TUBE","🎬 TUBE"]].map(([k,l])=>`<button type="button" onclick="window.zmlSetCleanTubeTab('${k}')" style="padding:8px 2px;border-radius:7px;border:1px solid ${k===curTab?"#38bdf8":"#334155"};background:${k===curTab?"#0284c7":"#0f172a"};color:${k===curTab?"#fff":"#94a3b8"};font-size:9.5px;font-weight:900;">${l}</button>`).join("");
+      if(head && head.parentNode) head.parentNode.insertBefore(nav, head.nextSibling);
+      else scr.prepend(nav);
+      return;
+    }
+
+    scr.style.display = "block";
+    scr.innerHTML = `
+      <div class="screen-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong>ZorMeLo Tube • ${curTab}</strong>
+        <button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="if(window.zmlStopAll)window.zmlStopAll();if(window.goHome)goHome();">◀ Back</button>
+      </div>
+      <div id="zml4TabNav" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;padding:6px;background:#050912;border:1.5px solid #38bdf8;border-radius:10px;">
+        ${[["STUDIO","🎹 STUDIO"],["TVRADIO","📺 TV & RADIO"],["CULTURE","🇬🇭 CULTURE"],["TUBE","🎬 TUBE"]].map(([k,l])=>`<button type="button" onclick="window.zmlSetCleanTubeTab('${k}')" style="padding:8px 2px;border-radius:7px;border:1px solid ${k===curTab?"#38bdf8":"#334155"};background:${k===curTab?"#0284c7":"#0f172a"};color:${k===curTab?"#fff":"#94a3b8"};font-size:9.5px;font-weight:900;">${l}</button>`).join("")}
+      </div>
+      <div id="zmlSingleViewSlot"></div>
+    `;
+    const slot = document.getElementById("zmlSingleViewSlot");
+    if(curTab === "CULTURE"){
+      slot.innerHTML = `
+        <div style="padding:12px;background:#090d16;border:1.5px solid #fcd116;border-radius:12px;color:#f8fafc;font-family:sans-serif;">
+          <div style="font-size:12.5px;font-weight:900;color:#fcd116;margin-bottom:4px;">🇬🇭 REPUBLIC OF GHANA • CULTURAL HERITAGE HUB</div>
+          <div style="font-size:9.5px;color:#34d399;margin-bottom:9px;">South Dayi • Volta Region • Accra • Traditional Acoustic & Rhythm Archive (0B Disk)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" onclick="window.zmlSetCleanTubeTab('STUDIO');setTimeout(()=>{const s=document.getElementById('zmlInstSel');if(s){s.value='DRUM';s.dispatchEvent(new Event('change'));}if(window.zmlStrikeCascade)window.zmlStrikeCascade();},120);" style="padding:10px 7px;border-radius:8px;border:1px solid #ce1126;background:#0f172a;color:#fff;font-size:10px;font-weight:800;text-align:left;">🥁 South Dayi Borborbor<div style="font-size:8.5px;color:#fcd116;margin-top:2px;">Volta Region Ensemble</div></button>
+            <button type="button" onclick="window.zmlSetCleanTubeTab('STUDIO');setTimeout(()=>{const s=document.getElementById('zmlInstSel');if(s){s.value='GONG';s.dispatchEvent(new Event('change'));}if(window.zmlStrikeCascade)window.zmlStrikeCascade();},120);" style="padding:10px 7px;border-radius:8px;border:1px solid #fcd116;background:#0f172a;color:#fff;font-size:10px;font-weight:800;text-align:left;">🔔 Ewe Agbadza & Gankogui<div style="font-size:8.5px;color:#34d399;margin-top:2px;">Royal Bell & Percussion</div></button>
+            <button type="button" onclick="window.zmlSetCleanTubeTab('STUDIO');setTimeout(()=>{const s=document.getElementById('zmlInstSel');if(s){s.value='HARP';s.dispatchEvent(new Event('change'));}if(window.zmlStrikeCascade)window.zmlStrikeCascade();},120);" style="padding:10px 7px;border-radius:8px;border:1px solid #006b3f;background:#0f172a;color:#fff;font-size:10px;font-weight:800;text-align:left;">🪕 Akan Seperewa Harp<div style="font-size:8.5px;color:#38bdf8;margin-top:2px;">Traditional String Tuning</div></button>
+            <button type="button" onclick="window.zmlSetCleanTubeTab('STUDIO');setTimeout(()=>{const s=document.getElementById('zmlInstSel');if(s){s.value='GYIL';s.dispatchEvent(new Event('change'));}if(window.zmlStrikeCascade)window.zmlStrikeCascade();},120);" style="padding:10px 7px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:10px;font-weight:800;text-align:left;">🎶 Dagara Gyil Xylophone<div style="font-size:8.5px;color:#fbbf24;margin-top:2px;">Pentatonic Marimba</div></button>
+          </div>
+        </div>
+      `;
+    }
+  };
+})();
