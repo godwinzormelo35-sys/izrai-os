@@ -137,3 +137,57 @@
     grid.parentNode.insertBefore(bar, grid);
   };
 })();
+
+/* === K/100 UNIFIED GLOBAL TV (10,000+) & GLOBAL RADIO (40,000+) LOADER (0B DISK) === */
+(function(){
+  let WORLD_MEDIA = [], wHls3 = null;
+
+  window.zmlLoadAllWorldTv = async function(btn){
+    const st = document.getElementById("zmlTvStatusOnly");
+    if(btn) btn.textContent = "⏳ K/100 Indexing...";
+    if(st) st.textContent = "📡 K/100 Engine fetching Global TV + Global & Ghana Radio into Volatile RAM (0B Disk)...";
+    try{
+      const [sRes, cRes, rRes] = await Promise.all([
+        fetch("https://github.io"),
+        fetch("https://github.io"),
+        fetch("https://radio-browser.info")
+      ]);
+      const streams = await sRes.json();
+      const channels = await cRes.json();
+      const radios = await rRes.json();
+
+      const cMap = {};
+      channels.forEach(c=>{ cMap[c.id] = {name: c.name, country: c.country || "GLOBAL", cat: (c.categories && c.categories[0]) || "TV"}; });
+
+      const tvList = streams.filter(s=>s.url && s.url.includes(".m3u8") && s.channel && cMap[s.channel]).map(s=>({
+        n: cMap[s.channel].name, c: cMap[s.channel].country, t: "TV", g: cMap[s.channel].cat.toUpperCase(), u: s.url
+      }));
+      const radList = (Array.isArray(radios) ? radios : []).filter(r=>r.url_resolved).map(r=>({
+        n: r.name.trim(), c: (r.countrycode || "GLOBAL").toUpperCase(), t: "RADIO", g: (r.tags || "RADIO").split(",")[0].toUpperCase(), u: r.url_resolved
+      }));
+
+      WORLD_MEDIA = [...tvList, ...radList].map((item, idx)=>({
+        ...item, zf: ((idx + 1) * (10 / 100) * 70).toFixed(1) // Bound to K/100 * 70
+      }));
+
+      if(btn) btn.textContent = `🌍 ${WORLD_MEDIA.length.toLocaleString()} TV+Radio Live`;
+      if(st) st.textContent = `✅ K/100 Indexed ${tvList.length.toLocaleString()} World TVs + ${radList.length.toLocaleString()} Radios • Search GH, NG, UK, US, News, Music!`;
+      window.zmlSearchAllWorldTv();
+    }catch(e){
+      if(btn) btn.textContent = "🌍 Retry World TV+Radio";
+      if(st) st.textContent = "⚠️ Check internet connection to load live global TV & Radio index.";
+    }
+  };
+
+  window.zmlSearchAllWorldTv = function(){
+    const q = (document.getElementById("zmlWorldTvSearch")?.value || "").trim().toLowerCase();
+    const grid = document.getElementById("zmlWorldTvGrid");
+    if(!grid || !WORLD_MEDIA.length) return;
+    const hits = WORLD_MEDIA.filter(x=>!q || x.n.toLowerCase().includes(q) || x.c.toLowerCase().includes(q) || x.t.toLowerCase().includes(q) || x.g.toLowerCase().includes(q)).slice(0, 32);
+    grid.innerHTML = hits.map(s=>`
+      <button type="button" onclick="window.zmlPlayGlobalStream('${s.u.replace(/'/g,"")}','${s.n.replace(/'/g,"")}','${s.c}','${s.zf}')" style="padding:7px 6px;border-radius:7px;border:1px solid ${s.t==="TV"?"#38bdf8":"#10b981"};background:#0f172a;color:#fff;font-size:9px;font-weight:800;text-align:left;">
+        ${s.t==="TV"?"📺 ":"📻 "}${s.n}<div style="font-size:7.5px;color:#fcd116;margin-top:2px;">${s.c} • ${s.t} • K/100 Z_f=${s.zf}</div>
+      </button>
+    `).join("");
+  };
+})();
