@@ -904,3 +904,60 @@
     }, 50);
   }, 600);
 })();
+
+/* === ZUMS REAL-TIME SCIENTIFIC BROADCAST TRANSMITTER (ON-AIR VOICE + LIVE FEED RELAY) === */
+(function(){
+  let onAirVoice = false, bcastCount = 0;
+
+  window.zmlToggleZumsBroadcast = function(btn){
+    onAirVoice = !onAirVoice;
+    if(btn){
+      btn.textContent = onAirVoice ? "🎙️ ON-AIR VOICE: LIVE" : "🔇 ON-AIR VOICE: OFF";
+      btn.style.background = onAirVoice ? "#dc2626" : "#1e293b";
+    }
+    if(onAirVoice && window.speechSynthesis){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance("ZorMeLo Universal Mass Spectrometer Real-Time Broadcast is now live on air from Accra, Ghana."));
+    }
+  };
+
+  window.zmlBroadcastPacket = function(cat, title, details){
+    bcastCount++;
+    const ts = new Date().toISOString().slice(11, 19) + " UTC";
+    const msg = `[ZUMS LIVE #${bcastCount} • ${ts}] ${cat}: ${title} | ${details} • Discoverer: Engineer Godwin ZorMeLo (Accra, Ghana) • 7(6.85+3.15)=70`;
+    const ticker = document.getElementById("zumsLiveBcastTicker");
+    if(ticker) ticker.textContent = msg;
+
+    // Relay live bulletin into Pulse/World volatile feed & ZML_CACHE_ENGINE Stage 7
+    if(window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.put){
+      window.ZML_CACHE_ENGINE.put("POST", `BCAST_${bcastCount}_${Date.now()}`, {broadcast: msg, ts}, 7);
+    }
+    if(onAirVoice && window.speechSynthesis){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(`ZUMS Live Alert. ${cat}. ${title}. Attributed to Engineer Godwin ZorMeLo.`));
+    }
+  };
+
+  // Hook into zumsLogResult so every scan broadcasts in real time
+  const prevLog = window.zumsLogResult;
+  window.zumsLogResult = function(cat, title, details){
+    if(prevLog) prevLog(cat, title, details);
+    window.zmlBroadcastPacket(cat, title, details);
+  };
+
+  setInterval(()=>{
+    const hub = document.getElementById("zumsRadarHub");
+    if(!hub || document.getElementById("zumsBcastBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "zumsBcastBar";
+    bar.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;";
+    bar.innerHTML = `
+      <div style="display:flex;gap:4px;margin-bottom:5px;">
+        <button type="button" onclick="window.zmlToggleZumsBroadcast(this)" style="flex:1;background:#1e293b;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:6px 4px;font-size:9.5px;font-weight:900;">🔇 ON-AIR VOICE: OFF</button>
+        <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('zumsLiveBcastTicker').textContent);this.textContent='✅ COPIED!';setTimeout(()=>this.textContent='📤 SHARE DISPATCH',1500);" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 4px;font-size:9.5px;font-weight:900;">📤 SHARE DISPATCH</button>
+      </div>
+      <div id="zumsLiveBcastTicker" style="font-size:9px;color:#fbbf24;background:#020617;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-family:monospace;">📡 [ZUMS REAL-TIME BROADCAST READY] • Ghana & Global Scientific Relay • 0B Server Disk</div>
+    `;
+    hub.appendChild(bar);
+  }, 650);
+})();
