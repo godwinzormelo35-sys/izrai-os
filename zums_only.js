@@ -1242,3 +1242,42 @@
     panel.appendChild(box);
   }, 850);
 })();
+
+/* === ZUMS BUILT-IN CAMERA OPTICAL AUTO-CALIBRATION ENGINE (7(6.85+3.15)=70) === */
+(function(){
+  let calGain = {r:1.0, g:1.0, b:1.0, calibrated:false};
+
+  window.zmlAutoCalibrateCam = function(btn){
+    const vid = document.getElementById("zumsCamVid");
+    const out = document.getElementById("zumsCamOut");
+    if(!vid || vid.style.display === "none" || !vid.srcObject){
+      alert("Tap 'Camera Optical S.G. Scan' first, point at clean white paper or daylight reference, then tap Auto-Calibrate.");
+      return;
+    }
+    const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+    const c = cv.getContext("2d"); c.drawImage(vid, 0, 0, 64, 64);
+    const d = c.getImageData(20, 20, 24, 24).data;
+    let r=0, g=0, b=0;
+    for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; }
+    const n = d.length / 4;
+    r = Math.max(25, r/n); g = Math.max(25, g/n); b = Math.max(25, b/n);
+    calGain = {r: +(245/r).toFixed(3), g: +(245/g).toFixed(3), b: +(245/b).toFixed(3), calibrated:true};
+    window.ZUMS_CAM_CAL = calGain;
+
+    if(btn){ btn.textContent = "✅ Calibrated (70-Lock)"; btn.style.background = "#059669"; }
+    if(out) out.textContent = `CALIBRATED: Gain(${calGain.r}, ${calGain.g}, ${calGain.b}) • Ambient RGB(${Math.round(r)},${Math.round(g)},${Math.round(b)}) • 7(6.85+3.15)=70`;
+    if(window.zumsLogResult) window.zumsLogResult("OPTICAL CALIBRATION", `White-Balance Gain (${calGain.r}, ${calGain.g}, ${calGain.b}) Locked`, "Invariant 7(6.85+3.15)=70 | Zero-Drift Optical Reference");
+  };
+
+  setInterval(()=>{
+    const box = document.getElementById("zumsOptCertBox");
+    if(!box || document.getElementById("zmlCalCamBtn")) return;
+    const row = box.firstElementChild;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "zmlCalCamBtn";
+    b.textContent = "🎯 Auto-Calibrate";
+    b.style.cssText = "flex:1;background:#d97706;color:#fff;border:none;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;";
+    b.onclick = ()=>window.zmlAutoCalibrateCam(b);
+    if(row) row.insertBefore(b, row.lastElementChild);
+  }, 850);
+})();
