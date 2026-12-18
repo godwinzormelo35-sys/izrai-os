@@ -1001,3 +1001,58 @@
     if(row) row.appendChild(b);
   }, 700);
 })();
+
+/* === ZUMS INTERSTELLAR MATHEMATICS BEACON (7(6.85+3.15)=70 • HYDROGEN-LINE HARMONIC) === */
+(function(){
+  const FORMULAS = [
+    ["7(6.85 + 3.15) = 70", "ZorMeLo CoRe 7.OS Realign Invariant (K=10)"],
+    ["Z_M = k(SG·PP·R)(D / L·f)·G^n", "Unified Zormelo Acoustic & Mass Resonance"],
+    ["Z_uc = 0.497 | Q(t) → 0", "Zero-Disk Volatile Ring Buffer Watermark"],
+    ["e^(iπ) + 1 = 0 | φ = 1.6180339", "Universal Euler & Golden Ratio Constant"],
+    ["f_H = 1420.405751 MHz (21 cm)", "Neutral Hydrogen Interstellar Carrier Line"]
+  ];
+  let bIdx = 0, beaconTm = null;
+
+  function pulseTone(freq){
+    try{
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0005, ac.currentTime + 0.18);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 0.19);
+    }catch(e){}
+  }
+
+  window.zmlToggleMathBeacon = function(btn){
+    if(beaconTm){
+      clearInterval(beaconTm); beaconTm = null;
+      if(btn){ btn.textContent = "🌌 MATH BEACON: OFF"; btn.style.background = "#1e1b4b"; }
+      return;
+    }
+    if(btn){ btn.textContent = "🌌 MATH BEACON: TX"; btn.style.background = "#7c3aed"; }
+    const tx = ()=>{
+      const [eq, desc] = FORMULAS[bIdx % FORMULAS.length];
+      const bin = Array.from(eq).slice(0,12).map(ch=>ch.charCodeAt(0).toString(2).padStart(8,"0")).join(" ");
+      pulseTone(bIdx % 2 === 0 ? 700 : 1000); // 70 & 1000 Hz harmonic beacon
+      if(window.zmlBroadcastPacket){
+        window.zmlBroadcastPacket("INTERSTELLAR MATH TX", `${eq} [${bin.slice(0,26)}...]`, `${desc} • South Dayi, Ghana`);
+      }
+      bIdx++;
+    };
+    tx();
+    beaconTm = setInterval(tx, 4200);
+  };
+
+  setInterval(()=>{
+    const bar = document.getElementById("zumsBcastBar");
+    if(!bar || document.getElementById("zmlMathBeaconBtn")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "zmlMathBeaconBtn";
+    b.textContent = "🌌 MATH BEACON: OFF";
+    b.style.cssText = "width:100%;margin-top:4px;background:#1e1b4b;color:#e9d5ff;border:1px solid #a855f7;border-radius:6px;padding:6px;font-size:9.5px;font-weight:900;";
+    b.onclick = ()=>window.zmlToggleMathBeacon(b);
+    bar.appendChild(b);
+  }, 750);
+})();
