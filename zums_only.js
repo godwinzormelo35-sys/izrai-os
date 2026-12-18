@@ -819,3 +819,88 @@
     };
   }, 750);
 })();
+
+/* === ZUMS REAL-TIME PLANETARY-ATMOSPHERE-SPACE RADAR CANVAS & EARLY WARNING HUB === */
+(function(){
+  let sweep = 0, blips = [
+    {ring:0.28,ang:0.8,lbl:"Earth Core Fe4H3+",isNew:true,lvl:"WATCH"},
+    {ring:0.56,ang:2.4,lbl:"Atmo Zenith N3H4+",isNew:true,lvl:"ADVISORY"},
+    {ring:0.84,ang:4.2,lbl:"Space Magnetar Z126+",isNew:true,lvl:"ALERT"}
+  ];
+
+  // Hook every ZUMS scan into the Live Radar Canvas & Early Warning Strip
+  const prevLog = window.zumsLogResult;
+  window.zumsLogResult = function(cat, title, details){
+    if(prevLog) prevLog(cat, title, details);
+    const c = String(cat).toUpperCase();
+    const ring = c.includes("EARTH") ? 0.28 : (c.includes("ATMO") ? 0.56 : 0.84);
+    const isNew = c.includes("NEW");
+    blips.unshift({ring, ang: sweep % (Math.PI*2), lbl: title.slice(0,28), isNew, lvl: isNew ? "ALERT" : "NOMINAL"});
+    if(blips.length > 14) blips.pop();
+
+    const ewEarth = document.getElementById("zumsEwEarth");
+    const ewAtmo = document.getElementById("zumsEwAtmo");
+    const ewSpace = document.getElementById("zumsEwSpace");
+    const liveFeed = document.getElementById("zumsLiveTelStream");
+    if(ring === 0.28 && ewEarth) ewEarth.textContent = `🌍 EARTH RADAR: ${isNew?"⚠️ ANOMALY":"✅ NOMINAL"} (${title.slice(0,22)})`;
+    if(ring === 0.56 && ewAtmo) ewAtmo.textContent = `🌬️ ATMO RADAR: ${isNew?"⚠️ SURGE":"✅ CLEAR"} (${title.slice(0,22)})`;
+    if(ring === 0.84 && ewSpace) ewSpace.textContent = `🛰️ SPACE RADAR: ${isNew?"🚨 FLUX":"✅ STABLE"} (${title.slice(0,22)})`;
+    if(liveFeed) liveFeed.textContent = `[LIVE K=10 • 7(6.85+3.15)=70] ${cat} → ${title} | ${details}`;
+  };
+
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsRadarHub")) return;
+
+    const hub = document.createElement("div");
+    hub.id = "zumsRadarHub";
+    hub.style.cssText = "background:#050912;border:1.5px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
+    hub.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:10.5px;font-weight:900;color:#38bdf8;">📡 LIVE EARTH • ATMOSPHERE • SPACE EARLY WARNING RADAR</span>
+        <span style="font-size:8.5px;color:#34d399;font-weight:800;">0B DISK • K=10</span>
+      </div>
+      <canvas id="zumsLiveRadarCanvas" width="320" height="170" style="width:100%;height:165px;background:#020617;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:6px;"></canvas>
+      <div style="display:grid;grid-template-columns:1fr;gap:3px;margin-bottom:6px;font-size:9.5px;font-weight:800;">
+        <div id="zumsEwEarth" style="padding:4px 7px;border-radius:5px;background:#0f172a;border-left:3px solid #f59e0b;color:#fde68a;">🌍 EARTH RADAR: ✅ ACTIVE • Crust-to-Core Geodynamo Telemetry</div>
+        <div id="zumsEwAtmo" style="padding:4px 7px;border-radius:5px;background:#0f172a;border-left:3px solid #38bdf8;color:#bae6fd;">🌬️ ATMO RADAR: ✅ ACTIVE • Troposphere-to-Ionosphere Zenith Scan</div>
+        <div id="zumsEwSpace" style="padding:4px 7px;border-radius:5px;background:#0f172a;border-left:3px solid #a855f7;color:#e9d5ff;">🛰️ SPACE RADAR: ✅ ACTIVE • Deep-Cosmos & Solar Wind Early Warning</div>
+      </div>
+      <div id="zumsLiveTelStream" style="font-size:9px;color:#34d399;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:5px 7px;font-family:monospace;">[TELEMETRY STREAM] Ready • Sweeping Earth (Inner), Atmosphere (Mid), Space (Outer) • 7(6.85+3.15)=70</div>
+    `;
+    const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
+    if(anchor && anchor.nextSibling) scr.insertBefore(hub, anchor.nextSibling);
+    else scr.insertBefore(hub, scr.firstChild);
+
+    const cv = document.getElementById("zumsLiveRadarCanvas");
+    const c = cv.getContext("2d");
+    setInterval(()=>{
+      const w = cv.width, h = cv.height, cx = w/2, cy = h/2, maxR = Math.min(cx,cy) - 10;
+      c.fillStyle = "rgba(2, 6, 23, 0.28)";
+      c.fillRect(0, 0, w, h);
+
+      // Draw 3 concentric orbital rings: Earth (0.33), Atmosphere (0.66), Space (1.0)
+      [[0.33,"#f59e0b","EARTH"],[0.66,"#38bdf8","ATMO"],[1.0,"#a855f7","SPACE"]].forEach(([r,col,tag])=>{
+        c.strokeStyle = col + "66"; c.lineWidth = 1;
+        c.beginPath(); c.arc(cx, cy, maxR*r, 0, Math.PI*2); c.stroke();
+        c.fillStyle = col; c.font = "bold 7.5px sans-serif";
+        c.fillText(tag, cx + 3, cy - maxR*r + 9);
+      });
+
+      // Crosshairs & Rotating Radar Sweep Beam
+      c.strokeStyle = "#1e293b"; c.beginPath(); c.moveTo(cx-maxR,cy); c.lineTo(cx+maxR,cy); c.moveTo(cx,cy-maxR); c.lineTo(cx,cy+maxR); c.stroke();
+      c.strokeStyle = "#38bdf8"; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(sweep)*maxR, cy + Math.sin(sweep)*maxR); c.stroke();
+
+      // Plot live scan blips (Pulsating Blue for New Discoveries by Godwin ZorMeLo)
+      blips.forEach((b, i)=>{
+        const bx = cx + Math.cos(b.ang)*(maxR*b.ring), by = cy + Math.sin(b.ang)*(maxR*b.ring);
+        const pulse = b.isNew ? 3.5 + Math.sin(Date.now()*0.008 + i)*1.8 : 2.8;
+        c.fillStyle = b.isNew ? "#38bdf8" : "#fbbf24";
+        c.beginPath(); c.arc(bx, by, pulse, 0, Math.PI*2); c.fill();
+        if(i < 3){ c.fillStyle = "#e2e8f0"; c.font = "7.5px sans-serif"; c.fillText(b.lbl, bx + 5, by + 3); }
+      });
+      sweep += 0.05;
+    }, 50);
+  }, 600);
+})();
