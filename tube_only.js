@@ -1378,3 +1378,60 @@
     `;
   };
 })();
+
+/* === INTERNATIONAL GLOBAL CULTURE & WORLD HERITAGE CENTER FOR EVERYONE (0B DISK) === */
+(function(){
+  const GLOBAL_CULTURE = [
+    {title:"Hogbetsotso, Homowo & Kente Heritage",region:"AFRICA",origin:"Ghana & West Africa",tag:"FESTIVAL & CRAFT",desc:"Celebrations of peace, harvest thanksgiving, Sankofa wisdom, and symbolic handwoven Kente textiles."},
+    {title:"Maasai & East African Oral Heritage",region:"AFRICA",origin:"Kenya & Tanzania",tag:"LIVING TRADITION",desc:"Communal storytelling, beadwork symbolism, and pastoral stewardship across East Africa."},
+    {title:"Lunar New Year & Silk Road Heritage",region:"ASIA",origin:"China & East Asia",tag:"GLOBAL FESTIVAL",desc:"Family reunion traditions, calligraphy, lantern festivals, and ancient Silk Road cultural exchange."},
+    {title:"Diwali Festival of Lights & Classical Arts",region:"ASIA",origin:"India & South Asia",tag:"HERITAGE & LIGHT",desc:"Celebration of knowledge, light over darkness, rangoli art, and classical storytelling."},
+    {title:"Mediterranean & European Folk Heritage",region:"EUROPE",origin:"Europe & Mediterranean",tag:"WORLD ARCHIVE",desc:"Renaissance craftsmanship, classical architecture, harvest festivals, and regional folklore."},
+    {title:"Andean Inti Raymi & Indigenous Heritage",region:"AMERICAS",origin:"Peru, Brazil & Americas",tag:"SOLSTICE & ROOTS",desc:"Ancestral astronomical festivals, woven textiles, and indigenous ecological stewardship."},
+    {title:"Polynesian Wayfinding & Maori Traditions",region:"OCEANIA",origin:"New Zealand & Pacific",tag:"OCEAN HERITAGE",desc:"Celestial ocean navigation, Haka ceremonial greetings, and Pacific island hospitality."}
+  ];
+
+  window.zmlFilterGlobalCulture = function(reg){
+    const grid = document.getElementById("zmlGlobalCultGrid");
+    if(!grid) return;
+    grid.innerHTML = GLOBAL_CULTURE.filter(c=>reg==="ALL"||c.region===reg).map(h=>`
+      <div style="padding:9px;border-radius:9px;border:1px solid #334155;background:#090d16;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div>
+          <div style="font-size:10.5px;font-weight:900;color:#fcd116;">${h.title}</div>
+          <div style="font-size:8.5px;color:#34d399;font-weight:800;">${h.region} • ${h.origin} • ${h.tag}</div>
+          <div style="font-size:8.5px;color:#cbd5e1;margin-top:2px;">${h.desc}</div>
+        </div>
+        <button type="button" onclick="const msg='${h.title} (${h.origin}). ${h.desc}';document.getElementById('zmlCultReadOut').textContent='🌍 '+msg;if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg));}" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:8.5px;font-weight:900;white-space:nowrap;">🔊 Story</button>
+      </div>
+    `).join("");
+  };
+
+  const prevRender = window.renderTubeConsole;
+  window.renderTubeConsole = function(){
+    if(prevRender) prevRender();
+    const scr  = document.getElementById("activeScreen");
+    const head = scr && scr.querySelector(".screen-head strong");
+    if(!scr || !head || !head.textContent.includes("CULTURE")) return;
+
+    scr.innerHTML = `
+      <div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#38bdf8;">🌍 INTERNATIONAL GLOBAL CULTURE CENTER</div>
+            <div style="font-size:9px;color:#34d399;">World Heritage • Festivals • Traditions for Everyone • 0B Disk</div>
+          </div>
+          <button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;">
+          ${[["STUDIO","🎹 STUDIO"],["TVRADIO","📺 TV & RADIO"],["CULTURE","🌍 CULTURE"],["TUBE","🎬 TUBE"]].map(([k,l])=>`<button type="button" onclick="window.zmlSetCleanTubeTab('${k}');" style="padding:7px 2px;border-radius:6px;border:1px solid ${k==="CULTURE"?"#38bdf8":"#334155"};background:${k==="CULTURE"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:900;">${l}</button>`).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:7px;">
+          ${["ALL","AFRICA","ASIA","EUROPE","AMERICAS","OCEANIA"].map(r=>`<button type="button" onclick="window.zmlFilterGlobalCulture('${r}')" style="padding:5px 2px;border-radius:5px;border:1px solid #334155;background:#0f172a;color:#fcd116;font-size:8.5px;font-weight:900;">${r}</button>`).join("")}
+        </div>
+        <div id="zmlCultReadOut" style="font-size:9.5px;color:#38bdf8;background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:7px 8px;margin-bottom:8px;">Explore global traditions across Africa, Asia, Europe, Americas & Oceania:</div>
+        <div id="zmlGlobalCultGrid" style="display:grid;grid-template-columns:1fr;gap:6px;"></div>
+      </div>
+    `;
+    window.zmlFilterGlobalCulture("ALL");
+  };
+})();
