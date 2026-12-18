@@ -153,9 +153,9 @@
       return;
     }
     try {
-      camRecStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      window.zmlCamFacing = window.zmlCamFacing || 'environment'; camRecStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: window.zmlCamFacing }, width: { ideal: 1920, min: 1280 }, height: { ideal: 1080, min: 720 }, frameRate: { ideal: 30, max: 60 } }, audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 } });
       camChunks = [];
-      camRecorder = new MediaRecorder(camRecStream);
+      const hdMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm'; camRecorder = new MediaRecorder(camRecStream, { mimeType: hdMime, videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 });
       camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
       camRecorder.onstop = () => {
         const blob = new Blob(camChunks, { type: 'video/webm' });
@@ -701,3 +701,5 @@
     };
   }
 })();
+
+window.zmlFlipStreamCam = function(btn){ window.zmlCamFacing = (window.zmlCamFacing === 'environment') ? 'user' : 'environment'; if(btn) btn.textContent = window.zmlCamFacing === 'environment' ? '📷 Rear 1080p' : '🤳 Front 1080p'; };
