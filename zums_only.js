@@ -561,7 +561,7 @@
         <button type="button" onclick="window.zmlRunMzScan()" style="width:100%;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;">⚡ Run Live m/z Ion Spectrum Scan</button>
       `;
       const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
-      if(anchor && anchor.nextSibling) scr.insertBefore(box, anchor.nextSibling);
+      if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling); else scr.appendChild(box);
       else scr.appendChild(box);
     }
   }, 500);
@@ -647,7 +647,7 @@
         <div id="zumsSpaceList"></div>
       `;
       const target = document.getElementById("zumsMzBox") || scr.firstElementChild;
-      if(target && target.nextSibling) scr.insertBefore(box, target.nextSibling);
+      if(target && target.nextSibling) if(target && target.parentNode) target.parentNode.insertBefore(box, target.nextSibling); else scr.appendChild(box);
       else scr.appendChild(box);
       window.zmlRunSpaceScan();
     }
@@ -869,7 +869,7 @@
       <div id="zumsLiveTelStream" style="font-size:9px;color:#34d399;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:5px 7px;font-family:monospace;">[TELEMETRY STREAM] Ready • Sweeping Earth (Inner), Atmosphere (Mid), Space (Outer) • 7(6.85+3.15)=70</div>
     `;
     const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
-    if(anchor && anchor.nextSibling) scr.insertBefore(hub, anchor.nextSibling);
+    if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(hub, anchor.nextSibling); else scr.appendChild(hub);
     else scr.insertBefore(hub, scr.firstChild);
 
     const cv = document.getElementById("zumsLiveRadarCanvas");
@@ -1125,7 +1125,7 @@
       <div id="zumsSgDbOut"></div>
     `;
     const anchor = document.getElementById("zumsSpaceBox") || scr.firstElementChild;
-    if(anchor && anchor.nextSibling) scr.insertBefore(p, anchor.nextSibling);
+    if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(p, anchor.nextSibling); else scr.appendChild(p);
     else scr.appendChild(p);
     document.getElementById("zumsSgQuery").oninput = window.zmlSearchSgDb;
     window.zmlSearchSgDb();
@@ -1550,7 +1550,7 @@
       <div id="zumsScholarPassOut"></div>
     `;
     const anchor = document.getElementById("zumsRadarHub") || scr.firstElementChild;
-    if(anchor) scr.insertBefore(pav, anchor);
+    if(anchor) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(pav, anchor); else scr.prepend(pav);
     else scr.insertBefore(pav, scr.firstChild);
     window.zmlScholarTourStep(0, false);
   }, 850);
@@ -1667,7 +1667,7 @@
       <div id="k100CalcOut" style="font-size:9px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;"></div>
     `;
     const anchor = document.getElementById("zumsMasterSgPanel") || scr.firstElementChild;
-    if(anchor) scr.insertBefore(box, anchor);
+    if(anchor) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor); else scr.appendChild(box);
     else scr.appendChild(box);
     window.zmlSolveK100Field();
   }, 900);
