@@ -1172,3 +1172,73 @@
     panel.appendChild(box);
   }, 800);
 })();
+
+/* === ZUMS PHONE CAMERA OPTICAL S.G. SCANNER & DISCOVERY CERTIFICATE EXPORTER === */
+(function(){
+  let camStream = null;
+
+  window.zmlToggleZumsCam = async function(btn){
+    const vid = document.getElementById("zumsCamVid");
+    if(camStream){
+      camStream.getTracks().forEach(t=>t.stop()); camStream = null;
+      if(vid) vid.style.display = "none";
+      if(btn){ btn.textContent = "📷 Camera Optical S.G. Scan"; btn.style.background = "#0f172a"; }
+      return;
+    }
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+      if(vid){ vid.srcObject = camStream; vid.style.display = "block"; }
+      if(btn){ btn.textContent = "📸 Capture & Measure S.G."; btn.style.background = "#059669"; }
+      btn.onclick = ()=>{
+        const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+        const c = cv.getContext("2d"); c.drawImage(vid, 0, 0, 64, 64);
+        const d = c.getImageData(24, 24, 16, 16).data;
+        let r=0,g=0,b=0;
+        for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; }
+        const n = d.length/4; r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
+        const estSg = +(1.15 + ((r*0.5 + g*0.3 + b*0.2)/255)*18.2).toFixed(2);
+        const inp = document.getElementById("zumsUnknownSgIn");
+        if(inp) inp.value = estSg;
+        if(window.zmlSolveUnknownSg) window.zmlSolveUnknownSg();
+        const out = document.getElementById("zumsCamOut");
+        if(out) out.textContent = `Optical RGB(${r},${g},${b}) -> Est. S.G. = ${estSg} | Bound to 7(6.85+3.15)=70`;
+      };
+    }catch(e){ alert("Allow Camera permission for Optical S.G. scanning."); }
+  };
+
+  window.zmlExportZumsCert = function(){
+    const ticker = document.getElementById("zumsLiveBcastTicker")?.textContent || "ZUMS Discovery Record";
+    const dt = new Date().toUTCString();
+    const html = `<html><body style="font-family:sans-serif;background:#020617;color:#f8fafc;padding:24px;border:4px solid #38bdf8;">
+      <h1 style="color:#38bdf8;margin:0;">ZORMELO UNIVERSAL MASS SPECTROMETER (ZUMS)</h1>
+      <h3 style="color:#fbbf24;margin-top:4px;">Official Scientific Telemetry & Discovery Certificate • 7(6.85 + 3.15) = 70</h3>
+      <hr style="border-color:#334155;">
+      <p><b>Principal Investigator:</b> Engineer Godwin ZorMeLo (South Dayi / Accra, Ghana)</p>
+      <p><b>Engine Architecture:</b> ZorMeLo CoRe 7.OS • ZML_CACHE_ENGINE (K=10 • Z_uc=0.497 • 0B Server Disk)</p>
+      <p><b>Timestamp:</b> ${dt}</p>
+      <div style="background:#0f172a;padding:14px;border-left:4px solid #38bdf8;margin:14px 0;font-family:monospace;">${ticker}</div>
+      <p style="font-size:12px;color:#94a3b8;">Verified via Unified Zormelo Equation Z_M = k(SG·PP·R)(D/L·f)G^n.</p>
+    </body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+    a.download = `ZUMS_Discovery_Certificate_${Date.now()}.html`;
+    a.click();
+  };
+
+  setInterval(()=>{
+    const panel = document.getElementById("zumsMasterSgPanel");
+    if(!panel || document.getElementById("zumsOptCertBox")) return;
+    const box = document.createElement("div");
+    box.id = "zumsOptCertBox";
+    box.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
+    box.innerHTML = `
+      <div style="display:flex;gap:5px;margin-bottom:5px;">
+        <button type="button" onclick="window.zmlToggleZumsCam(this)" style="flex:1;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;">📷 Camera Optical S.G. Scan</button>
+        <button type="button" onclick="window.zmlExportZumsCert()" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;">📄 Export Certificate</button>
+      </div>
+      <video id="zumsCamVid" autoplay playsinline muted style="display:none;width:100%;max-height:150px;object-fit:cover;border-radius:7px;border:1px solid #38bdf8;margin-bottom:4px;"></video>
+      <div id="zumsCamOut" style="font-size:9px;color:#34d399;font-family:monospace;"></div>
+    `;
+    panel.appendChild(box);
+  }, 850);
+})();
