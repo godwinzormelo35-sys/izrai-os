@@ -250,7 +250,7 @@
         </style>
 
         <!-- Full-Viewport Vertical Creator Stage -->
-        <div id="stStageShell" style="position:relative;width:100%;height:calc(100dvh - 96px);min-height:490px;max-height:790px;background:radial-gradient(circle at 30% 20%,#0f2942 0%,#050914 80%);border-radius:16px;overflow:hidden;border:1px solid #1e293b;user-select:none;">
+        <div id="stStageShell" style="position:relative;width:100%;height:calc(100dvh - 14px);min-height:300px;max-height:100dvh;box-sizing:border-box;background:radial-gradient(circle at 30% 20%,#0f2942 0%,#050914 80%);border-radius:16px;overflow:hidden;border:1px solid #1e293b;user-select:none;">
 
           <!-- Full-Fit Video Layer -->
           ${cur.src ? `
