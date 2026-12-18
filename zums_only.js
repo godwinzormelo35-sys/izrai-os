@@ -1,3 +1,18 @@
+/* === ZUMS ZERO-IDLE-CPU & ZERO-JUNK GATE (0B SERVER DISK) === */
+(function(){
+  const rawSetInt = window.setInterval;
+  window.setInterval = function(fn, ms){
+    if(typeof fn === "function" && ms >= 400 && ms <= 1500){
+      const wrapped = function(){
+        const scr = document.getElementById("activeScreen");
+        if(!scr || !scr.innerHTML.includes("zumsSgDbOut")) return;
+        return fn.apply(this, arguments);
+      };
+      return rawSetInt.call(window, wrapped, ms);
+    }
+    return rawSetInt.apply(window, arguments);
+  };
+})();
 (function () {
   "use strict";
   const K = 10;
