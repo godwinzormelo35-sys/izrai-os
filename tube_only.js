@@ -1754,3 +1754,36 @@
     });
   }, 500);
 })();
+
+/* === ZORMELO UI POLISH: FORCE DROPDOWN, FIX SACRED CLIP, HLS TUBE VIDEO === */
+(function(){
+  setInterval(()=>{
+    // 1. Force-collapse the 15 scenery buttons so only the compact dropdown row shows
+    const sBar = document.getElementById("zmlStageBar");
+    const sSel = document.getElementById("zmlSceneSelect");
+    if(sBar && sSel){
+      sBar.querySelectorAll("button").forEach(b=>b.style.setProperty("display","none","important"));
+      sBar.style.setProperty("display","grid","important");
+      sBar.style.setProperty("grid-template-columns","1fr 1fr","important");
+    }
+
+    // 2. Fix SACRED button clipping on mobile by switching mood row to 2x2 grid
+    const mRow = document.getElementById("zmlMoodRow");
+    if(mRow && mRow.dataset.fixed !== "1"){
+      mRow.dataset.fixed = "1";
+      mRow.style.gridTemplateColumns = "1fr 1fr";
+    }
+
+    // 3. Auto-attach Hls.js to any <video> element playing a .m3u8 stream
+    document.querySelectorAll("video").forEach(v=>{
+      const src = v.currentSrc || v.getAttribute("src") || "";
+      if(src.includes(".m3u8") && v.dataset.hlsBound !== src && window.Hls && Hls.isSupported()){
+        v.dataset.hlsBound = src;
+        const hls = new Hls({maxBufferLength:14, maxMaxBufferLength:28});
+        hls.loadSource(src);
+        hls.attachMedia(v);
+        hls.on(Hls.Events.MANIFEST_PARSED, ()=>v.play().catch(()=>{}));
+      }
+    });
+  }, 600);
+})();
