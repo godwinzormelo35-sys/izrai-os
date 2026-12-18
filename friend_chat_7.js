@@ -49,3 +49,12 @@
   }, 600);
   if(new URLSearchParams(location.search).get("chat")) setTimeout(window.zmlOpenFriendChat, 700);
 })();
+window.zmlCopyChatInvite = async function(){
+  const r = (document.getElementById("zmlChatRoomIn")?.value || "GHANA70").trim().toUpperCase();
+  const u = location.origin + location.pathname + "?chat=" + encodeURIComponent(r);
+  try{ if(navigator.clipboard) await navigator.clipboard.writeText(u); }catch(e){}
+  if(navigator.share){
+    try{ await navigator.share({ title: "ZorMeLo Live Friend Chat", text: "Join my live chat room (" + r + ") on ZorMeLo CoRe 7.OS:", url: u }); return; }catch(e){}
+  }
+  alert("📲 Invite Link Copied!\nSend to friend:\n" + u + "\nRoom: " + r);
+};
