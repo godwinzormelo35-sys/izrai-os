@@ -123,3 +123,23 @@
     scr.innerHTML = `<div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><div><div style="font-size:13px;font-weight:900;color:#38bdf8;">🎬 ZORMELO TUBE BROADCAST</div><div style="font-size:9px;color:#34d399;">Public Video Stream Deck • 7(6.85+3.15)=70 • 0B Disk</div></div><button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div>${navHtml()}<video controls playsinline src="${U_MUX}" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1px solid #334155;margin-bottom:6px;display:block;"></video><div style="font-size:9.5px;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:7px;">Clean Tube Video Stage • Switch above to 🎹 Studio, 📺 TV & Radio, or 🌍 Culture (0B Server Disk)</div></div>`;
   };
 })();
+
+/* === DIRECT OPENSCREEN & DOM ROUTER FOR ZORMELO TUBE 4-PAGE CONSOLE === */
+(function(){
+  window.SCREENS = window.SCREENS || {};
+  window.SCREENS.tube = { title: "🎬 ZorMeLo Tube", html: "" };
+  const prevOpen = window.openScreen;
+  window.openScreen = function(k){
+    if(typeof prevOpen === "function") prevOpen.apply(this, arguments);
+    if(k === "tube" && typeof window.renderTubeConsole === "function"){
+      setTimeout(window.renderTubeConsole, 10);
+    }
+  };
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest ? e.target.closest("button, [onclick]") : null;
+    const oc = btn ? (btn.getAttribute("onclick") || "") : "";
+    if(oc.includes("openScreen") && oc.includes("tube") && typeof window.renderTubeConsole === "function"){
+      setTimeout(window.renderTubeConsole, 25);
+    }
+  }, true);
+})();
