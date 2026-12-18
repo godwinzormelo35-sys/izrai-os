@@ -569,3 +569,71 @@
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   else document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
 })();
+
+/* === ZORMELO UNIFIED PROFILE PICTURE SYNC & STAGE-7 LOCK (0B SERVER DISK) === */
+(function(){
+  window.zmlApplyUniversalAvatar = function(dataUrl){
+    if(!dataUrl) return;
+    try{
+      if(typeof profAvatarUrl !== "undefined") profAvatarUrl = dataUrl;
+      if(typeof userProfile === "object" && userProfile){
+        userProfile.avatar = dataUrl;
+        userProfile.photo  = dataUrl;
+        userProfile.pic    = dataUrl;
+      }
+      const prev = JSON.parse(localStorage.getItem("ZML_PROFILE_CACHE") || "{}");
+      prev.avatar = prev.photo = prev.pic = dataUrl;
+      localStorage.setItem("ZML_PROFILE_CACHE", JSON.stringify(prev));
+      if(window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.put){
+        window.ZML_CACHE_ENGINE.put("PROFILE", "OPERATOR_AVATAR_STAGE7", {avatar: dataUrl}, 7);
+      }
+    }catch(e){}
+    ["homeAvatar","profAvatarWrap"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
+    });
+    const wAv = document.getElementById("worldOpAv");
+    if(wAv) wAv.src = dataUrl;
+    if(typeof renderProfAvatar === "function") renderProfAvatar();
+    if(typeof syncDirectAvatar === "function") syncDirectAvatar();
+    if(typeof syncStAvatar === "function") syncStAvatar();
+    if(typeof syncTubeAvatar === "function") syncTubeAvatar();
+  };
+
+  // Hook file uploads & camera captures automatically + restore from Stage 7
+  const origWorldSet = window.worldSetAvatar;
+  window.worldSetAvatar = function(file){
+    if(origWorldSet) origWorldSet(file);
+    if(!file) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const c = document.createElement("canvas"); c.width = 240; c.height = 240;
+        c.getContext("2d").drawImage(img, 0, 0, 240, 240);
+        window.zmlApplyUniversalAvatar(c.toDataURL("image/webp", 0.85));
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  };
+
+  setInterval(()=>{
+    // Restore avatar from Stage 7 or ZML_PROFILE_CACHE whenever home/profile renders
+    let saved = "";
+    try{
+      const stg7 = window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.get && window.ZML_CACHE_ENGINE.get("OPERATOR_AVATAR_STAGE7");
+      if(stg7 && stg7.avatar) saved = stg7.avatar;
+      if(!saved){
+        const c = JSON.parse(localStorage.getItem("ZML_PROFILE_CACHE") || "{}");
+        saved = c.avatar || c.photo || c.pic || "";
+      }
+    }catch(e){}
+    if(saved){
+      const ha = document.getElementById("homeAvatar");
+      if(ha && !ha.querySelector("img")) window.zmlApplyUniversalAvatar(saved);
+      const pw = document.getElementById("profAvatarWrap");
+      if(pw && !pw.querySelector("img")) window.zmlApplyUniversalAvatar(saved);
+    }
+  }, 700);
+})();
