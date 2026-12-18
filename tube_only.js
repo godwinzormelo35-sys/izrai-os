@@ -1236,3 +1236,53 @@
     }
   };
 })();
+
+/* === FULL-PAGE INDEPENDENT TV & RADIO CONSOLE (GHANA + GLOBAL • 0B DISK) === */
+(function(){
+  window.zmlAddCustomIndStation = function(){
+    const name = (document.getElementById("zmlIndNameIn")?.value || "").trim();
+    const url  = (document.getElementById("zmlIndUrlIn")?.value  || "").trim();
+    const type = document.getElementById("zmlIndTypeIn")?.value || "TV";
+    if(!name || !url){ alert("Enter Station Name and Stream URL (.m3u8 or .mp3)"); return; }
+    const list = window.ZML_INDEPENDENT_STATIONS || [];
+    list.unshift({id:"custom_"+Date.now(), name, cat:"AFRICA", type, freq:"LIVE", url});
+    window.zmlFilterDirectTv("ALL");
+    window.zmlPlayDirectStation(0);
+  };
+
+  const prevRender = window.renderTubeConsole;
+  window.renderTubeConsole = function(){
+    if(prevRender) prevRender();
+    const scr  = document.getElementById("activeScreen");
+    const head = scr && scr.querySelector(".screen-head strong");
+    if(!scr || !head || !head.textContent.includes("TVRADIO")) return;
+
+    scr.innerHTML = `
+      <div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#38bdf8;">📺 ZORMELO INDEPENDENT TV & RADIO</div>
+            <div style="font-size:9px;color:#34d399;">🇬🇭 Ghana & Global Broadcast Hub • 16+ Independent Channels • 0B Disk</div>
+          </div>
+          <button type="button" onclick="window.zmlStopIndependentTv();window.zmlSetCleanTubeTab('STUDIO');" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
+        </div>
+        <video id="zmlDirectTvVid" controls playsinline style="width:100%;height:215px;background:#000;border-radius:9px;border:1.5px solid #334155;margin-bottom:6px;display:block;"></video>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;background:#0f172a;padding:6px 8px;border-radius:7px;border:1px solid #1e293b;">
+          <div id="zmlDirectTvNow" style="font-size:9.5px;color:#fcd116;font-weight:800;">Select any independent TV or Radio channel below:</div>
+          <button type="button" onclick="window.zmlStopIndependentTv()" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 9px;font-size:9px;font-weight:900;white-space:nowrap;">⏹ Stop</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;">
+          ${["ALL","TV","RADIO","SPORTS","AFRICA","EUROPE","USA","ASIA"].map(c=>`<button type="button" onclick="window.zmlFilterDirectTv('${c}')" style="padding:6px 2px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#38bdf8;font-size:9px;font-weight:900;">${c}</button>`).join("")}
+        </div>
+        <div id="zmlDirectTvGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;"></div>
+        <div style="padding-top:8px;border-top:1px solid #1e293b;display:grid;grid-template-columns:1fr 1fr auto auto;gap:4px;">
+          <input id="zmlIndNameIn" type="text" placeholder="Station Name..." style="background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;">
+          <input id="zmlIndUrlIn" type="text" placeholder="Stream URL (.m3u8/.mp3)..." style="background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;">
+          <select id="zmlIndTypeIn" style="background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;"><option value="TV">TV</option><option value="RADIO">RADIO</option></select>
+          <button type="button" onclick="window.zmlAddCustomIndStation()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:900;">+ Add</button>
+        </div>
+      </div>
+    `;
+    window.zmlFilterDirectTv("ALL");
+  };
+})();
