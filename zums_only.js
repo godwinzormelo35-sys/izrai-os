@@ -1320,3 +1320,63 @@
     };
   }, 900);
 })();
+
+/* === ZUMS STUDENT COSMIC PHYSICS & SCALE INVARIANCE CLASSROOM (0B DISK) === */
+(function(){
+  const LY = 9.46073e15, C = 299792458, FHZ = 1420.405751e6;
+  const SHELLS = [
+    ["01. South Dayi -> Accra (Ghana)", 135e3],
+    ["02. Low Earth Orbit (ISS)", 408e3],
+    ["03. Geostationary Satellites", 35786e3],
+    ["04. Lunar Orbit (Moon)", 384400e3],
+    ["05. Mars & Inner Solar System", 2.25e11],
+    ["06. Voyager 1 (Interstellar Edge)", 2.48e13],
+    ["07. Proxima Centauri (Nearest Star)", 4.246 * LY],
+    ["08. Galactic Center (Sagittarius A*)", 26673 * LY],
+    ["09. Andromeda Galaxy (M31)", 2.537e6 * LY],
+    ["10. Virgo Supercluster / Laniakea", 5.2e8 * LY],
+    ["11. Observable Universe Horizon", 4.65e10 * LY]
+  ];
+
+  window.zmlStudentCosmicLesson = function(speak){
+    const idx = +(document.getElementById("zumsStuShellSel")?.value || 0);
+    const [name, dist] = SHELLS[idx] || SHELLS[0];
+    const sec = dist / C;
+    const tStr = sec < 60 ? `${sec.toFixed(4)} sec` : sec < 31557600 ? `${(sec/3600).toFixed(2)} hrs` : `${(dist/LY).toExponential(2)} light-years`;
+    const fspl = (20*Math.log10(dist) + 20*Math.log10(FHZ) - 147.55).toFixed(1);
+    const out = document.getElementById("zumsStuPhysicsOut");
+    if(out){
+      out.innerHTML = `
+        <div style="color:#38bdf8;font-weight:900;margin-bottom:3px;">📡 TARGET: ${name}</div>
+        <div>• <b>Distance (d):</b> ${dist.toExponential(2)} m | <b>Light Time (t = d/c):</b> <span style="color:#34d399;">${tStr}</span></div>
+        <div>• <b>Path Loss (1420.4 MHz):</b> ${fspl} dB | <b>Invariant:</b> <span style="color:#fbbf24;">7(6.85 + 3.15) = 70</span> | <b>Z_M = 0.1171</b></div>
+        <div style="font-size:8.5px;color:#94a3b8;margin-top:3px;">Physics Law: While signal intensity attenuates by ${fspl} dB over distance, the dimensionless mathematical invariant <b>70</b> holds identically across 61.4 orders of magnitude.</div>
+      `;
+    }
+    if(speak && window.speechSynthesis){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(`Physics Lesson from South Dayi, Ghana. Target: ${name}. Light travel time is ${tStr}. Path loss is ${fspl} decibels. The Zormelo invariant 7 times 6.85 plus 3.15 equals 70 remains completely unchanged across the universe.`));
+    }
+  };
+
+  setInterval(()=>{
+    const hub = document.getElementById("zumsRadarHub");
+    if(!hub || document.getElementById("zumsStudentClassBox")) return;
+    const box = document.createElement("div");
+    box.id = "zumsStudentClassBox";
+    box.style.cssText = "margin-top:8px;padding:9px;border-radius:9px;background:#090d16;border:1.5px solid #a855f7;color:#f8fafc;";
+    box.innerHTML = `
+      <div style="font-size:10px;font-weight:900;color:#e9d5ff;margin-bottom:4px;">🎓 STUDENT COSMIC PHYSICS LAB • 61.4 ORDERS OF MAGNITUDE</div>
+      <div style="font-size:8.5px;color:#cbd5e1;margin-bottom:5px;font-family:monospace;">t = d / c | FSPL = 20log10(d) + 20log10(f) - 147.55 | 7(6.85+3.15)=70</div>
+      <div style="display:flex;gap:4px;margin-bottom:5px;">
+        <select id="zumsStuShellSel" onchange="window.zmlStudentCosmicLesson(false)" style="flex:1;background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9.5px;font-weight:800;">
+          ${SHELLS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join("")}
+        </select>
+        <button type="button" onclick="window.zmlStudentCosmicLesson(true)" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">🔊 Explain Physics</button>
+      </div>
+      <div id="zumsStuPhysicsOut" style="font-size:9.5px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;"></div>
+    `;
+    hub.appendChild(box);
+    window.zmlStudentCosmicLesson(false);
+  }, 850);
+})();
