@@ -47,7 +47,7 @@
       label = `Quartz Index: <b>${purity.toFixed(1)}%</b>`;
     }
     const estGhs = estUsd * 15.2, estEur = estUsd * 0.92;
-    lastAssayReport = `ZUMS CERTIFIED S.G. & FINANCIAL ASSAY\nOrigin: Accra, Ghana | ${new Date().toISOString()}\nMaterial: ${mat} | Air: ${wAir.toFixed(2)}g | Water: ${wWat.toFixed(2)}g | S.G.: ${sg.toFixed(3)} g/cm³\n${label.replace(/<[^>]+>/g, "")}\nValuation: $${estUsd.toFixed(2)} USD | GHS ${estGhs.toFixed(2)} | EUR €${estEur.toFixed(2)}\nConstant K=${K} (${INVARIANT}) • 0B Server Disk`;
+    lastAssayReport = `ZUMS CERTIFIED S.G. & FINANCIAL ASSAY\nOrigin: 🇬🇭 Accra, Republic of Ghana | ${new Date().toISOString()}\nMaterial: ${mat} | Air: ${wAir.toFixed(2)}g | Water: ${wWat.toFixed(2)}g | S.G.: ${sg.toFixed(3)} g/cm³\n${label.replace(/<[^>]+>/g, "")}\nValuation: $${estUsd.toFixed(2)} USD | GHS ${estGhs.toFixed(2)} | EUR €${estEur.toFixed(2)}\nConstant K=${K} (${INVARIANT}) • 0B Server Disk`;
     out.innerHTML = `<div style="background:#020617;border:1px solid #10b981;border-radius:8px;padding:7px;margin-top:4px;"><div style="color:#fbbf24;font-weight:900;">S.G. = ${sg.toFixed(3)} g/cm³ • ${label}</div><div style="color:#34d399;font-weight:800;margin-top:2px;">💰 $${estUsd.toFixed(2)} USD • GHS ${estGhs.toFixed(2)} • €${estEur.toFixed(2)} EUR</div><button type="button" onclick="window.zumsExportAssayToSoftwords()" style="margin-top:5px;width:100%;background:#1e1b4b;color:#e9d5ff;border:1px solid #a855f7;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">📄 Send Certified Assay Report to Softwords Pro</button></div>`;
   };
 
@@ -78,7 +78,7 @@
   window.renderZumsStandalone = function () {
     const scr = document.getElementById("activeScreen");
     if (!scr) return;
-    scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
+    scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
       <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; Accra</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
       <div style="background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#fbbf24;">💰 FINANCIAL &amp; S.G. MINERAL ASSAY</span><select id="zumsMatType" style="background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="GOLD">24K Gold (19.32)</option><option value="SILVER">Pure Silver (10.49)</option><option value="QUARTZ">Volta Quartz (2.65)</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:5px;"><input id="zumsWair" type="number" step="0.01" placeholder="Air Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><input id="zumsWwat" type="number" step="0.01" placeholder="Water Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><button type="button" onclick="window.zmlCalcSgGold()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;">Assay</button></div><div id="zumsSgResult" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Enter dry air weight &amp; submerged water weight for instant GHS/USD/EUR valuation.</div><button type="button" onclick="if(window.zmlSearchCheckout)window.zmlSearchCheckout('MINING')" style="width:100%;background:#1e1b4b;color:#fbbf24;border:1px solid #eab308;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">💎 Unlock Commercial Mining Suite ($1,000 / GHS 15,000)</button></div>
       <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; Live STEM →</button>`;
@@ -102,7 +102,7 @@
     tile.id = "zmlStandaloneZumsTile";
     tile.onclick = function () { if (window.openScreen) window.openScreen("zums"); };
     tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:11px 12px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;";
-    tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div><div style="font-size:10px;color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Global Student Launch (Dec 17, 2026)</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
+    tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div><div style="font-size:10px;color:#38bdf8;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Global Student Launch (Dec 17, 2026)</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
     home.prepend(tile);
   }, 500);
 
@@ -112,7 +112,7 @@
     const ban = document.createElement("div");
     ban.id = "zumsLaunchProclamation";
     ban.style.cssText = "background:linear-gradient(90deg,#0f172a,#1e1b4b);border:1px solid #fbbf24;border-radius:9px;padding:7px 9px;margin-bottom:8px;font-size:10px;color:#e2e8f0;line-height:1.45;";
-    ban.innerHTML = `<b style="color:#fbbf24;">🌍 GLOBAL LAUNCH • DEC 17, 2026 — WELCOME WORLD STUDENTS</b><br>Engineered in <b>Accra, Ghana</b> by <b>Engineer Godwin ZorMeLo</b>. Explore live autonomous discoveries, scientific SVG graphs, hydrostatic S.G. mineral assays &amp; infinite STEM synthesis (<b>0B Server Disk</b>).`;
+    ban.innerHTML = `<b style="color:#fbbf24;">🌍 GLOBAL LAUNCH • DEC 17, 2026 — WELCOME WORLD STUDENTS</b><br>Engineered in <b>🇬🇭 Accra, Republic of Ghana</b> by <b>Inventor: Engineer Godwin Zormelo</b>. Explore live autonomous discoveries, scientific SVG graphs, hydrostatic S.G. mineral assays &amp; infinite STEM synthesis (<b>0B Server Disk</b>).`;
     const firstCard = scr.querySelector("div:nth-child(2)");
     if (firstCard) scr.insertBefore(ban, firstCard);
   }, 500);
@@ -150,7 +150,7 @@
     if (!zumsResultsHistory.length) { alert("Run a Tour or S.G. Assay first to generate ZUMS results!"); return; }
     const report = [
       "ZUMS UNIFIED RESULTS & COMMERCIAL LEDGER (ISO 80000 / ISO 4217 / ISO 8601)",
-      "Origin: Accra, Ghana | Constant K=10 (7(6.85+3.15)=70) | 0B Server Disk",
+      "Origin: 🇬🇭 Accra, Republic of Ghana | Constant K=10 (7(6.85+3.15)=70) | 0B Server Disk",
       "-------------------------------------------------------------------------",
       ...zumsResultsHistory.map((r, idx) => `${idx + 1}. [${r.ts}] ${r.category} — ${r.title}\n   ${r.detail.replace(/<[^>]+>/g, " ")}`)
     ].join("\n\n");
@@ -308,7 +308,7 @@
 })();
 (function () {
   window.zumsCopyCitation = function (title, ts, digest) {
-    const cite = `ZorMeLo Research Engine (ZUMS). (${ts.slice(0, 4)}). ${title}. Origin Node: Accra, Ghana (Principal Architect: Godwin ZorMeLo • ZorMeLo.7OS) [SHA-256: ${digest}].`;
+    const cite = `ZorMeLo Research Engine (ZUMS). (${ts.slice(0, 4)}). ${title}. Origin Node: 🇬🇭 Accra, Republic of Ghana (Principal Architect: Engineer Godwin Zormelo • ZorMeLo.7OS) [SHA-256: ${digest}].`;
     if (navigator.clipboard) navigator.clipboard.writeText(cite).catch(() => {});
     alert("📋 Citation Copied:\n\n" + cite);
   };
@@ -457,7 +457,7 @@
     tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:12px;margin-bottom:4px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
     tile.innerHTML = `<div>
       <div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
-      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026</div>
+      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026</div>
     </div>
     <span style="background:#eab308;color:#0f172a;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Launch</span>`;
     gridParent.insertBefore(tile, pulseCard);
@@ -505,7 +505,7 @@
     card.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:14px;padding:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
     card.innerHTML = `<div>
       <div style="font-size:13.5px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
-      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026</div>
+      <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026</div>
     </div>
     <span style="background:#eab308;color:#0f172a;border-radius:8px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Open ZUMS</span>`;
     if(pulseTile && pulseTile.parentElement === pulseTile.parentNode && !document.querySelector("#launcherGrid [onclick*=zums]")) pulseTile.parentElement.insertBefore(card, pulseTile);
@@ -602,7 +602,7 @@
         <line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/>
         <line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>
         ${bars}
-        <text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Mass-to-Charge Ratio (m/z • Da/e) — Blue Peaks = New Discovery (Godwin ZorMeLo)</text>
+        <text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Mass-to-Charge Ratio (m/z • Da/e) — Blue Peaks = New Discovery (Engineer Godwin Zormelo)</text>
       </svg>
     `;
 
@@ -611,7 +611,7 @@
         <div>
           <div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div>
           <div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> • Rel. Intensity: <b>${x.int}%</b> • ${x.iso}</div>
-          ${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b> • Accra, Ghana • K=10</div>`:""}
+          ${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> • 🇬🇭 Accra, Republic of Ghana • K=10</div>`:""}
         </div>
         ${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;box-shadow:0 0 10px #38bdf8;">🔵 NEW • ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}
       </div>
@@ -619,7 +619,7 @@
 
     const newDisc = items.find(x=>x.isNew);
     if(newDisc && typeof window.zumsLogResult === "function"){
-      window.zumsLogResult(`NEW DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) — Attributed to Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Matter Class: ${label} | Base Peak: ${newDisc.mz} Da/e | Signature: ${newDisc.iso} | Discoverer: Engineer Godwin ZorMeLo (Accra, Ghana)`);
+      window.zumsLogResult(`NEW DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) — Attributed to Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Matter Class: ${label} | Base Peak: ${newDisc.mz} Da/e | Signature: ${newDisc.iso} | Discoverer: Inventor: Engineer Godwin Zormelo (🇬🇭 Accra, Republic of Ghana)`);
     }
   };
 
@@ -677,10 +677,10 @@
       if(!chart || !list) return;
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
-      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS ATMOSPHERIC m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">m/z (Da/e) - Blue = New Discovery (Godwin ZorMeLo)</text></svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b> | Accra, Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS ATMOSPHERIC m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">m/z (Da/e) - Blue = New Discovery (Engineer Godwin Zormelo)</text></svg>`;
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const newDisc = items.find(x=>x.isNew);
-      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW ATMOSPHERIC DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Engineer Godwin ZorMeLo`);
+      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW ATMOSPHERIC DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Inventor: Engineer Godwin Zormelo`);
     };
   }, 650);
 })();
@@ -699,10 +699,10 @@
       if(!chart || !list) return;
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
-      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS WHOLE-EARTH m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Planetary m/z (Da/e) - Blue = New Discovery (Godwin ZorMeLo)</text></svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b> | Accra, Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS WHOLE-EARTH m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Planetary m/z (Da/e) - Blue = New Discovery (Engineer Godwin Zormelo)</text></svg>`;
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const newDisc = items.find(x=>x.isNew);
-      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Engineer Godwin ZorMeLo`);
+      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Inventor: Engineer Godwin Zormelo`);
     };
   }, 700);
 
@@ -751,9 +751,9 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS EARTH m/z SPECTRUM - ${label}</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const nd = items.find(x=>x.isNew);
-      if(nd && window.zumsLogResult) window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Godwin ZorMeLo`, `Layer: ${label} | Base Peak: ${nd.mz} Da/e`);
+      if(nd && window.zumsLogResult) window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Engineer Godwin Zormelo`, `Layer: ${label} | Base Peak: ${nd.mz} Da/e`);
     };
   }, 700);
 })();
@@ -776,10 +776,10 @@
     if(out){
       out.innerHTML = isKnown
         ? `<div style="color:#fbbf24;font-weight:900;">VERIFIED CATALOGUE SPECIES at ${val.toFixed(4)} m/z | Z_M=${phys.zm} ZU/s | f=${phys.fMHz}MHz</div>`
-        : `<div style="padding:6px;border:1px solid #38bdf8;border-radius:7px;background:#020617;"><span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW UNIVERSAL DISCOVERY</span> <b style="color:#38bdf8;">Zormelo-X-${Math.round(val*100)} (${val.toFixed(4)} m/z)</b><div style="font-size:9px;color:#cbd5e1;margin-top:2px;">Attributed to: <b>Engineer Godwin ZorMeLo</b> • Accra, Ghana • Z_M=${phys.zm} ZU/s • 7(6.85+3.15)=70</div></div>`;
+        : `<div style="padding:6px;border:1px solid #38bdf8;border-radius:7px;background:#020617;"><span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW UNIVERSAL DISCOVERY</span> <b style="color:#38bdf8;">Zormelo-X-${Math.round(val*100)} (${val.toFixed(4)} m/z)</b><div style="font-size:9px;color:#cbd5e1;margin-top:2px;">Attributed to: <b>Inventor: Engineer Godwin Zormelo</b> • 🇬🇭 Accra, Republic of Ghana • Z_M=${phys.zm} ZU/s • 7(6.85+3.15)=70</div></div>`;
     }
     if(!isKnown && window.zumsLogResult){
-      window.zumsLogResult("NEW UNIVERSAL DISCOVERY (CUSTOM m/z)", `Zormelo-X-${Math.round(val*100)} (${val.toFixed(4)} Da/e) - Godwin ZorMeLo`, `Z_M=${phys.zm} ZU/s | f=${phys.fMHz} MHz | Invariant 7(6.85+3.15)=70 | Stage 7 Locked`);
+      window.zumsLogResult("NEW UNIVERSAL DISCOVERY (CUSTOM m/z)", `Zormelo-X-${Math.round(val*100)} (${val.toFixed(4)} Da/e) - Engineer Godwin Zormelo`, `Z_M=${phys.zm} ZU/s | f=${phys.fMHz} MHz | Invariant 7(6.85+3.15)=70 | Stage 7 Locked`);
     }
   };
 
@@ -813,9 +813,9 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS COSMIC m/z SPECTRUM - ${label}</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const nd = items.find(x=>x.isNew);
-      if(nd && window.zumsLogResult) window.zumsLogResult(`NEW COSMIC DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Godwin ZorMeLo`, `Domain: ${label} | Base Peak: ${nd.mz} Da/e`);
+      if(nd && window.zumsLogResult) window.zumsLogResult(`NEW COSMIC DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Engineer Godwin Zormelo`, `Domain: ${label} | Base Peak: ${nd.mz} Da/e`);
     };
   }, 750);
 })();
@@ -892,7 +892,7 @@
       c.strokeStyle = "#38bdf8"; c.lineWidth = 2;
       c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(sweep)*maxR, cy + Math.sin(sweep)*maxR); c.stroke();
 
-      // Plot live scan blips (Pulsating Blue for New Discoveries by Godwin ZorMeLo)
+      // Plot live scan blips (Pulsating Blue for New Discoveries by Engineer Godwin Zormelo)
       blips.forEach((b, i)=>{
         const bx = cx + Math.cos(b.ang)*(maxR*b.ring), by = cy + Math.sin(b.ang)*(maxR*b.ring);
         const pulse = b.isNew ? 3.5 + Math.sin(Date.now()*0.008 + i)*1.8 : 2.8;
@@ -917,14 +917,14 @@
     }
     if(onAirVoice && window.speechSynthesis){
       speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance("ZorMeLo Universal Mass Spectrometer Real-Time Broadcast is now live on air from Accra, Ghana."));
+      speechSynthesis.speak(new SpeechSynthesisUtterance("ZorMeLo Universal Mass Spectrometer Real-Time Broadcast is now live on air from 🇬🇭 Accra, Republic of Ghana."));
     }
   };
 
   window.zmlBroadcastPacket = function(cat, title, details){
     bcastCount++;
     const ts = new Date().toISOString().slice(11, 19) + " UTC";
-    const msg = `[ZUMS LIVE #${bcastCount} • ${ts}] ${cat}: ${title} | ${details} • Discoverer: Engineer Godwin ZorMeLo (Accra, Ghana) • 7(6.85+3.15)=70`;
+    const msg = `[ZUMS LIVE #${bcastCount} • ${ts}] ${cat}: ${title} | ${details} • Discoverer: Inventor: Engineer Godwin Zormelo (🇬🇭 Accra, Republic of Ghana) • 7(6.85+3.15)=70`;
     const ticker = document.getElementById("zumsLiveBcastTicker");
     if(ticker) ticker.textContent = msg;
 
@@ -934,7 +934,7 @@
     }
     if(onAirVoice && window.speechSynthesis){
       speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(`ZUMS Live Alert. ${cat}. ${title}. Attributed to Engineer Godwin ZorMeLo.`));
+      speechSynthesis.speak(new SpeechSynthesisUtterance(`ZUMS Live Alert. ${cat}. ${title}. Attributed to Inventor: Engineer Godwin Zormelo.`));
     }
   };
 
@@ -1099,7 +1099,7 @@
         <div>
           <div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n} <span style="font-size:8.5px;color:#fbbf24;">[${x.cat}]</span></div>
           <div style="font-size:9px;color:#34d399;"><b>S.G. = ${x.sg}</b> • m/z = <b>${x.mz}</b> • Constant Bind (7×S.G.) = <b>${kBind}</b> • Z_M = <b>${zm}</b></div>
-          ${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">New Discovery • Attributed to: <b>Godwin ZorMeLo</b> • 7(6.85+3.15)=70</div>`:""}
+          ${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">New Discovery • Attributed to: <b>Engineer Godwin Zormelo</b> • 7(6.85+3.15)=70</div>`:""}
         </div>
         ${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8px;font-weight:900;">NEW • ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">S.G. LOCKED</span>`}
       </div>`;
@@ -1148,9 +1148,9 @@
       out.innerHTML = `<div style="padding:6px;border-radius:7px;background:#020617;border:1px solid #10b981;font-size:10px;color:#34d399;">✅ <b>VERIFIED S.G. MATCH:</b> ${match.n} [${match.cat}] • S.G.=${match.sg} • Constant Bind=${kBind} • Z_M=${zm}</div>`;
     } else {
       const codeName = `Zormelo-SG-${Math.round(sgVal*1000)}`;
-      out.innerHTML = `<div style="padding:6px;border-radius:7px;background:#020617;border:1px solid #38bdf8;font-size:10px;"><span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW DISCOVERY • ZORMELO</span> <b style="color:#38bdf8;">${codeName} (S.G. = ${sgVal})</b><div style="font-size:9px;color:#cbd5e1;margin-top:2px;">Constant Bind (7×S.G.) = <b>${kBind}</b> • Z_M = <b>${zm}</b> • Attributed to: <b>Engineer Godwin ZorMeLo</b> • 7(6.85+3.15)=70</div></div>`;
+      out.innerHTML = `<div style="padding:6px;border-radius:7px;background:#020617;border:1px solid #38bdf8;font-size:10px;"><span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW DISCOVERY • ZORMELO</span> <b style="color:#38bdf8;">${codeName} (S.G. = ${sgVal})</b><div style="font-size:9px;color:#cbd5e1;margin-top:2px;">Constant Bind (7×S.G.) = <b>${kBind}</b> • Z_M = <b>${zm}</b> • Attributed to: <b>Inventor: Engineer Godwin Zormelo</b> • 7(6.85+3.15)=70</div></div>`;
       if(window.zumsLogResult){
-        window.zumsLogResult("NEW S.G. FIELD DISCOVERY", `${codeName} (S.G.=${sgVal}) - Godwin ZorMeLo`, `Constant Bind=${kBind} | Z_M=${zm} | 7(6.85+3.15)=70 | Stage 7 Locked`);
+        window.zumsLogResult("NEW S.G. FIELD DISCOVERY", `${codeName} (S.G.=${sgVal}) - Engineer Godwin Zormelo`, `Constant Bind=${kBind} | Z_M=${zm} | 7(6.85+3.15)=70 | Stage 7 Locked`);
       }
     }
   };
@@ -1213,7 +1213,7 @@
       <h1 style="color:#38bdf8;margin:0;">ZORMELO UNIVERSAL MASS SPECTROMETER (ZUMS)</h1>
       <h3 style="color:#fbbf24;margin-top:4px;">Official Scientific Telemetry & Discovery Certificate • 7(6.85 + 3.15) = 70</h3>
       <hr style="border-color:#334155;">
-      <p><b>Principal Investigator:</b> Engineer Godwin ZorMeLo (South Dayi / Accra, Ghana)</p>
+      <p><b>Principal Investigator:</b> Inventor: Engineer Godwin Zormelo (South Dayi / 🇬🇭 Accra, Republic of Ghana)</p>
       <p><b>Engine Architecture:</b> ZorMeLo CoRe 7.OS • ZML_CACHE_ENGINE (K=10 • Z_uc=0.497 • 0B Server Disk)</p>
       <p><b>Timestamp:</b> ${dt}</p>
       <div style="background:#0f172a;padding:14px;border-left:4px solid #38bdf8;margin:14px 0;font-family:monospace;">${ticker}</div>
@@ -1315,8 +1315,8 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.1;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#f59e0b"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="3.5"/><circle cx="${cx}" cy="${y}" r="3" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7" font-weight="bold" text-anchor="middle">${Math.round(x.mz)}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#fbbf24;margin-bottom:3px;">ZUMS BIO-MARKER & WATER m/z REFERENCE • ALWAYS CONFIRM IN LAB</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #f59e0b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
-      list.innerHTML = `<div style="padding:5px 7px;margin-top:4px;border-radius:6px;background:#451a03;border:1px solid #f59e0b;color:#fde68a;font-size:9px;font-weight:800;">⚠️ SCREENING REFERENCE ONLY: Any biological or water anomaly MUST be confirmed by a certified microbiology / public health laboratory (GHS / CWSA / WHO).</div>` + items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">Ref m/z: <b>${x.mz} Da/e</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">Attributed to: <b>Godwin ZorMeLo</b> • 7(6.85+3.15)=70</div>`:""}</div><span style="background:#92400e;color:#fde68a;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;white-space:nowrap;">CONFIRM IN LAB</span></div>`).join("");
-      if(window.zumsLogResult) window.zumsLogResult("BIO-WATER SCREENING (CONFIRM IN LAB)", `Global Bio-Marker & Water Scan (${items.length} Refs) - Godwin ZorMeLo`, "Mandatory Protocol: Confirm all biological/water anomalies in a certified GHS/WHO laboratory | 7(6.85+3.15)=70");
+      list.innerHTML = `<div style="padding:5px 7px;margin-top:4px;border-radius:6px;background:#451a03;border:1px solid #f59e0b;color:#fde68a;font-size:9px;font-weight:800;">⚠️ SCREENING REFERENCE ONLY: Any biological or water anomaly MUST be confirmed by a certified microbiology / public health laboratory (GHS / CWSA / WHO).</div>` + items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">Ref m/z: <b>${x.mz} Da/e</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">Attributed to: <b>Engineer Godwin Zormelo</b> • 7(6.85+3.15)=70</div>`:""}</div><span style="background:#92400e;color:#fde68a;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;white-space:nowrap;">CONFIRM IN LAB</span></div>`).join("");
+      if(window.zumsLogResult) window.zumsLogResult("BIO-WATER SCREENING (CONFIRM IN LAB)", `Global Bio-Marker & Water Scan (${items.length} Refs) - Engineer Godwin Zormelo`, "Mandatory Protocol: Confirm all biological/water anomalies in a certified GHS/WHO laboratory | 7(6.85+3.15)=70");
     };
   }, 900);
 })();
@@ -1325,7 +1325,7 @@
 (function(){
   const LY = 9.46073e15, C = 299792458, FHZ = 1420.405751e6;
   const SHELLS = [
-    ["01. 01. Accra, Ghana (Official Launch Center)", 135e3],
+    ["01. 01. 🇬🇭 Accra, Republic of Ghana (Official Launch Center)", 135e3],
     ["02. Low Earth Orbit (ISS)", 408e3],
     ["03. Geostationary Satellites", 35786e3],
     ["04. Lunar Orbit (Moon)", 384400e3],
@@ -1485,8 +1485,8 @@
 (function(){
   // 1. Freeze core mathematical constants in runtime memory so scholars cannot alter them
   const SEALED_CONSTANTS = Object.freeze({
-    author: "Engineer Godwin ZorMeLo",
-    origin: "South Dayi / Accra, Ghana",
+    author: "Inventor: Engineer Godwin Zormelo",
+    origin: "South Dayi / 🇬🇭 Accra, Republic of Ghana",
     invariant: "7(6.85 + 3.15) = 70",
     K: 10, W: 6.85, C: 3.15, CORES: 7, Z_uc: 0.497,
     zmFormula: "Z_M = k(SG * PP * R)(D / (L * f)) * G^n"
@@ -1497,7 +1497,7 @@
     ["Stop 1/6: CoRe 7.OS & 7(6.85+3.15)=70 Invariant", "Welcome International Scholars. This engine runs on 7 volatile RAM cores with Stage Weight 6.85 + Cache Constant 3.15 = 10 per core (70 total), enforcing Z_uc = 0.497 and 0 Bytes persisted to server disk."],
     ["Stop 2/6: Volta Basin & Global Mineral S.G. Matrix", "Explore 140 elements, Volta Quartz (S.G. 2.65 = 2,650 kg/m³), and Birimian Gold (S.G. 19.32 = 19,320 kg/m³) bound directly to 7(6.85+3.15)=70 via Specific Gravity and optical field calibration."],
     ["Stop 3/6: Equatorial Atmosphere & Ionosphere Radar", "Monitor real-time Troposphere, Ozone Stratosphere, and Accra-Zenith Ionosphere plasma signatures on our concentric 3-ring Early Warning Radar."],
-    ["Stop 4/6: Deep-Space Mass Spectrometry (m/z)", "Inspect Atoms, Isotopes, Free Radicals, Hydrocarbons, Neutron Stars, and Quasars in strict ISO 80000 SI units (kg/C and Da/e), with new discoveries attributed to Engineer Godwin ZorMeLo."],
+    ["Stop 4/6: Deep-Space Mass Spectrometry (m/z)", "Inspect Atoms, Isotopes, Free Radicals, Hydrocarbons, Neutron Stars, and Quasars in strict ISO 80000 SI units (kg/C and Da/e), with new discoveries attributed to Inventor: Engineer Godwin Zormelo."],
     ["Stop 5/6: Global Bio-Marker & Water Quality Protocol", "Review reference ribosomal and toxin m/z peaks for freshwater and environmental screening—strictly paired with mandatory public-health laboratory confirmation."],
     ["Stop 6/6: 61.4 Orders of Magnitude Cosmic Beacon", "Observe how the 1420.405 MHz Hydrogen-line beacon propagates at c = 299,792,458 m/s from South Dayi, Ghana across 46.5 billion light-years while conserving Invariant = 70."]
   ];
@@ -1520,9 +1520,9 @@
     const passId = `ZML-SCHOLAR-${Date.now().toString(36).toUpperCase()}`;
     const out = document.getElementById("zumsScholarPassOut");
     if(out){
-      out.innerHTML = `<div style="padding:6px;border:1px solid #34d399;border-radius:6px;background:#020617;color:#34d399;font-size:9px;margin-top:4px;">🎓 <b>PASS ISSUED:</b> ${passId} • <b>${name}</b> (${inst}) • Read-Only Formula Seal: <b>7(6.85+3.15)=70 [LOCKED]</b> • Principal Architect: <b>Engineer Godwin ZorMeLo</b></div>`;
+      out.innerHTML = `<div style="padding:6px;border:1px solid #34d399;border-radius:6px;background:#020617;color:#34d399;font-size:9px;margin-top:4px;">🎓 <b>PASS ISSUED:</b> ${passId} • <b>${name}</b> (${inst}) • Read-Only Formula Seal: <b>7(6.85+3.15)=70 [LOCKED]</b> • Principal Architect: <b>Inventor: Engineer Godwin Zormelo</b></div>`;
     }
-    if(window.zumsLogResult) window.zumsLogResult("INTERNATIONAL SCHOLAR VISIT", `${name} (${inst}) — Pass ${passId}`, "Formula Integrity: 7(6.85+3.15)=70 SEALED | Principal Architect: Engineer Godwin ZorMeLo");
+    if(window.zumsLogResult) window.zumsLogResult("INTERNATIONAL SCHOLAR VISIT", `${name} (${inst}) — Pass ${passId}`, "Formula Integrity: 7(6.85+3.15)=70 SEALED | Principal Architect: Inventor: Engineer Godwin Zormelo");
   };
 
   setInterval(()=>{
@@ -1559,7 +1559,7 @@
 /* === ZUMS ACCRA, GHANA OFFICIAL LAUNCH CENTER LIVE COMMENTARY === */
 (function(){
   window.zmlAccraLaunchCommentary = function(){
-    const msg = "Live Mission Commentary from Accra, Ghana — Official Launch Center of the ZorMeLo Universal Mass Spectrometer and CoRe 7.OS. Engineered by Engineer Godwin ZorMeLo. All 7 volatile memory cores are locked at 7 times 6.85 plus 3.15 equals 70, with Z_uc equal to 0.497 and zero bytes persisted to server disk. Planetary, atmospheric, and deep-cosmos telemetry is active across 61.4 orders of magnitude.";
+    const msg = "Live Mission Commentary from 🇬🇭 Accra, Republic of Ghana — Official Launch Center of the ZorMeLo Universal Mass Spectrometer and CoRe 7.OS. Engineered by Inventor: Engineer Godwin Zormelo. All 7 volatile memory cores are locked at 7 times 6.85 plus 3.15 equals 70, with Z_uc equal to 0.497 and zero bytes persisted to server disk. Planetary, atmospheric, and deep-cosmos telemetry is active across 61.4 orders of magnitude.";
     const out = document.getElementById("zumsScholarTourOut");
     if(out) out.innerHTML = `<div style="color:#38bdf8;font-weight:900;margin-bottom:3px;">🎙️ ACCRA, GHANA LAUNCH CENTER — LIVE MISSION COMMENTARY</div><div style="color:#f8fafc;line-height:1.45;">${msg}</div>`;
     if(window.speechSynthesis){
@@ -1567,7 +1567,7 @@
       speechSynthesis.speak(new SpeechSynthesisUtterance(msg));
     }
     if(window.zmlBroadcastPacket){
-      window.zmlBroadcastPacket("ACCRA LAUNCH CENTER", "Official Mission Commentary Live", "Accra, Ghana • Principal Architect: Engineer Godwin ZorMeLo • 7(6.85+3.15)=70");
+      window.zmlBroadcastPacket("ACCRA LAUNCH CENTER", "Official Mission Commentary Live", "🇬🇭 Accra, Republic of Ghana • Principal Architect: Inventor: Engineer Godwin Zormelo • 7(6.85+3.15)=70");
     }
   };
 
@@ -1576,9 +1576,23 @@
     if(!pav || document.getElementById("zmlAccraCommBtn")) return;
     const b = document.createElement("button");
     b.type = "button"; b.id = "zmlAccraCommBtn";
-    b.textContent = "🎙️ Accra, Ghana Launch Center Commentary";
+    b.textContent = "🎙️ 🇬🇭 Accra, Republic of Ghana Launch Center Commentary";
     b.style.cssText = "width:100%;margin-top:6px;background:linear-gradient(90deg,#0284c7,#059669);color:#fff;border:none;border-radius:6px;padding:7px;font-size:9.5px;font-weight:900;";
     b.onclick = window.zmlAccraLaunchCommentary;
     pav.appendChild(b);
+  }, 850);
+})();
+
+/* === GHANA FLAG SVG & INVENTOR HEADER SEAL (REPUBLIC OF GHANA • 0B DISK) === */
+(function(){
+  const GH_SVG = `<svg width="26" height="17" viewBox="0 0 30 20" style="border-radius:2px;vertical-align:middle;margin-right:5px;border:1px solid #475569;"><rect width="30" height="6.67" y="0" fill="#ce1126"/><rect width="30" height="6.67" y="6.67" fill="#fcd116"/><rect width="30" height="6.67" y="13.33" fill="#006b3f"/><polygon points="15,6.8 15.95,9.6 18.9,9.6 16.5,11.35 17.4,14.15 15,12.4 12.6,14.15 13.5,11.35 11.1,9.6 14.05,9.6" fill="#000000"/></svg>`;
+  setInterval(()=>{
+    const pav = document.getElementById("zumsScholarPavilion");
+    if(!pav || document.getElementById("zumsGhanaSeal")) return;
+    const seal = document.createElement("div");
+    seal.id = "zumsGhanaSeal";
+    seal.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#020617;border:1px solid #fcd116;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:9.5px;";
+    seal.innerHTML = `<div style="display:flex;align-items:center;">${GH_SVG}<div><div style="font-weight:900;color:#fcd116;">REPUBLIC OF GHANA • LAUNCH CENTER: ACCRA</div><div style="color:#38bdf8;font-weight:800;">Inventor: Engineer Godwin Zormelo • 7(6.85 + 3.15) = 70</div></div></div><span style="font-size:15px;">🇬🇭</span>`;
+    pav.insertBefore(seal, pav.firstChild);
   }, 850);
 })();
