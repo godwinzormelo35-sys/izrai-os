@@ -300,7 +300,7 @@
           <button type="button" onclick="window.worldAddComment(${p.id})" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">💬 ${p.comments.length}</button>
           <button type="button" onclick="window.worldSharePost(${p.id})" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🔗 Share</button>
           ${p.price ? `<button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="margin-left:auto;background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:4px 9px;font-size:10.5px;font-weight:800;">💳 Buy ₵${p.price}</button>` : ''}
-          <button type="button" onclick="window.worldDeletePost(${p.id})" title="Delete Post" style="${p.price ? '' : 'margin-left:auto;'}background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️</button>
+          ${(p.isMine || sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1") ? `<button type="button" onclick="window.worldDeletePost(${p.id})" title="Delete Post" style="${p.price ? '' : 'margin-left:auto;'}background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -348,7 +348,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
               <button type="button" onclick="window.worldToggleSetting('showMarket')" style="background:#162033;color:${worldProfile.showMarket ? '#34d399' : '#94a3b8'};border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🛒 Market: ${worldProfile.showMarket ? 'ON' : 'OFF'}</button>
               <button type="button" onclick="window.worldToggleSetting('autoPlayVideo')" style="background:#162033;color:${worldProfile.autoPlayVideo ? '#34d399' : '#94a3b8'};border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🎬 Auto-Play: ${worldProfile.autoPlayVideo ? 'ON' : 'OFF'}</button>
-              <button type="button" onclick="window.worldPurgeAllPosts()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️ Purge Feed</button>
+              ${sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1" ? `<button type="button" onclick="window.worldPurgeAllPosts()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️ Purge Feed</button>` : ''}
             </div>
             <button type="button" onclick="window.worldSaveSettings()" style="width:100%;background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px;font-size:11.5px;font-weight:800;">✓ Save Profile &amp; Settings</button>
           </div>
