@@ -60,3 +60,80 @@
     window.zmlFilterWorldTv("ALL");
   };
 })();
+
+/* === ZORMELO GLOBAL ALL-WORLD TV DIRECTORY (10,000+ CHANNELS • 0B DISK • 7(6.85+3.15)=70) === */
+(function(){
+  let ALL_WORLD_TV = [], wHls2 = null;
+
+  window.zmlLoadAllWorldTv = async function(btn){
+    const st = document.getElementById("zmlTvStatusOnly");
+    if(btn) btn.textContent = "⏳ Loading World TV...";
+    if(st) st.textContent = "📡 Fetching Global Free-to-Air TV Index into Volatile RAM (0B Disk)...";
+    try{
+      const [sRes, cRes] = await Promise.all([
+        fetch("https://github.io"),
+        fetch("https://github.io")
+      ]);
+      const streams = await sRes.json();
+      const channels = await cRes.json();
+      const cMap = {};
+      channels.forEach(c=>{ cMap[c.id] = {name: c.name, country: c.country || "GLOBAL", cat: (c.categories && c.categories[0]) || "GENERAL"}; });
+      ALL_WORLD_TV = streams.filter(s=>s.url && s.url.includes(".m3u8") && s.channel && cMap[s.channel]).map((s, idx)=>({
+        n: cMap[s.channel].name,
+        c: cMap[s.channel].country,
+        g: cMap[s.channel].cat.toUpperCase(),
+        u: s.url,
+        zf: ((idx + 1) * 70 / 10).toFixed(0)
+      }));
+      if(window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.put){
+        window.ZML_CACHE_ENGINE.put("POST", "WORLD_TV_INDEX_COUNT", {count: ALL_WORLD_TV.length}, 5);
+      }
+      if(btn) btn.textContent = `🌍 ${ALL_WORLD_TV.length.toLocaleString()} World TVs Live`;
+      if(st) st.textContent = `✅ ${ALL_WORLD_TV.length.toLocaleString()} Global TV Stations Ready • Search Country (GH, NG, UK, US, JP) or Name!`;
+      window.zmlSearchAllWorldTv();
+    }catch(e){
+      if(btn) btn.textContent = "🌍 Retry World TV";
+      if(st) st.textContent = "⚠️ Check internet connection to load live global directory (built-in stations active).";
+    }
+  };
+
+  window.zmlPlayGlobalStream = function(url, name, country, zf){
+    if(wHls2){ try{ wHls2.destroy(); }catch(e){} wHls2 = null; }
+    const vid = document.getElementById("zmlTvPlayerOnly");
+    const st  = document.getElementById("zmlTvStatusOnly");
+    if(st) st.textContent = `🔴 WORLD LIVE [Z_f=${zf} • 7(6.85+3.15)=70]: ${name} (${country}) • 0B Disk`;
+    if(!vid) return;
+    if(window.Hls && Hls.isSupported()){
+      wHls2 = new Hls(); wHls2.loadSource(url); wHls2.attachMedia(vid);
+      wHls2.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+    } else { vid.src = url; vid.play().catch(()=>{}); }
+  };
+
+  window.zmlSearchAllWorldTv = function(){
+    const q = (document.getElementById("zmlWorldTvSearch")?.value || "").trim().toLowerCase();
+    const grid = document.getElementById("zmlWorldTvGrid");
+    if(!grid || !ALL_WORLD_TV.length) return;
+    const hits = ALL_WORLD_TV.filter(x=>!q || x.n.toLowerCase().includes(q) || x.c.toLowerCase().includes(q) || x.g.toLowerCase().includes(q)).slice(0, 30);
+    grid.innerHTML = hits.map(s=>`
+      <button type="button" onclick="window.zmlPlayGlobalStream('${s.u.replace(/'/g,"")}','${s.n.replace(/'/g,"")}','${s.c}','${s.zf}')" style="padding:7px 6px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:9px;font-weight:800;text-align:left;">
+        📺 ${s.n}<div style="font-size:7.5px;color:#fcd116;margin-top:2px;">Country: ${s.c} • ${s.g} • Z_f=${s.zf}</div>
+      </button>
+    `).join("");
+  };
+
+  const prevRender = window.renderTubeConsole;
+  window.renderTubeConsole = function(){
+    if(prevRender) prevRender();
+    const scr = document.getElementById("activeScreen");
+    const grid = document.getElementById("zmlWorldTvGrid");
+    if(!scr || !grid || document.getElementById("zmlWorldTvSearchBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "zmlWorldTvSearchBar";
+    bar.style.cssText = "display:flex;gap:4px;margin-bottom:6px;";
+    bar.innerHTML = `
+      <input id="zmlWorldTvSearch" type="text" oninput="window.zmlSearchAllWorldTv()" placeholder="Search all World TV (GH, NG, UK, US, News, Sports)..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;">
+      <button type="button" onclick="window.zmlLoadAllWorldTv(this)" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:900;white-space:nowrap;">🌍 Load All World TV</button>
+    `;
+    grid.parentNode.insertBefore(bar, grid);
+  };
+})();
