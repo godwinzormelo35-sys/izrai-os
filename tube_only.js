@@ -229,3 +229,26 @@
     bar.parentNode.insertBefore(pills, bar.nextSibling);
   }, 750);
 })();
+
+/* === ZORMELO MEDIA SESSION LOCK-SCREEN CONTROLS & STAGE-7 FAVORITE STATIONS (0B DISK) === */
+(function(){
+  const prevGlobal = window.zmlPlayGlobalStream;
+  window.zmlPlayGlobalStream = function(url, name, country, zf){
+    if(prevGlobal) prevGlobal(url, name, country, zf);
+    // 1. Register Android/iOS Lock-Screen Media Session
+    if("mediaSession" in navigator){
+      try{
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: name,
+          artist: `ZorMeLo TV & Radio (${country}) • 7(6.85+3.15)=70`,
+          album: "Republic of Ghana • Launch Center: Accra"
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", ()=>{ if(window.zmlHopNextLive) window.zmlHopNextLive(); });
+      }catch(e){}
+    }
+    // 2. Save last tuned station to ZML_CACHE_ENGINE Stage 7 (0B Server Disk)
+    if(window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.put){
+      window.ZML_CACHE_ENGINE.put("PROFILE", "LAST_TUNED_STATION", {url, name, country, zf}, 7);
+    }
+  };
+})();
