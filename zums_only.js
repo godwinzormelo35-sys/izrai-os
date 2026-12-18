@@ -566,3 +566,90 @@
     }
   }, 500);
 })();
+
+/* === ZUMS SPACE & MATTER SCANNER (ATOMS, ISOTOPES, RADICALS, HYDROCARBONS + BLUE PULSATING DISCOVERY) === */
+(function(){
+  const CLASSES = [
+    ["ATOMS","⚛️ Atoms & Elements",[{n:"Hydrogen (¹H⁺)",mz:1.0078,int:100,iso:"¹H / ²H",isNew:false},{n:"Helium-4 (⁴He⁺)",mz:4.0026,int:84,iso:"⁴He / ³He",isNew:false},{n:"Gold-197 (¹⁹⁷Au⁺)",mz:196.9665,int:92,iso:"Monoisotopic",isNew:false},{n:"Zormelium-Z10 Candidate",mz:298.1420,int:68,iso:"Superheavy Z-Island",isNew:true}]],
+    ["ISOTOPES","🧬 Isotopes & Nuclides",[{n:"Deuterium (²D⁺)",mz:2.0141,int:76,iso:"²H/¹H Ratio",isNew:false},{n:"Carbon-13 (¹³C⁺)",mz:13.0034,int:64,iso:"¹³C/¹²C δ-Shift",isNew:false},{n:"Helium-3 Solar Wind (³He²⁺)",mz:1.5080,int:89,iso:"Lunar/Solar Isotope",isNew:false},{n:"Volta-188m Metastable Nuclide",mz:188.0412,int:54,iso:"Isomeric Trap",isNew:true}]],
+    ["RADICALS","⚡ Free Radicals",[{n:"Hydroxyl Radical (•OH⁺)",mz:17.0027,int:95,iso:"Unpaired e⁻",isNew:false},{n:"Methyl Radical (•CH₃⁺)",mz:15.0235,int:81,iso:"Interstellar Radical",isNew:false},{n:"Cyano Radical (•CN⁺)",mz:26.0031,int:88,iso:"Cometary Envelope",isNew:false},{n:"Zormelo-Oxy-Carbene (•C₂O₂H⁺)",mz:56.9977,int:61,iso:"Deep-Space Radical",isNew:true}]],
+    ["MOLECULES","🌌 Interstellar Molecules",[{n:"Water Ice Plume (H₂O⁺)",mz:18.0106,int:100,iso:"Enceladus/Comet",isNew:false},{n:"Ammonia Cloud (NH₃⁺)",mz:17.0265,int:79,iso:"Jovian Band",isNew:false},{n:"Buckminsterfullerene (C₆₀⁺)",mz:720.0000,int:66,iso:"Nebula Cage",isNew:false},{n:"Accra-Nebula Poly-Ring (C₁₄H₆N₂⁺)",mz:202.0531,int:58,iso:"Astro-Prebiotic",isNew:true}]],
+    ["COMPOUNDS","💎 Compounds & Minerals",[{n:"Volta Quartz (SiO₂⁺)",mz:60.0843,int:94,iso:"Silicate Matrix",isNew:false},{n:"Calcium Carbonate (CaCO₃⁺)",mz:100.0869,int:77,iso:"Biosignature",isNew:false},{n:"Iron Sulfide (FeS⁺)",mz:87.9110,int:83,iso:"Hydrothermal",isNew:false},{n:"Zormelite-AuSiO₄ Complex",mz:317.0480,int:63,iso:"Auriferous Silicate",isNew:true}]],
+    ["HYDROCARBONS","🛢️ Hydrocarbons & PAHs",[{n:"Methane Plume (CH₄⁺)",mz:16.0313,int:100,iso:"Titan/Mars",isNew:false},{n:"Benzene Ring (C₆H₆⁺)",mz:78.0469,int:86,iso:"Aromatic Core",isNew:false},{n:"Naphthalene PAH (C₁₀H₈⁺)",mz:128.0626,int:74,iso:"Space PAH",isNew:false},{n:"Zormelene-PAH Chain (C₂₂H₁₄⁺)",mz:278.1096,int:59,iso:"High-Mass Aromatic",isNew:true}]]
+  ];
+
+  window.zmlRunSpaceScan = function(){
+    const cIdx = +(document.getElementById("zumsSpaceCat")?.value || 0);
+    const [key, label, items] = CLASSES[cIdx] || CLASSES[0];
+    const chart = document.getElementById("zumsSpaceChart");
+    const list = document.getElementById("zumsSpaceList");
+    if(!chart || !list) return;
+
+    const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
+    const bars = items.map((x,i)=>{
+      const cx = 32 + Math.round((x.mz / maxMz) * 265);
+      const h = Math.round((x.int / 100) * 68);
+      const y = 82 - h;
+      const col = x.isNew ? "#38bdf8" : "#fbbf24";
+      return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/>
+              <circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/>
+              <text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`;
+    }).join("");
+
+    chart.innerHTML = `
+      <div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">📊 ZUMS SCIENTIFIC m/z MASS SPECTRUM CHART • ${label} (K=10)</div>
+      <svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;">
+        <line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/>
+        <line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>
+        ${bars}
+        <text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Mass-to-Charge Ratio (m/z • Da/e) — Blue Peaks = New Discovery (Godwin ZorMeLo)</text>
+      </svg>
+    `;
+
+    list.innerHTML = items.map(x=>`
+      <div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div>
+          <div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div>
+          <div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> • Rel. Intensity: <b>${x.int}%</b> • ${x.iso}</div>
+          ${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b> • Accra, Ghana • K=10</div>`:""}
+        </div>
+        ${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;box-shadow:0 0 10px #38bdf8;">🔵 NEW • ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}
+      </div>
+    `).join("");
+
+    const newDisc = items.find(x=>x.isNew);
+    if(newDisc && typeof window.zumsLogResult === "function"){
+      window.zumsLogResult(`NEW DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) — Attributed to Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Matter Class: ${label} | Base Peak: ${newDisc.mz} Da/e | Signature: ${newDisc.iso} | Discoverer: Engineer Godwin ZorMeLo (Accra, Ghana)`);
+    }
+  };
+
+  setInterval(()=>{
+    if(!document.getElementById("zmlPulseStyle")){
+      const st = document.createElement("style");
+      st.id = "zmlPulseStyle";
+      st.textContent = `@keyframes zmlBluePulse{0%,100%{transform:scale(1);box-shadow:0 0 6px #38bdf8;}50%{transform:scale(1.06);box-shadow:0 0 16px #38bdf8,0 0 24px #0284c7;}} .zml-pulse-blue{animation:zmlBluePulse 1.4s infinite ease-in-out;}`;
+      document.head.appendChild(st);
+    }
+    const scr = document.getElementById("activeScreen");
+    if(scr && scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") && !document.getElementById("zumsSpaceBox")){
+      const box = document.createElement("div");
+      box.id = "zumsSpaceBox";
+      box.style.cssText = "background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:6px;">
+          <span style="font-size:10.5px;font-weight:900;color:#38bdf8;">🔭 SPACE & MATTER SCANNER</span>
+          <select id="zumsSpaceCat" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:4px 6px;font-size:10px;font-weight:800;">
+            ${CLASSES.map((c,i)=>`<option value="${i}">${c[1]}</option>`).join("")}
+          </select>
+        </div>
+        <button type="button" onclick="window.zmlRunSpaceScan()" style="width:100%;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:none;border-radius:7px;padding:8px;font-weight:900;font-size:10.5px;margin-bottom:6px;">🚀 Scan Space Matter & Detect New Discoveries</button>
+        <div id="zumsSpaceChart"></div>
+        <div id="zumsSpaceList"></div>
+      `;
+      const target = document.getElementById("zumsMzBox") || scr.firstElementChild;
+      if(target && target.nextSibling) scr.insertBefore(box, target.nextSibling);
+      else scr.appendChild(box);
+      window.zmlRunSpaceScan();
+    }
+  }, 600);
+})();
