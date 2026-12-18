@@ -22,19 +22,23 @@
     msgs.push(pkt); renderFeed();
     try{ await fetch("https://" + "ntfy.sh/" + topic(), { method: "POST", body: JSON.stringify(pkt) }); }catch(e){}
   };
-  window.zmlCopyChatInvite = function(){
-    const u = location.origin + location.pathname + "?chat=" + encodeURIComponent(room);
-    if(navigator.clipboard) navigator.clipboard.writeText(u).catch(()=>{});
-    alert("📲 Friend Chat Invite Link Copied!\nSend this link to your friend:\n" + u + "\n\nRoom Code: " + room);
+  window.zmlCopyChatInvite = async function(){
+    const r = (document.getElementById("zmlChatRoomIn")?.value || room).trim().toUpperCase();
+    const u = location.origin + location.pathname + "?chat=" + encodeURIComponent(r);
+    try{ if(navigator.clipboard) await navigator.clipboard.writeText(u); }catch(e){}
+    if(navigator.share){
+      try{ await navigator.share({ title: "ZorMeLo Live Friend Chat", text: "Join my live chat room (" + r + "):", url: u }); return; }catch(e){}
+    }
+    alert("📲 Invite Link Copied!\nSend to friend:\n" + u + "\nRoom: " + r);
   };
   function renderFeed(){
     const f = document.getElementById("zmlFriendFeed"); if(!f) return;
-    f.innerHTML = msgs.length ? msgs.map(m=>`<div style="margin-bottom:6px;padding:7px 9px;border-radius:9px;background:${m.from===me?"#0284c7":"#1e293b"};color:#fff;max-width:85%;${m.from===me?"margin-left:auto;":""}"><div style="font-size:8px;color:#fcd116;font-weight:900;">${m.from} • ${m.t}</div><div style="font-size:11px;margin-top:2px;">${m.txt}</div></div>`).join("") : `<div style="color:#94a3b8;font-size:10px;text-align:center;padding:24px 8px;">Connected to Room <b style="color:#fcd116;">${room}</b> (0B Server Disk).<br>Tap <b>📲 Copy Friend Chat Invite Link</b> and send to your friend!</div>`;
+    f.innerHTML = msgs.length ? msgs.map(m=>`<div style="margin-bottom:6px;padding:7px 9px;border-radius:9px;background:${m.from===me?"#0284c7":"#1e293b"};color:#fff;max-width:85%;${m.from===me?"margin-left:auto;":""}"><div style="font-size:8px;color:#fcd116;font-weight:900;">${m.from} • ${m.t}</div><div style="font-size:11px;margin-top:2px;">${m.txt}</div></div>`).join("") : `<div style="color:#94a3b8;font-size:10px;text-align:center;padding:24px 8px;">Connected to Room <b style="color:#fcd116;">${room}</b> (0B Server Disk).<br>Tap <b>📲 Invite Friend (WhatsApp / Share)</b> below!</div>`;
     f.scrollTop = f.scrollHeight;
   }
   window.zmlOpenFriendChat = function(){
     const scr = document.getElementById("activeScreen"); if(!scr) return; scr.style.display = "block";
-    scr.innerHTML = `<div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div><div style="font-size:13px;font-weight:900;color:#38bdf8;">💬 ZORMELO FRIEND CHAT (LIVE)</div><div style="font-size:8.5px;color:#34d399;">Cross-Phone Relay • 7(6.85+3.15)=70 • 0B Disk</div></div><button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;margin-bottom:6px;"><input id="zmlChatNameIn" value="${me}" placeholder="Your Name" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><input id="zmlChatRoomIn" value="${room}" placeholder="Room Code" style="background:#0f172a;color:#fcd116;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;font-weight:900;"><button type="button" onclick="window.zmlJoinFriendChat()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:9px;font-weight:900;">Join</button></div><button type="button" onclick="window.zmlCopyChatInvite()" style="width:100%;margin-bottom:6px;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:6px;font-size:9.5px;font-weight:900;">📲 Copy Friend Chat Invite Link (Room: ${room})</button><div id="zmlFriendFeed" style="flex:1;min-height:46vh;max-height:56vh;overflow-y:auto;background:#090d16;border:1px solid #1e293b;border-radius:9px;padding:8px;margin-bottom:6px;"></div><div style="display:flex;gap:5px;"><input id="zmlChatMsgIn" onkeydown="if(event.key==='Enter')window.zmlSendFriendMsg()" placeholder="Type message to your friend..." style="flex:1;background:#0f172a;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:9px;font-size:11px;"><button type="button" onclick="window.zmlSendFriendMsg()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:11px;font-weight:900;">Send ➤</button></div></div>`;
+    scr.innerHTML = `<div style="width:100%;min-height:88vh;padding:10px;box-sizing:border-box;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div><div style="font-size:13px;font-weight:900;color:#38bdf8;">💬 ZORMELO FRIEND CHAT (LIVE)</div><div style="font-size:8.5px;color:#34d399;">Cross-Phone Relay • 7(6.85+3.15)=70 • 0B Disk</div></div><button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;margin-bottom:6px;"><input id="zmlChatNameIn" value="${me}" placeholder="Your Name" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><input id="zmlChatRoomIn" value="${room}" placeholder="Room Code" style="background:#0f172a;color:#fcd116;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;font-weight:900;"><button type="button" onclick="window.zmlJoinFriendChat()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:9px;font-weight:900;">Join</button></div><button type="button" onclick="window.zmlCopyChatInvite()" style="width:100%;margin-bottom:6px;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:7px;font-size:9.5px;font-weight:900;">📲 Invite Friend (WhatsApp / Share Link)</button><div id="zmlFriendFeed" style="flex:1;min-height:46vh;max-height:56vh;overflow-y:auto;background:#090d16;border:1px solid #1e293b;border-radius:9px;padding:8px;margin-bottom:6px;"></div><div style="display:flex;gap:5px;"><input id="zmlChatMsgIn" onkeydown="if(event.key==='Enter')window.zmlSendFriendMsg()" placeholder="Type message to your friend..." style="flex:1;background:#0f172a;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:9px;font-size:11px;"><button type="button" onclick="window.zmlSendFriendMsg()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:11px;font-weight:900;">Send ➤</button></div></div>`;
     window.zmlJoinFriendChat();
   };
   setInterval(()=>{
@@ -49,12 +53,3 @@
   }, 600);
   if(new URLSearchParams(location.search).get("chat")) setTimeout(window.zmlOpenFriendChat, 700);
 })();
-window.zmlCopyChatInvite = async function(){
-  const r = (document.getElementById("zmlChatRoomIn")?.value || "GHANA70").trim().toUpperCase();
-  const u = location.origin + location.pathname + "?chat=" + encodeURIComponent(r);
-  try{ if(navigator.clipboard) await navigator.clipboard.writeText(u); }catch(e){}
-  if(navigator.share){
-    try{ await navigator.share({ title: "ZorMeLo Live Friend Chat", text: "Join my live chat room (" + r + ") on ZorMeLo CoRe 7.OS:", url: u }); return; }catch(e){}
-  }
-  alert("📲 Invite Link Copied!\nSend to friend:\n" + u + "\nRoom: " + r);
-};
