@@ -1480,3 +1480,78 @@
     });
   }, 700);
 })();
+
+/* === ZUMS INTERNATIONAL SCHOLARS TOUR CENTER & IMMUTABLE FORMULA LOCK (0B DISK) === */
+(function(){
+  // 1. Freeze core mathematical constants in runtime memory so scholars cannot alter them
+  const SEALED_CONSTANTS = Object.freeze({
+    author: "Engineer Godwin ZorMeLo",
+    origin: "South Dayi / Accra, Ghana",
+    invariant: "7(6.85 + 3.15) = 70",
+    K: 10, W: 6.85, C: 3.15, CORES: 7, Z_uc: 0.497,
+    zmFormula: "Z_M = k(SG * PP * R)(D / (L * f)) * G^n"
+  });
+  window.ZORMELO_SEALED_FORMULA = SEALED_CONSTANTS;
+
+  const TOUR_STOPS = [
+    ["Stop 1/6: CoRe 7.OS & 7(6.85+3.15)=70 Invariant", "Welcome International Scholars. This engine runs on 7 volatile RAM cores with Stage Weight 6.85 + Cache Constant 3.15 = 10 per core (70 total), enforcing Z_uc = 0.497 and 0 Bytes persisted to server disk."],
+    ["Stop 2/6: Volta Basin & Global Mineral S.G. Matrix", "Explore 140 elements, Volta Quartz (S.G. 2.65 = 2,650 kg/m³), and Birimian Gold (S.G. 19.32 = 19,320 kg/m³) bound directly to 7(6.85+3.15)=70 via Specific Gravity and optical field calibration."],
+    ["Stop 3/6: Equatorial Atmosphere & Ionosphere Radar", "Monitor real-time Troposphere, Ozone Stratosphere, and Accra-Zenith Ionosphere plasma signatures on our concentric 3-ring Early Warning Radar."],
+    ["Stop 4/6: Deep-Space Mass Spectrometry (m/z)", "Inspect Atoms, Isotopes, Free Radicals, Hydrocarbons, Neutron Stars, and Quasars in strict ISO 80000 SI units (kg/C and Da/e), with new discoveries attributed to Engineer Godwin ZorMeLo."],
+    ["Stop 5/6: Global Bio-Marker & Water Quality Protocol", "Review reference ribosomal and toxin m/z peaks for freshwater and environmental screening—strictly paired with mandatory public-health laboratory confirmation."],
+    ["Stop 6/6: 61.4 Orders of Magnitude Cosmic Beacon", "Observe how the 1420.405 MHz Hydrogen-line beacon propagates at c = 299,792,458 m/s from South Dayi, Ghana across 46.5 billion light-years while conserving Invariant = 70."]
+  ];
+  let stopIdx = 0;
+
+  window.zmlScholarTourStep = function(dir, speak){
+    stopIdx = (stopIdx + dir + TOUR_STOPS.length) % TOUR_STOPS.length;
+    const [title, desc] = TOUR_STOPS[stopIdx];
+    const box = document.getElementById("zumsScholarTourOut");
+    if(box) box.innerHTML = `<div style="color:#fbbf24;font-weight:900;margin-bottom:2px;">${title}</div><div style="color:#e2e8f0;line-height:1.4;">${desc}</div>`;
+    if(speak && window.speechSynthesis){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(`${title}. ${desc}`));
+    }
+  };
+
+  window.zmlIssueScholarPass = function(){
+    const name = (document.getElementById("zumsScholarName")?.value || "").trim() || "Visiting Research Scholar";
+    const inst = (document.getElementById("zumsScholarInst")?.value || "").trim() || "Global Academic Partner";
+    const passId = `ZML-SCHOLAR-${Date.now().toString(36).toUpperCase()}`;
+    const out = document.getElementById("zumsScholarPassOut");
+    if(out){
+      out.innerHTML = `<div style="padding:6px;border:1px solid #34d399;border-radius:6px;background:#020617;color:#34d399;font-size:9px;margin-top:4px;">🎓 <b>PASS ISSUED:</b> ${passId} • <b>${name}</b> (${inst}) • Read-Only Formula Seal: <b>7(6.85+3.15)=70 [LOCKED]</b> • Principal Architect: <b>Engineer Godwin ZorMeLo</b></div>`;
+    }
+    if(window.zumsLogResult) window.zumsLogResult("INTERNATIONAL SCHOLAR VISIT", `${name} (${inst}) — Pass ${passId}`, "Formula Integrity: 7(6.85+3.15)=70 SEALED | Principal Architect: Engineer Godwin ZorMeLo");
+  };
+
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsScholarPavilion")) return;
+    const pav = document.createElement("div");
+    pav.id = "zumsScholarPavilion";
+    pav.style.cssText = "background:#090d16;border:1.5px solid #10b981;border-radius:11px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
+    pav.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:10.5px;font-weight:900;color:#34d399;">🏛️ INTERNATIONAL SCHOLARS TOUR & RESEARCH PAVILION</span>
+        <span style="background:#064e3b;color:#6ee7b7;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;">🔒 FORMULA LOCKED</span>
+      </div>
+      <div id="zumsScholarTourOut" style="font-size:9.5px;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:4px;margin-bottom:6px;">
+        <button type="button" onclick="window.zmlScholarTourStep(-1,false)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">◀ Prev Stop</button>
+        <button type="button" onclick="window.zmlScholarTourStep(0,true)" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">🔊 Narrate Stop</button>
+        <button type="button" onclick="window.zmlScholarTourStep(1,false)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">Next Stop ▶</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;">
+        <input id="zumsScholarName" type="text" placeholder="Scholar Name..." style="background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9.5px;">
+        <input id="zumsScholarInst" type="text" placeholder="University / Country..." style="background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9.5px;">
+        <button type="button" onclick="window.zmlIssueScholarPass()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">Issue Pass</button>
+      </div>
+      <div id="zumsScholarPassOut"></div>
+    `;
+    const anchor = document.getElementById("zumsRadarHub") || scr.firstElementChild;
+    if(anchor) scr.insertBefore(pav, anchor);
+    else scr.insertBefore(pav, scr.firstChild);
+    window.zmlScholarTourStep(0, false);
+  }, 850);
+})();
