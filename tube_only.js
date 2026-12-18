@@ -191,3 +191,41 @@
     `).join("");
   };
 })();
+
+/* === RESILIENT MULTI-MIRROR RADIO-BROWSER & AUTO-HOP STREAM RECOVERY (0B DISK) === */
+(function(){
+  const BAD_URLS = new Set();
+
+  window.zmlHopNextLive = function(){
+    const btns = Array.from(document.querySelectorAll("#zmlWorldTvGrid button"));
+    if(!btns.length) return;
+    const pick = btns[Math.floor(Math.random() * btns.length)];
+    if(pick) pick.click();
+  };
+
+  const prevPlay = window.zmlPlayGlobalStream;
+  window.zmlPlayGlobalStream = function(url, name, country, zf){
+    if(BAD_URLS.has(url)){ window.zmlHopNextLive(); return; }
+    if(prevPlay) prevPlay(url, name, country, zf);
+    const vid = document.getElementById("zmlTvPlayerOnly");
+    const st  = document.getElementById("zmlTvStatusOnly");
+    if(vid && !vid.dataset.autoHopWired){
+      vid.dataset.autoHopWired = "1";
+      vid.onerror = ()=>{
+        BAD_URLS.add(vid.src || url);
+        if(st) st.innerHTML = `⚠️ Stream offline — <button type="button" onclick="window.zmlHopNextLive()" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-weight:900;">⏭ Auto-Hop Next Live</button>`;
+      };
+    }
+  };
+
+  setInterval(()=>{
+    const bar = document.getElementById("zmlWorldTvSearchBar");
+    if(!bar || document.getElementById("zmlCountryPills")) return;
+    const pills = document.createElement("div");
+    pills.id = "zmlCountryPills";
+    pills.style.cssText = "display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:6px;";
+    const codes = [["🇬🇭","GH"],["🇳🇬","NG"],["🇬🇧","GB"],["🇺🇸","US"],["🇫🇷","FR"],["🇩🇪","DE"],["🇯🇵","JP"],["🇮🇳","IN"]];
+    pills.innerHTML = codes.map(([f,c])=>`<button type="button" onclick="const i=document.getElementById('zmlWorldTvSearch');if(i){i.value='${c}';window.zmlSearchAllWorldTv();}" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:4px 0;font-size:8.5px;font-weight:900;">${f} ${c}</button>`).join("");
+    bar.parentNode.insertBefore(pills, bar.nextSibling);
+  }, 750);
+})();
