@@ -1938,3 +1938,113 @@
     draw("ALL");
   }, 750);
 })();
+
+/* === ZORMELO FINAL MOBILE FIT, DROPDOWN LOCK & UNIVERSAL HLS INTERCEPTOR === */
+(function(){
+  const hp = "https://";
+  const CAT_STATIONS = [
+    {cat:"AFRICA",type:"TV",name:"Africanews Live TV",freq:682,url:hp+"africanews-en-hls.akamaized.net/hls/live/2016278/africanews/master.m3u8"},
+    {cat:"AFRICA",type:"TV",name:"Channels 24 Live TV",freq:706,url:hp+"channels24-hls.akamaized.net/hls/live/2031987/channels24/master.m3u8"},
+    {cat:"AFRICA",type:"RADIO",name:"BBC World Service",freq:94.5,url:hp+"stream.live.vc.bbcmedia.co.uk/bbc_world_service"},
+    {cat:"AFRICA",type:"RADIO",name:"RFI Afrique Live",freq:89.5,url:hp+"rfiafrique64k.ice.infomaniak.ch/rfiafrique-64.mp3"},
+    {cat:"EUROPE",type:"TV",name:"DW English TV",freq:586,url:hp+"dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
+    {cat:"EUROPE",type:"TV",name:"France 24 English",freq:634,url:hp+"https://france24.com"},
+    {cat:"AMERICAS",type:"TV",name:"NASA Earth & Space",freq:658,url:hp+"ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8"},
+    {cat:"AMERICAS",type:"RADIO",name:"NPR World Radio",freq:91.5,url:hp+"https://streamguys1.com"},
+    {cat:"ASIA",type:"TV",name:"Al Jazeera English",freq:610,url:hp+"live-hls-web-aje.getaj.net/AJE/index.m3u8"},
+    {cat:"ASIA",type:"TV",name:"NHK World Japan",freq:690,url:hp+"nhkwlive-ojp.akamaized.net/hls/live/2003459/nhkwlive-ojp-en/index.m3u8"},
+    {cat:"SPORTS",type:"TV",name:"FIFA+ Football TV",freq:722,url:hp+"amg01796-amg01796c1-amgplt0159.playout.now3.amagi.tv/playlist/amg01796-fifaplus-fifaplus-amgplt0159/playlist.m3u8"},
+    {cat:"SPORTS",type:"TV",name:"Real Madrid TV",freq:754,url:hp+"rmtv.akamaized.net/hls/live/2043153/rmtv-en-web/master.m3u8"}
+  ];
+
+  window.zmlLaunchCatSt = function(i){
+    const st = CAT_STATIONS[i]; if(!st) return;
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const lbl = document.getElementById("zmlNowPlayingLbl");
+    document.querySelectorAll("video").forEach(v=>{ if(v !== vid) v.pause(); });
+    if(lbl) lbl.textContent = `LIVE: ${st.name} (${st.cat}) • K=10`;
+    if(st.type === "TV" && vid){
+      if(aud){ aud.pause(); aud.style.display = "none"; }
+      vid.style.display = "block"; vid.style.minHeight = "200px";
+      if(window.Hls && Hls.isSupported()){
+        if(vid._hlsInstance) vid._hlsInstance.destroy();
+        const h = new Hls({maxBufferLength:16, maxMaxBufferLength:32});
+        vid._hlsInstance = h; h.loadSource(st.url); h.attachMedia(vid);
+        h.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+      } else { vid.src = st.url; vid.play().catch(()=>{}); }
+    } else if(aud){
+      if(vid){ vid.pause(); vid.style.display = "none"; }
+      aud.style.display = "block"; aud.src = st.url; aud.play().catch(()=>{});
+    }
+  };
+
+  setInterval(()=>{
+    // 1. Force 15 scenery buttons & 12 instrument buttons into compact side-by-side dropdowns
+    const sBar = document.getElementById("zmlStageBar");
+    const iRow = document.getElementById("zmlIR");
+    const sSel = document.getElementById("zmlSceneSelect");
+    const iSel = document.getElementById("zmlInstSelect");
+    if(sBar && sSel && iSel){
+      sBar.querySelectorAll("button").forEach(b=>b.style.setProperty("display","none","important"));
+      if(iRow) iRow.style.setProperty("display","none","important");
+      sSel.style.setProperty("display","block","important");
+      iSel.style.setProperty("display","block","important");
+      sBar.style.setProperty("display","grid","important");
+      sBar.style.setProperty("grid-template-columns","1fr 1fr","important");
+    }
+
+    // 2. Fix 8-column keyboard & step grids overflowing right edge -> 4x2 mobile grid
+    ["zmlStepRow","zmlDrumRow"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.style.setProperty("grid-template-columns","repeat(4,1fr)","important");
+    });
+    const deck = document.getElementById("zmlAcousticDeck");
+    if(deck){
+      deck.querySelectorAll("div").forEach(d=>{
+        if(d.style.gridTemplateColumns && d.style.gridTemplateColumns.includes("8")){
+          d.style.setProperty("grid-template-columns","repeat(4,1fr)","important");
+        }
+      });
+    }
+
+    // 3. Replace old TV/Radio button grid inside zmlLiveTvRadioBox with Organized 8-Tab Grid
+    const tvBox = document.getElementById("zmlLiveTvRadioBox");
+    if(tvBox && tvBox.dataset.unified !== "1"){
+      const oldGrid = Array.from(tvBox.children).find(el=>el.querySelector("button[onclick*='zmlPlayLiveStream']"));
+      if(oldGrid){
+        tvBox.dataset.unified = "1";
+        const tabs = [["ALL","🌍 ALL"],["TV","📺 TV"],["RADIO","📻 RADIO"],["SPORTS","⚽ SPORTS"],["AFRICA","🇬🇭 AFRICA"],["EUROPE","🇪🇺 EUROPE"],["AMERICAS","🇺🇸 USA"],["ASIA","🌏 ASIA"]];
+        oldGrid.style.display = "block";
+        oldGrid.innerHTML = `
+          <div id="zmlCatTabs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px;">
+            ${tabs.map(([k,l])=>`<button type="button" data-c="${k}" style="padding:5px 2px;border-radius:5px;border:1px solid #334155;background:${k==="ALL"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:900;">${l}</button>`).join("")}
+          </div>
+          <div id="zmlCatCards" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div>
+        `;
+        const renderCat = c=>{
+          const items = CAT_STATIONS.map((s,i)=>({...s,i})).filter(s=>c==="ALL"||s.type===c||s.cat===c);
+          document.getElementById("zmlCatCards").innerHTML = items.map(s=>`<button type="button" onclick="window.zmlLaunchCatSt(${s.i})" style="padding:7px 5px;border-radius:7px;border:1px solid ${s.type==="TV"?"#38bdf8":"#10b981"};background:#0f172a;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8.5px;color:#94a3b8;">${s.cat} • ${s.freq} MHz</div></button>`).join("");
+        };
+        oldGrid.querySelectorAll("#zmlCatTabs button").forEach(b=>{
+          b.onclick = ()=>{
+            oldGrid.querySelectorAll("#zmlCatTabs button").forEach(x=>x.style.background = x===b ? "#0284c7" : "#0f172a");
+            renderCat(b.dataset.c);
+          };
+        });
+        renderCat("ALL");
+      }
+    }
+
+    // 4. Universal Hls.js binder for any <video> in Tube Queue playing .m3u8
+    document.querySelectorAll("video").forEach(v=>{
+      const s = v.getAttribute("src") || v.currentSrc || "";
+      if(s.includes(".m3u8") && v.dataset.hlsOk !== s && window.Hls && Hls.isSupported()){
+        v.dataset.hlsOk = s;
+        const h = new Hls({maxBufferLength:14, maxMaxBufferLength:28});
+        h.loadSource(s); h.attachMedia(v);
+        h.on(Hls.Events.MANIFEST_PARSED, ()=>v.play().catch(()=>{}));
+      }
+    });
+  }, 500);
+})();
