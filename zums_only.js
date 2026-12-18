@@ -1672,3 +1672,55 @@
     window.zmlSolveK100Field();
   }, 900);
 })();
+
+/* === COMPLETE ZORMELO K/100 UNIFIED FIELD POSTER EQUATIONS & LAB PRESETS (0B DISK) === */
+(function(){
+  const prevSolve = window.zmlSolveK100Field;
+  window.zmlSolveK100Field = function(){
+    if(prevSolve) prevSolve();
+    const sg = Math.max(0.0001, parseFloat(document.getElementById("k100Sg")?.value || "2.65"));
+    const pp = Math.max(0.001, parseFloat(document.getElementById("k100Pp")?.value || "0.999"));
+    const v1 = Math.max(0.001, parseFloat(document.getElementById("k100V1")?.value || "1.00"));
+    const c2 = Math.max(0.001, parseFloat(document.getElementById("k100C2")?.value || "2.00"));
+    const mm = Math.max(0.001, parseFloat(document.getElementById("k100Mm")?.value || "60.08"));
+    const t  = Math.max(0.001, parseFloat(document.getElementById("k100T")?.value  || "1.00"));
+
+    const kRatio = 10 / 100; // K/100 = 0.10
+    const v2 = +(v1 / kRatio).toFixed(3);
+    const omega1 = +(kRatio * (pp * sg)).toFixed(4);
+    const q2 = +(omega1 / kRatio).toFixed(4);
+    const mOut = +(kRatio * v2).toFixed(4);
+    const qRate = +((c2 * mm) / (pp * sg)).toFixed(4);
+    const wx = +(Math.cos(t) * 0.497).toFixed(4);
+    const dvdt = +(-1 * (qRate / Math.max(0.01, q2)) * wx + Math.sin(t + wx)).toFixed(4);
+    const dV2dt = +(omega1 * 10 + Math.sin(t + wx)).toFixed(4);
+    const cTerm = Math.cbrt((3 * v1 * pp * sg) / (400 * Math.PI * c2 * mm * Math.pow(t, 3)));
+
+    const resEl = document.getElementById("k100CalcOut");
+    if(resEl){
+      resEl.innerHTML = `
+        <div>• <b>K/100 Chain (0.10):</b> V₂=${v2} m³ | Ω₁=${omega1} | Q₂=${q2} | M_out=${mOut}</div>
+        <div>• <b>Time Calculus:</b> dv/dt=${dvdt} m/s² | Q_t/dt=${qRate} | ωₓ(t)=${wx} | dV₂/dt=${dV2dt} m³/s</div>
+        <div>• <b>Cubic Terminal Velocity c = ∛[3·V₁·PP·S.g / 400π·C₂·M_m·t³]:</b> <span style="color:#38bdf8;font-weight:900;">${cTerm.toExponential(4)} m/s</span></div>
+      `;
+    }
+  };
+
+  setInterval(()=>{
+    const box = document.getElementById("zumsK100Box");
+    if(!box || document.getElementById("k100LabPresets")) return;
+    const bar = document.createElement("div");
+    bar.id = "k100LabPresets";
+    bar.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px;";
+    const presets = [
+      ["Lube Oil", 0.88, 0.995, 1.0, 1.5, 320.0],
+      ["HCl Reagent", 1.18, 0.990, 0.5, 2.0, 36.46],
+      ["Volta Quartz", 2.65, 0.999, 1.0, 1.0, 60.08],
+      ["Birimian Gold", 19.32, 0.999, 0.2, 1.0, 196.97]
+    ];
+    bar.innerHTML = presets.map(([n,sg,pp,v1,c2,mm])=>`<button type="button" onclick="document.getElementById('k100Sg').value=${sg};document.getElementById('k100Pp').value=${pp};document.getElementById('k100V1').value=${v1};document.getElementById('k100C2').value=${c2};document.getElementById('k100Mm').value=${mm};window.zmlSolveK100Field();" style="background:#1e293b;color:#fcd116;border:1px solid #334155;border-radius:5px;padding:4px 2px;font-size:8px;font-weight:900;">🧪 ${n}</button>`).join("");
+    const grid = box.querySelector("div[style*='repeat(3,1fr)']");
+    if(grid && grid.parentNode) grid.parentNode.insertBefore(bar, grid);
+    window.zmlSolveK100Field();
+  }, 900);
+})();
