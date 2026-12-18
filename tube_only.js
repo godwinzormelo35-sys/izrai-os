@@ -143,3 +143,73 @@
     }
   }, true);
 })();
+
+/* === ZORMELO TUBE LIVE VIDEO BROADCAST & CROSS-PHONE WATCH DECK (0B DISK) === */
+(function(){
+  const T_MESH = "https://" + "ntfy.sh/zormelo_core7_tube_live_70";
+  let liveCam = null, liveUrl = "https://" + "test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", liveTitle = "ZorMeLo Live Broadcast • South Dayi / Accra";
+  let tMsgs = new Array(), tHls = null;
+
+  const es = new EventSource(T_MESH + "/sse?since=12h");
+  es.onmessage = function(ev){
+    try{
+      const d = JSON.parse(ev.data); if(!d.message) return;
+      const p = JSON.parse(d.message);
+      if(p.op === "TUNE" && p.url){ liveUrl = p.url; liveTitle = p.title || "Live Broadcast"; window.zmlApplyTubeStream(liveUrl, liveTitle); }
+      if(p.op === "MSG" && p.txt && !tMsgs.some(m=>m.id===p.id)){ tMsgs.push(p); window.zmlRenderTubeChat(); }
+    }catch(e){}
+  };
+
+  window.zmlApplyTubeStream = function(u, ttl){
+    const v = document.getElementById("zmlTubeMainVid"), st = document.getElementById("zmlTubeLiveBadge");
+    if(st) st.textContent = "🔴 LIVE ON AIR: " + ttl + " (0B Disk)";
+    if(!v) return;
+    if(liveCam){ liveCam.getTracks().forEach(t=>t.stop()); liveCam = null; v.srcObject = null; }
+    if(tHls){ try{ tHls.destroy(); }catch(e){} tHls = null; }
+    if(window.Hls && Hls.isSupported() && u.includes(".m3u8")){
+      tHls = new Hls(); tHls.loadSource(u); tHls.attachMedia(v);
+      tHls.on(Hls.Events.MANIFEST_PARSED, ()=>v.play().catch(()=>{}));
+    } else { v.src = u; v.play().catch(()=>{}); }
+  };
+
+  window.zmlGoLiveCamTube = async function(){
+    const v = document.getElementById("zmlTubeMainVid"), st = document.getElementById("zmlTubeLiveBadge");
+    if(liveCam){ liveCam.getTracks().forEach(t=>t.stop()); liveCam = null; if(v) v.srcObject = null; if(st) st.textContent = "⏹ Camera Live Ended"; return; }
+    try{
+      liveCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true });
+      if(v){ v.srcObject = liveCam; v.muted = true; v.play().catch(()=>{}); }
+      if(st) st.textContent = "🔴 YOU ARE LIVE (1080p HD Camera • 0B Server Disk)";
+      fetch(T_MESH, { method: "POST", body: JSON.stringify({ op: "MSG", id: Date.now()+"_cam", from: "Broadcaster", txt: "🔴 Started a Live Camera Broadcast!" }) }).catch(()=>{});
+    }catch(e){ alert("Camera permission needed to Go Live."); }
+  };
+
+  window.zmlBroadcastTubeUrl = function(){
+    const inp = document.getElementById("zmlTubeUrlIn");
+    const u = (inp ? inp.value : "").trim(); if(!u) return;
+    liveUrl = u; liveTitle = "Shared Live Stream";
+    window.zmlApplyTubeStream(liveUrl, liveTitle);
+    fetch(T_MESH, { method: "POST", body: JSON.stringify({ op: "TUNE", url: liveUrl, title: liveTitle }) }).catch(()=>{});
+  };
+
+  window.zmlRenderTubeChat = function(){
+    const box = document.getElementById("zmlTubeLiveChat"); if(!box) return;
+    box.innerHTML = tMsgs.slice(-20).map(m=>`<div style="font-size:9.5px;margin-bottom:3px;"><b style="color:#fcd116;">${m.from}:</b> ${m.txt}</div>`).join("") || '<span style="color:#94a3b8;font-size:9px;">Live Watch-Party Chat active across all phones (0B Disk)...</span>';
+    box.scrollTop = box.scrollHeight;
+  };
+
+  window.zmlSendTubeChat = function(){
+    const i = document.getElementById("zmlTubeChatIn"), txt = (i ? i.value : "").trim(); if(!txt) return; i.value = "";
+    const pkt = { op: "MSG", id: Date.now()+"_"+Math.random().toString(36).slice(2,5), from: localStorage.getItem("ZML_CHAT_ME") || "Viewer", txt };
+    tMsgs.push(pkt); window.zmlRenderTubeChat();
+    fetch(T_MESH, { method: "POST", body: JSON.stringify(pkt) }).catch(()=>{});
+  };
+
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(scr && scr.innerHTML.includes("ZORMELO TUBE BROADCAST") && !document.getElementById("zmlTubeMainVid")){
+      const oldVid = scr.querySelector("video");
+      if(oldVid) oldVid.outerHTML = `<div id="zmlTubeLiveBadge" style="font-size:9.5px;font-weight:900;color:#f87171;background:#0f172a;padding:5px 8px;border-radius:6px;margin-bottom:5px;">🔴 LIVE ON AIR: ${liveTitle} (0B Disk)</div><video id="zmlTubeMainVid" controls playsinline src="${liveUrl}" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1.5px solid #ef4444;margin-bottom:6px;display:block;"></video><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;"><button type="button" onclick="window.zmlGoLiveCamTube()" style="background:#dc2626;color:#fff;border:none;border-radius:7px;padding:7px;font-size:9.5px;font-weight:900;">📹 Go Live (1080p Cam)</button><button type="button" onclick="const v=document.getElementById('zmlTubeMainVid');if(v?.requestFullscreen)v.requestFullscreen();" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px;font-size:9.5px;font-weight:900;">📺 Full Screen</button></div><div style="display:flex;gap:4px;margin-bottom:6px;"><input id="zmlTubeUrlIn" placeholder="Paste .m3u8 / .mp4 live stream URL..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><button type="button" onclick="window.zmlBroadcastTubeUrl()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:9px;font-weight:900;">📡 Sync All</button></div><div id="zmlTubeLiveChat" style="height:90px;overflow-y:auto;background:#090d16;border:1px solid #1e293b;border-radius:7px;padding:6px;margin-bottom:5px;"></div><div style="display:flex;gap:4px;"><input id="zmlTubeChatIn" onkeydown="if(event.key==='Enter')window.zmlSendTubeChat()" placeholder="Comment on live broadcast..." style="flex:1;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><button type="button" onclick="window.zmlSendTubeChat()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:9.5px;font-weight:900;">Send</button></div>`;
+      window.zmlRenderTubeChat();
+    }
+  }, 400);
+})();
