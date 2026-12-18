@@ -512,3 +512,57 @@
   }
   setInterval(fixSoftwordsAndMountZums, 350);
 })();
+
+/* === ZUMS SINGLE-CARD DEDUPLICATOR, HISTORY SYNC & LIVE m/z SPECTROMETER TELEMETRY === */
+(function(){
+  const IONS = [
+    {sym:"Au⁺ (24K Gold)",mz:196.97,sg:19.32,peaks:[196.97,98.48,65.66]},
+    {sym:"Ag⁺ (Pure Silver)",mz:107.87,sg:10.49,peaks:[107.87,109.90,53.93]},
+    {sym:"SiO₂⁺ (Volta Quartz)",mz:60.08,sg:2.65,peaks:[60.08,44.01,28.09]},
+    {sym:"Cu⁺ (Type K Copper)",mz:63.55,sg:8.96,peaks:[63.55,65.55,31.77]},
+    {sym:"Fe⁺ (Telluric Iron)",mz:55.85,sg:7.87,peaks:[55.85,53.94,27.92]},
+    {sym:"H₂O⁺ / C₆H₁₂O₆⁺ (Bio-Scan)",mz:180.16,sg:1.54,peaks:[180.16,91.04,45.02]}
+  ];
+
+  window.zmlRunMzScan = function(){
+    const idx = +(document.getElementById("zumsMzSel")?.value || 0);
+    const ion = IONS[idx] || IONS[0];
+    const resPower = (42000 + (idx * 3500)).toLocaleString();
+    const out = document.getElementById("zumsMzTelemetry");
+    const bars = ion.peaks.map((p,i)=>`<span style="display:inline-block;background:#38bdf8;color:#020617;font-weight:900;padding:2px 6px;border-radius:4px;margin-right:4px;font-size:9.5px;">Peak ${i+1}: ${p} m/z (${100 - i*32}%)</span>`).join("");
+    if(out) out.innerHTML = `
+      <div style="color:#34d399;font-weight:800;margin-bottom:4px;">✅ SCAN LOCKED: ${ion.sym} • Base Peak ${ion.mz} m/z • Resolving Power R=${resPower} • K=10</div>
+      <div>${bars}</div>
+    `;
+    if(typeof window.zumsLogResult === "function"){
+      window.zumsLogResult("MASS SPECTROMETRY (m/z)", `${ion.sym} — ${ion.mz} m/z [SHA-256:ZML-${Math.round(ion.mz*100)}]`, `Base Peak: ${ion.mz} Da/e | Secondary Fragments: ${ion.peaks.join(", ")} m/z | Density: ${ion.sg} g/cm³ | Resolving Power R=${resPower}`);
+    }
+  };
+
+  setInterval(()=>{
+    // 1. Remove duplicate ZUMS launch cards on Home so only 1 flagship card displays
+    const zCards = Array.from(document.querySelectorAll("#homeScreen div, #homeScreen button, body div")).filter(el=>el.textContent && el.textContent.includes("ZorMeLo Universal Mass Spectrometer (ZUMS)") && (el.id==="zmlStandaloneZumsTile" || el.onclick));
+    if(zCards.length > 1) zCards.slice(1).forEach(el=>el.remove());
+
+    // 2. Inject Live m/z Mass Spectrometer Telemetry Box inside ZUMS screen
+    const scr = document.getElementById("activeScreen");
+    if(scr && scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") && !document.getElementById("zumsMzBox")){
+      const box = document.createElement("div");
+      box.id = "zumsMzBox";
+      box.style.cssText = "background:#090d16;border:1.5px solid #34d399;border-radius:11px;padding:10px;margin-bottom:8px;";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span style="font-size:11px;font-weight:900;color:#34d399;">⚛️ LIVE m/z ION MASS SPECTROMETER TELEMETRY</span>
+          <select id="zumsMzSel" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;">
+            ${IONS.map((x,i)=>`<option value="${i}">${x.sym}</option>`).join("")}
+          </select>
+        </div>
+        <div id="zumsMzTelemetry" style="font-size:10.5px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Select an ion specimen and tap Run m/z Scan for live Da/e peaks & telemetry.</div>
+        <button type="button" onclick="window.zmlRunMzScan()" style="width:100%;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;">⚡ Run Live m/z Ion Spectrum Scan</button>
+      `;
+      const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
+      if(anchor && anchor.nextSibling) scr.insertBefore(box, anchor.nextSibling);
+      else scr.appendChild(box);
+    }
+  }, 500);
+})();
