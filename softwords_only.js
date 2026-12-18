@@ -113,3 +113,18 @@
   };
 })();
 setInterval(()=>{const b=document.getElementById("homeSoftwordsBar"),a=document.getElementById("activeScreen");if(b)b.style.display=(a&&a.style.display==="block")?"none":"block";},300);
+
+/* === AUTO-MOUNT ZORMELO SOFTWORDS BAR ON HOME SCREEN ONLY (0B DISK) === */
+setInterval(()=>{
+  const a=document.getElementById("activeScreen"),h=document.getElementById("homeScreen");
+  const subOpen=a&&getComputedStyle(a).display!=="none"&&a.innerHTML.trim().length>20;
+  let b=document.getElementById("homeSoftwordsBar");
+  if(!b && h){
+    b=document.createElement("button"); b.id="homeSoftwordsBar"; b.type="button";
+    b.innerHTML="📝 <b>ZorMeLoSoftwords</b> (Docs, Lyrics &amp; Teleprompter) • <span style='color:#34d399;'>$0 FREE</span>";
+    b.style.cssText="width:100%;margin-top:8px;padding:11px;border-radius:11px;background:linear-gradient(90deg,#0f172a,#1e293b);color:#f8fafc;border:1.5px solid #38bdf8;font-size:11px;font-weight:800;text-align:center;display:block;";
+    b.onclick=function(){ if(typeof openScreen==="function") openScreen("softwords"); };
+    h.appendChild(b);
+  }
+  if(b) b.style.display=subOpen?"none":"block";
+}, 350);
