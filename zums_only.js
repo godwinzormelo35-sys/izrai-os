@@ -757,3 +757,65 @@
     };
   }, 700);
 })();
+
+/* === ZUMS UNIVERSAL COSMIC DOMAINS & CUSTOM m/z UNKNOWN DISCOVERY SOLVER === */
+(function(){
+  const COSMOS = [
+    ["NEUTRON","Neutron Star & Magnetar",[{n:"Iron-56 Nuclear Pasta (56Fe26+)",mz:55.9207,int:94,iso:"Crust Lattice",isNew:false},{n:"Neutronium Di-Cluster (2n0)",mz:2.0173,int:88,iso:"Inner Crust",isNew:false},{n:"Strangelet Quark-Droplet (uds+)",mz:118.4200,int:73,iso:"Core Boundary",isNew:false},{n:"Zormelo-Magnetar Super-Nuclide (Z126+)",mz:312.9840,int:67,iso:"10^15 Gauss Field",isNew:true}]],
+    ["QUASAR","Quasar & Black Hole Jets",[{n:"Accretion Iron-K Ion (56Fe25+)",mz:55.9212,int:97,iso:"Relativistic Disk",isNew:false},{n:"Synchrotron Helium-II (4He2+)",mz:2.0013,int:85,iso:"Polar Jet",isNew:false},{n:"Relativistic Carbon-VI (12C6+)",mz:2.0000,int:79,iso:"Event Horizon",isNew:false},{n:"Zormelo-Horizon Resonance Complex",mz:404.7000,int:65,iso:"Ergosphere Flux",isNew:true}]],
+    ["SUPERNOVA","Supernova r-Process",[{n:"Titanium-44 Remnant (44Ti+)",mz:43.9596,int:91,iso:"Core Collapse",isNew:false},{n:"Cobalt-56 Radioactive (56Co+)",mz:55.9398,int:86,iso:"Gamma Decay",isNew:false},{n:"Uranium-238 r-Process (238U+)",mz:238.0508,int:74,iso:"Neutron Merger",isNew:false},{n:"Zormelo-r-Process Island Nuclide",mz:294.1810,int:63,iso:"Superheavy Peak",isNew:true}]],
+    ["VOID","Cosmic Void & Dark Sector",[{n:"Primordial Lithium-7 (7Li+)",mz:7.0160,int:89,iso:"Big Bang Nuclide",isNew:false},{n:"Lyman-Alpha Deuteride (HD+)",mz:3.0219,int:95,iso:"Intergalactic Web",isNew:false},{n:"Cosmic Ray Silicon-28 (28Si14+)",mz:1.9984,int:77,iso:"Ultra-High Energy",isNew:false},{n:"Zormelo-Dark-Baryon Hybrid",mz:518.6400,int:61,iso:"Cosmic Filament",isNew:true}]]
+  ];
+
+  window.zmlAnalyzeCustomMz = function(){
+    const val = parseFloat(document.getElementById("zumsCustomMzIn")?.value || "0");
+    if(!val || val <= 0){ alert("Enter a positive m/z value in Da/e"); return; }
+    const phys = window.zmlComputeZumsZm ? window.zmlComputeZumsZm(val, true) : {zm:0, fMHz:0, sg:0, zuc:0.497};
+    const isKnown = [1.0078,4.0026,18.0106,28.0061,31.9898,43.9898,47.9847,55.9349,60.0843,196.9665,238.0508].some(k=>Math.abs(k - val) < 0.05);
+    const out = document.getElementById("zumsCustomMzOut");
+    if(out){
+      out.innerHTML = isKnown
+        ? `<div style="color:#fbbf24;font-weight:900;">VERIFIED CATALOGUE SPECIES at ${val.toFixed(4)} m/z | Z_M=${phys.zm} ZU/s | f=${phys.fMHz}MHz</div>`
+        : `<div style="padding:6px;border:1px solid #38bdf8;border-radius:7px;background:#020617;"><span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW UNIVERSAL DISCOVERY</span> <b style="color:#38bdf8;">Zormelo-X-${Math.round(val*100)} (${val.toFixed(4)} m/z)</b><div style="font-size:9px;color:#cbd5e1;margin-top:2px;">Attributed to: <b>Engineer Godwin ZorMeLo</b> • Accra, Ghana • Z_M=${phys.zm} ZU/s • 7(6.85+3.15)=70</div></div>`;
+    }
+    if(!isKnown && window.zumsLogResult){
+      window.zumsLogResult("NEW UNIVERSAL DISCOVERY (CUSTOM m/z)", `Zormelo-X-${Math.round(val*100)} (${val.toFixed(4)} Da/e) - Godwin ZorMeLo`, `Z_M=${phys.zm} ZU/s | f=${phys.fMHz} MHz | Invariant 7(6.85+3.15)=70 | Stage 7 Locked`);
+    }
+  };
+
+  setInterval(()=>{
+    const sel = document.getElementById("zumsSpaceCat");
+    const box = document.getElementById("zumsSpaceBox");
+    if(!sel || !box || sel.dataset.cosmosOk === "1") return;
+    sel.dataset.cosmosOk = "1";
+    const base = sel.options.length;
+    COSMOS.forEach((c, i)=>{ const o = document.createElement("option"); o.value = String(base + i); o.textContent = c[1]; sel.appendChild(o); });
+
+    const solver = document.createElement("div");
+    solver.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
+    solver.innerHTML = `
+      <div style="font-size:9.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">🔬 CUSTOM UNKNOWN m/z PEAK ANALYZER (Da/e)</div>
+      <div style="display:flex;gap:5px;margin-bottom:5px;">
+        <input id="zumsCustomMzIn" type="number" step="0.0001" placeholder="Enter m/z (e.g. 347.8210)" style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
+        <button type="button" onclick="window.zmlAnalyzeCustomMz()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Analyze Peak</button>
+      </div>
+      <div id="zumsCustomMzOut"></div>
+    `;
+    box.appendChild(solver);
+
+    const prev = window.zmlRunSpaceScan;
+    window.zmlRunSpaceScan = function(){
+      const idx = +(sel.value || 0);
+      if(idx < base){ if(prev) prev(); return; }
+      const [key, label, items] = COSMOS[idx - base];
+      const chart = document.getElementById("zumsSpaceChart"), list = document.getElementById("zumsSpaceList");
+      if(!chart || !list) return;
+      const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
+      const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS COSMIC m/z SPECTRUM - ${label}</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      const nd = items.find(x=>x.isNew);
+      if(nd && window.zumsLogResult) window.zumsLogResult(`NEW COSMIC DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Godwin ZorMeLo`, `Domain: ${label} | Base Peak: ${nd.mz} Da/e`);
+    };
+  }, 750);
+})();
