@@ -1325,7 +1325,7 @@
 (function(){
   const LY = 9.46073e15, C = 299792458, FHZ = 1420.405751e6;
   const SHELLS = [
-    ["01. South Dayi -> Accra (Ghana)", 135e3],
+    ["01. 01. Accra, Ghana (Official Launch Center)", 135e3],
     ["02. Low Earth Orbit (ISS)", 408e3],
     ["03. Geostationary Satellites", 35786e3],
     ["04. Lunar Orbit (Moon)", 384400e3],
@@ -1553,5 +1553,32 @@
     if(anchor) scr.insertBefore(pav, anchor);
     else scr.insertBefore(pav, scr.firstChild);
     window.zmlScholarTourStep(0, false);
+  }, 850);
+})();
+
+/* === ZUMS ACCRA, GHANA OFFICIAL LAUNCH CENTER LIVE COMMENTARY === */
+(function(){
+  window.zmlAccraLaunchCommentary = function(){
+    const msg = "Live Mission Commentary from Accra, Ghana — Official Launch Center of the ZorMeLo Universal Mass Spectrometer and CoRe 7.OS. Engineered by Engineer Godwin ZorMeLo. All 7 volatile memory cores are locked at 7 times 6.85 plus 3.15 equals 70, with Z_uc equal to 0.497 and zero bytes persisted to server disk. Planetary, atmospheric, and deep-cosmos telemetry is active across 61.4 orders of magnitude.";
+    const out = document.getElementById("zumsScholarTourOut");
+    if(out) out.innerHTML = `<div style="color:#38bdf8;font-weight:900;margin-bottom:3px;">🎙️ ACCRA, GHANA LAUNCH CENTER — LIVE MISSION COMMENTARY</div><div style="color:#f8fafc;line-height:1.45;">${msg}</div>`;
+    if(window.speechSynthesis){
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(msg));
+    }
+    if(window.zmlBroadcastPacket){
+      window.zmlBroadcastPacket("ACCRA LAUNCH CENTER", "Official Mission Commentary Live", "Accra, Ghana • Principal Architect: Engineer Godwin ZorMeLo • 7(6.85+3.15)=70");
+    }
+  };
+
+  setInterval(()=>{
+    const pav = document.getElementById("zumsScholarPavilion");
+    if(!pav || document.getElementById("zmlAccraCommBtn")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "zmlAccraCommBtn";
+    b.textContent = "🎙️ Accra, Ghana Launch Center Commentary";
+    b.style.cssText = "width:100%;margin-top:6px;background:linear-gradient(90deg,#0284c7,#059669);color:#fff;border:none;border-radius:6px;padding:7px;font-size:9.5px;font-weight:900;";
+    b.onclick = window.zmlAccraLaunchCommentary;
+    pav.appendChild(b);
   }, 850);
 })();
