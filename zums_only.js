@@ -1622,7 +1622,7 @@
       resEl.innerHTML = `
         <div>• <b>K/100 Proportional Ratio:</b> <span style="color:#fcd116;">${kRatio.toFixed(2)}</span> (V₂ = ${v2} m³ • Ω₁ = ${omega1})</div>
         <div>• <b>Time-Dependent dV₂/dt = Ω₁K + Ω(t) + ωₓ(t):</b> <span style="color:#34d399;">${dV2dt} m³/s</span></div>
-        <div>• <b>Terminal Cosmic Velocity (c):</b> <span style="color:#38bdf8;">${cTerm.toExponential(4)} m/s</span> (SI)</div>
+        <div>• <b>Cubic Terminal Cosmic Velocity c = ∛[...]:</b> <span style="color:#38bdf8;">${cTerm.toExponential(4)} m/s</span> (SI)</div>
       `;
     }
     if(window.zumsLogResult){
@@ -1641,7 +1641,7 @@
         <span style="font-size:10.5px;font-weight:900;color:#fcd116;">🌐 ZORMELO'S K/100 UNIFIED FIELD MODEL</span>
         <span style="font-size:8px;color:#38bdf8;font-weight:800;">Ω(t) CALCULUS • 0B DISK</span>
       </div>
-      <div style="font-size:8.5px;color:#cbd5e1;font-family:monospace;margin-bottom:6px;">K/100 = V₁/V₂ = Ω₁/Q₂ = (C₂·M_m)/(PP_whole·S.g) | c = ∛(3·V₁·PP·S.g / 400π·C₂·M_m·t³)</div>
+      <div style="font-size:8.5px;color:#cbd5e1;font-family:monospace;margin-bottom:6px;">K/100 = V₁/V₂ = Ω₁/Q₂ = (C₂·M_m)/(PP_whole·S.g) | c = ∛[3·V₁·PP·S.g / 400π·C₂·M_m·t³]</div>
       <div style="display:grid;grid-template-columns:68px 1fr;gap:6px;align-items:center;margin-bottom:6px;">
         <svg viewBox="0 0 70 70" style="width:68px;height:68px;background:#020617;border:1px solid #fcd116;border-radius:8px;">
           <circle cx="35" cy="35" r="24" fill="none" stroke="#fcd116" stroke-width="1.2"/>
