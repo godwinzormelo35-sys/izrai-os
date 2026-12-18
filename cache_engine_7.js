@@ -158,3 +158,72 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountCache7Btn);
   else mountCache7Btn();
 })();
+
+/* === ZORMELO 1-7 STAGE FILE & POST VAULT BRIDGE (0B SERVER DISK) === */
+(function(){
+  if(!window.ZML_CACHE_ENGINE) return;
+
+  window.zmlSaveToStage17 = function(){
+    const stg = +(document.getElementById("c7StageSel")?.value || 5);
+    const kind = document.getElementById("c7KindSel")?.value || "POST";
+    const title = (document.getElementById("c7TitleIn")?.value || "").trim() || `${kind}_${Date.now()}`;
+    const body = (document.getElementById("c7BodyIn")?.value || "").trim();
+    const fIn = document.getElementById("c7FileIn");
+    if(fIn && fIn.files && fIn.files[0]){
+      const f = fIn.files[0];
+      const rd = new FileReader();
+      rd.onload = ()=>{
+        window.ZML_CACHE_ENGINE.put("FILE", f.name, {name:f.name, size:f.size, type:f.type, dataUrl:rd.result, note:body}, stg);
+        if(window.renderCache7Modal) window.renderCache7Modal();
+      };
+      rd.readAsDataURL(f);
+      return;
+    }
+    if(!body){ alert("Enter post/document text or select a file to save into Stage 1-7."); return; }
+    window.ZML_CACHE_ENGINE.put(kind, title, {title, text:body}, stg);
+    if(window.renderCache7Modal) window.renderCache7Modal();
+  };
+
+  // Enhance C1-7 Modal to show Save File/Post form + live Stage 1-7 stored items
+  const origModal = window.renderCache7Modal;
+  window.renderCache7Modal = function(){
+    if(origModal) origModal();
+    const modal = document.getElementById("zmlCache7Modal");
+    const card = modal && modal.firstElementChild;
+    if(!card || document.getElementById("c7VaultBox")) return;
+
+    const raw = window.__ZML_VOLATILE_RAM__ && window.__ZML_VOLATILE_RAM__["ZML_CACHE_ENGINE_7_STATE"];
+    let items = [], activeStg = 7;
+    try{ const p = JSON.parse(raw || "{}"); items = p.items || []; activeStg = p.activeStage || 7; }catch(e){}
+    const stgItems = items.filter(x=>x.stage === activeStg);
+
+    const box = document.createElement("div");
+    box.id = "c7VaultBox";
+    box.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
+    box.innerHTML = `
+      <div style="font-size:10.5px;font-weight:900;color:#fbbf24;margin-bottom:5px;">📥 SAVE FILE OR POST INTO STAGE (1–7)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px;">
+        <select id="c7StageSel" style="background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">
+          ${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===activeStg?"selected":""}>Stage ${n} ${n===7?"(365d Sovereign)":n===5?"(90d Post)":n===1?"(Volatile RAM)":""}</option>`).join("")}
+        </select>
+        <select id="c7KindSel" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">
+          <option value="POST">POST (Social/Feed)</option>
+          <option value="FILE">FILE / MEDIA</option>
+          <option value="PROFILE">PROFILE (365d)</option>
+        </select>
+      </div>
+      <input id="c7TitleIn" type="text" placeholder="Post / File Title..." style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;margin-bottom:4px;">
+      <textarea id="c7BodyIn" rows="2" placeholder="Write post content, lyrics, or notes..." style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;margin-bottom:4px;"></textarea>
+      <input id="c7FileIn" type="file" style="width:100%;font-size:10px;color:#94a3b8;margin-bottom:6px;">
+      <button type="button" onclick="window.zmlSaveToStage17()" style="width:100%;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;margin-bottom:8px;">💾 Save to Selected Stage (1–7)</button>
+      <div style="font-size:10px;font-weight:800;color:#38bdf8;margin-bottom:4px;">📂 SAVED IN STAGE ${activeStg} (${stgItems.length} items • 0B Disk)</div>
+      <div style="max-height:130px;overflow-y:auto;">
+        ${stgItems.length ? stgItems.map(it=>`<div style="padding:5px 7px;background:#020617;border:1px solid #1e293b;border-radius:6px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:4px;">
+          <div style="font-size:10px;"><b style="color:#fbbf24;">[${it.type}] ${it.key}</b><div style="font-size:8.5px;color:#94a3b8;">Stage ${it.stage} • ${it.updatedAt.slice(0,19)}</div></div>
+          ${it.payload && it.payload.dataUrl ? `<a href="${it.payload.dataUrl}" download="${it.key}" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:5px;font-size:9px;font-weight:800;text-decoration:none;">⬇ File</a>` : `<button type="button" onclick="alert(JSON.stringify(window.ZML_CACHE_ENGINE.get('${it.key.replace(/'/g,"")}'),null,2))" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:3px 7px;font-size:9px;font-weight:800;">Open</button>`}
+        </div>`).join("") : `<div style="font-size:9.5px;color:#64748b;">No files or posts saved in Stage ${activeStg} yet.</div>`}
+      </div>
+    `;
+    card.appendChild(box);
+  };
+})();
