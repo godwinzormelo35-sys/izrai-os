@@ -694,7 +694,7 @@
     window.zmlRunSpaceScan = function(){
       const idx = +(sel.value || 0);
       if(idx < startIdx){ if(prevRun) prevRun(); return; }
-      const [key, label, items] = EARTH[idx - startIdx];
+      const [key, label, items] = (typeof EARTH !== "undefined" ? EARTH : new Array())[idx - startIdx] || new Array("EARTH","Earth Core",new Array());
       const chart = document.getElementById("zumsSpaceChart"), list = document.getElementById("zumsSpaceList");
       if(!chart || !list) return;
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
