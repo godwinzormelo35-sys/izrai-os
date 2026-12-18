@@ -114,7 +114,7 @@
     ban.style.cssText = "background:linear-gradient(90deg,#0f172a,#1e1b4b);border:1px solid #fbbf24;border-radius:9px;padding:7px 9px;margin-bottom:8px;font-size:10px;color:#e2e8f0;line-height:1.45;";
     ban.innerHTML = `<b style="color:#fbbf24;">🌍 GLOBAL LAUNCH • DEC 17, 2026 — WELCOME WORLD STUDENTS</b><br>Engineered in <b>🇬🇭 Accra, Republic of Ghana</b> by <b>Inventor: Engineer Godwin Zormelo</b>. Explore live autonomous discoveries, scientific SVG graphs, hydrostatic S.G. mineral assays &amp; infinite STEM synthesis (<b>0B Server Disk</b>).`;
     const firstCard = scr.querySelector("div:nth-child(2)");
-    if (firstCard) scr.insertBefore(ban, firstCard);
+    if (firstCard) ((firstCard)&&(firstCard).parentNode?(firstCard).parentNode.insertBefore(ban,firstCard):(scr).appendChild(ban));
   }, 500);
 
 })();
@@ -259,7 +259,7 @@
       box.id = "zumsAutoResearchBox";
       box.style.cssText = "background:#090d16;border:1.5px solid #a855f7;border-radius:11px;padding:10px;margin-top:8px;";
       box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><b style="font-size:11px;color:#e9d5ff;">🔬 AUTONOMOUS RESEARCH ENGINE (SHA-256 • K=10)</b><label style="font-size:9.5px;color:#34d399;font-weight:800;"><input id="zumsAutoVoiceChk" type="checkbox" checked> Voice</label></div><input id="zumsResearchTopicIn" type="text" placeholder="Enter research frontier (e.g., Non-Mercury Gold Refining)..." style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;margin-bottom:6px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zumsRunAutonomousCycle()" style="background:#7e22ce;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;">⚡ Run Single Cycle</button><button id="zumsAutoLoopBtn" type="button" onclick="window.zumsToggleAutonomousLoop()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;">🤖 Start Autonomous Loop</button></div>`;
-      if (resPanel && resPanel.parentElement) resPanel.parentElement.insertBefore(box, resPanel);
+      if (resPanel && resPanel.parentElement) ((resPanel)&&(resPanel).parentNode?(resPanel).parentNode.insertBefore(box,resPanel):(resPanel.parentElement).appendChild(box));
       else scr.appendChild(box);
     };
   }
@@ -460,7 +460,7 @@
       <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026</div>
     </div>
     <span style="background:#eab308;color:#0f172a;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Launch</span>`;
-    gridParent.insertBefore(tile, pulseCard);
+    ((pulseCard)&&(pulseCard).parentNode?(pulseCard).parentNode.insertBefore(tile,pulseCard):(gridParent).appendChild(tile));
   }
   setInterval(mountZumsFlagshipCard, 400);
 })();
@@ -508,7 +508,7 @@
       <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026</div>
     </div>
     <span style="background:#eab308;color:#0f172a;border-radius:8px;padding:6px 10px;font-size:10.5px;font-weight:900;white-space:nowrap;">Open ZUMS</span>`;
-    if(pulseTile && pulseTile.parentElement === pulseTile.parentNode && !document.querySelector("#launcherGrid [onclick*=zums]")) pulseTile.parentElement.insertBefore(card, pulseTile);
+    if(pulseTile && pulseTile.parentElement === pulseTile.parentNode && !document.querySelector("#launcherGrid [onclick*=zums]")) ((pulseTile)&&(pulseTile).parentNode?(pulseTile).parentNode.insertBefore(card,pulseTile):(pulseTile.parentElement).appendChild(card));
   }
   setInterval(fixSoftwordsAndMountZums, 350);
 })();
@@ -561,7 +561,7 @@
         <button type="button" onclick="window.zmlRunMzScan()" style="width:100%;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;">⚡ Run Live m/z Ion Spectrum Scan</button>
       `;
       const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
-      if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling); else scr.appendChild(box);
+      if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) ((anchor.nextSibling)&&(anchor.nextSibling).parentNode?(anchor.nextSibling).parentNode.insertBefore(box,anchor.nextSibling):(anchor.parentNode).appendChild(box)); else scr.appendChild(box);
       else scr.appendChild(box);
     }
   }, 500);
@@ -647,7 +647,7 @@
         <div id="zumsSpaceList"></div>
       `;
       const target = document.getElementById("zumsMzBox") || scr.firstElementChild;
-      if(target && target.nextSibling) if(target && target.parentNode) target.parentNode.insertBefore(box, target.nextSibling); else scr.appendChild(box);
+      if(target && target.nextSibling) if(target && target.parentNode) ((target.nextSibling)&&(target.nextSibling).parentNode?(target.nextSibling).parentNode.insertBefore(box,target.nextSibling):(target.parentNode).appendChild(box)); else scr.appendChild(box);
       else scr.appendChild(box);
       window.zmlRunSpaceScan();
     }
@@ -869,8 +869,8 @@
       <div id="zumsLiveTelStream" style="font-size:9px;color:#34d399;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:5px 7px;font-family:monospace;">[TELEMETRY STREAM] Ready • Sweeping Earth (Inner), Atmosphere (Mid), Space (Outer) • 7(6.85+3.15)=70</div>
     `;
     const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
-    if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(hub, anchor.nextSibling); else scr.appendChild(hub);
-    else scr.insertBefore(hub, scr.firstChild);
+    if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) ((anchor.nextSibling)&&(anchor.nextSibling).parentNode?(anchor.nextSibling).parentNode.insertBefore(hub,anchor.nextSibling):(anchor.parentNode).appendChild(hub)); else scr.appendChild(hub);
+    else ((scr.firstChild)&&(scr.firstChild).parentNode?(scr.firstChild).parentNode.insertBefore(hub,scr.firstChild):(scr).appendChild(hub));
 
     const cv = document.getElementById("zumsLiveRadarCanvas");
     const c = cv.getContext("2d");
@@ -1125,7 +1125,7 @@
       <div id="zumsSgDbOut"></div>
     `;
     const anchor = document.getElementById("zumsSpaceBox") || scr.firstElementChild;
-    if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(p, anchor.nextSibling); else scr.appendChild(p);
+    if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) ((anchor.nextSibling)&&(anchor.nextSibling).parentNode?(anchor.nextSibling).parentNode.insertBefore(p,anchor.nextSibling):(anchor.parentNode).appendChild(p)); else scr.appendChild(p);
     else scr.appendChild(p);
     document.getElementById("zumsSgQuery").oninput = window.zmlSearchSgDb;
     window.zmlSearchSgDb();
@@ -1278,7 +1278,7 @@
     b.textContent = "🎯 Auto-Calibrate";
     b.style.cssText = "flex:1;background:#d97706;color:#fff;border:none;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;";
     b.onclick = ()=>window.zmlAutoCalibrateCam(b);
-    if(row) row.insertBefore(b, row.lastElementChild);
+    if(row) ((row.lastElementChild)&&(row.lastElementChild).parentNode?(row.lastElementChild).parentNode.insertBefore(b,row.lastElementChild):(row).appendChild(b));
   }, 850);
 })();
 
@@ -1550,8 +1550,8 @@
       <div id="zumsScholarPassOut"></div>
     `;
     const anchor = document.getElementById("zumsRadarHub") || scr.firstElementChild;
-    if(anchor) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(pav, anchor); else scr.prepend(pav);
-    else scr.insertBefore(pav, scr.firstChild);
+    if(anchor) if(anchor && anchor.parentNode) ((anchor)&&(anchor).parentNode?(anchor).parentNode.insertBefore(pav,anchor):(anchor.parentNode).appendChild(pav)); else scr.prepend(pav);
+    else ((scr.firstChild)&&(scr.firstChild).parentNode?(scr.firstChild).parentNode.insertBefore(pav,scr.firstChild):(scr).appendChild(pav));
     window.zmlScholarTourStep(0, false);
   }, 850);
 })();
@@ -1593,7 +1593,7 @@
     seal.id = "zumsGhanaSeal";
     seal.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#020617;border:1px solid #fcd116;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:9.5px;";
     seal.innerHTML = `<div style="display:flex;align-items:center;">${GH_SVG}<div><div style="font-weight:900;color:#fcd116;">REPUBLIC OF GHANA • LAUNCH CENTER: ACCRA</div><div style="color:#38bdf8;font-weight:800;">Inventor: Engineer Godwin Zormelo • 7(6.85 + 3.15) = 70</div></div></div><span style="font-size:15px;">🇬🇭</span>`;
-    pav.insertBefore(seal, pav.firstChild);
+    ((pav.firstChild)&&(pav.firstChild).parentNode?(pav.firstChild).parentNode.insertBefore(seal,pav.firstChild):(pav).appendChild(seal));
   }, 850);
 })();
 
@@ -1667,7 +1667,7 @@
       <div id="k100CalcOut" style="font-size:9px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;"></div>
     `;
     const anchor = document.getElementById("zumsMasterSgPanel") || scr.firstElementChild;
-    if(anchor) if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor); else scr.appendChild(box);
+    if(anchor) if(anchor && anchor.parentNode) ((anchor)&&(anchor).parentNode?(anchor).parentNode.insertBefore(box,anchor):(anchor.parentNode).appendChild(box)); else scr.appendChild(box);
     else scr.appendChild(box);
     window.zmlSolveK100Field();
   }, 900);
@@ -1720,7 +1720,7 @@
     ];
     bar.innerHTML = presets.map(([n,sg,pp,v1,c2,mm])=>`<button type="button" onclick="document.getElementById('k100Sg').value=${sg};document.getElementById('k100Pp').value=${pp};document.getElementById('k100V1').value=${v1};document.getElementById('k100C2').value=${c2};document.getElementById('k100Mm').value=${mm};window.zmlSolveK100Field();" style="background:#1e293b;color:#fcd116;border:1px solid #334155;border-radius:5px;padding:4px 2px;font-size:8px;font-weight:900;">🧪 ${n}</button>`).join("");
     const grid = box.querySelector("div[style*='repeat(3,1fr)']");
-    if(grid && grid.parentNode) grid.parentNode.insertBefore(bar, grid);
+    if(grid && grid.parentNode) ((grid)&&(grid).parentNode?(grid).parentNode.insertBefore(bar,grid):(grid.parentNode).appendChild(bar));
     window.zmlSolveK100Field();
   }, 900);
 })();

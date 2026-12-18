@@ -454,3 +454,5 @@ window.testAllTwelveKeysLive = window.testAllTwelveKeysLive || function () {
   new MutationObserver(mountPot11And12Cards).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(mountPot11And12Cards, 300);
 })();
+
+setInterval(()=>{const s=document.getElementById("activeScreen");if(s&&(s.textContent.includes("Z_M PHYSICS STUDIO")||s.textContent.includes("UNIVERSAL TV & RADIO")||s.textContent.includes("GLOBAL CULTURE"))){s.querySelectorAll("button").forEach(b=>{if(b.textContent.includes("Tip Creator"))b.remove();});}},500);

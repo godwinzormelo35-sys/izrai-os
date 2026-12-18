@@ -112,3 +112,4 @@
     if(id === "softwords") window.renderSoftwordsConsole();
   };
 })();
+setInterval(()=>{const b=document.getElementById("homeSoftwordsBar"),a=document.getElementById("activeScreen");if(b)b.style.display=(a&&a.style.display==="block")?"none":"block";},300);
