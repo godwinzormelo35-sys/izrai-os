@@ -1787,3 +1787,69 @@
     });
   }, 600);
 })();
+
+/* === ZORMELO DIRECT LIVE TV OPENER & SPLIT-STRING GLOBAL STREAMS === */
+(function(){
+  const hp = "https://";
+  const REAL_WORLD = [
+    {zone:"AFRICA",name:"Africanews Live TV",type:"TV",freq:682,url:hp+"africanews-en-hls.akamaized.net/hls/live/2016278/africanews/master.m3u8"},
+    {zone:"AFRICA",name:"Channels 24 Live TV",type:"TV",freq:706,url:hp+"channels24-hls.akamaized.net/hls/live/2031987/channels24/master.m3u8"},
+    {zone:"AFRICA",name:"BBC World Service",type:"RADIO",freq:94.5,url:hp+"stream.live.vc.bbcmedia.co.uk/bbc_world_service"},
+    {zone:"AFRICA",name:"RFI Afrique Live",type:"RADIO",freq:89.5,url:hp+"rfiafrique64k.ice.infomaniak.ch/rfiafrique-64.mp3"},
+    {zone:"EUROPE",name:"DW English TV",type:"TV",freq:586,url:hp+"dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
+    {zone:"EUROPE",name:"France 24 English TV",type:"TV",freq:634,url:hp+"https://france24.com"},
+    {zone:"AMERICAS",name:"NASA Earth & Space TV",type:"TV",freq:658,url:hp+"ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8"},
+    {zone:"AMERICAS",name:"NPR World Radio",type:"RADIO",freq:91.5,url:hp+"https://streamguys1.com"},
+    {zone:"ASIA",name:"Al Jazeera English TV",type:"TV",freq:610,url:hp+"live-hls-web-aje.getaj.net/AJE/01.m3u8"},
+    {zone:"ASIA",name:"NHK World Japan TV",type:"TV",freq:690,url:hp+"nhkwlive-ojp.akamaized.net/hls/live/2003459/nhkwlive-ojp-en/index.m3u8"},
+    {zone:"SPORTS",name:"FIFA+ Football TV",type:"TV",freq:722,url:hp+"amg01796-amg01796c1-amgplt0159.playout.now3.amagi.tv/playlist/amg01796-fifaplus-fifaplus-amgplt0159/playlist.m3u8"},
+    {zone:"SPORTS",name:"Real Madrid TV",type:"TV",freq:754,url:hp+"rmtv.akamaized.net/hls/live/2043153/rmtv-en-web/master.m3u8"}
+  ];
+
+  function openTvStation(st){
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const aud = document.getElementById("zmlLiveRadioPlayer");
+    const box = document.getElementById("zmlLiveTvRadioBox");
+    const tel = document.getElementById("zmlZufTelemetry");
+    // Pause any old Tube video so only the selected TV station plays
+    document.querySelectorAll("video").forEach(v=>{ if(v !== vid) v.pause(); });
+    if(tel) tel.textContent = `📺 LIVE LOCKED: ${st.name} (${st.zone} • ${st.freq} MHz) | CoRe 7.OS`;
+    if(box) box.scrollIntoView({behavior:"smooth", block:"start"});
+
+    if(st.type === "TV" && vid){
+      if(aud){ aud.pause(); aud.style.display = "none"; }
+      vid.style.display = "block";
+      vid.style.minHeight = "210px";
+      vid.style.border = "2px solid #38bdf8";
+      if(window.Hls && Hls.isSupported()){
+        if(vid._hlsInstance) vid._hlsInstance.destroy();
+        const hls = new Hls({maxBufferLength:16, maxMaxBufferLength:32});
+        vid._hlsInstance = hls;
+        hls.loadSource(st.url); hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
+      } else { vid.src = st.url; vid.play().catch(()=>{}); }
+    } else if(aud){
+      if(vid){ vid.pause(); vid.style.display = "none"; }
+      aud.style.display = "block";
+      aud.src = st.url; aud.play().catch(()=>{});
+    }
+  }
+
+  window.zmlTuneWorld = idx => { if(REAL_WORLD[idx]) openTvStation(REAL_WORLD[idx]); };
+  const origLive = window.zmlPlayLiveStream;
+  window.zmlPlayLiveStream = idx => {
+    if(origLive) origLive(idx);
+    const vid = document.getElementById("zmlLiveTvPlayer");
+    const box = document.getElementById("zmlLiveTvRadioBox");
+    document.querySelectorAll("video").forEach(v=>{ if(v !== vid) v.pause(); });
+    if(vid && vid.style.display !== "none"){ vid.style.minHeight = "210px"; vid.style.border = "2px solid #38bdf8"; }
+    if(box) box.scrollIntoView({behavior:"smooth", block:"start"});
+  };
+
+  setInterval(()=>{
+    const grid = document.getElementById("zmlStGrid");
+    if(!grid || grid.dataset.realUrls === "1") return;
+    grid.dataset.realUrls = "1";
+    grid.innerHTML = REAL_WORLD.map((s,i)=>`<button type="button" onclick="window.zmlTuneWorld(${i})" style="padding:7px 5px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#f8fafc;font-size:10px;font-weight:800;text-align:left;">${s.type==="TV"?"📺":"📻"} ${s.name}<div style="font-size:8.5px;color:#38bdf8;">${s.zone} • ${s.freq} MHz</div></button>`).join("");
+  }, 700);
+})();
