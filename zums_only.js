@@ -1131,3 +1131,44 @@
     window.zmlSearchSgDb();
   }, 750);
 })();
+
+/* === ZUMS UNKNOWN SPECIFIC GRAVITY (S.G.) FIELD SOLVER & DISCOVERY MINTER === */
+(function(){
+  window.zmlSolveUnknownSg = function(){
+    const sgVal = parseFloat(document.getElementById("zumsUnknownSgIn")?.value || "0");
+    if(!sgVal || sgVal <= 0){ alert("Enter a measured Specific Gravity (S.G. > 0)"); return; }
+    const db = window.ZUMS_MASTER_SG_DB || [];
+    const match = db.find(x => Math.abs(x.sg - sgVal) <= 0.03);
+    const kBind = +(sgVal * 70 / 10).toFixed(3);
+    const zm = +(1.4 * (sgVal * 0.999 * 0.94) * (0.05 / 1.8) * 1.21).toFixed(3);
+    const out = document.getElementById("zumsUnknownSgOut");
+    if(!out) return;
+
+    if(match){
+      out.innerHTML = `<div style="padding:6px;border-radius:7px;background:#020617;border:1px solid #10b981;font-size:10px;color:#34d399;">✅ <b>VERIFIED S.G. MATCH:</b> ${match.n} [${match.cat}] • S.G.=${match.sg} • Constant Bind=${kBind} • Z_M=${zm}</div>`;
+    } else {
+      const codeName = `Zormelo-SG-${Math.round(sgVal*1000)}`;
+      out.innerHTML = `<div style="padding:6px;border-radius:7px;background:#020617;border:1px solid #38bdf8;font-size:10px;"><span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW DISCOVERY • ZORMELO</span> <b style="color:#38bdf8;">${codeName} (S.G. = ${sgVal})</b><div style="font-size:9px;color:#cbd5e1;margin-top:2px;">Constant Bind (7×S.G.) = <b>${kBind}</b> • Z_M = <b>${zm}</b> • Attributed to: <b>Engineer Godwin ZorMeLo</b> • 7(6.85+3.15)=70</div></div>`;
+      if(window.zumsLogResult){
+        window.zumsLogResult("NEW S.G. FIELD DISCOVERY", `${codeName} (S.G.=${sgVal}) - Godwin ZorMeLo`, `Constant Bind=${kBind} | Z_M=${zm} | 7(6.85+3.15)=70 | Stage 7 Locked`);
+      }
+    }
+  };
+
+  setInterval(()=>{
+    const panel = document.getElementById("zumsMasterSgPanel");
+    if(!panel || document.getElementById("zumsUnknownSgBox")) return;
+    const box = document.createElement("div");
+    box.id = "zumsUnknownSgBox";
+    box.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
+    box.innerHTML = `
+      <div style="font-size:9.5px;font-weight:900;color:#38bdf8;margin-bottom:4px;">🧪 FIELD SAMPLE UNKNOWN S.G. SOLVER (BIND TO 7(6.85+3.15)=70)</div>
+      <div style="display:flex;gap:5px;margin-bottom:5px;">
+        <input id="zumsUnknownSgIn" type="number" step="0.001" placeholder="Enter Measured S.G. (e.g. 2.65 or 15.72)" style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
+        <button type="button" onclick="window.zmlSolveUnknownSg()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Identify S.G.</button>
+      </div>
+      <div id="zumsUnknownSgOut"></div>
+    `;
+    panel.appendChild(box);
+  }, 800);
+})();
