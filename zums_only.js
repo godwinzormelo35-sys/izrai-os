@@ -725,3 +725,35 @@
     }, targetStage);
   };
 })();
+
+/* === ZUMS COMPLETE WHOLE-EARTH PLANETARY DATABASE (5 LAYERS • 20 SPECIMENS) === */
+(function(){
+  const EARTH = [
+    ["CRUST","Earth Crust & Gold Belts",[{n:"Silica Matrix (SiO2+)",mz:60.0843,int:100,iso:"Continental Crust",isNew:false},{n:"Alumina Bauxite (Al2O3+)",mz:101.9613,int:84,iso:"Ghana Bauxite Belt",isNew:false},{n:"Native Gold-197 (197Au+)",mz:196.9665,int:92,iso:"Ashanti/Volta Reef",isNew:false},{n:"Volta-Birimian Auriferous Telluride (Au2Te3+)",mz:776.7330,int:66,iso:"Deep Shear Zone",isNew:true}]],
+    ["MANTLE","Upper & Lower Mantle",[{n:"Olivine Silicate (Mg2SiO4+)",mz:140.6931,int:96,iso:"Upper Mantle",isNew:false},{n:"Bridgmanite (MgSiO3+)",mz:100.3887,int:89,iso:"Lower Mantle 660km",isNew:false},{n:"Chromite Spinel (FeCr2O4+)",mz:223.8366,int:71,iso:"Transition Zone",isNew:false},{n:"Zormelo-Deep-Mantle Super-Silicate (Mg4Si2O8H2+)",mz:283.3940,int:62,iso:"Hydrous Plume",isNew:true}]],
+    ["OUTERCORE","Liquid Outer Core",[{n:"Iron-56 Geodynamo (56Fe+)",mz:55.9349,int:100,iso:"2900-5150 km",isNew:false},{n:"Nickel-58 Fluid (58Ni+)",mz:57.9353,int:85,iso:"Core Alloy",isNew:false},{n:"Iron Sulfide Melt (FeS+)",mz:87.9110,int:74,iso:"Light Element",isNew:false},{n:"Zormelo-Geodynamo Iron-Hydride (Fe4H3+)",mz:226.7631,int:64,iso:"Magnetic Convection",isNew:true}]],
+    ["INNERCORE","Solid Inner Core",[{n:"HCP Iron-Nickel (FeNi+)",mz:113.8702,int:98,iso:"5150-6371 km",isNew:false},{n:"Cobalt-59 Core (59Co+)",mz:58.9332,int:79,iso:"Siderophile Peak",isNew:false},{n:"Osmium-192 Core (192Os+)",mz:191.9615,int:68,iso:"Ultra-Dense Core",isNew:false},{n:"Zormelo-Inner-Core Super-Alloy (Fe2OsNi+)",mz:361.7667,int:61,iso:"360 GPa Lattice",isNew:true}]],
+    ["OCEANS","Oceans & Volta Hydrosphere",[{n:"Marine Halite (NaCl+)",mz:57.9586,int:95,iso:"Global Ocean",isNew:false},{n:"Epsomite Sulfate (MgSO4+)",mz:119.9368,int:78,iso:"Deep Brine",isNew:false},{n:"Semiheavy Water (HDO+)",mz:19.0168,int:83,iso:"Hydrologic Isotope",isNew:false},{n:"Volta-Basin Mineralized Biopolymer (C6H10O5Ca+)",mz:202.0141,int:59,iso:"Lake Volta Freshwater",isNew:true}]]
+  ];
+  setInterval(()=>{
+    const sel = document.getElementById("zumsSpaceCat");
+    if(!sel || sel.dataset.earthOk === "1") return;
+    sel.dataset.earthOk = "1";
+    const start = sel.options.length;
+    EARTH.forEach((e, i)=>{ const o = document.createElement("option"); o.value = String(start + i); o.textContent = e[1]; sel.appendChild(o); });
+    const prev = window.zmlRunSpaceScan;
+    window.zmlRunSpaceScan = function(){
+      const idx = +(sel.value || 0);
+      if(idx < start){ if(prev) prev(); return; }
+      const [key, label, items] = EARTH[idx - start];
+      const chart = document.getElementById("zumsSpaceChart"), list = document.getElementById("zumsSpaceList");
+      if(!chart || !list) return;
+      const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
+      const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS EARTH m/z SPECTRUM - ${label}</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      const nd = items.find(x=>x.isNew);
+      if(nd && window.zumsLogResult) window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Godwin ZorMeLo`, `Layer: ${label} | Base Peak: ${nd.mz} Da/e`);
+    };
+  }, 700);
+})();
