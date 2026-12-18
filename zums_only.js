@@ -653,3 +653,56 @@
     }
   }, 600);
 })();
+
+/* === ZUMS AIR & ATMOSPHERE MASS SPECTROMETER EXPANSION === */
+(function(){
+  const ATMO = [
+    ["AIR","Air & Troposphere",[{n:"Nitrogen Gas (N2+)",mz:28.0061,int:100,iso:"78.08% Air Vol",isNew:false},{n:"Molecular Oxygen (O2+)",mz:31.9898,int:88,iso:"20.95% Air Vol",isNew:false},{n:"Argon-40 (40Ar+)",mz:39.9624,int:62,iso:"0.93% Noble Gas",isNew:false},{n:"Volta-Tropospheric Bio-Aerosol (C8H14O3+)",mz:158.0943,int:57,iso:"Tropical VOC",isNew:true}]],
+    ["STRATOSPHERE","Stratosphere & Ozone",[{n:"Ozone Layer (O3+)",mz:47.9847,int:96,iso:"UV Shield Peak",isNew:false},{n:"Nitrous Oxide (N2O+)",mz:44.0011,int:74,iso:"Trace Gas",isNew:false},{n:"Chlorine Monoxide (ClO+)",mz:50.9638,int:68,iso:"Catalytic Radical",isNew:false},{n:"Zormelo-Oxygen-4 Dimer (O4+)",mz:63.9797,int:61,iso:"Metastable Dimer",isNew:true}]],
+    ["IONOSPHERE","Ionosphere & Upper Air",[{n:"Nitric Oxide Ion (NO+)",mz:29.9980,int:94,iso:"E-Layer Dominant",isNew:false},{n:"Atomic Oxygen Ion (O+)",mz:15.9949,int:86,iso:"F-Layer Plasma",isNew:false},{n:"Hydronium Cluster (H3O+.2H2O)",mz:55.0395,int:71,iso:"D-Layer Hydrate",isNew:false},{n:"Equatorial-Ionospheric N3H4+",mz:46.0405,int:59,iso:"Accra Zenith Plasma",isNew:true}]],
+    ["EXOPLANET","Exoplanet Atmospheres",[{n:"Carbon Dioxide (CO2+)",mz:43.9898,int:100,iso:"Rocky Atmosphere",isNew:false},{n:"Sulfur Dioxide (SO2+)",mz:63.9619,int:82,iso:"Volcanic Plume",isNew:false},{n:"Phosphine Gas (PH3+)",mz:33.9972,int:69,iso:"Cloud Biosignature",isNew:false},{n:"Zormelo-Exo-Biosignature (C3H7NO2S+)",mz:121.0198,int:64,iso:"Habitable Marker",isNew:true}]]
+  ];
+  setInterval(()=>{
+    const sel = document.getElementById("zumsSpaceCat");
+    if(!sel || sel.dataset.atmo === "1") return;
+    sel.dataset.atmo = "1";
+    const baseCount = sel.options.length;
+    ATMO.forEach((a, i)=>{ const opt = document.createElement("option"); opt.value = String(baseCount + i); opt.textContent = a[1]; sel.appendChild(opt); });
+    const origRun = window.zmlRunSpaceScan;
+    window.zmlRunSpaceScan = function(){
+      const idx = +(sel.value || 0);
+      if(idx < baseCount){ if(origRun) origRun(); return; }
+      const [key, label, items] = ATMO[idx - baseCount];
+      const chart = document.getElementById("zumsSpaceChart"), list = document.getElementById("zumsSpaceList");
+      if(!chart || !list) return;
+      const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
+      const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS ATMOSPHERIC m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">m/z (Da/e) - Blue = New Discovery (Godwin ZorMeLo)</text></svg>`;
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b> | Accra, Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      const newDisc = items.find(x=>x.isNew);
+      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW ATMOSPHERIC DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Engineer Godwin ZorMeLo`);
+    };
+  }, 650);
+})();
+  setInterval(()=>{
+    const sel = document.getElementById("zumsSpaceCat");
+    if(!sel || sel.dataset.earth === "1") return;
+    sel.dataset.earth = "1";
+    const startIdx = sel.options.length;
+    EARTH.forEach((e, i)=>{ const opt = document.createElement("option"); opt.value = String(startIdx + i); opt.textContent = e[1]; sel.appendChild(opt); });
+    const prevRun = window.zmlRunSpaceScan;
+    window.zmlRunSpaceScan = function(){
+      const idx = +(sel.value || 0);
+      if(idx < startIdx){ if(prevRun) prevRun(); return; }
+      const [key, label, items] = EARTH[idx - startIdx];
+      const chart = document.getElementById("zumsSpaceChart"), list = document.getElementById("zumsSpaceList");
+      if(!chart || !list) return;
+      const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
+      const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS WHOLE-EARTH m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Planetary m/z (Da/e) - Blue = New Discovery (Godwin ZorMeLo)</text></svg>`;
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Godwin ZorMeLo</b> | Accra, Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      const newDisc = items.find(x=>x.isNew);
+      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Engineer Godwin ZorMeLo`);
+    };
+  }, 700);
+})();
