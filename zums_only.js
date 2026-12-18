@@ -1380,3 +1380,80 @@
     window.zmlStudentCosmicLesson(false);
   }, 850);
 })();
+
+/* === ZUMS STUDENT WAVE-ANIMATION DIAGRAM & INTERACTIVE PHYSICS QUIZ (0B DISK) === */
+(function(){
+  const QUIZ = [
+    {q:"1. What is the exact value of the ZorMeLo CoRe 7.OS Realign Invariant 7(6.85 + 3.15)?", opts:["70","100","49.7","14.2"], ans:0, exp:"6.85 + 3.15 = 10, and 7 × 10 = 70 across all 7 cores."},
+    {q:"2. How fast does the 1420.4 MHz Hydrogen-line beacon travel through space?", opts:["343 m/s (Sound)","299,792,458 m/s (Speed of Light c)","11,200 m/s (Escape Velocity)","1,000 km/s"], ans:1, exp:"Electromagnetic waves propagate in vacuum at c = 299,792,458 m/s."},
+    {q:"3. Which Specific Gravity (S.G.) marker identifies pure Volta Quartz (SiO₂)?", opts:["19.32","1.00","2.65","7.87"], ans:2, exp:"Pure crystalline quartz has S.G. = 2.65 (while Gold is 19.32 and Water is 1.00)."},
+    {q:"4. In ZUMS Mass Spectrometry, what does m/z measure?", opts:["Magnetic field strength","Mass-to-charge ratio (Da/e) of an ion","Temperature in Kelvin","Orbital eccentricity"], ans:1, exp:"m/z is the mass-to-charge ratio in Daltons per elementary charge (Da/e)."},
+    {q:"5. How many orders of magnitude separate the Planck length from the Observable Universe Horizon?", opts:["12.5","24.0","61.4","100.0"], ans:2, exp:"From 1.6×10⁻³⁵ m to 4.4×10²⁶ m spans 61.4 orders of magnitude."}
+  ];
+  let qIdx = 0, qScore = 0, phase = 0;
+
+  window.zmlAnswerStuQuiz = function(choice){
+    const item = QUIZ[qIdx];
+    const fb = document.getElementById("zumsStuQuizFb");
+    if(!item || !fb) return;
+    if(choice === item.ans){
+      qScore++;
+      fb.innerHTML = `<span style="color:#34d399;font-weight:900;">✅ CORRECT!</span> ${item.exp}`;
+    } else {
+      fb.innerHTML = `<span style="color:#f87171;font-weight:900;">❌ TRY NEXT:</span> ${item.exp}`;
+    }
+    setTimeout(()=>{
+      qIdx = (qIdx + 1) % QUIZ.length;
+      if(qIdx === 0) qScore = 0;
+      window.zmlRenderStuQuiz();
+    }, 2200);
+  };
+
+  window.zmlRenderStuQuiz = function(){
+    const box = document.getElementById("zumsStuQuizArea");
+    const item = QUIZ[qIdx];
+    if(!box || !item) return;
+    box.innerHTML = `
+      <div style="font-size:9.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">📝 STUDENT PHYSICS CHALLENGE (${qIdx+1}/${QUIZ.length} • Score: ${qScore})</div>
+      <div style="font-size:10px;color:#f8fafc;margin-bottom:5px;font-weight:700;">${item.q}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+        ${item.opts.map((o,i)=>`<button type="button" onclick="window.zmlAnswerStuQuiz(${i})" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:5px;font-size:9px;font-weight:800;text-align:left;">${o}</button>`).join("")}
+      </div>
+      <div id="zumsStuQuizFb" style="font-size:9px;color:#cbd5e1;margin-top:4px;"></div>
+    `;
+  };
+
+  setInterval(()=>{
+    const cBox = document.getElementById("zumsStudentClassBox");
+    if(!cBox || document.getElementById("zumsWaveCanvas")) return;
+    const extra = document.createElement("div");
+    extra.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;";
+    extra.innerHTML = `
+      <div style="font-size:8.5px;color:#38bdf8;font-weight:900;margin-bottom:3px;">〰️ LIVE CARRIER WAVE & INVARIANT CONSERVATION DIAGRAM (1420.4 MHz)</div>
+      <canvas id="zumsWaveCanvas" width="300" height="58" style="width:100%;height:56px;background:#020617;border:1px solid #1e293b;border-radius:6px;display:block;margin-bottom:6px;"></canvas>
+      <div id="zumsStuQuizArea"></div>
+    `;
+    cBox.appendChild(extra);
+    window.zmlRenderStuQuiz();
+
+    const cv = document.getElementById("zumsWaveCanvas");
+    const ctx = cv.getContext("2d");
+    setInterval(()=>{
+      const w = cv.width, h = cv.height, mid = h / 2;
+      ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, w, h);
+      // Attenuating EM carrier wave (cyan) vs Constant Invariant 70 line (gold)
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5; ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(w, 12); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#fbbf24"; ctx.font = "bold 7.5px sans-serif"; ctx.fillText("Invariant 7(6.85+3.15)=70 (Conserved)", 6, 10);
+
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath();
+      for(let x=0; x<w; x++){
+        const amp = (mid - 10) * Math.exp(-x / 190);
+        const y = mid + 6 + Math.sin((x * 0.14) - phase) * amp;
+        if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      phase += 0.18;
+    }, 50);
+  }, 850);
+})();
