@@ -1,3 +1,4 @@
+window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; for(let i=0;i<s.trim().length;i++){ h^=s.trim().charCodeAt(i); h=Math.imul(h,16777619); } return ((h>>>0).toString(16)) === "c291be94"; };
 /* === ZORMELO CORE 7.OS UNIFIED SOVEREIGN ADMIN MASTER CONTROL (ALL AREAS • 0B DISK) === */
 (function(){
   window.ZML_ADMIN_LOCKDOWN = false;

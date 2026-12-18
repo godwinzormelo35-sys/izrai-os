@@ -470,8 +470,8 @@ window.addEventListener('unhandledrejection', function(ev) {
     font-size: 13px !important;
   }
 </style>
-  <link rel="icon" type="image/jpeg" href="zormelo_icon.jpg?v=27os2" />
-  <link rel="apple-touch-icon" href="zormelo_icon.jpg?v=27os2" />
+  <link rel="icon" type="image/jpeg" href="zormelo_icon.jpg?v=29os2" />
+  <link rel="apple-touch-icon" href="zormelo_icon.jpg?v=29os2" />
 <!-- ZAI_SEAL_CSS -->
 <style>#homeScreen [onclick*="zai"], #homeScreen [onclick*="ZAi"] { display: none !important; }</style>
 </head>
@@ -614,7 +614,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   <script>
     const _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
     const ringRAM = new Uint8Array(4096), laneLoad = [14,22,18,12,16,25,19];
-    let qLoad=12.0, pLoss=0.35, tau=0.25, tempC=35.0, isAdmin=false, adminOverrideBeta=null, adminPin='2026', adminUnlocked=false;
+    let qLoad=12.0, pLoss=0.35, tau=0.25, tempC=35.0, isAdmin=false, adminOverrideBeta=null, adminUnlocked=false;
     let lastSha='INIT-0B', walletGHS=2500.00, walletUSD=420.00, camFacing='environment', camStream=null, tubePhase=0, ccRunning=false;
     let userProfile = { name:'Godwin ZorMeLo', hub:'Global Network', biz:'Marketplace Organic Products', role:'Founder & Root Admin' };
     let accountPots = [
@@ -624,7 +624,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     const API_SCOPES = ['1. Chatbox / P2P Relay Key','2. Groq AI Key (gsk_...)','3. Cloudinary Media (Cloud + Preset)','4. Render Backend (URL + rnd_...)','5. Tavily Web Search (tvly-...)','6. Google Gemini AI (AIza...)','7. Supabase (URL + Public/Anon)','8. Hugging Face Token (hf_...)','9. Ollama Endpoint (URL / Key)','10. Paystack Public Key (pk_...)'];
     let ramApiVault = API_SCOPES.map(function(sc, i){ return { id:'API-'+String(i+1).padStart(2,'0'), scope:sc, token:Math.random().toString(16).slice(2,10).toUpperCase(), active:true, calls:0 }; });
 
-    function checkAdminPin(){ if(adminUnlocked) return true; const p=prompt('Enter 4-Digit Admin PIN (Default: 2026):'); if(p===adminPin){ adminUnlocked=true; return true; } if(p!==null) reportFault('AdminGate','Unauthorized PIN blocked'); return false; }
+    function checkAdminPin(){ if(adminUnlocked) return true; const p=prompt('Enter Sovereign Inventor Passkey:'); if(!p) return false; if(window.zmlVerifyPinHash && window.zmlVerifyPinHash(p)){ adminUnlocked=true; isAdmin=true; try{sessionStorage.setItem('ZML_INVENTOR_AUTH','1');}catch(e){} return true; } reportFault('AdminGate','Unauthorized Passkey blocked'); return false; }
     function setNewAdminPin(){ const np=prompt('Set new 4-digit Admin PIN (RAM-Only):'); if(np&&np.length===4){ adminPin=np; alert('Admin PIN updated in RAM (0B Disk).'); } }
     function authorizeApiKey(idx){ const k=ramApiVault[idx]; if(!k||!k.active){ reportFault('KeyGate:'+API_SCOPES[idx], (k?k.id:'KEY')+' is GATED'); return {ok:false,sig:'LOCKED'}; } k.calls++; renderVaultMatrix(); return {ok:true,id:k.id,sig:Math.random().toString(16).slice(2,10).toUpperCase()}; }
     function loadProviderKey(idx){
@@ -8379,9 +8379,9 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 <script src="direct_only.js"></script>
 <script src="world_only.js"></script>
 <script src="talk_only.js"></script>
-<script src="tube_only.js?v=27"></script>
+<script src="tube_only.js?v=29"></script>
 <script src="monetize_only.js"></script>
-<script src="admin_console.js?v=27?v=activeScreen_v4"></script>
+<script src="admin_console.js?v=29?v=activeScreen_v4"></script>
 <script src="zai_only.js?v=sealed1"></script>
 <script>
 (function(){
@@ -8407,9 +8407,9 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 </script>
 <script src="cache_engine_7.js"></script>
 <script src="pulse_relay.js"></script>
-<script src="softwords_only.js?v=27"></script>
+<script src="softwords_only.js?v=29"></script>
 <script>
-/* u10Execute delegated to search_only.js?v=27 */
+/* u10Execute delegated to search_only.js?v=29 */
 </script>
 <script>
 (function () {
@@ -8466,7 +8466,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 </script>
 
 </script>
-<script src="u10_helpers.js?v=27"></script>
+<script src="u10_helpers.js?v=29"></script>
 <script>
 setInterval(function(){
   document.querySelectorAll("div,span").forEach(el => {
@@ -8476,10 +8476,10 @@ setInterval(function(){
   });
 }, 400);
 </script>
-<script src="zums_only.js?v=27"></script>
-<script src="search_only.js?v=27"></script>
-<script src="net_boost_7.js?v=27"></script>
-<script src="admin_master_7.js?v=27"></script>
-<script src="integrity_seal_7.js?v=27"></script>
+<script src="zums_only.js?v=29"></script>
+<script src="search_only.js?v=29"></script>
+<script src="net_boost_7.js?v=29"></script>
+<script src="admin_master_7.js?v=29"></script>
+<script src="integrity_seal_7.js?v=29"></script>
 </body></html>
 
