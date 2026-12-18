@@ -49,7 +49,7 @@
   window.renderTubeConsole = function(){
     if(prevRender) prevRender();
     const scr = document.getElementById("activeScreen");
-    if(!scr || !scr.textContent.includes("INDEPENDENT TV & RADIO")) return;
+    if(!scr || !scr.textContent.includes("ZORMELO UNIVERSAL TV & RADIO NETWORK")) return;
     const oldGrid = scr.querySelector("div[style*='grid-template-columns:1fr 1fr']");
     if(!oldGrid) return;
     const bar = document.createElement("div");
@@ -240,7 +240,7 @@
       try{
         navigator.mediaSession.metadata = new MediaMetadata({
           title: name,
-          artist: `ZorMeLo TV & Radio (${country}) • 7(6.85+3.15)=70`,
+          artist: `ZorMeLo Universal TV & Radio Network (${country}) • 7(6.85+3.15)=70`,
           album: "Republic of Ghana • Launch Center: Accra"
         });
         navigator.mediaSession.setActionHandler("nexttrack", ()=>{ if(window.zmlHopNextLive) window.zmlHopNextLive(); });
@@ -286,4 +286,34 @@
     `;
     vid.parentNode.insertBefore(bar, vid.nextSibling);
   }, 600);
+})();
+
+/* === ZORMELO TV CINEMA EXPAND & FULL SCREEN CONTROLS (0B DISK) === */
+(function(){
+  let cinemaOn = false;
+  window.zmlToggleTvCinema = function(btn){
+    const vid = document.getElementById("zmlTvPlayerOnly");
+    if(!vid) return;
+    cinemaOn = !cinemaOn;
+    vid.style.height = cinemaOn ? "54vh" : "auto";
+    vid.style.aspectRatio = cinemaOn ? "auto" : "16 / 9";
+    if(btn) btn.textContent = cinemaOn ? "🗗 Standard 16:9" : "⛶ Cinema Expand";
+  };
+  window.zmlFullTvNative = function(){
+    const vid = document.getElementById("zmlTvPlayerOnly");
+    if(!vid) return;
+    if(vid.requestFullscreen) vid.requestFullscreen().catch(()=>{});
+    else if(vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
+  };
+  const prevRender = window.renderTubeConsole;
+  window.renderTubeConsole = function(){
+    if(prevRender) prevRender();
+    const vid = document.getElementById("zmlTvPlayerOnly");
+    if(!vid || document.getElementById("zmlCinemaBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "zmlCinemaBar";
+    bar.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;";
+    bar.innerHTML = `<button type="button" onclick="window.zmlToggleTvCinema(this)" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">⛶ Cinema Expand</button><button type="button" onclick="window.zmlFullTvNative()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">📺 Full Screen</button>`;
+    vid.parentNode.insertBefore(bar, vid.nextSibling);
+  };
 })();
