@@ -961,3 +961,43 @@
     hub.appendChild(bar);
   }, 650);
 })();
+
+/* === ZUMS INFINITE AUTONOMOUS SCAN & REAL-TIME BROADCAST LOOP (0B DISK) === */
+(function(){
+  let infTimer = null, infCycle = 0;
+
+  window.zmlToggleInfiniteZums = function(btn){
+    if(infTimer){
+      clearInterval(infTimer); infTimer = null;
+      if(btn){ btn.textContent = "♾️ INFINITE LIVE: OFF"; btn.style.background = "#0f172a"; }
+      return;
+    }
+    if(btn){ btn.textContent = "♾️ INFINITE LIVE: ON"; btn.style.background = "#059669"; }
+
+    const runStep = ()=>{
+      infCycle++;
+      const sel = document.getElementById("zumsSpaceCat");
+      if(sel && sel.options.length > 0){
+        sel.selectedIndex = infCycle % sel.options.length;
+        if(window.zmlRunSpaceScan) window.zmlRunSpaceScan();
+      } else if(window.zmlBroadcastPacket){
+        const mz = +(12.5 + ((infCycle * 37.19) % 680)).toFixed(4);
+        window.zmlBroadcastPacket("INFINITE COSMIC SWEEP", `Zormelo-Inf-${infCycle} (${mz} m/z)`, `Cycle #${infCycle} • 7(6.85+3.15)=70 • Z_uc=0.497`);
+      }
+    };
+    runStep();
+    infTimer = setInterval(runStep, 5500);
+  };
+
+  setInterval(()=>{
+    const bar = document.getElementById("zumsBcastBar");
+    if(!bar || document.getElementById("zmlInfZumsBtn")) return;
+    const row = bar.firstElementChild;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "zmlInfZumsBtn";
+    b.textContent = "♾️ INFINITE LIVE: OFF";
+    b.style.cssText = "flex:1;background:#0f172a;color:#34d399;border:1px solid #10b981;border-radius:6px;padding:6px 4px;font-size:9.5px;font-weight:900;";
+    b.onclick = ()=>window.zmlToggleInfiniteZums(b);
+    if(row) row.appendChild(b);
+  }, 700);
+})();
