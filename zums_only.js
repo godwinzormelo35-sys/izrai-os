@@ -705,3 +705,23 @@
       if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Engineer Godwin ZorMeLo`);
     };
   }, 700);
+
+/* === UNIFY ZUMS SCANNER DIRECTLY INTO ZML_CACHE_ENGINE (7(6.85+3.15)=70) === */
+(function(){
+  const origLog = window.zumsLogResult;
+  window.zumsLogResult = function(cat, title, details){
+    if(origLog) origLog(cat, title, details);
+    const ce = window.ZML_CACHE_ENGINE;
+    if(!ce || !ce.put) return;
+    const c = ce.constants || {CORE_COUNT:7, STAGE_WEIGHT:6.85, TOTAL_CACHE_C:3.15, ENGINE_7K:70};
+    const isNew = String(cat).includes("NEW");
+    const targetStage = isNew ? 7 : 5; // Stage 7 Sovereign Lock for New Discoveries, Stage 5 for Verified Scans
+    const key = `ZUMS_${Date.now()}`;
+    ce.put(isNew ? "PROFILE" : "POST", key, {
+      cat, title, details,
+      invariant: `${c.CORE_COUNT}(${c.STAGE_WEIGHT}+${c.TOTAL_CACHE_C})=${c.ENGINE_7K}`,
+      scanner: "ZML_CACHE_ENGINE_7",
+      diskBytes: 0
+    }, targetStage);
+  };
+})();
