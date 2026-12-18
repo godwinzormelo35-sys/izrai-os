@@ -1286,3 +1286,95 @@
     window.zmlFilterDirectTv("ALL");
   };
 })();
+
+/* === FULL-PAGE INDEPENDENT Z_M PHYSICS STUDIO CONSOLE (12 INSTRUMENTS • 0B DISK) === */
+(function(){
+  const INSTS = ["PIANO","GUITAR","KORA","HARP","FLUTE","SAX","CHOIR","VIOLIN","ORGAN","GYIL","DRUM","GONG"];
+  const MATS  = [["Volta Quartz (SG 2.65)",2.65],["Birimian Gold (SG 19.32)",19.32],["Rosewood Acoustic (SG 0.85)",0.85],["Sacred Bronze (SG 8.80)",8.80],["Titanium Alloy (SG 4.51)",4.51]];
+  const KEYS  = [["C4",261.63],["D4",293.66],["E4",329.63],["F4",349.23],["G4",392.00],["A4",440.00],["B4",493.88],["C5",523.25]];
+  let oct = 1, bandTm = null, micStream = null, rec = null, chunks = [];
+
+  window.zmlFullStudioPlay = function(freq, lbl){
+    const inst = document.getElementById("zmlFsInst")?.value || "PIANO";
+    const sg   = parseFloat(document.getElementById("zmlFsMat")?.value || "2.65");
+    const tube = Math.max(1, Math.min(1000, +(document.getElementById("zmlFsTube")?.value || 100)));
+    const f    = +(freq * oct).toFixed(2);
+    const zm   = +(1.4 * (sg * 0.999 * 0.94) * (0.05 / (1.8 * (tube / 100))) * 1.21).toFixed(3);
+    const st   = document.getElementById("zmlFsStatus");
+    if(st) st.textContent = `🎵 ${inst} [${lbl || f+"Hz"}] • f=${f}Hz • Tubes=${tube} • Z_M=${zm} ZU/s • 7(6.85+3.15)=70`;
+    try{
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = (inst==="FLUTE"||inst==="CHOIR") ? "sine" : (inst==="SAX"||inst==="ORGAN") ? "sawtooth" : (inst==="GYIL"||inst==="KORA"||inst==="HARP") ? "triangle" : "sine";
+      o.frequency.setValueAtTime(inst==="DRUM" ? 110 : f, ac.currentTime);
+      if(inst==="DRUM") o.frequency.exponentialRampToValueAtTime(42, ac.currentTime + 0.25);
+      g.gain.setValueAtTime(0.18, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, ac.currentTime + 0.45);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.46);
+    }catch(e){}
+  };
+
+  window.zmlFullStudioBand = function(btn){
+    if(bandTm){ clearInterval(bandTm); bandTm = null; if(btn){ btn.textContent="▶ START BAND"; btn.style.background="#0284c7"; } return; }
+    if(btn){ btn.textContent="⏹ STOP BAND"; btn.style.background="#dc2626"; }
+    let step = 0;
+    const seq = [0,2,4,5,4,2,0,4];
+    bandTm = setInterval(()=>{ const [n,f] = KEYS[seq[step++ % seq.length]]; window.zmlFullStudioPlay(f, n); }, 380);
+  };
+
+  window.zmlFullStudioRec = async function(btn){
+    if(rec && rec.state === "recording"){ rec.stop(); btn.textContent="🎙️ Record Song"; btn.style.background="#7f1d1d"; return; }
+    try{
+      micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+      chunks = []; rec = new MediaRecorder(micStream);
+      rec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+      rec.onstop = ()=>{
+        const url = URL.createObjectURL(new Blob(chunks, {type:"audio/webm"}));
+        const box = document.getElementById("zmlFsRecOut");
+        if(box) box.innerHTML = `<audio controls src="${url}" style="width:100%;height:32px;margin-top:5px;"></audio><a href="${url}" download="ZorMeLo_Studio_${Date.now()}.webm" style="display:inline-block;margin-top:4px;color:#34d399;font-size:9.5px;font-weight:900;">⬇ Save Recording (0B Server Disk)</a>`;
+      };
+      rec.start(); btn.textContent="⏹ Stop Recording"; btn.style.background="#059669";
+    }catch(e){ alert("Allow Microphone permission to record studio vocals/instruments."); }
+  };
+
+  const prevRender = window.renderTubeConsole;
+  window.renderTubeConsole = function(){
+    if(prevRender) prevRender();
+    const scr  = document.getElementById("activeScreen");
+    const head = scr && scr.querySelector(".screen-head strong");
+    if(!scr || !head || !head.textContent.includes("STUDIO")) return;
+
+    scr.innerHTML = `
+      <div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #10b981;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#34d399;">🎹 ZORMELO Z_M PHYSICS STUDIO</div>
+            <div style="font-size:9px;color:#38bdf8;">12 Instruments • 1,000 Tubes • 7(6.85+3.15)=70 • 0B Disk</div>
+          </div>
+          <button type="button" onclick="if(bandTm)clearInterval(bandTm);if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;">
+          ${[["STUDIO","🎹 STUDIO"],["TVRADIO","📺 TV & RADIO"],["CULTURE","🇬🇭 CULTURE"],["TUBE","🎬 TUBE"]].map(([k,l])=>`<button type="button" onclick="window.zmlSetCleanTubeTab('${k}')" style="padding:7px 2px;border-radius:6px;border:1px solid ${k==="STUDIO"?"#34d399":"#334155"};background:${k==="STUDIO"?"#059669":"#0f172a"};color:#fff;font-size:9px;font-weight:900;">${l}</button>`).join("")}
+        </div>
+        <div id="zmlFsStatus" style="font-size:9.5px;color:#fcd116;background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;margin-bottom:8px;font-family:monospace;">Ready • Select Instrument, Material & Tubes (0B Server Disk)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;font-size:9px;">
+          <label>Instrument<select id="zmlFsInst" style="width:100%;background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:800;">${INSTS.map(i=>`<option value="${i}">${i}</option>`).join("")}</select></label>
+          <label>Tube Material (S.G.)<select id="zmlFsMat" style="width:100%;background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:800;">${MATS.map(([n,s])=>`<option value="${s}">${n}</option>`).join("")}</select></label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;font-size:9px;">
+          <label>Tubes (1–1,000)<input id="zmlFsTube" type="number" min="1" max="1000" value="100" style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;"></label>
+          <label>Octave Shift<button type="button" onclick="oct=oct===1?2:oct===2?0.5:1;this.textContent='Octave: '+oct+'x';" style="width:100%;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:900;">Octave: 1x</button></label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;">
+          ${KEYS.map(([n,f])=>`<button type="button" onclick="window.zmlFullStudioPlay(${f},'${n}')" style="padding:14px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:900;">${n}</button>`).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+          <button type="button" onclick="KEYS.forEach(([n,f],i)=>setTimeout(()=>window.zmlFullStudioPlay(f,n),i*140));" style="background:#d97706;color:#fff;border:none;border-radius:7px;padding:8px 4px;font-size:9.5px;font-weight:900;">⚡ CASCADE</button>
+          <button type="button" onclick="window.zmlFullStudioBand(this)" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:8px 4px;font-size:9.5px;font-weight:900;">▶ START BAND</button>
+          <button type="button" onclick="window.zmlFullStudioRec(this)" style="background:#7f1d1d;color:#fff;border:none;border-radius:7px;padding:8px 4px;font-size:9.5px;font-weight:900;">🎙️ Record Song</button>
+        </div>
+        <div id="zmlFsRecOut"></div>
+      </div>
+    `;
+  };
+})();
