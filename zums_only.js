@@ -705,4 +705,3 @@
       if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Godwin ZorMeLo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Engineer Godwin ZorMeLo`);
     };
   }, 700);
-})();
