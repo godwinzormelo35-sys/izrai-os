@@ -1048,3 +1048,78 @@
   const tone=(f,w,a,ak,rl,det=0)=>{const t=ctx.currentTime,o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),ev=ctx.createGain();o.type=w;o.frequency.setValueAtTime(f,t);o.detune.setValueAtTime(det,t);fl.type="bandpass";fl.frequency.setValueAtTime(f*1.8,t);fl.Q.setValueAtTime(st.inst==="QUARTZ"?18:6,t);ev.gain.setValueAtTime(.0008,t);ev.gain.exponentialRampToValueAtTime(a,t+ak);ev.gain.exponentialRampToValueAtTime(.0005,t+ak+rl);o.connect(fl);fl.connect(ev);ev.connect(mg);o.start(t);o.stop(t+ak+rl+.03);};
   setInterval(()=>{const bar=document.getElementById("zmlStudioBar");if(bar&&!document.getElementById("zmlCleanDeck")){bar.innerHTML=`<div id="zmlCleanDeck" style="padding:10px;background:#090d16;border:1px solid #334155;border-radius:12px;color:#e2e8f0;font-family:sans-serif"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px"><button type="button" id="zmlPwr" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 2px;font-weight:900;font-size:9.5px">POWER: ON</button><button type="button" onclick="window.zmlStopAll()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 2px;font-weight:900;font-size:9.5px">STOP ALL</button><button type="button" id="zmlOct" style="background:#1e293b;color:#fbbf24;border:1px solid #475569;border-radius:6px;padding:6px 2px;font-weight:900;font-size:9.5px">OCT: 1x</button><button type="button" id="zmlStgBtn" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 2px;font-weight:900;font-size:9.5px">STAGE VIEW</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px"><select id="zmlScSel" style="width:100%;padding:7px 4px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:10px;font-weight:800">${SCENES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><select id="zmlInstSel" style="width:100%;padding:7px 4px;border-radius:7px;border:1px solid #fbbf24;background:#0f172a;color:#fff;font-size:10px;font-weight:800">${INSTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div><div id="zmlZmReadout" style="font-size:10px;color:#38bdf8;margin-bottom:6px">Ready: Tube #1 | 200 Materials x 1,000 Tubes</div><div id="zmlRackBody"><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px"><label style="font-size:10px">Tube 1-1000<input id="zmlTI" type="number" min="1" max="1000" value="1" style="width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:5px;padding:3px"></label><label style="font-size:10px">Material 1-200<select id="zmlMS" style="width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:5px;padding:3px">${MAT200.map((m,i)=>`<option value="${i}">${m.name}</option>`).join("")}</select></label></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px">${NOTES.map(([n,f])=>`<button type="button" onclick="window.zmlPlayNote(${f},'${n}')" style="padding:8px 0;border-radius:5px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:10px;font-weight:900">${n}</button>`).join("")}</div><div style="display:flex;gap:5px;margin-bottom:6px"><button type="button" onclick="window.zmlStrikeCascade()" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10px">STRIKE CASCADE</button><button type="button" onclick="window.zmlToggleBand(this)" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10px">START BAND</button></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:4px">${st.s.map((v,i)=>`<button type="button" data-s="${i}" style="padding:4px 0;border-radius:4px;border:1px solid #334155;background:${v?"#10b981":"#0f172a"};color:#fff;font-size:9px">L${i+1}</button>`).join("")}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px">${st.d.map((v,i)=>`<button type="button" data-d="${i}" style="padding:4px 0;border-radius:4px;border:1px solid #334155;background:${v?"#f59e0b":"#0f172a"};color:#fff;font-size:9px">D${i+1}</button>`).join("")}</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:6px">${["HIGHLIFE","MAJOR","MINOR","SACRED"].map(m=>`<button type="button" data-m="${m}" style="padding:5px;border-radius:5px;border:1px solid #334155;background:${m==="HIGHLIFE"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:800">${m}</button>`).join("")}</div><div style="display:flex;gap:5px"><button type="button" onclick="window.zmlArmMic(this)" style="flex:1;background:#0f172a;color:#34d399;border:1px solid #10b981;border-radius:7px;padding:7px;font-weight:900;font-size:10px">Arm Mic</button><button type="button" onclick="window.zmlToggleRec(this)" style="flex:1;background:#7f1d1d;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10px">Record Song</button></div><div id="zmlRecBox"></div></div></div>`;document.getElementById("zmlPwr").onclick=function(){st.on=!st.on;this.textContent=st.on?"POWER: ON":"POWER: OFF";this.style.background=st.on?"#10b981":"#334155";if(!st.on)window.zmlStopAll();};document.getElementById("zmlOct").onclick=function(){st.oct=st.oct===1?2:st.oct===2?.5:1;this.textContent=`OCT: ${st.oct}x`;};document.getElementById("zmlStgBtn").onclick=function(){st.sv=!st.sv;this.textContent=st.sv?"SHOW RACK":"STAGE VIEW";document.getElementById("zmlRackBody").style.display=st.sv?"none":"block";};document.getElementById("zmlInstSel").onchange=e=>{st.inst=e.target.value;};document.getElementById("zmlTI").oninput=e=>{st.tube=Math.max(1,Math.min(1000,+e.target.value||1));};document.getElementById("zmlMS").onchange=e=>{st.mat=+e.target.value||0;};bar.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const i=+b.dataset.s;st.s[i]^=1;b.style.background=st.s[i]?"#10b981":"#0f172a";});bar.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=+b.dataset.d;st.d[i]^=1;b.style.background=st.d[i]?"#f59e0b":"#0f172a";});bar.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{st.mood=b.dataset.m;bar.querySelectorAll("[data-m]").forEach(x=>x.style.background=x===b?"#0284c7":"#0f172a");});}const tvBox=document.getElementById("zmlLiveTvRadioBox");if(tvBox&&!document.getElementById("zmlCleanTvGrid")){const oldG=Array.from(tvBox.children).find(el=>el.querySelector("button[onclick*='zmlPlayLiveStream']"));if(oldG){oldG.id="zmlCleanTvGrid";oldG.style.display="block";const tabs=[["ALL","ALL"],["TV","TV"],["RADIO","RADIO"],["SPORTS","SPORTS"],["AFRICA","AFRICA"],["EUROPE","EUROPE"],["AMERICAS","USA"],["ASIA","ASIA"]];oldG.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:5px">${tabs.map(([k,l])=>`<button type="button" data-c="${k}" style="padding:5px 2px;border-radius:5px;border:1px solid #334155;background:${k==="ALL"?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:900">${l}`).join("")}</div><div id="zmlTvCards" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div>`;const draw=c=>{document.getElementById("zmlTvCards").innerHTML=STATIONS.map((s,i)=>({...s,i})).filter(s=>c==="ALL"||s.type===c||s.cat===c).map(s=>`<button type="button" onclick="window.zmlPlayOrg(${s.i})" style="padding:6px 4px;border-radius:6px;border:1px solid ${s.type==="TV"?"#38bdf8":"#10b981"};background:#0f172a;color:#fff;font-size:9.5px;font-weight:800;text-align:left">${s.name}<div style="font-size:8px;color:#94a3b8">${s.cat} - ${s.freq}MHz</div></button>`).join("");};oldG.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{oldG.querySelectorAll("[data-c]").forEach(x=>x.style.background=x===b?"#0284c7":"#0f172a");draw(b.dataset.c);});draw("ALL");}}},800);
 })();
+
+/* === ZORMELO TUBE 4-TAB CLEAN SEPARATION: STUDIO | TV & RADIO | CULTURE | TUBE (0B DISK) === */
+(function(){
+  let activeTab = "STUDIO";
+
+  window.zmlPlayCultureRhythm = function(name, inst, mood){
+    const iSel = document.getElementById("zmlInstSel");
+    if(iSel){ iSel.value = inst; iSel.dispatchEvent(new Event("change")); }
+    const out = document.getElementById("zmlCultureStatus");
+    if(out) out.textContent = `🇬🇭 ACTIVE CULTURAL PRESET: ${name} • Instrument: ${inst} • Scale: ${mood}`;
+    window.zmlSwitchTube4Tab("STUDIO");
+    if(window.zmlStrikeCascade) window.zmlStrikeCascade();
+  };
+
+  window.zmlSwitchTube4Tab = function(tab){
+    activeTab = tab;
+    const scr = document.getElementById("activeScreen");
+    if(!scr) return;
+    const studio = document.getElementById("zmlStudioBar");
+    const tvBox  = document.getElementById("zmlLiveTvRadioBox");
+    const cult   = document.getElementById("zmlCultureHub");
+
+    if(studio) studio.style.display = (tab === "STUDIO") ? "block" : "none";
+    if(tvBox)  tvBox.style.display  = (tab === "TVRADIO") ? "block" : "none";
+    if(cult)   cult.style.display   = (tab === "CULTURE") ? "block" : "none";
+
+    Array.from(scr.children).forEach(el=>{
+      if(el.classList.contains("screen-head") || el.id==="zml4TabNav" || el===studio || el===tvBox || el===cult) return;
+      el.style.display = (tab === "TUBE") ? "" : "none";
+    });
+
+    document.querySelectorAll("#zml4TabNav button").forEach(b=>{
+      const on = b.dataset.t === tab;
+      b.style.background = on ? "#0284c7" : "#0f172a";
+      b.style.color = on ? "#fff" : "#94a3b8";
+      b.style.borderColor = on ? "#38bdf8" : "#334155";
+    });
+  };
+
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(!scr || (!document.getElementById("zmlStudioBar") && !document.getElementById("zmlLiveTvRadioBox"))) return;
+
+    if(!document.getElementById("zml4TabNav")){
+      const nav = document.createElement("div");
+      nav.id = "zml4TabNav";
+      nav.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;padding:6px;background:#050912;border:1.5px solid #38bdf8;border-radius:10px;";
+      const tabs = [["STUDIO","🎹 STUDIO"],["TVRADIO","📺 TV & RADIO"],["CULTURE","🇬🇭 CULTURE"],["TUBE","🎬 TUBE"]];
+      nav.innerHTML = tabs.map(([k,l])=>`<button type="button" data-t="${k}" onclick="window.zmlSwitchTube4Tab('${k}')" style="padding:8px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">${l}</button>`).join("");
+      const head = scr.querySelector(".screen-head");
+      if(head && head.parentNode) head.parentNode.insertBefore(nav, head.nextSibling);
+      else scr.prepend(nav);
+    }
+
+    if(!document.getElementById("zmlCultureHub")){
+      const cHub = document.createElement("div");
+      cHub.id = "zmlCultureHub";
+      cHub.style.cssText = "display:none;padding:10px;background:#090d16;border:1.5px solid #fcd116;border-radius:12px;color:#f8fafc;font-family:sans-serif;margin-bottom:8px;";
+      cHub.innerHTML = `
+        <div style="font-size:12px;font-weight:900;color:#fcd116;margin-bottom:3px;">🇬🇭 GHANA & AFRICAN CULTURE HERITAGE HUB</div>
+        <div style="font-size:9.5px;color:#34d399;margin-bottom:8px;">South Dayi • Volta Region • Accra • Traditional Acoustic & Rhythm Archive (0B Disk)</div>
+        <div id="zmlCultureStatus" style="font-size:9.5px;color:#38bdf8;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;margin-bottom:7px;">Tap any Ghanaian cultural ensemble below to load its tuning into your Z_M Studio:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <button type="button" onclick="window.zmlPlayCultureRhythm('South Dayi Borborbor Ensemble','DRUM','HIGHLIFE')" style="padding:8px 6px;border-radius:7px;border:1px solid #ce1126;background:#0f172a;color:#fff;font-size:9.5px;font-weight:800;text-align:left;">🥁 South Dayi Borborbor<div style="font-size:8px;color:#fcd116;">Volta Region • Calabash & Percussion</div></button>
+          <button type="button" onclick="window.zmlPlayCultureRhythm('Anlo-Ewe Agbadza Royal Drum','GONG','SACRED')" style="padding:8px 6px;border-radius:7px;border:1px solid #fcd116;background:#0f172a;color:#fff;font-size:9.5px;font-weight:800;text-align:left;">🔔 Ewe Agbadza & Gankogui<div style="font-size:8px;color:#34d399;">Polyrhythmic Bell & Drum</div></button>
+          <button type="button" onclick="window.zmlPlayCultureRhythm('Akan Seperewa & Adowa Harp','HARP','MAJOR')" style="padding:8px 6px;border-radius:7px;border:1px solid #006b3f;background:#0f172a;color:#fff;font-size:9.5px;font-weight:800;text-align:left;">🪕 Seperewa Royal Harp<div style="font-size:8px;color:#38bdf8;">Traditional String Resonance</div></button>
+          <button type="button" onclick="window.zmlPlayCultureRhythm('Northern Ghana Gyil Xylophone','GYIL','HIGHLIFE')" style="padding:8px 6px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:9.5px;font-weight:800;text-align:left;">🎶 Dagara Gyil Marimba<div style="font-size:8px;color:#fbbf24;">Pentatonic Wooden Resonance</div></button>
+        </div>
+      `;
+      scr.appendChild(cHub);
+    }
+
+    window.zmlSwitchTube4Tab(activeTab);
+  }, 600);
+})();
