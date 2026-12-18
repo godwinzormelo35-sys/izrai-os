@@ -1596,3 +1596,79 @@
     pav.insertBefore(seal, pav.firstChild);
   }, 850);
 })();
+
+/* === ZORMELO'S K/100 UNIFIED FIELD MODEL (SPHERICAL MATRIX, OMEGA(t) CALCULUS & TERMINAL VELOCITY c) === */
+(function(){
+  window.zmlSolveK100Field = function(){
+    const sg = Math.max(0.0001, parseFloat(document.getElementById("k100Sg")?.value || "2.65"));
+    const pp = Math.max(0.001, parseFloat(document.getElementById("k100Pp")?.value || "0.999"));
+    const v1 = Math.max(0.001, parseFloat(document.getElementById("k100V1")?.value || "1.00"));
+    const c2 = Math.max(0.001, parseFloat(document.getElementById("k100C2")?.value || "2.00"));
+    const mm = Math.max(0.001, parseFloat(document.getElementById("k100Mm")?.value || "60.08"));
+    const t  = Math.max(0.001, parseFloat(document.getElementById("k100T")?.value  || "1.00"));
+
+    const K = 10, kRatio = K / 100; // 0.10
+    const v2 = +(v1 / kRatio).toFixed(3);
+    const omega1 = +(kRatio * (pp * sg)).toFixed(4);
+    const dV2dt = +(omega1 * K + Math.sin(t) + 0.497).toFixed(4);
+    const cTerm = Math.cbrt((3 * v1 * pp * sg) / (400 * Math.PI * c2 * mm * Math.pow(t, 3)));
+
+    const matEl = document.getElementById("k100MatrixOut");
+    const resEl = document.getElementById("k100CalcOut");
+    if(matEl){
+      matEl.innerHTML = `[ ${v1.toFixed(2)} &nbsp; ${v2.toFixed(1)} &nbsp; ${c2.toFixed(2)} &nbsp; ${v1.toFixed(2)} ]<br>[ ${c2.toFixed(2)} &nbsp; ${c2.toFixed(2)} &nbsp; ${mm.toFixed(1)} &nbsp; ${v2.toFixed(1)} ]<br>[ ${mm.toFixed(1)} &nbsp; ${c2.toFixed(2)} &nbsp; ${mm.toFixed(1)} &nbsp; ${mm.toFixed(1)} ]`;
+    }
+    if(resEl){
+      resEl.innerHTML = `
+        <div>• <b>K/100 Proportional Ratio:</b> <span style="color:#fcd116;">${kRatio.toFixed(2)}</span> (V₂ = ${v2} m³ • Ω₁ = ${omega1})</div>
+        <div>• <b>Time-Dependent dV₂/dt = Ω₁K + Ω(t) + ωₓ(t):</b> <span style="color:#34d399;">${dV2dt} m³/s</span></div>
+        <div>• <b>Terminal Cosmic Velocity (c):</b> <span style="color:#38bdf8;">${cTerm.toExponential(4)} m/s</span> (SI)</div>
+      `;
+    }
+    if(window.zumsLogResult){
+      window.zumsLogResult("K/100 UNIFIED FIELD", `c=${cTerm.toExponential(3)} m/s | dV2/dt=${dV2dt} | K/100=0.10`, `S.G.=${sg} | PP=${pp} | Mm=${mm} | Inventor: Engineer Godwin Zormelo`);
+    }
+  };
+
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsK100Box")) return;
+    const box = document.createElement("div");
+    box.id = "zumsK100Box";
+    box.style.cssText = "background:#090d16;border:1.5px solid #fcd116;border-radius:11px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:10.5px;font-weight:900;color:#fcd116;">🌐 ZORMELO'S K/100 UNIFIED FIELD MODEL</span>
+        <span style="font-size:8px;color:#38bdf8;font-weight:800;">Ω(t) CALCULUS • 0B DISK</span>
+      </div>
+      <div style="font-size:8.5px;color:#cbd5e1;font-family:monospace;margin-bottom:6px;">K/100 = V₁/V₂ = Ω₁/Q₂ = (C₂·M_m)/(PP_whole·S.g) | c = ∛(3·V₁·PP·S.g / 400π·C₂·M_m·t³)</div>
+      <div style="display:grid;grid-template-columns:68px 1fr;gap:6px;align-items:center;margin-bottom:6px;">
+        <svg viewBox="0 0 70 70" style="width:68px;height:68px;background:#020617;border:1px solid #fcd116;border-radius:8px;">
+          <circle cx="35" cy="35" r="24" fill="none" stroke="#fcd116" stroke-width="1.2"/>
+          <ellipse cx="35" cy="35" rx="24" ry="8" fill="none" stroke="#38bdf8" stroke-width="1"/>
+          <ellipse cx="35" cy="35" rx="8" ry="24" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="35" y1="5" x2="35" y2="65" stroke="#fcd116" stroke-width="1"/>
+          <line x1="5" y1="35" x2="65" y2="35" stroke="#fcd116" stroke-width="1"/>
+        </svg>
+        <div style="background:#020617;border:1px solid #1e293b;border-radius:7px;padding:5px;font-family:monospace;font-size:8.5px;color:#fcd116;">
+          <div style="color:#94a3b8;font-size:8px;margin-bottom:2px;">3×4 CONCENTRATION MATRIX (V₁):</div>
+          <div id="k100MatrixOut"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:5px;font-size:8.5px;">
+        <label>S.g.<input id="k100Sg" type="number" step="0.01" value="2.65" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
+        <label>PP_whole<input id="k100Pp" type="number" step="0.001" value="0.999" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
+        <label>V₁ (m³)<input id="k100V1" type="number" step="0.1" value="1.0" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
+        <label>C₂ (HCl/Lube)<input id="k100C2" type="number" step="0.1" value="2.0" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
+        <label>M_m (g/mol)<input id="k100Mm" type="number" step="0.1" value="60.08" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
+        <label>Time t (s)<input id="k100T" type="number" step="0.1" value="1.0" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
+      </div>
+      <button type="button" onclick="window.zmlSolveK100Field()" style="width:100%;background:#d97706;color:#fff;border:none;border-radius:6px;padding:6px;font-weight:900;font-size:9.5px;margin-bottom:5px;">⚡ Compute K/100 Unified Field, Ω(t) Calculus & Terminal Velocity (c)</button>
+      <div id="k100CalcOut" style="font-size:9px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;"></div>
+    `;
+    const anchor = document.getElementById("zumsMasterSgPanel") || scr.firstElementChild;
+    if(anchor) scr.insertBefore(box, anchor);
+    else scr.appendChild(box);
+    window.zmlSolveK100Field();
+  }, 900);
+})();
