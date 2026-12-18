@@ -404,3 +404,60 @@
     };
   }
 })();
+
+/* === ZORMELO WORLD LIVE CROSS-PHONE SOCIAL FEED MESH (0B SERVER DISK) === */
+(function(){
+  const W_URL = "https://" + "ntfy.sh/zormelo_core7_world_feed_70";
+  const SEEN = new Set();
+  function bcast(pkt){ try{ fetch(W_URL, { method: "POST", body: JSON.stringify(pkt) }).catch(()=>{}); }catch(e){} }
+
+  const es = new EventSource(W_URL + "/sse?since=24h");
+  es.onmessage = function(ev){
+    try{
+      const env = JSON.parse(ev.data); if(!env.message || SEEN.has(env.id)) return;
+      SEEN.add(env.id);
+      const pkt = JSON.parse(env.message);
+      if(pkt.op === "POST" && pkt.post && !worldPosts.some(x => x.id === pkt.post.id)){
+        const incoming = Object.assign({}, pkt.post, { isMine: false, liked: false });
+        worldPosts.unshift(incoming);
+        if(typeof persistWorldPosts === "function") persistWorldPosts();
+        if(typeof renderWorldFeed === "function") renderWorldFeed();
+      } else if(pkt.op === "LIKE"){
+        const p = worldPosts.find(x => x.id === pkt.id);
+        if(p && typeof pkt.likes === "number"){ p.likes = pkt.likes; if(typeof renderWorldFeed === "function") renderWorldFeed(); }
+      } else if(pkt.op === "COMMENT" && pkt.line){
+        const p = worldPosts.find(x => x.id === pkt.id);
+        if(p && !p.comments.includes(pkt.line)){ p.comments.push(pkt.line); if(typeof persistWorldPosts === "function") persistWorldPosts(); if(typeof renderWorldFeed === "function") renderWorldFeed(); }
+      }
+    }catch(e){}
+  };
+
+  const origPub = window.worldPublish;
+  window.worldPublish = function(){
+    const beforeId = worldPosts[0] ? worldPosts[0].id : null;
+    if(origPub) origPub.apply(this, arguments);
+    const newest = worldPosts[0];
+    if(newest && newest.id !== beforeId){
+      const lite = Object.assign({}, newest);
+      if(lite.media && lite.media.length > 3500) lite.media = "";
+      bcast({ op: "POST", post: lite });
+    }
+  };
+
+  const origLike = window.worldToggleLike;
+  window.worldToggleLike = function(id){
+    if(origLike) origLike.apply(this, arguments);
+    const p = worldPosts.find(x => x.id === id);
+    if(p) bcast({ op: "LIKE", id: p.id, likes: p.likes });
+  };
+
+  const origCom = window.worldAddComment;
+  window.worldAddComment = function(id){
+    const p = worldPosts.find(x => x.id === id);
+    const prevLen = p ? p.comments.length : 0;
+    if(origCom) origCom.apply(this, arguments);
+    if(p && p.comments.length > prevLen){
+      bcast({ op: "COMMENT", id: p.id, line: p.comments[p.comments.length - 1] });
+    }
+  };
+})();
