@@ -1281,3 +1281,42 @@
     if(row) row.insertBefore(b, row.lastElementChild);
   }, 850);
 })();
+
+/* === ZUMS GLOBAL BIO-MARKER & WATER QUALITY REFERENCE DOMAIN (CONFIRM IN LAB) === */
+(function(){
+  const BIO_WATER = [
+    ["BIOWATER","🧬 Global Bio-Markers & Water (Confirm in Lab)",[
+      {n:"Pure Freshwater Baseline (H2O)",mz:18.0153,int:100,iso:"S.G. 1.000 • Clean Reference",isNew:false},
+      {n:"Cyanobacteria Microcystin-LR Marker",mz:995.5566,int:78,iso:"S.G. 1.004 • CONFIRM IN LAB",isNew:false},
+      {n:"Enteric E. coli Ribosomal L30 Ref",mz:6411.4000,int:84,iso:"S.G. 1.008 • CONFIRM IN LAB",isNew:false},
+      {n:"Waterborne Vibrio Biomarker Ref",mz:8240.2000,int:89,iso:"S.G. 1.012 • CONFIRM IN GHS/WHO LAB",isNew:false},
+      {n:"Enteric Salmonella Flagellin Ref",mz:9125.6000,int:81,iso:"S.G. 1.010 • CONFIRM IN LAB",isNew:false},
+      {n:"Zormelo-Volta Bio-Flocculant Marker",mz:412.1840,int:66,iso:"S.G. 1.019 • CONFIRM IN LAB",isNew:true}
+    ]]
+  ];
+
+  setInterval(()=>{
+    const sel = document.getElementById("zumsSpaceCat");
+    if(!sel || sel.dataset.bioOk === "1") return;
+    sel.dataset.bioOk = "1";
+    const start = sel.options.length;
+    const opt = document.createElement("option");
+    opt.value = String(start);
+    opt.textContent = BIO_WATER[0][1];
+    sel.appendChild(opt);
+
+    const prev = window.zmlRunSpaceScan;
+    window.zmlRunSpaceScan = function(){
+      const idx = +(sel.value || 0);
+      if(idx < start){ if(prev) prev(); return; }
+      const [key, label, items] = BIO_WATER[0];
+      const chart = document.getElementById("zumsSpaceChart"), list = document.getElementById("zumsSpaceList");
+      if(!chart || !list) return;
+      const maxMz = Math.max(...items.map(x=>x.mz)) * 1.1;
+      const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#f59e0b"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="3.5"/><circle cx="${cx}" cy="${y}" r="3" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7" font-weight="bold" text-anchor="middle">${Math.round(x.mz)}</text>`; }).join("");
+      chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#fbbf24;margin-bottom:3px;">ZUMS BIO-MARKER & WATER m/z REFERENCE • ALWAYS CONFIRM IN LAB</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #f59e0b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
+      list.innerHTML = `<div style="padding:5px 7px;margin-top:4px;border-radius:6px;background:#451a03;border:1px solid #f59e0b;color:#fde68a;font-size:9px;font-weight:800;">⚠️ SCREENING REFERENCE ONLY: Any biological or water anomaly MUST be confirmed by a certified microbiology / public health laboratory (GHS / CWSA / WHO).</div>` + items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">Ref m/z: <b>${x.mz} Da/e</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">Attributed to: <b>Godwin ZorMeLo</b> • 7(6.85+3.15)=70</div>`:""}</div><span style="background:#92400e;color:#fde68a;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;white-space:nowrap;">CONFIRM IN LAB</span></div>`).join("");
+      if(window.zumsLogResult) window.zumsLogResult("BIO-WATER SCREENING (CONFIRM IN LAB)", `Global Bio-Marker & Water Scan (${items.length} Refs) - Godwin ZorMeLo`, "Mandatory Protocol: Confirm all biological/water anomalies in a certified GHS/WHO laboratory | 7(6.85+3.15)=70");
+    };
+  }, 900);
+})();
