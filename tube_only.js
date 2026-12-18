@@ -71,8 +71,8 @@
     if(st) st.textContent = "📡 Fetching Global Free-to-Air TV Index into Volatile RAM (0B Disk)...";
     try{
       const [sRes, cRes] = await Promise.all([
-        fetch("https://github.io"),
-        fetch("https://github.io")
+        fetch("https://iptv-org.github.io/api/streams.json"),
+        fetch("https://iptv-org.github.io/api/channels.json")
       ]);
       const streams = await sRes.json();
       const channels = await cRes.json();
@@ -148,9 +148,9 @@
     if(st) st.textContent = "📡 K/100 Engine fetching Global TV + Global & Ghana Radio into Volatile RAM (0B Disk)...";
     try{
       const [sRes, cRes, rRes] = await Promise.all([
-        fetch("https://github.io"),
-        fetch("https://github.io"),
-        fetch("https://radio-browser.info")
+        fetch("https://iptv-org.github.io/api/streams.json"),
+        fetch("https://iptv-org.github.io/api/channels.json"),
+        fetch("https://de1.api.radio-browser.info/json/stations/topvote/1500")
       ]);
       const streams = await sRes.json();
       const channels = await cRes.json();
