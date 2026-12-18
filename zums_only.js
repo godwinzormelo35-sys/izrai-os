@@ -1457,3 +1457,26 @@
     }, 50);
   }, 850);
 })();
+
+/* === ZUMS ISO 80000 / STRICT SI UNIT CONVERTER (kg/m^3 & kg/C) === */
+(function(){
+  const DA_PER_E_TO_KG_C = 1.0364269e-8; // 1 Da/e in SI kg/C
+  setInterval(()=>{
+    document.querySelectorAll("#zumsSpaceList > div, #zumsSgDbOut > div").forEach(card=>{
+      if(card.dataset.siDone === "1") return;
+      card.dataset.siDone = "1";
+      const txt = card.textContent;
+      const sgM = txt.match(/S\.G\.\s*=?\s*([\d.]+)/);
+      const mzM = txt.match(/m\/z\s*=?\s*([\d.]+)/);
+      const parts = [];
+      if(sgM) parts.push(`SI Density ρ = ${(parseFloat(sgM[1])*1000).toLocaleString()} kg/m³`);
+      if(mzM) parts.push(`SI m/z = ${(parseFloat(mzM[1])*DA_PER_E_TO_KG_C).toExponential(3)} kg/C`);
+      if(parts.length){
+        const badge = document.createElement("div");
+        badge.style.cssText = "font-size:8.5px;color:#a5f3fc;font-family:monospace;margin-top:2px;";
+        badge.textContent = `ISO 80000 SI: ${parts.join(" | ")}`;
+        card.firstElementChild.appendChild(badge);
+      }
+    });
+  }, 700);
+})();
