@@ -1056,3 +1056,78 @@
     bar.appendChild(b);
   }, 750);
 })();
+
+/* === ZUMS MASTER SPECIFIC GRAVITY (S.G.) DATABASE BOUND TO 7(6.85+3.15)=70 === */
+(function(){
+  const EL_SYM = ["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"];
+  const EL_SG = [0.00009,0.00018,0.534,1.85,2.34,2.26,0.00125,0.00143,0.0017,0.0009,0.97,1.74,2.70,2.33,1.82,2.07,0.0032,0.00178,0.86,1.55,2.99,4.51,6.11,7.19,7.43,7.87,8.90,8.91,8.96,7.14,5.91,5.32,5.73,4.81,3.12,0.0037,1.53,2.64,4.47,6.51,8.57,10.28,11.5,12.37,12.41,12.02,10.49,8.65,7.31,7.31,6.68,6.24,4.93,0.0059,1.87,3.59,6.15,6.77,6.77,7.01,7.26,7.52,5.24,7.90,8.23,8.55,8.80,9.07,9.32,6.90,9.84,13.31,16.65,19.25,21.02,22.59,22.56,21.45,19.32,13.53,11.85,11.34,9.78,9.32,7.0,0.0097,1.87,5.5,10.07,11.72,15.37,18.95,20.45,19.84,13.69,13.51,14.78,15.1,8.84,9.7,10.3,9.9,15.6,23.2,29.3,35.0,37.1,40.7,37.4,34.8,28.7,23.7,16.0,14.0,13.5,12.9,7.2,5.0];
+  const MASTER_SG_DB = [
+    ...EL_SYM.map((s,i)=>({cat:"ELEMENT (1-118)",n:`Element Z=${i+1} (${s})`,sg:EL_SG[i],mz:+(i===0?1.008:(i+1)*2.12).toFixed(4),isNew:i>=112})),
+    {cat:"QUARTZ",n:"Volta Clear Quartz (SiO2)",sg:2.65,mz:60.0843,isNew:false},
+    {cat:"QUARTZ",n:"Ghana Rose & Smoky Quartz",sg:2.66,mz:60.0843,isNew:false},
+    {cat:"QUARTZ",n:"Amethyst & Citrine Quartz",sg:2.65,mz:60.0843,isNew:false},
+    {cat:"QUARTZ",n:"Coesite High-P Quartz",sg:2.92,mz:60.0843,isNew:false},
+    {cat:"QUARTZ",n:"Stishovite Ultra-Dense Quartz",sg:4.29,mz:60.0843,isNew:false},
+    {cat:"QUARTZ",n:"Zormelo-Volta Auriferous Quartz",sg:3.42,mz:257.0508,isNew:true},
+    {cat:"MINERAL",n:"Birimian Native Gold Reef",sg:19.32,mz:196.9665,isNew:false},
+    {cat:"MINERAL",n:"Awaso Bauxite (Gibbsite)",sg:2.42,mz:78.0036,isNew:false},
+    {cat:"MINERAL",n:"Nsuta Manganese (Pyrolusite)",sg:5.06,mz:86.9368,isNew:false},
+    {cat:"MINERAL",n:"Birim Diamond (Carbon Lattice)",sg:3.52,mz:12.0110,isNew:false},
+    {cat:"MINERAL",n:"Zormelite-Ghana Telluride Ore",sg:14.85,mz:776.7330,isNew:true},
+    {cat:"HYDROCARBON",n:"Jubilee Field Light Crude (C8H18)",sg:0.70,mz:114.2309,isNew:false},
+    {cat:"HYDROCARBON",n:"Natural Methane Gas (CH4)",sg:0.42,mz:16.0313,isNew:false},
+    {cat:"HYDROCARBON",n:"Zormelene Poly-Aromatic (C22H14)",sg:1.28,mz:278.1096,isNew:true},
+    {cat:"ISOTOPE",n:"Deuterium Heavy Hydrogen (2H)",sg:0.16,mz:2.0141,isNew:false},
+    {cat:"ISOTOPE",n:"Uranium-235 Fissile Isotope",sg:19.05,mz:235.0439,isNew:false},
+    {cat:"ISOTOPE",n:"Volta-188m Metastable Isotope",sg:16.40,mz:188.0412,isNew:true},
+    {cat:"RADICAL",n:"Hydroxyl Free Radical (.OH)",sg:1.11,mz:17.0027,isNew:false},
+    {cat:"RADICAL",n:"Zormelo-Oxy-Carbene (.C2O2H)",sg:1.48,mz:56.9977,isNew:true},
+    {cat:"ION",n:"Hydronium Ion (H3O+)",sg:1.05,mz:19.0184,isNew:false},
+    {cat:"COMPOUND",n:"Pure Water (H2O Reference)",sg:1.00,mz:18.0153,isNew:false},
+    {cat:"COMPOUND",n:"Zormelo-Silicate Super-Complex",sg:6.85,mz:317.0480,isNew:true}
+  ];
+  window.ZUMS_MASTER_SG_DB = MASTER_SG_DB;
+  window.zmlSearchSgDb = function(){
+    const q = (document.getElementById("zumsSgQuery")?.value || "").trim().toLowerCase();
+    const box = document.getElementById("zumsSgDbOut");
+    if(!box) return;
+    const hits = MASTER_SG_DB.filter(x=>!q || x.n.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q) || String(x.sg).includes(q)).slice(0, 12);
+    box.innerHTML = hits.map(x=>{
+      const kBind = +(x.sg * 70 / 10).toFixed(3); // Bound to 7(6.85+3.15)=70 / K=10
+      const zm = +(1.4 * (x.sg * 0.999 * 0.94) * (0.05 / 1.8) * 1.21).toFixed(3);
+      return `<div style="padding:6px 8px;margin-top:4px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div>
+          <div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n} <span style="font-size:8.5px;color:#fbbf24;">[${x.cat}]</span></div>
+          <div style="font-size:9px;color:#34d399;"><b>S.G. = ${x.sg}</b> • m/z = <b>${x.mz}</b> • Constant Bind (7×S.G.) = <b>${kBind}</b> • Z_M = <b>${zm}</b></div>
+          ${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">New Discovery • Attributed to: <b>Godwin ZorMeLo</b> • 7(6.85+3.15)=70</div>`:""}
+        </div>
+        ${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8px;font-weight:900;">NEW • ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">S.G. LOCKED</span>`}
+      </div>`;
+    }).join("");
+    if(hits[0] && window.zumsLogResult){
+      window.zumsLogResult(`${hits[0].isNew?"NEW ":""}S.G. MASTER SCAN (${hits[0].cat})`, `${hits[0].n} (S.G.=${hits[0].sg} • m/z=${hits[0].mz})`, `Constant Bind=${(hits[0].sg*7).toFixed(3)} | 7(6.85+3.15)=70`);
+    }
+  };
+
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsMasterSgPanel")) return;
+    const p = document.createElement("div");
+    p.id = "zumsMasterSgPanel";
+    p.style.cssText = "background:#090d16;border:1.5px solid #fbbf24;border-radius:11px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
+    p.innerHTML = `
+      <div style="font-size:10.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">⚖️ MASTER S.G. DATABASE (118 ELEMENTS, QUARTZ, MINERALS, HYDROCARBONS, ISOTOPES, RADICALS, IONS & COMPOUNDS)</div>
+      <div style="font-size:9px;color:#34d399;margin-bottom:6px;">Bound to <b>7(6.85 + 3.15) = 70</b> (K=10) • Primary Marker: <b>Specific Gravity (S.G.)</b> • 0B Disk</div>
+      <div style="display:flex;gap:5px;margin-bottom:5px;">
+        <input id="zumsSgQuery" type="text" placeholder="Search S.G. (e.g. 2.65, 19.32), Quartz, Gold, U, CH4..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
+        <button type="button" onclick="window.zmlSearchSgDb()" style="background:#d97706;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Scan S.G.</button>
+      </div>
+      <div id="zumsSgDbOut"></div>
+    `;
+    const anchor = document.getElementById("zumsSpaceBox") || scr.firstElementChild;
+    if(anchor && anchor.nextSibling) scr.insertBefore(p, anchor.nextSibling);
+    else scr.appendChild(p);
+    document.getElementById("zumsSgQuery").oninput = window.zmlSearchSgDb;
+    window.zmlSearchSgDb();
+  }, 750);
+})();
