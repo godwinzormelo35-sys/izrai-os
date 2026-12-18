@@ -53,3 +53,16 @@
   }, 600);
   if(new URLSearchParams(location.search).get("chat")) setTimeout(window.zmlOpenFriendChat, 700);
 })();
+setInterval(()=>{
+  const a=document.getElementById("activeScreen"),open=a&&getComputedStyle(a).display!=="none"&&a.innerHTML.trim().length>20;
+  let fab=document.getElementById("zmlHomeChatFab");
+  if(open){ if(fab) fab.style.display="none"; return; }
+  if(!fab){
+    fab=document.createElement("button"); fab.id="zmlHomeChatFab"; fab.type="button";
+    fab.textContent="💬 Friend Chat";
+    fab.style.cssText="position:fixed;bottom:14px;right:12px;z-index:9990;background:linear-gradient(90deg,#0284c7,#059669);color:#fff;border:1.5px solid #38bdf8;border-radius:999px;padding:9px 14px;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.45);";
+    fab.onclick=window.zmlOpenFriendChat;
+    document.body.appendChild(fab);
+  }
+  fab.style.display="block";
+}, 450);
