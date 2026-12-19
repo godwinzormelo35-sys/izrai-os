@@ -390,7 +390,7 @@
     if(out)out.innerHTML=`<div style="padding:10px;background:#0f172a;border:1px solid #38bdf8;border-radius:9px;color:#38bdf8;font-size:11px;">🔍 Searching across CoRe7 Knowledge &amp; Live Web for "<b>${query}</b>"...</div>`;
     let wikiHtml="",ddgText="";
     try{
-      const wr=await fetch(`https://wikipedia.org{encodeURIComponent(query)}&utf8=1&format=json&origin=*`);
+      const wr=await fetch(`https://wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=1&format=json&origin=*`);
       if(wr.ok){
         const wd=await wr.json();
         const hits=(wd.query&&wd.query.search)||[];
