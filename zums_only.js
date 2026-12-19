@@ -1995,3 +1995,65 @@
     window.zumsRenderResearchGradeCard();
   };
 })();
+
+/* === INFINITE AUTONOMOUS UNIVERSE LOCK (ENTIRE UNIVERSE • 7(6.85+3.15)=70 • 0B DISK) === */
+(function(){
+  const UNIVERSE_FRONTIERS = [
+    "Andromeda Galactic Core & Supermassive Black Hole Accretion Spectroscopy",
+    "TRAPPIST-1 & Exoplanet Atmospheric Biosignature Mass Spectrometry (H2O / O3 / CH4)",
+    "Neutron Star Crust Lattice & Relativistic Matter Density (7(6.85+3.15)=70)",
+    "Orion Nebula Star-Forming Molecular Filament & Interstellar Isotope Ratios",
+    "Earth Core-Mantle Boundary, Continental Cratons & Deep Abyssal Hydrothermal Vents",
+    "Global Troposphere-Stratosphere-Ionosphere Magnetospheric Coupling",
+    "Solar Corona Magnetic Reconnection & Heliospheric Solar Wind Telemetry",
+    "Lunar Regolith Helium-3 & Martian Subsurface Brine Mineralogy",
+    "Cosmic Microwave Background Anisotropy & Universal Acoustic Impedance Z_uc = 0.497",
+    "Deep-Space Asteroid Belt Platinum-Group & Silicate Chondrite Assay"
+  ];
+  let uniStep = 0, infLocked = true, infTimer = null;
+
+  function runInfiniteUniverseStep(){
+    if(!infLocked) return;
+    const inp = document.getElementById("zumsResearchTopicIn");
+    const custom = (inp && inp.value || "").trim();
+    const frontier = custom || UNIVERSE_FRONTIERS[uniStep % UNIVERSE_FRONTIERS.length];
+    uniStep++;
+    const led = document.getElementById("zumsLedger") || document.querySelector("[id*='Ledger']");
+    if(!led) return;
+    while(led.children.length >= 10) led.lastElementChild.remove();
+    if(typeof window.zumsRenderResearchGradeCard === "function"){
+      window.zumsRenderResearchGradeCard();
+      const top = led.firstElementChild;
+      if(top){
+        const hdr = top.querySelector("div");
+        if(hdr) hdr.innerHTML = `<span style="font-size:8.5px;font-weight:900;color:#38bdf8;">♾️ UNIVERSE CYCLE #${uniStep} • ALL-SKY &amp; PLANETARY SCAN</span><span style="background:#065f46;color:#6ee7b7;font-size:8px;font-weight:900;padding:2px 6px;border-radius:999px;">LOCKED ∞</span>`;
+        const sub = top.children[1];
+        if(sub) sub.textContent = `Frontier: ${frontier} • Invariant: 7(6.85+3.15)=70 • Z_uc=0.497 • 0B Disk`;
+      }
+    }
+  }
+
+  window.zumsToggleInfiniteLock = function(){
+    infLocked = !infLocked;
+    const b = document.getElementById("zumsInfLockBtn");
+    if(b){ b.textContent = infLocked ? "♾️ INFINITE UNIVERSE LOCK: ON" : "⏸ INFINITE LOCK: PAUSED"; b.style.background = infLocked ? "#059669" : "#334155"; }
+    if(infLocked) runInfiniteUniverseStep();
+  };
+
+  setInterval(()=>{
+    const box = document.getElementById("zumsAutoResearchBox");
+    if(box && !document.getElementById("zumsInfLockBtn")){
+      const btn = document.createElement("button");
+      btn.id = "zumsInfLockBtn"; btn.type = "button";
+      btn.textContent = "♾️ INFINITE UNIVERSE LOCK: ON";
+      btn.style.cssText = "width:100%;margin-top:6px;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-size:10px;font-weight:900;";
+      btn.onclick = window.zumsToggleInfiniteLock;
+      box.appendChild(btn);
+    }
+  }, 600);
+
+  if(!infTimer){
+    infTimer = setInterval(runInfiniteUniverseStep, 12000);
+    setTimeout(runInfiniteUniverseStep, 1500);
+  }
+})();
