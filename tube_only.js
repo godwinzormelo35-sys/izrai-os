@@ -14,7 +14,7 @@
   const QUICK_KEYS=[["C4 Do",261.63],["D4 Re",293.66],["E4 Mi",329.63],["F4 Fa",349.23],["G4 So",392.00],["A4 La",440.00],["B4 Ti",493.88],["C5 Do",523.25]];
 
   let activeTube=1,tubesOn=true,calabashOn=true,chordsOn=false,echoOn=true,curInst="ORGAN",scene="Volta Lake Sunset (South Dayi)";
-  let bank=0,activeMatKey=0,bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[],lastAudUrl="",lastVidUrl="";
+  let bank=0,activeMatKey=0,keyCount=200,bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[],lastAudUrl="",lastVidUrl="";
   let trkOn={g:true,r:true,b:true},seq=JSON.parse(JSON.stringify(RHYTHMS.Borborbor));
   window.visRAF=null;
 
@@ -61,7 +61,7 @@
     const st=document.getElementById("upmLyrSt");
     if(st)st.textContent=`Key #${String(k.kNum).padStart(3,"0")} (${k.note}) • 100×10 Banks + 5-Calabash Ring • Z_M=${zm} ZU`;
   };
-  window.upmSweepBank=function(){for(let j=0;j<20;j++)setTimeout(()=>window.upmPlay200Key(bank*20+j),j*80);};
+  window.upmSweepBank=function(){const s=bank*20,e=Math.min(keyCount,s+20);for(let j=s;j<e;j++)setTimeout(()=>window.upmPlay200Key(j),(j-s)*80);};
   window.upmKey=function(f,lbl){playWithCalabashRing(f,lbl,0.5,0.32);const st=document.getElementById("upmLyrSt");if(st)st.textContent=`${lbl} • ${curInst} • 100×10 Tube Circle`;};
 
   window.upmPlayBeat=function(){
@@ -148,7 +148,7 @@
 
   window.renderTubeConsole=function(){
     const scr=document.getElementById("activeScreen");if(!scr)return;scr.style.display="block";
-    const cur=MAT_KEYS[activeMatKey],slice=MAT_KEYS.slice(bank*20,(bank+1)*20);
+    if(activeMatKey>=keyCount)activeMatKey=keyCount-1;const maxB=Math.max(1,Math.ceil(keyCount/20));if(bank>=maxB)bank=0;const cur=MAT_KEYS[activeMatKey],slice=MAT_KEYS.slice(bank*20,Math.min(keyCount,(bank+1)*20));
     const scOpts=Object.keys(SCENERY).map(s=>`<option value="${s}" ${s===scene?"selected":""}>🎨 ${s}</option>`).join("");
     const iOpts=["ORGAN","TRUMPET","GUITAR","BRASS BAND","KORA","HARP","FLUTE","SAX","CHOIR","VIOLIN","GYIL","DRUM","GONG"].map(x=>`<option value="${x}" ${x===curInst?"selected":""}>${x}</option>`).join("");
     const gridRow=(lbl,k)=>`<div style="display:grid;grid-template-columns:54px repeat(8,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:4px;"><button type="button" onclick="window.zmlTogTrk('${k}')" style="min-width:0;background:${trkOn[k]?'#065f46':'#334155'};color:#fff;border:none;border-radius:4px;padding:4px 2px;font-size:8px;font-weight:900;">${lbl} ${trkOn[k]?'ON':'OFF'}</button>${seq[k].map((on,i)=>`<button type="button" onclick="window.zmlTogStep('${k}',${i})" style="min-width:0;width:100%;height:22px;padding:0;border-radius:4px;border:1px solid #334155;background:${on?"#059669":"#1e293b"};"></button>`).join("")}</div>`;
@@ -173,11 +173,11 @@
 
       <div style="background:rgba(15,23,42,0.88);border:1.5px solid #eab308;border-radius:10px;padding:9px;margin:0 8px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span style="font-size:9.5px;font-weight:900;color:#eab308;">2. 200 STUDIO KEYS (BANK ${bank+1}/10)</span>
-          <button type="button" onclick="window.upmSweepBank()" style="background:#eab308;color:#050912;border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">⚡ 20-KEY SWEEP</button>
+          <span style="font-size:9.5px;font-weight:900;color:#eab308;">2. STUDIO KEYS (<input type="number" min="1" max="200" value="${keyCount}" onchange="window.zmlSetKeyCount(+this.value)" style="width:44px;background:#020617;color:#fcd116;border:1px solid #eab308;border-radius:4px;padding:1px 3px;font-size:9px;font-weight:900;text-align:center;"> KEYS)</span>
+          <button type="button" onclick="window.upmSweepBank()" style="background:#eab308;color:#050912;border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">⚡ SWEEP ${slice.length}</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:6px;">
-          ${Array.from({length:10},(_,b)=>`<button type="button" onclick="window.zmlSetBank(${b})" style="min-width:0;padding:4px 0;background:${b===bank?'#059669':'#1e293b'};color:#fff;border:1px solid #334155;border-radius:4px;font-size:8px;font-weight:900;">${b*20+1}-${(b+1)*20}</button>`).join("")}
+          ${maxB>1?Array.from({length:maxB},(_,b)=>`<button type="button" onclick="window.zmlSetBank(${b})" style="min-width:0;padding:4px 0;background:${b===bank?'#059669':'#1e293b'};color:#fff;border:1px solid #334155;border-radius:4px;font-size:8px;font-weight:900;">${b*20+1}-${Math.min(keyCount,(b+1)*20)}</button>`).join(""):""}
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px;">
           ${slice.map(k=>{const sel=(k.kNum-1)===activeMatKey;return `<button type="button" onclick="window.upmPlay200Key(${k.kNum-1});window.renderTubeConsole();" style="min-width:0;background:${sel?'#0284c7':'#1e293b'};color:#fff;border:1px solid ${sel?'#eab308':'#334155'};border-radius:6px;padding:6px 2px;font-size:8.5px;font-weight:900;"><div>K#${String(k.kNum).padStart(3,"0")}</div><div style="font-size:7.5px;color:#38bdf8;">${k.note}</div></button>`;}).join("")}
@@ -291,7 +291,7 @@
   window.zmlTogChords=()=>{chordsOn=!chordsOn;window.renderTubeConsole();};
   window.zmlSetScene=v=>{scene=v;window.renderTubeConsole();};
   window.zmlSetInst=v=>{curInst=v;};
-  window.zmlSetBank=b=>{bank=b;window.renderTubeConsole();};
+  window.zmlSetBank=b=>{bank=b;window.renderTubeConsole();};window.zmlSetKeyCount=n=>{keyCount=Math.max(1,Math.min(200,Math.floor(n)||12));bank=0;window.renderTubeConsole();};
   window.zmlTuneKey=(p,v)=>{if(MAT_KEYS[activeMatKey])MAT_KEYS[activeMatKey][p]=v;window.renderTubeConsole();};
   window.zmlSetRhy=r=>{rhy=r;seq=JSON.parse(JSON.stringify(RHYTHMS[r]));window.renderTubeConsole();};
   window.zmlSetBpm=v=>{bpm=v;if(beatT){window.upmStopBeat();window.upmPlayBeat();}window.renderTubeConsole();};
