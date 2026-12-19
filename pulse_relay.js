@@ -34,7 +34,7 @@
   async function publishSignal(room, payload) {
     const topic = RELAY_PREFIX + room.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase();
     try {
-      await fetch(`https://ntfy.sh{encodeURIComponent(topic)}`, {
+      await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
         method: 'POST',
         body: JSON.stringify(Object.assign({ sender: window.ZML_NODE_ID, ts: Date.now() }, payload))
       });
@@ -49,7 +49,7 @@
     signalPoller = setInterval(async () => {
       if (!document.getElementById('wtChatFeed')) return;
       try {
-        const res = await fetch(`https://ntfy.sh{encodeURIComponent(topic)}/json?poll=1&since=${lastSeenSeq}`);
+        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1&since=${lastSeenSeq}`);
         const text = await res.text();
         if (!text.trim()) return;
         const lines = text.trim().split('\n');
