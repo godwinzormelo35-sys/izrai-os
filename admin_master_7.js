@@ -125,7 +125,7 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
   },true);
 
   setInterval(()=>{
-    document.querySelectorAll("[id*='err'],[id*='fault'],[class*='err'],[class*='fault']").forEach(el=>{
+    document.querySelectorAll("div,span,p").forEach(el=>{
       if(el.id!=="zmlAdminFaultBox" && !el.closest("#zmlAdminFaultBox") && /Uncaught|TypeError|ReferenceError|Line \d+/i.test(el.textContent||"")){
         el.style.display="none";
       }

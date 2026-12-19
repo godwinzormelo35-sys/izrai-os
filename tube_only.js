@@ -19,7 +19,7 @@
   };
   const KEYS=[["C4 Do",261.63],["D4 Re",293.66],["E4 Mi",329.63],["G4 So",392.00],["A4 La",440.00],["C5 Do",523.25],["D5 Re",587.33],["E5 Mi",659.25]];
   let selTube=0,activeTube=1,tubesOn=true,chordsOn=false,echoOn=true,curInst="ORGAN",scene="Volta Lake Sunset (South Dayi)";
-  let bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[],visRAF=null;
+  let bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[];window.visRAF=null;
   let trkOn={g:true,r:true,b:true};
   let seq=JSON.parse(JSON.stringify(RHYTHMS.Borborbor));
   function ac(){if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();dest=actx.createMediaStreamDestination();}if(actx.state==="suspended")actx.resume();}
@@ -133,7 +133,7 @@
     x.stroke();
     x.fillStyle="#fde047";x.font="bold 9px sans-serif";
     x.fillText(`Tube #${tb.num}/1000 • ${m.name} (S.G. ${m.sg}) • ${micOn?"🎤 MIC LIVE":"Mic Ready"}`,8,14);
-    visRAF=requestAnimationFrame(drawVis);
+    window.visRAF=requestAnimationFrame(drawVis);
   }
   window.renderTubeConsole=function(){
     const scr=document.getElementById("activeScreen");if(!scr)return;scr.style.display="block";
@@ -141,11 +141,11 @@
     const opts=MATS.map((m,i)=>`<option value="${i}" ${i===tb.matIdx?"selected":""}>#${String(m.id).padStart(3,"0")} ${m.name} (S.G. ${m.sg})</option>`).join("");
     const scOpts=Object.keys(SCENERY).map(s=>`<option value="${s}" ${s===scene?"selected":""}>🎨 ${s}</option>`).join("");
     const iOpts=["ORGAN","TRUMPET","GUITAR","BRASS BAND","KORA","HARP","FLUTE","SAX","CHOIR","VIOLIN","GYIL","DRUM","GONG"].map(x=>`<option value="${x}" ${x===curInst?"selected":""}>${x}</option>`).join("");
-    const gridRow=(lbl,k)=>`<div style="display:grid;grid-template-columns:56px repeat(8,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:4px;"><button type="button" onclick="trkOn['${k}']=!trkOn['${k}'];window.renderTubeConsole();" style="background:${trkOn[k]?'#065f46':'#334155'};color:#fff;border:none;border-radius:4px;padding:3px 4px;font-size:8.5px;font-weight:900;text-align:left;">${lbl} ${trkOn[k]?'ON':'OFF'}</button>${seq[k].map((on,i)=>`<button type="button" onclick="window.upmTogStep('${k}',${i})" style="height:22px;border-radius:4px;border:1px solid #334155;background:${on?"#059669":"#1e293b"};"></button>`).join("")}</div>`;
+    const gridRow=(lbl,k)=>`<div style="display:grid;grid-template-columns:56px repeat(8,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:4px;"><button type="button" onclick="trkOn['${k}']=!trkOn['${k}'];window.renderTubeConsole();" style="background:${trkOn[k]?'#065f46':'#334155'};color:#fff;border:none;border-radius:4px;padding:3px 4px;font-size:8.5px;font-weight:900;text-align:left;">${lbl} ${trkOn[k]?'ON':'OFF'}</button>${seq[k].map((on,i)=>`<button type="button" onclick="window.upmTogStep('${k}',${i})" style="height:22px;min-width:0;width:100%;padding:0;border-radius:4px;border:1px solid #334155;background:${on?"#059669":"#1e293b"};"></button>`).join("")}</div>`;
     scr.innerHTML=`<div style="background:${SCENERY[scene]};color:#f8fafc;font-family:sans-serif;padding-bottom:24px;min-height:100vh;">
       <div style="background:rgba(2,132,199,0.92);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <div style="font-size:14px;font-weight:900;">UNIVERSAL PHYSICS MUSIC STUDIO</div>
-        <button type="button" onclick="window.upmStopBeat();window.upmStopSing();if(visRAF)cancelAnimationFrame(visRAF);if(window.goHome)goHome();" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:10px;font-weight:800;">◀ Home</button>
+        <button type="button" onclick="window.upmStopBeat();window.upmStopSing();if(window.visRAF)cancelAnimationFrame(window.visRAF);if(window.goHome)goHome();" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:10px;font-weight:800;">◀ Home</button>
       </div>
       <div style="background:rgba(15,23,42,0.86);border:1px solid #334155;border-radius:10px;padding:9px;margin:0 8px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
@@ -230,7 +230,7 @@
         <div id="upmCamSt" style="font-size:9.5px;color:#cbd5e1;">Camera Off</div>
       </div>
     </div>`;
-    if(visRAF)cancelAnimationFrame(visRAF);drawVis();
+    if(window.visRAF)cancelAnimationFrame(window.visRAF);drawVis();
   };
   window.SCREENS=window.SCREENS||{};window.SCREENS.tube={title:"Universal Physics Music Studio",html:""};
   const prevOpen=window.openScreen;
@@ -287,17 +287,15 @@
         <div style="background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
           <div style="font-size:9px;font-weight:800;color:#34d399;margin-bottom:4px;">🎧 AUDIO MASTER</div>
           <audio id="upmAudPrev" controls src="${lastAudUrl}" style="width:100%;height:30px;margin-bottom:4px;"></audio>
-          <div style="display:flex;gap:4px;">
-            <a id="upmAudDl" href="${lastAudUrl||'#'}" download="ZorMeLo_Master_Song.webm" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">⬇ Download</a>
-            <button type="button" onclick="window.upmPublishTake('Audio')" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">📢 Publish</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><a id="upmAudDl" href="${lastAudUrl||'#'}" download="ZorMeLo_Master_Song.webm" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;min-width:0;padding:6px 2px;font-size:8.5px;font-weight:900;">⬇ Save</a>
+            <button type="button" onclick="window.upmPublishTake('Audio')" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:5px;min-width:0;padding:6px 2px;font-size:8.5px;font-weight:900;">📢 Post</button>
           </div>
         </div>
         <div style="background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
           <div style="font-size:9px;font-weight:800;color:#f87171;margin-bottom:4px;">🎬 VIDEO MASTER</div>
           <video id="upmVidPrev" controls playsinline src="${lastVidUrl}" style="width:100%;height:54px;background:#000;border-radius:4px;margin-bottom:4px;"></video>
-          <div style="display:flex;gap:4px;">
-            <a id="upmVidDl" href="${lastVidUrl||'#'}" download="ZorMeLo_Studio_Video.webm" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">⬇ Download</a>
-            <button type="button" onclick="window.upmPublishTake('Video')" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">📢 Publish</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><a id="upmVidDl" href="${lastVidUrl||'#'}" download="ZorMeLo_Studio_Video.webm" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;min-width:0;padding:6px 2px;font-size:8.5px;font-weight:900;">⬇ Save</a>
+            <button type="button" onclick="window.upmPublishTake('Video')" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:5px;min-width:0;padding:6px 2px;font-size:8.5px;font-weight:900;">📢 Post</button>
           </div>
         </div>
       </div>`;
@@ -372,14 +370,14 @@ window.upmSwap200 = function(mode){
     if(prevRender) prevRender.apply(this,arguments);
     const root=document.querySelector("#activeScreen > div"); if(!root) return;
     const cfg=KEY_CFG[editKey];
-    const box=document.createElement("div");
+    const oldB=document.getElementById("zml18KeysCard");if(oldB)oldB.remove();const box=document.createElement("div");box.id="zml18KeysCard";
     box.style.cssText="background:rgba(15,23,42,0.92);border:1.5px solid #eab308;border-radius:10px;padding:9px;margin:8px 8px 0;";
     box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
         <span style="font-size:10px;font-weight:900;color:#eab308;">🎹 18 INDIVIDUAL C4→G6 ORCHESTRA KEYS (1,000 TUBES)</span>
         <button type="button" onclick="window.upmArpeggioC4G6()" style="background:#eab308;color:#050912;border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">⚡ C4→G6 STROKE</button>
       </div>
       <div id="zmlEqBox" style="background:#020617;border-left:3px solid #38bdf8;padding:5px 7px;font-size:8.5px;color:#38bdf8;margin-bottom:6px;">Z_M = k·(S.G. × PP × R)·(D/L)·f·G^n • Calabash Gourd Output (0B Disk)</div>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:7px;">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:7px;">
         ${KEY_CFG.map((k,i)=>`<button type="button" onclick="window.upmPlayCustomKey(${i});window.renderTubeConsole();" style="background:${i===editKey?'#0284c7':'#1e293b'};color:#fff;border:1px solid ${i===editKey?'#eab308':'#334155'};border-radius:6px;padding:8px 0;font-size:9px;font-weight:900;">${k.lbl}<div style="font-size:7px;color:#34d399;">T#${k.tube}</div></button>`).join("")}
       </div>
       <div style="font-size:8.5px;color:#cbd5e1;margin-bottom:3px;">Configure Selected Key: <b style="color:#fcd116;">${cfg.lbl}</b> (${cfg.freq} Hz)</div>
