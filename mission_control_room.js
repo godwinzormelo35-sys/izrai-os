@@ -21,6 +21,38 @@
     { code: "ZUMS-D04", title: "Unified Harmonic Resonance Lock", cls: "Quantum–Cosmic (7(6.85+3.15)=70)", depth: "10⁻¹⁸ m → 4.40×10²⁶ m", val: "100.000000% Accuracy" }
   ];
 
+  
+  const TOUR_ROOMS = [
+    { id: "TR-01", city: "Accra, Ghana (Flagship HQ)", wing: "West Africa Command", focus: "ZUMS Launch Hub, 0B Server Disk & Volta/Birimian Exploration", guide: "Welcome to Tour Room 1 in Accra, Ghana—the global launch headquarters of ZUMS and CoRe7 OS, operating on 0B Server Disk with 100 percent unified accuracy." },
+    { id: "TR-02", city: "Geneva, Switzerland (Quantum Hall)", wing: "European Particle Wing", focus: "Sub-Atomic 10⁻¹⁸m–10⁻¹²m & Z_uc = 0.497 Wave Spectrometry", guide: "Welcome to Tour Room 2 in Geneva, Switzerland, showcasing sub-atomic proton and electron wave resolution down to 1 attometer under Z-u-c 0.497." },
+    { id: "TR-03", city: "Washington, USA (Metrology Wing)", wing: "North America Standards", focus: "7(6.85+3.15)=70 Identity & Thermal-Barometric SG Calibration", guide: "Welcome to Tour Room 3 in Washington, demonstrating 100.000000 percent algebraic accuracy and real-time thermal-barometric Specific Gravity calibration." },
+    { id: "TR-04", city: "Tokyo, Japan (Deep-Space Dome)", wing: "Asia-Pacific Orbital Wing", focus: "Cislunar, 1 AU & 46.5 Billion Light-Year Cosmic Telemetry", guide: "Welcome to Tour Room 4 in Tokyo, tracking electromagnetic propagation at 299,792.458 kilometers per second across 44.6 orders of cosmic magnitude." },
+    { id: "TR-05", city: "Nairobi & Johannesburg (Earth Dome)", wing: "Pan-African Resources", focus: "$/ton & $/barrel Down-Well Feasibility + W-01..W-10 Sentinels", guide: "Welcome to Tour Room 5 in Nairobi and Johannesburg, displaying real-time down-well mineral and hydrocarbon feasibility alongside all 10 global early-warning sentinels." },
+    { id: "TR-06", city: "Global Acoustic Auditorium", wing: "Universal Music & Culture", focus: "1,000 Sequential Material Tubes & 5-Calabash Harmonic Ring", guide: "Welcome to Tour Room 6, the Universal Physics Music Auditorium featuring 1,000 sequential material tubes from Brass to Platinum and 200 custom keys." }
+  ];
+  let activeTourIdx = 0;
+  window.zmlSelectTourRoom = function(idx, speak){
+    activeTourIdx = +idx;
+    const tr = TOUR_ROOMS[activeTourIdx] || TOUR_ROOMS[0];
+    const box = document.getElementById("zmlActiveTourDetail");
+    if(box){
+      box.innerHTML = "<div style=\"font-size:9.5px;font-weight:900;color:#eab308;\">🌍 ACTIVE TOUR PAVILION: " + tr.id + " — " + tr.city + " (" + tr.wing + ")</div>" +
+        "<div style=\"font-size:8.5px;color:#e2e8f0;margin-top:3px;\"><b>Exhibition Focus:</b> " + tr.focus + "</div>" +
+        "<div style=\"font-size:8px;color:#38bdf8;margin-top:3px;font-style:italic;\">🎙️ \"" + tr.guide + "\"</div>";
+    }
+    if(speak && ("speechSynthesis" in window)){
+      const u = new SpeechSynthesisUtterance(tr.guide);
+      u.rate = 0.96; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    }
+  };
+  window.zmlBroadcastTourVisit = function(){
+    const tr = TOUR_ROOMS[activeTourIdx] || TOUR_ROOMS[0];
+    if(typeof window.zmlBroadcastCrossCore === "function"){
+      window.zmlBroadcastCrossCore("POST", "🌍 ZUMS International Tour Check-In: " + tr.city, tr.focus + " • 7(6.85+3.15)=70 • 0B Disk");
+    }
+    alert("✅ Checked into " + tr.city + " (" + tr.id + ") & broadcast live across CoRe7!");
+  };
+
   let roomPhase = 0, roomStart = Date.now(), roomOpen = false;
 
   window.zmlOpenMissionRoom = function(){
@@ -118,6 +150,41 @@
             </table>
           </div>
         </div>
+
+        <!-- BAY 5: INTERNATIONAL TOUR & GLOBAL EXHIBITION ROOMS -->
+        <div style="background:#090d16;border:1.5px solid #eab308;border-radius:10px;padding:8px;margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;">
+            <span style="font-size:9px;font-weight:900;color:#eab308;">🌍 BAY 5: REAL INTERNATIONAL TOUR &amp; RESEARCH EXHIBITION ROOMS</span>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <button type="button" onclick="window.zmlSelectTourRoom(activeTourIdx,true)" style="min-width:0;box-sizing:border-box;background:#9333ea;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8px;font-weight:900;">🎙️ Audio Tour Guide</button>
+              <button type="button" onclick="window.zmlBroadcastTourVisit()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8px;font-weight:900;">🎫 Check In &amp; Share</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:6px;">
+            ${TOUR_ROOMS.map((t,i)=>`<button type="button" onclick="window.zmlSelectTourRoom(${i},true)" style="min-width:0;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 4px;font-size:8px;font-weight:800;text-align:left;">🌐 ${t.id}: ${t.city.split("(")[0].trim()}</button>`).join("")}
+          </div>
+          <div id="zmlActiveTourDetail" style="background:#020617;border:1px solid #38bdf8;border-radius:6px;padding:6px;margin-bottom:6px;">
+            <div style="font-size:9.5px;font-weight:900;color:#eab308;">🌍 ACTIVE TOUR PAVILION: TR-01 — Accra, Ghana (Flagship HQ)</div>
+            <div style="font-size:8.5px;color:#e2e8f0;margin-top:3px;"><b>Exhibition Focus:</b> ZUMS Launch Hub, 0B Server Disk &amp; Volta/Birimian Exploration</div>
+            <div style="font-size:8px;color:#38bdf8;margin-top:3px;font-style:italic;">🎙️ "Welcome to Tour Room 1 in Accra, Ghana—the global launch headquarters of ZUMS and CoRe7 OS, operating on 0B Server Disk with 100 percent unified accuracy."</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:8px;text-align:left;color:#e2e8f0;">
+              <thead><tr style="background:#1e293b;color:#38bdf8;">
+                <th style="padding:3px 5px;">Room</th><th style="padding:3px 5px;">International Hub</th><th style="padding:3px 5px;">Wing</th><th style="padding:3px 5px;">Exhibition Domain</th>
+              </tr></thead>
+              <tbody>
+                ${TOUR_ROOMS.map(t=>`<tr style="border-bottom:1px solid #1e293b;">
+                  <td style="padding:3px 5px;font-weight:900;color:#eab308;">${t.id}</td>
+                  <td style="padding:3px 5px;"><b>${t.city}</b></td>
+                  <td style="padding:3px 5px;color:#94a3b8;">${t.wing}</td>
+                  <td style="padding:3px 5px;color:#34d399;">${t.focus}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </div>`;
     document.body.appendChild(overlay);
     roomOpen = true;

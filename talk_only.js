@@ -1,5 +1,5 @@
 (function () {
-  const QUALITIES = ['720p HD', '480p SD', '1080p Full', '360p Lite'];
+  const QUALITIES = ['1080p HD', '480p SD', '1080p Full', '360p Lite'];
   let qIdx = 0;
   let isMuted = false;
   let activeFeed = 'FOR_YOU'; // FOR_YOU | TRENDING
