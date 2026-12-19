@@ -244,15 +244,25 @@
       }
     }
     
+  
   setInterval(()=>{
-    if(!document.getElementById("zmlGlobalMissionFloat")){
-      const fl=document.createElement("div");
-      fl.id="zmlGlobalMissionFloat";
-      fl.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:9998;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:rgba(3,7,18,0.94);border:1.5px solid #38bdf8;border-radius:10px;padding:6px;box-sizing:border-box;max-width:100%;";
-      fl.innerHTML="<button type=\"button\" onclick=\"window.zmlOpenMissionRoom()\" style=\"min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:none;border-radius:7px;padding:7px 6px;font-size:9.5px;font-weight:900;\">🏛️ Mission Room ($0)</button><button type=\"button\" onclick=\"if(window.zmlToggleSciCommentary)window.zmlToggleSciCommentary()\" style=\"min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 6px;font-size:9.5px;font-weight:900;\">🎙️ Radio Commentary</button>";
-      document.body.appendChild(fl);
+    const oldFloat=document.getElementById("zmlGlobalMissionFloat");
+    if(oldFloat) oldFloat.remove();
+    if(document.getElementById("zmlMainMenuMissionTile")) return;
+    const zumsBtn=[...document.querySelectorAll("button,div[onclick]")].find(el=>el.children.length<=3&&/ZUMS/.test(el.textContent||"")&&el.parentElement&&el.parentElement.children.length>=4);
+    if(zumsBtn&&zumsBtn.parentElement){
+      const tile=zumsBtn.cloneNode(true);
+      tile.id="zmlMainMenuMissionTile";
+      tile.removeAttribute("onclick");
+      tile.onclick=()=>window.zmlOpenMissionRoom();
+      tile.innerHTML=tile.innerHTML.replace(/⚡|🔬|🧪|⚛️/g,"🏛️").replace(/ZUMS/g,"Mission Room");
+      if(!tile.innerHTML.includes("Mission Room")){
+        tile.innerHTML="<div style=\"font-size:18px;\">🏛️</div><div style=\"font-size:10px;font-weight:900;\">Mission Room</div>";
+      }
+      zumsBtn.parentElement.insertBefore(tile,zumsBtn.nextSibling);
     }
   }, 500);
+
 
   requestAnimationFrame(animateMissionRoom);
   }
