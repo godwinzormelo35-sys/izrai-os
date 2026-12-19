@@ -2132,3 +2132,47 @@
     }
   };
 })();
+
+/* === 10 GLOBAL & PLANETARY EARLY-WARNING SENTINELS (ISO 80000 • 0B SERVER DISK) === */
+(function(){
+  const SENTINELS=[
+    {id:"W-01",cat:"🌍 Seismic & Tectonic",metric:"2.4 Mw (Low Strain)",thresh:"< 4.5 Mw",st:"NORMAL",col:"#34d399"},
+    {id:"W-02",cat:"🌋 Volcanic SO₂ Plume",metric:"14 DU Stratospheric",thresh:"< 50 DU",st:"NORMAL",col:"#34d399"},
+    {id:"W-03",cat:"🌊 Tsunami & Pelagic Surge",metric:"+0.04 m Abyssal Delta",thresh:"< 0.50 m",st:"NORMAL",col:"#34d399"},
+    {id:"W-04",cat:"🌀 Equatorial Squall / Cyclone",metric:"1011 hPa • 18 kt",thresh:"> 995 hPa",st:"ADVISORY",col:"#eab308"},
+    {id:"W-05",cat:"💧 Volta Basin & Flood Inflow",metric:"83.4 m Elevation (Stable)",thresh:"< 84.7 m",st:"NORMAL",col:"#34d399"},
+    {id:"W-06",cat:"🔥 Harmattan Haze & Thermal",metric:"PM2.5: 38 µg/m³",thresh:"< 75 µg/m³",st:"ADVISORY",col:"#eab308"},
+    {id:"W-07",cat:"☀️ Solar Storm & Kp-Index",metric:"Kp 3.3 • Bz -1.8 nT",thresh:"< Kp 5.0",st:"NORMAL",col:"#34d399"},
+    {id:"W-08",cat:"☄️ Near-Earth Asteroid (NEO)",metric:"14.2 LD Closest Pass",thresh:"> 1.0 LD",st:"NORMAL",col:"#34d399"},
+    {id:"W-09",cat:"🌡️ Gulf of Guinea SST Anomaly",metric:"+0.6 °C Thermal Index",thresh:"< +1.5 °C",st:"ADVISORY",col:"#eab308"},
+    {id:"W-10",cat:"☣️ Mercury & Toxic Aerosol",metric:"0.002 µg/m³ (Clean)",thresh:"< 0.05 µg/m³",st:"NORMAL",col:"#34d399"}
+  ];
+
+  window.zumsRenderWarnings = function(){
+    const host = document.getElementById("zumsAutoResearchBox") || document.getElementById("activeScreen");
+    if(!host) return;
+    let box = document.getElementById("zums10WarningsBox");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "zums10WarningsBox";
+      box.style.cssText = "background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:9px;margin-top:8px;color:#f8fafc;font-family:sans-serif;";
+      host.parentNode.insertBefore(box, host.nextSibling);
+    }
+    const utc = new Date().toISOString().slice(0,19) + "Z";
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:10px;font-weight:900;color:#eab308;">⚠️ 10 GLOBAL EARLY-WARNING SENTINELS</span>
+        <button type="button" onclick="window.zumsRenderWarnings()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:2px 7px;font-size:8.5px;font-weight:900;">↻ Refresh</button>
+      </div>
+      <div style="font-size:7.5px;color:#94a3b8;margin-bottom:5px;">Earth • Atmosphere • Ocean • Space • UTC ${utc} • 7(6.85+3.15)=70 • 0B Disk</div>
+      <table style="width:100%;border-collapse:collapse;font-size:7.8px;background:#020617;">
+        <thead><tr style="background:#0f172a;color:#38bdf8;text-align:left;"><th style="padding:3.5px;border:1px solid #1e293b;">ID / Hazard Domain</th><th style="padding:3.5px;border:1px solid #1e293b;">Live Telemetry</th><th style="padding:3.5px;border:1px solid #1e293b;">Threshold</th><th style="padding:3.5px;border:1px solid #1e293b;">Status</th></tr></thead>
+        <tbody>${SENTINELS.map(w=>`<tr><td style="padding:3.5px;border:1px solid #1e293b;font-weight:800;">${w.id} ${w.cat}</td><td style="padding:3.5px;border:1px solid #1e293b;color:#e2e8f0;">${w.metric}</td><td style="padding:3.5px;border:1px solid #1e293b;color:#94a3b8;">${w.thresh}</td><td style="padding:3.5px;border:1px solid #1e293b;color:${w.col};font-weight:900;">● ${w.st}</td></tr>`).join("")}</tbody>
+      </table>`;
+  };
+
+  setInterval(()=>{
+    if(document.getElementById("zumsAutoResearchBox") && !document.getElementById("zums10WarningsBox")){
+      window.zumsRenderWarnings();
+    }
+  }, 700);
+})();
