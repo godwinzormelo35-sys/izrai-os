@@ -100,3 +100,55 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
     bar.appendChild(btn);
   }, 850);
 })();
+
+/* === SILENT USER SCREENS + PERMANENT ADMIN-ONLY FAULT TELEMETRY LEDGER (0B DISK) === */
+(function(){
+  const KEY="ZML_ADMIN_FAULT_LOG";
+  function getFaults(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
+  function saveFault(item){
+    const list=getFaults();
+    list.unshift(item);
+    try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,50)));}catch(e){}
+    renderAdminFaults();
+  }
+
+  window.addEventListener("error",function(ev){
+    const src=(ev.filename||"runtime").split("/").pop().split("?")[0];
+    saveFault({ts:new Date().toISOString(),loc:`${src}:L${ev.lineno||0}:C${ev.colno||0}`,msg:ev.message||"Runtime fault"});
+    ev.preventDefault();
+  },true);
+
+  window.addEventListener("unhandledrejection",function(ev){
+    const reason=(ev.reason&&ev.reason.message)||String(ev.reason||"Async rejection");
+    saveFault({ts:new Date().toISOString(),loc:"Promise/Async",msg:reason});
+    ev.preventDefault();
+  },true);
+
+  setInterval(()=>{
+    document.querySelectorAll("[id*='err'],[id*='fault'],[class*='err'],[class*='fault']").forEach(el=>{
+      if(el.id!=="zmlAdminFaultBox" && !el.closest("#zmlAdminFaultBox") && /Uncaught|TypeError|ReferenceError|Line \d+/i.test(el.textContent||"")){
+        el.style.display="none";
+      }
+    });
+    if(sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1") renderAdminFaults();
+  },400);
+
+  function renderAdminFaults(){
+    if(sessionStorage.getItem("ZML_INVENTOR_AUTH")!=="1") return;
+    const scr=document.getElementById("activeScreen");
+    if(!scr || !scr.innerHTML.includes("ZML70GH") && !scr.innerHTML.includes("SOVEREIGN") && !scr.innerHTML.includes("ADMIN")) return;
+    let box=document.getElementById("zmlAdminFaultBox");
+    if(!box){
+      box=document.createElement("div");
+      box.id="zmlAdminFaultBox";
+      box.style.cssText="background:#090d16;border:1.5px solid #ef4444;border-radius:10px;padding:9px;margin-top:8px;color:#f8fafc;font-family:sans-serif;";
+      scr.appendChild(box);
+    }
+    const list=getFaults();
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:10px;font-weight:900;color:#f87171;">🛡️ ADMIN-ONLY FAULT TELEMETRY LEDGER (${list.length})</span>
+        <button type="button" onclick="localStorage.removeItem('${KEY}');document.getElementById('zmlAdminFaultBox').innerHTML='<div style=color:#34d399;font-size:9.5px;>✅ Admin Fault Log Cleared</div>';" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:2px 7px;font-size:8.5px;font-weight:900;">Clear Log</button>
+      </div>
+      ${list.length?list.map(f=>`<div style="background:#020617;border-left:3px solid #ef4444;padding:5px 7px;margin-bottom:4px;border-radius:5px;font-size:8.5px;"><div style="color:#fca5a5;font-weight:900;">${f.loc} • <span style="color:#94a3b8;font-weight:400;">${f.ts}</span></div><div style="color:#f8fafc;margin-top:2px;">${f.msg}</div></div>`).join(""):`<div style="color:#34d399;font-size:9.5px;">✅ Zero runtime faults recorded (0B Server Disk)</div>`}`;
+  }
+})();
