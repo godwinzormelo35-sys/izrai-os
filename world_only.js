@@ -50,7 +50,7 @@
   ];
 
   
-  function persistWorldPosts() {
+  window.persistWorldPosts = function() {
     try {
       const serializable = window.worldPosts.slice(0, 40).map(item => Object.assign({}, item, {
         photo: (item.photo && item.photo.startsWith("data:")) ? item.photo : null,
@@ -123,8 +123,8 @@
 
   window.worldPurgeAllPosts = function () {
     window.worldPosts.length = 0;
-    persistWorldPosts();
-    renderWorldFeed();
+    window.persistWorldPosts();
+    window.renderWorldFeed();
   };
 
   window.worldAttachPhoto = function (file) {
@@ -190,8 +190,8 @@
     if (txtEl) txtEl.value = '';
     if (priceEl) priceEl.value = '';
     window.worldClearMedia();
-    persistWorldPosts();
-    renderWorldFeed();
+    window.persistWorldPosts();
+    window.renderWorldFeed();
   };
 
   window.worldSetFilter = function (cat) {
@@ -203,8 +203,8 @@
         btn.style.color = c === cat ? '#ffffff' : '#cbd5e1';
       }
     });
-    persistWorldPosts();
-    renderWorldFeed();
+    window.persistWorldPosts();
+    window.renderWorldFeed();
   };
 
   window.worldToggleLike = function (id) {
@@ -212,8 +212,8 @@
     if (!p) return;
     p.liked = !p.liked;
     p.likes += p.liked ? 1 : -1;
-    persistWorldPosts();
-    renderWorldFeed();
+    window.persistWorldPosts();
+    window.renderWorldFeed();
   };
 
   window.worldAddComment = function (id) {
@@ -222,7 +222,7 @@
     const reply = prompt(`Reply to ${p.author}:`);
     if (reply && reply.trim()) {
       p.comments.push(`${worldProfile.handle}: ${reply.trim()}`);
-      renderWorldFeed();
+      window.renderWorldFeed();
     }
   };
 
@@ -242,7 +242,7 @@
     const idx = window.worldPosts.findIndex(x => x.id === id);
     if (idx !== -1) {
       window.worldPosts.splice(idx, 1);
-      renderWorldFeed();
+      window.renderWorldFeed();
     }
   };
 
@@ -254,7 +254,7 @@
     return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#10b981);color:#fff;font-weight:800;font-size:${Math.round(size * 0.45)}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${letter}</div>`;
   }
 
-  function renderWorldFeed() {
+  window.renderWorldFeed = function() {
     const feed = document.getElementById('worldFeedList');
     if (!feed) return;
     const filtered = window.worldPosts.filter(p => {
@@ -389,8 +389,8 @@
         <div id="worldFeedList" style="display:flex;flex-direction:column;gap:14px;"></div>
       </div>
     `;
-    persistWorldPosts();
-    renderWorldFeed();
+    window.persistWorldPosts();
+    window.renderWorldFeed();
   };
 
   window.SCREENS = window.SCREENS || {};
@@ -420,14 +420,14 @@
       if(pkt.op === "POST" && pkt.post && !window.worldPosts.some(x => x.id === pkt.post.id)){
         const incoming = Object.assign({}, pkt.post, { isMine: false, liked: false });
         window.worldPosts.unshift(incoming);
-        if(typeof persistWorldPosts === "function") persistWorldPosts();
-        if(typeof renderWorldFeed === "function") renderWorldFeed();
+        if(typeof persistWorldPosts === "function") window.persistWorldPosts();
+        if(typeof renderWorldFeed === "function") window.renderWorldFeed();
       } else if(pkt.op === "LIKE"){
         const p = window.worldPosts.find(x => x.id === pkt.id);
-        if(p && typeof pkt.likes === "number"){ p.likes = pkt.likes; if(typeof renderWorldFeed === "function") renderWorldFeed(); }
+        if(p && typeof pkt.likes === "number"){ p.likes = pkt.likes; if(typeof renderWorldFeed === "function") window.renderWorldFeed(); }
       } else if(pkt.op === "COMMENT" && pkt.line){
         const p = window.worldPosts.find(x => x.id === pkt.id);
-        if(p && !p.comments.includes(pkt.line)){ p.comments.push(pkt.line); if(typeof persistWorldPosts === "function") persistWorldPosts(); if(typeof renderWorldFeed === "function") renderWorldFeed(); }
+        if(p && !p.comments.includes(pkt.line)){ p.comments.push(pkt.line); if(typeof persistWorldPosts === "function") window.persistWorldPosts(); if(typeof renderWorldFeed === "function") window.renderWorldFeed(); }
       }
     }catch(e){}
   };
@@ -439,7 +439,7 @@
     const newest = window.worldPosts[0];
     if(newest && newest.id !== beforeId){
       const lite = Object.assign({}, newest);
-      if(lite.media && lite.media.length > 3500) lite.media = "";
+      if(lite.media && lite.media.length > 3800) lite.media = "";
       bcast({ op: "POST", post: lite });
     }
   };
