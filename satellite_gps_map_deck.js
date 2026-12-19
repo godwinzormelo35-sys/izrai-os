@@ -148,7 +148,7 @@
   }
 
   setInterval(()=>{
-    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement)||document.getElementById("activeScreen");
+    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement&&ts.parentElement.parentElement.parentElement)||document.getElementById("activeScreen");
     if(!scr || document.getElementById("zmlSatGpsDeck")) return;
     const html = scr.innerHTML.toLowerCase();
     if(!html.includes("zums") && !html.includes("search") && !html.includes("world") && !html.includes("lens")) return;

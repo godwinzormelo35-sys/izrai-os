@@ -109,7 +109,7 @@
   }
 
   setInterval(()=>{
-    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement)||document.getElementById("activeScreen");
+    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement&&ts.parentElement.parentElement.parentElement)||document.getElementById("activeScreen");
     if(!scr || document.getElementById("zmlFeasDeck")) return;
     const html = scr.innerHTML.toLowerCase();
     if(!html.includes("zums") && !html.includes("search")) return;

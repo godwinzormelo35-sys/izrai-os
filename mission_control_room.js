@@ -248,14 +248,14 @@
 
   // Inject prominent "Open Mission Control Room" launcher button into ZUMS & Search screens
   setInterval(()=>{
-    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement)||document.getElementById("activeScreen");
+    const ts=document.getElementById("zumsTourSelect");const card=ts&&ts.parentElement&&ts.parentElement.parentElement;const scr=(card&&card.parentElement)||document.getElementById("activeScreen");
     if(!scr || document.getElementById("zmlLaunchMissionRoomBtn")) return;
     const html = scr.innerHTML.toLowerCase();
     if(!html.includes("zums") && !html.includes("search")) return;
     const bar = document.createElement("div");
     bar.style.cssText = "padding:6px 8px 0 8px;max-width:100%;box-sizing:border-box;";
     bar.innerHTML = `<button type="button" id="zmlLaunchMissionRoomBtn" onclick="window.zmlOpenMissionRoom()" style="width:100%;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:1.5px solid #38bdf8;border-radius:8px;padding:9px;font-size:10.5px;font-weight:900;letter-spacing:0.3px;">🏛️ ENTER ZUMS UNIVERSAL MISSION CONTROL ROOM (FREE ENTRANCE • $0) (FREE ENTRANCE • $0) (ALL TELEMETRY, SENTINELS, DISCOVERIES &amp; RADIO)</button>`;
-    scr.insertBefore(bar, scr.firstChild);
+    if(card){card.parentElement.insertBefore(bar,card);}else{scr.insertBefore(bar,scr.firstChild);}
   }, 500);
 
   requestAnimationFrame(animateMissionRoom);
