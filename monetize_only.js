@@ -456,3 +456,10 @@ window.testAllTwelveKeysLive = window.testAllTwelveKeysLive || function () {
 })();
 
 setInterval(()=>{const s=document.getElementById("activeScreen");if(s&&(s.textContent.includes("Z_M PHYSICS STUDIO")||s.textContent.includes("UNIVERSAL TV & RADIO")||s.textContent.includes("GLOBAL CULTURE"))){s.querySelectorAll("button").forEach(b=>{if(b.textContent.includes("Tip Creator"))b.remove();});}},500);
+
+/* === CROSS-CORE MONETIZATION SYNC BRIDGE (100% VAULT SCORE • 0B SERVER DISK) === */
+window.zmlVaultBroadcast = function(title, detail){
+  if(typeof window.zmlBroadcastCrossCore === "function"){
+    window.zmlBroadcastCrossCore("POST", title || "💰 ZorMeLo Vault Settlement", detail || "95% Creator-First Zero-Custody Ledger • Accra, Ghana • 0B Disk");
+  }
+};
