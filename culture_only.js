@@ -27,17 +27,17 @@
   window.renderCultureHub=function(){
     const scr=document.getElementById("activeScreen");if(!scr)return;scr.style.display="block";
     scr.innerHTML=`<div style="min-height:92vh;background:#050912;color:#f8fafc;font-family:sans-serif;padding:10px;border-radius:12px;border:1.5px solid #eab308;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <div><div style="font-size:14px;font-weight:900;color:#eab308;">🌍 ZORMELO CULTURE &amp; HERITAGE</div><div style="font-size:8.5px;color:#34d399;">Ghana &amp; Pan-African Languages, Festivals &amp; Symbols • 0B Disk</div></div>
-        <button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Home</button>
+        <button type="button" onclick="if(window.goHome)goHome();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Home</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px;">
-        <button type="button" onclick="tab='LANG';window.renderCultureHub();" style="background:${tab==='LANG'?'#0284c7':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">🗣️ Languages</button>
-        <button type="button" onclick="tab='FEST';window.renderCultureHub();" style="background:${tab==='FEST'?'#059669':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">🥁 Festivals</button>
-        <button type="button" onclick="tab='SYM';window.renderCultureHub();" style="background:${tab==='SYM'?'#b45309':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">⚜️ Adinkra</button>
+        <button type="button" onclick="tab='LANG';window.renderCultureHub();" style="min-width:0;box-sizing:border-box;background:${tab==='LANG'?'#0284c7':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">🗣️ Languages</button>
+        <button type="button" onclick="tab='FEST';window.renderCultureHub();" style="min-width:0;box-sizing:border-box;background:${tab==='FEST'?'#059669':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">🥁 Festivals</button>
+        <button type="button" onclick="tab='SYM';window.renderCultureHub();" style="min-width:0;box-sizing:border-box;background:${tab==='SYM'?'#b45309':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">⚜️ Adinkra</button>
       </div>
       ${tab==="LANG"?LANGS.map(l=>`<div style="background:#0f172a;border:1px solid #1e293b;border-radius:9px;padding:9px;margin-bottom:6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="color:#38bdf8;font-size:11.5px;">${l.lang}</b><button type="button" onclick="window.zmlSpeakPhrase('${l.hello}. ${l.thanks}')" style="background:#059669;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:9px;font-weight:900;">🔊 Speak</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="color:#38bdf8;font-size:11.5px;">${l.lang}</b><button type="button" onclick="window.zmlSpeakPhrase('${l.hello}. ${l.thanks}')" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:9px;font-weight:900;">🔊 Speak</button></div>
         <div style="font-size:10.5px;color:#f8fafc;"><b>Welcome:</b> ${l.hello} • <b>Thanks:</b> ${l.thanks}</div>
         <div style="font-size:10px;color:#fde047;"><b>Peace:</b> ${l.peace}</div>
         <div style="font-size:8.5px;color:#94a3b8;margin-top:3px;">${l.note}</div>
