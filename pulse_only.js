@@ -240,7 +240,7 @@
         </div>
 
         <!-- Compact 3-Tab Switcher -->
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);background:#0b1324;border-bottom:1px solid #1e293b;">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0b1324;border-bottom:1px solid #1e293b;">
           ${['CHATS', 'GROUPS', 'CHANNELS'].map(t => {
             const active = pulseTab === t;
             const icon = t === 'CHATS' ? '💬' : (t === 'GROUPS' ? '👥' : '📢');

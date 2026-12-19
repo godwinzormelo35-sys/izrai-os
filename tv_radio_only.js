@@ -55,7 +55,7 @@
         <input value="${q}" oninput="q=this.value;window.renderTvRadio();" placeholder="Filter stations (GH, NG, GB, US, QA)..." style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:10px;">
         <button type="button" onclick="flt='ALL';q='';window.renderTvRadio();" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:7px;padding:7px 10px;font-size:9.5px;font-weight:800;">🌐 Load All</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px;">
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px;">
         ${["GH","NG","GB","US","QA","ALL"].map(c=>`<button type="button" onclick="flt='${c}';window.renderTvRadio();" style="background:${flt===c?'#0284c7':'#1e293b'};color:#fff;border:1px solid #334155;border-radius:6px;padding:6px 0;font-size:9.5px;font-weight:900;">${c}</button>`).join("")}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">

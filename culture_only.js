@@ -31,7 +31,7 @@
         <div><div style="font-size:14px;font-weight:900;color:#eab308;">🌍 ZORMELO CULTURE &amp; HERITAGE</div><div style="font-size:8.5px;color:#34d399;">Ghana &amp; Pan-African Languages, Festivals &amp; Symbols • 0B Disk</div></div>
         <button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Home</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px;">
         <button type="button" onclick="tab='LANG';window.renderCultureHub();" style="background:${tab==='LANG'?'#0284c7':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">🗣️ Languages</button>
         <button type="button" onclick="tab='FEST';window.renderCultureHub();" style="background:${tab==='FEST'?'#059669':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">🥁 Festivals</button>
         <button type="button" onclick="tab='SYM';window.renderCultureHub();" style="background:${tab==='SYM'?'#b45309':'#1e293b'};color:#fff;border:none;border-radius:7px;padding:8px;font-size:10px;font-weight:900;">⚜️ Adinkra</button>

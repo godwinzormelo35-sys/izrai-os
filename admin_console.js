@@ -262,7 +262,7 @@ window.zmlLivePingAll16Pots = async function () {
         </div>
 
         <div style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:8px;margin-bottom:8px;">
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px;">
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:6px;">
             <button type="button" data-zml-net="AUTO" onclick="setZmlNetMode('AUTO')" style="padding:6px 2px;border-radius:7px;border:1px solid #334155;font-size:10px;font-weight:700;">⚡ Hybrid</button>
             <button type="button" data-zml-net="DIRECT" onclick="setZmlNetMode('DIRECT')" style="padding:6px 2px;border-radius:7px;border:1px solid #334155;font-size:10px;font-weight:700;">🌐 Direct</button>
             <button type="button" data-zml-net="SAVER" onclick="setZmlNetMode('SAVER')" style="padding:6px 2px;border-radius:7px;border:1px solid #334155;font-size:10px;font-weight:700;">📶 Saver</button>

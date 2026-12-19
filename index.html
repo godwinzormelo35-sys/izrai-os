@@ -72,7 +72,7 @@
     body.deaf-flash { animation: deafPulse 0.6s ease-out; }
     @keyframes zmlBluePulse { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0.75); } 50% { box-shadow:0 0 0 6px rgba(56,189,248,0); } }
     .zml-blue-beacon { display:inline-block; background:#0ea5e9; color:#04130d; font-size:8px; font-weight:800; padding:1px 5px; border-radius:99px; margin-left:4px; animation:zmlBluePulse 1.6s infinite; vertical-align:middle; }
-    .pt-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:6px; }
+    .pt-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-bottom:6px; }
     .pt-tile { border-radius:8px; padding:6px 4px; text-align:center; cursor:pointer; border:1px solid rgba(255,255,255,0.18); background:#0b111e; }
     .pt-alkali { border-color:#ef4444; background:rgba(239,68,68,0.14); color:#fca5a5; }
     .pt-trans { border-color:#f59e0b; background:rgba(245,158,11,0.14); color:#fcd34d; }
@@ -110,6 +110,9 @@
   line-height: 1.65 !important;
 }
 video{object-fit:cover !important;}
+/* ZML_UI_ALIGN_100 */
+html,body,#activeScreen{max-width:100vw;overflow-x:hidden;box-sizing:border-box;}
+button,input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box;}
 </style>
   <script>
     let zmlInstallPrompt = null;
@@ -471,11 +474,11 @@ window.addEventListener('unhandledrejection', function(ev) {
     font-size: 13px !important;
   }
 </style>
-  <link rel="icon" type="image/jpeg" href="zormelo_icon.jpg?v=104os2" />
-  <link rel="apple-touch-icon" href="zormelo_icon.jpg?v=104os2" />
+  <link rel="icon" type="image/jpeg" href="zormelo_icon.jpg?v=105os2" />
+  <link rel="apple-touch-icon" href="zormelo_icon.jpg?v=105os2" />
 <!-- ZAI_SEAL_CSS -->
 <style>#homeScreen [onclick*="zai"], #homeScreen [onclick*="ZAi"] { display: none !important; }</style>
-<script src="responsive_fit_7.js?v=104"></script>
+<script src="responsive_fit_7.js?v=105"></script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -1355,7 +1358,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       const box = document.getElementById('elementDetailBox');
       if(!m || !box) return;
       box.style.display = 'block';
-      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#38bdf8;font-size:13px;">' + m.name + ' (' + m.sym + ')</strong><button type="button" class="btn-outline" style="padding:2px 7px;font-size:9.5px;" onclick="quickSearchTopic(\'' + m.name + ' (' + m.sym + ') chemical structure, properties, and industrial applications\')">🔍 Full Brief</button></div>' +
+      box.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><strong style="color:#38bdf8;font-size:13px;">' + m.name + ' (' + m.sym + ')</strong><button type="button" class="btn-outline" style="padding:2px 7px;font-size:9.5px;" onclick="quickSearchTopic(\'' + m.name + ' (' + m.sym + ') chemical structure, properties, and industrial applications\')">🔍 Full Brief</button></div>' +
         '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;"><strong>Category:</strong> ' + m.cat + ' • <strong>Mass/Composition:</strong> ' + m.mass + '</div>' +
         '<div style="font-size:10.5px;color:#10b981;margin-top:2px;"><strong>State / Structure:</strong> ' + m.state + ' • <strong>Bonding:</strong> ' + m.bond + '</div>' +
         '<div style="font-size:10.5px;color:#94a3b8;margin-top:2px;"><strong>Applications:</strong> ' + m.use + '</div>';
@@ -1366,7 +1369,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       const box = document.getElementById('elementDetailBox');
       if(!el || !box) return;
       box.style.display = 'block';
-      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#c084fc;font-size:13px;">⚛️ ' + el.name + ' (' + el.sym + ' • Z=' + el.num + ')</strong><button type="button" class="btn-outline" style="padding:2px 7px;font-size:9.5px;" onclick="quickSearchTopic(\'' + el.name + ' atomic structure, isotopes, and industrial applications\')">🔍 Research</button></div>' +
+      box.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><strong style="color:#c084fc;font-size:13px;">⚛️ ' + el.name + ' (' + el.sym + ' • Z=' + el.num + ')</strong><button type="button" class="btn-outline" style="padding:2px 7px;font-size:9.5px;" onclick="quickSearchTopic(\'' + el.name + ' atomic structure, isotopes, and industrial applications\')">🔍 Research</button></div>' +
         '<div style="font-size:11px;color:#cbd5e1;margin-top:4px;"><strong>Atomic Mass:</strong> ' + el.mass + ' • <strong>Category:</strong> ' + el.cat + ' • <strong>Melt:</strong> ' + el.melt + '</div>' +
         '<div style="font-size:10.5px;color:#38bdf8;margin-top:2px;"><strong>Electron Shell:</strong> ' + el.shell + '</div>' +
         '<div style="font-size:10.5px;color:#94a3b8;margin-top:2px;"><strong>Applications:</strong> ' + el.use + '</div>';
@@ -1717,7 +1720,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       '</div>';
       const cards = MINERAL_ATLAS.map(function(m){
         return '<div class="feed-item" style="border-color:#f59e0b;margin-bottom:8px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">⛏️ ' + m.sym + ' • MOHS ' + m.mohs + ' • SG ' + m.sg + '</span><button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" onclick="quickSearchTopic(\'' + m.name + ' geological assay and export market\')">🔍 Assay Brief</button></div>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><span class="tag">⛏️ ' + m.sym + ' • MOHS ' + m.mohs + ' • SG ' + m.sg + '</span><button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" onclick="quickSearchTopic(\'' + m.name + ' geological assay and export market\')">🔍 Assay Brief</button></div>' +
           '<strong style="display:block;font-size:13px;margin-top:4px;">' + m.name + ' <span style="font-size:11px;color:#38bdf8;">(' + m.formula + ')</span></strong>' +
           '<p style="font-size:11px;color:#cbd5e1;margin-top:3px;"><strong>Streak:</strong> ' + m.streak + ' • <strong>Luster:</strong> ' + m.luster + ' • ' + m.mag + '</p>' +
           '<p style="font-size:11px;color:#cbd5e1;margin-top:2px;"><strong>Deposits:</strong> ' + m.origin + '</p>' +
@@ -2496,7 +2499,7 @@ async function runOmniSearch(){
       if(!text && !media) return alert('Capture, record, upload, or enter text first.');
       if(!checkContentIntegrity(text, 'PulseFeed')) return;
       const iso = new Date().toISOString();
-      const card = '<div class="feed-item"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">' + iso + '</span><div><button type="button" onclick="pulseShare(this)" style="background:none;border:none;color:#38bdf8;font-size:11px;cursor:pointer;margin-right:8px;">📤 Share</button><button type="button" onclick="this.closest(\'.feed-item\').remove()" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;">🗑️ Delete</button></div></div>' + (text ? '<p style="margin-top:5px;">' + text + '</p>' : '') + media + '</div>';
+      const card = '<div class="feed-item"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><span class="tag">' + iso + '</span><div><button type="button" onclick="pulseShare(this)" style="background:none;border:none;color:#38bdf8;font-size:11px;cursor:pointer;margin-right:8px;">📤 Share</button><button type="button" onclick="this.closest(\'.feed-item\').remove()" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;">🗑️ Delete</button></div></div>' + (text ? '<p style="margin-top:5px;">' + text + '</p>' : '') + media + '</div>';
       const pList = document.getElementById('pulseList');
       pList.insertAdjacentHTML('afterbegin', card);
       window.zmlPulseCache = pList.innerHTML;
@@ -2955,7 +2958,7 @@ async function runOmniSearch(){
       const webpKB = ((url.length * 0.75) / 1024).toFixed(1);
       c.style.display = 'block';
       s.style.display = 'block';
-      s.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">WEBP 10× • EXIF STRIPPED</span><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="lensShareSnap()">📤 Share</button></div><strong>Saved ' + (rawKB - webpKB).toFixed(1) + ' KB</strong> (' + rawKB + ' KB → ' + webpKB + ' KB • 0B Disk)';
+      s.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><span class="tag">WEBP 10× • EXIF STRIPPED</span><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="lensShareSnap()">📤 Share</button></div><strong>Saved ' + (rawKB - webpKB).toFixed(1) + ' KB</strong> (' + rawKB + ' KB → ' + webpKB + ' KB • 0B Disk)';
     }
 
     async function lensScanCode(){
@@ -2968,7 +2971,7 @@ async function runOmniSearch(){
           const codes = await det.detect(v);
           if(codes.length){
             const val = codes[0].rawValue;
-            s.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">ISO/IEC 18004 DECODED</span><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="navigator.clipboard.writeText(\'' + val.replace(/'/g, '') + '\')">📋 Copy</button></div><strong style="word-break:break-all;">' + val + '</strong>';
+            s.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><span class="tag">ISO/IEC 18004 DECODED</span><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="navigator.clipboard.writeText(\'' + val.replace(/'/g, '') + '\')">📋 Copy</button></div><strong style="word-break:break-all;">' + val + '</strong>';
             return;
           }
           s.innerHTML = '<span class="tag">QR / BARCODE SCANNER</span>No QR or barcode detected in frame. Center code and tap Scan again.';
@@ -3774,7 +3777,7 @@ async function runOmniSearch(){
           ? '<button type="button" class="btn-install" style="padding:4px 9px;font-size:10.5px;" onclick="buyExhibitProduct(' + i + ')">🛒 Order ₵' + ex.price + '</button>'
           : '<button type="button" class="btn-outline" style="padding:4px 8px;font-size:10px;" onclick="openScreen(\'direct\')">🔗 Connect P2P</button>';
         return '<div class="feed-item" style="border-color:#f59e0b;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">' + icon + ' ' + ex.origin + '</span><div style="display:flex;gap:4px;"><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="readExhibitAloud(' + i + ')">🔊 Guide</button>' + actionBtn + '</div></div>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><span class="tag">' + icon + ' ' + ex.origin + '</span><div style="display:flex;gap:4px;"><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="readExhibitAloud(' + i + ')">🔊 Guide</button>' + actionBtn + '</div></div>' +
           '<strong style="display:block;font-size:13px;margin-top:5px;">' + ex.title + '</strong>' +
           imgHtml +
           '<p style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">' + ex.desc + '</p>' +
@@ -3841,7 +3844,7 @@ async function runOmniSearch(){
         const badge = p.cat === 'RIDDLE' ? '🧩 RIDDLE' : (p.cat === 'POEM' ? '📜 POEM' : (p.cat === 'COMEDY' ? '😂 COMEDY' : '📖 STORY'));
         const ansHtml = p.answer ? '<div style="margin-top:6px;"><button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" onclick="this.nextElementSibling.style.display=\'block\';this.style.display=\'none\';">👁️ Reveal Answer / Punchline</button><div style="display:none;background:#0b111e;border:1px solid #10b981;border-radius:6px;padding:6px 8px;font-size:11.5px;color:#10b981;margin-top:4px;"><strong>✓ ' + p.answer + '</strong></div></div>' : '';
         return '<div class="feed-item" style="border-color:#38bdf8;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">' + badge + '</span><div style="display:flex;gap:4px;"><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="performStageAloud(' + i + ')">🔊 Perform</button><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;border-color:#f59e0b;color:#f59e0b;" onclick="tipStagePerformer(' + i + ')">🎁 ₵5</button></div></div>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><span class="tag">' + badge + '</span><div style="display:flex;gap:4px;"><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;" onclick="performStageAloud(' + i + ')">🔊 Perform</button><button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;border-color:#f59e0b;color:#f59e0b;" onclick="tipStagePerformer(' + i + ')">🎁 ₵5</button></div></div>' +
           '<strong style="display:block;font-size:13px;margin-top:5px;">' + p.title + '</strong>' +
           '<p style="font-size:12px;color:#f8fafc;white-space:pre-line;margin-top:4px;line-height:1.45;">' + p.body + '</p>' +
           ansHtml +
@@ -7046,7 +7049,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         + 'POP: <b style="color:#38bdf8;">' + this.population + '</b> · Q(t): <b style="color:#f59e0b;">' + this.bufferRatio.toFixed(3) + '</b>/' + this.watermark + ' · FREE SAVED: <b style="color:#10b981;">' + freeEventsProtected + '</b> · VAULT: <b style="color:#a78bfa;">' + preservedCount + '</b>'
         + '</div>'
         + '<canvas id="zml7LiveCanvas" width="340" height="92" style="width:100%;height:92px;background:#050811;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:8px;"></canvas>'
-        + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">' + btnsHtml + '</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;">' + btnsHtml + '</div>'
         + '<div style="display:flex;gap:6px;">'
         + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">↺ Auto GHS + Free Rules</button>'
         + '<button type="button" onclick="window.izraiCacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
@@ -8386,9 +8389,9 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 <script src="direct_only.js"></script>
 <script src="world_only.js"></script>
 <script src="talk_only.js"></script>
-<script src="tube_only.js?v=104"></script>
+<script src="tube_only.js?v=105"></script>
 <script src="monetize_only.js"></script>
-<script src="admin_console.js?v=104?v=activeScreen_v4"></script>
+<script src="admin_console.js?v=105?v=activeScreen_v4"></script>
 <script src="zai_only.js?v=sealed1"></script>
 <script>
 (function(){
@@ -8414,9 +8417,9 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 </script>
 <script src="cache_engine_7.js"></script>
 <script src="pulse_relay.js"></script>
-<script src="softwords_only.js?v=104"></script>
+<script src="softwords_only.js?v=105"></script>
 <script>
-/* u10Execute delegated to search_only.js?v=104 */
+/* u10Execute delegated to search_only.js?v=105 */
 </script>
 <script>
 (function () {
@@ -8473,7 +8476,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 </script>
 
 </script>
-<script src="u10_helpers.js?v=104"></script>
+<script src="u10_helpers.js?v=105"></script>
 <script>
 setInterval(function(){
   document.querySelectorAll("div,span").forEach(el => {
@@ -8483,16 +8486,16 @@ setInterval(function(){
   });
 }, 400);
 </script>
-<script src="zums_only.js?v=104"></script>
-<script src="search_only.js?v=104"></script>
-<script src="net_boost_7.js?v=104"></script>
-<script src="admin_master_7.js?v=104"></script>
-<script src="integrity_seal_7.js?v=104"></script>
+<script src="zums_only.js?v=105"></script>
+<script src="search_only.js?v=105"></script>
+<script src="net_boost_7.js?v=105"></script>
+<script src="admin_master_7.js?v=105"></script>
+<script src="integrity_seal_7.js?v=105"></script>
 </script>
 </script>
-<script src="friend_chat_7.js?v=104"></script>
-<script src="tv_radio_only.js?v=104"></script>
-<script src="culture_only.js?v=104"></script>
-<script src="core7_live_bus.js?v=104"></script>
+<script src="friend_chat_7.js?v=105"></script>
+<script src="tv_radio_only.js?v=105"></script>
+<script src="culture_only.js?v=105"></script>
+<script src="core7_live_bus.js?v=105"></script>
 </body></html>
 

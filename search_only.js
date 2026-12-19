@@ -243,12 +243,12 @@
         <div style="font-size:13px;font-weight:800;">${stop.name}</div>
         <div style="font-size:10px;font-family:monospace;color:#38bdf8;">${stop.coords} | ${stop.dist} | ${stop.depth} | SG: ${stop.sg}</div>
         <div style="font-size:11px;color:#cbd5e1;">${stop.note}</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
           <button type="button" onclick="window.zumsStepTour(-1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:10.5px;">Prev</button>
           <button type="button" onclick="window.zumsToggleTourPlay()" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:6px;font-size:10.5px;font-weight:800;">${tourPlaying?'Stop':'Start Tour'}</button>
           <button type="button" onclick="window.zumsStepTour(1)" style="background:#162033;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:10.5px;">Next</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
           <button type="button" onclick="window.zumsCheckoutPass('VIP')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px;font-size:10px;font-weight:800;">${vipTourUnlocked?'VIP Active':'VIP Tour $5 (GHS 50)'}</button>
           <button type="button" onclick="window.zumsCheckoutPass('COMMERCIAL')" style="background:#eab308;color:#0f172a;border:none;border-radius:7px;padding:6px;font-size:10px;font-weight:800;">${commercialUnlocked?'Commercial Active':'Commercial $1,000'}</button>
         </div>
@@ -266,8 +266,8 @@
       body = `<div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:11px;padding:10px;"><div style="font-weight:800;">${s.formula} (${s.cat})</div><div style="font-size:10.5px;color:#fbbf24;margin-top:4px;">Mass: ${s.massU}u | ZUF-70: ${s.zuf} | Zc=100 | V1: ${s.v1}mL | Gz: ${s.gz}</div></div>`;
     }
     scr.innerHTML = `<div style="font-family:system-ui,sans-serif;color:#f8fafc;display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><div><b>ZorMeLo Universal Scanner</b><div style="font-size:9.5px;color:#38bdf8;">SG Marker | Z_UC=0.497 (7xC=${CACHE_7X}) | 7(6.85+3.15)=70</div></div><button type="button" onclick="window.zumsStopTour();window.zumsStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:7px;padding:5px 10px;font-size:11px;">Back</button></div>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px;">${tabs}</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;max-width:100%;"><div><b>ZorMeLo Universal Scanner</b><div style="font-size:9.5px;color:#38bdf8;">SG Marker | Z_UC=0.497 (7xC=${CACHE_7X}) | 7(6.85+3.15)=70</div></div><button type="button" onclick="window.zumsStopTour();window.zumsStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:7px;padding:5px 10px;font-size:11px;">Back</button></div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;">${tabs}</div>
       <div style="display:flex;gap:5px;"><input id="zmlSearchQueryIn" onkeydown="if(event.key==='Enter')window.searchRunFormula()" placeholder="SiO2, Au, Fe, 3He, CH4, NH4+..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;"><button type="button" onclick="window.searchRunFormula()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:0 12px;font-weight:800;font-size:11px;">Solve</button></div>
       ${body}
     </div>`;

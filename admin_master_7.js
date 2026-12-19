@@ -43,7 +43,7 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
         <span style="font-weight:900;color:#fcd116;">🛡️ ADMS MASTER CONTROL • INVENTOR: ENGINEER GODWIN ZORMELO 🇬🇭</span>
         <span style="color:#34d399;font-weight:800;">7(6.85+3.15)=70 • 0B DISK</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:4px;">
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:4px;">
         <button type="button" onclick="window.zmlAdminOpenHub('admin')" style="background:#b45309;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">🔑 API-01..10</button>
         <button type="button" onclick="window.zmlAdminOpenHub('zums')" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">🔬 ZUMS</button>
         <button type="button" onclick="window.zmlAdminOpenHub('tube')" style="background:#7c3aed;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">📺 TV/STUDIO</button>
@@ -226,7 +226,7 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
       scr.appendChild(bar);
     }
     bar.innerHTML=`<div style="font-size:10px;font-weight:900;color:#34d399;margin-bottom:5px;">🛡️ INVENTOR PASSKEY ACTIVE • FULL ACCESS TO ALL 15 AREAS</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
         ${HUBS.map(h=>`<button type="button" onclick="if(window.openScreen)openScreen('${h[1]}');" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:6px 2px;font-size:8.5px;font-weight:900;">${h[0]}</button>`).join("")}
       </div>`;
   },500);

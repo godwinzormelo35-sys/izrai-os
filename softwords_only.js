@@ -69,13 +69,13 @@
           <div style="font-size:12.5px;font-weight:900;color:#38bdf8;">📝 ZORMELO SOFTWORDS • STAGE 7 • 0B DISK</div>
           <button type="button" onclick="if(window.goHome)goHome();else document.getElementById('activeScreen').style.display='none';" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:800;">◀ Back</button>
         </div>
-        <div id="zmlSwTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:7px;">
+        <div id="zmlSwTabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:7px;">
           <button type="button" data-t="DOCS" onclick="window.zmlSwSetTab('DOCS')" style="padding:7px 2px;border-radius:7px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-size:9.5px;font-weight:900;">📄 DOCS</button>
           <button type="button" data-t="LYRICS" onclick="window.zmlSwSetTab('LYRICS')" style="padding:7px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">🎤 LYRICS</button>
           <button type="button" data-t="TP" onclick="window.zmlSwSetTab('TP')" style="padding:7px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">📺 TELEPROMPTER</button>
         </div>
         <input id="zmlSwTitle" type="text" value="${docTitle.replace(/"/g,'&quot;')}" placeholder="Document or Song Title..." style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:8px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fbbf24;font-weight:800;font-size:12px;">
-        <div id="zmlSwLyrBar" style="display:none;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px;">
+        <div id="zmlSwLyrBar" style="display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:6px;">
           <button type="button" onclick="const e=document.getElementById('zmlSwEditor');e.value+='\n\n[VERSE]\n';e.oninput();" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;">+ [VERSE]</button>
           <button type="button" onclick="const e=document.getElementById('zmlSwEditor');e.value+='\n\n[CHORUS]\n';e.oninput();" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;">+ [CHORUS]</button>
           <button type="button" onclick="if(window.openScreen)openScreen('tube');" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px;font-size:9px;font-weight:900;">🎹 Open Studio</button>
@@ -87,7 +87,7 @@
         </div>
         <textarea id="zmlSwEditor" rows="10" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:14px;line-height:1.55;resize:vertical;">${docBody}</textarea>
         <div id="zmlSwStats" style="font-size:9.5px;color:#34d399;margin:4px 0 7px;">Words: ${docBody.trim().split(/\s+/).length} • Stage 7 Auto-Saved • 0B Server Disk</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
           <button type="button" onclick="if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('zmlSwEditor').value));}" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:900;">🔊 Read</button>
           <button type="button" onclick="window.zmlSwExport('txt')" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">⬇ .TXT</button>
           <button type="button" onclick="window.zmlSwExport('html')" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">⬇ .HTML</button>

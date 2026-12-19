@@ -1670,7 +1670,7 @@
           <div id="k100MatrixOut"></div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:5px;font-size:8.5px;">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:5px;font-size:8.5px;">
         <label>S.g.<input id="k100Sg" type="number" step="0.01" value="2.65" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
         <label>PP_whole<input id="k100Pp" type="number" step="0.001" value="0.999" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
         <label>V₁ (m³)<input id="k100V1" type="number" step="0.1" value="1.0" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
@@ -1726,7 +1726,7 @@
     if(!box || document.getElementById("k100LabPresets")) return;
     const bar = document.createElement("div");
     bar.id = "k100LabPresets";
-    bar.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px;";
+    bar.style.cssText = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px;";
     const presets = [
       ["Lube Oil", 0.88, 0.995, 1.0, 1.5, 320.0],
       ["HCl Reagent", 1.18, 0.990, 0.5, 2.0, 36.46],
@@ -1734,7 +1734,7 @@
       ["Birimian Gold", 19.32, 0.999, 0.2, 1.0, 196.97]
     ];
     bar.innerHTML = presets.map(([n,sg,pp,v1,c2,mm])=>`<button type="button" onclick="document.getElementById('k100Sg').value=${sg};document.getElementById('k100Pp').value=${pp};document.getElementById('k100V1').value=${v1};document.getElementById('k100C2').value=${c2};document.getElementById('k100Mm').value=${mm};window.zmlSolveK100Field();" style="background:#1e293b;color:#fcd116;border:1px solid #334155;border-radius:5px;padding:4px 2px;font-size:8px;font-weight:900;">🧪 ${n}</button>`).join("");
-    const grid = box.querySelector("div[style*='repeat(3,1fr)']");
+    const grid = box.querySelector("div[style*='repeat(3,minmax(0,1fr))']");
     if(grid && grid.parentNode) ((grid)&&(grid).parentNode?(grid).parentNode.insertBefore(bar,grid):(grid.parentNode).appendChild(bar));
     window.zmlSolveK100Field();
   }, 900);
