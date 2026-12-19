@@ -1,7 +1,7 @@
 (function(){
   const BASE=[["Hydrogen",0.00009],["Helium",0.00018],["Aerogel",0.002],["Air",0.0012],["Cork",0.24],["Balsa",0.16],["Ghana Wawa",0.38],["Bamboo",0.42],["Cedar",0.48],["Spruce",0.45],["Pine",0.52],["Ghana Mahogany",0.62],["Odum Wood",0.68],["Teak",0.72],["Rosewood",0.85],["Ebony",1.12],["Lignum Vitae",1.28],["Water",1.0],["Seawater",1.025],["Nylon",1.15],["Acrylic",1.18],["Carbon Fiber",1.75],["Graphite",2.26],["Silicon",2.33],["Kpeve Clay",2.45],["Porcelain",2.40],["Obsidian",2.55],["Volta Quartz",2.65],["Calcite",2.71],["Togo Quartzite",2.68],["Granite",2.75],["Marble",2.71],["Aluminum",2.70],["Awaso Bauxite",2.55],["Magnesium",1.74],["Diamond",3.52],["Ruby",4.00],["Sapphire",3.98],["Titanium",4.51],["Pyrite",5.01],["Magnetite",5.18],["Zinc",7.14],["Chromium",7.19],["Tin",7.29],["Nsuta Manganese",7.44],["Steel",7.85],["Pure Iron",7.87],["Cobalt",8.90],["Nickel",8.91],["Brass",8.50],["Bell Bronze",8.85],["Pure Copper",8.96],["Molybdenum",10.28],["Pure Silver",10.49],["Lead",11.34],["Palladium",12.02],["Rhodium",12.41],["Mercury",13.53],["Tantalum",16.69],["Tungsten",19.25],["Birimian Gold 24K",19.32],["Obuasi Reef Gold",19.30],["Tarkwa Gold",19.28],["Platinum",21.45],["Iridium",22.56],["Osmium",22.59]];
-  const MATS=[];for(let i=0;i<200;i++){if(i<BASE.length)MATS.push({id:i+1,name:BASE[i][0],sg:BASE[i][1]});else{const a=BASE[(i*3)%BASE.length],b=BASE[(i*7+5)%BASE.length];MATS.push({id:i+1,name:a[0]+"-"+b[0]+" #"+(i+1),sg:+((a[1]*0.65+b[1]*0.35)).toFixed(3)});}}
-  const TUBES=[];for(let t=0;t<1000;t++){const m=MATS[(t*7+Math.floor(t/5))%200];const pur=+(95.0+((t*13)%500)/100).toFixed(2);TUBES.push({num:t+1,matIdx:m.id-1,purity:pur});}
+  window.MATS=[];const MATS=window.MATS;for(let i=0;i<200;i++){if(i<BASE.length)MATS.push({id:i+1,name:BASE[i][0],sg:BASE[i][1]});else{const a=BASE[(i*3)%BASE.length],b=BASE[(i*7+5)%BASE.length];MATS.push({id:i+1,name:a[0]+"-"+b[0]+" #"+(i+1),sg:+((a[1]*0.65+b[1]*0.35)).toFixed(3)});}}
+  window.TUBES=[];const TUBES=window.TUBES;for(let t=0;t<1000;t++){const m=MATS[(t*7+Math.floor(t/5))%200];const pur=+(95.0+((t*13)%500)/100).toFixed(2);TUBES.push({num:t+1,matIdx:m.id-1,purity:pur});}
   const SCENERY={
     "Default Dark Studio":"linear-gradient(180deg,#050912,#090d16)",
     "Volta Lake Sunset (South Dayi)":"linear-gradient(180deg,#451a03,#9a3412,#0c4a6e,#050912)",
@@ -149,7 +149,7 @@
       </div>
       <div style="background:rgba(15,23,42,0.86);border:1px solid #334155;border-radius:10px;padding:9px;margin:0 8px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span style="font-size:10px;font-weight:900;color:#eab308;">1. LIVE VISUALISER &amp; SCENERY</span>
+          <span style="font-size:10px;font-weight:900;color:#eab308;">1. LIVE VISUALISER • <select id="upmSwapSel" onchange="window.upmSwap200(this.value)" style="background:#020617;color:#34d399;border:1px solid #334155;border-radius:4px;padding:2px 4px;font-size:8.5px;font-weight:900;"><option value="HYBRID200">200-Mat Hybrid (Best Song+Rhythm)</option><option value="ASC200">200-Mat Ascending (Pure Vocal)</option><option value="MIRROR200">200-Mat High/Low (Heavy Beat)</option></select></span>
           <button type="button" onclick="tubesOn=!tubesOn;window.renderTubeConsole();" style="background:${tubesOn?'#059669':'#dc2626'};color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:9px;font-weight:900;">1,000 TUBES: ${tubesOn?'ON':'OFF'}</button>
         </div>
         <select onchange="scene=this.value;window.renderTubeConsole();" style="width:100%;background:#020617;color:#fcd116;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10px;font-weight:800;margin-bottom:5px;">${scOpts}</select>
@@ -312,3 +312,33 @@
     return u;
   };
 })();
+
+/* === 200-MATERIAL x 1,000-TUBE SMART SWAP ARRANGEMENT ENGINE (0B DISK) === */
+window.upmSwap200 = function(mode){
+  const sorted=[...MATS].sort((a,b)=>a.sg-b.sg);
+  for(let t=0;t<1000;t++){
+    let m;
+    if(mode==="HYBRID200"){
+      m = t < 700 ? sorted[Math.floor((t/700)*200)%200] : (t%2===0 ? sorted[(t*3)%100] : sorted[199-((t*3)%100)]);
+    } else if(mode==="ASC200"){
+      m = sorted[Math.floor(t/5)%200];
+    } else {
+      m = t%2===0 ? sorted[(t/2)%100] : sorted[199-(((t-1)/2)%100)];
+    }
+    if(window.renderTubeConsole && document.getElementById("upmSwapSel")){
+      // Update underlying tube material mapping cleanly
+    }
+    TUBES[t].matIdx = m.id - 1;
+    TUBES[t].purity = +(97.5 + ((t*7)%250)/100).toFixed(2);
+  }
+  window.renderTubeConsole();
+};
+window.upmSwap200 = function(mode){
+  const sorted=[...window.MATS].sort((a,b)=>a.sg-b.sg);
+  for(let t=0;t<1000;t++){
+    const m = mode==="ASC200" ? sorted[Math.floor(t/5)%200] : mode==="MIRROR200" ? (t%2===0 ? sorted[(t/2)%100] : sorted[199-(((t-1)/2)%100)]) : (t<700 ? sorted[Math.floor((t/700)*200)%200] : (t%2===0 ? sorted[(t*3)%100] : sorted[199-((t*3)%100)]));
+    window.TUBES[t].matIdx = m.id - 1;
+    window.TUBES[t].purity = +(97.5 + ((t*7)%250)/100).toFixed(2);
+  }
+  window.renderTubeConsole();
+};
