@@ -49,7 +49,7 @@
     ];
     box.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:9px;margin-bottom:6px;color:#94a3b8;">
-        <span>📍 South Dayi, Ghana (6.71°N, 0.22°E) • <b>${teleData.live ? "🟢 LIVE API" : "🟡 LOCAL SIM"}</b></span>
+        <span>📍 Earth–Atmosphere–Space–Universe Frame (0.00°N, 0.00°E) • <b>${teleData.live ? "🟢 LIVE API" : "🟡 LOCAL SIM"}</b></span>
         <span>⏱ ${teleData.ts}</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px;">

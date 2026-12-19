@@ -119,7 +119,7 @@
     deck.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;">
         <span style="font-size:10px;font-weight:900;color:#eab308;">⛏ EXPLORATION, DOWN-WELL &amp; FEASIBILITY VALUATION ($/TON &amp; $/BBL)</span>
-        <span style="font-size:8px;color:#94a3b8;">0B Disk • South Dayi</span>
+        <span style="font-size:8px;color:#94a3b8;">0B Disk • Global Earth & Planetary</span>
       </div>
       <div id="zmlFeasBody"></div>`;
     scr.appendChild(deck);
