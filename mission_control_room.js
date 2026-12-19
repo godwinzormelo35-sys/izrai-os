@@ -247,7 +247,7 @@
 
   // Inject prominent "Open Mission Control Room" launcher button into ZUMS & Search screens
   setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
+    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement)||document.getElementById("activeScreen");
     if(!scr || document.getElementById("zmlLaunchMissionRoomBtn")) return;
     const html = scr.innerHTML.toLowerCase();
     if(!html.includes("zums") && !html.includes("search")) return;

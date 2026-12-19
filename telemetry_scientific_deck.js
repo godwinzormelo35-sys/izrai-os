@@ -139,7 +139,7 @@
   }
 
   setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
+    const ts=document.getElementById("zumsTourSelect");const scr=(ts&&ts.parentElement&&ts.parentElement.parentElement)||document.getElementById("activeScreen");
     if(!scr || document.getElementById("zmlSciTeleDeck")) return;
     const html = scr.innerHTML.toLowerCase();
     if(!html.includes("zums") && !html.includes("search") && !html.includes("telemetry")) return;

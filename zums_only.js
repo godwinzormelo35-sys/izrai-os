@@ -19,7 +19,7 @@
   const INVARIANT = "7(6.85+3.15)=70";
   const TOURS = {
     VOLTA: {
-      title: "Volta Basin, Accra & Accra Heritage Tour",
+      title: "Volta Basin, Accra Heritage Tour",
       free: "Welcome to Accra and the Volta Basin, Ghana — exploring Lake Volta hydrology, Akan & Ewe acoustic heritage, and tropical solar engineering at 0B Server Disk.",
       vip: "VIP Expedition Active: Aerial telemetry from Mount Afadjato and Lake Volta across the Akosombo hydro-grid to Accra's sovereign digital hub, governed by Constant K = 10 and 7(6.85 + 3.15) = 70."
     },
