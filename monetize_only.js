@@ -257,12 +257,12 @@ window.testAllTwelveKeysLive = window.testAllTwelveKeysLive || function () {
 
     m.innerHTML = `
       <div style="max-width:520px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;">
           <div>
             <div style="font-size:18px;font-weight:700;color:#10b981;">🚀 ZorMeLo CoRe7 Global Access</div>
             <div style="font-size:11px;color:#94a3b8;">Strategy D • Ultra-Low Market Pricing • 95/5 Creator Split</div>
           </div>
-          <button type="button" onclick="document.getElementById('zmlMonetizeModal').style.display='none'" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-weight:600;">Close</button>
+          <button type="button" onclick="document.getElementById('zmlMonetizeModal').style.display='none'" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-weight:600;">Close</button>
         </div>
 
         <div style="margin-top:12px;">
@@ -277,45 +277,45 @@ window.testAllTwelveKeysLive = window.testAllTwelveKeysLive || function () {
           <div style="margin-top:4px;"><strong>Platform Revenue Ledger:</strong> <span style="color:#10b981;font-weight:700;">$${totalUsd} USD</span> <span style="color:#94a3b8;">(≈ ₵${totalGhs} GHS)</span></div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
-          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:9px;margin-top:12px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#f8fafc;">24-Hr Instant Download Pass</div>
               <div style="font-size:11px;color:#94a3b8;">Unlocks all ZML-TK-* downloads & WebP/HTML exports (24h)</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('dl_24h')" style="background:#38bdf8;color:#082f49;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p24.display}</button>
+            <button type="button" onclick="startZmlProCheckout('dl_24h')" style="min-width:0;box-sizing:border-box;background:#38bdf8;color:#082f49;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p24.display}</button>
           </div>
 
-          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#f8fafc;">7-Day Micro-Pass</div>
               <div style="font-size:11px;color:#94a3b8;">Unlimited downloads + 4K-ZUF streaming + Cloud AI (7 days)</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('micro_7d')" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p7d.display}</button>
+            <button type="button" onclick="startZmlProCheckout('micro_7d')" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p7d.display}</button>
           </div>
 
-          <div style="background:#1e293b;border:1px solid #10b981;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="background:#1e293b;border:1px solid #10b981;border-radius:12px;padding:11px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#10b981;">30-Day CoRe7 Pro Pass ★ BEST VALUE</div>
               <div style="font-size:11px;color:#cbd5e1;">Full unlimited downloads, 4K streams & AI synthesis (30 days)</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('pro_monthly')" style="background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p30.display}</button>
+            <button type="button" onclick="startZmlProCheckout('pro_monthly')" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${p30.display}</button>
           </div>
 
-          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#f8fafc;">Lifetime Owner Token</div>
               <div style="font-size:11px;color:#94a3b8;">Permanent ZML-TK-* license + priority mesh routing</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('pro_lifetime')" style="background:#0284c7;color:#fff;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${pLf.display}</button>
+            <button type="button" onclick="startZmlProCheckout('pro_lifetime')" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${pLf.display}</button>
           </div>
 
-          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="background:#1e293b;border-radius:12px;padding:11px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:10px;">
             <div>
               <div style="font-weight:700;color:#f8fafc;">Enterprise Node License</div>
               <div style="font-size:11px;color:#94a3b8;">Institutional multi-node deployment (1 Year)</div>
             </div>
-            <button type="button" onclick="startZmlProCheckout('enterprise')" style="background:#f59e0b;color:#1e1b4b;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${pEn.display}</button>
+            <button type="button" onclick="startZmlProCheckout('enterprise')" style="min-width:0;box-sizing:border-box;background:#f59e0b;color:#1e1b4b;border:none;border-radius:10px;padding:9px 13px;font-weight:800;white-space:nowrap;">${pEn.display}</button>
           </div>
         </div>
       </div>

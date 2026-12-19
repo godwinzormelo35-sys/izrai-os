@@ -86,10 +86,10 @@
     const list=Object.values(window.ZML_ONLINE_FRIENDS).filter(f=>now-f.ts<180000);
     if(!bar){
       bar=document.createElement("div");bar.id="zmlOnlineFriendsBar";
-      bar.style.cssText="display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 10px;background:#090d16;border-bottom:1px solid #1e293b;font-size:9.5px;";
+      bar.style.cssText="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;gap:6px;overflow-x:auto;padding:6px 10px;background:#090d16;border-bottom:1px solid #1e293b;font-size:9.5px;";
       host.insertBefore(bar,host.children[1]||null);
     }
-    bar.innerHTML=`<span style="color:#34d399;font-weight:900;white-space:nowrap;">● Online (${list.length}):</span>`+list.map(f=>`<button type="button" onclick="if(window.zmlOpenFriendChat)window.zmlOpenFriendChat()" style="background:#1e293b;color:#f8fafc;border:1px solid #34d399;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:800;white-space:nowrap;">🟢 ${f.name.split(" ")[0]}</button>`).join("");
+    bar.innerHTML=`<span style="color:#34d399;font-weight:900;white-space:nowrap;">● Online (${list.length}):</span>`+list.map(f=>`<button type="button" onclick="if(window.zmlOpenFriendChat)window.zmlOpenFriendChat()" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#f8fafc;border:1px solid #34d399;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:800;white-space:nowrap;">🟢 ${f.name.split(" ")[0]}</button>`).join("");
   }
 
   let vRec=null,vChunks=[];
@@ -129,8 +129,8 @@
     const host=document.querySelector("#activeScreen > div");
     if(host && !document.getElementById("zmlQuickCommStrip")){
       const strip=document.createElement("div");strip.id="zmlQuickCommStrip";
-      strip.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px;background:#0f172a;border-bottom:1px solid #1e293b;font-size:9px;";
-      strip.innerHTML=`<span id="zmlTypingBanner" style="color:#38bdf8;font-weight:800;">✓✓ Mesh Ready</span><div style="display:flex;gap:5px;"><button type="button" onclick="window.zmlToggleVoiceNote(this)" style="background:#059669;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">🎤 Voice</button><button type="button" onclick="window.zmlShareAnywhere('ZorMeLo CoRe7 Live','Join me live on ZorMeLo CoRe7 OS (Accra, Ghana)!')" style="background:#0284c7;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">📤 Share ✓✓</button></div>`;
+      strip.style.cssText="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px;background:#0f172a;border-bottom:1px solid #1e293b;font-size:9px;";
+      strip.innerHTML=`<span id="zmlTypingBanner" style="color:#38bdf8;font-weight:800;">✓✓ Mesh Ready</span><div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:5px;"><button type="button" onclick="window.zmlToggleVoiceNote(this)" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">🎤 Voice</button><button type="button" onclick="window.zmlShareAnywhere('ZorMeLo CoRe7 Live','Join me live on ZorMeLo CoRe7 OS (Accra, Ghana)!')" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">📤 Share ✓✓</button></div>`;
       host.insertBefore(strip,host.children[1]||null);
       renderOnlineBar();
     }

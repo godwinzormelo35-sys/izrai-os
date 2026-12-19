@@ -39,19 +39,19 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
     bar.id = "zmlGlobalAdminRibbon";
     bar.style.cssText = "position:sticky;top:0;z-index:9999;background:linear-gradient(90deg,#020617,#0f172a,#020617);border-bottom:1.5px solid #fcd116;padding:6px 8px;color:#f8fafc;font-family:sans-serif;font-size:9px;";
     bar.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span style="font-weight:900;color:#fcd116;">🛡️ ADMS MASTER CONTROL • INVENTOR: ENGINEER GODWIN ZORMELO 🇬🇭</span>
         <span style="color:#34d399;font-weight:800;">7(6.85+3.15)=70 • 0B DISK</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:4px;">
-        <button type="button" onclick="window.zmlAdminOpenHub('admin')" style="background:#b45309;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">🔑 API-01..10</button>
-        <button type="button" onclick="window.zmlAdminOpenHub('zums')" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">🔬 ZUMS</button>
-        <button type="button" onclick="window.zmlAdminOpenHub('tube')" style="background:#7c3aed;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">📺 TV/STUDIO</button>
-        <button type="button" onclick="window.zmlAdminOpenHub('monetize')" style="background:#065f46;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">💰 VAULT</button>
+        <button type="button" onclick="window.zmlAdminOpenHub('admin')" style="min-width:0;box-sizing:border-box;background:#b45309;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">🔑 API-01..10</button>
+        <button type="button" onclick="window.zmlAdminOpenHub('zums')" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">🔬 ZUMS</button>
+        <button type="button" onclick="window.zmlAdminOpenHub('tube')" style="min-width:0;box-sizing:border-box;background:#7c3aed;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">📺 TV/STUDIO</button>
+        <button type="button" onclick="window.zmlAdminOpenHub('monetize')" style="min-width:0;box-sizing:border-box;background:#065f46;color:#fff;border:none;border-radius:5px;padding:4px 2px;font-weight:900;font-size:8.5px;">💰 VAULT</button>
       </div>
       <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:4px;">
-        <button type="button" onclick="window.zmlAdminToggleLockdown(this)" style="background:#059669;color:#fff;border:none;border-radius:5px;padding:4px;font-weight:900;font-size:8.5px;">🔓 SYSTEM LIVE (ALL USERS)</button>
-        <button type="button" onclick="window.zmlAdminPurgeVolatile()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:4px;font-weight:900;font-size:8.5px;">⚡ Re-Align Cores 1–7</button>
+        <button type="button" onclick="window.zmlAdminToggleLockdown(this)" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:5px;padding:4px;font-weight:900;font-size:8.5px;">🔓 SYSTEM LIVE (ALL USERS)</button>
+        <button type="button" onclick="window.zmlAdminPurgeVolatile()" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:4px;font-weight:900;font-size:8.5px;">⚡ Re-Align Cores 1–7</button>
       </div>
     `;
     document.body.insertBefore(bar, document.body.firstChild);
@@ -145,7 +145,7 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
       scr.appendChild(box);
     }
     const list=getFaults();
-    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+    box.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;">
         <span style="font-size:10px;font-weight:900;color:#f87171;">🛡️ ADMIN-ONLY FAULT TELEMETRY LEDGER (${list.length})</span>
         <button type="button" onclick="localStorage.removeItem('${KEY}');document.getElementById('zmlAdminFaultBox').innerHTML='<div style=color:#34d399;font-size:9.5px;>✅ Admin Fault Log Cleared</div>';" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:2px 7px;font-size:8.5px;font-weight:900;">Clear Log</button>
       </div>
@@ -192,15 +192,15 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
     }
     const eng=window.ZML_CACHE_ENGINE||{};
     const st=eng.state||{activeStage:Number(localStorage.getItem("ZML_ADMIN_FORCED_STAGE")||7),autoSwitch:true,items:[]};
-    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+    box.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;">
         <span style="font-size:10px;font-weight:900;color:#38bdf8;">⚙️ CACHE ENGINE STAGES (1–7) MANUAL CONTROL</span>
-        <button type="button" onclick="window.zmlAdminToggleAutoCache()" style="background:${st.autoSwitch?'#059669':'#eab308'};color:${st.autoSwitch?'#fff':'#050912'};border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">AUTO: ${st.autoSwitch?'ON':'OFF (MANUAL)'}</button>
+        <button type="button" onclick="window.zmlAdminToggleAutoCache()" style="min-width:0;box-sizing:border-box;background:${st.autoSwitch?'#059669':'#eab308'};color:${st.autoSwitch?'#fff':'#050912'};border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">AUTO: ${st.autoSwitch?'ON':'OFF (MANUAL)'}</button>
       </div>
       <div style="font-size:8.5px;color:#34d399;margin-bottom:6px;">Active: Stage ${st.activeStage}/7 • Cached Items: ${(st.items||[]).length} • 7(6.85+3.15)=70 • 0B Disk</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;">
-        ${STAGES.map(s=>`<button type="button" onclick="window.zmlAdminSetStage(${s.id})" style="background:${st.activeStage===s.id?'#0284c7':'#1e293b'};color:#fff;border:1px solid ${st.activeStage===s.id?'#eab308':'#334155'};border-radius:6px;padding:6px;font-size:8.5px;font-weight:900;text-align:left;">${st.activeStage===s.id?'●':'○'} ${s.lbl}</button>`).join("")}
+        ${STAGES.map(s=>`<button type="button" onclick="window.zmlAdminSetStage(${s.id})" style="min-width:0;box-sizing:border-box;background:${st.activeStage===s.id?'#0284c7':'#1e293b'};color:#fff;border:1px solid ${st.activeStage===s.id?'#eab308':'#334155'};border-radius:6px;padding:6px;font-size:8.5px;font-weight:900;text-align:left;">${st.activeStage===s.id?'●':'○'} ${s.lbl}</button>`).join("")}
       </div>
-      <button type="button" onclick="window.zmlAdminClearCache()" style="width:100%;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:7px;font-size:9.5px;font-weight:900;">🧹 Clear Cached Stage Items (0B Server Disk)</button>`;
+      <button type="button" onclick="window.zmlAdminClearCache()" style="min-width:0;box-sizing:border-box;width:100%;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:7px;font-size:9.5px;font-weight:900;">🧹 Clear Cached Stage Items (0B Server Disk)</button>`;
   }
   setInterval(()=>{ if(sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1") renderAdminStageCtrl(); },500);
 })();
@@ -227,7 +227,7 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
     }
     bar.innerHTML=`<div style="font-size:10px;font-weight:900;color:#34d399;margin-bottom:5px;">🛡️ INVENTOR PASSKEY ACTIVE • FULL ACCESS TO ALL 15 AREAS</div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
-        ${HUBS.map(h=>`<button type="button" onclick="if(window.openScreen)openScreen('${h[1]}');" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:6px 2px;font-size:8.5px;font-weight:900;">${h[0]}</button>`).join("")}
+        ${HUBS.map(h=>`<button type="button" onclick="if(window.openScreen)openScreen('${h[1]}');" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:6px 2px;font-size:8.5px;font-weight:900;">${h[0]}</button>`).join("")}
       </div>`;
   },500);
 })();
