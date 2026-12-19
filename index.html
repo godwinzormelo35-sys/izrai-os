@@ -487,11 +487,11 @@ window.addEventListener('unhandledrejection', function(ev) {
   * { box-sizing: border-box; }
   button { line-height: 1.25 !important; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px 10px !important; vertical-align: top !important; line-height: 1.35 !important; }
+  th, td { padding: 7px 6px !important; vertical-align: top !important; line-height: 1.3 !important; font-size: 0.78rem !important; }
+  td:first-child, th:first-child { white-space: nowrap !important; width: 1%; }
+  td:last-child, th:last-child { white-space: nowrap !important; }
   @media (max-width: 600px) {
-    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
-    th, td { white-space: normal; min-width: 110px; }
-    td:first-child, th:first-child { min-width: 68px; white-space: nowrap; }
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   }
 </style>
 
