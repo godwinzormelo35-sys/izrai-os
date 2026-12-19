@@ -93,7 +93,7 @@
     const scr = document.getElementById("activeScreen"); if(!scr) return;
     scr.style.display = "block";
     me.avatar = localStorage.getItem("ZML_USER_AVATAR_WEBP") || me.avatar;
-    const avHtml = me.avatar ? `<img src="${me.avatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">` : `<div style="width:36px;height:36px;border-radius:50%;background:#0284c7;color:#fff;font-weight:900;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:center;">${me.name[0]||"G"}</div>`;
+    const avHtml = me.avatar ? `<img src="${me.avatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">` : `<div style="width:36px;height:36px;border-radius:50%;background:#0284c7;color:#fff;font-weight:900;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:100%;align-items:center;justify-content:center;">${me.name[0]||"G"}</div>`;
     const list = window.worldPosts.filter(p => tab === "MARKET" ? !!p.price : tab === "MEDIA" ? !!p.media : true);
     const cards = list.map(p => `<div style="background:#0f172a;border-top:1px solid #1e293b;border-bottom:1px solid #1e293b;padding:11px 12px;margin-bottom:6px;">
       <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;gap:8px;margin-bottom:7px;">
