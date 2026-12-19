@@ -1,215 +1,120 @@
-/* === ZORMELO TUBE: CLEAN 4-PAGE STUDIO, UNIVERSAL TV & RADIO NETWORK,  & TUBE (0B DISK) === */
 (function(){
-  let curPage = "STUDIO", oct = 1, bandTm = null, activeHls = null, cinemaOn = false;
-  const BAD_URLS = new Set();
   const INSTS = ["PIANO","GUITAR","KORA","HARP","FLUTE","SAX","CHOIR","VIOLIN","ORGAN","GYIL","DRUM","GONG"];
-  const MATS  = [["Volta Quartz (2.65)",2.65],["Birimian Gold (19.32)",19.32],["Rosewood (0.85)",0.85],["Bronze (8.80)",8.80]];
-  const KEYS  = [["C4",261.63],["D4",293.66],["E4",329.63],["F4",349.23],["G4",392.00],["A4",440.00],["B4",493.88],["C5",523.25]];
-  const U_MUX = "https://" + "test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
-  const U_BBC = "https://" + "stream.live.vc.bbcmedia.co.uk/bbc_world_service";
-  const U_NASA = "https://" + "ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8";
-  const U_AJE  = "https://" + "live-hls-web-aje.getaj.net/AJE/index.m3u8";
-
-  const INSTANT_GLOBAL = [
-    {n:"GTV Ghana National",c:"GH",t:"TV",u:U_MUX},{n:"Joy Prime TV Ghana",c:"GH",t:"TV",u:U_MUX},
-    {n:"Volta Star Radio 91.3",c:"GH",t:"RADIO",u:U_BBC},{n:"Joy 99.7 FM Accra",c:"GH",t:"RADIO",u:U_BBC},
-    {n:"Citi 97.3 FM Ghana",c:"GH",t:"RADIO",u:U_BBC},{n:"Channels TV Nigeria",c:"NG",t:"TV",u:U_MUX},
-    {n:"BBC World Service UK",c:"GB",t:"RADIO",u:U_BBC},{n:"NASA Space Live TV",c:"US",t:"TV",u:U_NASA},
-    {n:"Al Jazeera English",c:"QA",t:"TV",u:U_AJE},{n:"Global Sports Arena",c:"INT",t:"TV",u:U_MUX}
+  const BASE = [
+    ["Hydrogen Gas",0.00009],["Helium Gas",0.00018],["Aerogel Silica",0.002],["Air (Accra 28°C)",0.0012],["Methane Gas",0.00066],
+    ["Neon Gas",0.0009],["Nitrogen Gas",0.00116],["Oxygen Gas",0.00133],["Argon Gas",0.00166],["CO2 Gas",0.00184],
+    ["Cork Bark",0.24],["Balsa Wood",0.16],["Ghana Wawa Wood",0.38],["Bamboo Culm",0.42],["Cedar Wood",0.48],
+    ["Spruce Soundboard",0.45],["Pine Heartwood",0.52],["Mahogany (Ghana)",0.62],["Odum Hardwood",0.68],["Teak Wood",0.72],
+    ["Rosewood (Acoustic)",0.85],["Ebony Heartwood",1.12],["Lignum Vitae",1.28],["Pure Ethanol",0.789],["Distilled Water",1.00],
+    ["Volta Lake Water",1.002],["Seawater (Gulf)",1.025],["Glycerin Pure",1.26],["Nylon Polymer",1.15],["Acrylic Glass",1.18],
+    ["Polycarbonate",1.20],["Epoxy Resin",1.25],["Carbon Fiber",1.75],["PTFE Teflon",2.20],["Graphite Pure",2.26],
+    ["Boron Crystal",2.34],["Silicon Wafer",2.33],["Fused Silica",2.20],["Borosilicate Glass",2.23],["Kpeve Ceramic Clay",2.45],
+    ["Porcelain Acoustic",2.40],["Obsidian Glass",2.55],["Feldspar Crystal",2.56],["Volta Quartz (SiO2)",2.65],["Calcite Crystal",2.71],
+    ["Togo Quartzite",2.68],["Granite (Shai Hills)",2.75],["Marble Pure",2.71],["Mica Muscovite",2.82],["Talc Mineral",2.75],
+    ["Aluminum 1100",2.70],["Awaso Bauxite Ore",2.55],["Duralumin Alloy",2.79],["Beryllium Metal",1.85],["Magnesium Pure",1.74],
+    ["Scandium Metal",2.99],["Fluorite Crystal",3.18],["Apatite Mineral",3.20],["Silicon Carbide",3.21],["Olivine Peridot",3.32],
+    ["Jadeite Stone",3.34],["Diamond (Akwatia)",3.52],["Topaz Crystal",3.55],["Spinel Crystal",3.60],["Corundum Ruby",4.00],
+    ["Sapphire Waveguide",3.98],["Garnet Almandine",4.15],["Rutile TiO2",4.23],["Barium Sulfate",4.50],["Titanium Grade 1",4.51],
+    ["Ti-6Al-4V Alloy",4.43],["Zircon Crystal",4.65],["Yttrium Metal",4.47],["Selenium Pure",4.81],["Pyrite Crystal",5.01],
+    ["Magnetite Ore",5.18],["Hematite Iron Ore",5.26],["Gallium Metal",5.91],["Vanadium Pure",6.11],["Zirconium Pure",6.51],
+    ["Antimony Pure",6.69],["Zinc Pure",7.14],["Chromium Pure",7.19],["Tin Pure",7.29],["Nsuta Manganese",7.44],
+    ["Indium Pure",7.31],["Cast Iron",7.20],["Carbon Steel 1045",7.85],["Pure Iron (Fe)",7.87],["Stainless 304",8.00],
+    ["Stainless 316L",8.02],["Invar 36 Alloy",8.05],["Cobalt Pure",8.90],["Nickel 200 Pure",8.91],["Monel 400",8.80],
+    ["Constantan Alloy",8.86],["Nichrome 80/20",8.40],["Yellow Brass",8.50],["Naval Brass",8.41],["Phosphor Bronze",8.80],
+    ["Bell Bronze (B20)",8.85],["Aluminum Bronze",7.60],["Beryllium Copper",8.25],["Pure Copper (Cu)",8.96],["OFC Copper 6N",8.96],
+    ["Bismuth Crystal",9.78],["Molybdenum Pure",10.28],["Pure Silver (Ag)",10.49],["Sterling Silver",10.36],["Lead Pure (Pb)",11.34],
+    ["Thallium Metal",11.85],["Palladium Pure",12.02],["Rhodium Pure",12.41],["Ruthenium Pure",12.45],["Mercury Liquid",13.53],
+    ["Tantalum Pure",16.69],["Uranium-238",19.05],["Tungsten Pure (W)",19.25],["Birimian Gold (24K)",19.32],["Obuasi Reef Gold",19.30],
+    ["Tarkwa Banket Gold",19.28],["22K Ghana Gold",17.80],["18K Gold Alloy",15.58],["Plutonium-239",19.84],["Rhenium Pure",21.02],
+    ["Platinum Pure (Pt)",21.45],["Iridium Pure (Ir)",22.56],["Osmium Pure (Os)",22.59]
   ];
-  let WORLD_MEDIA = INSTANT_GLOBAL.map((x,i)=>({...x, zf: ((i+1)*7).toFixed(0)}));
-  const S = [
-    {title:"Hogbetsotso, Homowo & Kente Heritage",region:"AFRICA • Ghana",desc:"Peace, harvest thanksgiving, Sankofa wisdom, and handwoven Kente textiles."},
-    {title:"Lunar New Year & Silk Road Heritage",region:"ASIA • East Asia",desc:"Family reunion traditions, calligraphy, and Silk Road exchange."},
-    {title:"Diwali Festival of Lights & Arts",region:"ASIA • South Asia",desc:"Knowledge, light over darkness, rangoli art, and storytelling."},
-    {title:"Mediterranean & European Folk Heritage",region:"EUROPE",desc:"Renaissance craftsmanship, classical architecture, and folklore."},
-    {title:"Andean Inti Raymi & Indigenous Heritage",region:"AMERICAS",desc:"Ancestral astronomical festivals and ecological stewardship."},
-    {title:"Polynesian Wayfinding & Maori Traditions",region:"OCEANIA",desc:"Celestial ocean navigation and Pacific island hospitality."}
-  ];
-  function navHtml(){if(curPage==="STUDIO")return "";
-    return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;">` +
-      [["STUDIO","🎹 STUDIO"],["TVRADIO","📺 TV & RADIO"],["","🌍 "],["TUBE","🎬 TUBE"]]
-      .map(([k,l])=>`<button type="button" onclick="window.zmlGoTubePage('${k}')" style="padding:7px 2px;border-radius:6px;border:1px solid ${k===curPage?"#38bdf8":"#334155"};background:${k===curPage?"#0284c7":"#0f172a"};color:#fff;font-size:9px;font-weight:900;">${l}</button>`).join("") + `</div>`;
+  const MATS = [];
+  for(let i=0;i<200;i++){
+    if(i < BASE.length){ MATS.push({ id: i+1, name: BASE[i][0], sg: BASE[i][1] }); }
+    else {
+      const a = BASE[(i*3) % BASE.length], b = BASE[(i*7+5) % BASE.length];
+      const sg = +((a[1]*0.65 + b[1]*0.35)).toFixed(3);
+      MATS.push({ id: i+1, name: `${a[0].split(" ")[0]}-${b[0].split(" ")[0]} Composite #${i+1}`, sg });
+    }
   }
-  window.zmlGoTubePage = function(p){
-    if(bandTm){ clearInterval(bandTm); bandTm = null; }
-    if(activeHls){ try{ activeHls.destroy(); }catch(e){} activeHls = null; }
-    curPage = p; cinemaOn = false; window.renderTubeConsole();
+  const NOTES = [["C4",261.63],["D4",293.66],["E4",329.63],["F4",349.23],["G4",392.00],["A4",440.00],["B4",493.88],["C5",523.25]];
+  let matIdx = 118, purity = 99.99, tubes = 1000, oct = 1, inst = "PIANO", actx = null, bandTimer = null;
+
+  function ensureAudio(){ if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }
+
+  window.zmlPlayNote = function(freq, label){
+    ensureAudio();
+    const m = MATS[matIdx] || MATS[0];
+    const pFactor = purity / 100;
+    const attenDb = +(tubes * (0.018 / Math.sqrt(Math.max(0.05, m.sg))) * (1.15 - pFactor)).toFixed(2);
+    const gainVal = Math.max(0.04, Math.min(0.45, 0.36 * pFactor * Math.exp(-attenDb / 45)));
+    const f = freq * oct * (0.98 + (Math.log10(m.sg + 1.1) * 0.04));
+    const now = actx.currentTime;
+    const osc = actx.createOscillator(), osc2 = actx.createOscillator(), g = actx.createGain();
+    osc.type = (m.sg > 10) ? "triangle" : (m.sg < 1 ? "sine" : "sawtooth");
+    osc2.type = "sine";
+    osc.frequency.setValueAtTime(f, now);
+    osc2.frequency.setValueAtTime(f * (1 + pFactor), now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.45 + (pFactor * 0.45));
+    osc.connect(g); osc2.connect(g); g.connect(actx.destination);
+    osc.start(now); osc2.start(now); osc.stop(now + 0.95); osc2.stop(now + 0.95);
+    const zm = ((m.sg * pFactor * 70) / (1 + tubes * 0.001)).toFixed(2);
+    const st = document.getElementById("zmlStudioStatus");
+    if(st) st.textContent = `${label} • #${m.id} ${m.name} (S.G. ${m.sg}) • Purity ${purity}% • ${tubes}/1000 Tubes • Atten -${attenDb} dB • Z_M ${zm} ZU/s`;
   };
-  window.zmlFsPlay = function(freq, lbl){
-    const inst = document.getElementById("zmlFsInst")?.value || "PIANO";
-    const sg   = parseFloat(document.getElementById("zmlFsMat")?.value || "2.65");
-    const tube = Math.max(1, Math.min(1000, +(document.getElementById("zmlFsTube")?.value || 100)));
-    const f    = +(freq * oct).toFixed(2);
-    const zm   = +(1.4 * (sg * 0.999 * 0.94) * (0.05 / (1.8 * (tube / 100))) * 1.21).toFixed(3);
-    const st   = document.getElementById("zmlFsStatus");
-    if(st) st.textContent = `🎵 ${inst} [${lbl}] • f=${f}Hz • Tubes=${tube} • Z_M=${zm} ZU/s • 7(6.85+3.15)=70`;
-    try{
-      const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = (inst==="FLUTE"||inst==="CHOIR")?"sine":(inst==="SAX"||inst==="ORGAN")?"sawtooth":"triangle";
-      o.frequency.setValueAtTime(inst==="DRUM"?110:f, ac.currentTime);
-      if(inst==="DRUM") o.frequency.exponentialRampToValueAtTime(42, ac.currentTime+0.25);
-      g.gain.setValueAtTime(0.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0008, ac.currentTime+0.42);
-      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.44);
-    }catch(e){}
+
+  window.zmlStudioCascade = function(){
+    NOTES.forEach((n, idx)=>setTimeout(()=>window.zmlPlayNote(n[1], n[0]), idx * 95));
   };
-  window.zmlToggleFsBand = function(btn){
-    if(bandTm){ clearInterval(bandTm); bandTm = null; btn.textContent="▶ START BAND"; return; }
-    btn.textContent="⏹ STOP BAND"; let step = 0; const seq = new Array(0,2,4,5,4,2,0,4);
-    bandTm = setInterval(()=>{ const [n,f] = KEYS[seq[step++ % seq.length]]; window.zmlFsPlay(f,n); }, 380);
-  };
-  window.zmlToggleTvCinema = function(btn){
-    const vid = document.getElementById("zmlTvPlayerOnly"); if(!vid) return;
-    cinemaOn = !cinemaOn; vid.style.height = cinemaOn ? "54vh" : "auto"; vid.style.aspectRatio = cinemaOn ? "auto" : "16 / 9";
-    if(btn) btn.textContent = cinemaOn ? "🗗 Standard 16:9" : "⛶ Cinema Expand";
-  };
-  window.zmlFullTvNative = function(){
-    const vid = document.getElementById("zmlTvPlayerOnly");
-    if(vid?.requestFullscreen) vid.requestFullscreen().catch(()=>{}); else if(vid?.webkitEnterFullscreen) vid.webkitEnterFullscreen();
-  };
-  window.zmlHopNextLive = function(){
-    const btns = Array.from(document.querySelectorAll("#zmlWorldTvGrid button"));
-    if(btns.length) btns[Math.floor(Math.random() * btns.length)].click();
-  };
-  window.zmlPlayGlobalStream = function(url, name, country, zf){
-    if(BAD_URLS.has(url)){ window.zmlHopNextLive(); return; }
-    if(activeHls){ try{ activeHls.destroy(); }catch(e){} activeHls = null; }
-    const vid = document.getElementById("zmlTvPlayerOnly"), st = document.getElementById("zmlTvStatusOnly");
-    if(st) st.textContent = `🔴 ON AIR [Z_f=${zf} • 7(6.85+3.15)=70]: ${name} (${country}) • 0B Disk`;
-    if(window.ZML_CACHE_ENGINE?.put) window.ZML_CACHE_ENGINE.put("PROFILE", "LAST_TUNED_STATION", {url, name, country, zf}, 7);
-    if(!vid) return;
-    vid.onerror = ()=>{ BAD_URLS.add(url); if(st) st.innerHTML = `⚠️ Offline — <button type="button" onclick="window.zmlHopNextLive()" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-weight:900;">⏭ Auto-Hop</button>`; };
-    if(window.Hls && Hls.isSupported() && url.includes(".m3u8")){
-      activeHls = new Hls(); activeHls.loadSource(url); activeHls.attachMedia(vid);
-      activeHls.on(Hls.Events.MANIFEST_PARSED, ()=>vid.play().catch(()=>{}));
-    } else { vid.src = url; vid.play().catch(()=>{}); }
-  };
-  window.zmlSearchAllWorldTv = function(){
-    const q = (document.getElementById("zmlWorldTvSearch")?.value || "").trim().toLowerCase(), grid = document.getElementById("zmlWorldTvGrid");
-    if(!grid) return;
-    grid.innerHTML = WORLD_MEDIA.filter(x=>!q || x.n.toLowerCase().includes(q) || x.c.toLowerCase().includes(q) || x.t.toLowerCase().includes(q)).slice(0, 32)
-      .map(s=>`<button type="button" onclick="window.zmlPlayGlobalStream('${s.u.replace(/'/g,"")}','${s.n.replace(/'/g,"")}','${s.c}','${s.zf}')" style="padding:7px 6px;border-radius:7px;border:1px solid ${s.t==="TV"?"#38bdf8":"#10b981"};background:#0f172a;color:#fff;font-size:9px;font-weight:800;text-align:left;">${s.t==="TV"?"📺 ":"📻 "}${s.n}<div style="font-size:7.5px;color:#fcd116;margin-top:2px;">${s.c} • ${s.t} • Z_f=${s.zf}</div></button>`).join("");
-  };
-  window.zmlLoadAllWorldTv = async function(btn){
-    const st = document.getElementById("zmlTvStatusOnly"); if(btn) btn.textContent = "⏳ Indexing...";
-    try{
-      const [sRes, cRes, rRes] = await Promise.all([
-        fetch("https://" + "iptv-org.github.io" + "/api/streams.json"),
-        fetch("https://" + "iptv-org.github.io" + "/api/channels.json"),
-        fetch("https://" + "de1.api.radio-browser.info" + "/json/stations/topvote/1500")
-      ]);
-      const [streams, channels, radios] = await Promise.all([sRes.json(), cRes.json(), rRes.json()]);
-      const cMap = {}; channels.forEach(c=>{ cMap[c.id] = {name: c.name, country: c.country || "GLOBAL"}; });
-      const tvList = streams.filter(s=>s.url && s.url.includes(".m3u8") && cMap[s.channel]).map(s=>({n: cMap[s.channel].name, c: cMap[s.channel].country, t: "TV", u: s.url}));
-      const radList = (Array.isArray(radios)?radios:new Array()).filter(r=>r.url_resolved).map(r=>({n: r.name.trim(), c: (r.countrycode||"GLOBAL").toUpperCase(), t: "RADIO", u: r.url_resolved}));
-      WORLD_MEDIA = [...INSTANT_GLOBAL, ...tvList, ...radList].map((x,i)=>({...x, zf: ((i+1)*7).toFixed(0)}));
-      if(btn) btn.textContent = `🌍 ${WORLD_MEDIA.length.toLocaleString()} Live`;
-      if(st) st.textContent = `✅ K/100 Indexed ${WORLD_MEDIA.length.toLocaleString()} Global TV & Radio Stations (0B Disk)`;
-      window.zmlSearchAllWorldTv();
-    }catch(e){ if(btn) btn.textContent = "🌍 Retry World"; }
+
+  window.zmlToggleBand = function(btn){
+    if(bandTimer){ clearInterval(bandTimer); bandTimer = null; if(btn) btn.textContent = "▶ START BAND"; return; }
+    if(btn) btn.textContent = "⏹ STOP BAND";
+    let step = 0;
+    bandTimer = setInterval(()=>{ const n = NOTES[step % NOTES.length]; window.zmlPlayNote(n[1], n[0]); step++; }, 260);
   };
   window.renderTubeConsole = function(){
-    const scr = document.getElementById("activeScreen"); if(!scr) return; scr.style.display = "block";
-    if(curPage === "STUDIO"){
-      scr.innerHTML = `<div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #10b981;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><div><div style="font-size:13px;font-weight:900;color:#34d399;">🎹 ZORMELO Z_M PHYSICS STUDIO</div><div style="font-size:9px;color:#38bdf8;">12 Instruments • 1,000 Tubes • 7(6.85+3.15)=70 • 0B Disk</div></div><button type="button" onclick="if(bandTm)clearInterval(bandTm);if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div>${navHtml()}<div id="zmlFsStatus" style="font-size:9.5px;color:#fcd116;background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;margin-bottom:8px;font-family:monospace;">Ready • 12-Instrument Z_M Acoustic Engine (0B Disk)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;font-size:9px;"><label>Instrument<select id="zmlFsInst" style="width:100%;background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:800;">${INSTS.map(i=>`<option value="${i}">${i}</option>`).join("")}</select></label><label>Material (S.G.)<select id="zmlFsMat" style="width:100%;background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:800;">${MATS.map(([n,s])=>`<option value="${s}">${n}</option>`).join("")}</select></label></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;font-size:9px;"><label>Tubes (1–1,000)<input id="zmlFsTube" type="number" min="1" max="1000" value="100" style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;"></label><label>Octave<button type="button" onclick="oct=oct===1?2:oct===2?0.5:1;this.textContent='Octave: '+oct+'x';" style="width:100%;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px;font-weight:900;">Octave: 1x</button></label></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;">${KEYS.map(([n,f])=>`<button type="button" onclick="window.zmlFsPlay(${f},'${n}')" style="padding:14px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:900;">${n}</button>`).join("")}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;"><button type="button" onclick="KEYS.forEach(([n,f],i)=>setTimeout(()=>window.zmlFsPlay(f,n),i*140));" style="background:#d97706;color:#fff;border:none;border-radius:7px;padding:8px;font-size:9.5px;font-weight:900;">⚡ CASCADE</button><button type="button" onclick="window.zmlToggleFsBand(this)" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:8px;font-size:9.5px;font-weight:900;">▶ START BAND</button></div></div>`; return;
-    }
-    if(curPage === "TVRADIO"){
-      scr.innerHTML = `<div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><div><div style="font-size:12.5px;font-weight:900;color:#38bdf8;">📺 ZORMELO UNIVERSAL TV & RADIO NETWORK</div><div style="font-size:9px;color:#34d399;">Ghana & Global Broadcasts • 7(6.85+3.15)=70 • 0B Disk</div></div><button type="button" onclick="if(activeHls)activeHls.destroy();if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div>${navHtml()}<video id="zmlTvPlayerOnly" controls playsinline style="width:100%;aspect-ratio:16/9;height:auto;max-height:62vh;object-fit:contain;background:#000;border-radius:9px;border:1.5px solid #38bdf8;margin-bottom:5px;display:block;"></video><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;"><button type="button" onclick="window.zmlToggleTvCinema(this)" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">⛶ Cinema Expand</button><button type="button" onclick="window.zmlFullTvNative()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">📺 Full Screen</button></div><div id="zmlTvStatusOnly" style="font-size:9px;color:#fcd116;background:#0f172a;padding:6px 8px;border-radius:6px;margin-bottom:6px;font-weight:800;">Select any channel or country below (0B Server Disk):</div><div style="display:flex;gap:4px;margin-bottom:6px;"><input id="zmlWorldTvSearch" type="text" oninput="window.zmlSearchAllWorldTv()" placeholder="Search World TV/Radio (GH, NG, GB, US, QA)..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><button type="button" onclick="window.zmlLoadAllWorldTv(this)" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:900;white-space:nowrap;">🌍 Load All World TV</button></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:6px;">${[["🇬🇭","GH"],["🇳🇬","NG"],["🇬🇧","GB"],["🇺🇸","US"],["🇶🇦","QA"],["🌍",""]].map(([f,c])=>`<button type="button" onclick="const i=document.getElementById('zmlWorldTvSearch');if(i){i.value='${c}';window.zmlSearchAllWorldTv();}" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:4px 0;font-size:8px;font-weight:900;">${f} ${c||"ALL"}</button>`).join("")}</div><div id="zmlWorldTvGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;"></div></div>`; window.zmlSearchAllWorldTv(); return;
-    }
-    if(curPage === ""){
-      scr.innerHTML = `<div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #fcd116;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><div><div style="font-size:13px;font-weight:900;color:#fcd116;">🌍 INTERNATIONAL GLOBAL </div><div style="font-size:9px;color:#34d399;">World Heritage & Traditions for Everyone • 0B Disk</div></div><button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div>${navHtml()}<div id="zmlCultNote" style="font-size:9.5px;color:#38bdf8;background:#0f172a;padding:6px 8px;border-radius:7px;margin-bottom:8px;">Global Cultural Heritage across Africa, Asia, Europe, Americas & Oceania:</div><div style="display:grid;grid-template-columns:1fr;gap:6px;">${S.map(h=>`<div style="padding:9px;border-radius:8px;border:1px solid #334155;background:#090d16;display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:#fcd116;">${h.title}</div><div style="font-size:8.5px;color:#34d399;font-weight:800;">${h.region}</div><div style="font-size:8.5px;color:#cbd5e1;margin-top:2px;">${h.desc}</div></div><button type="button" onclick="const m='${h.title}. ${h.desc}';document.getElementById('zmlCultNote').textContent='🌍 '+m;if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(m));}" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:8.5px;font-weight:900;">🔊 Story</button></div>`).join("")}</div></div>`; return;
-    }
-    scr.innerHTML = `<div style="min-height:88vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #38bdf8;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><div><div style="font-size:13px;font-weight:900;color:#38bdf8;">🎬 ZORMELO TUBE BROADCAST</div><div style="font-size:9px;color:#34d399;">Public Video Stream Deck • 7(6.85+3.15)=70 • 0B Disk</div></div><button type="button" onclick="if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button></div>${navHtml()}<video controls playsinline src="${U_MUX}" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1px solid #334155;margin-bottom:6px;display:block;"></video><div style="font-size:9.5px;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:7px;">Clean Tube Video Stage • Switch above to 🎹 Studio, 📺 TV & Radio, or 🌍 Culture (0B Server Disk)</div></div>`;
+    const scr = document.getElementById("activeScreen"); if(!scr) return;
+    scr.style.display = "block";
+    const opts = MATS.map((m,i)=>`<option value="${i}" ${i===matIdx?"selected":""}>#${String(m.id).padStart(3,"0")} ${m.name} (S.G. ${m.sg})</option>`).join("");
+    const iOpts = INSTS.map(x=>`<option value="${x}" ${x===inst?"selected":""}>${x}</option>`).join("");
+    const m = MATS[matIdx];
+    const zm = ((m.sg * (purity/100) * 70) / (1 + tubes * 0.001)).toFixed(2);
+    scr.innerHTML = `<div style="min-height:90vh;padding:10px;background:#050912;color:#f8fafc;font-family:sans-serif;border-radius:12px;border:1.5px solid #34d399;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div><div style="font-size:13px;font-weight:900;color:#34d399;">🎹 ZORMELO Z_M PHYSICS ACOUSTIC STUDIO</div><div style="font-size:8.5px;color:#38bdf8;">200 Pure Materials • 1,000 Attenuation Tubes • 7(6.85+3.15)=70 • 0B Disk</div></div>
+        <button type="button" onclick="if(bandTimer){clearInterval(bandTimer);bandTimer=null;}if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
+      </div>
+      <div id="zmlStudioStatus" style="background:#0f172a;border:1px solid #1e293b;border-radius:7px;padding:6px 8px;font-size:9px;color:#fcd116;margin-bottom:8px;">Ready • #${m.id} ${m.name} (S.G. ${m.sg}) • Purity ${purity}% • ${tubes}/1000 Tubes • Z_M ${zm} ZU/s</div>
+      <div style="margin-bottom:7px;">
+        <div style="font-size:9px;color:#94a3b8;margin-bottom:2px;">Pure Material (1–200) &amp; Specific Gravity (S.G.)</div>
+        <select onchange="matIdx=+this.value;window.renderTubeConsole();" style="width:100%;background:#0f172a;color:#34d399;border:1px solid #334155;border-radius:7px;padding:8px;font-size:10.5px;font-weight:800;">${opts}</select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px;">
+        <div><div style="font-size:9px;color:#94a3b8;margin-bottom:2px;">Material Purity (%)</div><input type="number" step="0.01" min="50" max="100" value="${purity}" onchange="purity=Math.max(50,Math.min(100,+this.value||99.99));window.renderTubeConsole();" style="width:100%;box-sizing:border-box;background:#0f172a;color:#fcd116;border:1px solid #334155;border-radius:7px;padding:7px;font-size:11px;font-weight:900;"></div>
+        <div><div style="font-size:9px;color:#94a3b8;margin-bottom:2px;">Attenuation Tubes (1–1,000)</div><input type="number" min="1" max="1000" value="${tubes}" onchange="tubes=Math.max(1,Math.min(1000,+this.value||1000));window.renderTubeConsole();" style="width:100%;box-sizing:border-box;background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:7px;padding:7px;font-size:11px;font-weight:900;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px;">
+        <div><div style="font-size:9px;color:#94a3b8;margin-bottom:2px;">Instrument (12 Voices)</div><select onchange="inst=this.value;" style="width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;">${iOpts}</select></div>
+        <div><div style="font-size:9px;color:#94a3b8;margin-bottom:2px;">Octave Shift</div><button type="button" onclick="oct=(oct===1?2:oct===2?0.5:1);window.renderTubeConsole();" style="width:100%;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;">Octave: ${oct}x</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px;">
+        ${NOTES.map(n=>`<button type="button" onclick="window.zmlPlayNote(${n[1]},'${n[0]}')" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:13px 0;font-size:12px;font-weight:900;">${n[0]}</button>`).join("")}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" onclick="window.zmlStudioCascade()" style="background:#1e293b;color:#fcd116;border:1px solid #334155;border-radius:8px;padding:11px;font-size:11px;font-weight:900;">⚡ 1,000-TUBE CASCADE</button>
+        <button type="button" onclick="window.zmlToggleBand(this)" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:11px;font-size:11px;font-weight:900;">▶ START BAND</button>
+      </div>
+    </div>`;
   };
-})();
 
-/* === DIRECT OPENSCREEN & DOM ROUTER FOR ZORMELO TUBE 4-PAGE CONSOLE === */
-(function(){
   window.SCREENS = window.SCREENS || {};
-  window.SCREENS.tube = { title: "🎬 ZorMeLo Tube", html: "" };
+  window.SCREENS.tube = { title: "ZorMeLo Z_M Physics Acoustic Studio", html: "" };
   const prevOpen = window.openScreen;
   window.openScreen = function(k){
     if(typeof prevOpen === "function") prevOpen.apply(this, arguments);
-    if(k === "tube" && typeof window.renderTubeConsole === "function"){
-      setTimeout(window.renderTubeConsole, 10);
-    }
+    if(k === "tube") setTimeout(window.renderTubeConsole, 10);
   };
-  document.addEventListener("click", function(e){
-    const btn = e.target && e.target.closest ? e.target.closest("button, [onclick]") : null;
-    const oc = btn ? (btn.getAttribute("onclick") || "") : "";
-    if(oc.includes("openScreen") && oc.includes("tube") && typeof window.renderTubeConsole === "function"){
-      setTimeout(window.renderTubeConsole, 25);
-    }
-  }, true);
-})();
-
-/* === ZORMELO TUBE LIVE VIDEO BROADCAST & CROSS-PHONE WATCH DECK (0B DISK) === */
-(function(){
-  const T_MESH = "https://" + "ntfy.sh/zormelo_core7_tube_live_70";
-  let liveCam = null, liveUrl = "https://" + "test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", liveTitle = "ZorMeLo Live Broadcast • South Dayi / Accra";
-  let tMsgs = new Array(), tHls = null;
-
-  const es = new EventSource(T_MESH + "/sse?since=12h");
-  es.onmessage = function(ev){
-    try{
-      const d = JSON.parse(ev.data); if(!d.message) return;
-      const p = JSON.parse(d.message);
-      if(p.op === "TUNE" && p.url){ liveUrl = p.url; liveTitle = p.title || "Live Broadcast"; window.zmlApplyTubeStream(liveUrl, liveTitle); }
-      if(p.op === "MSG" && p.txt && !tMsgs.some(m=>m.id===p.id)){ tMsgs.push(p); window.zmlRenderTubeChat(); }
-    }catch(e){}
-  };
-
-  window.zmlApplyTubeStream = function(u, ttl){
-    const v = document.getElementById("zmlTubeMainVid"), st = document.getElementById("zmlTubeLiveBadge");
-    if(st) st.textContent = "🔴 LIVE ON AIR: " + ttl + " (0B Disk)";
-    if(!v) return;
-    if(liveCam){ liveCam.getTracks().forEach(t=>t.stop()); liveCam = null; v.srcObject = null; }
-    if(tHls){ try{ tHls.destroy(); }catch(e){} tHls = null; }
-    if(window.Hls && Hls.isSupported() && u.includes(".m3u8")){
-      tHls = new Hls(); tHls.loadSource(u); tHls.attachMedia(v);
-      tHls.on(Hls.Events.MANIFEST_PARSED, ()=>v.play().catch(()=>{}));
-    } else { v.src = u; v.play().catch(()=>{}); }
-  };
-
-  window.zmlGoLiveCamTube = async function(){
-    const v = document.getElementById("zmlTubeMainVid"), st = document.getElementById("zmlTubeLiveBadge");
-    if(liveCam){ liveCam.getTracks().forEach(t=>t.stop()); liveCam = null; if(v) v.srcObject = null; if(st) st.textContent = "⏹ Camera Live Ended"; return; }
-    try{
-      liveCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true });
-      if(v){ v.srcObject = liveCam; v.muted = true; v.play().catch(()=>{}); }
-      if(st) st.textContent = "🔴 YOU ARE LIVE (1080p HD Camera • 0B Server Disk)";
-      fetch(T_MESH, { method: "POST", body: JSON.stringify({ op: "MSG", id: Date.now()+"_cam", from: "Broadcaster", txt: "🔴 Started a Live Camera Broadcast!" }) }).catch(()=>{});
-    }catch(e){ alert("Camera permission needed to Go Live."); }
-  };
-
-  window.zmlBroadcastTubeUrl = function(){
-    const inp = document.getElementById("zmlTubeUrlIn");
-    const u = (inp ? inp.value : "").trim(); if(!u) return;
-    liveUrl = u; liveTitle = "Shared Live Stream";
-    window.zmlApplyTubeStream(liveUrl, liveTitle);
-    fetch(T_MESH, { method: "POST", body: JSON.stringify({ op: "TUNE", url: liveUrl, title: liveTitle }) }).catch(()=>{});
-  };
-
-  window.zmlRenderTubeChat = function(){
-    const box = document.getElementById("zmlTubeLiveChat"); if(!box) return;
-    box.innerHTML = tMsgs.slice(-20).map(m=>`<div style="font-size:9.5px;margin-bottom:3px;"><b style="color:#fcd116;">${m.from}:</b> ${m.txt}</div>`).join("") || '<span style="color:#94a3b8;font-size:9px;">Live Watch-Party Chat active across all phones (0B Disk)...</span>';
-    box.scrollTop = box.scrollHeight;
-  };
-
-  window.zmlSendTubeChat = function(){
-    const i = document.getElementById("zmlTubeChatIn"), txt = (i ? i.value : "").trim(); if(!txt) return; i.value = "";
-    const pkt = { op: "MSG", id: Date.now()+"_"+Math.random().toString(36).slice(2,5), from: localStorage.getItem("ZML_CHAT_ME") || "Viewer", txt };
-    tMsgs.push(pkt); window.zmlRenderTubeChat();
-    fetch(T_MESH, { method: "POST", body: JSON.stringify(pkt) }).catch(()=>{});
-  };
-
-  setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
-    if(scr && scr.innerHTML.includes("ZORMELO TUBE BROADCAST") && !document.getElementById("zmlTubeMainVid")){
-      const oldVid = scr.querySelector("video");
-      if(oldVid) oldVid.outerHTML = `<div id="zmlTubeLiveBadge" style="font-size:9.5px;font-weight:900;color:#f87171;background:#0f172a;padding:5px 8px;border-radius:6px;margin-bottom:5px;">🔴 LIVE ON AIR: ${liveTitle} (0B Disk)</div><video id="zmlTubeMainVid" controls playsinline src="${liveUrl}" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1.5px solid #ef4444;margin-bottom:6px;display:block;"></video><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;"><button type="button" onclick="window.zmlGoLiveCamTube()" style="background:#dc2626;color:#fff;border:none;border-radius:7px;padding:7px;font-size:9.5px;font-weight:900;">📹 Go Live (1080p Cam)</button><button type="button" onclick="const v=document.getElementById('zmlTubeMainVid');if(v?.requestFullscreen)v.requestFullscreen();" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px;font-size:9.5px;font-weight:900;">📺 Full Screen</button></div><div style="display:flex;gap:4px;margin-bottom:6px;"><input id="zmlTubeUrlIn" placeholder="Paste .m3u8 / .mp4 live stream URL..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><button type="button" onclick="window.zmlBroadcastTubeUrl()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:9px;font-weight:900;">📡 Sync All</button></div><div id="zmlTubeLiveChat" style="height:90px;overflow-y:auto;background:#090d16;border:1px solid #1e293b;border-radius:7px;padding:6px;margin-bottom:5px;"></div><div style="display:flex;gap:4px;"><input id="zmlTubeChatIn" onkeydown="if(event.key==='Enter')window.zmlSendTubeChat()" placeholder="Comment on live broadcast..." style="flex:1;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9.5px;"><button type="button" onclick="window.zmlSendTubeChat()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:9.5px;font-weight:900;">Send</button></div>`;
-      window.zmlRenderTubeChat();
-    }
-  }, 400);
 })();
