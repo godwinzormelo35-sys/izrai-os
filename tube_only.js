@@ -1,7 +1,7 @@
 (function(){
   const BASE=[["Hydrogen",0.00009],["Helium",0.00018],["Aerogel",0.002],["Air",0.0012],["Cork",0.24],["Balsa",0.16],["Ghana Wawa",0.38],["Bamboo",0.42],["Cedar",0.48],["Spruce",0.45],["Pine",0.52],["Ghana Mahogany",0.62],["Odum Wood",0.68],["Teak",0.72],["Rosewood",0.85],["Ebony",1.12],["Lignum Vitae",1.28],["Water",1.0],["Seawater",1.025],["Nylon",1.15],["Acrylic",1.18],["Carbon Fiber",1.75],["Graphite",2.26],["Silicon",2.33],["Kpeve Clay",2.45],["Porcelain",2.40],["Obsidian",2.55],["Volta Quartz",2.65],["Calcite",2.71],["Togo Quartzite",2.68],["Granite",2.75],["Marble",2.71],["Aluminum",2.70],["Awaso Bauxite",2.55],["Magnesium",1.74],["Diamond",3.52],["Ruby",4.00],["Sapphire",3.98],["Titanium",4.51],["Pyrite",5.01],["Magnetite",5.18],["Zinc",7.14],["Chromium",7.19],["Tin",7.29],["Nsuta Manganese",7.44],["Steel",7.85],["Pure Iron",7.87],["Cobalt",8.90],["Nickel",8.91],["Brass",8.50],["Bell Bronze",8.85],["Pure Copper",8.96],["Molybdenum",10.28],["Pure Silver",10.49],["Lead",11.34],["Palladium",12.02],["Rhodium",12.41],["Mercury",13.53],["Tantalum",16.69],["Tungsten",19.25],["Birimian Gold 24K",19.32],["Obuasi Reef Gold",19.30],["Tarkwa Gold",19.28],["Platinum",21.45],["Iridium",22.56],["Osmium",22.59]];
   const MATS=[];for(let i=0;i<200;i++){if(i<BASE.length)MATS.push({id:i+1,name:BASE[i][0],sg:BASE[i][1]});else{const a=BASE[(i*3)%BASE.length],b=BASE[(i*7+5)%BASE.length];MATS.push({id:i+1,name:a[0]+"-"+b[0]+" #"+(i+1),sg:+((a[1]*0.65+b[1]*0.35)).toFixed(3)});}}
-  const TUBES=[];for(let t=0;t<1000;t++){const m=MATS[(t*7+Math.floor(t/5))%200];const pur=+(95.0+((t*13)%500)/100).toFixed(2);TUBES.push({num:t+1,matIdx:m.id-1,purity:pur});}
+  const TUBES=[];for(let t=0;t<1000;t++){const m=MATS[(t*7+Math.floor(t/5))%200];const pur=+(95.0+((t*13)%500)/100).toFixed(2);TUBES.push({num:t+1,matIdx:m.id-1,purity:pur,on:true});}
   const RHYTHMS={
     Borborbor:{g:[1,0,0,1,0,1,1,0],r:[0,1,1,0,1,1,0,1],b:[1,0,1,1,0,1,0,1]},
     Kpanlogo:{g:[1,0,1,0,1,1,0,0],r:[0,1,0,1,1,0,1,1],b:[1,1,0,1,0,1,1,0]},
@@ -10,13 +10,13 @@
     Gospel:{g:[1,0,1,0,1,0,1,0],r:[0,1,0,1,0,1,0,1],b:[1,1,0,1,1,0,1,0]}
   };
   const KEYS=[["C4 Do",261.63],["D4 Re",293.66],["E4 Mi",329.63],["G4 So",392.00],["A4 La",440.00],["C5 Do",523.25],["D5 Re",587.33],["E5 Mi",659.25]];
-  let selTube=0,activeTube=1,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,vStream=null,vRec=null,vChunks=[],visRAF=null;
+  let selTube=0,activeTube=1,tubesOn=true,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,vStream=null,vRec=null,vChunks=[],visRAF=null;
   let seq=JSON.parse(JSON.stringify(RHYTHMS.Borborbor));
   function ac(){if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();dest=actx.createMediaStreamDestination();}if(actx.state==="suspended")actx.resume();}
 
   function propagateThroughTubes(baseFreq,dur,vol,type){
     ac();const t0=actx.currentTime;
-    const stages=[0,124,249,374,499,624,749,874,999];
+    const stages=tubesOn?[0,124,249,374,499,624,749,874,999]:[selTube];
     stages.forEach((idx,s)=>{
       const tb=TUBES[idx],m=MATS[tb.matIdx],pf=tb.purity/100;
       activeTube=tb.num;
@@ -119,7 +119,7 @@
         <button type="button" onclick="window.upmStopBeat();window.upmStopSing();if(visRAF)cancelAnimationFrame(visRAF);if(window.goHome)goHome();" style="background:#0f172a;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:10px;font-weight:800;">◀ Home</button>
       </div>
       <div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:9px;margin:0 8px 8px;">
-        <div style="font-size:10px;font-weight:900;color:#eab308;margin-bottom:5px;">1. LIVE VISUALISER • 1,000 SEQUENTIAL MULTI-MATERIAL TUBES</div>
+        <div style="font-size:10px;font-weight:900;color:#eab308;margin-bottom:5px;">1. LIVE VISUALISER <button type="button" onclick="tubesOn=!tubesOn;window.renderTubeConsole();" style="float:right;background:${tubesOn?'#059669':'#dc2626'};color:#fff;border:none;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:900;">1,000 TUBES: ${tubesOn?'ON':'OFF'}</button></div>
         <canvas id="upmVis" style="width:100%;height:120px;border-radius:8px;display:block;margin-bottom:6px;"></canvas>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px;">
           <div><div style="font-size:8.5px;color:#94a3b8;">Select Tube (#1–#1,000)</div><input type="number" min="1" max="1000" value="${tb.num}" onchange="selTube=Math.max(0,Math.min(999,(+this.value||1)-1));window.renderTubeConsole();" style="width:100%;box-sizing:border-box;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px;font-size:10.5px;font-weight:900;"></div>
