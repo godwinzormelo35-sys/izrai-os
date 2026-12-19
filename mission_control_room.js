@@ -30,10 +30,10 @@
     { id: "TR-05", city: "Nairobi & Johannesburg (Earth Dome)", wing: "Pan-African Resources", focus: "$/ton & $/barrel Down-Well Feasibility + W-01..W-10 Sentinels", guide: "Welcome to Tour Room 5 in Nairobi and Johannesburg, displaying real-time down-well mineral and hydrocarbon feasibility alongside all 10 global early-warning sentinels." },
     { id: "TR-06", city: "Global Acoustic Auditorium", wing: "Universal Music & Culture", focus: "1,000 Sequential Material Tubes & 5-Calabash Harmonic Ring", guide: "Welcome to Tour Room 6, the Universal Physics Music Auditorium featuring 1,000 sequential material tubes from Brass to Platinum and 200 custom keys." }
   ];
-  let activeTourIdx = 0;
+  window.activeTourIdx = 0;
   window.zmlSelectTourRoom = function(idx, speak){
-    activeTourIdx = +idx;
-    const tr = TOUR_ROOMS[activeTourIdx] || TOUR_ROOMS[0];
+    window.activeTourIdx = +idx;
+    const tr = TOUR_ROOMS[window.activeTourIdx||0] || TOUR_ROOMS[0];
     const box = document.getElementById("zmlActiveTourDetail");
     if(box){
       box.innerHTML = "<div style=\"font-size:9.5px;font-weight:900;color:#eab308;\">🌍 ACTIVE TOUR PAVILION: " + tr.id + " — " + tr.city + " (" + tr.wing + ")</div>" +
@@ -46,7 +46,7 @@
     }
   };
   window.zmlBroadcastTourVisit = function(){
-    const tr = TOUR_ROOMS[activeTourIdx] || TOUR_ROOMS[0];
+    const tr = TOUR_ROOMS[window.activeTourIdx||0] || TOUR_ROOMS[0];
     if(typeof window.zmlBroadcastCrossCore === "function"){
       window.zmlBroadcastCrossCore("POST", "🌍 ZUMS International Tour Check-In: " + tr.city, tr.focus + " • 7(6.85+3.15)=70 • 0B Disk");
     }
@@ -78,7 +78,7 @@
         <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
             <div>
-              <div style="font-size:12px;font-weight:900;color:#38bdf8;">🏛️ ZUMS UNIVERSAL MISSION CONTROL STATION • FREE ENTRANCE • FREE ENTRANCE</div>
+              <div style="font-size:12px;font-weight:900;color:#38bdf8;">🏛️ ZUMS UNIVERSAL MISSION CONTROL STATION • FREE ENTRANCE</div>
               <div style="font-size:8.5px;color:#94a3b8;">Launch: <b style="color:#34d399;">${LAUNCH_STAMP}</b> • <b>0B Server Disk</b></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:4px;">
@@ -157,7 +157,7 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;">
             <span style="font-size:9px;font-weight:900;color:#eab308;">🌍 BAY 5: REAL INTERNATIONAL TOUR &amp; RESEARCH EXHIBITION ROOMS</span>
             <div style="display:flex;flex-wrap:wrap;gap:4px;">
-              <button type="button" onclick="window.zmlSelectTourRoom(activeTourIdx,true)" style="min-width:0;box-sizing:border-box;background:#9333ea;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8px;font-weight:900;">🎙️ Audio Tour Guide</button>
+              <button type="button" onclick="window.zmlSelectTourRoom(window.activeTourIdx||0,true)" style="min-width:0;box-sizing:border-box;background:#9333ea;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8px;font-weight:900;">🎙️ Audio Tour Guide</button>
               <button type="button" onclick="window.zmlBroadcastTourVisit()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8px;font-weight:900;">🎫 Check In &amp; Share</button>
             </div>
           </div>
