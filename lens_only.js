@@ -248,7 +248,7 @@
         const url = URL.createObjectURL(blob);
         const out = document.getElementById('lensTelemetryOut');
         if (out) {
-          out.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          out.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;gap:8px;">
             <span style="color:#34d399;font-weight:700;">🎬 Studio WebM Ready (${lensRecSec}s • 0B Disk)</span>
             <a href="${url}" download="core7_k10_${Date.now()}.webm" style="background:#10b981;color:#042f2e;padding:4px 9px;border-radius:6px;font-weight:800;text-decoration:none;font-size:10.5px;">⬇️ Save</a>
           </div>`;
@@ -389,14 +389,14 @@
     gal.innerHTML = kBurstVault.map(item => `
       <div style="background:#0f172a;border:1px solid #1e293b;border-radius:11px;padding:8px;margin-bottom:6px;">
         <img src="${item.url}" style="display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;background:#020617;border-radius:8px;margin:0 auto 7px auto;border:1px solid #334155;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;gap:6px;">
           <div style="min-width:0;">
             <div style="font-size:10.5px;font-weight:800;color:#34d399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.meta}</div>
             <div style="font-size:9.5px;color:#94a3b8;">${item.ts} • 99% Studio WebP</div>
           </div>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            <button type="button" onclick="window.lensPublishToWorld(${item.id})" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 7px;min-height:28px;font-size:10px;font-weight:800;">🌐 World</button>
-            <button type="button" onclick="window.lensSendToPulse(${item.id})" style="background:#10b981;color:#042f2e;border:none;border-radius:6px;padding:4px 7px;min-height:28px;font-size:10px;font-weight:800;">⚡ Pulse</button>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:4px;flex-shrink:0;">
+            <button type="button" onclick="window.lensPublishToWorld(${item.id})" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 7px;min-height:28px;font-size:10px;font-weight:800;">🌐 World</button>
+            <button type="button" onclick="window.lensSendToPulse(${item.id})" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;border-radius:6px;padding:4px 7px;min-height:28px;font-size:10px;font-weight:800;">⚡ Pulse</button>
             <a href="${item.url}" download="zormelo_studio_${item.id}.webp" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;">⬇️</a>
           </div>
         </div>
@@ -420,17 +420,17 @@
         </style>
 
         <!-- Clean Header with Ring-Light & Controls Dropdown -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px;">
           <div style="min-width:0;">
             <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📷 ZorMeLo Lens • Studio 7×K=${ENGINE_7K}</div>
             <div id="lensK10Hud" style="font-size:9.5px;font-family:monospace;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">7(${REALIGN_ENGINE}+${CACHE_ENGINE})=${ENGINE_7K} • PORTRAIT • 1.0×/${ENGINE_K}× • EXP 6/${ENGINE_K} • 99% Studio WebP • RAM ${kBurstVault.length}/${ENGINE_K}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-            <button id="lensRingBtn" type="button" onclick="window.lensToggleRingLight()" title="Selfie Ring Light" style="background:${ringLightOn ? '#fef3c7' : '#162033'};color:${ringLightOn ? '#0f172a' : '#fde68a'};border:1px solid #f59e0b;font-weight:800;">💡</button>
-            <button id="lensControlsToggleBtn" type="button" onclick="window.lensToggleControls()" style="background:${controlsOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;gap:4px;flex-shrink:0;">
+            <button id="lensRingBtn" type="button" onclick="window.lensToggleRingLight()" title="Selfie Ring Light" style="min-width:0;box-sizing:border-box;background:${ringLightOn ? '#fef3c7' : '#162033'};color:${ringLightOn ? '#0f172a' : '#fde68a'};border:1px solid #f59e0b;font-weight:800;">💡</button>
+            <button id="lensControlsToggleBtn" type="button" onclick="window.lensToggleControls()" style="min-width:0;box-sizing:border-box;background:${controlsOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
               📂 Controls ${controlsOpen ? '▴' : '▾'}
             </button>
-            <button type="button" onclick="window.lensStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀</button>
+            <button type="button" onclick="window.lensStopCam();if(typeof openScreen==='function')openScreen('home');" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀</button>
           </div>
         </div>
 
@@ -438,38 +438,38 @@
         <div id="lensControlsDrawer" style="display:${controlsOpen ? 'block' : 'none'};background:#0b1324;border:1px solid #38bdf8;border-radius:11px;padding:8px;margin-bottom:8px;">
           <div style="font-size:9.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;">STUDIO PORTRAIT &amp; OPTICAL TONE MODES (K=${ENGINE_K})</div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:5px;">
-            <button id="lensMode_PORTRAIT" type="button" onclick="window.lensSetMode('PORTRAIT')" style="background:#0284c7;color:#fff;border:none;font-weight:800;">✨ Portrait</button>
-            <button id="lensMode_GOLDEN" type="button" onclick="window.lensSetMode('GOLDEN')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">🌅 Golden</button>
-            <button id="lensMode_NATURAL" type="button" onclick="window.lensSetMode('NATURAL')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">☀️ Natural</button>
+            <button id="lensMode_PORTRAIT" type="button" onclick="window.lensSetMode('PORTRAIT')" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;font-weight:800;">✨ Portrait</button>
+            <button id="lensMode_GOLDEN" type="button" onclick="window.lensSetMode('GOLDEN')" style="min-width:0;box-sizing:border-box;background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">🌅 Golden</button>
+            <button id="lensMode_NATURAL" type="button" onclick="window.lensSetMode('NATURAL')" style="min-width:0;box-sizing:border-box;background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">☀️ Natural</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px;">
-            <button id="lensMode_NIGHT" type="button" onclick="window.lensSetMode('NIGHT')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">🌙 Night Vision 70</button>
-            <button id="lensMode_DOC" type="button" onclick="window.lensSetMode('DOC')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">📄 Doc Scan</button>
+            <button id="lensMode_NIGHT" type="button" onclick="window.lensSetMode('NIGHT')" style="min-width:0;box-sizing:border-box;background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">🌙 Night Vision 70</button>
+            <button id="lensMode_DOC" type="button" onclick="window.lensSetMode('DOC')" style="min-width:0;box-sizing:border-box;background:#162033;color:#cbd5e1;border:1px solid #2d3b55;font-weight:700;">📄 Doc Scan</button>
           </div>
 
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;gap:6px;margin-bottom:5px;">
             <span style="font-size:10px;color:#38bdf8;font-weight:800;width:52px;">Zoom 10×</span>
             <input type="range" min="1" max="${ENGINE_K}" step="0.14" value="${lensZoom}" oninput="window.lensSetZoom(this.value)" style="flex:1;accent-color:#10b981;">
             <span style="font-size:9.5px;color:#94a3b8;">K=${ENGINE_K}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;gap:6px;margin-bottom:6px;">
             <span style="font-size:10px;color:#fbbf24;font-weight:800;width:52px;">Glow 1–10</span>
             <input type="range" min="1" max="${ENGINE_K}" step="1" value="${lensExp}" oninput="window.lensSetExp(this.value)" style="flex:1;accent-color:#f59e0b;">
             <span style="font-size:9.5px;color:#94a3b8;">K=${ENGINE_K}</span>
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
-            <button id="lensTorchBtn" type="button" onclick="window.lensToggleTorch()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">🔦 Flash</button>
-            <button type="button" onclick="window.lensRunK10Meter()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">📊 Meter</button>
-            <button id="lensSentryBtn" type="button" onclick="window.lensToggleSentry()" style="background:#162033;color:#fbbf24;border:1px solid #2d3b55;font-weight:700;">🛡️ Sentry</button>
-            <button type="button" onclick="window.lensScanQr()" style="background:#162033;color:#34d399;border:1px solid #2d3b55;font-weight:700;">🔳 QR</button>
+            <button id="lensTorchBtn" type="button" onclick="window.lensToggleTorch()" style="min-width:0;box-sizing:border-box;background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">🔦 Flash</button>
+            <button type="button" onclick="window.lensRunK10Meter()" style="min-width:0;box-sizing:border-box;background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">📊 Meter</button>
+            <button id="lensSentryBtn" type="button" onclick="window.lensToggleSentry()" style="min-width:0;box-sizing:border-box;background:#162033;color:#fbbf24;border:1px solid #2d3b55;font-weight:700;">🛡️ Sentry</button>
+            <button type="button" onclick="window.lensScanQr()" style="min-width:0;box-sizing:border-box;background:#162033;color:#34d399;border:1px solid #2d3b55;font-weight:700;">🔳 QR</button>
           </div>
         </div>
 
         <!-- Expanded 56vh Full-Sensor Viewfinder Stage -->
         <div id="lensStageWrap" style="position:relative;width:100%;height:${controlsOpen ? '38vh' : '56vh'};min-height:300px;background:#020617;border:1px solid #1e293b;border-radius:14px;overflow:hidden;margin-bottom:7px;transition:all 0.15s ease;">
           <video id="lensLiveVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:contain;background:#020617;"></video>
-          <div id="lensViewfinderHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);">
+          <div id="lensViewfinderHint" style="position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);">
             <div style="font-size:28px;margin-bottom:4px;">✨</div>
             <div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">7×K=${ENGINE_7K} Studio Portrait Optics</div>
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Tap Start below • Tap 💡 for Soft Ring-Light</div>
@@ -478,11 +478,11 @@
 
         <!-- Slim 1-Row Primary Shutter & Camera Strip -->
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:7px;">
-          <button type="button" onclick="window.lensStartCam()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">▶️ Start</button>
-          <button type="button" onclick="window.lensFlipCam()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">🔄 Flip</button>
-          <button type="button" onclick="window.lensCaptureWebP()" style="background:#0284c7;color:#fff;border:none;font-weight:800;">📸 Snap</button>
-          <button id="lensRecBtn" type="button" onclick="window.lensToggleRec()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">⏺️ Rec</button>
-          <button type="button" onclick="window.lensStopCam()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;font-weight:700;">⏹️ Stop</button>
+          <button type="button" onclick="window.lensStartCam()" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;font-weight:800;">▶️ Start</button>
+          <button type="button" onclick="window.lensFlipCam()" style="min-width:0;box-sizing:border-box;background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">🔄 Flip</button>
+          <button type="button" onclick="window.lensCaptureWebP()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;font-weight:800;">📸 Snap</button>
+          <button id="lensRecBtn" type="button" onclick="window.lensToggleRec()" style="min-width:0;box-sizing:border-box;background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:700;">⏺️ Rec</button>
+          <button type="button" onclick="window.lensStopCam()" style="min-width:0;box-sizing:border-box;background:#450a0a;color:#fca5a5;border:1px solid #ef4444;font-weight:700;">⏹️ Stop</button>
         </div>
 
         <!-- Telemetry Readout -->
@@ -491,11 +491,11 @@
         </div>
 
         <!-- K=10 Full-Preview Gallery with One-Tap Publish -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;margin-bottom:5px;">
           <span style="font-size:10.5px;font-weight:800;color:#34d399;">K=${ENGINE_K} STUDIO GALLERY (0B DISK)</span>
-          <button type="button" onclick="window.lensPurgeVault()" style="background:#1e293b;color:#fca5a5;border:1px solid #334155;font-weight:700;">🗑️ Purge</button>
+          <button type="button" onclick="window.lensPurgeVault()" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fca5a5;border:1px solid #334155;font-weight:700;">🗑️ Purge</button>
         </div>
-        <div id="lensK10Gallery" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="lensK10Gallery" style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:8px;"></div>
       </div>
     `;
     renderLensGallery();
@@ -547,8 +547,8 @@ window.zmlLensPublish=(t,b)=>window.zmlBroadcastCrossCore&&window.zmlBroadcastCr
       <video id="zmlLensVid" playsinline style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#020617;border-radius:8px;border:1px solid #334155;display:block;margin-bottom:6px;"></video>
       <img id="zmlLensPreview" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;display:none;margin-bottom:6px;">
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;">
-        <button type="button" onclick="window.zmlLensStartCam()" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;">▶ 1080p Cam</button>
-        <button type="button" onclick="window.zmlLensSnapDownload()" style="background:#eab308;color:#050912;border:none;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;">📸 K=10 Snap</button>
+        <button type="button" onclick="window.zmlLensStartCam()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;">▶ 1080p Cam</button>
+        <button type="button" onclick="window.zmlLensSnapDownload()" style="min-width:0;box-sizing:border-box;background:#eab308;color:#050912;border:none;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;">📸 K=10 Snap</button>
         <label style="background:#0284c7;color:#fff;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;text-align:center;cursor:pointer;">📁 Upload<input type="file" accept="image/*" onchange="window.zmlLensUploadFile(this)" style="display:none;"></label>
       </div>`;
     scr.appendChild(deck);
