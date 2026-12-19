@@ -152,3 +152,55 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
       ${list.length?list.map(f=>`<div style="background:#020617;border-left:3px solid #ef4444;padding:5px 7px;margin-bottom:4px;border-radius:5px;font-size:8.5px;"><div style="color:#fca5a5;font-weight:900;">${f.loc} • <span style="color:#94a3b8;font-weight:400;">${f.ts}</span></div><div style="color:#f8fafc;margin-top:2px;">${f.msg}</div></div>`).join(""):`<div style="color:#34d399;font-size:9.5px;">✅ Zero runtime faults recorded (0B Server Disk)</div>`}`;
   }
 })();
+
+/* === DIRECT MANUAL CONTROL FOR ZML_CACHE_ENGINE (STAGES 1-7) IN ADMIN ROOM (0B DISK) === */
+(function(){
+  const STAGES=[
+    {id:1,lbl:"Stage 1 • Instant RAM"},{id:2,lbl:"Stage 2 • 24h Session"},
+    {id:3,lbl:"Stage 3 • 7d Mesh"},{id:4,lbl:"Stage 4 • 30d Hub"},
+    {id:5,lbl:"Stage 5 • 90d Vault (2.25c)"},{id:6,lbl:"Stage 6 • 180d Manifest (2.70c)"},
+    {id:7,lbl:"Stage 7 • 365d Sovereign (3.15c)"}
+  ];
+  window.zmlAdminSetStage=function(id){
+    const eng=window.ZML_CACHE_ENGINE;
+    if(eng&&typeof eng.setStage==="function") eng.setStage(id);
+    else if(eng&&eng.state){ eng.state.activeStage=id; eng.state.autoSwitch=false; }
+    localStorage.setItem("ZML_ADMIN_FORCED_STAGE",String(id));
+    renderAdminStageCtrl();
+  };
+  window.zmlAdminToggleAutoCache=function(){
+    const eng=window.ZML_CACHE_ENGINE;
+    if(eng&&typeof eng.toggleAuto==="function") eng.toggleAuto();
+    else if(eng&&eng.state) eng.state.autoSwitch=!eng.state.autoSwitch;
+    renderAdminStageCtrl();
+  };
+  window.zmlAdminClearCache=function(){
+    const eng=window.ZML_CACHE_ENGINE;
+    if(eng&&typeof eng.clear==="function") eng.clear();
+    if(eng&&eng.state) eng.state.items=[];
+    renderAdminStageCtrl();
+  };
+  function renderAdminStageCtrl(){
+    if(sessionStorage.getItem("ZML_INVENTOR_AUTH")!=="1") return;
+    const scr=document.getElementById("activeScreen");
+    if(!scr || (!scr.innerHTML.includes("ZML70GH") && !scr.innerHTML.includes("SOVEREIGN") && !scr.innerHTML.includes("ADMIN"))) return;
+    let box=document.getElementById("zmlAdminStageBox");
+    if(!box){
+      box=document.createElement("div");box.id="zmlAdminStageBox";
+      box.style.cssText="background:#090d16;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-top:8px;color:#f8fafc;font-family:sans-serif;";
+      scr.appendChild(box);
+    }
+    const eng=window.ZML_CACHE_ENGINE||{};
+    const st=eng.state||{activeStage:Number(localStorage.getItem("ZML_ADMIN_FORCED_STAGE")||7),autoSwitch:true,items:[]};
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:10px;font-weight:900;color:#38bdf8;">⚙️ CACHE ENGINE STAGES (1–7) MANUAL CONTROL</span>
+        <button type="button" onclick="window.zmlAdminToggleAutoCache()" style="background:${st.autoSwitch?'#059669':'#eab308'};color:${st.autoSwitch?'#fff':'#050912'};border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">AUTO: ${st.autoSwitch?'ON':'OFF (MANUAL)'}</button>
+      </div>
+      <div style="font-size:8.5px;color:#34d399;margin-bottom:6px;">Active: Stage ${st.activeStage}/7 • Cached Items: ${(st.items||[]).length} • 7(6.85+3.15)=70 • 0B Disk</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;">
+        ${STAGES.map(s=>`<button type="button" onclick="window.zmlAdminSetStage(${s.id})" style="background:${st.activeStage===s.id?'#0284c7':'#1e293b'};color:#fff;border:1px solid ${st.activeStage===s.id?'#eab308':'#334155'};border-radius:6px;padding:6px;font-size:8.5px;font-weight:900;text-align:left;">${st.activeStage===s.id?'●':'○'} ${s.lbl}</button>`).join("")}
+      </div>
+      <button type="button" onclick="window.zmlAdminClearCache()" style="width:100%;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:7px;font-size:9.5px;font-weight:900;">🧹 Clear Cached Stage Items (0B Server Disk)</button>`;
+  }
+  setInterval(()=>{ if(sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1") renderAdminStageCtrl(); },500);
+})();
