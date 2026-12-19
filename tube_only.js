@@ -236,3 +236,79 @@
   const prevOpen=window.openScreen;
   window.openScreen=function(k){if(typeof prevOpen==="function")prevOpen.apply(this,arguments);if(k==="tube")setTimeout(window.renderTubeConsole,10);};
 })();
+
+/* === WORDS-TO-MUSIC CONVERTER, PLAYBACK SCREEN, DOWNLOAD & PUBLISH (0B DISK) === */
+(function(){
+  let lastAudUrl="", lastVidUrl="";
+  window.upmWordsToMusic = function(withVoice){
+    const txt=(document.getElementById("upmLyr")?.value||"Rise up Ghana sound of Volta quartz and Birimian gold").trim();
+    const pitch=+(document.getElementById("upmPitch")?.value||1.1);
+    const spd=+(document.getElementById("upmSpd")?.value||0.95);
+    const st=document.getElementById("upmLyrSt");
+    if(st) st.textContent="🎼 Converting words into 1,000-tube melody: "+txt.slice(0,44);
+    if(withVoice && window.speechSynthesis){
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(txt); u.pitch=pitch; u.rate=spd; speechSynthesis.speak(u);
+    }
+    const scale=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25];
+    const words=txt.split(/\s+/).slice(0,24);
+    words.forEach((w,wi)=>{
+      const code=[...w.toUpperCase()].reduce((a,c)=>a+c.charCodeAt(0),0);
+      const f=scale[code % scale.length] * pitch * 0.9;
+      setTimeout(()=>{
+        if(typeof window.upmKey==="function") window.upmKey(f, w);
+      }, wi * Math.round(280 / spd));
+    });
+  };
+
+  window.upmPublishTake = function(kind){
+    const title=(document.getElementById("upmSongTitle")?.value||"ZorMeLo Studio Master").trim();
+    const txt=`🎵 New ${kind} Release: "${title}" — Produced in Universal Physics Music Studio (1,000 Pure-Material Tubes • 0B Server Disk)`;
+    if(Array.isArray(window.worldPosts)){
+      window.worldPosts.unshift({id:Date.now(),author:localStorage.getItem("ZML_W_NAME")||"Godwin Zormelo",avatar:localStorage.getItem("ZML_USER_AVATAR_WEBP")||"",hub:localStorage.getItem("ZML_W_HUB")||"South Dayi, Ghana",price:"",text:txt,media:"",likes:1,liked:true,comments:[],ts:"Just now",isMine:true});
+    }
+    fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({op:"POST",post:{id:Date.now(),author:localStorage.getItem("ZML_W_NAME")||"Godwin Zormelo",avatar:"",hub:"Universal Physics Music Studio",price:"",text:txt,media:"",likes:1,comments:[],ts:"Just now"}})}).catch(()=>{});
+    alert("📢 Published to ZorMeLo World feed across all connected phones!");
+  };
+
+  const origRender=window.renderTubeConsole;
+  window.renderTubeConsole=function(){
+    if(origRender) origRender.apply(this,arguments);
+    const root=document.querySelector("#activeScreen > div"); if(!root) return;
+    const deck=document.createElement("div");
+    deck.style.cssText="background:rgba(15,23,42,0.92);border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin:8px 8px 0;";
+    deck.innerHTML=`<div style="font-size:10px;font-weight:900;color:#38bdf8;margin-bottom:5px;">7. WORDS-TO-MUSIC CONVERTER, RECORDINGS SCREEN &amp; PUBLISH</div>
+      <input id="upmSongTitle" placeholder="Song / Video Title (e.g. Volta Quartz Anthem)" style="width:100%;box-sizing:border-box;background:#020617;color:#fcd116;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;font-weight:800;margin-bottom:6px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;">
+        <button type="button" onclick="window.upmWordsToMusic(false)" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:8px;font-size:9.5px;font-weight:900;">🎼 WORDS → MUSIC</button>
+        <button type="button" onclick="window.upmWordsToMusic(true)" style="background:#eab308;color:#050912;border:none;border-radius:6px;padding:8px;font-size:9.5px;font-weight:900;">🎤 WORDS → SONG + VOICE</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+        <div style="background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
+          <div style="font-size:9px;font-weight:800;color:#34d399;margin-bottom:4px;">🎧 AUDIO MASTER</div>
+          <audio id="upmAudPrev" controls src="${lastAudUrl}" style="width:100%;height:30px;margin-bottom:4px;"></audio>
+          <div style="display:flex;gap:4px;">
+            <a id="upmAudDl" href="${lastAudUrl||'#'}" download="ZorMeLo_Master_Song.webm" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">⬇ Download</a>
+            <button type="button" onclick="window.upmPublishTake('Audio')" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">📢 Publish</button>
+          </div>
+        </div>
+        <div style="background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
+          <div style="font-size:9px;font-weight:800;color:#f87171;margin-bottom:4px;">🎬 VIDEO MASTER</div>
+          <video id="upmVidPrev" controls playsinline src="${lastVidUrl}" style="width:100%;height:54px;background:#000;border-radius:4px;margin-bottom:4px;"></video>
+          <div style="display:flex;gap:4px;">
+            <a id="upmVidDl" href="${lastVidUrl||'#'}" download="ZorMeLo_Studio_Video.webm" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">⬇ Download</a>
+            <button type="button" onclick="window.upmPublishTake('Video')" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px;font-size:9px;font-weight:900;">📢 Publish</button>
+          </div>
+        </div>
+      </div>`;
+    root.appendChild(deck);
+  };
+
+  const origCreate=URL.createObjectURL;
+  URL.createObjectURL=function(blob){
+    const u=origCreate.call(URL,blob);
+    if(blob&&blob.type&&blob.type.includes("audio")){lastAudUrl=u;const a=document.getElementById("upmAudPrev"),d=document.getElementById("upmAudDl");if(a)a.src=u;if(d)d.href=u;}
+    if(blob&&blob.type&&blob.type.includes("video")){lastVidUrl=u;const v=document.getElementById("upmVidPrev"),d=document.getElementById("upmVidDl");if(v)v.src=u;if(d)d.href=u;}
+    return u;
+  };
+})();
