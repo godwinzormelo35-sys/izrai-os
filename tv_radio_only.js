@@ -41,7 +41,7 @@
     const scr=document.getElementById("activeScreen");if(!scr)return;scr.style.display="block";
     const list=CHS.map((x,i)=>Object.assign({},x,{i})).filter(x=>(flt==="ALL"||x.c===flt)&&(!q||x.name.toLowerCase().includes(q.toLowerCase())));
     scr.innerHTML=`<div style="min-height:92vh;background:#050912;color:#f8fafc;font-family:sans-serif;padding:10px;border-radius:12px;border:1.5px solid #38bdf8;">
-      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:7px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:7px;">
         <div><div style="font-size:13px;font-weight:900;color:#38bdf8;">📺 ZORMELO UNIVERSAL TV &amp; RADIO NETWORK</div><div style="font-size:8.5px;color:#34d399;">Full HLS &amp; FM Live Streams • 7(6.85+3.15)=70 • 0B Disk</div></div>
         <button type="button" onclick="if(hls){try{hls.destroy();}catch(e){}hls=null;}if(window.goHome)goHome();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
       </div>
