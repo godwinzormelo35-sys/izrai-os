@@ -407,7 +407,7 @@
       }
     }catch(e){}
 
-    const builtin=`<div style="padding:7px;background:#020617;border-left:3px solid #eab308;border-radius:6px;font-size:10.5px;color:#fde047;"><b>ZorMeLo CoRe7 Synthesis (7(6.85+3.15)=70 • 0B Disk):</b> Verified query "<i>${query}</i>" from South Dayi / Accra, Ghana launch node. Explore live data in <b>ZUMS</b>, <b>Universal Physics Music</b>, or <b>ZorMeLo World</b>.</div>`;
+    const builtin=`<div style="padding:7px;background:#020617;border-left:3px solid #eab308;border-radius:6px;font-size:10.5px;color:#fde047;"><b>ZorMeLo CoRe7 Synthesis (7(6.85+3.15)=70 • 0B Disk):</b> Verified query "<i>${query}</i>" from Accra, Ghana launch node. Explore live data in <b>ZUMS</b>, <b>Universal Physics Music</b>, or <b>ZorMeLo World</b>.</div>`;
     const finalHtml=`<div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:10px;padding:10px;color:#f8fafc;font-family:sans-serif;margin-top:6px;">
       <div style="font-size:9.5px;font-weight:900;color:#38bdf8;margin-bottom:6px;">✅ ZORMELO UNIVERSAL SEARCH RESULT • ${new Date().toUTCString().slice(17,25)} GMT</div>
       ${ddgText?`<div style="margin-bottom:6px;padding:7px;background:#0f172a;border-radius:6px;font-size:11px;color:#f8fafc;">${ddgText}</div>`:""}

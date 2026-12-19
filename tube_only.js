@@ -9,11 +9,11 @@
   const NOTES=["C3","D3","E3","F3","G3","A3","B3","C4","D4","E4","F4","G4","A4","B4","C5","D5","E5","F5","G5","A5","B5","C6","D6","E6","G6"];
   const MAT_KEYS=MATS.map((m,i)=>({kNum:i+1,matIdx:i,note:NOTES[i%NOTES.length],freq:SCALE[i%SCALE.length],tube:((i*5)%1000)+1,purity:+(98.5+((i*7)%150)/100).toFixed(2),ring:+(1+(i%10)*0.05).toFixed(2),dl:+(0.05/(5.4-(i%20)*0.02)).toFixed(4),gain:+(1.1+(i%12)*0.03).toFixed(2)}));
 
-  const SCENERY={"Volta Lake Sunset (South Dayi)":"linear-gradient(180deg,#451a03,#9a3412,#0c4a6e,#050912)","Accra Night Concert Stage":"linear-gradient(180deg,#1e1b4b,#312e81,#0f172a,#050912)","Birimian Gold Chamber":"linear-gradient(180deg,#422006,#713f12,#1c1917,#050912)","Kpeve Mountain Mist":"linear-gradient(180deg,#064e3b,#065f46,#0f172a,#050912)","Deep Space Waveguide":"radial-gradient(circle at top,#1d4ed8,#090d16 65%,#020617)"};
+  const SCENERY={"Volta Lake Sunset (Accra, Ghana)":"linear-gradient(180deg,#451a03,#9a3412,#0c4a6e,#050912)","Accra Night Concert Stage":"linear-gradient(180deg,#1e1b4b,#312e81,#0f172a,#050912)","Birimian Gold Chamber":"linear-gradient(180deg,#422006,#713f12,#1c1917,#050912)","Kpeve Mountain Mist":"linear-gradient(180deg,#064e3b,#065f46,#0f172a,#050912)","Deep Space Waveguide":"radial-gradient(circle at top,#1d4ed8,#090d16 65%,#020617)"};
   const RHYTHMS={Borborbor:{g:[1,0,0,1,0,1,1,0],r:[0,1,1,0,1,1,0,1],b:[1,0,1,1,0,1,0,1]},Kpanlogo:{g:[1,0,1,0,1,1,0,0],r:[0,1,0,1,1,0,1,1],b:[1,1,0,1,0,1,1,0]},Highlife:{g:[1,0,0,1,1,0,0,0],r:[0,0,1,0,0,1,0,1],b:[1,0,1,0,1,0,1,0]},Afrobeats:{g:[1,0,0,1,0,0,1,0],r:[0,1,0,0,1,0,1,0],b:[1,0,1,1,0,1,0,0]},Gospel:{g:[1,0,1,0,1,0,1,0],r:[0,1,0,1,0,1,0,1],b:[1,1,0,1,1,0,1,0]}};
   const QUICK_KEYS=[["C4 Do",261.63],["D4 Re",293.66],["E4 Mi",329.63],["F4 Fa",349.23],["G4 So",392.00],["A4 La",440.00],["B4 Ti",493.88],["C5 Do",523.25]];
 
-  let activeTube=1,tubesOn=true,calabashOn=true,chordsOn=false,echoOn=true,curInst="ORGAN",scene="Volta Lake Sunset (South Dayi)";
+  let activeTube=1,tubesOn=true,calabashOn=true,chordsOn=false,echoOn=true,curInst="ORGAN",scene="Volta Lake Sunset (Accra, Ghana)";
   const INST_DEF_KEYS={ORGAN:61,TRUMPET:24,GUITAR:36,"BRASS BAND":48,KORA:21,HARP:47,FLUTE:24,SAX:32,CHOIR:36,VIOLIN:32,GYIL:18,DRUM:12,GONG:10};const savedKeys=JSON.parse(localStorage.getItem("UPM_INST_KEYS")||"{}");let bank=0,activeMatKey=0,keyCount=savedKeys.ORGAN||61,bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[],lastAudUrl="",lastVidUrl="";
   let trkOn={g:true,r:true,b:true},seq=JSON.parse(JSON.stringify(RHYTHMS.Borborbor));
   window.visRAF=null;

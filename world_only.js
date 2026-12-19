@@ -4,16 +4,16 @@
   let tab = "FEED", menuOpen = false, composeOpen = false;
   let me = {
     name: localStorage.getItem("ZML_W_NAME") || "Godwin Zormelo",
-    hub: localStorage.getItem("ZML_W_HUB") || "South Dayi, Ghana",
+    hub: localStorage.getItem("ZML_W_HUB") || "Accra, Ghana",
     avatar: localStorage.getItem("ZML_USER_AVATAR_WEBP") || ""
   };
   let stories = [
-    { id: 1, name: "South Dayi Hub", tag: "Volta Mesh Online", bg: "linear-gradient(160deg,#0284c7,#0f172a)" },
+    { id: 1, name: "Accra, Ghana Hub", tag: "Volta Mesh Online", bg: "linear-gradient(160deg,#0284c7,#0f172a)" },
     { id: 2, name: "Accra Center", tag: "CoRe7 Launch Node", bg: "linear-gradient(160deg,#059669,#0f172a)" },
     { id: 3, name: "Kpeve / Peki", tag: "0B Disk Verified", bg: "linear-gradient(160deg,#b45309,#0f172a)" }
   ];
   window.worldPosts = [
-    { id: 101, author: "Godwin Zormelo", avatar: me.avatar, hub: "South Dayi, Ghana", price: "", text: "Welcome to ZorMeLo World — real-time social feed, live stories, and zero-disk community mesh across Ghana.", media: "", likes: 24, liked: false, comments: ["Accra Hub: Live and crystal clear!"], ts: "Just now", isMine: false },
+    { id: 101, author: "Godwin Zormelo", avatar: me.avatar, hub: "Accra, Ghana", price: "", text: "Welcome to ZorMeLo World — real-time social feed, live stories, and zero-disk community mesh across Ghana.", media: "", likes: 24, liked: false, comments: ["Accra Hub: Live and crystal clear!"], ts: "Just now", isMine: false },
     { id: 102, author: "Volta Solar Supply", avatar: "", hub: "Marketplace • Peki", price: "450", text: "12V LiFePO4 Portable Router & Phone Power Pack — ideal for continuous 4G uptime.", media: "", likes: 15, liked: false, comments: [], ts: "1h ago", isMine: false }
   ];
 

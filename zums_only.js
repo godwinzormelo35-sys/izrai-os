@@ -1052,7 +1052,7 @@
       const bin = Array.from(eq).slice(0,12).map(ch=>ch.charCodeAt(0).toString(2).padStart(8,"0")).join(" ");
       pulseTone(bIdx % 2 === 0 ? 700 : 1000); // 70 & 1000 Hz harmonic beacon
       if(window.zmlBroadcastPacket){
-        window.zmlBroadcastPacket("INTERSTELLAR MATH TX", `${eq} [${bin.slice(0,26)}...]`, `${desc} • South Dayi, Ghana`);
+        window.zmlBroadcastPacket("INTERSTELLAR MATH TX", `${eq} [${bin.slice(0,26)}...]`, `${desc} • Accra, Ghana`);
       }
       bIdx++;
     };
@@ -1228,7 +1228,7 @@
       <h1 style="color:#38bdf8;margin:0;">ZORMELO UNIVERSAL MASS SPECTROMETER (ZUMS)</h1>
       <h3 style="color:#fbbf24;margin-top:4px;">Official Scientific Telemetry & Discovery Certificate • 7(6.85 + 3.15) = 70</h3>
       <hr style="border-color:#334155;">
-      <p><b>Principal Investigator:</b> Inventor: Engineer Godwin Zormelo (South Dayi / 🇬🇭 Accra, Republic of Ghana)</p>
+      <p><b>Principal Investigator:</b> Inventor: Engineer Godwin Zormelo (Accra, Ghana / 🇬🇭 Accra, Republic of Ghana)</p>
       <p><b>Engine Architecture:</b> ZorMeLo CoRe 7.OS • ZML_CACHE_ENGINE (K=10 • Z_uc=0.497 • 0B Server Disk)</p>
       <p><b>Timestamp:</b> ${dt}</p>
       <div style="background:#0f172a;padding:14px;border-left:4px solid #38bdf8;margin:14px 0;font-family:monospace;">${ticker}</div>
@@ -1370,7 +1370,7 @@
     }
     if(speak && window.speechSynthesis){
       speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(`Physics Lesson from South Dayi, Ghana. Target: ${name}. Light travel time is ${tStr}. Path loss is ${fspl} decibels. The Zormelo invariant 7 times 6.85 plus 3.15 equals 70 remains completely unchanged across the universe.`));
+      speechSynthesis.speak(new SpeechSynthesisUtterance(`Physics Lesson from Accra, Ghana. Target: ${name}. Light travel time is ${tStr}. Path loss is ${fspl} decibels. The Zormelo invariant 7 times 6.85 plus 3.15 equals 70 remains completely unchanged across the universe.`));
     }
   };
 
@@ -1501,7 +1501,7 @@
   // 1. Freeze core mathematical constants in runtime memory so scholars cannot alter them
   const SEALED_CONSTANTS = Object.freeze({
     author: "Inventor: Engineer Godwin Zormelo",
-    origin: "South Dayi / 🇬🇭 Accra, Republic of Ghana",
+    origin: "Accra, Ghana / 🇬🇭 Accra, Republic of Ghana",
     invariant: "7(6.85 + 3.15) = 70",
     K: 10, W: 6.85, C: 3.15, CORES: 7, Z_uc: 0.497,
     zmFormula: "Z_M = k(SG * PP * R)(D / (L * f)) * G^n"
@@ -1514,7 +1514,7 @@
     ["Stop 3/6: Equatorial Atmosphere & Ionosphere Radar", "Monitor real-time Troposphere, Ozone Stratosphere, and Accra-Zenith Ionosphere plasma signatures on our concentric 3-ring Early Warning Radar."],
     ["Stop 4/6: Deep-Space Mass Spectrometry (m/z)", "Inspect Atoms, Isotopes, Free Radicals, Hydrocarbons, Neutron Stars, and Quasars in strict ISO 80000 SI units (kg/C and Da/e), with new discoveries attributed to Inventor: Engineer Godwin Zormelo."],
     ["Stop 5/6: Global Bio-Marker & Water Quality Protocol", "Review reference ribosomal and toxin m/z peaks for freshwater and environmental screening—strictly paired with mandatory public-health laboratory confirmation."],
-    ["Stop 6/6: 61.4 Orders of Magnitude Cosmic Beacon", "Observe how the 1420.405 MHz Hydrogen-line beacon propagates at c = 299,792,458 m/s from South Dayi, Ghana across 46.5 billion light-years while conserving Invariant = 70."]
+    ["Stop 6/6: 61.4 Orders of Magnitude Cosmic Beacon", "Observe how the 1420.405 MHz Hydrogen-line beacon propagates at c = 299,792,458 m/s from Accra, Ghana across 46.5 billion light-years while conserving Invariant = 70."]
   ];
   let stopIdx = 0;
 
@@ -1933,7 +1933,7 @@
         <span style="font-size:8.5px;font-weight:900;color:#38bdf8;">TABLE ${resIdx} • ISO 80000 TRI-DOMAIN RESEARCH LEDGER</span>
         <span style="background:#065f46;color:#6ee7b7;font-size:8px;font-weight:900;padding:2px 6px;border-radius:999px;">R² = 0.${Math.round(Number(conf)*10)}</span>
       </div>
-      <div style="font-size:8px;color:#94a3b8;margin-bottom:5px;">UTC: ${isoTime} • Origin: South Dayi / Accra, Ghana • Invariant: 7(6.85+3.15)=70 • Z_uc=0.497</div>
+      <div style="font-size:8px;color:#94a3b8;margin-bottom:5px;">UTC: ${isoTime} • Origin: Accra, Ghana • Invariant: 7(6.85+3.15)=70 • Z_uc=0.497</div>
       <table style="width:100%;border-collapse:collapse;font-size:8px;margin-bottom:6px;background:#020617;">
         <thead><tr style="background:#0f172a;color:#eab308;text-align:left;">
           <th style="padding:4px;border:1px solid #1e293b;">Domain / Source</th>

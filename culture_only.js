@@ -1,13 +1,13 @@
 (function(){
   const LANGS=[
-    {lang:"Ewe (South Dayi / Volta)",hello:"Ŋdi / Woezɔ",thanks:"Akpe kakaka",peace:"Ŋutifafa na wò",note:"Spoken across South Dayi, Peki, Kpeve, Ho & Volta Region"},
+    {lang:"Ewe (Accra, Ghana / Volta)",hello:"Ŋdi / Woezɔ",thanks:"Akpe kakaka",peace:"Ŋutifafa na wò",note:"Spoken across Accra, Ghana, Peki, Kpeve, Ho & Volta Region"},
     {lang:"Twi (Akan)",hello:"Maakye / Akwaaba",thanks:"Medaase paa",peace:"Asomdwoe nka wo",note:"Widely spoken across Accra, Ashanti, Eastern & Central Ghana"},
     {lang:"Ga (Accra)",hello:"Ojekoo / Oobakɛ",thanks:"Oyiwaladɔŋŋ",peace:"Toiŋjɔlɛ ahã bo",note:"Indigenous language of Greater Accra (Launch Center)"},
     {lang:"Dagbani (Northern)",hello:"Dasiba / Maraba",thanks:"Mpagya",peace:"Suhudoo",note:"Spoken across Tamale & Northern Ghana"},
     {lang:"Swahili (Pan-African)",hello:"Habari / Karibu",thanks:"Asante sana",peace:"Amani iwe nawe",note:"East & Pan-African continental lingua franca"}
   ];
   const FESTS=[
-    {name:"Tedudu (Yam Festival)",loc:"Peki & South Dayi, Volta",desc:"Annual harvest thanksgiving, royal durbar, drumming, and ancestral remembrance across South Dayi."},
+    {name:"Tedudu (Yam Festival)",loc:"Peki & Accra, Ghana, Volta",desc:"Annual harvest thanksgiving, royal durbar, drumming, and ancestral remembrance across Accra, Ghana."},
     {name:"Hogbetsotso Za",loc:"Anlo, Volta Region",desc:"Historic migration festival celebrating unity, Borborbor & Agbadza dance, and peace."},
     {name:"Homowo Festival",loc:"Accra (Ga State)",desc:"Celebration of harvest abundance ('hooting at hunger') with Kpokpoi and traditional processions."},
     {name:"Damba Festival",loc:"Dagbon, Mamprugu & Gonja",desc:"Royal horsemanship, Takai drumming, and cultural heritage celebration in Northern Ghana."}

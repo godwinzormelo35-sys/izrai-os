@@ -3,12 +3,12 @@
   const SEEN=new Set();
   window.ZML_LIVE_ADS=[
     {id:1,sponsor:"ZorMeLo CoRe7 Sovereign Cloud",offer:"Zero-Disk Edge Hosting, Music Studio & ZUMS • Built in Ghana",cta:"Open Studio",screen:"tube"},
-    {id:2,sponsor:"Volta Solar & 4G Power Packs",offer:"12V LiFePO4 Continuous Router Backup • South Dayi / Accra",cta:"View in World",screen:"world"}
+    {id:2,sponsor:"Volta Solar & 4G Power Packs",offer:"12V LiFePO4 Continuous Router Backup • Accra, Ghana / Accra",cta:"View in World",screen:"world"}
   ];
 
   window.zmlBroadcastCrossCore=function(kind,title,body,price){
     const author=localStorage.getItem("ZML_W_NAME")||"Godwin Zormelo";
-    const hub=localStorage.getItem("ZML_W_HUB")||"South Dayi, Ghana";
+    const hub=localStorage.getItem("ZML_W_HUB")||"Accra, Ghana";
     const pkt={id:Date.now(),kind,author,hub,title,body,price:price||"",ts:"Live Now"};
     if(kind==="AD"){
       window.ZML_LIVE_ADS.unshift({id:pkt.id,sponsor:title||author,offer:body,cta:"Explore",screen:"world"});
@@ -57,7 +57,7 @@
 
   function beatPresence(){
     const name=localStorage.getItem("ZML_W_NAME")||"Godwin Zormelo";
-    const hub=localStorage.getItem("ZML_W_HUB")||"South Dayi, Ghana";
+    const hub=localStorage.getItem("ZML_W_HUB")||"Accra, Ghana";
     window.ZML_ONLINE_FRIENDS[ME_ID]={id:ME_ID,name,hub,ts:Date.now()};
     fetch(PRES_URL,{method:"POST",body:JSON.stringify({op:"PING",id:ME_ID,name,hub})}).catch(()=>{});
   }
@@ -130,7 +130,7 @@
     if(host && !document.getElementById("zmlQuickCommStrip")){
       const strip=document.createElement("div");strip.id="zmlQuickCommStrip";
       strip.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px;background:#0f172a;border-bottom:1px solid #1e293b;font-size:9px;";
-      strip.innerHTML=`<span id="zmlTypingBanner" style="color:#38bdf8;font-weight:800;">✓✓ Mesh Ready</span><div style="display:flex;gap:5px;"><button type="button" onclick="window.zmlToggleVoiceNote(this)" style="background:#059669;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">🎤 Voice</button><button type="button" onclick="window.zmlShareAnywhere('ZorMeLo CoRe7 Live','Join me live on ZorMeLo CoRe7 OS (South Dayi / Accra, Ghana)!')" style="background:#0284c7;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">📤 Share ✓✓</button></div>`;
+      strip.innerHTML=`<span id="zmlTypingBanner" style="color:#38bdf8;font-weight:800;">✓✓ Mesh Ready</span><div style="display:flex;gap:5px;"><button type="button" onclick="window.zmlToggleVoiceNote(this)" style="background:#059669;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">🎤 Voice</button><button type="button" onclick="window.zmlShareAnywhere('ZorMeLo CoRe7 Live','Join me live on ZorMeLo CoRe7 OS (Accra, Ghana)!')" style="background:#0284c7;color:#fff;border:none;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:900;">📤 Share ✓✓</button></div>`;
       host.insertBefore(strip,host.children[1]||null);
       renderOnlineBar();
     }
