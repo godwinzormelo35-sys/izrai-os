@@ -49,7 +49,7 @@
   },800);
 })();
 
-/* === 4-IN-1 WHATSAPP & FACEBOOK COMMUNICATION SUITE: ONLINE BAR, VOICE NOTES, TYPING/RECEIPTS & UNIVERSAL SHARE (0B DISK) === */
+/* === 4-IN-1 ZorMeLo Direct & ZorMeLo World COMMUNICATION SUITE: ONLINE BAR, VOICE NOTES, TYPING/RECEIPTS & UNIVERSAL SHARE (0B DISK) === */
 (function(){
   const PRES_URL="https://ntfy.sh";
   const ME_ID="u_"+(localStorage.getItem("ZML_UID")||(()=>{const id=Math.random().toString(36).slice(2,8);localStorage.setItem("ZML_UID",id);return id;})());
