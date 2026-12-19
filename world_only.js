@@ -104,7 +104,7 @@
       </div>
       ${p.text ? `<div style="font-size:12.5px;color:#f1f5f9;line-height:1.4;margin-bottom:7px;">${p.text}</div>` : ""}
       ${p.media ? `<img src="${p.media}" style="width:100%;border-radius:8px;margin-bottom:7px;max-height:260px;object-fit:cover;">` : ""}
-      <div style="display:flex;justify-content:space-around;border-top:1px solid #1e293b;padding-top:6px;font-size:11px;font-weight:700;">
+      <div style="display:flex;justify-content:space-between;border-top:1px solid #1e293b;padding:7px 4px 2px;font-size:11px;font-weight:700;">
         <button type="button" onclick="window.wLike(${p.id})" style="background:none;border:none;color:${p.liked?"#38bdf8":"#94a3b8"};">👍 Like (${p.likes})</button>
         <button type="button" onclick="document.getElementById('wComIn_${p.id}')?.focus()" style="background:none;border:none;color:#94a3b8;">💬 Comment (${p.comments.length})</button>
         <button type="button" onclick="if(navigator.share)navigator.share({title:'ZorMeLo World',text:'${(p.text||"").replace(/'/g,"")}',url:location.href}).catch(()=>{})" style="background:none;border:none;color:#94a3b8;">↗ Share</button>
@@ -159,7 +159,7 @@
 
       ${cards}
 
-      <div style="position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid #1e293b;display:flex;justify-content:space-around;padding:7px 0;z-index:9980;">
+      <div style="position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid #1e293b;display:flex;justify-content:space-around;padding:9px 0;z-index:9980;box-shadow:0 -2px 10px rgba(0,0,0,0.4);">
         <button type="button" onclick="window.wSetTab('FEED')" style="background:none;border:none;color:${tab==='FEED'?'#38bdf8':'#94a3b8'};font-size:10.5px;font-weight:800;">🏠 Feed</button>
         <button type="button" onclick="if(window.openScreen)openScreen('tube')" style="background:none;border:none;color:#94a3b8;font-size:10.5px;font-weight:800;">🎬 Video</button>
         <button type="button" onclick="window.wSetTab('MARKET')" style="background:none;border:none;color:${tab==='MARKET'?'#38bdf8':'#94a3b8'};font-size:10.5px;font-weight:800;">🛒 Market</button>
