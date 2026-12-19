@@ -10,7 +10,7 @@
     Gospel:{g:[1,0,1,0,1,0,1,0],r:[0,1,0,1,0,1,0,1],b:[1,1,0,1,1,0,1,0]}
   };
   const KEYS=[["C4 Do",261.63],["D4 Re",293.66],["E4 Mi",329.63],["G4 So",392.00],["A4 La",440.00],["C5 Do",523.25],["D5 Re",587.33],["E5 Mi",659.25]];
-  let selTube=0,activeTube=1,tubesOn=true,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,vStream=null,vRec=null,vChunks=[],visRAF=null;
+  let selTube=0,activeTube=1,tubesOn=true,curInst="ORGAN",rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,vStream=null,vRec=null,vChunks=[],visRAF=null;
   let seq=JSON.parse(JSON.stringify(RHYTHMS.Borborbor));
   function ac(){if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();dest=actx.createMediaStreamDestination();}if(actx.state==="suspended")actx.resume();}
 
@@ -24,7 +24,7 @@
       const att=Math.exp(-(s+1)*0.11*(1.15-pf));
       const f=baseFreq*(0.97+Math.log10(m.sg+1.15)*0.055)*(1+(s%2===0?0.004:-0.004));
       const o=actx.createOscillator(),g=actx.createGain();
-      o.type=type||(m.sg>12?"triangle":m.sg<1.5?"sine":"sawtooth");
+      const iMap={ORGAN:"sine",TRUMPET:"sawtooth",GUITAR:"triangle","BRASS BAND":"sawtooth",KORA:"triangle",HARP:"sine",FLUTE:"sine",SAX:"sawtooth",CHOIR:"sine",VIOLIN:"sawtooth",GYIL:"triangle",DRUM:"sine",GONG:"triangle"};o.type=type||iMap[curInst]||"triangle";
       o.frequency.setValueAtTime(f,t0+delay);
       const gain=Math.max(0.015,Math.min(0.28,vol*pf*att*0.55));
       g.gain.setValueAtTime(0.001,t0+delay);
@@ -165,7 +165,7 @@
         <div style="font-size:9px;color:#94a3b8;margin-top:5px;">Echo 0.30s • Gourd Bass Deep • Gold Shimmer • 1,000 Tubes transform rhythm as sound travels</div>
       </div>
       <div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:9px;margin:0 8px 8px;">
-        <div style="font-size:10px;font-weight:900;color:#eab308;margin-bottom:5px;">4. TOUCH KEYBOARD</div>
+        <div style="font-size:10px;font-weight:900;color:#eab308;margin-bottom:5px;">4. TOUCH KEYBOARD • <select onchange="curInst=this.value" style="background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:2px 6px;font-size:9.5px;font-weight:900;"><option>ORGAN</option><option>TRUMPET</option><option>GUITAR</option><option>BRASS BAND</option><option>KORA</option><option>HARP</option><option>FLUTE</option><option>SAX</option><option>CHOIR</option><option>VIOLIN</option><option>GYIL</option><option>DRUM</option><option>GONG</option></select></div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
           ${KEYS.map(k=>`<button type="button" onclick="window.upmKey(${k[1]},'${k[0]}')" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:7px;padding:12px 0;font-size:11px;font-weight:900;">${k[0]}</button>`).join("")}
         </div>
