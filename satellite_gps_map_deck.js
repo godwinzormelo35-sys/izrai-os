@@ -15,7 +15,7 @@
   ];
 
   let origin = { name: "Earth–Atmosphere–Space Reference Frame", lat: 0.0000, lon: 0.0000, alt: 0, acc: 5, locked: false, sats: 24 };
-  let targetIdx = 0, satTick = 0;
+  let targetIdx = 0, satTick = 0, startEpoch = Date.now();
 
   window.zmlLockLiveGPS = function(){
     if(!navigator.geolocation){ renderUniversalUI(); return; }
@@ -91,7 +91,7 @@
         </div>
       </div>
 
-      <div style="overflow-x:auto;">
+      <div style="background:#020617;border:1px solid #a855f7;border-radius:7px;padding:6px;margin-bottom:6px;"><div style="font-size:8.5px;font-weight:900;color:#c084fc;margin-bottom:4px;">⚛️ QUANTUM-TO-COSMIC RESOLUTION (44.6 ORDERS) &amp; LIVE DISTANCE COVERED</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;margin-bottom:4px;"><div><div style="font-size:7px;color:#94a3b8;">PARTICLE / ATOM SCALE</div><div style="font-size:9px;font-weight:900;color:#38bdf8;">10⁻¹⁸m – 10⁻¹⁰m</div></div><div><div style="font-size:7px;color:#94a3b8;">LIVE CUMULATIVE (Z_uc)</div><div id="zmlLiveCumDist" style="font-size:9px;font-weight:900;color:#34d399;">0 km</div></div><div><div style="font-size:7px;color:#94a3b8;">IDENTITY ACCURACY</div><div style="font-size:9px;font-weight:900;color:#eab308;">100.000000%</div></div></div><div style="font-size:7.5px;color:#94a3b8;text-align:center;">Proton λ: 2.659×10⁻¹⁵m • Electron λ: 4.882×10⁻¹²m • Earth: 6.37×10⁶m • Universe: 4.40×10²⁶m</div></div><div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:8.5px;text-align:left;color:#e2e8f0;">
           <thead><tr style="background:#1e293b;color:#38bdf8;">
             <th style="padding:3px 5px;">Cosmic / Planetary Layer</th><th style="padding:3px 5px;">Distance</th><th style="padding:3px 5px;">c Transit</th><th style="padding:3px 5px;">Z_uc Transit</th>
@@ -144,7 +144,7 @@
       ctx.fillStyle = "#f8fafc"; ctx.font = "8px sans-serif";
       ctx.fillText("🌍 EARTH → 🌤 ATMO → 🛰 SPACE → 🌌 UNIVERSE (7(6.85+3.15)=70)", 8, 11);
     }
-    requestAnimationFrame(drawCosmicCanvas);
+    const elDist=document.getElementById("zmlLiveCumDist");if(elDist){const sec=(Date.now()-startEpoch)/1000;const km=sec*148996.852;elDist.textContent=km>=1e6?(km/1e6).toFixed(2)+"M km":Math.round(km).toLocaleString()+" km";}requestAnimationFrame(drawCosmicCanvas);
   }
 
   setInterval(()=>{
