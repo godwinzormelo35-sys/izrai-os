@@ -273,7 +273,7 @@
           </div>
           <div style="min-width:0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
             <div style="font-size:8.5px;font-weight:900;color:#f87171;margin-bottom:3px;">🎬 VIDEO MASTER</div>
-            <video controls playsinline src="${lastVidUrl}" style="width:100%;height:48px;background:#000;border-radius:4px;margin-bottom:4px;"></video>
+            <video controls playsinline src="${lastVidUrl}" style="object-fit:cover;width:100%;height:48px;background:#000;border-radius:4px;margin-bottom:4px;"></video>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
               <a href="${lastVidUrl||'#'}" download="ZorMeLo_Video.webm" style="min-width:0;text-align:center;background:#059669;color:#fff;text-decoration:none;border-radius:5px;padding:6px 2px;font-size:8.5px;font-weight:900;">⬇ Save</a>
               <button type="button" onclick="window.upmPublishTake('Video')" style="min-width:0;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px 2px;font-size:8.5px;font-weight:900;">📢 Post</button>

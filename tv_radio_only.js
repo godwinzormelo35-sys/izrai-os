@@ -46,7 +46,7 @@
         <button type="button" onclick="if(hls){try{hls.destroy();}catch(e){}hls=null;}if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
       </div>
       <div id="zmlTvBanner" style="font-size:9.5px;color:#eab308;margin-bottom:5px;">Select any TV/Radio station below or paste a live .m3u8 / .mp3 URL:</div>
-      <video id="zmlTvVid" controls playsinline style="width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1px solid #334155;margin-bottom:7px;display:block;"></video>
+      <video id="zmlTvVid" controls playsinline style="object-fit:cover;width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1px solid #334155;margin-bottom:7px;display:block;"></video>
       <div style="display:grid;grid-template-columns:1fr auto;gap:5px;margin-bottom:6px;">
         <input id="zmlCustomStreamIn" placeholder="Paste live .m3u8 / .mp3 stream URL..." style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:10px;">
         <button type="button" onclick="window.zmlTuneCustomStream()" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 11px;font-size:9.5px;font-weight:900;">▶ Tune</button>
