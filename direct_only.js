@@ -224,12 +224,12 @@
     const rows = GLOBAL_JOBS.filter(j => !jobQuery || (j.role + ' ' + j.org + ' ' + j.loc).toLowerCase().includes(jobQuery));
     box.innerHTML = rows.map(j => `
       <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
           <div style="font-size:13px;font-weight:800;color:#f8fafc;line-height:1.3;">${j.role}</div>
           <span style="font-size:10px;font-weight:800;color:#34d399;background:#064e3b;padding:3px 8px;border-radius:999px;white-space:nowrap;">${j.pay}</span>
         </div>
         <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">🏢 ${j.org} • 🌍 ${j.loc}</div>
-        <button type="button" onclick="window.dirPitchJob(${j.id})" style="width:100%;background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:8px;min-height:36px;font-size:11.5px;font-weight:800;">
+        <button type="button" onclick="window.dirPitchJob(${j.id})" style="min-width:0;box-sizing:border-box;width:100%;background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:8px;min-height:36px;font-size:11.5px;font-weight:800;">
           🪪 Pitch Verified CV
         </button>
       </div>
@@ -245,7 +245,7 @@
     const cur = list[archiveIdx % list.length] || GLOBAL_ARCHIVE[0];
 
     scr.innerHTML = `
-      <div id="zmlDirectOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;display:flex;flex-direction:column;gap:10px;">
+      <div id="zmlDirectOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:10px;">
         <style>
           #zmlDirectOfficial button, #zmlDirectOfficial select {
             min-height: 34px !important;
@@ -255,46 +255,46 @@
         </style>
 
         <!-- 1. Clean 2-Button Header with Dropdown Drawer -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;gap:8px;">
           <div style="min-width:0;">
             <div style="font-size:15px;font-weight:800;">💼 ZorMeLo Direct</div>
             <div style="font-size:10px;color:#38bdf8;">Global Scholars, World Leaders &amp; Career Suite • 0B Disk</div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <button type="button" onclick="window.dirToggleSuiteMenu()" style="background:${suiteMenuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:800;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" onclick="window.dirToggleSuiteMenu()" style="min-width:0;box-sizing:border-box;background:${suiteMenuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:800;">
               📂 Menu ${suiteMenuOpen ? '▴' : '▾'}
             </button>
-            <button type="button" onclick="if(window.dirStopAutoStream)window.dirStopAutoStream();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="if(window.dirStopAutoStream)window.dirStopAutoStream();if(typeof openScreen==='function')openScreen('home');" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:5px 10px;font-weight:700;">◀ Back</button>
           </div>
         </div>
 
         <!-- 2. Collapsible Dropdown Drawer -->
         ${suiteMenuOpen ? `
-          <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:8px;">
             <div style="font-size:10px;font-weight:800;color:#38bdf8;">WORKSPACES &amp; SECURITY CONTROLS</div>
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-              <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="background:${activeTab === 'ARCHIVE' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🏛️ Scholars</button>
-              <button type="button" onclick="window.dirSelectTab('JOBS')" style="background:${activeTab === 'JOBS' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🌐 Jobs</button>
-              <button type="button" onclick="window.dirSelectTab('CV')" style="background:${activeTab === 'CV' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🪪 CV</button>
+              <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="min-width:0;box-sizing:border-box;background:${activeTab === 'ARCHIVE' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🏛️ Scholars</button>
+              <button type="button" onclick="window.dirSelectTab('JOBS')" style="min-width:0;box-sizing:border-box;background:${activeTab === 'JOBS' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🌐 Jobs</button>
+              <button type="button" onclick="window.dirSelectTab('CV')" style="min-width:0;box-sizing:border-box;background:${activeTab === 'CV' ? '#0284c7' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:800;">🪪 CV</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-              <button type="button" onclick="window.dirToggleBurn()" style="background:${burnEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🔥 15s Burn: ${burnEnabled ? 'ON' : 'OFF'}</button>
-              <button type="button" onclick="window.dirExportCv()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">⬇️ Export CV JSON</button>
+              <button type="button" onclick="window.dirToggleBurn()" style="min-width:0;box-sizing:border-box;background:${burnEnabled ? '#065f46' : '#162033'};color:#fff;border:1px solid #2d3b55;font-weight:700;">🔥 15s Burn: ${burnEnabled ? 'ON' : 'OFF'}</button>
+              <button type="button" onclick="window.dirExportCv()" style="min-width:0;box-sizing:border-box;background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:700;">⬇️ Export CV JSON</button>
             </div>
           </div>
         ` : ''}
 
         <!-- 3. Clean 3-Tab Switcher -->
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#0b1324;padding:4px;border-radius:11px;border:1px solid #1e293b;">
-          <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="background:${activeTab === 'ARCHIVE' ? '#0284c7' : 'transparent'};color:${activeTab === 'ARCHIVE' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🏛️ Scholars &amp; Leaders</button>
-          <button type="button" onclick="window.dirSelectTab('JOBS')" style="background:${activeTab === 'JOBS' ? '#0284c7' : 'transparent'};color:${activeTab === 'JOBS' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🌐 Global Jobs</button>
-          <button type="button" onclick="window.dirSelectTab('CV')" style="background:${activeTab === 'CV' ? '#0284c7' : 'transparent'};color:${activeTab === 'CV' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🪪 Verified CV</button>
+          <button type="button" onclick="window.dirSelectTab('ARCHIVE')" style="min-width:0;box-sizing:border-box;background:${activeTab === 'ARCHIVE' ? '#0284c7' : 'transparent'};color:${activeTab === 'ARCHIVE' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🏛️ Scholars &amp; Leaders</button>
+          <button type="button" onclick="window.dirSelectTab('JOBS')" style="min-width:0;box-sizing:border-box;background:${activeTab === 'JOBS' ? '#0284c7' : 'transparent'};color:${activeTab === 'JOBS' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🌐 Global Jobs</button>
+          <button type="button" onclick="window.dirSelectTab('CV')" style="min-width:0;box-sizing:border-box;background:${activeTab === 'CV' ? '#0284c7' : 'transparent'};color:${activeTab === 'CV' ? '#fff' : '#94a3b8'};border:none;font-weight:800;">🪪 Verified CV</button>
         </div>
 
         <!-- 4A. GLOBAL SCHOLARS & WORLD LEADERS HISTORICAL STREAM -->
         ${activeTab === 'ARCHIVE' ? `
-          <div style="background:radial-gradient(circle at top right,#0f2942 0%,#0b1324 75%);border:1px solid #1e293b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div style="background:radial-gradient(circle at top right,#0f2942 0%,#0b1324 75%);border:1px solid #1e293b;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:9px;">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;gap:6px;">
               <select onchange="window.dirSetDisc(this.value)" style="flex:1;background:#020617;color:#38bdf8;border:1px solid #334155;padding:5px 8px;font-weight:800;">
                 <option value="ALL" ${selectedDisc === 'ALL' ? 'selected' : ''}>🌍 All Global Scholars &amp; Leaders (${GLOBAL_ARCHIVE.length})</option>
                 <option value="WORLD_LEADERS" ${selectedDisc === 'WORLD_LEADERS' ? 'selected' : ''}>👑 World Leaders (Past &amp; Present)</option>
@@ -320,26 +320,26 @@
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-              <button type="button" onclick="window.dirNextLeader(-1)" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">◀ Prev</button>
-              <button type="button" onclick="window.dirToggleAutoStream()" style="background:${autoStreamOn ? '#b91c1c' : '#10b981'};color:${autoStreamOn ? '#fff' : '#042f2e'};border:none;font-weight:800;">${autoStreamOn ? '⏹️ Stop Stream' : '▶️ Auto-Stream'}</button>
-              <button type="button" onclick="window.dirNextLeader(1)" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">Next ▶</button>
+              <button type="button" onclick="window.dirNextLeader(-1)" style="min-width:0;box-sizing:border-box;background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">◀ Prev</button>
+              <button type="button" onclick="window.dirToggleAutoStream()" style="min-width:0;box-sizing:border-box;background:${autoStreamOn ? '#b91c1c' : '#10b981'};color:${autoStreamOn ? '#fff' : '#042f2e'};border:none;font-weight:800;">${autoStreamOn ? '⏹️ Stop Stream' : '▶️ Auto-Stream'}</button>
+              <button type="button" onclick="window.dirNextLeader(1)" style="min-width:0;box-sizing:border-box;background:#162033;color:#f8fafc;border:1px solid #2d3b55;font-weight:800;">Next ▶</button>
             </div>
           </div>
         ` : ''}
 
         <!-- 4B. GLOBAL JOBS -->
         ${activeTab === 'JOBS' ? `
-          <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:10px;">
             <input type="text" value="${jobQuery}" oninput="window.dirFilterJobs(this.value)" placeholder="Search global contracts, roles, locations..."
               style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px 12px;font-size:12px;">
-            <div id="dirJobsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <div id="dirJobsList" style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:10px;"></div>
           </div>
         ` : ''}
 
         <!-- 4C. ISO 18004 VERIFIED CV -->
         ${activeTab === 'CV' ? `
-          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;">
               <span style="font-size:11px;font-family:monospace;color:#38bdf8;font-weight:800;">ISO 18004 • SHA256:${hash}</span>
               <span style="font-size:11px;color:#34d399;font-weight:800;">Trust: ${trustPct}% (${cvProfile.endorsements}/${K_TRUST})</span>
             </div>
@@ -347,23 +347,23 @@
             <input id="dirCvTitle" value="${cvProfile.title}" placeholder="Executive Role / Specialty" style="background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:12px;">
             <textarea id="dirCvSkills" rows="2" placeholder="Verified Skills & Certifications" style="background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:12px;">${cvProfile.skills}</textarea>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-              <button type="button" onclick="window.dirSaveCv()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">✓ Sign &amp; Hash CV</button>
-              <button type="button" onclick="window.dirExportCv()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:800;">⬇️ Export JSON</button>
+              <button type="button" onclick="window.dirSaveCv()" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;font-weight:800;">✓ Sign &amp; Hash CV</button>
+              <button type="button" onclick="window.dirExportCv()" style="min-width:0;box-sizing:border-box;background:#162033;color:#38bdf8;border:1px solid #2d3b55;font-weight:800;">⬇️ Export JSON</button>
             </div>
           </div>
         ` : ''}
 
         <!-- 5. Compact Ephemeral AES-256-GCM Direct P2P Bar -->
-        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:8px;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;">
             <span style="font-size:10.5px;font-weight:800;color:#34d399;">🔒 AES-256-GCM DIRECT INMAIL (${burnEnabled ? '15s RAM BURN' : 'RAM'})</span>
-            <button type="button" onclick="window.dirBurnAll()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;padding:3px 8px;min-height:26px !important;font-size:10px !important;font-weight:800;">🗑️ Purge</button>
+            <button type="button" onclick="window.dirBurnAll()" style="min-width:0;box-sizing:border-box;background:#450a0a;color:#fca5a5;border:1px solid #ef4444;padding:3px 8px;min-height:26px !important;font-size:10px !important;font-weight:800;">🗑️ Purge</button>
           </div>
-          <div id="dirEphemeralFeed" style="display:flex;flex-direction:column;gap:5px;"></div>
-          <div style="display:flex;gap:6px;">
+          <div id="dirEphemeralFeed" style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;flex-direction:column;gap:5px;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:6px;">
             <input id="dirQuickInMail" onkeydown="if(event.key==='Enter')window.dirSendQuickMsg()" placeholder="Send encrypted direct message..."
               style="flex:1;min-width:0;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:12px;">
-            <button type="button" onclick="window.dirSendQuickMsg()" style="background:#10b981;color:#042f2e;border:none;padding:0 14px;font-weight:800;">Send</button>
+            <button type="button" onclick="window.dirSendQuickMsg()" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;padding:0 14px;font-weight:800;">Send</button>
           </div>
         </div>
       </div>
