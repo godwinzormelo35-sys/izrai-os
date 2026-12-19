@@ -12,7 +12,7 @@
         teleData.hum = j.current.relative_humidity_2m;
         teleData.press = j.current.surface_pressure;
         teleData.wind = j.current.wind_speed_10m;
-        teleData.live = true;
+        teleData.live = true; try{localStorage.setItem("ZML_AUTONOMOUS_CAL",JSON.stringify(teleData));}catch(e){} try{localStorage.setItem("ZML_AUTONOMOUS_CAL",JSON.stringify(teleData));}catch(e){}
       }
     }catch(e){ teleData.live = false; }
     teleData.ts = new Date().toISOString().slice(11,19) + " UTC";
@@ -70,7 +70,7 @@
             <tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px 6px;">Unified Constant</td><td style="padding:4px 6px;"><b>7(6.85+3.15) = 70</b></td><td style="padding:4px 6px;">70.000</td><td style="padding:4px 6px;color:#34d399;">LOCKED</td></tr>
             <tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px 6px;">Z_uc Coupling</td><td style="padding:4px 6px;"><b>${teleData.z_uc}</b></td><td style="padding:4px 6px;">0.497</td><td style="padding:4px 6px;color:#38bdf8;">ACTIVE</td></tr>
             <tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px 6px;">Atmo Temp / Press</td><td style="padding:4px 6px;"><b>${teleData.temp}°C / ${teleData.press} hPa</b></td><td style="padding:4px 6px;">1013.25 hPa</td><td style="padding:4px 6px;color:#eab308;">NOMINAL</td></tr>
-            <tr><td style="padding:4px 6px;">Humidity / Wind</td><td style="padding:4px 6px;"><b>${teleData.hum}% / ${teleData.wind} km/h</b></td><td style="padding:4px 6px;">&lt; 45 km/h</td><td style="padding:4px 6px;color:#34d399;">CLEAR</td></tr>
+            <tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px 6px;">Auto-Calibrated SG (H₂O / Au)</td><td style="padding:4px 6px;"><b>${(1.0000*(1-0.00021*(teleData.temp-25))*(teleData.press/1013.25)).toFixed(5)} / ${(19.3200*(1-0.000042*(teleData.temp-25))*(teleData.press/1013.25)).toFixed(4)}</b></td><td style="padding:4px 6px;">1.0000 / 19.3200</td><td style="padding:4px 6px;color:#34d399;">AUTO-CAL</td></tr><tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px 6px;">Auto-Calibrated SG (H₂O / Au)</td><td style="padding:4px 6px;"><b>${(1.0000*(1-0.00021*(teleData.temp-25))*(teleData.press/1013.25)).toFixed(5)} / ${(19.3200*(1-0.000042*(teleData.temp-25))*(teleData.press/1013.25)).toFixed(4)}</b></td><td style="padding:4px 6px;">1.0000 / 19.3200</td><td style="padding:4px 6px;color:#34d399;">AUTO-CAL</td></tr><tr><td style="padding:4px 6px;">Humidity / Wind</td><td style="padding:4px 6px;"><b>${teleData.hum}% / ${teleData.wind} km/h</b></td><td style="padding:4px 6px;">&lt; 45 km/h</td><td style="padding:4px 6px;color:#34d399;">CLEAR</td></tr>
           </tbody>
         </table>
       </div>`;
