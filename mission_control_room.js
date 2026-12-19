@@ -243,7 +243,18 @@
         ticker.textContent = "Explored: " + (km >= 1e6 ? (km/1e6).toFixed(2) + "M km" : Math.round(km).toLocaleString() + " km") + " (100.000000% Acc)";
       }
     }
-    requestAnimationFrame(animateMissionRoom);
+    
+  setInterval(()=>{
+    if(!document.getElementById("zmlGlobalMissionFloat")){
+      const fl=document.createElement("div");
+      fl.id="zmlGlobalMissionFloat";
+      fl.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:9998;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:rgba(3,7,18,0.94);border:1.5px solid #38bdf8;border-radius:10px;padding:6px;box-sizing:border-box;max-width:100%;";
+      fl.innerHTML="<button type=\"button\" onclick=\"window.zmlOpenMissionRoom()\" style=\"min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:none;border-radius:7px;padding:7px 6px;font-size:9.5px;font-weight:900;\">🏛️ Mission Room ($0)</button><button type=\"button\" onclick=\"if(window.zmlToggleSciCommentary)window.zmlToggleSciCommentary()\" style=\"min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 6px;font-size:9.5px;font-weight:900;\">🎙️ Radio Commentary</button>";
+      document.body.appendChild(fl);
+    }
+  }, 500);
+
+  requestAnimationFrame(animateMissionRoom);
   }
 
   // Inject prominent "Open Mission Control Room" launcher button into ZUMS & Search screens
@@ -254,7 +265,7 @@
     if(!html.includes("zums") && !html.includes("search")) return;
     const bar = document.createElement("div");
     bar.style.cssText = "padding:6px 8px 0 8px;max-width:100%;box-sizing:border-box;";
-    bar.innerHTML = `<button type="button" id="zmlLaunchMissionRoomBtn" onclick="window.zmlOpenMissionRoom()" style="width:100%;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:1.5px solid #38bdf8;border-radius:8px;padding:9px;font-size:10.5px;font-weight:900;letter-spacing:0.3px;">🏛️ ENTER ZUMS UNIVERSAL MISSION CONTROL ROOM (FREE ENTRANCE • $0) (FREE ENTRANCE • $0) (ALL TELEMETRY, SENTINELS, DISCOVERIES &amp; RADIO)</button>`;
+    bar.innerHTML = `<button type="button" id="zmlLaunchMissionRoomBtn" onclick="window.zmlOpenMissionRoom()" style="width:100%;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:1.5px solid #38bdf8;border-radius:8px;padding:9px;font-size:10.5px;font-weight:900;letter-spacing:0.3px;">🏛️ ENTER ZUMS UNIVERSAL MISSION CONTROL ROOM (FREE ENTRANCE • $0) (ALL TELEMETRY, SENTINELS, DISCOVERIES &amp; RADIO)</button>`;
     if(card){card.parentElement.insertBefore(bar,card);}else{scr.insertBefore(bar,scr.firstChild);}
   }, 500);
 
