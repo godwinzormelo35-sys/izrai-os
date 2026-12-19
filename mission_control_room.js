@@ -56,6 +56,7 @@
   let roomPhase = 0, roomStart = Date.now(), roomOpen = false;
 
   window.zmlOpenMissionRoom = function(){
+    if(localStorage.getItem("ZML_MISSION_ROOM_LOCKED")==="1"){const pk=prompt("🔒 Mission Control Room is currently in VIP Lock Mode. Enter Sovereign Passkey:");if(pk!=="ZML70GH"){alert("Access Denied: Invalid Passkey.");return;}}
     let overlay = document.getElementById("zmlMissionRoomModal");
     if(overlay){ overlay.style.display = "block"; roomOpen = true; return; }
     overlay = document.createElement("div");
@@ -77,7 +78,7 @@
         <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
             <div>
-              <div style="font-size:12px;font-weight:900;color:#38bdf8;">🏛️ ZUMS UNIVERSAL MISSION CONTROL STATION • FREE ENTRANCE</div>
+              <div style="font-size:12px;font-weight:900;color:#38bdf8;">🏛️ ZUMS UNIVERSAL MISSION CONTROL STATION • FREE ENTRANCE • FREE ENTRANCE</div>
               <div style="font-size:8.5px;color:#94a3b8;">Launch: <b style="color:#34d399;">${LAUNCH_STAMP}</b> • <b>0B Server Disk</b></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:4px;">
@@ -253,7 +254,7 @@
     if(!html.includes("zums") && !html.includes("search")) return;
     const bar = document.createElement("div");
     bar.style.cssText = "padding:6px 8px 0 8px;max-width:100%;box-sizing:border-box;";
-    bar.innerHTML = `<button type="button" id="zmlLaunchMissionRoomBtn" onclick="window.zmlOpenMissionRoom()" style="width:100%;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:1.5px solid #38bdf8;border-radius:8px;padding:9px;font-size:10.5px;font-weight:900;letter-spacing:0.3px;">🏛️ ENTER ZUMS UNIVERSAL MISSION CONTROL ROOM (FREE ENTRANCE • $0) (ALL TELEMETRY, SENTINELS, DISCOVERIES &amp; RADIO)</button>`;
+    bar.innerHTML = `<button type="button" id="zmlLaunchMissionRoomBtn" onclick="window.zmlOpenMissionRoom()" style="width:100%;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:1.5px solid #38bdf8;border-radius:8px;padding:9px;font-size:10.5px;font-weight:900;letter-spacing:0.3px;">🏛️ ENTER ZUMS UNIVERSAL MISSION CONTROL ROOM (FREE ENTRANCE • $0) (FREE ENTRANCE • $0) (ALL TELEMETRY, SENTINELS, DISCOVERIES &amp; RADIO)</button>`;
     scr.insertBefore(bar, scr.firstChild);
   }, 500);
 
