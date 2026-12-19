@@ -434,9 +434,9 @@
 
   const origPub = window.worldPublish;
   window.worldPublish = function(){
-    const beforeId = window.worldPosts[0] ? window.worldPosts[0].id : null;
+    const beforeId = (window.worldPosts||[])[0] ? (window.worldPosts||[])[0].id : null;
     if(origPub) origPub.apply(this, arguments);
-    const newest = window.worldPosts[0];
+    const newest = (window.worldPosts||[])[0];
     if(newest && newest.id !== beforeId){
       const lite = Object.assign({}, newest);
       if(lite.media && lite.media.length > 3800) lite.media = "";
