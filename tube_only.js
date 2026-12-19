@@ -254,7 +254,7 @@
 
       <div style="background:rgba(15,23,42,0.88);border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin:0 8px;">
         <div style="font-size:9.5px;font-weight:900;color:#38bdf8;margin-bottom:5px;">7. VIDEO STAGE &amp; MASTER DOWNLOAD / PUBLISH</div>
-        <video id="upmVid" playsinline style="width:100%;aspect-ratio:16/9;background:#020617;border-radius:8px;margin-bottom:5px;display:block;border:1px solid #334155;"></video>
+        <video id="upmVid" playsinline style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#020617;border-radius:8px;margin-bottom:5px;display:block;border:1px solid #334155;"></video>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:5px;">
           <button type="button" onclick="window.upmCamStart()" style="min-width:0;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;">START CAM</button>
           <button type="button" onclick="window.upmVidRec()" style="min-width:0;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:8.5px;font-weight:900;">● REC VID</button>
@@ -262,8 +262,8 @@
         </div>
         <div id="upmCamSt" style="font-size:8.5px;color:#cbd5e1;margin-bottom:6px;">Camera Off</div>
         <input id="upmSongTitle" placeholder="Release Title (e.g. Volta Sunset Anthem)" style="width:100%;box-sizing:border-box;background:#020617;color:#fcd116;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10px;font-weight:800;margin-bottom:6px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <div style="min-width:0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+          <div style="min-width:0;overflow:hidden;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:6px;">
             <div style="font-size:8.5px;font-weight:900;color:#34d399;margin-bottom:3px;">🎧 AUDIO MASTER</div>
             <audio controls src="${lastAudUrl}" style="width:100%;height:28px;margin-bottom:4px;"></audio>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
