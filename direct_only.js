@@ -384,3 +384,6 @@
     };
   }
 })();
+
+/* Cross-Core Mesh Bridge */
+window.zmlDirectMeshSend=(t,b)=>window.zmlBroadcastCrossCore&&window.zmlBroadcastCrossCore("POST",t,b);

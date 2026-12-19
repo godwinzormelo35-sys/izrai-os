@@ -509,3 +509,6 @@
     };
   }
 })();
+
+/* Cross-Core Mesh Bridge */
+window.zmlLensPublish=(t,b)=>window.zmlBroadcastCrossCore&&window.zmlBroadcastCrossCore("POST",t,b);

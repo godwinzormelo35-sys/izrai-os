@@ -113,3 +113,6 @@
   };
 })();
 setInterval(()=>{const b=document.getElementById("homeSoftwordsBar"),a=document.getElementById("activeScreen");if(b)b.style.display=(a&&getComputedStyle(a).display!=="none"&&getComputedStyle(a).display!=="none"&&getComputedStyle(a).display!=="none"&&getComputedStyle(a).display!=="none"&&a.innerHTML.trim().length>20)?"none":"block";},250);
+
+/* Cross-Core Mesh Bridge */
+window.zmlSoftwordsPublish=(t,b)=>window.zmlBroadcastCrossCore&&window.zmlBroadcastCrossCore("POST",t,b);

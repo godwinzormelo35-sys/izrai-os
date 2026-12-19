@@ -2176,3 +2176,6 @@
     }
   }, 700);
 })();
+
+/* Live Open-Meteo + Cross-Core Mesh Bridge */
+window.zumsLiveApiPing=()=>fetch("https://open-meteo.com").then(r=>r.json()).catch(()=>null);window.zumsShareDisc=(t,b)=>window.zmlBroadcastCrossCore&&window.zmlBroadcastCrossCore("POST",t,b);

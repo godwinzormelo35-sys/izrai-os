@@ -58,3 +58,6 @@
   const prevOpen=window.openScreen;
   window.openScreen=function(k){if(typeof prevOpen==="function")prevOpen.apply(this,arguments);if(k==="culture")setTimeout(window.renderCultureHub,10);};
 })();
+
+/* Live Wikipedia Heritage API + Cross-Core Mesh Bridge */
+window.zmlCultureLiveApi=(q)=>fetch("https://wikipedia.org"+encodeURIComponent(q||"Ghana culture")+"&format=json&origin=*").then(r=>r.json()).catch(()=>null);window.zmlCultureShare=(t,b)=>window.zmlBroadcastCrossCore&&window.zmlBroadcastCrossCore("POST",t,b);
