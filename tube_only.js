@@ -109,7 +109,7 @@
   };
   window.upmCamStart=async function(){
     const v=document.getElementById("upmVid"),st=document.getElementById("upmCamSt");
-    try{vStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(v){v.srcObject=vStream;v.muted=true;v.play();}if(st)st.textContent="Camera Live • "+scene;}catch(e){alert("Allow Camera permission.");}
+    try{vStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:true});if(v){v.srcObject=vStream;v.muted=true;v.play();}if(st)st.textContent="Camera Live • "+scene;}catch(e){alert("Allow Camera permission.");}
   };
   window.upmVidRec=function(){
     if(!vStream){alert("Tap START CAMERA first.");return;}
