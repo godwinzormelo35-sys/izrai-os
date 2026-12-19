@@ -2057,3 +2057,78 @@
     setTimeout(runInfiniteUniverseStep, 1500);
   }
 })();
+
+/* === 9-CLASS UNIVERSE TAXONOMY: PULSATING BLUE ZORMELO DISCOVERIES + PERIODIC COLORS (0B DISK) === */
+(function(){
+  if(!document.getElementById("zmlBluePulseCSS")){
+    const st=document.createElement("style"); st.id="zmlBluePulseCSS";
+    st.textContent="@keyframes zmlBluePulse{0%,100%{color:#38bdf8;text-shadow:0 0 6px #0284c7,0 0 14px #38bdf8;transform:scale(1);}50%{color:#e0f2fe;text-shadow:0 0 12px #38bdf8,0 0 24px #0ea5e9;transform:scale(1.02);}}.zml-new-disc{display:inline-block;font-weight:900;animation:zmlBluePulse 1.4s infinite ease-in-out;}";
+    document.head.appendChild(st);
+  }
+  const PERIODIC_COLORS={METAL:"#eab308",NONMETAL:"#34d399",NOBLE:"#c084fc",METALLOID:"#2dd4bf",ALKALI:"#fb923c"};
+  const NEW_ZORMELO=[
+    {cls:"New Element",name:"Zormelium-119 (Zm)",sg:23.40,mz:297.12,formula:"Zm-119",domain:"Superheavy Island"},
+    {cls:"Atom",name:"Zormelo-Rydberg Atom (Zm*)",sg:19.85,mz:296.08,formula:"Zm⁰[n=70]",domain:"Quantum Orbitals"},
+    {cls:"Molecule",name:"Di-Zormelide (Zm₂)",sg:24.10,mz:594.24,formula:"Zm₂",domain:"Interstellar Gas"},
+    {cls:"Isotope",name:"Zormelo-Gold-198m",sg:19.38,mz:197.968,formula:"¹⁹⁸ᵐAu-Zm",domain:"Nuclear Isomer"},
+    {cls:"Radical",name:"Zormelo-Peroxyl Radical",sg:1.42,mz:331.11,formula:"ZmO₂•",domain:"Upper Atmosphere"},
+    {cls:"Ion",name:"Zormelium Tetravalent Ion",sg:23.38,mz:74.28,formula:"Zm⁴⁺",domain:"Solar Corona"},
+    {cls:"Mineral",name:"Zormelonite-70 Crystal",sg:5.84,mz:389.20,formula:"ZmSiO₄",domain:"Deep Craton"},
+    {cls:"Hydrocarbon",name:"Zormelane Aromatic Ring",sg:0.91,mz:178.23,formula:"C₁₄H₁₀-Zm",domain:"Exoplanet Haze"},
+    {cls:"Compound",name:"Zormelo-Titanate Lattice",sg:6.45,mz:393.01,formula:"ZmTiO₃",domain:"Superconductor"}
+  ];
+  const EXISTING_DB=[
+    {cls:"New Element",name:"Gold Reference (Au-79)",sg:19.32,mz:196.967,formula:"Au",pGrp:"METAL"},
+    {cls:"Atom",name:"Hydrogen Ground Atom (H-1)",sg:0.00009,mz:1.008,formula:"H",pGrp:"NONMETAL"},
+    {cls:"Molecule",name:"Water Vapor (H₂O)",sg:1.00,mz:18.015,formula:"H₂O",pGrp:"NONMETAL"},
+    {cls:"Isotope",name:"Helium-3 Solar Isotope",sg:0.00014,mz:3.016,formula:"³He",pGrp:"NOBLE"},
+    {cls:"Radical",name:"Hydroxyl Atmospheric Radical",sg:0.0011,mz:17.007,formula:"•OH",pGrp:"NONMETAL"},
+    {cls:"Ion",name:"Hydronium Cation",sg:1.01,mz:19.023,formula:"H₃O⁺",pGrp:"ALKALI"},
+    {cls:"Mineral",name:"Volta Basin Quartz",sg:2.65,mz:60.084,formula:"SiO₂",pGrp:"METALLOID"},
+    {cls:"Hydrocarbon",name:"Methane Planetary Gas",sg:0.00066,mz:16.043,formula:"CH₄",pGrp:"NONMETAL"},
+    {cls:"Compound",name:"Carbon Dioxide (CO₂)",sg:0.00184,mz:44.010,formula:"CO₂",pGrp:"NONMETAL"}
+  ];
+
+  let taxCycle=0;
+  window.zumsRenderResearchGradeCard=function(){
+    const led=document.getElementById("zumsLedger")||document.querySelector("[id*='Ledger']");
+    if(!led)return;
+    taxCycle++;
+    const newIdx=(taxCycle-1)%NEW_ZORMELO.length;
+    const rows=NEW_ZORMELO.map((nz,i)=>{
+      const isNew=(i===newIdx || i===(newIdx+4)%NEW_ZORMELO.length);
+      const item=isNew?nz:EXISTING_DB[i];
+      const col=isNew?"#38bdf8":(PERIODIC_COLORS[item.pGrp]||"#34d399");
+      const badge=isNew?`<span class="zml-new-disc">🔵 ${item.name}</span> <span style="background:#0284c7;color:#fff;font-size:7px;padding:1px 4px;border-radius:4px;font-weight:900;">NEW</span>`:`<span style="color:${col};font-weight:800;">● ${item.name}</span>`;
+      return {cls:item.cls,badge,sg:item.sg,mz:item.mz,formula:item.formula,col,isNew};
+    });
+    const iso=new Date().toISOString();
+    const cid="zumsTaxCv_"+taxCycle;
+    const card=document.createElement("div");
+    card.style.cssText="background:#090d16;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
+    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+        <span style="font-size:8.5px;font-weight:900;color:#38bdf8;">♾️ UNIVERSE TAXONOMY SCAN #${taxCycle} (9 CLASSES)</span>
+        <span style="background:#065f46;color:#6ee7b7;font-size:8px;font-weight:900;padding:2px 6px;border-radius:999px;">7(6.85+3.15)=70</span>
+      </div>
+      <div style="font-size:7.5px;color:#94a3b8;margin-bottom:5px;">UTC: ${iso} • 🔵 Pulsating Blue = New Zormelo Discovery • ● Periodic Group Color = Existing Ref</div>
+      <table style="width:100%;border-collapse:collapse;font-size:7.8px;margin-bottom:6px;background:#020617;">
+        <thead><tr style="background:#0f172a;color:#eab308;text-align:left;"><th style="padding:3.5px;border:1px solid #1e293b;">Class</th><th style="padding:3.5px;border:1px solid #1e293b;">Species / Discovery</th><th style="padding:3.5px;border:1px solid #1e293b;">S.G.</th><th style="padding:3.5px;border:1px solid #1e293b;">m/z (Da)</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr><td style="padding:3.5px;border:1px solid #1e293b;color:#cbd5e1;font-weight:800;">${r.cls}</td><td style="padding:3.5px;border:1px solid #1e293b;">${r.badge}</td><td style="padding:3.5px;border:1px solid #1e293b;">${r.sg}</td><td style="padding:3.5px;border:1px solid #1e293b;">${r.mz}</td></tr>`).join("")}</tbody>
+      </table>
+      <canvas id="${cid}" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"></canvas>`;
+    led.prepend(card);
+    const cv=document.getElementById(cid);
+    if(cv){
+      const x=cv.getContext("2d"),w=cv.width=320,h=cv.height=96;
+      x.fillStyle="#020617";x.fillRect(0,0,w,h);
+      x.fillStyle="#94a3b8";x.font="bold 7.5px sans-serif";
+      x.fillText("9-Class m/z Spectrum (Blue = New Zormelo • Periodic Colors = Existing)",8,11);
+      rows.forEach((r,i)=>{
+        const bx=12+i*33,bh=Math.max(12,Math.min(66,Math.round((Math.log10(r.mz+1.2)/2.8)*66)));
+        x.fillStyle=r.col;x.fillRect(bx,82-bh,22,bh);
+        if(r.isNew){x.strokeStyle="#e0f2fe";x.lineWidth=1.5;x.strokeRect(bx-1,81-bh,24,bh+2);}
+        x.fillStyle="#e2e8f0";x.font="7px sans-serif";x.fillText(r.cls.slice(0,4),bx,92);
+      });
+    }
+  };
+})();
