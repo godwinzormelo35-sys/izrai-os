@@ -14,7 +14,7 @@
   const QUICK_KEYS=[["C4 Do",261.63],["D4 Re",293.66],["E4 Mi",329.63],["F4 Fa",349.23],["G4 So",392.00],["A4 La",440.00],["B4 Ti",493.88],["C5 Do",523.25]];
 
   let activeTube=1,tubesOn=true,calabashOn=true,chordsOn=false,echoOn=true,curInst="ORGAN",scene="Volta Lake Sunset (South Dayi)";
-  let bank=0,activeMatKey=0,keyCount=200,bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[],lastAudUrl="",lastVidUrl="";
+  const INST_DEF_KEYS={ORGAN:61,TRUMPET:24,GUITAR:36,"BRASS BAND":48,KORA:21,HARP:47,FLUTE:24,SAX:32,CHOIR:36,VIOLIN:32,GYIL:18,DRUM:12,GONG:10};const savedKeys=JSON.parse(localStorage.getItem("UPM_INST_KEYS")||"{}");let bank=0,activeMatKey=0,keyCount=savedKeys.ORGAN||61,bpm=116,rhy="Borborbor",step=0,beatT=null,actx=null,dest=null,rec=null,chunks=[],micOn=false,micStream=null,micAnalyser=null,micData=null,vStream=null,vRec=null,vChunks=[],lastAudUrl="",lastVidUrl="";
   let trkOn={g:true,r:true,b:true},seq=JSON.parse(JSON.stringify(RHYTHMS.Borborbor));
   window.visRAF=null;
 
@@ -173,7 +173,7 @@
 
       <div style="background:rgba(15,23,42,0.88);border:1.5px solid #eab308;border-radius:10px;padding:9px;margin:0 8px 8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span style="font-size:9.5px;font-weight:900;color:#eab308;">2. STUDIO KEYS (<input type="number" min="1" max="200" value="${keyCount}" onchange="window.zmlSetKeyCount(+this.value)" style="width:44px;background:#020617;color:#fcd116;border:1px solid #eab308;border-radius:4px;padding:1px 3px;font-size:9px;font-weight:900;text-align:center;"> KEYS)</span>
+          <span style="font-size:9.5px;font-weight:900;color:#eab308;">2. ${curInst} (<input type="number" min="1" max="200" value="${keyCount}" onchange="window.zmlSetKeyCount(+this.value)" style="width:44px;background:#020617;color:#fcd116;border:1px solid #eab308;border-radius:4px;padding:1px 3px;font-size:9px;font-weight:900;text-align:center;"> KEYS)</span>
           <button type="button" onclick="window.upmSweepBank()" style="background:#eab308;color:#050912;border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">⚡ SWEEP ${slice.length}</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:6px;">
@@ -290,8 +290,8 @@
   window.zmlTogEcho=()=>{echoOn=!echoOn;window.renderTubeConsole();};
   window.zmlTogChords=()=>{chordsOn=!chordsOn;window.renderTubeConsole();};
   window.zmlSetScene=v=>{scene=v;window.renderTubeConsole();};
-  window.zmlSetInst=v=>{curInst=v;};
-  window.zmlSetBank=b=>{bank=b;window.renderTubeConsole();};window.zmlSetKeyCount=n=>{keyCount=Math.max(1,Math.min(200,Math.floor(n)||12));bank=0;window.renderTubeConsole();};
+  window.zmlSetInst=v=>{curInst=v;keyCount=savedKeys[v]||INST_DEF_KEYS[v]||24;bank=0;window.renderTubeConsole();};
+  window.zmlSetBank=b=>{bank=b;window.renderTubeConsole();};window.zmlSetKeyCount=n=>{keyCount=Math.max(1,Math.min(200,Math.floor(n)||12));savedKeys[curInst]=keyCount;try{localStorage.setItem("UPM_INST_KEYS",JSON.stringify(savedKeys));}catch(e){}bank=0;window.renderTubeConsole();};
   window.zmlTuneKey=(p,v)=>{if(MAT_KEYS[activeMatKey])MAT_KEYS[activeMatKey][p]=v;window.renderTubeConsole();};
   window.zmlSetRhy=r=>{rhy=r;seq=JSON.parse(JSON.stringify(RHYTHMS[r]));window.renderTubeConsole();};
   window.zmlSetBpm=v=>{bpm=v;if(beatT){window.upmStopBeat();window.upmPlayBeat();}window.renderTubeConsole();};
