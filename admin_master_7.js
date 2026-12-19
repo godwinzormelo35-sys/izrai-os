@@ -204,3 +204,30 @@ window.zmlVerifyPinHash = function(s){ if(!s) return false; let h=2166136261; fo
   }
   setInterval(()=>{ if(sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1") renderAdminStageCtrl(); },500);
 })();
+
+/* === SOVEREIGN ADMIN PASSKEY (ZML70GH) UNIVERSAL ACCESS ACROSS ALL AREAS (0B DISK) === */
+(function(){
+  const HUBS=[
+    ["ZUMS","zums"],["Music Studio","tube"],["World","world"],["TV/Radio","tvradio"],
+    ["Culture","culture"],["Search","search"],["Softwords","softwords"],["Lens","lens"],
+    ["Pulse","pulse"],["Direct","direct"],["StreamTalk","talk"],["Vault","vault"]
+  ];
+  window.zmlIsAdmin=function(){ return sessionStorage.getItem("ZML_INVENTOR_AUTH")==="1"; };
+  setInterval(()=>{
+    if(!window.zmlIsAdmin()) return;
+    localStorage.setItem("ZML_PRO_UNLOCKED","1");
+    localStorage.setItem("ZML_VIP_ACTIVE","1");
+    const scr=document.getElementById("activeScreen");
+    if(!scr || (!scr.innerHTML.includes("ZML70GH") && !scr.innerHTML.includes("SOVEREIGN") && !scr.innerHTML.includes("ADMIN"))) return;
+    let bar=document.getElementById("zmlAdminAllAreasBox");
+    if(!bar){
+      bar=document.createElement("div");bar.id="zmlAdminAllAreasBox";
+      bar.style.cssText="background:#090d16;border:1.5px solid #34d399;border-radius:10px;padding:9px;margin-top:8px;color:#f8fafc;font-family:sans-serif;";
+      scr.appendChild(bar);
+    }
+    bar.innerHTML=`<div style="font-size:10px;font-weight:900;color:#34d399;margin-bottom:5px;">🛡️ INVENTOR PASSKEY ACTIVE • FULL ACCESS TO ALL 15 AREAS</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+        ${HUBS.map(h=>`<button type="button" onclick="if(window.openScreen)openScreen('${h[1]}');" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:6px 2px;font-size:8.5px;font-weight:900;">${h[0]}</button>`).join("")}
+      </div>`;
+  },500);
+})();
