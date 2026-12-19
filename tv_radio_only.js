@@ -41,25 +41,25 @@
     const scr=document.getElementById("activeScreen");if(!scr)return;scr.style.display="block";
     const list=CHS.map((x,i)=>Object.assign({},x,{i})).filter(x=>(flt==="ALL"||x.c===flt)&&(!q||x.name.toLowerCase().includes(q.toLowerCase())));
     scr.innerHTML=`<div style="min-height:92vh;background:#050912;color:#f8fafc;font-family:sans-serif;padding:10px;border-radius:12px;border:1.5px solid #38bdf8;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:7px;">
         <div><div style="font-size:13px;font-weight:900;color:#38bdf8;">📺 ZORMELO UNIVERSAL TV &amp; RADIO NETWORK</div><div style="font-size:8.5px;color:#34d399;">Full HLS &amp; FM Live Streams • 7(6.85+3.15)=70 • 0B Disk</div></div>
-        <button type="button" onclick="if(hls){try{hls.destroy();}catch(e){}hls=null;}if(window.goHome)goHome();" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
+        <button type="button" onclick="if(hls){try{hls.destroy();}catch(e){}hls=null;}if(window.goHome)goHome();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:800;">◀ Back</button>
       </div>
       <div id="zmlTvBanner" style="font-size:9.5px;color:#eab308;margin-bottom:5px;">Select any TV/Radio station below or paste a live .m3u8 / .mp3 URL:</div>
       <video id="zmlTvVid" controls playsinline style="object-fit:cover;width:100%;aspect-ratio:16/9;background:#000;border-radius:9px;border:1px solid #334155;margin-bottom:7px;display:block;"></video>
       <div style="display:grid;grid-template-columns:1fr auto;gap:5px;margin-bottom:6px;">
         <input id="zmlCustomStreamIn" placeholder="Paste live .m3u8 / .mp3 stream URL..." style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:10px;">
-        <button type="button" onclick="window.zmlTuneCustomStream()" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 11px;font-size:9.5px;font-weight:900;">▶ Tune</button>
+        <button type="button" onclick="window.zmlTuneCustomStream()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 11px;font-size:9.5px;font-weight:900;">▶ Tune</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:5px;margin-bottom:7px;">
         <input value="${q}" oninput="q=this.value;window.renderTvRadio();" placeholder="Filter stations (GH, NG, GB, US, QA)..." style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:10px;">
-        <button type="button" onclick="flt='ALL';q='';window.renderTvRadio();" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:7px;padding:7px 10px;font-size:9.5px;font-weight:800;">🌐 Load All</button>
+        <button type="button" onclick="flt='ALL';q='';window.renderTvRadio();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:7px;padding:7px 10px;font-size:9.5px;font-weight:800;">🌐 Load All</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px;">
-        ${["GH","NG","GB","US","QA","ALL"].map(c=>`<button type="button" onclick="flt='${c}';window.renderTvRadio();" style="background:${flt===c?'#0284c7':'#1e293b'};color:#fff;border:1px solid #334155;border-radius:6px;padding:6px 0;font-size:9.5px;font-weight:900;">${c}</button>`).join("")}
+        ${["GH","NG","GB","US","QA","ALL"].map(c=>`<button type="button" onclick="flt='${c}';window.renderTvRadio();" style="min-width:0;box-sizing:border-box;background:${flt===c?'#0284c7':'#1e293b'};color:#fff;border:1px solid #334155;border-radius:6px;padding:6px 0;font-size:9.5px;font-weight:900;">${c}</button>`).join("")}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        ${list.map(s=>`<button type="button" onclick="window.zmlPlayStation(${s.i})" style="background:${s.t==='RADIO'?'#064e3b':'#0f172a'};color:#fff;border:1px solid ${cur===s.i?'#eab308':'#1e293b'};border-radius:8px;padding:9px;text-align:left;"><div style="font-size:11px;font-weight:900;">${s.t==='RADIO'?'📻':'📺'} ${s.name}</div><div style="font-size:8.5px;color:#34d399;margin-top:2px;">${s.c} • ${s.t} • Z_f=${s.zf}</div></button>`).join("")}
+        ${list.map(s=>`<button type="button" onclick="window.zmlPlayStation(${s.i})" style="min-width:0;box-sizing:border-box;background:${s.t==='RADIO'?'#064e3b':'#0f172a'};color:#fff;border:1px solid ${cur===s.i?'#eab308':'#1e293b'};border-radius:8px;padding:9px;text-align:left;"><div style="font-size:11px;font-weight:900;">${s.t==='RADIO'?'📻':'📺'} ${s.name}</div><div style="font-size:8.5px;color:#34d399;margin-top:2px;">${s.c} • ${s.t} • Z_f=${s.zf}</div></button>`).join("")}
       </div>
     </div>`;
   };
