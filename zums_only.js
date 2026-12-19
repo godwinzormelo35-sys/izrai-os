@@ -63,7 +63,7 @@
     }
     const estGhs = estUsd * 15.2, estEur = estUsd * 0.92;
     lastAssayReport = `ZUMS CERTIFIED S.G. & FINANCIAL ASSAY\nOrigin: 🇬🇭 Accra, Republic of Ghana | ${new Date().toISOString()}\nMaterial: ${mat} | Air: ${wAir.toFixed(2)}g | Water: ${wWat.toFixed(2)}g | S.G.: ${sg.toFixed(3)} g/cm³\n${label.replace(/<[^>]+>/g, "")}\nValuation: $${estUsd.toFixed(2)} USD | GHS ${estGhs.toFixed(2)} | EUR €${estEur.toFixed(2)}\nConstant K=${K} (${INVARIANT}) • 0B Server Disk`;
-    out.innerHTML = `<div style="background:#020617;border:1px solid #10b981;border-radius:8px;padding:7px;margin-top:4px;"><div style="color:#fbbf24;font-weight:900;">S.G. = ${sg.toFixed(3)} g/cm³ • ${label}</div><div style="color:#34d399;font-weight:800;margin-top:2px;">💰 $${estUsd.toFixed(2)} USD • GHS ${estGhs.toFixed(2)} • €${estEur.toFixed(2)} EUR</div><button type="button" onclick="window.zumsExportAssayToSoftwords()" style="margin-top:5px;width:100%;background:#1e1b4b;color:#e9d5ff;border:1px solid #a855f7;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">📄 Send Certified Assay Report to Softwords Pro</button></div>`;
+    out.innerHTML = `<div style="background:#020617;border:1px solid #10b981;border-radius:8px;padding:7px;margin-top:4px;"><div style="color:#fbbf24;font-weight:900;">S.G. = ${sg.toFixed(3)} g/cm³ • ${label}</div><div style="color:#34d399;font-weight:800;margin-top:2px;">💰 $${estUsd.toFixed(2)} USD • GHS ${estGhs.toFixed(2)} • €${estEur.toFixed(2)} EUR</div><button type="button" onclick="window.zumsExportAssayToSoftwords()" style="min-width:0;box-sizing:border-box;margin-top:5px;width:100%;background:#1e1b4b;color:#e9d5ff;border:1px solid #a855f7;border-radius:6px;padding:5px;font-size:10px;font-weight:800;">📄 Send Certified Assay Report to Softwords Pro</button></div>`;
   };
 
   window.zumsExportAssayToSoftwords = function () {
@@ -93,10 +93,10 @@
   window.renderZumsStandalone = function () {
     const scr = document.getElementById("activeScreen");
     if (!scr) return;
-    scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
-      <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; Accra</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
-      <div style="background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#fbbf24;">💰 FINANCIAL &amp; S.G. MINERAL ASSAY</span><select id="zumsMatType" style="background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="GOLD">24K Gold (19.32)</option><option value="SILVER">Pure Silver (10.49)</option><option value="QUARTZ">Volta Quartz (2.65)</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:5px;"><input id="zumsWair" type="number" step="0.01" placeholder="Air Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><input id="zumsWwat" type="number" step="0.01" placeholder="Water Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><button type="button" onclick="window.zmlCalcSgGold()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;">Assay</button></div><div id="zumsSgResult" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Enter dry air weight &amp; submerged water weight for instant GHS/USD/EUR valuation.</div><button type="button" onclick="if(window.zmlSearchCheckout)window.zmlSearchCheckout('MINING')" style="width:100%;background:#1e1b4b;color:#fbbf24;border:1px solid #eab308;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">💎 Unlock Commercial Mining Suite ($1,000 / GHS 15,000)</button></div>
-      <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; Live STEM →</button>`;
+    scr.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
+      <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; Accra</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="min-width:0;box-sizing:border-box;background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
+      <div style="background:#090d16;border:1.5px solid #eab308;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#fbbf24;">💰 FINANCIAL &amp; S.G. MINERAL ASSAY</span><select id="zumsMatType" style="background:#020617;color:#34d399;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="GOLD">24K Gold (19.32)</option><option value="SILVER">Pure Silver (10.49)</option><option value="QUARTZ">Volta Quartz (2.65)</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:5px;"><input id="zumsWair" type="number" step="0.01" placeholder="Air Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><input id="zumsWwat" type="number" step="0.01" placeholder="Water Wt (g)" style="background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;"><button type="button" onclick="window.zmlCalcSgGold()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;">Assay</button></div><div id="zumsSgResult" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Enter dry air weight &amp; submerged water weight for instant GHS/USD/EUR valuation.</div><button type="button" onclick="if(window.zmlSearchCheckout)window.zmlSearchCheckout('MINING')" style="min-width:0;box-sizing:border-box;width:100%;background:#1e1b4b;color:#fbbf24;border:1px solid #eab308;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">💎 Unlock Commercial Mining Suite ($1,000 / GHS 15,000)</button></div>
+      <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="min-width:0;box-sizing:border-box;width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; Live STEM →</button>`;
   };
   const origOpen = window.openScreen;
   if (typeof origOpen === "function") {
@@ -116,7 +116,7 @@
     const tile = document.createElement("div");
     tile.id = "zmlStandaloneZumsTile";
     tile.onclick = function () { if (window.openScreen) window.openScreen("zums"); };
-    tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:11px 12px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;";
+    tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:11px 12px;margin:6px 0;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;";
     tile.innerHTML = `<div><div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div><div style="font-size:10px;color:#38bdf8;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Global Student Launch (Dec 17, 2026)</div></div><span style="background:#eab308;color:#0f172a;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:900;">Launch</span>`;
     home.prepend(tile);
   }, 500);
@@ -152,7 +152,7 @@
     }
     box.innerHTML = zumsResultsHistory.map(r => `
       <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:7px 8px;margin-bottom:5px;">
-        <div style="display:flex;justify-content:space-between;font-size:9px;color:#38bdf8;margin-bottom:2px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;font-size:9px;color:#38bdf8;margin-bottom:2px;">
           <b>[${r.category}]</b><span>${r.ts}</span>
         </div>
         <div style="font-size:11px;font-weight:800;color:#fbbf24;margin-bottom:2px;">${r.title}</div>
@@ -213,9 +213,9 @@
       panel.id = "zumsResultsPanel";
       panel.style.cssText = "background:#090d16;border:1.5px solid #10b981;border-radius:11px;padding:10px;margin-top:8px;";
       panel.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <b style="font-size:11px;color:#34d399;">📊 ZUMS LIVE RESULTS &amp; LEDGER DISPLAY (K=10)</b>
-          <button type="button" onclick="window.zumsExportAllResultsToSoftwords()" style="background:#10b981;color:#042f2e;border:none;border-radius:6px;padding:4px 8px;font-size:9.5px;font-weight:900;">📄 Export All</button>
+          <button type="button" onclick="window.zumsExportAllResultsToSoftwords()" style="min-width:0;box-sizing:border-box;background:#10b981;color:#042f2e;border:none;border-radius:6px;padding:4px 8px;font-size:9.5px;font-weight:900;">📄 Export All</button>
         </div>
         <div id="zumsUnifiedResultsBox"></div>
       `;
@@ -273,7 +273,7 @@
       const box = document.createElement("div");
       box.id = "zumsAutoResearchBox";
       box.style.cssText = "background:#090d16;border:1.5px solid #a855f7;border-radius:11px;padding:10px;margin-top:8px;";
-      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><b style="font-size:11px;color:#e9d5ff;">🔬 AUTONOMOUS RESEARCH ENGINE (SHA-256 • K=10)</b><label style="font-size:9.5px;color:#34d399;font-weight:800;"><input id="zumsAutoVoiceChk" type="checkbox" checked> Voice</label></div><input id="zumsResearchTopicIn" type="text" placeholder="Enter research frontier (e.g., Non-Mercury Gold Refining)..." style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;margin-bottom:6px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zumsRunAutonomousCycle()" style="background:#7e22ce;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;">⚡ Run Single Cycle</button><button id="zumsAutoLoopBtn" type="button" onclick="window.zumsToggleAutonomousLoop()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;">🤖 Start Autonomous Loop</button></div>`;
+      box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;"><b style="font-size:11px;color:#e9d5ff;">🔬 AUTONOMOUS RESEARCH ENGINE (SHA-256 • K=10)</b><label style="font-size:9.5px;color:#34d399;font-weight:800;"><input id="zumsAutoVoiceChk" type="checkbox" checked> Voice</label></div><input id="zumsResearchTopicIn" type="text" placeholder="Enter research frontier (e.g., Non-Mercury Gold Refining)..." style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;margin-bottom:6px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zumsRunAutonomousCycle()" style="min-width:0;box-sizing:border-box;background:#7e22ce;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;">⚡ Run Single Cycle</button><button id="zumsAutoLoopBtn" type="button" onclick="window.zumsToggleAutonomousLoop()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:10.5px;font-weight:900;">🤖 Start Autonomous Loop</button></div>`;
       if (resPanel && resPanel.parentElement) ((resPanel)&&(resPanel).parentNode?(resPanel).parentNode.insertBefore(box,resPanel):(resPanel.parentElement).appendChild(box));
       else scr.appendChild(box);
     };
@@ -343,15 +343,15 @@
       const cleanTitle = r.title.replace(/\s*\[SHA-256:[^\]]+\]/, "");
       return `
       <div style="background:linear-gradient(180deg,#020617,#090d16);border:1px solid #334155;border-left:3px solid #eab308;border-radius:9px;padding:9px;margin-bottom:7px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:#38bdf8;margin-bottom:3px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;font-size:8.5px;color:#38bdf8;margin-bottom:3px;">
           <span><b>${r.category}</b> • ISO 80000 / 8601</span>
           <span style="background:#064e3b;color:#34d399;padding:1px 6px;border-radius:999px;font-weight:800;">Confidence ${conf}%</span>
         </div>
         <div style="font-size:11.5px;font-weight:900;color:#fbbf24;margin-bottom:3px;">${cleanTitle}</div>
         <div style="font-size:10.5px;color:#e2e8f0;line-height:1.45;margin-bottom:5px;">${r.detail}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1e293b;padding-top:4px;font-size:8.5px;color:#94a3b8;font-family:monospace;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;border-top:1px solid #1e293b;padding-top:4px;font-size:8.5px;color:#94a3b8;font-family:monospace;">
           <span>SHA-256: ${digest} • ${r.ts}</span>
-          <button type="button" onclick="window.zumsCopyCitation('${cleanTitle.replace(/'/g, "")}','${r.ts}','${digest}')" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:5px;padding:2px 6px;font-size:8.5px;font-weight:800;">Cite</button>
+          <button type="button" onclick="window.zumsCopyCitation('${cleanTitle.replace(/'/g, "")}','${r.ts}','${digest}')" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:5px;padding:2px 6px;font-size:8.5px;font-weight:800;">Cite</button>
         </div>
       </div>`;
     }).join("");
@@ -438,16 +438,16 @@
       const graphBlock = window.zumsBuildAutonomousGraph(r, i);
       return `
       <div style="background:linear-gradient(180deg,#020617,#090d16);border:1px solid #334155;border-left:3px solid #eab308;border-radius:9px;padding:9px;margin-bottom:7px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:#38bdf8;margin-bottom:3px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;font-size:8.5px;color:#38bdf8;margin-bottom:3px;">
           <span><b>${r.category}</b> • ISO 80000 / 8601</span>
           <span style="background:#064e3b;color:#34d399;padding:1px 6px;border-radius:999px;font-weight:800;">Confidence ${conf}%</span>
         </div>
         <div style="font-size:11.5px;font-weight:900;color:#fbbf24;margin-bottom:3px;">${cleanTitle}</div>
         <div style="font-size:10.5px;color:#e2e8f0;line-height:1.45;margin-bottom:4px;">${r.detail}</div>
         ${graphBlock}
-        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1e293b;padding-top:4px;font-size:8.5px;color:#94a3b8;font-family:monospace;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;border-top:1px solid #1e293b;padding-top:4px;font-size:8.5px;color:#94a3b8;font-family:monospace;">
           <span>SHA-256: ${digest} • ${r.ts}</span>
-          <button type="button" onclick="window.zumsCopyCitation('${cleanTitle.replace(/'/g, "")}','${r.ts}','${digest}')" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:5px;padding:2px 6px;font-size:8.5px;font-weight:800;">Cite</button>
+          <button type="button" onclick="window.zumsCopyCitation('${cleanTitle.replace(/'/g, "")}','${r.ts}','${digest}')" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:5px;padding:2px 6px;font-size:8.5px;font-weight:800;">Cite</button>
         </div>
       </div>`;
     }).join("");
@@ -469,7 +469,7 @@
       if (typeof window.openScreen === "function") window.openScreen("zums");
       else if (typeof window.renderZumsStandalone === "function") window.renderZumsStandalone();
     };
-    tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:12px;margin-bottom:4px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
+    tile.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:12px;padding:12px;margin-bottom:4px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:8px;";
     tile.innerHTML = `<div>
       <div style="font-size:13px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
       <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026</div>
@@ -517,7 +517,7 @@
         if (typeof window.renderZumsStandalone === "function") window.renderZumsStandalone();
       }
     };
-    card.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:14px;padding:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;";
+    card.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#090d16,#1e1b4b);border:1.5px solid #eab308;border-radius:14px;padding:13px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:8px;";
     card.innerHTML = `<div>
       <div style="font-size:13.5px;font-weight:900;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</div>
       <div style="font-size:10px;color:#38bdf8;margin-top:2px;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 17, 2026</div>
@@ -566,14 +566,14 @@
       box.id = "zumsMzBox";
       box.style.cssText = "background:#090d16;border:1.5px solid #34d399;border-radius:11px;padding:10px;margin-bottom:8px;";
       box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;">
           <span style="font-size:11px;font-weight:900;color:#34d399;">⚛️ LIVE m/z ION MASS SPECTROMETER TELEMETRY</span>
           <select id="zumsMzSel" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;">
             ${IONS.map((x,i)=>`<option value="${i}">${x.sym}</option>`).join("")}
           </select>
         </div>
         <div id="zumsMzTelemetry" style="font-size:10.5px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Select an ion specimen and tap Run m/z Scan for live Da/e peaks & telemetry.</div>
-        <button type="button" onclick="window.zmlRunMzScan()" style="width:100%;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;">⚡ Run Live m/z Ion Spectrum Scan</button>
+        <button type="button" onclick="window.zmlRunMzScan()" style="min-width:0;box-sizing:border-box;width:100%;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:900;font-size:10.5px;">⚡ Run Live m/z Ion Spectrum Scan</button>
       `;
       const anchor = document.getElementById("zumsLaunchProclamation") || scr.firstElementChild;
       if(anchor && anchor.nextSibling) if(anchor && anchor.parentNode) ((anchor.nextSibling)&&(anchor.nextSibling).parentNode?(anchor.nextSibling).parentNode.insertBefore(box,anchor.nextSibling):(anchor.parentNode).appendChild(box)); else scr.appendChild(box);
@@ -622,7 +622,7 @@
     `;
 
     list.innerHTML = items.map(x=>`
-      <div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;">
         <div>
           <div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div>
           <div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> • Rel. Intensity: <b>${x.int}%</b> • ${x.iso}</div>
@@ -651,13 +651,13 @@
       box.id = "zumsSpaceBox";
       box.style.cssText = "background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;";
       box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:6px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:5px;margin-bottom:6px;">
           <span style="font-size:10.5px;font-weight:900;color:#38bdf8;">🔭 SPACE & MATTER SCANNER</span>
           <select id="zumsSpaceCat" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:4px 6px;font-size:10px;font-weight:800;">
             ${CLASSES.map((c,i)=>`<option value="${i}">${c[1]}</option>`).join("")}
           </select>
         </div>
-        <button type="button" onclick="window.zmlRunSpaceScan()" style="width:100%;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:none;border-radius:7px;padding:8px;font-weight:900;font-size:10.5px;margin-bottom:6px;">🚀 Scan Space Matter & Detect New Discoveries</button>
+        <button type="button" onclick="window.zmlRunSpaceScan()" style="min-width:0;box-sizing:border-box;width:100%;background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;border:none;border-radius:7px;padding:8px;font-weight:900;font-size:10.5px;margin-bottom:6px;">🚀 Scan Space Matter & Detect New Discoveries</button>
         <div id="zumsSpaceChart"></div>
         <div id="zumsSpaceList"></div>
       `;
@@ -693,7 +693,7 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS ATMOSPHERIC m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">m/z (Da/e) - Blue = New Discovery (Engineer Godwin Zormelo)</text></svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const newDisc = items.find(x=>x.isNew);
       if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW ATMOSPHERIC DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Inventor: Engineer Godwin Zormelo`);
     };
@@ -715,7 +715,7 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS WHOLE-EARTH m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Planetary m/z (Da/e) - Blue = New Discovery (Engineer Godwin Zormelo)</text></svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const newDisc = items.find(x=>x.isNew);
       if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Inventor: Engineer Godwin Zormelo`);
     };
@@ -766,7 +766,7 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS EARTH m/z SPECTRUM - ${label}</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const nd = items.find(x=>x.isNew);
       if(nd && window.zumsLogResult) window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Engineer Godwin Zormelo`, `Layer: ${label} | Base Peak: ${nd.mz} Da/e`);
     };
@@ -810,9 +810,9 @@
     solver.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
     solver.innerHTML = `
       <div style="font-size:9.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">🔬 CUSTOM UNKNOWN m/z PEAK ANALYZER (Da/e)</div>
-      <div style="display:flex;gap:5px;margin-bottom:5px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:5px;margin-bottom:5px;">
         <input id="zumsCustomMzIn" type="number" step="0.0001" placeholder="Enter m/z (e.g. 347.8210)" style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
-        <button type="button" onclick="window.zmlAnalyzeCustomMz()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Analyze Peak</button>
+        <button type="button" onclick="window.zmlAnalyzeCustomMz()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Analyze Peak</button>
       </div>
       <div id="zumsCustomMzOut"></div>
     `;
@@ -828,7 +828,7 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.12;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#fbbf24"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${x.isNew?4.5:3}"/><circle cx="${cx}" cy="${y}" r="${x.isNew?4:2.5}" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7.5" font-weight="bold" text-anchor="middle">${x.mz}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS COSMIC m/z SPECTRUM - ${label}</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
-      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
+      list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b></div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const nd = items.find(x=>x.isNew);
       if(nd && window.zumsLogResult) window.zumsLogResult(`NEW COSMIC DISCOVERY (${key})`, `${nd.n} (${nd.mz} m/z) - Engineer Godwin Zormelo`, `Domain: ${label} | Base Peak: ${nd.mz} Da/e`);
     };
@@ -871,7 +871,7 @@
     hub.id = "zumsRadarHub";
     hub.style.cssText = "background:#050912;border:1.5px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
     hub.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:10.5px;font-weight:900;color:#38bdf8;">📡 LIVE EARTH • ATMOSPHERE • SPACE EARLY WARNING RADAR</span>
         <span style="font-size:8.5px;color:#34d399;font-weight:800;">0B DISK • K=10</span>
       </div>
@@ -967,8 +967,8 @@
     bar.id = "zumsBcastBar";
     bar.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;";
     bar.innerHTML = `
-      <div style="display:flex;gap:4px;margin-bottom:5px;">
-        <button type="button" onclick="window.zmlToggleZumsBroadcast(this)" style="flex:1;background:#1e293b;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:6px 4px;font-size:9.5px;font-weight:900;">🔇 ON-AIR VOICE: OFF</button>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:4px;margin-bottom:5px;">
+        <button type="button" onclick="window.zmlToggleZumsBroadcast(this)" style="min-width:0;box-sizing:border-box;flex:1;background:#1e293b;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:6px 4px;font-size:9.5px;font-weight:900;">🔇 ON-AIR VOICE: OFF</button>
         <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('zumsLiveBcastTicker').textContent);this.textContent='✅ COPIED!';setTimeout(()=>this.textContent='📤 SHARE DISPATCH',1500);" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 4px;font-size:9.5px;font-weight:900;">📤 SHARE DISPATCH</button>
       </div>
       <div id="zumsLiveBcastTicker" style="font-size:9px;color:#fbbf24;background:#020617;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-family:monospace;">📡 [ZUMS REAL-TIME BROADCAST READY] • Ghana & Global Scientific Relay • 0B Server Disk</div>
@@ -1110,7 +1110,7 @@
     box.innerHTML = hits.map(x=>{
       const kBind = +(x.sg * 70 / 10).toFixed(3); // Bound to 7(6.85+3.15)=70 / K=10
       const zm = +(1.4 * (x.sg * 0.999 * 0.94) * (0.05 / 1.8) * 1.21).toFixed(3);
-      return `<div style="padding:6px 8px;margin-top:4px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      return `<div style="padding:6px 8px;margin-top:4px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;">
         <div>
           <div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n} <span style="font-size:8.5px;color:#fbbf24;">[${x.cat}]</span></div>
           <div style="font-size:9px;color:#34d399;"><b>S.G. = ${x.sg}</b> • m/z = <b>${x.mz}</b> • Constant Bind (7×S.G.) = <b>${kBind}</b> • Z_M = <b>${zm}</b></div>
@@ -1133,9 +1133,9 @@
     p.innerHTML = `
       <div style="font-size:10.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">⚖️ MASTER S.G. DATABASE (118 ELEMENTS, QUARTZ, MINERALS, HYDROCARBONS, ISOTOPES, RADICALS, IONS & COMPOUNDS)</div>
       <div style="font-size:9px;color:#34d399;margin-bottom:6px;">Bound to <b>7(6.85 + 3.15) = 70</b> (K=10) • Primary Marker: <b>Specific Gravity (S.G.)</b> • 0B Disk</div>
-      <div style="display:flex;gap:5px;margin-bottom:5px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:5px;margin-bottom:5px;">
         <input id="zumsSgQuery" type="text" placeholder="Search S.G. (e.g. 2.65, 19.32), Quartz, Gold, U, CH4..." style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
-        <button type="button" onclick="window.zmlSearchSgDb()" style="background:#d97706;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Scan S.G.</button>
+        <button type="button" onclick="window.zmlSearchSgDb()" style="min-width:0;box-sizing:border-box;background:#d97706;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Scan S.G.</button>
       </div>
       <div id="zumsSgDbOut"></div>
     `;
@@ -1178,9 +1178,9 @@
     box.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
     box.innerHTML = `
       <div style="font-size:9.5px;font-weight:900;color:#38bdf8;margin-bottom:4px;">🧪 FIELD SAMPLE UNKNOWN S.G. SOLVER (BIND TO 7(6.85+3.15)=70)</div>
-      <div style="display:flex;gap:5px;margin-bottom:5px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:5px;margin-bottom:5px;">
         <input id="zumsUnknownSgIn" type="number" step="0.001" placeholder="Enter Measured S.G. (e.g. 2.65 or 15.72)" style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
-        <button type="button" onclick="window.zmlSolveUnknownSg()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Identify S.G.</button>
+        <button type="button" onclick="window.zmlSolveUnknownSg()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Identify S.G.</button>
       </div>
       <div id="zumsUnknownSgOut"></div>
     `;
@@ -1247,9 +1247,9 @@
     box.id = "zumsOptCertBox";
     box.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;";
     box.innerHTML = `
-      <div style="display:flex;gap:5px;margin-bottom:5px;">
-        <button type="button" onclick="window.zmlToggleZumsCam(this)" style="flex:1;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;">📷 Camera Optical S.G. Scan</button>
-        <button type="button" onclick="window.zmlExportZumsCert()" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;">📄 Export Certificate</button>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:5px;margin-bottom:5px;">
+        <button type="button" onclick="window.zmlToggleZumsCam(this)" style="min-width:0;box-sizing:border-box;flex:1;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;">📷 Camera Optical S.G. Scan</button>
+        <button type="button" onclick="window.zmlExportZumsCert()" style="min-width:0;box-sizing:border-box;flex:1;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:7px 4px;font-size:9.5px;font-weight:900;">📄 Export Certificate</button>
       </div>
       <video id="zumsCamVid" autoplay playsinline muted style="display:none;width:100%;max-height:150px;object-fit:cover;border-radius:7px;border:1px solid #38bdf8;margin-bottom:4px;"></video>
       <div id="zumsCamOut" style="font-size:9px;color:#34d399;font-family:monospace;"></div>
@@ -1330,7 +1330,7 @@
       const maxMz = Math.max(...items.map(x=>x.mz)) * 1.1;
       const bars = items.map(x=>{ const cx = 32 + Math.round((x.mz / maxMz) * 265), h = Math.round((x.int / 100) * 68), y = 82 - h, col = x.isNew ? "#38bdf8" : "#f59e0b"; return `<line x1="${cx}" y1="82" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="3.5"/><circle cx="${cx}" cy="${y}" r="3" fill="${col}"/><text x="${cx}" y="${Math.max(10,y-5)}" fill="${col}" font-size="7" font-weight="bold" text-anchor="middle">${Math.round(x.mz)}</text>`; }).join("");
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#fbbf24;margin-bottom:3px;">ZUMS BIO-MARKER & WATER m/z REFERENCE • ALWAYS CONFIRM IN LAB</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #f59e0b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}</svg>`;
-      list.innerHTML = `<div style="padding:5px 7px;margin-top:4px;border-radius:6px;background:#451a03;border:1px solid #f59e0b;color:#fde68a;font-size:9px;font-weight:800;">⚠️ SCREENING REFERENCE ONLY: Any biological or water anomaly MUST be confirmed by a certified microbiology / public health laboratory (GHS / CWSA / WHO).</div>` + items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">Ref m/z: <b>${x.mz} Da/e</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">Attributed to: <b>Engineer Godwin Zormelo</b> • 7(6.85+3.15)=70</div>`:""}</div><span style="background:#92400e;color:#fde68a;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;white-space:nowrap;">CONFIRM IN LAB</span></div>`).join("");
+      list.innerHTML = `<div style="padding:5px 7px;margin-top:4px;border-radius:6px;background:#451a03;border:1px solid #f59e0b;color:#fde68a;font-size:9px;font-weight:800;">⚠️ SCREENING REFERENCE ONLY: Any biological or water anomaly MUST be confirmed by a certified microbiology / public health laboratory (GHS / CWSA / WHO).</div>` + items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">Ref m/z: <b>${x.mz} Da/e</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;">Attributed to: <b>Engineer Godwin Zormelo</b> • 7(6.85+3.15)=70</div>`:""}</div><span style="background:#92400e;color:#fde68a;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;white-space:nowrap;">CONFIRM IN LAB</span></div>`).join("");
       if(window.zumsLogResult) window.zumsLogResult("BIO-WATER SCREENING (CONFIRM IN LAB)", `Global Bio-Marker & Water Scan (${items.length} Refs) - Engineer Godwin Zormelo`, "Mandatory Protocol: Confirm all biological/water anomalies in a certified GHS/WHO laboratory | 7(6.85+3.15)=70");
     };
   }, 900);
@@ -1383,11 +1383,11 @@
     box.innerHTML = `
       <div style="font-size:10px;font-weight:900;color:#e9d5ff;margin-bottom:4px;">🎓 STUDENT COSMIC PHYSICS LAB • 61.4 ORDERS OF MAGNITUDE</div>
       <div style="font-size:8.5px;color:#cbd5e1;margin-bottom:5px;font-family:monospace;">t = d / c | FSPL = 20log10(d) + 20log10(f) - 147.55 | 7(6.85+3.15)=70</div>
-      <div style="display:flex;gap:4px;margin-bottom:5px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;gap:4px;margin-bottom:5px;">
         <select id="zumsStuShellSel" onchange="window.zmlStudentCosmicLesson(false)" style="flex:1;background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9.5px;font-weight:800;">
           ${SHELLS.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join("")}
         </select>
-        <button type="button" onclick="window.zmlStudentCosmicLesson(true)" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">🔊 Explain Physics</button>
+        <button type="button" onclick="window.zmlStudentCosmicLesson(true)" style="min-width:0;box-sizing:border-box;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">🔊 Explain Physics</button>
       </div>
       <div id="zumsStuPhysicsOut" style="font-size:9.5px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;"></div>
     `;
@@ -1432,7 +1432,7 @@
       <div style="font-size:9.5px;font-weight:900;color:#fbbf24;margin-bottom:4px;">📝 STUDENT PHYSICS CHALLENGE (${qIdx+1}/${QUIZ.length} • Score: ${qScore})</div>
       <div style="font-size:10px;color:#f8fafc;margin-bottom:5px;font-weight:700;">${item.q}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-        ${item.opts.map((o,i)=>`<button type="button" onclick="window.zmlAnswerStuQuiz(${i})" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:5px;font-size:9px;font-weight:800;text-align:left;">${o}</button>`).join("")}
+        ${item.opts.map((o,i)=>`<button type="button" onclick="window.zmlAnswerStuQuiz(${i})" style="min-width:0;box-sizing:border-box;background:#0f172a;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:5px;font-size:9px;font-weight:800;text-align:left;">${o}</button>`).join("")}
       </div>
       <div id="zumsStuQuizFb" style="font-size:9px;color:#cbd5e1;margin-top:4px;"></div>
     `;
@@ -1547,20 +1547,20 @@
     pav.id = "zumsScholarPavilion";
     pav.style.cssText = "background:#090d16;border:1.5px solid #10b981;border-radius:11px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
     pav.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:5px;">
         <span style="font-size:10.5px;font-weight:900;color:#34d399;">🏛️ INTERNATIONAL SCHOLARS TOUR & RESEARCH PAVILION</span>
         <span style="background:#064e3b;color:#6ee7b7;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;">🔒 FORMULA LOCKED</span>
       </div>
       <div id="zumsScholarTourOut" style="font-size:9.5px;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;"></div>
       <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:4px;margin-bottom:6px;">
-        <button type="button" onclick="window.zmlScholarTourStep(-1,false)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">◀ Prev Stop</button>
-        <button type="button" onclick="window.zmlScholarTourStep(0,true)" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">🔊 Narrate Stop</button>
-        <button type="button" onclick="window.zmlScholarTourStep(1,false)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">Next Stop ▶</button>
+        <button type="button" onclick="window.zmlScholarTourStep(-1,false)" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">◀ Prev Stop</button>
+        <button type="button" onclick="window.zmlScholarTourStep(0,true)" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">🔊 Narrate Stop</button>
+        <button type="button" onclick="window.zmlScholarTourStep(1,false)" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">Next Stop ▶</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;">
         <input id="zumsScholarName" type="text" placeholder="Scholar Name..." style="background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9.5px;">
         <input id="zumsScholarInst" type="text" placeholder="University / Country..." style="background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9.5px;">
-        <button type="button" onclick="window.zmlIssueScholarPass()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">Issue Pass</button>
+        <button type="button" onclick="window.zmlIssueScholarPass()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">Issue Pass</button>
       </div>
       <div id="zumsScholarPassOut"></div>
     `;
@@ -1606,8 +1606,8 @@
     if(!pav || document.getElementById("zumsGhanaSeal")) return;
     const seal = document.createElement("div");
     seal.id = "zumsGhanaSeal";
-    seal.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#020617;border:1px solid #fcd116;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:9.5px;";
-    seal.innerHTML = `<div style="display:flex;align-items:center;">${GH_SVG}<div><div style="font-weight:900;color:#fcd116;">REPUBLIC OF GHANA • LAUNCH CENTER: ACCRA</div><div style="color:#38bdf8;font-weight:800;">Inventor: Engineer Godwin Zormelo • 7(6.85 + 3.15) = 70</div></div></div><span style="font-size:15px;">🇬🇭</span>`;
+    seal.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;justify-content:space-between;background:#020617;border:1px solid #fcd116;border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:9.5px;";
+    seal.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center;">${GH_SVG}<div><div style="font-weight:900;color:#fcd116;">REPUBLIC OF GHANA • LAUNCH CENTER: ACCRA</div><div style="color:#38bdf8;font-weight:800;">Inventor: Engineer Godwin Zormelo • 7(6.85 + 3.15) = 70</div></div></div><span style="font-size:15px;">🇬🇭</span>`;
     ((pav.firstChild)&&(pav.firstChild).parentNode?(pav.firstChild).parentNode.insertBefore(seal,pav.firstChild):(pav).appendChild(seal));
   }, 850);
 })();
@@ -1652,7 +1652,7 @@
     box.id = "zumsK100Box";
     box.style.cssText = "background:#090d16;border:1.5px solid #fcd116;border-radius:11px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
     box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span style="font-size:10.5px;font-weight:900;color:#fcd116;">🌐 ZORMELO'S K/100 UNIFIED FIELD MODEL</span>
         <span style="font-size:8px;color:#38bdf8;font-weight:800;">Ω(t) CALCULUS • 0B DISK</span>
       </div>
@@ -1678,7 +1678,7 @@
         <label>M_m (g/mol)<input id="k100Mm" type="number" step="0.1" value="60.08" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
         <label>Time t (s)<input id="k100T" type="number" step="0.1" value="1.0" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px;"></label>
       </div>
-      <button type="button" onclick="window.zmlSolveK100Field()" style="width:100%;background:#d97706;color:#fff;border:none;border-radius:6px;padding:6px;font-weight:900;font-size:9.5px;margin-bottom:5px;">⚡ Compute K/100 Unified Field, Ω(t) Calculus & Terminal Velocity (c)</button>
+      <button type="button" onclick="window.zmlSolveK100Field()" style="min-width:0;box-sizing:border-box;width:100%;background:#d97706;color:#fff;border:none;border-radius:6px;padding:6px;font-weight:900;font-size:9.5px;margin-bottom:5px;">⚡ Compute K/100 Unified Field, Ω(t) Calculus & Terminal Velocity (c)</button>
       <div id="k100CalcOut" style="font-size:9px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:6px;"></div>
     `;
     const anchor = document.getElementById("zumsMasterSgPanel") || scr.firstElementChild;
@@ -1733,7 +1733,7 @@
       ["Volta Quartz", 2.65, 0.999, 1.0, 1.0, 60.08],
       ["Birimian Gold", 19.32, 0.999, 0.2, 1.0, 196.97]
     ];
-    bar.innerHTML = presets.map(([n,sg,pp,v1,c2,mm])=>`<button type="button" onclick="document.getElementById('k100Sg').value=${sg};document.getElementById('k100Pp').value=${pp};document.getElementById('k100V1').value=${v1};document.getElementById('k100C2').value=${c2};document.getElementById('k100Mm').value=${mm};window.zmlSolveK100Field();" style="background:#1e293b;color:#fcd116;border:1px solid #334155;border-radius:5px;padding:4px 2px;font-size:8px;font-weight:900;">🧪 ${n}</button>`).join("");
+    bar.innerHTML = presets.map(([n,sg,pp,v1,c2,mm])=>`<button type="button" onclick="document.getElementById('k100Sg').value=${sg};document.getElementById('k100Pp').value=${pp};document.getElementById('k100V1').value=${v1};document.getElementById('k100C2').value=${c2};document.getElementById('k100Mm').value=${mm};window.zmlSolveK100Field();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fcd116;border:1px solid #334155;border-radius:5px;padding:4px 2px;font-size:8px;font-weight:900;">🧪 ${n}</button>`).join("");
     const grid = box.querySelector("div[style*='repeat(3,minmax(0,1fr))']");
     if(grid && grid.parentNode) ((grid)&&(grid).parentNode?(grid).parentNode.insertBefore(bar,grid):(grid.parentNode).appendChild(bar));
     window.zmlSolveK100Field();
@@ -1767,7 +1767,7 @@
     const cid = "zumsSciCanvas_" + discIdx;
     const card = document.createElement("div");
     card.style.cssText = "background:#090d16;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
-    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    card.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span style="font-size:8.5px;font-weight:900;color:#38bdf8;">NEW DISCOVERY #${discIdx} • ${sp.domain}</span>
         <span style="background:#065f46;color:#6ee7b7;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:999px;">Conf ${conf}%</span>
       </div>
@@ -1845,7 +1845,7 @@
 
     const card = document.createElement("div");
     card.style.cssText = "background:#090d16;border:1.5px solid #eab308;border-radius:10px;padding:9px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
-    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    card.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span style="font-size:8.5px;font-weight:900;color:#38bdf8;">UNIVERSE SCAN #${scanCycle} • EARTH + ATMOSPHERE + SPACE</span>
         <span style="background:#065f46;color:#6ee7b7;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:999px;">Conf ${conf}%</span>
       </div>
@@ -1929,7 +1929,7 @@
     const cid = "zumsResPlot_" + resIdx;
     const card = document.createElement("div");
     card.style.cssText = "background:#090d16;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
-    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+    card.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:3px;">
         <span style="font-size:8.5px;font-weight:900;color:#38bdf8;">TABLE ${resIdx} • ISO 80000 TRI-DOMAIN RESEARCH LEDGER</span>
         <span style="background:#065f46;color:#6ee7b7;font-size:8px;font-weight:900;padding:2px 6px;border-radius:999px;">R² = 0.${Math.round(Number(conf)*10)}</span>
       </div>
@@ -2106,7 +2106,7 @@
     const cid="zumsTaxCv_"+taxCycle;
     const card=document.createElement("div");
     card.style.cssText="background:#090d16;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
-    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+    card.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:3px;">
         <span style="font-size:8.5px;font-weight:900;color:#38bdf8;">♾️ UNIVERSE TAXONOMY SCAN #${taxCycle} (9 CLASSES)</span>
         <span style="background:#065f46;color:#6ee7b7;font-size:8px;font-weight:900;padding:2px 6px;border-radius:999px;">7(6.85+3.15)=70</span>
       </div>
@@ -2159,9 +2159,9 @@
       host.parentNode.insertBefore(box, host.nextSibling);
     }
     const utc = new Date().toISOString().slice(0,19) + "Z";
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <span style="font-size:10px;font-weight:900;color:#eab308;">⚠️ 10 GLOBAL EARLY-WARNING SENTINELS</span>
-        <button type="button" onclick="window.zumsRenderWarnings()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:2px 7px;font-size:8.5px;font-weight:900;">↻ Refresh</button>
+        <button type="button" onclick="window.zumsRenderWarnings()" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:5px;padding:2px 7px;font-size:8.5px;font-weight:900;">↻ Refresh</button>
       </div>
       <div style="font-size:7.5px;color:#94a3b8;margin-bottom:5px;">Earth • Atmosphere • Ocean • Space • UTC ${utc} • 7(6.85+3.15)=70 • 0B Disk</div>
       <table style="width:100%;border-collapse:collapse;font-size:7.8px;background:#020617;">
