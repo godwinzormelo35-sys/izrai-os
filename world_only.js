@@ -52,7 +52,7 @@
   
   function persistWorldPosts() {
     try {
-      const serializable = worldPosts.slice(0, 40).map(item => Object.assign({}, item, {
+      const serializable = window.worldPosts.slice(0, 40).map(item => Object.assign({}, item, {
         photo: (item.photo && item.photo.startsWith("data:")) ? item.photo : null,
         video: null
       }));
@@ -68,8 +68,8 @@
       const cached = (window.ZML_CACHE_ENGINE && window.ZML_CACHE_ENGINE.get("zml_world_feed_posts")) ||
                      JSON.parse(localStorage.getItem("zml_world_saved_posts") || "null");
       if (Array.isArray(cached) && cached.length) {
-        worldPosts.length = 0;
-        cached.forEach(x => worldPosts.push(x));
+        window.worldPosts.length = 0;
+        cached.forEach(x => window.worldPosts.push(x));
       }
     } catch (e) {}
   }
@@ -89,7 +89,7 @@
     reader.onload = function (e) {
       worldProfile.avatar = e.target.result;
       saveWorldProfile();
-      worldPosts.forEach(p => { if (p.author === worldProfile.handle) p.avatar = worldProfile.avatar; });
+      window.worldPosts.forEach(p => { if (p.author === worldProfile.handle) p.avatar = worldProfile.avatar; });
       window.renderWorldConsole();
     };
     reader.readAsDataURL(file);
@@ -104,7 +104,7 @@
       worldProfile.handle = clean.startsWith('@') ? clean : '@' + clean;
     }
     if (bIn) worldProfile.bio = bIn.value.trim() || 'CoRe7 Mesh Node';
-    worldPosts.forEach(p => {
+    window.worldPosts.forEach(p => {
       if (p.author === oldHandle) {
         p.author = worldProfile.handle;
         p.avatar = worldProfile.avatar;
@@ -122,7 +122,7 @@
   };
 
   window.worldPurgeAllPosts = function () {
-    worldPosts.length = 0;
+    window.worldPosts.length = 0;
     persistWorldPosts();
     renderWorldFeed();
   };
@@ -171,7 +171,7 @@
     if (!text && !pendingPhoto && !pendingVideo) return;
 
     const cat = price ? 'MARKET' : (pendingPhoto || pendingVideo ? 'MEDIA' : 'HUB');
-    worldPosts.unshift({
+    window.worldPosts.unshift({
       id: Date.now(),
       author: worldProfile.handle,
       avatar: worldProfile.avatar,
@@ -208,7 +208,7 @@
   };
 
   window.worldToggleLike = function (id) {
-    const p = worldPosts.find(x => x.id === id);
+    const p = window.worldPosts.find(x => x.id === id);
     if (!p) return;
     p.liked = !p.liked;
     p.likes += p.liked ? 1 : -1;
@@ -217,7 +217,7 @@
   };
 
   window.worldAddComment = function (id) {
-    const p = worldPosts.find(x => x.id === id);
+    const p = window.worldPosts.find(x => x.id === id);
     if (!p) return;
     const reply = prompt(`Reply to ${p.author}:`);
     if (reply && reply.trim()) {
@@ -227,7 +227,7 @@
   };
 
   window.worldSharePost = function (id) {
-    const p = worldPosts.find(x => x.id === id);
+    const p = window.worldPosts.find(x => x.id === id);
     if (!p) return;
     const shareText = `${p.author} (${p.hub}): ${p.text}${p.price ? ' [₵' + p.price + ']' : ''}`;
     if (navigator.share) {
@@ -239,9 +239,9 @@
   };
 
   window.worldDeletePost = function (id) {
-    const idx = worldPosts.findIndex(x => x.id === id);
+    const idx = window.worldPosts.findIndex(x => x.id === id);
     if (idx !== -1) {
-      worldPosts.splice(idx, 1);
+      window.worldPosts.splice(idx, 1);
       renderWorldFeed();
     }
   };
@@ -257,7 +257,7 @@
   function renderWorldFeed() {
     const feed = document.getElementById('worldFeedList');
     if (!feed) return;
-    const filtered = worldPosts.filter(p => {
+    const filtered = window.worldPosts.filter(p => {
       if (!worldProfile.showMarket && (p.price || p.cat === 'MARKET')) return false;
       if (worldFilterCat === 'ALL') return true;
       if (worldFilterCat === 'MARKET') return Boolean(p.price) || p.cat === 'MARKET';
@@ -417,16 +417,16 @@
       const env = JSON.parse(ev.data); if(!env.message || SEEN.has(env.id)) return;
       SEEN.add(env.id);
       const pkt = JSON.parse(env.message);
-      if(pkt.op === "POST" && pkt.post && !worldPosts.some(x => x.id === pkt.post.id)){
+      if(pkt.op === "POST" && pkt.post && !window.worldPosts.some(x => x.id === pkt.post.id)){
         const incoming = Object.assign({}, pkt.post, { isMine: false, liked: false });
-        worldPosts.unshift(incoming);
+        window.worldPosts.unshift(incoming);
         if(typeof persistWorldPosts === "function") persistWorldPosts();
         if(typeof renderWorldFeed === "function") renderWorldFeed();
       } else if(pkt.op === "LIKE"){
-        const p = worldPosts.find(x => x.id === pkt.id);
+        const p = window.worldPosts.find(x => x.id === pkt.id);
         if(p && typeof pkt.likes === "number"){ p.likes = pkt.likes; if(typeof renderWorldFeed === "function") renderWorldFeed(); }
       } else if(pkt.op === "COMMENT" && pkt.line){
-        const p = worldPosts.find(x => x.id === pkt.id);
+        const p = window.worldPosts.find(x => x.id === pkt.id);
         if(p && !p.comments.includes(pkt.line)){ p.comments.push(pkt.line); if(typeof persistWorldPosts === "function") persistWorldPosts(); if(typeof renderWorldFeed === "function") renderWorldFeed(); }
       }
     }catch(e){}
@@ -434,9 +434,9 @@
 
   const origPub = window.worldPublish;
   window.worldPublish = function(){
-    const beforeId = worldPosts[0] ? worldPosts[0].id : null;
+    const beforeId = window.worldPosts[0] ? window.worldPosts[0].id : null;
     if(origPub) origPub.apply(this, arguments);
-    const newest = worldPosts[0];
+    const newest = window.worldPosts[0];
     if(newest && newest.id !== beforeId){
       const lite = Object.assign({}, newest);
       if(lite.media && lite.media.length > 3500) lite.media = "";
@@ -447,13 +447,13 @@
   const origLike = window.worldToggleLike;
   window.worldToggleLike = function(id){
     if(origLike) origLike.apply(this, arguments);
-    const p = worldPosts.find(x => x.id === id);
+    const p = window.worldPosts.find(x => x.id === id);
     if(p) bcast({ op: "LIKE", id: p.id, likes: p.likes });
   };
 
   const origCom = window.worldAddComment;
   window.worldAddComment = function(id){
-    const p = worldPosts.find(x => x.id === id);
+    const p = window.worldPosts.find(x => x.id === id);
     const prevLen = p ? p.comments.length : 0;
     if(origCom) origCom.apply(this, arguments);
     if(p && p.comments.length > prevLen){
