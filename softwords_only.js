@@ -65,33 +65,33 @@
     scr.style.display = "block";
     scr.innerHTML = `
       <div style="padding:11px;background:#090d16;border:1.5px solid #38bdf8;border-radius:12px;color:#f8fafc;font-family:sans-serif;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%;justify-content:space-between;align-items:center;margin-bottom:7px;">
           <div style="font-size:12.5px;font-weight:900;color:#38bdf8;">📝 ZORMELO SOFTWORDS • STAGE 7 • 0B DISK</div>
-          <button type="button" onclick="if(window.goHome)goHome();else document.getElementById('activeScreen').style.display='none';" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:800;">◀ Back</button>
+          <button type="button" onclick="if(window.goHome)goHome();else document.getElementById('activeScreen').style.display='none';" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:800;">◀ Back</button>
         </div>
         <div id="zmlSwTabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:7px;">
-          <button type="button" data-t="DOCS" onclick="window.zmlSwSetTab('DOCS')" style="padding:7px 2px;border-radius:7px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-size:9.5px;font-weight:900;">📄 DOCS</button>
-          <button type="button" data-t="LYRICS" onclick="window.zmlSwSetTab('LYRICS')" style="padding:7px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">🎤 LYRICS</button>
-          <button type="button" data-t="TP" onclick="window.zmlSwSetTab('TP')" style="padding:7px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">📺 TELEPROMPTER</button>
+          <button type="button" data-t="DOCS" onclick="window.zmlSwSetTab('DOCS')" style="min-width:0;box-sizing:border-box;padding:7px 2px;border-radius:7px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-size:9.5px;font-weight:900;">📄 DOCS</button>
+          <button type="button" data-t="LYRICS" onclick="window.zmlSwSetTab('LYRICS')" style="min-width:0;box-sizing:border-box;padding:7px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">🎤 LYRICS</button>
+          <button type="button" data-t="TP" onclick="window.zmlSwSetTab('TP')" style="min-width:0;box-sizing:border-box;padding:7px 2px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#94a3b8;font-size:9.5px;font-weight:900;">📺 TELEPROMPTER</button>
         </div>
         <input id="zmlSwTitle" type="text" value="${docTitle.replace(/"/g,'&quot;')}" placeholder="Document or Song Title..." style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:8px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fbbf24;font-weight:800;font-size:12px;">
         <div id="zmlSwLyrBar" style="display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:6px;">
-          <button type="button" onclick="const e=document.getElementById('zmlSwEditor');e.value+='\n\n[VERSE]\n';e.oninput();" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;">+ [VERSE]</button>
-          <button type="button" onclick="const e=document.getElementById('zmlSwEditor');e.value+='\n\n[CHORUS]\n';e.oninput();" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;">+ [CHORUS]</button>
-          <button type="button" onclick="if(window.openScreen)openScreen('tube');" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px;font-size:9px;font-weight:900;">🎹 Open Studio</button>
+          <button type="button" onclick="const e=document.getElementById('zmlSwEditor');e.value+='\n\n[VERSE]\n';e.oninput();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;">+ [VERSE]</button>
+          <button type="button" onclick="const e=document.getElementById('zmlSwEditor');e.value+='\n\n[CHORUS]\n';e.oninput();" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:5px;font-size:9px;font-weight:800;">+ [CHORUS]</button>
+          <button type="button" onclick="if(window.openScreen)openScreen('tube');" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px;font-size:9px;font-weight:900;">🎹 Open Studio</button>
         </div>
         <div id="zmlSwTpBar" style="display:none;grid-template-columns:1.3fr 1fr 1fr;gap:4px;margin-bottom:6px;">
-          <button type="button" onclick="window.zmlSwTeleprompter(this)" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9.5px;font-weight:900;">▶ Start Scroll</button>
+          <button type="button" onclick="window.zmlSwTeleprompter(this)" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9.5px;font-weight:900;">▶ Start Scroll</button>
           <button type="button" onclick="tpSpeed=tpSpeed>=4?1:tpSpeed+1;this.textContent='Speed: '+tpSpeed+'x';" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">Speed: 2x</button>
           <button type="button" onclick="tpFont=tpFont>=24?14:tpFont+2;document.getElementById('zmlSwEditor').style.fontSize=(tpFont+6)+'px';" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">Text A+</button>
         </div>
         <textarea id="zmlSwEditor" rows="10" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:14px;line-height:1.55;resize:vertical;">${docBody}</textarea>
         <div id="zmlSwStats" style="font-size:9.5px;color:#34d399;margin:4px 0 7px;">Words: ${docBody.trim().split(/\s+/).length} • Stage 7 Auto-Saved • 0B Server Disk</div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
-          <button type="button" onclick="if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('zmlSwEditor').value));}" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:900;">🔊 Read</button>
-          <button type="button" onclick="window.zmlSwExport('txt')" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">⬇ .TXT</button>
-          <button type="button" onclick="window.zmlSwExport('html')" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">⬇ .HTML</button>
-          <button type="button" onclick="if(window.speechSynthesis)speechSynthesis.cancel();document.getElementById('zmlSwEditor').value='';docBody='';syncToCache7();" style="background:#7f1d1d;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">Clear</button>
+          <button type="button" onclick="if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('zmlSwEditor').value));}" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:900;">🔊 Read</button>
+          <button type="button" onclick="window.zmlSwExport('txt')" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">⬇ .TXT</button>
+          <button type="button" onclick="window.zmlSwExport('html')" style="min-width:0;box-sizing:border-box;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">⬇ .HTML</button>
+          <button type="button" onclick="if(window.speechSynthesis)speechSynthesis.cancel();document.getElementById('zmlSwEditor').value='';docBody='';syncToCache7();" style="min-width:0;box-sizing:border-box;background:#7f1d1d;color:#fff;border:none;border-radius:6px;padding:7px 2px;font-size:9px;font-weight:800;">Clear</button>
         </div>
       </div>
     `;
