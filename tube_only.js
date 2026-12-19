@@ -342,3 +342,53 @@ window.upmSwap200 = function(mode){
   }
   window.renderTubeConsole();
 };
+
+/* === 18 INDIVIDUAL C4-G6 CONFIGURABLE KEYS & UNIFIED ZORMELO EQUATION (0B DISK) === */
+(function(){
+  const FULL_KEYS=[
+    ["C4 Do",261.63,1],["D4 Re",293.66,55],["E4 Mi",329.63,110],["F4 Fa",349.23,165],["G4 So",392.00,220],["A4 La",440.00,275],
+    ["B4 Ti",493.88,330],["C5 Do",523.25,385],["D5 Re",587.33,440],["E5 Mi",659.25,495],["F5 Fa",698.46,550],["G5 So",783.99,605],
+    ["A5 La",880.00,660],["B5 Ti",987.77,715],["C6 Do",1046.50,770],["D6 Re",1174.66,825],["E6 Mi",1318.51,880],["G6 So",1567.98,1000]
+  ];
+  const KEY_CFG=FULL_KEYS.map((k,i)=>({lbl:k[0],freq:k[1],tube:k[2],ring:+(1+(i*0.05)).toFixed(2),dl:+(0.05/(5.4-i*0.02)).toFixed(4),gain:+(1.1+(i*0.03)).toFixed(2)}));
+  let editKey=0;
+
+  window.upmPlayCustomKey=function(idx){
+    editKey=idx;
+    const cfg=KEY_CFG[idx];
+    const tb=window.TUBES[(cfg.tube-1)%1000],m=window.MATS[tb.matIdx];
+    const zm=(7*(m.sg*(tb.purity/100)*cfg.ring)*cfg.dl*cfg.freq*cfg.gain).toFixed(2);
+    if(typeof window.upmKey==="function") window.upmKey(cfg.freq*(0.98+cfg.dl*12), `${cfg.lbl} [Tube #${cfg.tube} • Z_M=${zm}]`);
+    const eq=document.getElementById("zmlEqBox");
+    if(eq) eq.textContent=`Z_M = k·(S.G. ${m.sg} × PP ${tb.purity}% × R ${cfg.ring})·(D/L ${cfg.dl})·${cfg.freq}Hz·G^n = ${zm} ZU`;
+  };
+
+  window.upmArpeggioC4G6=function(){
+    KEY_CFG.forEach((k,i)=>setTimeout(()=>window.upmPlayCustomKey(i),i*85));
+  };
+
+  const prevRender=window.renderTubeConsole;
+  window.renderTubeConsole=function(){
+    if(prevRender) prevRender.apply(this,arguments);
+    const root=document.querySelector("#activeScreen > div"); if(!root) return;
+    const cfg=KEY_CFG[editKey];
+    const box=document.createElement("div");
+    box.style.cssText="background:rgba(15,23,42,0.92);border:1.5px solid #eab308;border-radius:10px;padding:9px;margin:8px 8px 0;";
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:10px;font-weight:900;color:#eab308;">🎹 18 INDIVIDUAL C4→G6 ORCHESTRA KEYS (1,000 TUBES)</span>
+        <button type="button" onclick="window.upmArpeggioC4G6()" style="background:#eab308;color:#050912;border:none;border-radius:5px;padding:3px 7px;font-size:8.5px;font-weight:900;">⚡ C4→G6 STROKE</button>
+      </div>
+      <div id="zmlEqBox" style="background:#020617;border-left:3px solid #38bdf8;padding:5px 7px;font-size:8.5px;color:#38bdf8;margin-bottom:6px;">Z_M = k·(S.G. × PP × R)·(D/L)·f·G^n • Calabash Gourd Output (0B Disk)</div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:7px;">
+        ${KEY_CFG.map((k,i)=>`<button type="button" onclick="window.upmPlayCustomKey(${i});window.renderTubeConsole();" style="background:${i===editKey?'#0284c7':'#1e293b'};color:#fff;border:1px solid ${i===editKey?'#eab308':'#334155'};border-radius:6px;padding:8px 0;font-size:9px;font-weight:900;">${k.lbl}<div style="font-size:7px;color:#34d399;">T#${k.tube}</div></button>`).join("")}
+      </div>
+      <div style="font-size:8.5px;color:#cbd5e1;margin-bottom:3px;">Configure Selected Key: <b style="color:#fcd116;">${cfg.lbl}</b> (${cfg.freq} Hz)</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:8px;color:#94a3b8;">
+        <div>Tube #1-1000<input type="number" min="1" max="1000" value="${cfg.tube}" onchange="KEY_CFG[${editKey}].tube=Math.max(1,Math.min(1000,+this.value||1));window.renderTubeConsole();" style="width:100%;box-sizing:border-box;background:#020617;color:#34d399;border:1px solid #334155;border-radius:4px;padding:4px;font-size:9.5px;font-weight:900;"></div>
+        <div>Ring (R)<input type="number" step="0.05" value="${cfg.ring}" onchange="KEY_CFG[${editKey}].ring=+this.value||1;" style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:4px;font-size:9.5px;"></div>
+        <div>Geom (D/L)<input type="number" step="0.001" value="${cfg.dl}" onchange="KEY_CFG[${editKey}].dl=+this.value||0.01;" style="width:100%;box-sizing:border-box;background:#020617;color:#fff;border:1px solid #334155;border-radius:4px;padding:4px;font-size:9.5px;"></div>
+        <div>Gain (G^n)<input type="number" step="0.05" value="${cfg.gain}" onchange="KEY_CFG[${editKey}].gain=+this.value||1.1;" style="width:100%;box-sizing:border-box;background:#020617;color:#fcd116;border:1px solid #334155;border-radius:4px;padding:4px;font-size:9.5px;"></div>
+      </div>`;
+    root.insertBefore(box, root.children[2] || null);
+  };
+})();
