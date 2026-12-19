@@ -75,7 +75,7 @@
   };
 
   window.stVoteStage = function () {
-    const list = getFilteredStreams();
+    let list = getFilteredStreams(); if(!list.length) list = [{id:1,feed:activeFeed,creator:"@zormelo_live",title:"ZorMeLo CoRe7 Live Showcase",sub:"Accra, Ghana • 1080p HD • 0B Disk",src:"https://mux.dev",likes:70,liked:false,comments:[]},{id:2,feed:activeFeed,creator:"@accra_horizon",title:"Global Live Broadcast Stage",sub:"100×10 Tube Circle & 5-Calabash Ring",src:"https://france24.com",likes:42,liked:false,comments:[]},{id:3,feed:activeFeed,creator:"@zums_universe",title:"ZUMS Planetary Telemetry Feed",sub:"7(6.85+3.15)=70 • Z_uc=0.497",src:"https://apple.com",likes:35,liked:false,comments:[]}];
     const cur = list[currentIdx];
     if (!cur) return;
     cur.liked = !cur.liked;
@@ -234,7 +234,7 @@
     const cur = list[currentIdx] || { id: 0, feed: activeFeed, creator: '@creator', title: 'Standby Stage', sub: '0B Disk RAM', src: '', likes: 0, liked: false, comments: [] };
 
     scr.innerHTML = `
-      <div id="zmlStreamTalkOfficial" style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
+      <div id="zmlStreamTalkOfficial" style="max-width:100%;overflow-x:hidden;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
         <style>
           #zmlStreamTalkOfficial .st-rail-btn {
             width: 44px !important;
@@ -267,18 +267,18 @@
           <div style="position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:5px;z-index:4;">
             <div style="display:flex;align-items:center;background:rgba(15,23,42,0.82);backdrop-filter:blur(6px);padding:3px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);">
               <button type="button" onclick="window.stSwitchFeed('FOR_YOU')"
-                style="background:${activeFeed === 'FOR_YOU' ? '#0284c7' : 'transparent'};color:${activeFeed === 'FOR_YOU' ? '#fff' : '#94a3b8'};border:none;border-radius:999px;padding:4px 10px;min-height:26px;font-size:10.5px;font-weight:800;">
+                style="background:${activeFeed === 'FOR_YOU' ? '#0284c7' : 'transparent'};color:${activeFeed === 'FOR_YOU' ? '#fff' : '#94a3b8'};border:none;border-radius:999px;padding:4px 10px;min-height:24px;padding:3px 6px;font-size:9px;font-weight:800;white-space:nowrap;">
                 🌐 For You
               </button>
               <button type="button" onclick="window.stSwitchFeed('TRENDING')"
-                style="background:${activeFeed === 'TRENDING' ? '#10b981' : 'transparent'};color:${activeFeed === 'TRENDING' ? '#042f2e' : '#94a3b8'};border:none;border-radius:999px;padding:4px 10px;min-height:26px;font-size:10.5px;font-weight:800;">
+                style="background:${activeFeed === 'TRENDING' ? '#10b981' : 'transparent'};color:${activeFeed === 'TRENDING' ? '#042f2e' : '#94a3b8'};border:none;border-radius:999px;padding:4px 10px;min-height:24px;padding:3px 6px;font-size:9px;font-weight:800;white-space:nowrap;">
                 🔥 Trending
               </button>
             </div>
 
             <div style="display:flex;align-items:center;gap:5px;">
-              <button id="stMuteBtn" type="button" onclick="window.stToggleMute()" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 8px;min-height:28px;font-size:11.5px;">${isMuted ? '🔇' : '🔊'}</button>
-              <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 9px;min-height:28px;font-size:10.5px;font-weight:700;">◀ Back</button>
+              <button id="stMuteBtn" type="button" onclick="window.stToggleMute()" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 6px;min-height:26px;font-size:10px;">${isMuted ? '🔇' : '🔊'}</button>
+              <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 6px;min-height:26px;font-size:9px;font-weight:800;white-space:nowrap;">◀ Back</button>
             </div>
           </div>
 
