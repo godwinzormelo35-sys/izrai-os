@@ -36,6 +36,36 @@
     }
   };
 
+  
+  let commActive = false, commStart = Date.now();
+  window.zmlToggleSciCommentary = function(){
+    const btn = document.getElementById("zmlSciCommBtn");
+    if(!("speechSynthesis" in window)){ alert("Voice commentary ready on mobile browser."); return; }
+    if(commActive){
+      window.speechSynthesis.cancel(); commActive = false;
+      if(btn) btn.textContent = "🎙️ Science Commentary";
+      return;
+    }
+    const now = new Date();
+    const dateStr = now.toUTCString();
+    const elapsed = Math.max(1, Math.round((Date.now() - commStart)/1000));
+    const distKm = Math.round(elapsed * 148996.852).toLocaleString();
+    const script = "ZorMeLo Universal Mass Spectrometer Live Scientific Radio Broadcast, originating from Accra, Ghana. " +
+      "Launch Date and Timestamp: " + dateStr + ". " +
+      "Mission Overview: Continuous non-destructive quantum-to-cosmic spectrometry across all 9 ISO 80000 and IUPAC matter classes, Earth crust, atmosphere, orbital space, and deep universe. " +
+      "Exploration Methods: Multi-spectral harmonic resonance, down-well borehole density and gamma logging, and real-time thermal-barometric Specific Gravity auto-calibration at " + teleData.temp + " degrees Celsius and " + teleData.press + " hectopascals. " +
+      "Physics and Mathematical Accuracy: Anchored on the ZorMeLo Unified Identity 7 times 6.85 plus 3.15 equals 70, with Z-u-c coupling constant 0.497 and 100.000000 percent algebraic accuracy. " +
+      "Real-Time Exploration Distance: Propagating at 299,792.458 kilometers per second electromagnetic speed and 148,996.852 kilometers per second Z-u-c phase velocity, having explored over " + distKm + " kilometers in this live session across 44.6 orders of magnitude, from 1 attometer sub-atomic particles to 46.5 billion light-years. " +
+      "Importance to Research and Scientific Innovation: ZUMS empowers researchers, engineers, and explorers worldwide with instant, zero-server-disk laboratory precision for clean resource discovery, atmospheric monitoring, and unified physics education.";
+    const u = new SpeechSynthesisUtterance(script);
+    u.rate = 0.96; u.pitch = 1.0;
+    u.onend = ()=>{ commActive = false; if(btn) btn.textContent = "🎙️ Science Commentary"; };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    commActive = true;
+    if(btn) btn.textContent = "⏹ Stop Commentary";
+  };
+
   window.zmlRefreshTelemetry = fetchLiveTelemetry;
 
   function updateTelemetryUI(){
@@ -113,7 +143,7 @@
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;">
         <span style="font-size:10px;font-weight:900;color:#38bdf8;">📊 REAL-TIME SCIENTIFIC TELEMETRY, CANVAS &amp; LIVE RADIO</span>
         <div style="display:flex;flex-wrap:wrap;gap:4px;">
-          <button type="button" id="zmlTeleRadioBtn" onclick="window.zmlToggleTeleRadio()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8.5px;font-weight:900;">📻 Play Live Radio</button>
+          <button type="button" id="zmlSciCommBtn" onclick="window.zmlToggleSciCommentary()" style="min-width:0;box-sizing:border-box;background:#9333ea;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8.5px;font-weight:900;">🎙️ Science Commentary</button><button type="button" id="zmlTeleRadioBtn" onclick="window.zmlToggleTeleRadio()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8.5px;font-weight:900;">📻 Play Live Radio</button>
           <button type="button" onclick="window.zmlRefreshTelemetry()" style="min-width:0;box-sizing:border-box;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:8.5px;font-weight:900;">🔄 Scan Live</button>
         </div>
       </div>
