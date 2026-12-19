@@ -1,0 +1,194 @@
+/* === ZUMS UNIVERSAL MISSION CONTROL ROOM: TELEMETRY, LIVE CANVAS, CHARTS, SENTINELS, DISCOVERIES & RADIO (v130 • 0B DISK) === */
+(function(){
+  const LAUNCH_STAMP = "Saturday, December 19, 2026 • 15:08:00 GMT • Accra, Ghana";
+  const SENTINELS = [
+    { id: "W-01", name: "Seismic & Tectonic Crust", metric: "1,510.43 m/s P-Wave", level: "NOMINAL", col: "#34d399" },
+    { id: "W-02", name: "Volcanic Thermal & Ash Plume", metric: "0.02 K Anomaly", level: "CLEAR", col: "#34d399" },
+    { id: "W-03", name: "Oceanic Tsunami Buoy Array", metric: "1012.4 hPa Sea-Level", level: "STABLE", col: "#34d399" },
+    { id: "W-04", name: "Tropospheric Cyclone Vortex", metric: "11.2 km/h Vector", level: "WATCH", col: "#eab308" },
+    { id: "W-05", name: "Solar CME & Geomagnetic Kp", metric: "Kp 2.3 • Z_uc 0.497", level: "ACTIVE", col: "#38bdf8" },
+    { id: "W-06", name: "Near-Earth Orbital NEO Radar", metric: "384,400 km Lunar Gate", level: "TRACKING", col: "#38bdf8" },
+    { id: "W-07", name: "Stratospheric Ozone & GHG", metric: "298 DU • 50 km Layer", level: "NOMINAL", col: "#34d399" },
+    { id: "W-08", name: "Ionospheric RF & GNSS Lock", metric: "24 Sats • -124 dBm", level: "LOCKED", col: "#34d399" },
+    { id: "W-09", name: "Volta & Global Hydro-Basin", metric: "SG 0.99852 @ 30.8°C", level: "OPTIMAL", col: "#34d399" },
+    { id: "W-10", name: "Deep-Space Gamma & Cosmic Ray", metric: "44.6 Orders • 46.5 Bly", level: "SCANNING", col: "#c084fc" }
+  ];
+
+  const DISCOVERIES = [
+    { code: "ZUMS-D01", title: "Volta / Birimian Auriferous Quartz", cls: "Minerals (SG 3.42–19.32)", depth: "320 m Borehole", val: "$185.00 / ton (₵2,923)" },
+    { code: "ZUMS-D02", title: "Voltaian Basin Light Crude Reservoir", cls: "Hydrocarbons (SG 0.84)", depth: "2,450 m Wireline", val: "$76.50 / bbl (₵1,209)" },
+    { code: "ZUMS-D03", title: "Ewoyaa Lithium Pegmatite (SC6)", cls: "Elements / Compounds (SG 3.15)", depth: "210 m Core + LIBS", val: "$920.00 / ton (₵14,536)" },
+    { code: "ZUMS-D04", title: "Unified Harmonic Resonance Lock", cls: "Quantum–Cosmic (7(6.85+3.15)=70)", depth: "10⁻¹⁸ m → 4.40×10²⁶ m", val: "100.000000% Accuracy" }
+  ];
+
+  let roomPhase = 0, roomStart = Date.now(), roomOpen = false;
+
+  window.zmlOpenMissionRoom = function(){
+    let overlay = document.getElementById("zmlMissionRoomModal");
+    if(overlay){ overlay.style.display = "block"; roomOpen = true; return; }
+    overlay = document.createElement("div");
+    overlay.id = "zmlMissionRoomModal";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#030712;color:#f8fafc;overflow-y:auto;overflow-x:hidden;padding:10px;font-family:sans-serif;box-sizing:border-box;max-width:100vw;";
+
+    const bars = [
+      { lbl: "Unified ID", val: "70.00", pct: 100, col: "#eab308" },
+      { lbl: "Z_uc Lock", val: "0.497", pct: 49.7, col: "#38bdf8" },
+      { lbl: "Accra Temp", val: "30.8°C", pct: 62, col: "#f97316" },
+      { lbl: "Pressure", val: "1012 hPa", pct: 84, col: "#34d399" },
+      { lbl: "P-Wave", val: "1510 m/s", pct: 76, col: "#c084fc" },
+      { lbl: "Span", val: "44.6 Ord", pct: 95, col: "#ec4899" }
+    ];
+
+    overlay.innerHTML = `
+      <div style="max-width:960px;margin:0 auto;box-sizing:border-box;">
+        <!-- ROOM HEADER -->
+        <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px;margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <div style="font-size:12px;font-weight:900;color:#38bdf8;">🏛️ ZUMS UNIVERSAL MISSION CONTROL STATION</div>
+              <div style="font-size:8.5px;color:#94a3b8;">Launch: <b style="color:#34d399;">${LAUNCH_STAMP}</b> • <b>0B Server Disk</b></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <button type="button" onclick="if(window.zmlToggleSciCommentary)window.zmlToggleSciCommentary()" style="min-width:0;box-sizing:border-box;background:#9333ea;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:8.5px;font-weight:900;">🎙️ Radio Commentary</button>
+              <button type="button" onclick="if(window.zmlToggleTeleRadio)window.zmlToggleTeleRadio()" style="min-width:0;box-sizing:border-box;background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:8.5px;font-weight:900;">📻 479.5Hz Carrier</button>
+              <button type="button" onclick="document.getElementById('zmlMissionRoomModal').style.display='none'" style="min-width:0;box-sizing:border-box;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:5px 9px;font-size:8.5px;font-weight:900;">✕ Exit Room</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAY 1: DUAL LIVE CANVAS (OSCILLOSCOPE + WHOLE-UNIVERSE RADAR) -->
+        <div style="background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:9px;font-weight:900;color:#eab308;margin-bottom:5px;">
+            <span>📡 BAY 1: LIVE HARMONIC OSCILLOSCOPE &amp; WHOLE-UNIVERSE RADAR (10⁻¹⁸m → 4.40×10²⁶m)</span>
+            <span id="zmlRoomDistTicker" style="color:#34d399;">Explored: 148,997 km</span>
+          </div>
+          <canvas id="zmlMissionRoomCanvas" width="640" height="130" style="width:100%;height:130px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"></canvas>
+        </div>
+
+        <!-- BAY 2: MULTI-CHANNEL TELEMETRY GRAPHS -->
+        <div style="background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px;">
+          <div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:6px;">📊 BAY 2: REAL-TIME TELEMETRY &amp; UNIFIED CONSTANT GRAPHS (7(6.85 + 3.15) = 70)</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+            ${bars.map(b=>`<div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:8px;color:#94a3b8;"><span>${b.lbl}</span><b style="color:${b.col};">${b.val}</b></div>
+              <div style="height:7px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:4px;">
+                <div style="height:100%;width:${b.pct}%;background:${b.col};"></div>
+              </div>
+            </div>`).join("")}
+          </div>
+        </div>
+
+        <!-- BAY 3: ALL 10 GLOBAL EARLY-WARNING SENTINELS TABLE -->
+        <div style="background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px;">
+          <div style="font-size:9px;font-weight:900;color:#f97316;margin-bottom:5px;">🚨 BAY 3: GLOBAL &amp; COSMIC EARLY-WARNING SENTINELS (W-01 TO W-10)</div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:8.5px;text-align:left;color:#e2e8f0;">
+              <thead><tr style="background:#1e293b;color:#38bdf8;">
+                <th style="padding:4px 5px;">ID</th><th style="padding:4px 5px;">Sentinel Domain</th><th style="padding:4px 5px;">Live Reading</th><th style="padding:4px 5px;">Alert State</th>
+              </tr></thead>
+              <tbody>
+                ${SENTINELS.map(s=>`<tr style="border-bottom:1px solid #1e293b;">
+                  <td style="padding:4px 5px;font-weight:900;color:#eab308;">${s.id}</td>
+                  <td style="padding:4px 5px;"><b>${s.name}</b></td>
+                  <td style="padding:4px 5px;color:#94a3b8;">${s.metric}</td>
+                  <td style="padding:4px 5px;font-weight:900;color:${s.col};">● ${s.level}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BAY 4: NEW DISCOVERIES & DOWN-WELL FEASIBILITY TABLE -->
+        <div style="background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px;">
+          <div style="font-size:9px;font-weight:900;color:#34d399;margin-bottom:5px;">🔬 BAY 4: NEW DISCOVERIES, 9 ISO/IUPAC CLASSES &amp; FEASIBILITY LEDGER</div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:8.5px;text-align:left;color:#e2e8f0;">
+              <thead><tr style="background:#1e293b;color:#eab308;">
+                <th style="padding:4px 5px;">Code</th><th style="padding:4px 5px;">Discovery / System</th><th style="padding:4px 5px;">Class &amp; SG</th><th style="padding:4px 5px;">Method / Scale</th><th style="padding:4px 5px;">Valuation / Accuracy</th>
+              </tr></thead>
+              <tbody>
+                ${DISCOVERIES.map(d=>`<tr style="border-bottom:1px solid #1e293b;">
+                  <td style="padding:4px 5px;font-weight:900;color:#38bdf8;">${d.code}</td>
+                  <td style="padding:4px 5px;"><b>${d.title}</b></td>
+                  <td style="padding:4px 5px;color:#94a3b8;">${d.cls}</td>
+                  <td style="padding:4px 5px;color:#e2e8f0;">${d.depth}</td>
+                  <td style="padding:4px 5px;font-weight:900;color:#34d399;">${d.val}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    roomOpen = true;
+  };
+
+  function animateMissionRoom(){
+    const cv = document.getElementById("zmlMissionRoomCanvas");
+    if(cv && cv.offsetParent !== null){
+      const ctx = cv.getContext("2d");
+      const w = cv.width, h = cv.height;
+      ctx.fillStyle = "#020617"; ctx.fillRect(0,0,w,h);
+      roomPhase += 0.05;
+
+      // Left half: Dual Harmonic Oscilloscope (6.85 Hz + 3.15 Hz = 70)
+      const midX = w * 0.52;
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(midX, 0); ctx.lineTo(midX, h); ctx.stroke();
+
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath();
+      for(let x=8; x<midX-8; x++){
+        const y = h/2 + Math.sin(x*0.04 + roomPhase) * 32;
+        x===8 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 1.6; ctx.beginPath();
+      for(let x=8; x<midX-8; x++){
+        const y = h/2 + Math.cos(x*0.022 - roomPhase*0.7) * 22 + Math.sin(x*0.08 + roomPhase)*5;
+        x===8 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc"; ctx.font = "10px sans-serif";
+      ctx.fillText("WAVE CHANNEL: 7(6.85 + 3.15) = 70 • Z_uc = 0.497", 12, 14);
+
+      // Right half: Concentric Earth -> Atmosphere -> Space -> Universe Radar
+      const cx = midX + (w - midX)*0.5, cy = h*0.54;
+      [
+        { r: 14, col: "#34d399" },
+        { r: 26, col: "#38bdf8" },
+        { r: 38, col: "#eab308" },
+        { r: 50, col: "#c084fc" }
+      ].forEach(s=>{
+        ctx.strokeStyle = s.col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(cx, cy, s.r, 0, Math.PI*2); ctx.stroke();
+      });
+      const sx = cx + Math.cos(roomPhase*0.6)*38, sy = cy + Math.sin(roomPhase*0.6)*38;
+      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI*2); ctx.fill();
+      ctx.fillText("COSMIC RADAR: EARTH → ATMO → SPACE → UNIVERSE", midX + 12, 14);
+
+      const ticker = document.getElementById("zmlRoomDistTicker");
+      if(ticker){
+        const sec = Math.max(1, (Date.now() - roomStart)/1000);
+        const km = sec * 148996.852;
+        ticker.textContent = "Explored: " + (km >= 1e6 ? (km/1e6).toFixed(2) + "M km" : Math.round(km).toLocaleString() + " km") + " (100.000000% Acc)";
+      }
+    }
+    requestAnimationFrame(animateMissionRoom);
+  }
+
+  // Inject prominent "Open Mission Control Room" launcher button into ZUMS & Search screens
+  setInterval(()=>{
+    const scr = document.getElementById("activeScreen");
+    if(!scr || document.getElementById("zmlLaunchMissionRoomBtn")) return;
+    const html = scr.innerHTML.toLowerCase();
+    if(!html.includes("zums") && !html.includes("search")) return;
+    const bar = document.createElement("div");
+    bar.style.cssText = "padding:6px 8px 0 8px;max-width:100%;box-sizing:border-box;";
+    bar.innerHTML = `<button type="button" id="zmlLaunchMissionRoomBtn" onclick="window.zmlOpenMissionRoom()" style="width:100%;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#0284c7,#7e22ce);color:#fff;border:1.5px solid #38bdf8;border-radius:8px;padding:9px;font-size:10.5px;font-weight:900;letter-spacing:0.3px;">🏛️ ENTER ZUMS UNIVERSAL MISSION CONTROL ROOM (ALL TELEMETRY, SENTINELS, DISCOVERIES &amp; RADIO)</button>`;
+    scr.insertBefore(bar, scr.firstChild);
+  }, 500);
+
+  requestAnimationFrame(animateMissionRoom);
+})();
