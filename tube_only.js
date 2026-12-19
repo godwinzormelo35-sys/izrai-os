@@ -341,3 +341,52 @@
     }
   }, 500);
 })();
+
+/* === K=10 MICROSCOPE & MACRO ZOOM MODE (1x - 40x + PHASE CONTRAST + um SCALE) === */
+(function(){
+  let microZoom = 1, microContrast = false;
+  window.zmlSetMicroZoom = function(z){
+    microZoom = Math.max(1, Math.min(40, Number(z) || 1));
+    const v = document.getElementById("upmVid");
+    if(v){
+      v.style.transform = `scale(${microZoom})`;
+      v.style.transformOrigin = "center center";
+      v.style.filter = microContrast ? "contrast(1.42) brightness(1.06) saturate(1.15)" : "contrast(1.06) saturate(1.08)";
+    }
+    const track = v && v.srcObject && v.srcObject.getVideoTracks && v.srcObject.getVideoTracks()[0];
+    if(track && track.getCapabilities){
+      const caps = track.getCapabilities();
+      if(caps.zoom) track.applyConstraints({advanced:[{zoom: Math.min(caps.zoom.max, Math.max(caps.zoom.min, microZoom))}]}).catch(()=>{});
+    }
+    const lbl = document.getElementById("zmlMicroLbl");
+    if(lbl) lbl.textContent = `🔬 Zoom: ${microZoom}× • Scale: ~${Math.max(1, Math.round(500 / microZoom))} µm • ${microContrast ? "Phase Contrast ON" : "Standard"}`;
+  };
+  window.zmlToggleMicroContrast = function(){
+    microContrast = !microContrast;
+    window.zmlSetMicroZoom(microZoom);
+  };
+
+  setInterval(() => {
+    const snap = document.getElementById("zmlK10SnapBtn");
+    if(snap && !document.getElementById("zmlMicroBar")){
+      const v = document.getElementById("upmVid");
+      if(v && v.parentNode){
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "overflow:hidden;border-radius:8px;margin-bottom:5px;border:1px solid #334155;";
+        v.parentNode.insertBefore(wrap, v);
+        wrap.appendChild(v);
+        v.style.marginBottom = "0";
+        v.style.border = "none";
+      }
+      const bar = document.createElement("div");
+      bar.id = "zmlMicroBar";
+      bar.style.cssText = "background:#020617;border:1px solid #334155;border-radius:7px;padding:6px;margin-top:5px;font-size:8.5px;color:#38bdf8;";
+      bar.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span id="zmlMicroLbl" style="font-weight:900;">🔬 Zoom: 1× • Scale: ~500 µm • Standard</span>
+          <button type="button" onclick="window.zmlToggleMicroContrast()" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:8px;font-weight:900;">Phase Contrast</button>
+        </div>
+        <input type="range" min="1" max="40" step="1" value="1" oninput="window.zmlSetMicroZoom(this.value)" style="width:100%;">`;
+      snap.parentNode.insertBefore(bar, snap.nextSibling);
+    }
+  }, 500);
+})();
