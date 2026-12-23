@@ -1,5 +1,5 @@
-const SHELL_CACHE = "core7-shell-v1";
-const DATA_CACHE = "core7-data-v1";
+const SHELL_CACHE = "core7-shell-v2";
+const DATA_CACHE = "core7-data-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
