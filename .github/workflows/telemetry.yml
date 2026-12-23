@@ -1,0 +1,41 @@
+name: Core7 Telemetry Pipeline
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: core7-telemetry
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Collect, validate, and diff telemetry
+        env:
+          REF_LAT: "5.6037"
+          REF_LON: "-0.1870"
+          CONTACT_EMAIL: "ops@example.org"
+          WEBHOOK_URL: ${{ secrets.ANNOUNCEMENT_WEBHOOK_URL }}
+        run: node scripts/collect.mjs
+      - name: Commit updated public feeds
+        run: |
+          git config user.name "core7-bot"
+          git config user.email "core7-bot@github.com"
+          git add public/latest.json public/feed.json
+          if git diff --cached --quiet; then
+            echo "No snapshot changes."
+            exit 0
+          fi
+          git commit -m "chore(telemetry): update public snapshot"
+          git push
