@@ -359,3 +359,26 @@ if (typeof window !== "undefined") {
   });
   startLoop();
 }
+
+// CORE7_SW_AUTO_WIRING
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((reg) => {
+        if ("sync" in reg) {
+          window.addEventListener("online", () => {
+            reg.sync.register("core7-outbox-sync").catch(() => {});
+          });
+        }
+      })
+      .catch(() => {});
+  });
+
+  navigator.serviceWorker.addEventListener("message", ({ data }) => {
+    if (data?.type === "core7:flush-outbox") {
+      flushRoomOutbox();
+      refreshSharedSnapshot();
+    }
+  });
+}
