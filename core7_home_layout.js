@@ -1,9 +1,17 @@
 (function () {
+  function cleanLabel(s) {
+    return (s || "")
+      .replace(/[^\x20-\x7E]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
   function fixHomeScreen() {
     var btns = Array.prototype.slice.call(document.querySelectorAll("button, a"));
     var authBtns = btns.filter(function (el) {
-      var t = (el.textContent || "").trim().replace(/\s+/g, " ");
-      return /(Sign In|Sign Out|Vault|Install)$/i.test(t) && t.length <= 20;
+      var t = cleanLabel(el.textContent);
+      return /^(sign in \/ sign up|safe sign out|sign in|sign out|vault|install)$/.test(t);
     });
 
     if (authBtns.length) {
@@ -13,18 +21,18 @@
         var rowBtns = Array.prototype.slice.call(row.querySelectorAll("button, a"));
         for (var i = 0; i < rowBtns.length; i++) {
           var b = rowBtns[i];
-          var key = (b.textContent || "").trim().replace(/\s+/g, " ").toLowerCase();
+          var key = cleanLabel(b.textContent);
           if (!key) continue;
           if (seen[key]) {
-            b.style.display = "none";
+            b.style.setProperty("display", "none", "important");
           } else {
             seen[key] = true;
-            b.style.flex = "1 1 calc(50% - 6px)";
-            b.style.minWidth = "0";
-            b.style.maxWidth = "100%";
-            b.style.whiteSpace = "nowrap";
-            b.style.overflow = "hidden";
-            b.style.textOverflow = "ellipsis";
+            b.style.setProperty("flex", "1 1 calc(50% - 6px)", "important");
+            b.style.setProperty("width", "auto", "important");
+            b.style.setProperty("min-width", "0", "important");
+            b.style.setProperty("max-width", "100%", "important");
+            b.style.setProperty("white-space", "normal", "important");
+            b.style.setProperty("text-align", "center", "important");
           }
         }
         row.style.setProperty("display", "flex", "important");
@@ -33,19 +41,23 @@
         row.style.setProperty("width", "100%", "important");
         row.style.setProperty("max-width", "100%", "important");
 
-        var card = row.parentElement;
-        if (card && card !== document.body) {
-          card.style.setProperty("display", "flex", "important");
-          card.style.setProperty("flex-direction", "column", "important");
-          card.style.setProperty("align-items", "stretch", "important");
-          card.style.setProperty("gap", "8px", "important");
+        var cur = row.parentElement;
+        for (var d = 0; d < 4 && cur && cur !== document.body; d++) {
+          var ct = cur.textContent || "";
+          if (ct.indexOf("0B Disk") !== -1 && ct.length < 500) {
+            cur.style.setProperty("display", "flex", "important");
+            cur.style.setProperty("flex-direction", "column", "important");
+            cur.style.setProperty("align-items", "stretch", "important");
+            cur.style.setProperty("gap", "10px", "important");
+          }
+          cur = cur.parentElement;
         }
       }
     }
 
     var modeBtns = btns.filter(function (el) {
-      var t = (el.textContent || "").trim();
-      return /^(Core7|Admin|Blind|Deaf)$/.test(t);
+      var t = cleanLabel(el.textContent);
+      return /^(core7|admin|blind|deaf)$/.test(t);
     });
     if (modeBtns.length && modeBtns[0].parentElement) {
       var bar = modeBtns[0].parentElement;
