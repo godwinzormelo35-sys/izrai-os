@@ -65,7 +65,7 @@
     if (document.getElementById("zmlIsoWorkspaceBar")) return;
     var bar = document.createElement("div");
     bar.id = "zmlIsoWorkspaceBar";
-    bar.style.cssText = "position:sticky;top:0;z-index:99998;padding:6px 8px;background:#020617;border-bottom:2px solid #38bdf8;display:flex;gap:6px;align-items:center;font-family:sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.6);";
+    bar.style.cssText = "position:relative;top:0;z-index:99998;padding:6px 8px;background:#020617;border-bottom:2px solid #38bdf8;display:flex;gap:6px;align-items:center;font-family:sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.6);";
     bar.innerHTML =
       '<span style="font-size:10px;font-weight:900;color:#38bdf8;white-space:nowrap;">📐 ISO VIEW:</span>' +
       '<select id="zmlIsoWorkspaceSelect" onchange="window.zmlSelectIsoWorkspace(this.value)" style="flex:1;padding:7px 8px;border-radius:7px;background:#0f172a;color:#f8fafc;border:1px solid #10b981;font-size:12px;font-weight:800;">' +
@@ -79,5 +79,5 @@
     setTimeout(function () { window.zmlSelectIsoWorkspace(saved); }, 600);
   }
 
-  setInterval(mountIsoDropdownBar, 500);
+  setTimeout(mountIsoDropdownBar, 500);
 })();

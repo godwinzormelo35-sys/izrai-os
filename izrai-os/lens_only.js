@@ -242,7 +242,7 @@
     const ctx = c.getContext('2d');
     sentryTimer = setInterval(() => {
       if (!vid || !vid.videoWidth) return;
-      ctx.drawImage(vid, 0, 0, 32, 18);
+      ctx.drawImage(vid, 0, 0, 32, 500);
       const cur = ctx.getImageData(0, 0, 32, 18).data;
       if (prevSentryFrame) {
         let diff = 0;

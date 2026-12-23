@@ -48,5 +48,5 @@
       }
     });
   }
-  setInterval(replaceTopBarWithDropdown, 400);
+  setTimeout(replaceTopBarWithDropdown, 400);
 })();

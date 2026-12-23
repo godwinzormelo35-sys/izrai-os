@@ -49,7 +49,7 @@
   setInterval(function () {
     var banner = document.getElementById("zmlPhysicsInvariantBanner");
     if (!banner || document.getElementById("zmlIsoBridgeBadge")) return;
-    var lat = window.ZUMS_ISO_BRIDGE.computeLatencyMs(8500, 1500, 10, 22);
+    var lat = window.ZUMS_ISO_BRIDGE.computeLatencyMs(8500, 1500, 10, 500);
     var div = document.createElement("div");
     div.id = "zmlIsoBridgeBadge";
     div.style.cssText = "margin-top:5px;padding:4px 6px;border-radius:4px;background:#020617;border:1px solid #10b981;color:#34d399;font-family:monospace;font-size:9px;font-weight:800;";
