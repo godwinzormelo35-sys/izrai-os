@@ -615,17 +615,17 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style>/* CORE7_COMPACT_APPS */
-.core7-compact-grid {
+[data-core7-view="home"] .core7-compact-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 8px !important;
   align-items: stretch !important;
 }
-.core7-compact-grid > .core7-full-row {
+[data-core7-view="home"] .core7-compact-grid > .core7-full-row {
   grid-column: 1 / -1 !important;
   min-height: auto !important;
 }
-.core7-compact-grid > .core7-app-tile {
+[data-core7-view="home"] .core7-compact-grid > .core7-app-tile {
   grid-column: span 1 !important;
   min-height: 76px !important;
   height: auto !important;
@@ -639,21 +639,21 @@ window.addEventListener('unhandledrejection', function(ev) {
   text-align: center !important;
   overflow: hidden !important;
 }
-.core7-compact-grid > .core7-app-tile :is(h2, h3, h4, strong, b) {
+[data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(h2, h3, h4, strong, b) {
   font-size: 11px !important;
   line-height: 1.15 !important;
   margin: 0 !important;
   overflow-wrap: anywhere !important;
 }
-.core7-compact-grid > .core7-app-tile :is(p, small) {
+[data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(p, small) {
   display: none !important;
 }
-.core7-compact-actions {
+[data-core7-view="home"] .core7-compact-actions {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 6px !important;
 }
-.core7-compact-actions > * {
+[data-core7-view="home"] .core7-compact-actions > * {
   min-height: 36px !important;
   padding: 6px 8px !important;
   font-size: 11px !important;
@@ -661,7 +661,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 }
 </style>
 <script>
-addEventListener("DOMContentLoaded", () => {
+(() => {
   const tileNames = [
     "ZorMeLo Pulse",
     "ZorMeLo World",
@@ -674,36 +674,62 @@ addEventListener("DOMContentLoaded", () => {
     "ZorMeLo Culture",
     "ZorMeLoSoftwords",
   ];
-  const matched = [];
-  for (const el of document.querySelectorAll("button, a, div, article, section")) {
-    const txt = (el.textContent || "").trim();
-    if (!txt || txt.length > 140) continue;
-    if (tileNames.some((name) => txt.startsWith(name))) {
-      const hasNestedMatch = [...el.querySelectorAll("*")].some((child) => {
-        const ct = (child.textContent || "").trim();
-        return ct.length <= 140 && tileNames.some((n) => ct.startsWith(n));
-      });
-      if (!hasNestedMatch) matched.push(el);
-    }
-  }
-  const parents = new Set(matched.map((el) => el.parentElement).filter(Boolean));
-  for (const parent of parents) {
-    parent.classList.add("core7-compact-grid");
-    for (const kid of parent.children) {
-      if (matched.includes(kid)) {
-        kid.classList.add("core7-app-tile");
-      } else {
-        kid.classList.add("core7-full-row");
+
+  function clearHomeClasses() {
+    for (const cls of [
+      "core7-compact-grid",
+      "core7-app-tile",
+      "core7-full-row",
+      "core7-compact-actions",
+    ]) {
+      for (const el of document.querySelectorAll("." + cls)) {
+        el.classList.remove(cls);
       }
     }
   }
-  for (const el of document.querySelectorAll("div, section, main")) {
-    const kids = [...el.children];
-    if (kids.length === 3 && kids.some((k) => (k.textContent || "").includes("MoMo / Pro"))) {
-      el.classList.add("core7-compact-actions");
+
+  function syncCoreView() {
+    const matched = [];
+    for (const el of document.querySelectorAll("button, a, div, article, section")) {
+      const txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 140) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (tileNames.some((name) => txt.startsWith(name))) {
+        const hasNested = [...el.querySelectorAll("*")].some((child) => {
+          const ct = (child.textContent || "").trim();
+          return ct.length <= 140 && tileNames.some((n) => ct.startsWith(n));
+        });
+        if (!hasNested) matched.push(el);
+      }
+    }
+
+    clearHomeClasses();
+    if (matched.length < 6) {
+      document.documentElement.dataset.core7View = "other";
+      return;
+    }
+
+    document.documentElement.dataset.core7View = "home";
+    const parents = new Set(matched.map((el) => el.parentElement).filter(Boolean));
+    for (const parent of parents) {
+      parent.classList.add("core7-compact-grid");
+      for (const kid of parent.children) {
+        kid.classList.add(matched.includes(kid) ? "core7-app-tile" : "core7-full-row");
+      }
+    }
+    for (const el of document.querySelectorAll("div, section, main")) {
+      const kids = [...el.children];
+      if (kids.length === 3 && kids.some((k) => (k.textContent || "").includes("MoMo / Pro"))) {
+        el.classList.add("core7-compact-actions");
+      }
     }
   }
-});
+
+  addEventListener("DOMContentLoaded", syncCoreView);
+  addEventListener("hashchange", () => setTimeout(syncCoreView, 40));
+  addEventListener("click", () => setTimeout(syncCoreView, 60));
+})();
 </script>
 </head>
 <body>
