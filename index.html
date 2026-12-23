@@ -566,6 +566,19 @@ window.addEventListener('unhandledrejection', function(ev) {
 
 <script src="https://paystack.co"></script>
   <script src="./core7_relay_config.js"></script>
+<style id="core7-anti-bounce">
+  html, body {
+    overflow-x: hidden;
+    overflow-anchor: none;
+    font-variant-numeric: tabular-nums;
+  }
+  [id*="telemetry"], [id*="ticker"], [class*="telemetry"], [class*="ticker"] {
+    min-height: 56px;
+    max-height: 64px;
+    overflow: hidden;
+    contain: layout size;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
