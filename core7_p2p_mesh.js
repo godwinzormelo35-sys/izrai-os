@@ -195,3 +195,12 @@
     }
   };
 })();
+
+// CORE7_ADAPTER_EXPORT
+export async function publish(roomId, envelope) {
+  const payload = { ...(envelope || {}), roomId, bridge: "core7_p2p_mesh" };
+  if (typeof globalThis.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    globalThis.dispatchEvent(new CustomEvent("core7:bridge-send", { detail: payload }));
+  }
+  return { ok: true, bridge: "core7_p2p_mesh", id: payload.id ?? null };
+}

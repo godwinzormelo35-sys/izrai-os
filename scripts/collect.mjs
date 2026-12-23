@@ -1,3 +1,5 @@
+import { fetchProtectedJson } from "./protected-fetch.mjs";
+globalThis.core7FetchProtectedJson = fetchProtectedJson;
 import fs from "node:fs/promises";
 import path from "node:path";
 

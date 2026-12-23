@@ -255,3 +255,12 @@
   }, 700);
 
 })();
+
+// CORE7_ADAPTER_EXPORT
+export async function publish(roomId, envelope) {
+  const payload = { ...(envelope || {}), roomId, bridge: "core7_world_friends_chat" };
+  if (typeof globalThis.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    globalThis.dispatchEvent(new CustomEvent("core7:bridge-send", { detail: payload }));
+  }
+  return { ok: true, bridge: "core7_world_friends_chat", id: payload.id ?? null };
+}

@@ -35,3 +35,12 @@
       return window.CORE7_RELAY.peerConfig.config.iceServers;
     };
   }
+
+// CORE7_RELAY_CONFIG
+export const CORE7_RELAY_CONFIG = {
+  signalingUrl: "wss:peerjs.com",
+  iceServers: [
+    { urls: ["stun:google.com"] },
+    { urls: ["turns:REPLACE_WITH_YOUR_TURN_HOST:5349?transport=tcp"], username: "", credential: "" },
+  ],
+};

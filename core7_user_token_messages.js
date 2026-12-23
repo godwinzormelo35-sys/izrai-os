@@ -67,3 +67,12 @@
     potBtn.parentElement.insertBefore(b, potBtn.nextSibling);
   }, 500);
 })();
+
+// CORE7_ADAPTER_EXPORT
+export async function publish(roomId, envelope) {
+  const payload = { ...(envelope || {}), roomId, bridge: "core7_user_token_messages" };
+  if (typeof globalThis.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    globalThis.dispatchEvent(new CustomEvent("core7:bridge-send", { detail: payload }));
+  }
+  return { ok: true, bridge: "core7_user_token_messages", id: payload.id ?? null };
+}
