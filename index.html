@@ -566,19 +566,47 @@ window.addEventListener('unhandledrejection', function(ev) {
 
 <script src="https://paystack.co"></script>
   <script src="./core7_relay_config.js"></script>
+
 <style id="core7-anti-bounce">
   html, body {
-    overflow-x: hidden;
-    overflow-anchor: none;
-    font-variant-numeric: tabular-nums;
+    overflow-x: hidden !important;
+    overflow-anchor: none !important;
+    scroll-behavior: auto !important;
+    font-variant-numeric: tabular-nums !important;
+    margin: 0 !important;
   }
-  [id*="telemetry"], [id*="ticker"], [class*="telemetry"], [class*="ticker"] {
-    min-height: 56px;
-    max-height: 64px;
-    overflow: hidden;
-    contain: layout size;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  header, nav {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
 </style>
+<script id="core7-height-lock">
+(function () {
+  Element.prototype.scrollIntoView = function () {};
+  window.scrollTo = function () {};
+  window.scrollBy = function () {};
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      if (t && t.style && (t.style.height || t.style.minHeight || t.style.marginTop || t.style.paddingTop)) {
+        if (t.getBoundingClientRect().top < 420) {
+          t.style.marginTop = "0px";
+          t.style.paddingTop = "0px";
+        }
+      }
+    }
+  });
+  window.addEventListener("DOMContentLoaded", function () {
+    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+  });
+})();
+</script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
