@@ -382,3 +382,87 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
     }
   });
 }
+
+// CORE7_SELF_HEAL_GUARD
+const HEAL_COOLDOWN_MS = 15_000;
+const STALE_TICK_MS = 180_000;
+const MAX_HEAL_ATTEMPTS = 5;
+
+let healAttempts = 0;
+let lastHealAt = 0;
+let lastHealthyAt = Date.now();
+let externalGuardsPromise = null;
+
+function loadExternalGuardsOnce() {
+  if (externalGuardsPromise) return externalGuardsPromise;
+  externalGuardsPromise = Promise.allSettled([
+    import("./core7_watchdog_shield.js"),
+    import("./core7_physics_invariant_guard.js"),
+  ]).then((results) =>
+    results
+      .filter((r) => r.status === "fulfilled" && r.value)
+      .map((r) => r.value)
+  );
+  return externalGuardsPromise;
+}
+
+export async function runSelfHeal(reason = "manual") {
+  const now = Date.now();
+  if (now - lastHealAt < HEAL_COOLDOWN_MS) return { healed: false, reason: "cooldown" };
+  if (healAttempts >= MAX_HEAL_ATTEMPTS) return { healed: false, reason: "max-attempts" };
+
+  lastHealAt = now;
+  healAttempts += 1;
+
+  // Reset cached bridge adapters and loaded module promises if a transport or module stalled
+  if (typeof cachedAdaptersPromise !== "undefined") cachedAdaptersPromise = null;
+  if (typeof flushingOutbox !== "undefined") flushingOutbox = false;
+
+  const guards = await loadExternalGuardsOnce();
+  for (const g of guards) {
+    try {
+      if (typeof g.heal === "function") await g.heal(reason);
+      else if (typeof g.verify === "function") await g.verify();
+    } catch {
+      // Keep guard invocation isolated.
+    }
+  }
+
+  try {
+    const snap = await refreshSharedSnapshot();
+    if (snap && !snap.isStale) {
+      lastHealthyAt = Date.now();
+      healAttempts = 0;
+    }
+  } catch {
+    // Next heartbeat will retry within MAX_HEAL_ATTEMPTS.
+  }
+
+  try {
+    if (typeof flushRoomOutbox === "function") await flushRoomOutbox();
+  } catch {
+    // Keep outbox intact for retry on next online tick.
+  }
+
+  if (typeof startLoop === "function") startLoop();
+  return { healed: true, reason, attempt: healAttempts };
+}
+
+setInterval(() => {
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+  if (Date.now() - lastHealthyAt > STALE_TICK_MS) {
+    runSelfHeal("stale-heartbeat");
+  }
+}, 60_000);
+
+if (typeof window !== "undefined") {
+  window.addEventListener?.("error", () => {
+    runSelfHeal("window-error");
+  });
+  window.addEventListener?.("unhandledrejection", () => {
+    runSelfHeal("unhandled-rejection");
+  });
+  if (window.CORE7_RUNTIME) {
+    window.CORE7_RUNTIME.runSelfHeal = runSelfHeal;
+  }
+}
