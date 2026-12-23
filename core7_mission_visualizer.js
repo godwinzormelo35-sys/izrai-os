@@ -207,4 +207,41 @@
   }
 
   setInterval(mountVisualizer, 600);
+
+  window.ZML_LIVE_FEED = { crust: "CRUST: syncing...", atmo: "ATMO: syncing...", cosmos: "COSMOS: syncing..." };
+  async function pollLiveTelemetry() {
+    try {
+      const r1 = await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson");
+      const j1 = await r1.json();
+      const f = j1.features && j1.features[0];
+      window.ZML_LIVE_FEED.crust = f
+        ? "CRUST: M" + f.properties.mag + " " + (f.properties.place || "Global")
+        : "CRUST: 0 quakes (1h)";
+    } catch (e) {}
+    try {
+      const r2 = await fetch("https://open-meteo.com");
+      const j2 = await r2.json();
+      const c = j2.current;
+      if (c) {
+        window.ZML_LIVE_FEED.atmo =
+          "ATMO (South Dayi): " + c.temperature_2m + "C | RH " + c.relative_humidity_2m +
+          "% | " + c.surface_pressure + " hPa | Wind " + c.wind_speed_10m + " km/h";
+      }
+    } catch (e) {}
+    try {
+      const r3 = await fetch("https://noaa.gov");
+      const j3 = await r3.json();
+      const last = Array.isArray(j3) && j3.length ? j3[j3.length - 1] : null;
+      if (last) {
+        window.ZML_LIVE_FEED.cosmos = "COSMOS: Kp=" + (last.kp_index ?? last.estimated_kp ?? "n/a");
+      }
+    } catch (e) {}
+    const t = document.getElementById("zmlMissionActionTicker");
+    if (t) {
+      t.textContent = window.ZML_LIVE_FEED.crust + "  •  " + window.ZML_LIVE_FEED.atmo + "  •  " + window.ZML_LIVE_FEED.cosmos;
+    }
+  }
+  pollLiveTelemetry();
+  setInterval(pollLiveTelemetry, 60000);
+
 })();
