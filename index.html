@@ -616,6 +616,40 @@ window.addEventListener('unhandledrejection', function(ev) {
   <script src="./core7_tube_bus_bridge.js"></script>
   <script src="./core7_auto_wire.js"></script>
   <script src="./core7_live_panel.js"></script>
+<script id="core7-passive-screen">
+(function () {
+  if (navigator.wakeLock && navigator.wakeLock.request) {
+    var orig = navigator.wakeLock.request.bind(navigator.wakeLock);
+    var interacted = false;
+    window.addEventListener("pointerdown", function () { interacted = true; }, { once: true, capture: true });
+    navigator.wakeLock.request = function (type) {
+      if (!interacted) return Promise.reject(new DOMException("Blocked auto wakeLock", "NotAllowedError"));
+      return orig(type);
+    };
+  }
+  var origFocus = HTMLElement.prototype.focus;
+  var bootDone = false;
+  setTimeout(function () { bootDone = true; }, 2500);
+  HTMLElement.prototype.focus = function (opts) {
+    if (!bootDone) return;
+    return origFocus.call(this, opts);
+  };
+  window.addEventListener("DOMContentLoaded", function () {
+    var btns = document.querySelectorAll("button, a");
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").trim();
+      if (/^(Sign In|Sign Out|Vault)$/i.test(t) && btns[i].parentElement) {
+        var p = btns[i].parentElement;
+        p.style.setProperty("flex-wrap", "wrap", "important");
+        p.style.setProperty("overflow", "visible", "important");
+        if (p.parentElement) {
+          p.parentElement.style.setProperty("flex-wrap", "wrap", "important");
+        }
+      }
+    }
+  });
+})();
+</script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
