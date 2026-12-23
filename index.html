@@ -657,6 +657,90 @@ window.addEventListener('unhandledrejection', function(ev) {
     min-width: 0 !important;
   }
 </style>
+<style id="core7-tube-gate-css">
+  [data-core7-tube-hidden="1"] {
+    display: none !important;
+  }
+  [data-core7-wrap-row="1"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  [data-core7-stack-card="1"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+</style>
+<script id="core7-tube-gate-js">
+(function () {
+  var userOpenedTube = false;
+
+  function findTubePanel() {
+    var nodes = document.querySelectorAll("section, div");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.id === "core7LiveDock") continue;
+      var txt = el.textContent || "";
+      if (
+        txt.indexOf("5 Continental Cultural") !== -1 &&
+        txt.indexOf("ZorMeLo Tube") !== -1 &&
+        txt.length < 2500
+      ) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function tidy() {
+    var tube = findTubePanel();
+    if (tube) {
+      tube.setAttribute("data-core7-tube-hidden", userOpenedTube ? "0" : "1");
+      var pills = tube.querySelectorAll("button, a");
+      for (var p = 0; p < pills.length; p++) {
+        if (/^(World|Africa|Asia|Americ|Europ|Poetry|Intersch)/i.test((pills[p].textContent || "").trim()) && pills[p].parentElement) {
+          pills[p].parentElement.setAttribute("data-core7-wrap-row", "1");
+        }
+      }
+    }
+
+    var btns = document.querySelectorAll("button, a");
+    for (var i = 0; i < btns.length; i++) {
+      var label = (btns[i].textContent || "").trim();
+      if (/^(Sign In|Sign Out|Vault|Install)$/i.test(label) && btns[i].parentElement) {
+        var row = btns[i].parentElement;
+        row.setAttribute("data-core7-wrap-row", "1");
+        if (row.parentElement && (row.parentElement.textContent || "").indexOf("0B Disk") !== -1) {
+          row.parentElement.setAttribute("data-core7-stack-card", "1");
+        }
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest("button, a, [role=button], div") : null;
+    if (!t) return;
+    var label = (t.textContent || "").trim();
+    if (/Back/i.test(label) && label.length < 16) {
+      userOpenedTube = false;
+      tidy();
+    } else if (/ZorMeLo TV & Radio|ZorMeLo Tube/i.test(label) && label.length < 120) {
+      userOpenedTube = true;
+      tidy();
+    }
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", function () {
+    tidy();
+    setTimeout(tidy, 600);
+    setTimeout(tidy, 1800);
+  });
+})();
+</script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
