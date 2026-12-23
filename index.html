@@ -140,6 +140,12 @@ button,input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box;}
     flex-wrap: wrap !important;
   }
 
+
+[data-core7-view="home"] .c7-slim-banner {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+}
 </style>
   <script>
     var zmlInstallPrompt = null;
@@ -709,7 +715,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     { icon: "📝", title: "ZorMeLoSoftwords", match: "ZorMeLoSoftwords" },
     { icon: "📜", title: "Tele Reader", match: "Tele Reader" },
     { icon: "▶️", title: "ZorMeLo Tube", match: "ZorMeLo Tube" },
-    { icon: "🛰️", title: "ZorMeLo Space Ops", match: "Space" },
+    { icon: "🛰️", title: "Mission Control Room", match: "Space" },
   ];
 
   const ACTIONS = [
@@ -751,6 +757,31 @@ window.addEventListener('unhandledrejection', function(ev) {
     }
 
     document.documentElement.dataset.core7View = "home";
+
+    // Hide all old stacked Poster / MoMo / Pro / Free Install buttons outside #c7CleanHomeMount
+    for (const btn of document.querySelectorAll("button, a, div[role='button']")) {
+      if (btn.closest("#c7CleanHomeMount")) continue;
+      const t = (btn.textContent || "").trim();
+      if (/^(📣\s*)?Poster$|^(💳\s*)?MoMo\s*\/\s*Pro$|^(📲\s*)?Free Install$/i.test(t)) {
+        btn.classList.add("c7-old-hidden");
+      }
+    }
+    // Keep only the first Sovereign Cloud and first ZUMS banner and slim their height
+    for (const pattern of [/Sovereign Cloud/i, /Universal Mass Spectrometer/i]) {
+      const seen = [];
+      for (const el of document.querySelectorAll("section, article, div")) {
+        if (el.closest("#c7CleanHomeMount")) continue;
+        const t = (el.textContent || "").trim();
+        if (!t || t.length > 260 || !pattern.test(t)) continue;
+        const childMatches = [...el.children].some((c) => pattern.test((c.textContent || "").trim()));
+        if (!childMatches) seen.push(el);
+      }
+      seen.forEach((el, idx) => {
+        if (idx === 0) el.classList.add("c7-slim-banner");
+        else el.classList.add("c7-old-hidden");
+      });
+    }
+
     const targets = new Map();
 
     for (const item of [...APPS, ...ACTIONS]) {
