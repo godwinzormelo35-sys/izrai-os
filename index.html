@@ -615,6 +615,11 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style>/* CORE7_COMPACT_APPS */
+[data-core7-view="home"] {
+  --core7-icon-size: 24px;
+  --core7-badge-size: 40px;
+  --core7-action-icon: 18px;
+}
 [data-core7-view="home"] .core7-compact-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -627,7 +632,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 }
 [data-core7-view="home"] .core7-compact-grid > .core7-app-tile {
   grid-column: span 1 !important;
-  min-height: 68px !important;
+  min-height: 76px !important;
   height: auto !important;
   padding: 10px 6px !important;
   border-radius: 12px !important;
@@ -639,6 +644,22 @@ window.addEventListener('unhandledrejection', function(ev) {
   text-align: center !important;
   overflow: hidden !important;
   contain: layout style !important;
+}
+[data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(svg, img) {
+  width: var(--core7-icon-size) !important;
+  height: var(--core7-icon-size) !important;
+  flex: 0 0 var(--core7-icon-size) !important;
+  object-fit: contain !important;
+}
+[data-core7-view="home"] .core7-compact-grid > .core7-app-tile > :first-child:not(h2):not(h3):not(h4):not(strong):not(b):not(p):not(small) {
+  min-width: var(--core7-badge-size) !important;
+  min-height: var(--core7-badge-size) !important;
+  font-size: var(--core7-icon-size) !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
 }
 [data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(h2, h3, h4, strong, b) {
   font-size: 11px !important;
@@ -670,11 +691,24 @@ window.addEventListener('unhandledrejection', function(ev) {
   border-radius: 10px !important;
   contain: layout style !important;
 }
+[data-core7-view="home"] .core7-compact-actions > * :is(svg, img) {
+  width: var(--core7-action-icon) !important;
+  height: var(--core7-action-icon) !important;
+}
 </style>
 <script>
 (() => {
-  const isBanner = (t) => /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
-  const isTileText = (t) => /^ZorMeLo/i.test(t) && t.length <= 160 && !isBanner(t);
+  const isBanner = (t) =>
+    /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
+  const standaloneNames = [
+    "Tele Reader",
+    "ZorMeLo Tube",
+    "ZorMeLo Space Ops",
+  ];
+  const isTileText = (t) =>
+    t.length <= 160 &&
+    !isBanner(t) &&
+    (/^ZorMeLo/i.test(t) || standaloneNames.some((n) => t.startsWith(n)));
 
   function clearHomeClasses() {
     for (const cls of [
@@ -693,16 +727,14 @@ window.addEventListener('unhandledrejection', function(ev) {
     const matched = [];
     for (const el of document.querySelectorAll("button, a, div, article, section")) {
       const txt = (el.textContent || "").trim();
-      if (!txt || txt.length > 140) continue;
+      if (!txt || !isTileText(txt)) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
-      if (isTileText(txt)) {
-        const hasNested = [...el.querySelectorAll("*")].some((child) => {
-          const ct = (child.textContent || "").trim();
-          return ct.length <= 140 && isTileText(ct);
-        });
-        if (!hasNested) matched.push(el);
-      }
+      const hasNested = [...el.querySelectorAll("*")].some((child) => {
+        const ct = (child.textContent || "").trim();
+        return ct && isTileText(ct);
+      });
+      if (!hasNested) matched.push(el);
     }
 
     clearHomeClasses();
