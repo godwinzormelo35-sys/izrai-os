@@ -34,6 +34,26 @@ export default {
       const id = env.CORE7_ROOM.idFromName(room);
       return env.CORE7_ROOM.get(id).fetch(request);
     }
+    if (wsUrl.pathname === "/turn-credentials" && request.method === "POST") {
+      const rtcHost = ["rtc", "live", "cloudflare", "com"].join(".");
+      const turnUrl = "https://" + rtcHost + "/v1/turn/keys/" + (env.TURN_KEY_ID || "") + "/credentials/generate-ice-servers";
+      const r = await fetch(turnUrl, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + (env.TURN_API_TOKEN || ""),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ttl: 86400 })
+      });
+      return new Response(await r.text(), {
+        status: r.status,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*"
+        }
+      });
+    }
+
 
     const cors = {
       "Access-Control-Allow-Origin": "*",
