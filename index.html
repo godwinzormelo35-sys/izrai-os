@@ -44,7 +44,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
 <meta name="googlebot" content="noindex, nofollow" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ZorMeLo CoRe7.OS</title>
   <meta property="og:title" content="ZorMeLo.7OS • Zero-Disk 7-Core Operating System" />
   <meta property="og:description" content="Global Social Network, Business Pages, Night-Vision Shorts, WebRTC P2P, Music & Mineral Lab (0B Disk)." />
@@ -354,7 +354,7 @@ window.addEventListener('DOMContentLoaded', function(){
         return;
       }
       if(document.documentElement.requestFullscreen && !document.fullscreenElement){
-        /* auto requestFullscreen disabled */
+        document.documentElement.requestFullscreen().catch(function(){});
       }
       alert('📲 Install ZorMeLo CoRe7.OS:\n1. Tap your browser menu (⋮ in Chrome or Share ⬆️ in Safari).\n2. Select "Add to Home Screen" or "Install App".\n3. Launches full-screen with 0B Disk storage!');
     }
@@ -570,6 +570,9 @@ window.addEventListener('unhandledrejection', function(ev) {
 </style>
 
 <script src="https://paystack.co"></script>
+  <script src="./core7_relay_config.js"></script>
+  <script src="./core7_universal_bus.js"></script>
+  <script src="./core7_tube_bus_bridge.js"></script>
 
 <style id="core7-anti-bounce">
   html, body {
@@ -611,83 +614,6 @@ window.addEventListener('unhandledrejection', function(ev) {
   });
 })();
 </script>
-  <script src="./core7_relay_config.js"></script>
-  <script src="./core7_universal_bus.js"></script>
-  <script src="./core7_tube_bus_bridge.js"></script>
-  <script src="./core7_auto_wire.js"></script>
-<script id="core7-passive-screen">
-(function () {
-  if (navigator.wakeLock && navigator.wakeLock.request) {
-    var orig = navigator.wakeLock.request.bind(navigator.wakeLock);
-    var interacted = false;
-    window.addEventListener("pointerdown", function () { interacted = true; }, { once: true, capture: true });
-    navigator.wakeLock.request = function (type) {
-      if (!interacted) return Promise.reject(new DOMException("Blocked auto wakeLock", "NotAllowedError"));
-      return orig(type);
-    };
-  }
-  var origFocus = HTMLElement.prototype.focus;
-  var bootDone = false;
-  setTimeout(function () { bootDone = true; }, 2500);
-  HTMLElement.prototype.focus = function (opts) {
-    if (!bootDone) return;
-    return origFocus.call(this, opts);
-  };
-  window.addEventListener("DOMContentLoaded", function () {
-    var btns = document.querySelectorAll("button, a");
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || "").trim();
-      if (/^(Sign In|Sign Out|Vault)$/i.test(t) && btns[i].parentElement) {
-        var p = btns[i].parentElement;
-        p.style.setProperty("flex-wrap", "wrap", "important");
-        p.style.setProperty("overflow", "visible", "important");
-        if (p.parentElement) {
-          p.parentElement.style.setProperty("flex-wrap", "wrap", "important");
-        }
-      }
-    }
-  });
-})();
-</script>
-<style id="core7-auth-wrap">
-  div:has(> button):has(> button + button) {
-    flex-wrap: wrap !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-</style>
-<style id="core7-mobile-100">
-  *, *::before, *::after {
-    box-sizing: border-box !important;
-    max-width: 100% !important;
-  }
-  html, body {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
-  @media (max-width: 640px) {
-    [style*="grid-template-columns"] {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-    [style*="min-width"] {
-      min-width: 0 !important;
-    }
-    [style*="white-space: nowrap"],
-    [style*="white-space:nowrap"],
-    [style*="flex-wrap: nowrap"],
-    [style*="flex-wrap:nowrap"] {
-      white-space: normal !important;
-      flex-wrap: wrap !important;
-    }
-  }
-</style>
-  <script src="./core7_home_layout.js"></script>
-  <script src="./core7_tv_commentary.js"></script>
-<style id="core7-no-glass">
-  #core7LiveDock { display: none !important; }
-  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
