@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Core7 Live Public Telemetry</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; line-height: 1.5; }
+    h1, h2 { margin: 0 0 8px; }
+    .note { font-size: 0.9rem; color: #94a3b8; margin-bottom: 16px; }
+    .card { background: #1e293b; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid #334155; }
+    .row:last-child { border-bottom: none; }
+    .ok { color: #4ade80; }
+    .cached { color: #38bdf8; }
+    .stale, .error { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <h1>Core7 Live Public Telemetry</h1>
+  <p id="meta" class="note">Loading snapshot...</p>
+  <div id="sources" class="card"></div>
+  <div id="metrics" class="card"></div>
+  <div class="card">
+    <h2>Public Announcements</h2>
+    <div id="feed"></div>
+  </div>
+  <script type="module">
+    import { fetchPublicTelemetry } from "./telemetry-client.js";
+
+    function el(tag, text, cls) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      node.textContent = text;
+      return node;
+    }
+
+    async function refresh() {
+      const meta = document.getElementById("meta");
+      try {
+        const { latest, feed, ageMinutes, isStale } = await fetchPublicTelemetry();
+        meta.textContent = `${latest.notice} Updated ${latest.fetchedAt} (${ageMinutes ?? "?"} min ago${isStale ? ", STALE" : ""}).`;
+
+        const srcBox = document.getElementById("sources");
+        srcBox.replaceChildren(el("h2", "Feed Status"));
+        for (const [name, info] of Object.entries(latest.sources ?? {})) {
+          const row = el("div", "", "row");
+          row.append(el("span", name), el("span", info.status, info.status));
+          srcBox.append(row);
+        }
+
+        const mBox = document.getElementById("metrics");
+        mBox.replaceChildren(el("h2", "Latest Readings"));
+        const air = latest.sources?.openMeteo?.data?.derived;
+        const noaa = latest.sources?.noaa?.data;
+        const usgs = latest.sources?.usgs?.data;
+        if (air) {
+          mBox.append(el("p", `Accra moist air: Tv ${air.tvK} K, rhoDry ${air.rhoDry}, rhoMoist ${air.rhoMoist} (${air.diffPct}% diff)`));
+        }
+        if (noaa) {
+          mBox.append(el("p", `Geomagnetic: Kp ${noaa.kp ?? "n/a"} (${noaa.gScale})`));
+        }
+        if (usgs) {
+          mBox.append(el("p", `Seismic (past hour): ${usgs.count} records`));
+        }
+
+        const fBox = document.getElementById("feed");
+        fBox.replaceChildren();
+        const items = feed.items ?? [];
+        if (items.length === 0) {
+          fBox.append(el("p", "No threshold announcements emitted yet.", "note"));
+        } else {
+          for (const item of items.slice(0, 10)) {
+            const row = el("div", "", "row");
+            row.append(el("span", item.title), el("span", item.date_published?.slice(11, 16) ?? ""));
+            fBox.append(row);
+          }
+        }
+      } catch (err) {
+        meta.textContent = `Telemetry load error: ${err.message}`;
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 60_000);
+  </script>
+</body>
+</html>
