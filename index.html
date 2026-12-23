@@ -665,14 +665,18 @@ window.addEventListener('unhandledrejection', function(ev) {
     display: flex !important;
     flex-wrap: wrap !important;
     gap: 6px !important;
+    width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    overflow: visible !important;
   }
   [data-core7-stack-card="1"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
     gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 </style>
 <script id="core7-tube-gate-js">
@@ -680,20 +684,21 @@ window.addEventListener('unhandledrejection', function(ev) {
   var userOpenedTube = false;
 
   function findTubePanel() {
-    var nodes = document.querySelectorAll("section, div");
+    var nodes = document.querySelectorAll("section, div, article");
+    var best = null;
+    var bestLen = Infinity;
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (el.id === "core7LiveDock") continue;
+      if (el.id === "core7LiveDock" || el === document.body) continue;
       var txt = el.textContent || "";
-      if (
-        txt.indexOf("5 Continental Cultural") !== -1 &&
-        txt.indexOf("ZorMeLo Tube") !== -1 &&
-        txt.length < 2500
-      ) {
-        return el;
+      if (txt.indexOf("5 Continental Cultural") !== -1 && txt.indexOf("ZorMeLo Tube") !== -1) {
+        if (txt.length < bestLen) {
+          best = el;
+          bestLen = txt.length;
+        }
       }
     }
-    return null;
+    return best;
   }
 
   function tidy() {
@@ -702,8 +707,11 @@ window.addEventListener('unhandledrejection', function(ev) {
       tube.setAttribute("data-core7-tube-hidden", userOpenedTube ? "0" : "1");
       var pills = tube.querySelectorAll("button, a");
       for (var p = 0; p < pills.length; p++) {
-        if (/^(World|Africa|Asia|Americ|Europ|Poetry|Intersch)/i.test((pills[p].textContent || "").trim()) && pills[p].parentElement) {
+        var pt = (pills[p].textContent || "").trim();
+        if (/World|Africa|Asia|Americ|Europ|Poetry|Intersch/i.test(pt) && pills[p].parentElement) {
           pills[p].parentElement.setAttribute("data-core7-wrap-row", "1");
+          pills[p].style.flex = "0 0 auto";
+          pills[p].style.padding = "6px 10px";
         }
       }
     }
@@ -714,8 +722,14 @@ window.addEventListener('unhandledrejection', function(ev) {
       if (/^(Sign In|Sign Out|Vault|Install)$/i.test(label) && btns[i].parentElement) {
         var row = btns[i].parentElement;
         row.setAttribute("data-core7-wrap-row", "1");
-        if (row.parentElement && (row.parentElement.textContent || "").indexOf("0B Disk") !== -1) {
-          row.parentElement.setAttribute("data-core7-stack-card", "1");
+        var cur = row.parentElement;
+        for (var depth = 0; depth < 3 && cur && cur !== document.body; depth++) {
+          var ct = cur.textContent || "";
+          if (ct.indexOf("0B Disk") !== -1 && ct.length < 400) {
+            cur.setAttribute("data-core7-stack-card", "1");
+            break;
+          }
+          cur = cur.parentElement;
         }
       }
     }
@@ -736,8 +750,15 @@ window.addEventListener('unhandledrejection', function(ev) {
 
   window.addEventListener("DOMContentLoaded", function () {
     tidy();
-    setTimeout(tidy, 600);
-    setTimeout(tidy, 1800);
+    var timer = null;
+    var mo = new MutationObserver(function () {
+      if (timer) return;
+      timer = setTimeout(function () {
+        timer = null;
+        tidy();
+      }, 250);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
 </script>
