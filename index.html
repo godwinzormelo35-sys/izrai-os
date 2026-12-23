@@ -751,7 +751,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       pulseEl.getBoundingClientRect().width > 0 &&
       worldEl.getBoundingClientRect().width > 0;
 
-    if (!homeVisible) {
+    if (!homeVisible && !document.getElementById("c7CleanHomeMount")) {
       document.documentElement.dataset.core7View = "other";
       return;
     }
