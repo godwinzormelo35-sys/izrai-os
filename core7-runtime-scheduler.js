@@ -220,7 +220,7 @@ async function forwardToTransport(envelope) {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("online", () => {
+  window.addEventListener?.("online", () => {
     flushRoomOutbox();
   });
   if (window.CORE7_RUNTIME) {
@@ -320,7 +320,7 @@ function stopLoop() {
 }
 
 if (typeof document !== "undefined") {
-  document.addEventListener("visibilitychange", () => {
+  document.addEventListener?.("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       stopLoop();
     } else {
@@ -329,7 +329,7 @@ if (typeof document !== "undefined") {
     }
   });
 
-  document.addEventListener("click", (event) => {
+  document.addEventListener?.("click", (event) => {
     const tile = event.target.closest?.(".c7-clean-tile");
     if (!tile) return;
     const label = tile.querySelector(".c7-clean-title")?.textContent?.trim();
@@ -338,7 +338,7 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("core7:open-module", (event) => {
+  window.addEventListener?.("core7:open-module", (event) => {
     if (event?.detail) openCore7Module(String(event.detail));
   });
 
@@ -362,12 +362,12 @@ if (typeof window !== "undefined") {
 
 // CORE7_SW_AUTO_WIRING
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
+  window.addEventListener?.("load", () => {
     navigator.serviceWorker
       .register("./sw.js")
       .then((reg) => {
         if ("sync" in reg) {
-          window.addEventListener("online", () => {
+          window.addEventListener?.("online", () => {
             reg.sync.register("core7-outbox-sync").catch(() => {});
           });
         }
