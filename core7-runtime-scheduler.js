@@ -466,3 +466,10 @@ if (typeof window !== "undefined") {
     window.CORE7_RUNTIME.runSelfHeal = runSelfHeal;
   }
 }
+
+// CORE7_SELF_HEAL_BOOT_ACTIVE
+if (typeof window !== "undefined") {
+  loadExternalGuardsOnce();
+  runSelfHeal("system-activation");
+}
+
