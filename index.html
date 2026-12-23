@@ -673,18 +673,8 @@ window.addEventListener('unhandledrejection', function(ev) {
 </style>
 <script>
 (() => {
-  const tileNames = [
-    "ZorMeLo Pulse",
-    "ZorMeLo World",
-    "ZorMeLo Lens",
-    "ZorMeLo StreamTalk",
-    "ZorMeLo Direct",
-    "ZorMeLo Z_M Studio",
-    "ZorMeLo Search",
-    "ZorMeLo TV & Radio",
-    "ZorMeLo Culture",
-    "ZorMeLoSoftwords",
-  ];
+  const isBanner = (t) => /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
+  const isTileText = (t) => /^ZorMeLo/i.test(t) && t.length <= 160 && !isBanner(t);
 
   function clearHomeClasses() {
     for (const cls of [
@@ -706,10 +696,10 @@ window.addEventListener('unhandledrejection', function(ev) {
       if (!txt || txt.length > 140) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
-      if (tileNames.some((name) => txt.startsWith(name))) {
+      if (isTileText(txt)) {
         const hasNested = [...el.querySelectorAll("*")].some((child) => {
           const ct = (child.textContent || "").trim();
-          return ct.length <= 140 && tileNames.some((n) => ct.startsWith(n));
+          return ct.length <= 140 && isTileText(ct);
         });
         if (!hasNested) matched.push(el);
       }
