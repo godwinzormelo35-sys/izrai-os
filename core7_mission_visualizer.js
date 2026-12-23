@@ -208,73 +208,112 @@
 
   setInterval(mountVisualizer, 600);
 
-  window.ZML_LIVE_FEED = {
-    crust: "CRUST (Global): syncing...",
-    atmo: "ATMO (Global): syncing...",
-    cosmos: "COSMOS (Global): syncing..."
-  };
-  var ATMO_STATIONS = [
-    { name: "Accra", lat: 5.56, lon: -0.20 },
-    { name: "London", lat: 51.51, lon: -0.13 },
-    { name: "New York", lat: 40.71, lon: -74.01 },
-    { name: "Tokyo", lat: 35.68, lon: 139.69 },
-    { name: "Sydney", lat: -33.87, lon: 151.21 }
-  ];
-  var atmoIdx = 0;
+window.ZML_LIVE_FEED = {
+  crust: "CRUST (Global): syncing...",
+  atmo: "ATMO (Global): syncing...",
+  cosmos: "COSMOS (Global): syncing...",
+  alerts: [],
+  gamma: 1.0
+};
+var ATMO_STATIONS = [
+  { name: "Accra", lat: 5.56, lon: -0.20 },
+  { name: "London", lat: 51.51, lon: -0.13 },
+  { name: "New York", lat: 40.71, lon: -74.01 },
+  { name: "Tokyo", lat: 35.68, lon: 139.69 },
+  { name: "Sydney", lat: -33.87, lon: 151.21 }
+];
+var atmoIdx = 0;
 
-  async function pollLiveTelemetry() {
-    try {
-      const r1 = await fetch("https://usgs.gov");
-      const j1 = await r1.json();
-      const features = Array.isArray(j1.features) ? j1.features : [];
-      const top = features[0];
-      window.ZML_LIVE_FEED.crust = top
-        ? "CRUST (" + features.length + " global/1h): M" + top.properties.mag + " " + (top.properties.place || "Global")
-        : "CRUST (Global): 0 quakes (1h)";
-    } catch (e) {}
+function noaaGScale(kp) {
+  if (kp >= 9) return "G5";
+  if (kp >= 8) return "G4";
+  if (kp >= 7) return "G3";
+  if (kp >= 6) return "G2";
+  if (kp >= 5) return "G1";
+  return "G0";
+}
 
-    try {
-      const lats = ATMO_STATIONS.map(function (s) { return s.lat; }).join(",");
-      const lons = ATMO_STATIONS.map(function (s) { return s.lon; }).join(",");
-      const r2 = await fetch(
-        "https://api.open-meteo.com/v1/forecast?latitude=" + lats +
-        "&longitude=" + lons +
-        "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m"
-      );
-      const j2 = await r2.json();
-      const list = Array.isArray(j2) ? j2 : [j2];
-      const idx = atmoIdx % list.length;
-      atmoIdx++;
-      const item = list[idx];
-      const st = ATMO_STATIONS[idx];
-      if (item && item.current && st) {
-        const c = item.current;
-        window.ZML_LIVE_FEED.atmo =
-          "ATMO (" + st.name + "): " + c.temperature_2m + "C | RH " +
-          c.relative_humidity_2m + "% | " + c.surface_pressure + " hPa | Wind " +
-          c.wind_speed_10m + " km/h";
-      }
-    } catch (e) {}
-
-    try {
-      const r3 = await fetch("https://noaa.gov");
-      const j3 = await r3.json();
-      const last = Array.isArray(j3) && j3.length ? j3[j3.length - 1] : null;
-      if (last) {
-        const kp = last.kp_index !== undefined ? last.kp_index : last.estimated_kp;
-        window.ZML_LIVE_FEED.cosmos = "COSMOS (Global): Kp=" + (kp !== undefined ? kp : "n/a");
-      }
-    } catch (e) {}
-
-    const t = document.getElementById("zmlMissionActionTicker");
-    if (t) {
-      t.textContent =
-        window.ZML_LIVE_FEED.crust + "  •  " +
-        window.ZML_LIVE_FEED.atmo + "  •  " +
-        window.ZML_LIVE_FEED.cosmos;
+async function pollLiveTelemetry() {
+  var alerts = [];
+  try {
+    const r1 = await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson");
+    const j1 = await r1.json();
+    const features = Array.isArray(j1.features) ? j1.features : [];
+    let peak = null;
+    for (let i = 0; i < features.length; i++) {
+      const m = Number(features[i].properties && features[i].properties.mag);
+      if (!isNaN(m) && (!peak || m > Number(peak.properties.mag))) peak = features[i];
     }
+    if (peak) {
+      const M = Number(peak.properties.mag);
+      const es = Math.pow(10, 4.8 + 1.5 * M);
+      if (M >= 4.5 || peak.properties.tsunami === 1) alerts.push("CRUST_M" + M.toFixed(1));
+      window.ZML_LIVE_FEED.crust =
+        "CRUST (" + features.length + "/1h): M" + M.toFixed(1) +
+        " Es=" + es.toExponential(1) + "J " + (peak.properties.place || "Global");
+    } else {
+      window.ZML_LIVE_FEED.crust = "CRUST (Global): 0 quakes (1h)";
+    }
+  } catch (e) {}
+
+  try {
+    const lats = ATMO_STATIONS.map(function (s) { return s.lat; }).join(",");
+    const lons = ATMO_STATIONS.map(function (s) { return s.lon; }).join(",");
+    const r2 = await fetch(
+      "https://open-meteo.com" + lats +
+      "&longitude=" + lons +
+      "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m"
+    );
+    const j2 = await r2.json();
+    const list = Array.isArray(j2) ? j2 : [j2];
+    const idx = atmoIdx % list.length;
+    atmoIdx++;
+    const item = list[idx];
+    const st = ATMO_STATIONS[idx];
+    if (item && item.current && st) {
+      const T = Number(item.current.temperature_2m);
+      const RH = Math.max(1, Number(item.current.relative_humidity_2m));
+      const P = Number(item.current.surface_pressure);
+      const W = Number(item.current.wind_speed_10m);
+      const alpha = Math.log(RH / 100) + (17.67 * T) / (243.5 + T);
+      const Td = (243.5 * alpha) / (17.67 - alpha);
+      const rho = (P * 100) / (287.05 * (T + 273.15));
+      if (P < 1005) alerts.push("LOW_P_" + st.name.toUpperCase());
+      if (W >= 40) alerts.push("WIND_" + st.name.toUpperCase());
+      window.ZML_LIVE_FEED.atmo =
+        "ATMO (" + st.name + "): " + T.toFixed(1) + "C Td=" + Td.toFixed(1) +
+        "C rho=" + rho.toFixed(2) + "kg/m3 " + P.toFixed(0) + "hPa";
+    }
+  } catch (e) {}
+
+  try {
+    const r3 = await fetch("https://noaa.gov");
+    const j3 = await r3.json();
+    const last = Array.isArray(j3) && j3.length ? j3[j3.length - 1] : null;
+    if (last) {
+      const kp = Number(last.kp_index !== undefined ? last.kp_index : last.estimated_kp);
+      const g = noaaGScale(kp);
+      const gamma = Math.max(0, Math.min(1, 1 - kp / 9));
+      const gate = gamma >= 0.497 ? "b=1.0" : (gamma >= 0.275 ? "b=0.5" : "b=0.0");
+      window.ZML_LIVE_FEED.gamma = gamma;
+      if (kp >= 5) alerts.push("STORM_" + g);
+      window.ZML_LIVE_FEED.cosmos =
+        "COSMOS: Kp=" + kp.toFixed(1) + " (" + g + ") gamma=" + gamma.toFixed(3) + " " + gate;
+    }
+  } catch (e) {}
+
+  window.ZML_LIVE_FEED.alerts = alerts;
+  const t = document.getElementById("zmlMissionActionTicker");
+  if (t) {
+    const flag = alerts.length ? "ALERT[" + alerts.join(",") + "]  •  " : "NOMINAL  •  ";
+    t.textContent =
+      flag +
+      window.ZML_LIVE_FEED.crust + "  •  " +
+      window.ZML_LIVE_FEED.atmo + "  •  " +
+      window.ZML_LIVE_FEED.cosmos;
   }
-  pollLiveTelemetry();
-  setInterval(pollLiveTelemetry, 60000);
+}
+pollLiveTelemetry();
+setInterval(pollLiveTelemetry, 60000);
 
 })();
