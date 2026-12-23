@@ -248,15 +248,37 @@ async function pollLiveTelemetry() {
       const M = Number(peak.properties.mag);
       const es = Math.pow(10, 4.8 + 1.5 * M);
       const coords = (peak.geometry && Array.isArray(peak.geometry.coordinates)) ? peak.geometry.coordinates : null;
+      let refLat = window.ZML_REF_LAT !== undefined ? window.ZML_REF_LAT : 5.56;
+      let refLon = window.ZML_REF_LON !== undefined ? window.ZML_REF_LON : -0.20;
+      if (!window.ZML_GEO_CHECKED && navigator.permissions && navigator.permissions.query) {
+        window.ZML_GEO_CHECKED = true;
+        navigator.permissions.query({ name: "geolocation" }).then(function (st) {
+          if (st.state === "granted" && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              window.ZML_REF_LAT = pos.coords.latitude;
+              window.ZML_REF_LON = pos.coords.longitude;
+            });
+          }
+        }).catch(function () {});
+      }
       let psLead = "";
       if (coords && coords.length >= 2) {
         const rad = Math.PI / 180;
-        const dLat = (Number(coords[1]) - 5.56) * rad;
-        const dLon = (Number(coords[0]) - (-0.20)) * rad;
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(5.56 * rad) * Math.cos(Number(coords[1]) * rad) * Math.sin(dLon / 2) ** 2;
+        const dLat = (Number(coords[1]) - refLat) * rad;
+        const dLon = (Number(coords[0]) - refLon) * rad;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(refLat * rad) * Math.cos(Number(coords[1]) * rad) * Math.sin(dLon / 2) ** 2;
         const distKm = 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
-        const dtSec = distKm * (1 / 3.5 - 1 / 6.0);
-        psLead = " dtPS=" + Math.round(dtSec) + "s";
+        const depthKm = Math.max(0, Number(coords[2]) || 0);
+        const hypoKm = Math.sqrt(distKm * distKm + depthKm * depthKm);
+        const originMs = Number(peak.properties && peak.properties.time) || 0;
+        const lagSec = originMs ? Math.max(0, (Date.now() - originMs) / 1000) : 0;
+        if (distKm <= 800) {
+          const dtSec = hypoKm * (1 / 3.5 - 1 / 6.0);
+          const netSec = Math.round(dtSec - lagSec);
+          psLead = netSec > 0 ? " dtPS=+" + netSec + "s" : " POST-EVENT(" + Math.round(lagSec) + "s)";
+        } else {
+          psLead = " d=" + Math.round(distKm) + "km(POST-EVENT)";
+        }
       }
       if (M >= 4.5 || peak.properties.tsunami === 1) alerts.push("CRUST_M" + M.toFixed(1));
       window.ZML_LIVE_FEED.crust =
