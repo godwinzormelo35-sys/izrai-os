@@ -16,3 +16,22 @@
     }
   };
 })();
+
+
+  if (window.CORE7_RELAY) {
+    window.CORE7_RELAY.loadTurnIceServers = async function (turnEndpoint, ttlSeconds) {
+      try {
+        const res = await fetch(turnEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ttl: ttlSeconds || 86400 })
+        });
+        if (!res.ok) return window.CORE7_RELAY.peerConfig.config.iceServers;
+        const data = await res.json();
+        const extra = Array.isArray(data.iceServers) ? data.iceServers : (data.iceServers ? [data.iceServers] : []);
+        window.CORE7_RELAY.peerConfig.config.iceServers =
+          window.CORE7_RELAY.peerConfig.config.iceServers.concat(extra);
+      } catch (e) {}
+      return window.CORE7_RELAY.peerConfig.config.iceServers;
+    };
+  }
