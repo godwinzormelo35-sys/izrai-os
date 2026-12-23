@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script id="core7-heal-guard">(function(){var k="c7_healed";function heal(){if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");var p=[];if("caches" in window){p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(n){return caches.delete(n);}));}));}if("serviceWorker" in navigator){p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));}Promise.all(p).finally(function(){location.replace(location.pathname+"?healed="+Date.now());});}window.addEventListener("error",function(e){if(e.message)heal();});setTimeout(function(){var m=document.getElementById("c7CleanHomeMount");if(m&&getComputedStyle(m).display==="none")heal();else if(document.body&&!document.body.innerText.trim())heal();},4000);})();</script>
 <meta name="referrer" content="no-referrer" />
 <meta http-equiv="Permissions-Policy" content="interest-cohort=(), browsing-topics=()" />
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
