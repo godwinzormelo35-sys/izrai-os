@@ -1,4 +1,5 @@
 // CORE7_PUBLIC_TELEMETRY_BRIDGE
+if (typeof window === "undefined") { globalThis.window = globalThis; }
 import {
   DEFAULT_TELEMETRY_BASE,
   fetchPublicTelemetry,
