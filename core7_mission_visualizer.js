@@ -396,7 +396,7 @@ window.ZML_LIVE_FEED.discovery = "DISC: syncing...";
 async function pollDiscoveryAndWarnings() {
   try {
     const eonetUrl = "https://" + ["eonet", "gsfc", "nasa", "gov"].join(".") + "/api/v3/events?status=open&limit=5";
-    const r1 = await fetch(eonetUrl);
+    const r1 = await fetch(eonetUrl, { signal: AbortSignal.timeout(20000) });
     const j1 = await r1.json();
     const evs = Array.isArray(j1.events) ? j1.events : [];
     if (evs.length) {
