@@ -128,21 +128,104 @@ function recordAndEmit(envelope) {
   }
 }
 
-async function forwardToTransport(envelope) {
-  const bridges = [
-    "./core7_universal_bus.js",
-    "./core7_p2p_mesh.js",
-    "./core7_world_friends_chat.js",
-    "./core7_user_token_messages.js",
-  ];
-  await Promise.allSettled(
-    bridges.map(async (modPath) => {
+// CORE7_CACHED_OUTBOX_ADAPTER
+const OUTBOX_KEY = "core7_room_outbox_v1";
+const FLUSH_BATCH_SIZE = 20;
+const BRIDGE_PATHS = [
+  "./core7_universal_bus.js",
+  "./core7_p2p_mesh.js",
+  "./core7_world_friends_chat.js",
+  "./core7_user_token_messages.js",
+];
+
+let cachedAdaptersPromise = null;
+let flushingOutbox = false;
+
+function readOutbox() {
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(OUTBOX_KEY) : null;
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeOutbox(items) {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(OUTBOX_KEY, JSON.stringify(items.slice(-200)));
+    }
+  } catch {
+    // Ignore storage quota errors on constrained devices.
+  }
+}
+
+function resolveAdaptersOnce() {
+  if (cachedAdaptersPromise) return cachedAdaptersPromise;
+  cachedAdaptersPromise = Promise.allSettled(
+    BRIDGE_PATHS.map(async (modPath) => {
       const mod = await import(modPath);
-      if (typeof mod.publish === "function") return mod.publish(envelope.roomId, envelope);
-      if (typeof mod.broadcast === "function") return mod.broadcast(envelope);
-      if (typeof mod.sendMessage === "function") return mod.sendMessage(envelope);
+      if (typeof mod.publish === "function") return (env) => mod.publish(env.roomId, env);
+      if (typeof mod.broadcast === "function") return (env) => mod.broadcast(env);
+      if (typeof mod.sendMessage === "function") return (env) => mod.sendMessage(env);
+      return null;
     })
+  ).then((results) =>
+    results
+      .filter((r) => r.status === "fulfilled" && typeof r.value === "function")
+      .map((r) => r.value)
   );
+  return cachedAdaptersPromise;
+}
+
+export async function flushRoomOutbox() {
+  if (flushingOutbox) return 0;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return 0;
+  flushingOutbox = true;
+  let sentCount = 0;
+  try {
+    const queue = readOutbox();
+    if (queue.length === 0) return 0;
+    const adapters = await resolveAdaptersOnce();
+    if (adapters.length === 0) return 0;
+
+    const batch = queue.slice(0, FLUSH_BATCH_SIZE);
+    const remaining = queue.slice(FLUSH_BATCH_SIZE);
+    const retry = [];
+
+    for (const env of batch) {
+      const outcomes = await Promise.allSettled(adapters.map((send) => send(env)));
+      if (outcomes.some((o) => o.status === "fulfilled")) {
+        sentCount++;
+      } else {
+        retry.push(env);
+      }
+    }
+
+    writeOutbox([...retry, ...remaining]);
+    return sentCount;
+  } finally {
+    flushingOutbox = false;
+  }
+}
+
+async function forwardToTransport(envelope) {
+  const queue = readOutbox();
+  if (!queue.some((item) => item.id === envelope.id)) {
+    queue.push(envelope);
+    writeOutbox(queue);
+  }
+  await flushRoomOutbox();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => {
+    flushRoomOutbox();
+  });
+  if (window.CORE7_RUNTIME) {
+    window.CORE7_RUNTIME.flushRoomOutbox = flushRoomOutbox;
+  }
 }
 
 export function subscribeCore7Telemetry(listener) {
