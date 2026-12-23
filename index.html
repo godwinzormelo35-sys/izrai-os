@@ -650,6 +650,13 @@ window.addEventListener('unhandledrejection', function(ev) {
   });
 })();
 </script>
+<style id="core7-auth-wrap">
+  div:has(> button):has(> button + button) {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
