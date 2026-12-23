@@ -627,7 +627,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 }
 [data-core7-view="home"] .core7-compact-grid > .core7-app-tile {
   grid-column: span 1 !important;
-  min-height: 76px !important;
+  min-height: 68px !important;
   height: auto !important;
   padding: 10px 6px !important;
   border-radius: 12px !important;
@@ -638,26 +638,37 @@ window.addEventListener('unhandledrejection', function(ev) {
   gap: 4px !important;
   text-align: center !important;
   overflow: hidden !important;
+  contain: layout style !important;
 }
 [data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(h2, h3, h4, strong, b) {
   font-size: 11px !important;
-  line-height: 1.15 !important;
+  line-height: 1.2 !important;
   margin: 0 !important;
-  overflow-wrap: anywhere !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
 }
 [data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(p, small) {
-  display: none !important;
+  font-size: 9.5px !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
 }
 [data-core7-view="home"] .core7-compact-actions {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 6px !important;
+  gap: 8px !important;
 }
 [data-core7-view="home"] .core7-compact-actions > * {
-  min-height: 36px !important;
+  min-height: 44px !important;
   padding: 6px 8px !important;
   font-size: 11px !important;
   border-radius: 10px !important;
+  contain: layout style !important;
 }
 </style>
 <script>
