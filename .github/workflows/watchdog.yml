@@ -1,0 +1,38 @@
+name: Core7 Telemetry Watchdog
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check live snapshot age
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SNAPSHOT_URL: https://github.io
+        run: |
+          node --input-type=module -e '
+            const res = await fetch(process.env.SNAPSHOT_URL);
+            if (!res.ok) throw new Error(`HTTP ${res.status} fetching snapshot`);
+            const data = await res.json();
+            const ageMin = (Date.now() - Date.parse(data.fetchedAt ?? "")) / 60_000;
+            console.log(`Snapshot age: ${ageMin.toFixed(1)} min (${data.fetchedAt})`);
+            if (!Number.isFinite(ageMin) || ageMin > 20) {
+              process.exitCode = 42;
+            }
+          ' || STATUS=$?
+          if [ "${STATUS:-0}" -eq 42 ]; then
+            gh issue create \
+              --repo "$REPO" \
+              --title "Core7 telemetry snapshot is stale (>20 min)" \
+              --body "Automated watchdog detected that ${SNAPSHOT_URL} stopped advancing past 20 minutes." || true
+          elif [ "${STATUS:-0}" -ne 0 ]; then
+            exit "$STATUS"
+          fi
