@@ -1,32 +1,38 @@
+import { DurableObject } from "cloudflare:workers";
+
+export class Core7Room extends DurableObject {
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") {
+      return new Response("Expected websocket", { status: 426 });
+    }
+    const pair = new WebSocketPair();
+    const client = pair[0];
+    const server = pair[1];
+    this.ctx.acceptWebSocket(server);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  webSocketMessage(ws, message) {
+    const sockets = this.ctx.getWebSockets();
+    for (const peer of sockets) {
+      if (peer !== ws) {
+        try { peer.send(message); } catch (e) {}
+      }
+    }
+  }
+
+  webSocketClose(ws) {
+    try { ws.close(); } catch (e) {}
+  }
+}
+
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const wsUrl = new URL(request.url);
     if (wsUrl.pathname === "/ws" && request.headers.get("Upgrade") === "websocket") {
       const room = wsUrl.searchParams.get("room") || "core7-global";
-      const pair = new WebSocketPair();
-      const client = pair[0];
-      const server = pair[1];
-      server.accept();
-
-      globalThis.__CORE7_ROOMS = globalThis.__CORE7_ROOMS || new Map();
-      if (!globalThis.__CORE7_ROOMS.has(room)) {
-        globalThis.__CORE7_ROOMS.set(room, new Set());
-      }
-      const peers = globalThis.__CORE7_ROOMS.get(room);
-      peers.add(server);
-
-      server.addEventListener("message", (event) => {
-        for (const peer of peers) {
-          if (peer !== server && peer.readyState === 1) {
-            try { peer.send(event.data); } catch (e) {}
-          }
-        }
-      });
-      const cleanup = () => { peers.delete(server); };
-      server.addEventListener("close", cleanup);
-      server.addEventListener("error", cleanup);
-
-      return new Response(null, { status: 101, webSocket: client });
+      const id = env.CORE7_ROOM.idFromName(room);
+      return env.CORE7_ROOM.get(id).fetch(request);
     }
 
     const cors = {

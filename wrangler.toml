@@ -1,3 +1,11 @@
 name = "zai-universal-proxya84b"
 main = "worker.mjs"
 compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "CORE7_ROOM"
+class_name = "Core7Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Core7Room"]
