@@ -19,7 +19,7 @@
 
         // Also hide any stray non-button badge spans inside that bar
         Array.from(bar.children).forEach(function (ch) {
-          if (ch.id !== "zmlTopMasterDropdownWrap") ch.style.display = "none";
+          if (ch.id !== "zmlTopMasterDropdownWrap") /* keep sibling layout stable */
         });
 
         bar.style.display = "block";
