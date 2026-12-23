@@ -40,7 +40,7 @@
       card.style.cssText = "position:fixed;left:10px;right:10px;bottom:14px;z-index:999999;padding:12px;border-radius:12px;background:#020617;border:2px solid #10b981;box-shadow:0 12px 32px rgba(0,0,0,0.85);font-family:sans-serif;color:#f8fafc;";
       document.body.appendChild(card);
     }
-    var __nextHtml = '<div style="display:flex; if (card.dataset.lastHtml !== __nextHtml) { card.dataset.lastHtml = __nextHtml; card.style.display = "block"; card.innerHTML = __nextHtml; }justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+    var __nextHtml = '<div style="display:flex; if (card.dataset.lastHtml !== __nextHtml) { card.dataset.lastHtml = __nextHtml; var __nextHtml = __nextHtml; if (card.dataset.lastHtml !== __nextHtml) { card.dataset.lastHtml = __nextHtml; card.style.display = "block"; card.innerHTML = __nextHtml; } }justify-content:space-between;align-items:center;margin-bottom:6px;">' +
         '<span style="font-size:11px;font-weight:900;color:#34d399;">🎟️ NEW USER TOKEN MESSAGE GENERATED</span>' +
         '<button type="button" onclick="document.getElementById(\'zmlUserTokenReceiptModal\').style.display=\'none\'" style="padding:2px 7px;border-radius:5px;background:#dc2626;color:#fff;border:none;font-size:10px;font-weight:900;">✕</button>' +
       '</div>' +
