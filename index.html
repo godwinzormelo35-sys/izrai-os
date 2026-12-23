@@ -615,7 +615,6 @@ window.addEventListener('unhandledrejection', function(ev) {
   <script src="./core7_universal_bus.js"></script>
   <script src="./core7_tube_bus_bridge.js"></script>
   <script src="./core7_auto_wire.js"></script>
-  <script src="./core7_live_panel.js"></script>
 <script id="core7-passive-screen">
 (function () {
   if (navigator.wakeLock && navigator.wakeLock.request) {
@@ -685,6 +684,10 @@ window.addEventListener('unhandledrejection', function(ev) {
 </style>
   <script src="./core7_home_layout.js"></script>
   <script src="./core7_tv_commentary.js"></script>
+<style id="core7-no-glass">
+  #core7LiveDock { display: none !important; }
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
