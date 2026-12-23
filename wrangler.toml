@@ -6,7 +6,7 @@ compatibility_date = "2026-01-01"
 crons = ["*/2 * * * *"]
 
 [vars]
-ORIGIN_BASE_URL = "https://githubusercontent.com"
+ORIGIN_BASE_URL = "https://raw.githubusercontent.com/godwinzormelo35-sys/izrai-os/main/public"
 
 [[kv_namespaces]]
 binding = "TELEMETRY_KV"
