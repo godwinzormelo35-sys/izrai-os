@@ -287,7 +287,7 @@ async function pollLiveTelemetry() {
   } catch (e) {}
 
   try {
-    const r3 = await fetch("https://noaa.gov");
+    const r3 = await fetch("https://services.swpc.noaa.gov/json/planetary_k_index_1m.json");
     const j3 = await r3.json();
     const last = Array.isArray(j3) && j3.length ? j3[j3.length - 1] : null;
     if (last) {
