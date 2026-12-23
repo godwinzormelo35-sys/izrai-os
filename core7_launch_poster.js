@@ -116,7 +116,7 @@
       btn.type = "button";
       btn.textContent = "📢 Poster";
       btn.onclick = window.zmlOpenLaunchPoster;
-      btn.style.cssText = "position:fixed;top:8px;right:8px;z-index:99998;padding:6px 10px;border-radius:20px;background:#0284c7;color:#fff;border:1px solid #38bdf8;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.5);";
+      btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
       document.body.appendChild(btn);
     }
   }, 1000);

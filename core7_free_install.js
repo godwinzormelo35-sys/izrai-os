@@ -78,7 +78,7 @@
       btn.type = "button";
       btn.textContent = "📲 Free Install";
       btn.onclick = window.zmlTriggerFreeInstall;
-      btn.style.cssText = "position:fixed;bottom:10px;right:10px;z-index:99997;padding:8px 12px;border-radius:20px;background:#0284c7;color:#ffffff;border:1px solid #38bdf8;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.65);";
+      btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
       document.body.appendChild(btn);
     }
   }, 1000);

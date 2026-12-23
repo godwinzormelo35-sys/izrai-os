@@ -138,7 +138,7 @@
       btn.type = "button";
       btn.textContent = "💳 MoMo / Pro";
       btn.onclick = window.zmlOpenMonetizeModal;
-      btn.style.cssText = "position:fixed;top:8px;left:8px;z-index:99998;padding:6px 10px;border-radius:20px;background:#065f46;color:#34d399;border:1px solid #10b981;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.5);";
+      btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
       document.body.appendChild(btn);
     }
   }, 1000);
