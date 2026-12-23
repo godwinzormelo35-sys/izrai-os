@@ -639,3 +639,5 @@
     };
   }
 })();
+
+window.TALK_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-talk",pool:"C4",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("talk:stage",p,"core7-talk");}};
