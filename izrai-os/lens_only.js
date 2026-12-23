@@ -385,3 +385,5 @@
     };
   }
 })();
+
+window.LENS_GATE={Z_UC:0.497,SPLIT:0.275,K:10,pools:["C1","C5"],controlStyle:"display:flex;flex-wrap:wrap;gap:6px;min-height:44px;",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("lens:capture",p,"core7-global");}};
