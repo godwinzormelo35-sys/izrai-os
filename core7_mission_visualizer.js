@@ -21,13 +21,13 @@
       '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:center;padding:5px 7px;background:#041e2e;">' +
         '<span style="font-size:10px;font-weight:900;color:#38bdf8;">🎬 REAL-TIME TELECAST VISUALIZER</span>' +
         '<div style="display:flex;flex-wrap:wrap;gap:3px;">' +
-          '<button type="button" id="zmlTelecastAirBtn" onclick="window.zmlToggleMissionTelecast()" style="padding:3px 6px;border-radius:4px;background:#dc2626;color:#fff;border:none;font-size:9px;font-weight:900;">📡 Telecast</button>' +
-          '<button type="button" id="zmlTelecastRecBtn" onclick="window.zmlRecordMissionClip()" style="padding:3px 6px;border-radius:4px;background:#0f172a;color:#f87171;border:1px solid #ef4444;font-size:9px;font-weight:800;">⏺ Clip</button>' +
-          '<button type="button" onclick="window.zmlSetVisMode(\'ALL\')" style="padding:3px 6px;border-radius:4px;background:#0284c7;color:#fff;border:none;font-size:9px;font-weight:900;">ALL 4</button>' +
-          '<button type="button" onclick="window.zmlSetVisMode(\'CRUST\')" style="padding:3px 6px;border-radius:4px;background:#0f172a;color:#facc15;border:1px solid #eab308;font-size:9px;font-weight:800;">🌍 Crust</button>' +
-          '<button type="button" onclick="window.zmlSetVisMode(\'ATMO\')" style="padding:3px 6px;border-radius:4px;background:#0f172a;color:#34d399;border:1px solid #10b981;font-size:9px;font-weight:800;">🌤️ Atmo</button>' +
-          '<button type="button" onclick="window.zmlSetVisMode(\'COSMOS\')" style="padding:3px 6px;border-radius:4px;background:#0f172a;color:#c084fc;border:1px solid #a855f7;font-size:9px;font-weight:800;">🌌 Space</button>' +
-          '<button type="button" id="zmlVisFsBtn" onclick="window.zmlToggleVisFull()" style="padding:3px 6px;border-radius:4px;background:#eab308;color:#020617;border:none;font-size:9px;font-weight:900;">⛶ Full</button>' +
+          '<button type="button" id="zmlTelecastAirBtn" onclick="window.zmlToggleMissionTelecast()" style="padding:6px 10px;border-radius:4px;background:#dc2626;color:#fff;border:none;font-size:11px;font-weight:900;">📡 Telecast</button>' +
+          '<button type="button" id="zmlTelecastRecBtn" onclick="window.zmlRecordMissionClip()" style="padding:6px 10px;border-radius:4px;background:#0f172a;color:#f87171;border:1px solid #ef4444;font-size:11px;font-weight:800;">⏺ Clip</button>' +
+          '<button type="button" onclick="window.zmlSetVisMode(\'ALL\')" style="padding:6px 10px;border-radius:4px;background:#0284c7;color:#fff;border:none;font-size:11px;font-weight:900;">ALL 4</button>' +
+          '<button type="button" onclick="window.zmlSetVisMode(\'CRUST\')" style="padding:6px 10px;border-radius:4px;background:#0f172a;color:#facc15;border:1px solid #eab308;font-size:11px;font-weight:800;">🌍 Crust</button>' +
+          '<button type="button" onclick="window.zmlSetVisMode(\'ATMO\')" style="padding:6px 10px;border-radius:4px;background:#0f172a;color:#34d399;border:1px solid #10b981;font-size:11px;font-weight:800;">🌤️ Atmo</button>' +
+          '<button type="button" onclick="window.zmlSetVisMode(\'COSMOS\')" style="padding:6px 10px;border-radius:4px;background:#0f172a;color:#c084fc;border:1px solid #a855f7;font-size:11px;font-weight:800;">🌌 Space</button>' +
+          '<button type="button" id="zmlVisFsBtn" onclick="window.zmlToggleVisFull()" style="padding:6px 10px;border-radius:4px;background:#eab308;color:#020617;border:none;font-size:11px;font-weight:900;">⛶ Full</button>' +
         '</div>' +
       '</div>' +
       '<canvas id="zmlMissionActionCanvas" width="720" height="360" style="width:100%;height:220px;display:block;"></canvas>' +
