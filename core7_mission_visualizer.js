@@ -1,5 +1,6 @@
 // CORE7_PUBLIC_TELEMETRY_BRIDGE
 if (typeof window === "undefined") { globalThis.window = globalThis; }
+if (typeof document === "undefined") { globalThis.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ style: {}, setAttribute() {}, appendChild() {}, append() {} }) }; }
 import {
   DEFAULT_TELEMETRY_BASE,
   fetchPublicTelemetry,
