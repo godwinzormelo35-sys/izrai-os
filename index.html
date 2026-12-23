@@ -354,7 +354,7 @@ window.addEventListener('DOMContentLoaded', function(){
         return;
       }
       if(document.documentElement.requestFullscreen && !document.fullscreenElement){
-        document.documentElement.requestFullscreen().catch(function(){});
+        /* auto requestFullscreen disabled */
       }
       alert('📲 Install ZorMeLo CoRe7.OS:\n1. Tap your browser menu (⋮ in Chrome or Share ⬆️ in Safari).\n2. Select "Add to Home Screen" or "Install App".\n3. Launches full-screen with 0B Disk storage!');
     }
