@@ -1,5 +1,5 @@
 export const DEFAULT_TELEMETRY_BASE =
-  "https://raw.githubusercontent.com/godwinzormelo35-sys/izrai-os/main/public";
+  "https://godwinzormelo35-sys.github.io/izrai-os/public";
 
 export async function fetchPublicTelemetry(
   baseUrl = DEFAULT_TELEMETRY_BASE,

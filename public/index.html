@@ -19,6 +19,7 @@
 <body>
   <h1>Core7 Live Public Telemetry</h1>
   <p id="meta" class="note">Loading snapshot...</p>
+  <p><button id="locBtn" type="button">Use my coordinates (optional)</button> <span id="locOut" class="note"></span></p>
   <div id="sources" class="card"></div>
   <div id="metrics" class="card"></div>
   <div class="card">
@@ -26,7 +27,7 @@
     <div id="feed"></div>
   </div>
   <script type="module">
-    import { fetchPublicTelemetry } from "./telemetry-client.js";
+    import { fetchPublicTelemetry, requestOptionalLocation } from "./telemetry-client.js";
 
     function el(tag, text, cls) {
       const node = document.createElement(tag);
@@ -81,6 +82,11 @@
       }
     }
 
+    document.getElementById("locBtn")?.addEventListener("click", async () => {
+      const out = document.getElementById("locOut");
+      const pos = await requestOptionalLocation();
+      out.textContent = pos ? `Browser coords: ${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}` : "Location unavailable; using Accra reference.";
+    });
     refresh();
     setInterval(refresh, 60_000);
   </script>

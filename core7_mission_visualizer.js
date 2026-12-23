@@ -1,3 +1,35 @@
+// CORE7_PUBLIC_TELEMETRY_BRIDGE
+import {
+  DEFAULT_TELEMETRY_BASE,
+  fetchPublicTelemetry,
+  requestOptionalLocation,
+} from "./public/telemetry-client.js";
+
+export async function loadCore7PublicSnapshot(baseUrl = DEFAULT_TELEMETRY_BASE) {
+  const bundle = await fetchPublicTelemetry(baseUrl);
+  const sources = bundle.latest?.sources ?? {};
+  return {
+    fetchedAt: bundle.latest?.fetchedAt ?? null,
+    ageMinutes: bundle.ageMinutes,
+    isStale: bundle.isStale,
+    referencePoint: bundle.latest?.referencePoint ?? { lat: 5.6037, lon: -0.187 },
+    usgs: sources.usgs?.data ?? null,
+    noaa: sources.noaa?.data ?? null,
+    openMeteo: sources.openMeteo?.data ?? null,
+    eonet: sources.eonet?.data ?? null,
+    crossref: sources.crossref?.data ?? null,
+    announcements: bundle.feed?.items ?? [],
+    sourceStatus: Object.fromEntries(
+      Object.entries(sources).map(([k, v]) => [k, v?.status ?? "unknown"])
+    ),
+  };
+}
+
+export const getCore7OptionalCoords = requestOptionalLocation;
+if (typeof globalThis !== "undefined") {
+  globalThis.loadCore7PublicSnapshot = loadCore7PublicSnapshot;
+  globalThis.getCore7OptionalCoords = getCore7OptionalCoords;
+}
 /* Core7.OS Full Multi-Domain Mission Video Visualizer & Real-Time Telecast Broadcaster (60 FPS • 0B Disk) */
 (function () {
   var tick = 0, mode = "ALL", isFull = false, onAir = false, airTimer = null, recorder = null, chunks = [];
