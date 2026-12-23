@@ -1,11 +1,13 @@
-name = "zai-universal-proxya84b"
-main = "worker.mjs"
-compatibility_date = "2025-01-01"
+name = "core7-telemetry-edge"
+main = "worker.js"
+compatibility_date = "2026-01-01"
 
-[[durable_objects.bindings]]
-name = "CORE7_ROOM"
-class_name = "Core7Room"
+[triggers]
+crons = ["*/2 * * * *"]
 
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["Core7Room"]
+[vars]
+ORIGIN_BASE_URL = "https://githubusercontent.com"
+
+[[kv_namespaces]]
+binding = "TELEMETRY_KV"
+id = "PASTE_KV_ID_HERE"
