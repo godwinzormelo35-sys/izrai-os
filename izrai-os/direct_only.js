@@ -157,7 +157,7 @@
     const batch = LIVE_DISCOVERY_TOPICS.slice(0, K_CONSTANT + 6);
     for (const item of batch) {
       try {
-        const res = await fetch(`https://wikipedia.org{item.slug}`);
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${item.slug}`);
         if (!res.ok) continue;
         const data = await res.json();
         if (data && data.title && data.extract) {
@@ -206,7 +206,7 @@
         <button type="button" id="pioneerPrevBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">◀</button>
         <button type="button" id="pioneerPauseBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">${pioneerPaused ? '▶' : '⏸'}</button>
         <button type="button" id="pioneerNextBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">▶</button>
-        <a href="https://wikipedia.org{cleanWikiQuery}" target="_blank" rel="noopener noreferrer" style="background:#1e293b;color:#10b981;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;text-decoration:none;">📖 Bio</a>
+        <a href="https://en.wikipedia.org/api/rest_v1/page/summary/${cleanWikiQuery}" target="_blank" rel="noopener noreferrer" style="background:#1e293b;color:#10b981;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;text-decoration:none;">📖 Bio</a>
         <button type="button" id="pioneerSyncNowBtn" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">🔄 Sync</button>
         <button type="button" id="pioneerCiteBtn" style="margin-left:auto;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;">💬 Cite</button>
       </div>
