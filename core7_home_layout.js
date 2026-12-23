@@ -3,7 +3,7 @@
     var st = document.createElement("style");
     st.id = "core7-home-style";
     st.textContent =
-      '[data-core7-dup="1"] { display: none !important; visibility: hidden !important; }' +
+      '' +
       '[data-core7-home-card="1"] { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; width: 100% !important; max-width: 100% !important; }' +
       '[data-core7-home-btns="1"] { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; width: 100% !important; max-width: 100% !important; }' +
       '[data-core7-home-btns="1"] > button:not([data-core7-dup="1"]), [data-core7-home-btns="1"] > a:not([data-core7-dup="1"]) { flex: 1 1 calc(50% - 8px) !important; min-width: 0 !important; min-height: 44px !important; max-width: 100% !important; text-align: center !important; }' +
@@ -28,7 +28,7 @@
 
       if (label === "sign out") {
         seenSignOut++;
-        if (seenSignOut > 1) b.setAttribute("data-core7-dup", "1");
+        
       }
 
       if (/^(sign in|sign out|vault|install)$/.test(label) && b.parentElement) {
