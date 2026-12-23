@@ -615,153 +615,211 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style>/* CORE7_COMPACT_APPS */
-[data-core7-view="home"] {
-  --core7-icon-size: 24px;
-  --core7-badge-size: 40px;
-  --core7-action-icon: 18px;
+.c7-old-hidden {
+  display: none !important;
 }
-[data-core7-view="home"] .core7-compact-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  align-items: stretch !important;
+#c7CleanHomeMount {
+  display: none;
+  margin: 10px 0;
 }
-[data-core7-view="home"] .core7-compact-grid > .core7-full-row {
-  grid-column: 1 / -1 !important;
-  min-height: auto !important;
+[data-core7-view="home"] #c7CleanHomeMount {
+  display: block;
 }
-[data-core7-view="home"] .core7-compact-grid > .core7-app-tile {
-  grid-column: span 1 !important;
-  min-height: 76px !important;
-  height: auto !important;
-  padding: 10px 6px !important;
-  border-radius: 12px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  text-align: center !important;
-  overflow: hidden !important;
-  contain: layout style !important;
+#c7CleanHomeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
 }
-[data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(svg, img) {
-  width: var(--core7-icon-size) !important;
-  height: var(--core7-icon-size) !important;
-  flex: 0 0 var(--core7-icon-size) !important;
-  object-fit: contain !important;
+.c7-clean-tile {
+  min-height: 76px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.86);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  cursor: pointer;
+  contain: layout style;
 }
-[data-core7-view="home"] .core7-compact-grid > .core7-app-tile > :first-child:not(h2):not(h3):not(h4):not(strong):not(b):not(p):not(small) {
-  min-width: var(--core7-badge-size) !important;
-  min-height: var(--core7-badge-size) !important;
-  font-size: var(--core7-icon-size) !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 10px !important;
+.c7-clean-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
 }
-[data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(h2, h3, h4, strong, b) {
-  font-size: 11px !important;
-  line-height: 1.2 !important;
-  margin: 0 !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
+.c7-clean-title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-[data-core7-view="home"] .core7-compact-grid > .core7-app-tile :is(p, small) {
-  font-size: 9.5px !important;
-  line-height: 1.15 !important;
-  margin: 0 !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 1 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
+#c7CleanActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
 }
-[data-core7-view="home"] .core7-compact-actions {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+.c7-clean-action {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.92);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  contain: layout style;
 }
-[data-core7-view="home"] .core7-compact-actions > * {
-  min-height: 44px !important;
-  padding: 6px 8px !important;
-  font-size: 11px !important;
-  border-radius: 10px !important;
-  contain: layout style !important;
-}
-[data-core7-view="home"] .core7-compact-actions > * :is(svg, img) {
-  width: var(--core7-action-icon) !important;
-  height: var(--core7-action-icon) !important;
+.c7-clean-action-icon {
+  font-size: 18px;
+  line-height: 1;
 }
 </style>
 <script>
 (() => {
+  const APPS = [
+    { icon: "📡", title: "ZorMeLo Pulse", match: "ZorMeLo Pulse" },
+    { icon: "🌍", title: "ZorMeLo World", match: "ZorMeLo World" },
+    { icon: "📷", title: "ZorMeLo Lens", match: "ZorMeLo Lens" },
+    { icon: "🎙️", title: "ZorMeLo StreamTalk", match: "ZorMeLo StreamTalk" },
+    { icon: "🔗", title: "ZorMeLo Direct", match: "ZorMeLo Direct" },
+    { icon: "🎛️", title: "ZorMeLo Z_M Studio", match: "ZorMeLo Z_M Studio" },
+    { icon: "🔎", title: "ZorMeLo Search", match: "ZorMeLo Search" },
+    { icon: "📺", title: "ZorMeLo TV & Radio", match: "ZorMeLo TV & Radio" },
+    { icon: "🌐", title: "ZorMeLo Culture", match: "ZorMeLo Culture" },
+    { icon: "📝", title: "ZorMeLoSoftwords", match: "ZorMeLoSoftwords" },
+    { icon: "📜", title: "Tele Reader", match: "Tele Reader" },
+    { icon: "▶️", title: "ZorMeLo Tube", match: "ZorMeLo Tube" },
+    { icon: "🛰️", title: "ZorMeLo Space Ops", match: "Space" },
+  ];
+
+  const ACTIONS = [
+    { icon: "📣", title: "Poster", match: "Poster" },
+    { icon: "💳", title: "MoMo / Pro", match: "MoMo / Pro" },
+    { icon: "📲", title: "Free Install", match: "Free Install" },
+  ];
+
   const isBanner = (t) =>
     /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
-  const standaloneNames = [
-    "Tele Reader",
-    "ZorMeLo Tube",
-    "ZorMeLo Space Ops",
-  ];
-  const isTileText = (t) =>
-    t.length <= 160 &&
-    !isBanner(t) &&
-    (/^ZorMeLo/i.test(t) || standaloneNames.some((n) => t.startsWith(n)));
 
-  function clearHomeClasses() {
-    for (const cls of [
-      "core7-compact-grid",
-      "core7-app-tile",
-      "core7-full-row",
-      "core7-compact-actions",
-    ]) {
-      for (const el of document.querySelectorAll("." + cls)) {
-        el.classList.remove(cls);
+  function findOriginalCard(label) {
+    let best = null;
+    for (const el of document.querySelectorAll("button, a, div, article, section")) {
+      if (el.closest("#c7CleanHomeMount")) continue;
+      const t = (el.textContent || "").trim();
+      if (!t || t.length > 180 || isBanner(t)) continue;
+      if (t.includes(label)) {
+        if (!best || t.length < (best.textContent || "").trim().length) {
+          best = el;
+        }
       }
     }
+    return best;
   }
 
-  function syncCoreView() {
-    const matched = [];
-    for (const el of document.querySelectorAll("button, a, div, article, section")) {
-      const txt = (el.textContent || "").trim();
-      if (!txt || !isTileText(txt)) continue;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) continue;
-      const hasNested = [...el.querySelectorAll("*")].some((child) => {
-        const ct = (child.textContent || "").trim();
-        return ct && isTileText(ct);
-      });
-      if (!hasNested) matched.push(el);
-    }
+  function buildAndSync() {
+    const pulseEl = findOriginalCard("ZorMeLo Pulse");
+    const worldEl = findOriginalCard("ZorMeLo World");
+    const homeVisible =
+      pulseEl &&
+      worldEl &&
+      pulseEl.getBoundingClientRect().width > 0 &&
+      worldEl.getBoundingClientRect().width > 0;
 
-    clearHomeClasses();
-    if (matched.length < 6) {
+    if (!homeVisible) {
       document.documentElement.dataset.core7View = "other";
       return;
     }
 
     document.documentElement.dataset.core7View = "home";
-    const parents = new Set(matched.map((el) => el.parentElement).filter(Boolean));
-    for (const parent of parents) {
-      parent.classList.add("core7-compact-grid");
-      for (const kid of parent.children) {
-        kid.classList.add(matched.includes(kid) ? "core7-app-tile" : "core7-full-row");
+    const targets = new Map();
+
+    for (const item of [...APPS, ...ACTIONS]) {
+      const orig = findOriginalCard(item.match);
+      if (orig) {
+        targets.set(item.title, orig);
+        orig.classList.add("c7-old-hidden");
       }
     }
-    for (const el of document.querySelectorAll("div, section, main")) {
-      const kids = [...el.children];
-      if (kids.length === 3 && kids.some((k) => (k.textContent || "").includes("MoMo / Pro"))) {
-        el.classList.add("core7-compact-actions");
+
+    // Hide any emptied row wrappers that only held hidden Home cards
+    for (const orig of targets.values()) {
+      const p = orig.parentElement;
+      if (!p || p.id === "c7CleanHomeMount" || p === document.body) continue;
+      const kids = [...p.children];
+      if (kids.length > 0 && kids.every((k) => k.classList.contains("c7-old-hidden"))) {
+        p.classList.add("c7-old-hidden");
       }
+    }
+
+    let mount = document.getElementById("c7CleanHomeMount");
+    if (!mount) {
+      mount = document.createElement("section");
+      mount.id = "c7CleanHomeMount";
+      const grid = document.createElement("div");
+      grid.id = "c7CleanHomeGrid";
+      for (const app of APPS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "c7-clean-tile";
+        btn.innerHTML = `<span class="c7-clean-badge">${app.icon}</span><span class="c7-clean-title">${app.title}</span>`;
+        btn.addEventListener("click", () => {
+          const orig = targets.get(app.title);
+          if (orig) {
+            orig.click();
+          } else {
+            window.dispatchEvent(new CustomEvent("core7:open-module", { detail: app.title }));
+          }
+        });
+        grid.appendChild(btn);
+      }
+
+      const actions = document.createElement("div");
+      actions.id = "c7CleanActions";
+      for (const act of ACTIONS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "c7-clean-action";
+        btn.innerHTML = `<span class="c7-clean-action-icon">${act.icon}</span><span>${act.title}</span>`;
+        btn.addEventListener("click", () => {
+          const orig = targets.get(act.title);
+          if (orig) orig.click();
+        });
+        actions.appendChild(btn);
+      }
+
+      mount.append(grid, actions);
+      const anchor = pulseEl.closest("section, div")?.parentElement || document.body;
+      anchor.insertBefore(mount, pulseEl.closest("section, div") || null);
     }
   }
 
-  addEventListener("DOMContentLoaded", syncCoreView);
-  addEventListener("hashchange", () => setTimeout(syncCoreView, 40));
-  addEventListener("click", () => setTimeout(syncCoreView, 60));
+  addEventListener("DOMContentLoaded", () => setTimeout(buildAndSync, 80));
+  addEventListener("hashchange", () => setTimeout(buildAndSync, 80));
+  addEventListener("click", (e) => {
+    if (!e.target.closest("#c7CleanHomeMount")) {
+      setTimeout(buildAndSync, 100);
+    }
+  });
 })();
 </script>
 </head>
