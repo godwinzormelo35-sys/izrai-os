@@ -260,7 +260,7 @@ async function pollLiveTelemetry() {
     const lats = ATMO_STATIONS.map(function (s) { return s.lat; }).join(",");
     const lons = ATMO_STATIONS.map(function (s) { return s.lon; }).join(",");
     const r2 = await fetch(
-      "https://open-meteo.com" + lats +
+      "https://api.open-meteo.com/v1/forecast?latitude=" + lats +
       "&longitude=" + lons +
       "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m"
     );
