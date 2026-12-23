@@ -247,10 +247,21 @@ async function pollLiveTelemetry() {
     if (peak) {
       const M = Number(peak.properties.mag);
       const es = Math.pow(10, 4.8 + 1.5 * M);
+      const coords = (peak.geometry && Array.isArray(peak.geometry.coordinates)) ? peak.geometry.coordinates : null;
+      let psLead = "";
+      if (coords && coords.length >= 2) {
+        const rad = Math.PI / 180;
+        const dLat = (Number(coords[1]) - 5.56) * rad;
+        const dLon = (Number(coords[0]) - (-0.20)) * rad;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(5.56 * rad) * Math.cos(Number(coords[1]) * rad) * Math.sin(dLon / 2) ** 2;
+        const distKm = 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+        const dtSec = distKm * (1 / 3.5 - 1 / 6.0);
+        psLead = " dtPS=" + Math.round(dtSec) + "s";
+      }
       if (M >= 4.5 || peak.properties.tsunami === 1) alerts.push("CRUST_M" + M.toFixed(1));
       window.ZML_LIVE_FEED.crust =
         "CRUST (" + features.length + "/1h): M" + M.toFixed(1) +
-        " Es=" + es.toExponential(1) + "J " + (peak.properties.place || "Global");
+        " Es=" + es.toExponential(1) + "J" + psLead + " " + (peak.properties.place || "Global");
     } else {
       window.ZML_LIVE_FEED.crust = "CRUST (Global): 0 quakes (1h)";
     }
@@ -277,7 +288,11 @@ async function pollLiveTelemetry() {
       const W = Number(item.current.wind_speed_10m);
       const alpha = Math.log(RH / 100) + (17.67 * T) / (243.5 + T);
       const Td = (243.5 * alpha) / (17.67 - alpha);
-      const rho = (P * 100) / (287.05 * (T + 273.15));
+      const esHpa = 6.112 * Math.exp((17.67 * T) / (T + 243.5));
+      const eHpa = (RH / 100) * esHpa;
+      const qSpec = (0.622 * eHpa) / Math.max(1, P - 0.378 * eHpa);
+      const Tv = (T + 273.15) * (1 + 0.61 * qSpec);
+      const rho = (P * 100) / (287.05 * Tv);
       if (P < 1005) alerts.push("LOW_P_" + st.name.toUpperCase());
       if (W >= 40) alerts.push("WIND_" + st.name.toUpperCase());
       window.ZML_LIVE_FEED.atmo =
@@ -308,7 +323,9 @@ async function pollLiveTelemetry() {
     const flag = alerts.length ? "ALERT[" + alerts.join(",") + "]  •  " : "NOMINAL  •  ";
     t.textContent =
       flag +
-      window.ZML_LIVE_FEED.crust + "  •  " +
+        (window.ZML_LIVE_FEED.warn ? window.ZML_LIVE_FEED.warn + "  •  " : "") +
+        (window.ZML_LIVE_FEED.discovery ? window.ZML_LIVE_FEED.discovery + "  •  " : "") +
+        window.ZML_LIVE_FEED.crust + "  •  " +
       window.ZML_LIVE_FEED.atmo + "  •  " +
       window.ZML_LIVE_FEED.cosmos;
   }
