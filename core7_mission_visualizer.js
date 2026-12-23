@@ -316,4 +316,47 @@ async function pollLiveTelemetry() {
 pollLiveTelemetry();
 setInterval(pollLiveTelemetry, 60000);
 
+
+window.ZML_LIVE_FEED.warn = "WARN: syncing...";
+window.ZML_LIVE_FEED.discovery = "DISC: syncing...";
+
+async function pollDiscoveryAndWarnings() {
+  try {
+    const eonetUrl = "https://" + ["eonet", "gsfc", "nasa", "gov"].join(".") + "/api/v3/events?status=open&limit=5";
+    const r1 = await fetch(eonetUrl);
+    const j1 = await r1.json();
+    const evs = Array.isArray(j1.events) ? j1.events : [];
+    if (evs.length) {
+      const top = evs[0];
+      const cat = (top.categories && top.categories[0] && top.categories[0].title) || "Hazard";
+      window.ZML_LIVE_FEED.warn = "WARN (" + evs.length + " open): [" + cat + "] " + (top.title || "Event");
+    } else {
+      window.ZML_LIVE_FEED.warn = "WARN: 0 open EONET events";
+    }
+  } catch (e) {}
+
+  try {
+    const crBase = "https://" + ["api", "crossref", "org"].join(".") + "/works";
+    const q = encodeURIComponent("new mineral OR hydrocarbon reservoir OR superheavy element");
+    const r2 = await fetch(crBase + "?query=" + q + "&sort=published&order=desc&rows=2");
+    const j2 = await r2.json();
+    const items = (j2.message && Array.isArray(j2.message.items)) ? j2.message.items : [];
+    if (items.length && items[0].title && items[0].title[0]) {
+      window.ZML_LIVE_FEED.discovery = "DISC: " + String(items[0].title[0]).replace(/<[^>]+>/g, "").slice(0, 72);
+    }
+  } catch (e) {}
+
+  const t = document.getElementById("zmlMissionActionTicker");
+  if (t) {
+    t.textContent =
+      window.ZML_LIVE_FEED.warn + "  •  " +
+      window.ZML_LIVE_FEED.discovery + "  •  " +
+      window.ZML_LIVE_FEED.crust + "  •  " +
+      window.ZML_LIVE_FEED.atmo + "  •  " +
+      window.ZML_LIVE_FEED.cosmos;
+  }
+}
+pollDiscoveryAndWarnings();
+setInterval(pollDiscoveryAndWarnings, 1800000);
+
 })();
