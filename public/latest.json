@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-23T11:24:22.275Z",
+  "fetchedAt": "2026-12-23T17:37:57.238Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,107 +9,125 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T11:24:22.275Z",
+      "fetchedAt": "2026-12-23T17:37:57.238Z",
       "data": {
-        "count": 7,
+        "count": 9,
         "events": [
           {
-            "id": "nn00928495",
-            "mag": 1.52,
-            "place": "60 km SSW of Goldfield, Nevada",
-            "depthKm": 3.0166,
-            "time": 1798024732199,
-            "latencySec": 330,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928495"
+            "id": "aka2026ziwzbp",
+            "mag": 2.5,
+            "place": "76 km S of Perryville, Alaska",
+            "depthKm": 8.9,
+            "time": 1798047300148,
+            "latencySec": 177,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ziwzbp"
           },
           {
-            "id": "aka2026zikkmn",
-            "mag": 2.7,
-            "place": "15 km S of Point Possession, Alaska",
-            "depthKm": 0.4,
-            "time": 1798024721410,
-            "latencySec": 341,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zikkmn"
+            "id": "nc75483036",
+            "mag": 0.61,
+            "place": "13 km NW of The Geysers, CA",
+            "depthKm": 2.28999996185303,
+            "time": 1798047286010,
+            "latencySec": 191,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483036"
           },
           {
-            "id": "nc75482851",
-            "mag": 1.12,
-            "place": "3 km NE of San Ramon, CA",
-            "depthKm": 8.02000045776367,
-            "time": 1798024476030,
-            "latencySec": 586,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75482851"
+            "id": "ci41379479",
+            "mag": 1.02,
+            "place": "9 km NNE of Beaumont, CA",
+            "depthKm": 9.07,
+            "time": 1798047162870,
+            "latencySec": 314,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379479"
           },
           {
-            "id": "nc75482846",
-            "mag": 0.81,
-            "place": "2 km WNW of The Geysers, CA",
-            "depthKm": 4.07999992370605,
-            "time": 1798024233990,
-            "latencySec": 828,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75482846"
+            "id": "ci41379471",
+            "mag": 0.83,
+            "place": "6 km SSW of Cabazon, CA",
+            "depthKm": 15.12,
+            "time": 1798047137210,
+            "latencySec": 340,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379471"
           },
           {
-            "id": "nc75482821",
-            "mag": 2.07,
-            "place": "3 km ENE of San Ramon, CA",
-            "depthKm": 8.17000007629395,
-            "time": 1798021956780,
-            "latencySec": 3105,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75482821"
+            "id": "aka2026ziwkwq",
+            "mag": 2.4,
+            "place": "58 km WNW of Happy Valley, Alaska",
+            "depthKm": 106.2,
+            "time": 1798046491692,
+            "latencySec": 986,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ziwkwq"
           },
           {
-            "id": "aka2026ziivmh",
-            "mag": 1.6,
-            "place": "58 km ENE of Pedro Bay, Alaska",
-            "depthKm": 96.4,
-            "time": 1798021865323,
-            "latencySec": 3197,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ziivmh"
+            "id": "nc75483021",
+            "mag": 0.29,
+            "place": "9 km WNW of The Geysers, CA",
+            "depthKm": 3.40000009536743,
+            "time": 1798045203830,
+            "latencySec": 2273,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483021"
           },
           {
-            "id": "ci41379319",
-            "mag": 1.29,
-            "place": "26 km WNW of Ludlow, CA",
-            "depthKm": 2.19,
-            "time": 1798021500150,
-            "latencySec": 3562,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379319"
+            "id": "ci41379447",
+            "mag": 1.09,
+            "place": "1 km NNW of Cabazon, CA",
+            "depthKm": 9.18,
+            "time": 1798044979520,
+            "latencySec": 2498,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379447"
+          },
+          {
+            "id": "aka2026zivjqe",
+            "mag": 2.2,
+            "place": "11 km S of Willow, Alaska",
+            "depthKm": 44,
+            "time": 1798044434506,
+            "latencySec": 3043,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zivjqe"
+          },
+          {
+            "id": "nc75483016",
+            "mag": 2.03,
+            "place": "9 km SW of Muir Beach, CA",
+            "depthKm": 3.47000002861023,
+            "time": 1798044355730,
+            "latencySec": 3122,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483016"
           }
         ]
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T11:24:22.275Z",
+      "fetchedAt": "2026-12-23T17:37:57.238Z",
       "data": {
         "current": {
-          "time": "2026-12-23T11:15",
+          "time": "2026-12-23T17:30",
           "interval": 900,
-          "temperature_2m": 32.6,
-          "relative_humidity_2m": 53,
-          "surface_pressure": 1005.4
+          "temperature_2m": 29.1,
+          "relative_humidity_2m": 72,
+          "surface_pressure": 1002.9
         },
         "derived": {
-          "esHpa": 49.24,
-          "tvK": 308.78,
-          "rhoDry": 1.1455,
-          "rhoMoist": 1.1343,
-          "diffPct": 0.98
+          "esHpa": 40.31,
+          "tvK": 305.59,
+          "rhoDry": 1.1559,
+          "rhoMoist": 1.1433,
+          "diffPct": 1.09
         }
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T11:24:22.275Z",
+      "fetchedAt": "2026-12-23T17:37:57.238Z",
       "data": {
-        "kp": 1,
+        "kp": 4,
         "gScale": "G0",
-        "timeTag": "2026-12-23T11:21:00"
+        "timeTag": "2026-12-23T17:33:00"
       }
     },
     "eonet": {
-      "status": "ok",
+      "status": "stale",
       "fetchedAt": "2026-12-23T11:24:22.275Z",
       "data": {
         "events": [
@@ -204,7 +222,8 @@
             "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27009"
           }
         ]
-      }
+      },
+      "lastError": "fetch failed"
     },
     "crossref": {
       "status": "cached",
