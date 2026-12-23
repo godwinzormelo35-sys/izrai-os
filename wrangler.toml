@@ -10,4 +10,4 @@ ORIGIN_BASE_URL = "https://raw.githubusercontent.com/godwinzormelo35-sys/izrai-o
 
 [[kv_namespaces]]
 binding = "TELEMETRY_KV"
-id = "PASTE_KV_ID_HERE"
+id = "a97acf66583d84a7dfb92352226fb1e2"
