@@ -16,7 +16,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          SNAPSHOT_URL: https://github.io
+          SNAPSHOT_URL: https://godwinzormelo35-sys.github.io/izrai-os/public/latest.json
         run: |
           node --input-type=module -e '
             const res = await fetch(process.env.SNAPSHOT_URL);
