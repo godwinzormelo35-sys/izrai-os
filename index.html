@@ -9245,21 +9245,48 @@ setInterval(function(){
 </script>
 
 
+
 <script id="zormelo-grid-tail-js">
 (function () {
-  function widenLastTile() {
-    document.querySelectorAll("button, a, div").forEach(function (el) {
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (t === "Mission Control Room" && el.children.length <= 3) {
-        el.style.setProperty("grid-column", "1 / -1", "important");
-        el.style.setProperty("width", "100%", "important");
-        el.style.setProperty("white-space", "normal", "important");
+  function polishRemaining() {
+    // 1. Widen the Mission Control tile's direct grid item across all columns
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if ((node.nodeValue || "").indexOf("Mission Control") !== -1) {
+        var cur = node.parentElement;
+        while (cur && cur !== document.body) {
+          var parent = cur.parentElement;
+          var pStyle = parent ? getComputedStyle(parent) : null;
+          if (pStyle && pStyle.display.indexOf("grid") !== -1) {
+            cur.style.setProperty("grid-column", "1 / -1", "important");
+            cur.style.setProperty("width", "100%", "important");
+            cur.style.setProperty("max-width", "100%", "important");
+            cur.querySelectorAll("*").forEach(function (child) {
+              child.style.setProperty("white-space", "normal", "important");
+              child.style.setProperty("overflow", "visible", "important");
+              child.style.setProperty("text-overflow", "clip", "important");
+              child.style.setProperty("-webkit-line-clamp", "unset", "important");
+            });
+            break;
+          }
+          cur = parent;
+        }
+      }
+    }
+
+    // 2. Shorten the Select Mode option label so it fits without clipping
+    document.querySelectorAll("select option").forEach(function (opt) {
+      if ((opt.textContent || "").indexOf("Select Mode (") !== -1) {
+        opt.textContent = "Select Mode";
       }
     });
   }
-  widenLastTile();
-  document.addEventListener("DOMContentLoaded", widenLastTile);
-  setTimeout(widenLastTile, 500);
+
+  polishRemaining();
+  document.addEventListener("DOMContentLoaded", polishRemaining);
+  window.addEventListener("load", polishRemaining);
+  setTimeout(polishRemaining, 500);
 })();
 </script>
 
