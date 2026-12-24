@@ -10368,24 +10368,62 @@ window.ZML_CODATA_2022 = Object.freeze({
     });
   }
 
-  function mountInlineWorldNewsTile() {
-    if (document.getElementById("c7InlineWorldNewsTile")) return;
-    var candidates = Array.prototype.slice.call(document.querySelectorAll("button, div, a"));
-    var directTile = candidates.find(function (el) {
-      return el.children.length <= 3 && /ZorMeLo\s+Direct/i.test((el.textContent || "").trim());
+  function fixPillRowWrap() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll("button"));
+    var coreBtn = btns.find(function (b) { return /\bCore7\b/.test((b.textContent || "").trim()); });
+    if (!coreBtn || !coreBtn.parentElement) return;
+    var row = coreBtn.parentElement;
+    row.style.setProperty("display", "flex", "important");
+    row.style.setProperty("flex-wrap", "wrap", "important");
+    row.style.setProperty("gap", "6px", "important");
+    row.style.setProperty("align-items", "center", "important");
+    row.style.setProperty("overflow", "visible", "important");
+    Array.prototype.slice.call(row.children).forEach(function (ch) {
+      ch.style.setProperty("flex", "0 0 auto", "important");
+      ch.style.setProperty("margin", "0", "important");
+      ch.style.setProperty("position", "relative", "important");
+      ch.style.setProperty("left", "auto", "important");
+      ch.style.setProperty("right", "auto", "important");
     });
-    if (!directTile || !directTile.parentElement) return;
+  }
+
+  function mountInlineWorldNewsTile() {
+    var old = document.getElementById("c7InlineWorldNewsTile");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var nodes = Array.prototype.slice.call(document.querySelectorAll("button, div, a"));
+    var direct = nodes.find(function (el) {
+      return el.children.length <= 3 && /^ZorMeLo\s+Direct$/i.test((el.textContent || "").trim());
+    });
+    if (!direct) return;
+    var card = direct;
+    while (card.parentElement && card.parentElement !== document.body && getComputedStyle(card.parentElement).display !== "grid") {
+      card = card.parentElement;
+    }
+    var grid = card.parentElement;
+    if (!grid || grid === document.body) return;
     var tile = document.createElement("button");
     tile.id = "c7InlineWorldNewsTile";
     tile.type = "button";
-    tile.className = "c7-grid-news-tile";
-    tile.innerHTML = '<span style="font-size:18px;line-height:1;">🌐</span><span>World News</span>';
+    tile.className = card.className || "c7-grid-news-tile";
+    tile.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border-radius:12px;background:#0f172a;border:1px solid #10b981;color:#f8fafc;font-size:12px;font-weight:700;text-align:center;cursor:pointer;";
+    tile.innerHTML = '<span style="font-size:20px;line-height:1;">🌐</span><span>World News</span>';
     tile.addEventListener("click", function () {
       if (typeof window.openWorldNewsAuto === "function") {
         window.openWorldNewsAuto();
       }
     });
-    directTile.parentElement.appendChild(tile);
+    grid.insertBefore(tile, card.nextSibling);
+  }
+
+  function dedupeBottomActions() {
+    ["Poster", "MoMo / Pro", "Free Install"].forEach(function (label) {
+      var matches = Array.prototype.slice.call(document.querySelectorAll("button, a")).filter(function (el) {
+        return (el.textContent || "").replace(/\s+/g, " ").trim() === label;
+      });
+      for (var i = 1; i < matches.length; i++) {
+        matches[i].style.setProperty("display", "none", "important");
+      }
+    });
   }
 
   function setupCollapsibleCodata() {
@@ -10409,18 +10447,20 @@ window.ZML_CODATA_2022 = Object.freeze({
     codata.parentElement.insertBefore(toggle, codata);
   }
 
-  function applyCleanLayout() {
+  function applyAll() {
     killFloatingPills();
+    fixPillRowWrap();
     mountInlineWorldNewsTile();
+    dedupeBottomActions();
     setupCollapsibleCodata();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyCleanLayout);
+    document.addEventListener("DOMContentLoaded", applyAll);
   } else {
-    applyCleanLayout();
+    applyAll();
   }
-  setTimeout(applyCleanLayout, 400);
+  setTimeout(applyAll, 350);
 })();
 </script>
 </body></html>
