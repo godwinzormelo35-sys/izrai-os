@@ -9030,5 +9030,97 @@ setInterval(function(){
   }
 })();
 </script>
+
+<style id="zormelo-final-layout-fix">
+  .c7-header-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+  .c7-header-title-full {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    white-space: normal !important;
+  }
+  .c7-header-title-full * {
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+  .c7-header-btn-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  .c7-compact-banner {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 12px 14px !important;
+    aspect-ratio: auto !important;
+  }
+  .c7-remove-dup {
+    display: none !important;
+  }
+</style>
+<script id="zormelo-final-layout-js">
+(function () {
+  function applyFixes() {
+    // 1. Stop single-letter vertical wrapping on ZorMeLo CoRe7.OS card
+    document.querySelectorAll("div, header, section").forEach(function (el) {
+      var t = (el.textContent || "");
+      if (t.indexOf("ZorMeLo CoRe7.OS") !== -1 && t.indexOf("Sign In") !== -1 && t.indexOf("Vault") !== -1 && t.length < 400) {
+        el.classList.add("c7-header-stack");
+        Array.from(el.children).forEach(function (ch) {
+          var ct = (ch.textContent || "");
+          if (ct.indexOf("ZorMeLo CoRe7.OS") !== -1) {
+            ch.classList.add("c7-header-title-full");
+          } else if (ct.indexOf("Sign In") !== -1 || ct.indexOf("Vault") !== -1) {
+            ch.classList.add("c7-header-btn-row");
+          }
+        });
+      }
+    });
+
+    // 2. Collapse tall empty yellow-bordered Sovereign Cloud banner box
+    document.querySelectorAll("div, section, article, aside").forEach(function (el) {
+      var t = (el.textContent || "").trim();
+      if (t.indexOf("Sovereign Cloud") !== -1 && t.indexOf("Built in Ghana") !== -1 && t.length < 220) {
+        el.classList.add("c7-compact-banner");
+      }
+    });
+
+    // 3. Keep only the first Poster, MoMo / Pro, and Free Install button; hide duplicates below ZUMS
+    ["Poster", "MoMo / Pro", "Free Install"].forEach(function (label) {
+      var norm = label.replace(/\s+/g, "");
+      var seen = 0;
+      document.querySelectorAll("button, a").forEach(function (el) {
+        var txt = (el.textContent || "").replace(/\s+/g, "");
+        if (txt.indexOf(norm) !== -1) {
+          seen += 1;
+          if (seen > 1) {
+            el.classList.add("c7-remove-dup");
+          }
+        }
+      });
+    });
+  }
+
+  applyFixes();
+  document.addEventListener("DOMContentLoaded", applyFixes);
+  window.addEventListener("load", applyFixes);
+  setTimeout(applyFixes, 400);
+  setTimeout(applyFixes, 1200);
+})();
+</script>
+
 </body></html>
 
