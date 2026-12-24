@@ -353,7 +353,7 @@
               <span id="stTimeCode" style="font-size:9.5px;font-family:monospace;color:#38bdf8;font-weight:700;white-space:nowrap;">00:00 / 00:00</span>
             </div>
 
-            <button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()"
+            <button type="button" onclick="if(typeof window.openZmlMonetizeModal)openZmlMonetizeModal()"
               style="width:100%;background:linear-gradient(90deg,#059669,#0284c7);color:#ffffff;border:none;border-radius:9px;padding:7px 10px;min-height:32px;font-size:11px;font-weight:800;text-align:left;">
               💸 Tip Creator / PPV Pass (95% Host • From ₵2 / $0.20)
             </button>
@@ -951,5 +951,67 @@ window.stBoostVideoTrack = function (stream, freqHz, stepN) {
     frameRate: caps.frameRate && caps.frameRate.max ? Math.min(60, caps.frameRate.max) : 30
   };
   return track.applyConstraints(target).then(function () { return prof; }).catch(function () { return prof; });
+};
+
+window.stBuildClipUrl = function (clipId) {
+  var u = new URL(window.location.href);
+  if (clipId !== undefined && clipId !== null && String(clipId) !== "") {
+    u.searchParams.set("clip", String(clipId));
+  }
+  return u.toString();
+};
+window.stGetRequestedClip = function () {
+  try {
+    return new URLSearchParams(window.location.search).get("clip") || "";
+  } catch (e) {
+    return "";
+  }
+};
+window.stShareClip = function (clip) {
+  var cid = (clip && (clip.id || clip.title)) || "featured";
+  var url = window.stBuildClipUrl(cid);
+  var label = ((clip && clip.creator) ? clip.creator + ": " : "") + ((clip && clip.title) || "ZorMeLo StreamTalk");
+  var text = label + " — " + url;
+  if (navigator.share) {
+    return navigator.share({ title: "ZorMeLo StreamTalk", text: label, url: url }).catch(function () { return url; });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(function () {});
+  }
+  return Promise.resolve("https://wa.me" + encodeURIComponent(text));
+};
+window.stPinProduct = function (clipId, title, priceGhs) {
+  var key = "core7_talk_products_v1";
+  var item = {
+    clipId: String(clipId || "featured"),
+    title: String(title || "Featured Item").trim(),
+    price: Number(priceGhs || 0),
+    currency: (window.ST_ISO && window.ST_ISO.currency) || "GHS",
+    country: (window.ST_ISO && window.ST_ISO.country) || "GH",
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    var map = JSON.parse(localStorage.getItem(key) || "{}");
+    map[item.clipId] = item;
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch (e) {}
+  return item;
+};
+window.stGetPinnedProduct = function (clipId) {
+  try {
+    var map = JSON.parse(localStorage.getItem("core7_talk_products_v1") || "{}");
+    return map[String(clipId || "featured")] || null;
+  } catch (e) {
+    return null;
+  }
+};
+window.stRenderPinnedBadge = function (clipId) {
+  var p = window.stGetPinnedProduct(clipId);
+  if (!p) return "";
+  var priceTxt = (typeof window.stFormatIsoPrice === "function")
+    ? window.stFormatIsoPrice(p.price, p.currency)
+    : (p.currency + " " + Number(p.price || 0).toFixed(2));
+  var safeTitle = String(p.title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return '<button type="button" onclick="if(typeof window.openZmlMonetizeModal)openZmlMonetizeModal()" style="background:#f59e0b;color:#111827;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:800;">Shop: ' + safeTitle + ' • ' + priceTxt + ' (₵)</button>';
 };
 
