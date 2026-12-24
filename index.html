@@ -9557,5 +9557,158 @@ setInterval(function(){
 })();
 </script>
 
+<style id="mc-cast-css">
+  #mcCastPanel {
+    width: 100%;
+    max-width: 100%;
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: #071020;
+    color: #e0f2fe;
+    box-sizing: border-box;
+  }
+  #mcCastPanel .mc-cast-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font: 700 13px/1.3 system-ui, sans-serif;
+    color: #38bdf8;
+  }
+  #mcCastPanel video {
+    width: 100%;
+    max-height: 220px;
+    border-radius: 8px;
+    background: #020617;
+    display: block;
+  }
+  #mcCastPanel .mc-cast-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #mcCastPanel input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #020617;
+    color: #f8fafc;
+    font-size: 12px;
+  }
+  #mcCastPanel button {
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid #38bdf8;
+    background: #0f172a;
+    color: #e0f2fe;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  #mcCastStatus {
+    margin-top: 6px;
+    font: 600 11px/1.3 monospace;
+    color: #94a3b8;
+  }
+</style>
+<script id="mc-cast-js">
+(function () {
+  var mcHls = null;
+
+  function stopMcFeed() {
+    var vid = document.getElementById("mcCastVideo");
+    var st = document.getElementById("mcCastStatus");
+    if (mcHls) {
+      mcHls.destroy();
+      mcHls = null;
+    }
+    if (vid) {
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+    }
+    if (st) st.textContent = "FEED: STANDBY (ISOLATED)";
+  }
+
+  function loadMcFeed(rawUrl) {
+    var vid = document.getElementById("mcCastVideo");
+    var st = document.getElementById("mcCastStatus");
+    var url = String(rawUrl || "").trim();
+    if (!vid || !url) {
+      if (st) st.textContent = "FEED: ENTER AN .M3U8 OR .MP4 STREAM URL";
+      return;
+    }
+    stopMcFeed();
+    if (/\.m3u8(\?|$)/i.test(url) && !vid.canPlayType("application/vnd.apple.mpegurl") && window.Hls && window.Hls.isSupported()) {
+      mcHls = new window.Hls();
+      mcHls.loadSource(url);
+      mcHls.attachMedia(vid);
+      mcHls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+        vid.play().catch(function () {});
+      });
+    } else {
+      vid.src = url;
+      vid.play().catch(function () {});
+    }
+    if (st) st.textContent = "FEED: CASTING " + url.slice(0, 48);
+  }
+
+  function ensureMcCastPanel() {
+    var view = document.documentElement.getAttribute("data-core7-view") || "";
+    var existing = document.getElementById("mcCastPanel");
+    if (!/space|mission/i.test(view)) {
+      if (existing) {
+        stopMcFeed();
+        existing.style.display = "none";
+      }
+      return;
+    }
+    if (existing) {
+      existing.style.display = "block";
+      return;
+    }
+    var host =
+      document.querySelector('[id*="mission" i], [data-screen*="mission" i], [data-screen*="space" i]') ||
+      document.body;
+    var panel = document.createElement("section");
+    panel.id = "mcCastPanel";
+    panel.innerHTML =
+      '<div class="mc-cast-head">' +
+        '<span>MISSION CONTROL • DEDICATED CAST TV</span>' +
+        '<button type="button" id="mcCastStopBtn">Stop</button>' +
+      '</div>' +
+      '<video id="mcCastVideo" controls playsinline muted></video>' +
+      '<div class="mc-cast-row">' +
+        '<input id="mcCastUrl" type="url" placeholder="Paste station .m3u8 or .mp4 feed URL" />' +
+        '<button type="button" id="mcCastPlayBtn">Cast Feed</button>' +
+        '<button type="button" id="mcCastFullBtn">Fullscreen</button>' +
+      '</div>' +
+      '<div id="mcCastStatus">FEED: STANDBY (ISOLATED)</div>';
+    host.insertBefore(panel, host.firstChild);
+
+    document.getElementById("mcCastPlayBtn").addEventListener("click", function () {
+      loadMcFeed(document.getElementById("mcCastUrl").value);
+    });
+    document.getElementById("mcCastStopBtn").addEventListener("click", stopMcFeed);
+    document.getElementById("mcCastFullBtn").addEventListener("click", function () {
+      var v = document.getElementById("mcCastVideo");
+      if (v && v.requestFullscreen) v.requestFullscreen().catch(function () {});
+    });
+  }
+
+  window.missionCastTV = { load: loadMcFeed, stop: stopMcFeed, mount: ensureMcCastPanel };
+  new MutationObserver(ensureMcCastPanel).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-core7-view"],
+  });
+  document.addEventListener("DOMContentLoaded", ensureMcCastPanel);
+})();
+</script>
+
 </body></html>
 
