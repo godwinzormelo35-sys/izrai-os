@@ -89,7 +89,7 @@
         );
         flushOutbox();
         pingTimer = setInterval(function () {
-          if (socket && socket.readyState === 1) {
+          if (socket && socket.readyState === 1 && document.visibilityState !== "hidden") {
             socket.send(JSON.stringify({ type: "ping", room: activeRoom, ts: Date.now() }));
           }
         }, 25000);
