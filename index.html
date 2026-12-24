@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="c7-timer-guard">
+(function () {
+  if (window.__c7TimerGuard) return;
+  window.__c7TimerGuard = true;
+  var orig = window.setInterval.bind(window);
+  window.setInterval = function (fn, ms) {
+    var args = Array.prototype.slice.call(arguments, 2);
+    var safeMs = Math.max(Number(ms || 0), 1500);
+    return orig(function () {
+      if (document.hidden) return;
+      if (typeof fn === "function") fn.apply(window, args);
+    }, safeMs);
+  };
+})();
+</script>
 <link rel="manifest" href="./manifest.json?v=20261222">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=20261222">
