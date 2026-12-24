@@ -10137,5 +10137,51 @@ window.ZML_CODATA_2022 = Object.freeze({
 })();
 </script>
 
+<script id="c7-direct-isolated">
+(function () {
+  function openDirectOnly() {
+    document.documentElement.setAttribute("data-core7-view", "direct");
+    var host = document.getElementById("activeScreen");
+    if (host) {
+      if (
+        window.SCREENS &&
+        window.SCREENS.direct &&
+        typeof window.SCREENS.direct.html === "string" &&
+        window.SCREENS.direct.html.trim()
+      ) {
+        host.innerHTML = window.SCREENS.direct.html;
+      }
+      var node = host;
+      while (node && node !== document.body) {
+        node.style.display = "block";
+        node.style.visibility = "visible";
+        node.style.opacity = "1";
+        node = node.parentElement;
+      }
+    }
+    try {
+      if (typeof window.renderDirect === "function") {
+        window.renderDirect();
+      }
+    } catch (err) {
+      if (host) {
+        host.innerHTML =
+          '<div style="padding:14px;color:#fca5a5;">Direct error: ' +
+          String((err && err.message) || err) +
+          "</div>";
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tile = ev.target && ev.target.closest
+      ? ev.target.closest('[onclick*="direct" i], [data-screen*="direct" i]')
+      : null;
+    if (!tile) return;
+    setTimeout(openDirectOnly, 0);
+  });
+})();
+</script>
+
 </body></html>
 
