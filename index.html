@@ -9746,7 +9746,7 @@ setInterval(function(){
     panel.id = "mcCastPanel";
     panel.innerHTML =
       '<div class="mc-cast-head">' +
-        '<span>MISSION CONTROL • LIVE CAST TV</span>' +
+        '<span>RESEARCH MONITORING TELECAST ROOM</span>' +
         '<button type="button" id="mcCastStopBtn">Stop</button>' +
       '</div>' +
       '<div class="mc-presets">' +
@@ -9834,7 +9834,7 @@ window.ZML_CODATA_2022 = Object.freeze({
       : null;
     if (!el) return;
     var txt = (el.textContent || "").trim();
-    if (!/Mission Control Room/i.test(txt) || txt.length > 90) return;
+    if (!/(Mission Control Room|Research Monitoring Telecast Room)/i.test(txt) || txt.length > 90) return;
 
     ev.preventDefault();
     ev.stopPropagation();
@@ -9850,7 +9850,7 @@ window.ZML_CODATA_2022 = Object.freeze({
       stage.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
           '<button type="button" id="mcBackHomeBtn" style="padding:7px 11px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font:700 12px system-ui,sans-serif;">&#9664; Home</button>' +
-          '<strong style="color:#38bdf8;font:800 13px system-ui,sans-serif;">ZorMeLo Mission Control Room</strong>' +
+          '<strong style="color:#38bdf8;font:800 13px system-ui,sans-serif;">Research Monitoring Telecast Room</strong>' +
         "</div>";
       document.body.appendChild(stage);
       document.getElementById("mcBackHomeBtn").addEventListener("click", function () {
