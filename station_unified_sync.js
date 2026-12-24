@@ -1,5 +1,7 @@
 (function () {
   var listeners = [];
+  var radioVoice = false;
+  var lastSpoken = "";
   var snapshot = {
     updatedUtc: new Date().toISOString().slice(11, 19) + " UTC",
     earth: "Waiting for Earth scan",
@@ -33,6 +35,40 @@
     fn(snapshot);
   }
 
+  function formatTvLine(snap) {
+    return (
+      "[TV " + snap.updatedUtc + "] " +
+      "EARTH: " + snap.earth + " | " +
+      "ATMOS: " + snap.atmos + " | " +
+      "SPACE: " + snap.space + " | " +
+      "SCALE: " + snap.cosmic + " | " +
+      "SPECIMEN: " + snap.specimen + " | " +
+      "pp=" + snap.ppWhole
+    );
+  }
+
+  function formatRadioScript(snap) {
+    return (
+      "Radio update at " + snap.updatedUtc + ". " +
+      "Earth: " + snap.earth + ". " +
+      "Accra atmosphere: " + snap.atmos + ". " +
+      "Space: " + snap.space + ". " +
+      "Scale: " + snap.cosmic + ". " +
+      "Specimen: " + snap.specimen + ", purity p p " + snap.ppWhole + "."
+    );
+  }
+
+  function speakRadio(script) {
+    if (!radioVoice || script === lastSpoken || !("speechSynthesis" in window)) return;
+    lastSpoken = script;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(script);
+      u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
   function pullDomIntoBus() {
     var eEl = document.getElementById("hallEarthScan");
     var aEl = document.getElementById("hallAtmosScan");
@@ -52,26 +88,46 @@
     var hall = document.getElementById("stationTourHall");
     if (!hall || document.getElementById("hallUnifiedFeed")) return;
 
-    var bar = document.createElement("div");
-    bar.id = "hallUnifiedFeed";
-    bar.style.cssText =
+    var wrap = document.createElement("div");
+    wrap.id = "hallUnifiedFeed";
+    wrap.style.cssText =
       "margin-top:8px;padding:8px;border-radius:8px;background:#04101f;" +
-      "border:1px solid #38bdf8;font:600 11px/1.4 monospace;color:#bae6fd;";
-    hall.appendChild(bar);
+      "border:1px solid #38bdf8;display:grid;gap:6px;font:600 11px/1.4 monospace;";
+    wrap.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+        '<span style="color:#7dd3fc;">UNIFIED TV + RADIO COMMENTARY</span>' +
+        '<button type="button" id="hallUnifiedVoiceBtn" style="padding:4px 7px;border-radius:5px;border:1px solid #facc15;background:#0f172a;color:#fef08a;font:700 10px system-ui,sans-serif;">Radio Voice: OFF</button>' +
+      "</div>" +
+      '<div id="hallTvTicker" style="color:#bae6fd;"></div>' +
+      '<div id="hallRadioFeed" style="color:#fde68a;"></div>';
+    hall.appendChild(wrap);
+
+    document.getElementById("hallUnifiedVoiceBtn").addEventListener("click", function (ev) {
+      radioVoice = !radioVoice;
+      ev.currentTarget.textContent = radioVoice ? "Radio Voice: ON" : "Radio Voice: OFF";
+      if (radioVoice) {
+        lastSpoken = "";
+        speakRadio(formatRadioScript(snapshot));
+      } else if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    });
 
     subscribe(function (snap) {
-      var line =
-        "[" + snap.updatedUtc + "] " +
-        "EARTH: " + snap.earth + " || " +
-        "ATMOS: " + snap.atmos + " || " +
-        "SPACE: " + snap.space + " || " +
-        "SCALE: " + snap.cosmic + " || " +
-        "SPECIMEN: " + snap.specimen + " || " +
-        "pp=" + snap.ppWhole;
-      bar.textContent = line;
+      var tvLine = formatTvLine(snap);
+      var radioLine = formatRadioScript(snap);
 
+      var tvEl = document.getElementById("hallTvTicker");
+      var rEl = document.getElementById("hallRadioFeed");
       var comm = document.getElementById("hallAutoCommentary");
-      if (comm) comm.textContent = line;
+      var castStatus = document.getElementById("mcCastStatus");
+
+      if (tvEl) tvEl.textContent = tvLine;
+      if (rEl) rEl.textContent = "[RADIO " + snap.updatedUtc + "] " + radioLine;
+      if (comm) comm.textContent = tvLine;
+      if (castStatus) castStatus.textContent = "SYNC " + snap.updatedUtc + " | pp=" + snap.ppWhole + " | " + snap.specimen;
+
+      speakRadio(radioLine);
     });
 
     document.addEventListener("click", function (ev) {
