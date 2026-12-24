@@ -646,3 +646,34 @@
 })();
 
 window.TALK_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-talk",pool:"C4",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("talk:stage",p,"core7-talk");}};
+
+window.stSaveState = function (item) {
+  try {
+    var key = "core7_talk_state_v1";
+    var store = JSON.parse(localStorage.getItem(key) || "{}");
+    if (item && item.id !== undefined) {
+      store[String(item.id)] = { likes: item.likes || 0, liked: !!item.liked, comments: item.comments || [] };
+      localStorage.setItem(key, JSON.stringify(store));
+    }
+  } catch (e) {}
+};
+window.stLoadState = function (item) {
+  try {
+    var store = JSON.parse(localStorage.getItem("core7_talk_state_v1") || "{}");
+    var saved = item && store[String(item.id)];
+    if (saved) {
+      item.likes = saved.likes;
+      item.liked = saved.liked;
+      item.comments = saved.comments;
+    }
+  } catch (e) {}
+};
+window.stSyncFeed = function (endpoint, payload) {
+  if (!endpoint || typeof fetch !== "function") return Promise.resolve(null);
+  return fetch(endpoint, {
+    method: payload ? "POST" : "GET",
+    headers: { "Content-Type": "application/json" },
+    body: payload ? JSON.stringify(payload) : undefined
+  }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+};
+
