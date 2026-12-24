@@ -9951,8 +9951,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 <script src="core7_app_install.js?v=3"></script>
 <script id="c7-tvradio-isolated">
 (function () {
-  function openTvRadioOnly() { window.C7_TV_FORMULA=(typeof window.ZUMS_DRIVER==="function")?window.ZUMS_DRIVER(479.50,0):{K:10,Z_uc:0.497,expFactor:1};
-    document.documentElement.setAttribute("data-core7-view", "tvradio");
+  function openTvRadioOnly() { window.C7_TV_PHYSICS=window.ZUMS_PHYSICS||null; document.documentElement.setAttribute("data-core7-view", "tvradio");
     if (window.SCREENS && window.SCREENS.tvradio) {
       var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
       if (host) {
