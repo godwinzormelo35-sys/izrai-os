@@ -278,7 +278,7 @@
 
             <div style="display:flex;align-items:center;gap:5px;">
               <button id="stMuteBtn" type="button" onclick="window.stToggleMute()" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 8px;min-height:28px;font-size:11.5px;">${isMuted ? '🔇' : '🔊'}</button>
-              <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 9px;min-height:28px;font-size:10.5px;font-weight:700;">◀ Back</button>
+              <button type="button" onclick="if(typeof openScreen==='function')goHome()" style="background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 9px;min-height:28px;font-size:10.5px;font-weight:700;">◀ Back</button>
             </div>
           </div>
 

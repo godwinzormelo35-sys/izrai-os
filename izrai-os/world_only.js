@@ -288,7 +288,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
             <button type="button" onclick="window.worldToggleProfilePanel()" style="background:${showProfileSettings ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:700;">👤⚙️</button>
-            <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="if(typeof openScreen==='function')goHome()" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
           </div>
         </div>
 

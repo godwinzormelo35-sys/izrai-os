@@ -368,7 +368,7 @@
             <button type="button" onclick="window.tubeToggleMenu()" style="background:${menuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
               📂 Menu ${menuOpen ? '▴' : '▾'}
             </button>
-            <button type="button" onclick="stopNarration();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="stopNarration();if(typeof openScreen==='function')goHome();" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:700;">◀ Back</button>
           </div>
         </div>
 

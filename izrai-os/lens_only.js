@@ -307,7 +307,7 @@
             <div style="font-size:14px;font-weight:800;">📷 ZorMeLo Lens • Engine K=${ENGINE_K}</div>
             <div id="lensK10Hud" style="font-size:10px;font-family:monospace;color:#38bdf8;">K=${ENGINE_K} • NORMAL • 1.0×/${ENGINE_K}× • EXP 5/${ENGINE_K} • RAM ${kBurstVault.length}/${ENGINE_K}</div>
           </div>
-          <button type="button" onclick="window.lensStopCam();if(typeof openScreen==='function')openScreen('home');" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
+          <button type="button" onclick="window.lensStopCam();if(typeof openScreen==='function')goHome();" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
         </div>
 
         <!-- Viewfinder Stage -->

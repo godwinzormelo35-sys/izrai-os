@@ -126,7 +126,7 @@
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" onclick="window.renderCleanAdminConsole()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;">↻</button>
-            <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;">◀ Back</button>
+            <button type="button" onclick="if(typeof openScreen==='function')goHome()" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;">◀ Back</button>
           </div>
         </div>
 
