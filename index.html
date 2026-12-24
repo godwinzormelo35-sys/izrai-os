@@ -10483,6 +10483,31 @@ window.ZML_CODATA_2022 = Object.freeze({
     });
   }
 
+  function pairUtilityStrip() {
+    var codataBtn = document.getElementById("c7CodataToggleBtn");
+    var zaiCard = Array.prototype.slice.call(document.querySelectorAll("div, section, button, a")).find(function (el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return t.indexOf("ZAi UNIVERSAL") !== -1 && t.indexOf("24 Pillars") !== -1 && t.length < 180;
+    });
+    if (!codataBtn || !zaiCard || !codataBtn.parentElement) return;
+    var strip = document.getElementById("c7UtilityPairStrip");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "c7UtilityPairStrip";
+      strip.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;align-items:stretch;";
+      codataBtn.parentElement.insertBefore(strip, codataBtn);
+    }
+    zaiCard.style.setProperty("margin", "0", "important");
+    zaiCard.style.setProperty("height", "100%", "important");
+    zaiCard.style.setProperty("min-width", "0", "important");
+    codataBtn.style.setProperty("margin", "0", "important");
+    codataBtn.style.setProperty("height", "100%", "important");
+    codataBtn.style.setProperty("min-width", "0", "important");
+    codataBtn.style.setProperty("text-align", "center", "important");
+    if (zaiCard.parentElement !== strip) strip.appendChild(zaiCard);
+    if (codataBtn.parentElement !== strip) strip.appendChild(codataBtn);
+  }
+
   function applyAll() {
     killFloatingPills();
     fixPillRowWrap();
@@ -10490,6 +10515,7 @@ window.ZML_CODATA_2022 = Object.freeze({
     dedupeBottomActions();
     slimZaiCard();
     setupCollapsibleCodata();
+    pairUtilityStrip();
   }
 
   if (document.readyState === "loading") {
