@@ -9363,5 +9363,146 @@ setInterval(function(){
 })();
 </script>
 
+
+<style id="zormelo-top-order-fix">
+  .c7-top-select-pair {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 6px !important;
+  }
+  .c7-top-select-pair > select {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 7px 8px !important;
+    font-size: 12px !important;
+  }
+  .c7-mode-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .c7-mode-grid > button,
+  .c7-mode-grid > a {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  .c7-sysmenu-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+  .c7-sysmenu-row > select {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .c7-telemetry-strip {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    width: 100% !important;
+    padding: 8px 6px !important;
+  }
+  .c7-telemetry-strip > * {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    text-align: center !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+  }
+  .c7-os-brand-inline {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+</style>
+<script id="zormelo-top-order-js">
+(function () {
+  function arrangeTop() {
+    // 1. Place Auto-Detect and English selects side by side in a 2-column row
+    var selects = Array.from(document.querySelectorAll("select"));
+    var regionSel = selects.find(function (s) {
+      return (s.textContent || "").indexOf("Auto-Detect") !== -1;
+    });
+    var langSel = selects.find(function (s) {
+      return (s.textContent || "").indexOf("English") !== -1;
+    });
+    if (regionSel && langSel && !regionSel.parentElement.classList.contains("c7-top-select-pair")) {
+      var pair = document.createElement("div");
+      pair.className = "c7-top-select-pair";
+      regionSel.parentElement.insertBefore(pair, regionSel);
+      pair.appendChild(regionSel);
+      pair.appendChild(langSel);
+    }
+
+    // 2. Arrange the 6 mode buttons (Core7..ZorMeLo) into a balanced 3x2 grid
+    var modeLabels = ["Core7", "Admin", "Blind", "Deaf", "ISO", "ZorMeLo"];
+    var modeBtns = Array.from(document.querySelectorAll("button, a")).filter(function (el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return modeLabels.some(function (m) {
+        return t === m || t.indexOf(m + " NEW") !== -1;
+      });
+    }).slice(0, 6);
+    if (modeBtns.length === 6) {
+      var parent = modeBtns[0].parentElement;
+      if (parent && !parent.classList.contains("c7-mode-grid")) {
+        var grid = document.createElement("div");
+        grid.className = "c7-mode-grid";
+        parent.insertBefore(grid, modeBtns[0]);
+        modeBtns.forEach(function (b) { grid.appendChild(b); });
+      }
+    }
+
+    // 3. Keep SYSTEM MENU label and Select Mode dropdown cleanly on one row
+    var modeSel = selects.find(function (s) {
+      return (s.textContent || "").indexOf("Select Mode") !== -1;
+    });
+    if (modeSel && modeSel.parentElement && (modeSel.parentElement.textContent || "").indexOf("SYSTEM MENU") !== -1) {
+      modeSel.parentElement.classList.add("c7-sysmenu-row");
+    }
+
+    // 4. Even out the live telemetry bar
+    document.querySelectorAll("div, section").forEach(function (el) {
+      var t = (el.textContent || "");
+      if (t.indexOf("b/t") !== -1 && t.indexOf("GMT") !== -1 && t.indexOf("AUTO:DIRECT") !== -1 && el.children.length >= 4 && el.children.length <= 7) {
+        el.classList.add("c7-telemetry-strip");
+      }
+    });
+
+    // 5. Put the profile icon inline beside ZorMeLo CoRe7.OS
+    document.querySelectorAll("div, header").forEach(function (el) {
+      var t = (el.textContent || "").trim();
+      if (t.indexOf("ZorMeLo CoRe7.OS") === 0 || (t.indexOf("ZorMeLo CoRe7.OS") !== -1 && t.indexOf("Global Super-OS") === -1 && el.children.length === 2)) {
+        el.classList.add("c7-os-brand-inline");
+      }
+    });
+  }
+
+  arrangeTop();
+  document.addEventListener("DOMContentLoaded", arrangeTop);
+  window.addEventListener("load", arrangeTop);
+  setTimeout(arrangeTop, 400);
+})();
+</script>
+
 </body></html>
 
