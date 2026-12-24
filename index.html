@@ -9578,12 +9578,27 @@ setInterval(function(){
     font: 700 13px/1.3 system-ui, sans-serif;
     color: #38bdf8;
   }
-  #mcCastPanel video {
+  #mcCastPanel .mc-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  #mcCastPanel .mc-stage {
+    position: relative;
     width: 100%;
-    max-height: 220px;
+    aspect-ratio: 16 / 9;
     border-radius: 8px;
+    overflow: hidden;
     background: #020617;
+  }
+  #mcCastPanel video,
+  #mcCastPanel iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
     display: block;
+    background: #020617;
   }
   #mcCastPanel .mc-cast-row {
     display: flex;
@@ -9602,60 +9617,108 @@ setInterval(function(){
     font-size: 12px;
   }
   #mcCastPanel button {
-    padding: 7px 10px;
+    padding: 6px 9px;
     border-radius: 6px;
     border: 1px solid #38bdf8;
     background: #0f172a;
     color: #e0f2fe;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
   }
   #mcCastStatus {
     margin-top: 6px;
     font: 600 11px/1.3 monospace;
-    color: #94a3b8;
+    color: #7dd3fc;
   }
 </style>
 <script id="mc-cast-js">
 (function () {
+  var PRESETS = {
+    issLive: "https://youtube.com",
+    issHd: "https://youtube.com"
+  };
   var mcHls = null;
+  var retryTimer = null;
+  var activeUrl = PRESETS.issLive;
+  var stoppedByUser = false;
 
-  function stopMcFeed() {
-    var vid = document.getElementById("mcCastVideo");
+  function setStatus(msg) {
     var st = document.getElementById("mcCastStatus");
+    if (st) st.textContent = msg;
+  }
+
+  function clearRetry() {
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  }
+
+  function scheduleReconnect(url) {
+    clearRetry();
+    if (stoppedByUser) return;
+    setStatus("FEED: RECONNECTING IN 4S...");
+    retryTimer = setTimeout(function () {
+      loadMcFeed(url, true);
+    }, 4000);
+  }
+
+  function stopMcFeed(manual) {
+    stoppedByUser = Boolean(manual);
+    clearRetry();
     if (mcHls) {
       mcHls.destroy();
       mcHls = null;
     }
+    var vid = document.getElementById("mcCastVideo");
+    var frame = document.getElementById("mcCastFrame");
     if (vid) {
       vid.pause();
       vid.removeAttribute("src");
       vid.load();
+      vid.style.display = "none";
     }
-    if (st) st.textContent = "FEED: STANDBY (ISOLATED)";
+    if (frame) {
+      frame.src = "about:blank";
+      frame.style.display = "none";
+    }
+    if (manual) setStatus("FEED: STANDBY (ISOLATED)");
   }
 
-  function loadMcFeed(rawUrl) {
+  function loadMcFeed(rawUrl, isRetry) {
+    var url = String(rawUrl || activeUrl || "").trim();
     var vid = document.getElementById("mcCastVideo");
-    var st = document.getElementById("mcCastStatus");
-    var url = String(rawUrl || "").trim();
-    if (!vid || !url) {
-      if (st) st.textContent = "FEED: ENTER AN .M3U8 OR .MP4 STREAM URL";
+    var frame = document.getElementById("mcCastFrame");
+    if (!vid || !frame || !url) return;
+
+    activeUrl = url;
+    if (!isRetry) stoppedByUser = false;
+    stopMcFeed(false);
+
+    if (/youtube\.com\/embed\//i.test(url)) {
+      frame.style.display = "block";
+      frame.src = url;
+      setStatus("FEED: LIVE CONTINUOUS STREAM ACTIVE");
       return;
     }
-    stopMcFeed();
+
+    vid.style.display = "block";
     if (/\.m3u8(\?|$)/i.test(url) && !vid.canPlayType("application/vnd.apple.mpegurl") && window.Hls && window.Hls.isSupported()) {
-      mcHls = new window.Hls();
+      mcHls = new window.Hls({ lowLatencyMode: true, liveSyncDurationCount: 3 });
       mcHls.loadSource(url);
       mcHls.attachMedia(vid);
       mcHls.on(window.Hls.Events.MANIFEST_PARSED, function () {
         vid.play().catch(function () {});
+        setStatus("FEED: LIVE HLS CONTINUOUS");
+      });
+      mcHls.on(window.Hls.Events.ERROR, function (_, data) {
+        if (data && data.fatal) scheduleReconnect(url);
       });
     } else {
       vid.src = url;
       vid.play().catch(function () {});
+      setStatus("FEED: LIVE DIRECT STREAM");
     }
-    if (st) st.textContent = "FEED: CASTING " + url.slice(0, 48);
   }
 
   function ensureMcCastPanel() {
@@ -9663,13 +9726,16 @@ setInterval(function(){
     var existing = document.getElementById("mcCastPanel");
     if (!/space|mission/i.test(view)) {
       if (existing) {
-        stopMcFeed();
+        stopMcFeed(true);
         existing.style.display = "none";
       }
       return;
     }
     if (existing) {
       existing.style.display = "block";
+      if (!stoppedByUser && document.getElementById("mcCastFrame").src === "about:blank") {
+        loadMcFeed(activeUrl, false);
+      }
       return;
     }
     var host =
@@ -9679,26 +9745,41 @@ setInterval(function(){
     panel.id = "mcCastPanel";
     panel.innerHTML =
       '<div class="mc-cast-head">' +
-        '<span>MISSION CONTROL • DEDICATED CAST TV</span>' +
+        '<span>MISSION CONTROL • LIVE CAST TV</span>' +
         '<button type="button" id="mcCastStopBtn">Stop</button>' +
       '</div>' +
-      '<video id="mcCastVideo" controls playsinline muted></video>' +
+      '<div class="mc-presets">' +
+        '<button type="button" id="mcPresetIss">ISS Live</button>' +
+        '<button type="button" id="mcPresetHd">ISS HD Earth</button>' +
+      '</div>' +
+      '<div class="mc-stage">' +
+        '<iframe id="mcCastFrame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+        '<video id="mcCastVideo" controls playsinline muted style="display:none"></video>' +
+      '</div>' +
       '<div class="mc-cast-row">' +
-        '<input id="mcCastUrl" type="url" placeholder="Paste station .m3u8 or .mp4 feed URL" />' +
+        '<input id="mcCastUrl" type="url" placeholder="Custom HTTPS .m3u8 or .mp4 live URL" />' +
         '<button type="button" id="mcCastPlayBtn">Cast Feed</button>' +
         '<button type="button" id="mcCastFullBtn">Fullscreen</button>' +
       '</div>' +
-      '<div id="mcCastStatus">FEED: STANDBY (ISOLATED)</div>';
+      '<div id="mcCastStatus">FEED: CONNECTING LIVE ISS...</div>';
     host.insertBefore(panel, host.firstChild);
 
+    var vid = document.getElementById("mcCastVideo");
+    vid.addEventListener("error", function () { scheduleReconnect(activeUrl); });
+    vid.addEventListener("ended", function () { scheduleReconnect(activeUrl); });
+
+    document.getElementById("mcPresetIss").addEventListener("click", function () { loadMcFeed(PRESETS.issLive, false); });
+    document.getElementById("mcPresetHd").addEventListener("click", function () { loadMcFeed(PRESETS.issHd, false); });
     document.getElementById("mcCastPlayBtn").addEventListener("click", function () {
-      loadMcFeed(document.getElementById("mcCastUrl").value);
+      loadMcFeed(document.getElementById("mcCastUrl").value, false);
     });
-    document.getElementById("mcCastStopBtn").addEventListener("click", stopMcFeed);
+    document.getElementById("mcCastStopBtn").addEventListener("click", function () { stopMcFeed(true); });
     document.getElementById("mcCastFullBtn").addEventListener("click", function () {
-      var v = document.getElementById("mcCastVideo");
-      if (v && v.requestFullscreen) v.requestFullscreen().catch(function () {});
+      var stage = panel.querySelector(".mc-stage");
+      if (stage && stage.requestFullscreen) stage.requestFullscreen().catch(function () {});
     });
+
+    loadMcFeed(activeUrl, false);
   }
 
   window.missionCastTV = { load: loadMcFeed, stop: stopMcFeed, mount: ensureMcCastPanel };
