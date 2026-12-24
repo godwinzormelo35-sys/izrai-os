@@ -1,7 +1,7 @@
 /* === ZORMELO CORE 7.OS PERMANENT NETWORK RESILIENCE & MULTI-MIRROR ENGINE (0B DISK) === */
 (function(){
   const RAM_NET = new Map();
-  const MIRRORS = ["de1.api.radio-browser.info", "at1.api.radio-browser.info", "nl1.api.radio-browser.info"];
+  const MIRRORS = ["de1.api.radio-browser.info", "at1.api.radio-browser.info"];
   const origFetch = window.fetch.bind(window);
 
   window.fetch = async function(input, init){
