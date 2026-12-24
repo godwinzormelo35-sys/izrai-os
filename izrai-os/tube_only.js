@@ -398,41 +398,53 @@
           </div>
         ` : ''}
 
-        <!-- 3. Full-Space Video, Live Artist Music & Continental Story Stage -->
-        <div style="background:#050914;border:1px solid #1e293b;border-radius:12px;padding:8px;margin-bottom:8px;">
-          ${activeItem && activeItem.src && !activeItem.isAudio ? `
-            <video id="tubeVideoPlayer" controls playsinline style="width:100%;height:auto;max-height:${theaterMode ? '88vh' : '74vh'};object-fit:contain;border-radius:8px;background:#000;display:block;margin-bottom:7px;"></video>
-          ` : ''}
+<!-- 3. Full-Space Video, Image, Audio & Message Stage -->
+<div style="background:#050914;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:8px;">
+  ${activeItem && activeItem.src ? (
+    activeItem.isAudio
+      ? `<div style="background:radial-gradient(circle at top,#064e3b 0%,#090f1e 80%);border:1px solid #10b981;border-radius:10px;padding:12px;margin-bottom:8px;text-align:center;">
+           <canvas id="tubeAudioViz" width="260" height="36" style="width:100%;height:36px;margin-bottom:6px;display:block;"></canvas>
+           <div style="font-size:13.5px;font-weight:800;color:#fff;">${activeItem.title || 'Audio Track'}</div>
+           <div style="font-size:10.5px;color:#34d399;margin-bottom:8px;">${activeItem.artist || '@creator'} • Audio Stream</div>
+           <audio id="tubeVideoPlayer" src="${activeItem.src}" controls playsinline style="width:100%;height:36px;margin-bottom:6px;"></audio>
+           <button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 12px;font-weight:800;">Tip Artist (From ₵2)</button>
+         </div>`
+      : (/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(activeItem.src) || /^data:image\//i.test(activeItem.src))
+        ? `<img src="${activeItem.src}" alt="${activeItem.title || 'Media'}" style="width:100%;height:auto;max-height:${theaterMode ? '88vh' : '74vh'};object-fit:contain;border-radius:8px;background:#000;display:block;margin-bottom:8px;">`
+        : `<video id="tubeVideoPlayer" src="${activeItem.src}" controls playsinline preload="metadata" style="width:100%;height:auto;max-height:${theaterMode ? '88vh' : '74vh'};object-fit:contain;border-radius:8px;background:#000;display:block;margin-bottom:8px;"></video>`
+  ) : `
+    <div style="background:${isMusic ? 'radial-gradient(circle at top,#064e3b 0%,#0f172a 85%)' : '#0f172a'};border:1px solid ${isMusic ? '#10b981' : '#1e293b'};border-radius:10px;padding:14px 72px 14px 14px;margin-bottom:8px;">
+      <div style="font-size:10.5px;font-weight:800;color:${narrating || isMusic ? '#34d399' : '#38bdf8'};margin-bottom:4px;">
+        ${narrating ? `LIVE AI STORY • ${activeChannel}` : (isMusic ? 'LIVE ARTIST MUSIC & AUDIO STAGE' : p.name)}
+      </div>
+      <div style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:5px;">${activeItem ? activeItem.title : 'Ready for Broadcast'}</div>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">
+        ${activeItem && activeItem.storyText ? activeItem.storyText : (isMusic ? 'Stream live performances, acoustic sessions, or upload artist tracks with instant GHS (₵) fan tips.' : p.desc)}
+      </div>
+      ${isMusic ? `<div style="margin-top:8px;"><button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 12px;font-weight:800;">Support Live Artist (₵)</button></div>` : ''}
+      ${activeItem && activeItem.storyText ? `<div style="font-size:10px;color:#38bdf8;font-weight:700;margin-top:6px;">Narrator: ${activeItem.artist || '@creator'} • ${lang.label}</div>` : ''}
+    </div>
+  `}
 
-          ${activeItem && activeItem.src && activeItem.isAudio ? `
-            <div style="background:radial-gradient(circle at top,#064e3b 0%,#090f1e 80%);border:1px solid #10b981;border-radius:10px;padding:12px;margin-bottom:7px;text-align:center;">
-              <canvas id="tubeAudioViz" width="260" height="36" style="width:100%;height:36px;margin-bottom:6px;display:block;"></canvas>
-              <div style="font-size:13.5px;font-weight:800;color:#fff;">${activeItem.title}</div>
-              <div style="font-size:10.5px;color:#34d399;margin-bottom:8px;">${activeItem.artist} • Live Artist Audio Stream</div>
-              <audio id="tubeVideoPlayer" controls autoplay style="width:100%;height:34px;margin-bottom:6px;"></audio>
-              <button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Tip Artist (From ₵2)</button>
-            </div>
-          ` : ''}
+  ${ccEnabled ? `
+    <div style="background:#0f172a;border-left:3px solid #10b981;padding:4px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:8px;">
+      [ISO 639 • ${lang.label}] Synchronized captions &amp; live audio metadata active.
+    </div>
+  ` : ''}
 
-          ${!activeItem || !activeItem.src ? `
-            <div style="background:${isMusic ? 'radial-gradient(circle at top,#064e3b 0%,#0f172a 85%)' : '#0f172a'};border:1px solid ${isMusic ? '#10b981' : '#1e293b'};border-radius:10px;padding:14px;margin-bottom:7px;">
-              <div style="font-size:10.5px;font-weight:800;color:${narrating || isMusic ? '#34d399' : '#38bdf8'};margin-bottom:4px;">
-                ${narrating ? `📖 LIVE AI CONTINENTAL STORY • ${activeChannel}` : (isMusic ? '🎤 LIVE ARTIST MUSIC & AUDIO STAGE' : p.name)}
-              </div>
-              <div style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:5px;">${activeItem ? activeItem.title : 'Ready for Broadcast'}</div>
-              <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">
-                ${activeItem && activeItem.storyText ? activeItem.storyText : (isMusic ? 'Stream live performances, acoustic sessions, or upload artist audio tracks with instant GHS (₵) fan tips.' : p.desc)}
-              </div>
-              ${isMusic ? `<div style="margin-top:8px;"><button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Support Live Artist (₵)</button></div>` : ''}
-              ${activeItem && activeItem.storyText ? `<div style="font-size:10px;color:#38bdf8;font-weight:700;margin-top:6px;">Narrator: ${activeItem.artist} • ${lang.label}</div>` : ''}
-            </div>
-          ` : ''}
-
-          ${ccEnabled ? `
-            <div style="background:#0f172a;border-left:3px solid #10b981;padding:4px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:7px;">
-              [ISO 639 • ${lang.label}] Synchronized captions &amp; live audio metadata active.
-            </div>
-          ` : ''}
+  <div style="background:#0b1220;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+    <div style="font-size:11px;font-weight:800;color:#93c5fd;margin-bottom:6px;">Messages</div>
+    <div style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;margin-bottom:8px;">
+      ${(JSON.parse(localStorage.getItem('core7_tube_msgs_' + ((activeItem && (activeItem.id || activeItem.title)) || 'stage')) || '[]')).map(m =>
+        `<div style="background:#111827;border:1px solid #1f2937;border-radius:8px;padding:6px 8px;font-size:11.5px;color:#e5e7eb;word-break:break-word;">${String(m).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+      ).join('') || `<div style="font-size:11px;color:#64748b;">No messages yet.</div>`}
+    </div>
+    <div style="display:flex;gap:6px;">
+      <input id="tubeMsgInput" type="text" placeholder="Write a message..." style="flex:1;min-width:0;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:12px;">
+      <button type="button" onclick="(function(){var el=document.getElementById('tubeMsgInput');var v=(el&&el.value||'').trim();if(!v)return;var k='core7_tube_msgs_'+${JSON.stringify((activeItem && (activeItem.id || activeItem.title)) || 'stage')};var arr=JSON.parse(localStorage.getItem(k)||'[]');arr.push(v);localStorage.setItem(k,JSON.stringify(arr));el.value='';if(typeof renderTube==='function')renderTube();})()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;">Send</button>
+    </div>
+  </div>
+</div>
 
           <!-- 4. Evenly Aligned 4-Button Primary Action Bar -->
           <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
