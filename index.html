@@ -9946,15 +9946,23 @@ window.ZML_CODATA_2022 = Object.freeze({
 
 <script src="stream_reach_selector.js?v=3"></script>
 <script src="physics_integrity_gate.js?v=2"></script>
-<script id="c7-tvradio-safe-open">
+<script src="pulse_realtime_push.js?v=9"></script>
+<script src="core7_system_bridge.js?v=1"></script>
+<script src="core7_app_install.js?v=3"></script>
+<script id="c7-tvradio-isolated">
 (function () {
-  function ensureTvRadioVisible() {
+  function openTvRadioOnly() {
     document.documentElement.setAttribute("data-core7-view", "tvradio");
-    var host = document.getElementById("activeScreen");
-    if (host) {
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
+    if (window.SCREENS && window.SCREENS.tvradio) {
+      var host = document.getElementById("activeScreen");
+      if (host) {
+        if (typeof window.SCREENS.tvradio.html === "string" && window.SCREENS.tvradio.html.trim()) {
+          host.innerHTML = window.SCREENS.tvradio.html;
+        }
+        host.style.display = "block";
+        host.style.visibility = "visible";
+        host.style.opacity = "1";
+      }
     }
     document
       .querySelectorAll('[id*="tvradio" i], [data-screen="tvradio"], [id*="tvStage" i]')
@@ -9965,87 +9973,15 @@ window.ZML_CODATA_2022 = Object.freeze({
       });
   }
 
-  function wrapOpenScreen() {
-    var prev = window.openScreen;
-    if (typeof prev !== "function" || prev.__c7TvGuarded) return;
-    var wrapped = function (k) {
-      var res;
-      try {
-        res = prev.apply(this, arguments);
-      } catch (err) {
-        if (k === "tvradio") {
-          var host = document.getElementById("activeScreen");
-          if (host) {
-            host.style.display = "block";
-            host.innerHTML =
-              '<div style="padding:14px;color:#fca5a5;">TV &amp; Radio error: ' +
-              String((err && err.message) || err) +
-              "</div>";
-          }
-        }
-      }
-      if (k === "tvradio") ensureTvRadioVisible();
-      return res;
-    };
-    wrapped.__c7TvGuarded = true;
-    window.openScreen = wrapped;
-  }
-
-  wrapOpenScreen();
-  document.addEventListener("DOMContentLoaded", wrapOpenScreen);
-  window.addEventListener("load", wrapOpenScreen);
+  document.addEventListener("click", function (ev) {
+    var tile = ev.target && ev.target.closest
+      ? ev.target.closest('[onclick*="tvradio"], [data-screen="tvradio"]')
+      : null;
+    if (!tile) return;
+    setTimeout(openTvRadioOnly, 0);
+  });
 })();
 </script>
 
-<script id="c7-pulse-safe-open">
-(function () {
-  function ensurePulseVisible() {
-    document.documentElement.setAttribute("data-core7-view", "pulse");
-    var host = document.getElementById("activeScreen");
-    if (host) {
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
-    }
-    if (window.izraiPulseCore1 && typeof window.izraiPulseCore1.init === "function") {
-      try { window.izraiPulseCore1.init(); } catch (_) {}
-    }
-  }
-
-  function wrapOpenScreen() {
-    var prev = window.openScreen;
-    if (typeof prev !== "function" || prev.__c7PulseGuarded) return;
-    var wrapped = function (k) {
-      var res;
-      try {
-        res = prev.apply(this, arguments);
-      } catch (err) {
-        if (k === "pulse") {
-          var host = document.getElementById("activeScreen");
-          if (host) {
-            host.style.display = "block";
-            host.innerHTML =
-              '<div style="padding:14px;color:#fca5a5;">Pulse error: ' +
-              String((err && err.message) || err) +
-              "</div>";
-          }
-        }
-      }
-      if (k === "pulse") ensurePulseVisible();
-      return res;
-    };
-    wrapped.__c7PulseGuarded = true;
-    window.openScreen = wrapped;
-  }
-
-  wrapOpenScreen();
-  document.addEventListener("DOMContentLoaded", wrapOpenScreen);
-  window.addEventListener("load", wrapOpenScreen);
-})();
-</script>
-
-<script src="pulse_realtime_push.js?v=9"></script>
-<script src="core7_system_bridge.js?v=1"></script>
-<script src="core7_app_install.js?v=3"></script>
 </body></html>
 
