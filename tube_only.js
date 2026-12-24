@@ -44,7 +44,7 @@
       { title: 'National Science & Maths Quiz — Continental Challenge', artist: '@interschool_arena', text: 'Students from senior high schools across Ghana and West Africa compete in real-time physics, chemistry, and mathematics problem-solving rounds.' }
     ],
     LIVE_MUSIC: [
-      { title: 'Volta & South Dayi Live Acoustic / Highlife Session', artist: '@southdayi_live_stage', text: 'Live guitar, percussion, and vocal sessions streamed directly from the Volta basin with zero disk footprint.' }
+      { title: 'No active stream', artist: '@southdayi_live_stage', text: 'Live guitar, percussion, and vocal sessions streamed directly from the Volta basin with zero disk footprint.' }
     ],
     WORLD: [
       { title: 'One Planet, Seven Cores — Global Cultural Relay', artist: '@zormelo_world_stage', text: 'Broadcasting live stories, poetry, science, and music across Africa, Asia, the Americas, and Europe with zero disk footprint.' }
@@ -69,7 +69,7 @@
     {
       id: 201,
       channel: 'LIVE_MUSIC',
-      title: 'Volta & South Dayi Live Acoustic / Highlife Session',
+      title: 'No active stream',
       artist: '@southdayi_live_stage',
       src: '',
       isAudio: true,
@@ -78,7 +78,7 @@
     {
       id: 202,
       channel: 'AFRICA',
-      title: 'South Dayi Solar Mesh Field Broadcast',
+      title: 'Sample video stream',
       artist: '@core7_node',
       src: '',
       isAudio: false,
@@ -362,7 +362,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📺 ZorMeLo Tube • ${activeChannel.replace('_', ' ')}</div>
-            <div id="tubeIsoBadge" style="font-size:10px;color:#38bdf8;">● ISO 23008/639 • ${lang.label} • 0B Disk</div>
+            <div id="tubeIsoBadge" style="font-size:10px;color:#38bdf8;">● ISO 23008/639 • ${lang.label} </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <button type="button" onclick="window.tubeToggleMenu()" style="background:${menuOpen ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #334155;font-weight:800;">
@@ -417,20 +417,20 @@
           ${!activeItem || !activeItem.src ? `
             <div style="background:${isMusic ? 'radial-gradient(circle at top,#064e3b 0%,#0f172a 85%)' : '#0f172a'};border:1px solid ${isMusic ? '#10b981' : '#1e293b'};border-radius:10px;padding:14px;margin-bottom:7px;">
               <div style="font-size:10.5px;font-weight:800;color:${narrating || isMusic ? '#34d399' : '#38bdf8'};margin-bottom:4px;">
-                ${narrating ? `📖 LIVE AI CONTINENTAL STORY • ${activeChannel}` : (isMusic ? '🎤 LIVE ARTIST MUSIC & AUDIO STAGE' : p.name)}
+                ${narrating ? `📖 LIVE AI CONTINENTAL STORY • ${activeChannel}` : (isMusic ? '🎤 LIVE MEDIA' : p.name)}
               </div>
               <div style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:5px;">${activeItem ? activeItem.title : 'Ready for Broadcast'}</div>
               <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">
-                ${activeItem && activeItem.storyText ? activeItem.storyText : (isMusic ? 'Stream live performances, acoustic sessions, or upload artist audio tracks with instant GHS (₵) fan tips.' : p.desc)}
+                ${activeItem && activeItem.storyText ? activeItem.storyText : (isMusic ? 'Play a live audio or video stream, or open a local media file.' : p.desc)}
               </div>
-              ${isMusic ? `<div style="margin-top:8px;"><button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Support Live Artist (₵)</button></div>` : ''}
+              ${isMusic ? `<div style="margin-top:8px;"><button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Support Creator</button></div>` : ''}
               ${activeItem && activeItem.storyText ? `<div style="font-size:10px;color:#38bdf8;font-weight:700;margin-top:6px;">Narrator: ${activeItem.artist} • ${lang.label}</div>` : ''}
             </div>
           ` : ''}
 
           ${ccEnabled ? `
             <div style="background:#0f172a;border-left:3px solid #10b981;padding:4px 8px;border-radius:5px;font-size:10px;color:#cbd5e1;margin-bottom:7px;">
-              [ISO 639 • ${lang.label}] Synchronized captions &amp; live audio metadata active.
+              [ISO 639 • ${lang.label}] Captions ready.
             </div>
           ` : ''}
 
@@ -447,7 +447,7 @@
         </div>
 
         <!-- 5. Orderly Broadcast & Artist Track Queue -->
-        <div style="font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:5px;letter-spacing:0.3px;">BROADCAST &amp; ARTIST QUEUE (${items.length})</div>
+        <div style="font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:5px;letter-spacing:0.3px;">QUEUE (${items.length})</div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${items.map(item => {
             const isPlaying = activeItem && activeItem.id === item.id;
