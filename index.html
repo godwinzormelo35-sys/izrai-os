@@ -1484,7 +1484,7 @@ window.addEventListener('unhandledrejection', function(ev) {
              '</div>' +
              '<div class="feed-item" style="border-color:#10b981;">' +
                '<span class="tag">ACCOUNT POTS &amp; ESCROW LEDGER</span>' +
-               '<div id="vaultPotsList" style="margin-top:6px;"></div>' +
+               '<div id="vaultPotsList_dup" style="margin-top:6px;"></div>' +
                '<div id="vaultTxLog" style="margin-top:8px;font-size:10.5px;color:#94a3b8;max-height:140px;overflow-y:auto;"></div>' +
              '</div>'
       },
@@ -2581,7 +2581,7 @@ async function runOmniSearch(){
           const gData = await gRes.json();
           const out = gData.candidates && gData.candidates[0] && gData.candidates[0].content.parts[0].text;
           if(out){ lastSearchContext = out;
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
+            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn_dup" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
             return;
           }
         } catch(err) { reportFault('API-08:ZorMeLo Vision', err.message); }
@@ -10637,17 +10637,18 @@ window.ZML_CODATA_2022 = Object.freeze({
     { re: /^ZorMeLo\s+Pulse$/i, fns: ["openPulseOnly", "openPulse", "pulseStartSession"], ids: ["pulseScreen", "pulseModal"] },
     { re: /^ZorMeLo\s+World$/i, fns: ["openSearchOnly", "openWorldOnly", "openWorld"], ids: ["searchRes", "worldScreen"] },
     { re: /^ZorMeLo\s+Lens$/i, fns: ["openLensOnly", "openLens", "lensStartCam"], ids: ["lensScreen", "lensModal"] },
-    { re: /^ZorMeLo\s+StreamTalk$/i, fns: ["openTalkOnly", "openStreamTalk"], ids: ["talkScreen", "streamTalkScreen"] },
+    { re: /^ZorMeLo\s+StreamTalk$/i, fns: ["openTalkOnly", "openStreamTalk"], screenKey: "talk", ids: ["talkScreen", "streamTalkScreen"] },
     { re: /^ZorMeLo\s+Direct$/i, fns: ["openDirectOnly", "openFriendsChat", "openDirect"], ids: ["directScreen", "friendsChatScreen"] },
     { re: /^ZorMeLo\s+Z_M\s+Studio$/i, fns: ["openStudioOnly", "openZmStudio"], ids: ["studioScreen"] },
-    { re: /^ZorMeLoSoftwords$/i, fns: ["openSoftwordsOnly", "openSoftwords"], ids: ["softwordsScreen"] },
-    { re: /^Tele\s+Reader$/i, fns: ["openTeleReaderOnly", "openTeleReader"], ids: ["teleReaderScreen"] },
+    { re: /^ZorMeLoSoftwords$/i, fns: ["openSoftwordsOnly", "openSoftwords", "renderSoftwords", "u10SendToSoftwords", "renderSoftwordsConsole", "zumsExportAssayToSoftwords", "zumsExportAllResultsToSoftwords", "fixSoftwordsAndMountZums"], ids: ["softwordsScreen"] },
+    { re: /^Tele\s+Reader$/i, fns: ["openTeleReaderOnly", "openTeleReader", "calcSpaceTelemetry", "zmlToggleTopTelemetry", "zmlToggleFullScreenTelecast", "speakTelecast", "zmlToggleMissionTelecast", "pollLiveTelemetry"], ids: ["teleReaderScreen"] },
     { re: /^ZorMeLo\s+Tube$/i, fns: ["openTubeOnly", "openTube"], ids: ["tubeScreen"] },
     { re: /^ZorMeLo\s+TV$/i, fns: ["openTvRadioOnly", "openTvOnly"], ids: ["activeScreen", "tvScreen"] },
     { re: /^Mission\s+Control\s+Room$/i, fns: ["openDedicatedMissionRoom", "openMissionControl"], ids: ["missionControlScreen"] }
   ];
 
   function triggerRoute(route, ev) {
+    if (route.screenKey && typeof window.openScreen === "function") { window.openScreen(route.screenKey); return true; }
     for (var i = 0; i < route.fns.length; i++) {
       var fn = window[route.fns[i]];
       if (typeof fn === "function") {
