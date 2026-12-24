@@ -189,7 +189,7 @@
   window.SCREENS.zums = { title: "ZUMS • ZorMeLo Universal Multi-Synthesis", html: "" };
   const origOpenZums = window.openScreen;
   if (typeof origOpenZums === "function") {
-    window.openScreen = function (k) {
+    const _zmlUnusedOpen3 = function (k) {
       if (k === "zums") {
         origOpenZums.call(this, "search");
         setTimeout(() => {
@@ -220,7 +220,7 @@
 
   const prevOpenUnified = window.openScreen;
   if (typeof prevOpenUnified === "function") {
-    window.openScreen = function (k) {
+    const _zmlUnusedOpen4 = function (k) {
       if (k === "zums" || k === "zai") {
         prevOpenUnified.call(this, "search");
         setTimeout(() => {

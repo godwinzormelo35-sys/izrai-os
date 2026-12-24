@@ -437,7 +437,7 @@
   // Hook directly into openScreen + 300ms monitor so it NEVER misses
   const origOpenScreen = window.openScreen;
   if (typeof origOpenScreen === 'function' && !origOpenScreen._mineralHooked) {
-    window.openScreen = function (scr) {
+    const _zmlUnusedOpen2 = function (scr) {
       const res = origOpenScreen.apply(this, arguments);
       setTimeout(forceMountEarthSpaceExplorer, 40);
       setTimeout(forceMountEarthSpaceExplorer, 200);

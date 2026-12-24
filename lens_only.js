@@ -379,7 +379,7 @@
   // Strictly scoped listener: mounts ONLY when openScreen('lens') is triggered
   const origOpenScreen = window.openScreen;
   if (typeof origOpenScreen === 'function') {
-    window.openScreen = function (k) {
+    const _zmlUnusedOpen1 = function (k) {
       origOpenScreen.apply(this, arguments);
       if (k === 'lens') window.renderLensConsole();
     };
