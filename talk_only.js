@@ -103,7 +103,7 @@
     if (!cur) return;
     const msg = `${cur.creator}: ${cur.title} (ZorMeLo StreamTalk)`;
     if (navigator.share) {
-      navigator.share({ title: 'ZorMeLo StreamTalk', text: msg }).catch(() => {});
+      if (window.stShareClip) { window.stShareClip(cur); } else { navigator.share({ title: 'ZorMeLo StreamTalk', text: msg }).catch(() => {}); }
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(msg).catch(() => {});
       alert('Stream info copied!');
@@ -334,7 +334,8 @@
             <div style="font-size:12.5px;font-weight:800;color:#ffffff;margin-bottom:2px;">${cur.creator} • ${cur.title}</div>
             <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">${cur.sub}</div>
 
-            <div style="margin-top:6px;background:#0b1220;border:1px solid #1e293b;border-radius:9px;padding:8px;">
+            ${window.stRenderPinnedBadge ? window.stRenderPinnedBadge((cur && (cur.id || cur.title)) || "featured") : ""}
+<div style="margin-top:6px;background:#0b1220;border:1px solid #1e293b;border-radius:9px;padding:8px;">
   <div style="display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto;margin-bottom:6px;">
     ${(cur.comments || []).length
       ? (cur.comments || []).map(c => `<div style="font-size:11px;color:#e2e8f0;background:#111827;padding:5px 7px;border-radius:6px;word-break:break-word;">${String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`).join('')
