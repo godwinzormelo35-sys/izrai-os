@@ -239,3 +239,88 @@
     }
   });
 })();
+(function () {
+  var STATIONS = [
+    { name: "Ghana (Accra)",       lat:  5.6037, lon:  -0.1870 },
+    { name: "Kenya (Nairobi)",     lat: -1.2921, lon:  36.8219 },
+    { name: "Egypt (Cairo)",       lat: 30.0444, lon:  31.2357 },
+    { name: "UK (London)",         lat: 51.5072, lon:  -0.1276 },
+    { name: "Japan (Tokyo)",       lat: 35.6762, lon: 139.6503 },
+    { name: "Australia (Sydney)",  lat: -33.8688, lon: 151.2093 },
+    { name: "USA (New York)",      lat: 40.7128, lon: -74.0060 }
+  ];
+
+  var url =
+    "https://" + "api." + "open-meteo.com" + "/v1/forecast" +
+    "?latitude=" + STATIONS.map(function (s) { return s.lat; }).join(",") +
+    "&longitude=" + STATIONS.map(function (s) { return s.lon; }).join(",") +
+    "&current=temperature_2m,surface_pressure";
+
+  var timer = null;
+
+  function mountPanel() {
+    var hall = document.getElementById("stationTourHall");
+    if (!hall || document.getElementById("hallSevenCountryCal")) return;
+    var box = document.createElement("div");
+    box.id = "hallSevenCountryCal";
+    box.style.cssText =
+      "margin-top:8px;padding:8px;border-radius:8px;background:#020617;" +
+      "border:1px solid #1e3a5f;font:600 11px/1.35 monospace;color:#cbd5e1;";
+    box.innerHTML =
+      '<div style="color:#38bdf8;font-weight:800;margin-bottom:4px;">7-COUNTRY AUTONOMOUS S.g CALIBRATION</div>' +
+      '<div id="hallSevenMean" style="color:#4ade80;margin-bottom:5px;">Polling 7 stations...</div>' +
+      '<div id="hallSevenList" style="display:grid;grid-template-columns:1fr;gap:3px;font-size:10px;"></div>';
+    hall.appendChild(box);
+    pollSeven();
+    if (!timer) timer = setInterval(pollSeven, 300000);
+  }
+
+  async function pollSeven() {
+    var meanEl = document.getElementById("hallSevenMean");
+    var listEl = document.getElementById("hallSevenList");
+    if (!meanEl || !listEl) return;
+    try {
+      var res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var data = await res.json();
+      var rows = Array.isArray(data) ? data : [data];
+      var sgs = [];
+      var htmlRows = [];
+
+      STATIONS.forEach(function (st, idx) {
+        var cur = rows[idx] && rows[idx].current;
+        if (!cur) return;
+        var tC = Number(cur.temperature_2m);
+        var pHpa = Number(cur.surface_pressure);
+        if (!Number.isFinite(tC) || !Number.isFinite(pHpa)) return;
+        var rho = (pHpa * 100.0) / (287.05 * (tC + 273.15));
+        var sg = rho / 1000.0;
+        sgs.push(sg);
+        htmlRows.push(
+          '<div style="display:flex;justify-content:space-between;gap:6px;">' +
+            "<span>" + st.name + "</span>" +
+            "<span>" + tC.toFixed(1) + "°C | " + pHpa.toFixed(0) + " hPa | S.g=" + sg.toFixed(5) + "</span>" +
+          "</div>"
+        );
+      });
+
+      if (sgs.length) {
+        var meanSg = sgs.reduce(function (a, b) { return a + b; }, 0) / sgs.length;
+        var summary = "7-site mean S.g = " + meanSg.toFixed(5) + " (" + sgs.length + "/7 live)";
+        meanEl.textContent = summary;
+        listEl.innerHTML = htmlRows.join("");
+        if (window.ZML_UNIFIED_BUS && typeof window.ZML_UNIFIED_BUS.publish === "function") {
+          window.ZML_UNIFIED_BUS.publish({ cal7: summary });
+        }
+      }
+    } catch (err) {
+      meanEl.textContent = "7-site calibration poll waiting (" + err.message + ")";
+    }
+  }
+
+  mountPanel();
+  new MutationObserver(mountPanel).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
