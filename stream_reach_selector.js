@@ -212,3 +212,97 @@ window.C7_STATION_MULTI = (function () {
   return Object.freeze({ engine: eng, normStreamKey: normStreamKey, parseM3u: parseM3u, fetchAllByCountry: fetchAllByCountry });
 })();
 
+window.C7_GLOBAL_TV_RADIO = (function () {
+  var eng = window.C7_TV_ENGINE || { K: 10, kernel: 70, Z_uc: 0.497 };
+  var RB_TOP = "https://de1.api.radio-browser.info/json/stations/topvote/";
+  var TV_WORLD = "https://iptv-org.github.io/iptv/index.m3u";
+
+  function formatGlobalLabel(name, isoCountry, isoLang, kind) {
+    var c = String(isoCountry || "INT").trim().toUpperCase();
+    var l = String(isoLang || "MUL").split(",")[0].trim().toUpperCase() || "MUL";
+    var k = String(kind || "TV").toUpperCase();
+    return "[WORLD • " + c + " • " + l + " • " + k + "] " + String(name || "International Station").trim();
+  }
+
+  function fetchGlobal(limit) {
+    var lim = Math.min(400, Math.max(40, Number(limit || 200)));
+    var rbReq = fetch(RB_TOP + lim + "?hidebroken=true")
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        return (Array.isArray(list) ? list : [])
+          .filter(function (st) { return st && (st.url_resolved || st.url); })
+          .map(function (st) {
+            var cc = String(st.countrycode || "INT").toUpperCase();
+            var lg = String(st.languagecodes || st.language || "MUL").split(",")[0].toUpperCase() || "MUL";
+            var logo = String(st.favicon || "").trim();
+            var score = (window.C7_STATION_ENGINE && typeof window.C7_STATION_ENGINE.scoreStation === "function")
+              ? window.C7_STATION_ENGINE.scoreStation(st)
+              : Number(Math.min(eng.K, eng.K * eng.Z_uc).toFixed(2));
+            return {
+              id: st.stationuuid || st.name,
+              scope: "WORLD",
+              country: cc,
+              language: lg,
+              kind: "radio",
+              name: st.name || "International Radio",
+              displayLabel: formatGlobalLabel(st.name, cc, lg, "RADIO"),
+              streamUrl: st.url_resolved || st.url,
+              poster: /^https:\/\//i.test(logo) ? logo : "",
+              qualityScore: score
+            };
+          });
+      })
+      .catch(function () { return []; });
+
+    var tvReq = fetch(TV_WORLD)
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (txt) {
+        var lines = String(txt || "").split(/\r?\n/), out = [], meta = null;
+        for (var i = 0; i < lines.length && out.length < lim; i++) {
+          var line = lines[i].trim();
+          if (line.indexOf("#EXTINF:") === 0) {
+            var lm = line.match(/tvg-logo="([^"]+)"/i);
+            var cm = line.match(/tvg-country="([^"]+)"/i);
+            var lgm = line.match(/tvg-language="([^"]+)"/i);
+            var comma = line.lastIndexOf(",");
+            var rawName = comma >= 0 ? line.slice(comma + 1).trim() : "International TV";
+            var cc = (cm ? cm[1].split(";")[0] : "INT").trim().toUpperCase() || "INT";
+            var lg = (lgm ? lgm[1].split(";")[0] : "MUL").trim().toUpperCase() || "MUL";
+            var logo = lm ? lm[1].trim() : "";
+            meta = { rawName: rawName, cc: cc, lg: lg, logo: /^https:\/\//i.test(logo) ? logo : "" };
+          } else if (line && line.indexOf("#") !== 0 && meta) {
+            out.push({
+              id: "world_tv_" + out.length,
+              scope: "WORLD",
+              country: meta.cc,
+              language: meta.lg,
+              kind: "tv",
+              name: meta.rawName,
+              displayLabel: formatGlobalLabel(meta.rawName, meta.cc, meta.lg, "TV"),
+              streamUrl: line,
+              poster: meta.logo,
+              qualityScore: Number(Math.min(eng.K, eng.K * eng.Z_uc + (meta.logo ? 2.5 : 0) + 1.41).toFixed(2))
+            });
+            meta = null;
+          }
+        }
+        return out;
+      })
+      .catch(function () { return []; });
+
+    return Promise.all([rbReq, tvReq]).then(function (parts) {
+      var seen = {}, merged = [];
+      parts[0].concat(parts[1]).forEach(function (it) {
+        var key = String(it.streamUrl || "").toLowerCase().replace(/^https?:\/\//, "").split("?")[0];
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        merged.push(it);
+      });
+      merged.sort(function (a, b) { return b.qualityScore - a.qualityScore; });
+      return merged;
+    });
+  }
+
+  return Object.freeze({ engine: eng, formatGlobalLabel: formatGlobalLabel, fetchGlobal: fetchGlobal });
+})();
+
