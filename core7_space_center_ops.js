@@ -1,6 +1,7 @@
 /* Core7.OS Space Center Flight Dynamics: South Dayi/Accra Orbital Pass Tracker, T-Minus Clock & Go/No-Go Poll */
 (function () {
-  var launchEpoch = Date.now() + 3600 * 1000 * 2.5; // T-02:30:00 next orbital window
+  var leoPeriodMs = 5554.7 * 1000; // 92.58 min circular LEO period at 408 km
+var launchEpoch = Math.ceil(Date.now() / leoPeriodMs) * leoPeriodMs;
 
   function mountSpaceCenterOps() {
     var host = document.getElementById("zmlRealtimeLiveCanvas")?.parentElement || document.getElementById("zmlCosmicMultiStage");

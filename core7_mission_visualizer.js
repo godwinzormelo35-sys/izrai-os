@@ -282,7 +282,7 @@ async function pollLiveTelemetry() {
       const M = Number(peak.properties.mag);
       const es = Math.pow(10, 4.8 + 1.5 * M);
       const coords = (peak.geometry && Array.isArray(peak.geometry.coordinates)) ? peak.geometry.coordinates : null;
-      let refLat = window.ZML_REF_LAT !== undefined ? window.ZML_REF_LAT : 5.56;
+      let refLat = window.ZML_REF_LAT !== undefined ? window.ZML_REF_LAT : 5.6037;
       let refLon = window.ZML_REF_LON !== undefined ? window.ZML_REF_LON : -0.20;
       if (!window.ZML_GEO_CHECKED && navigator.permissions && navigator.permissions.query) {
         window.ZML_GEO_CHECKED = true;
