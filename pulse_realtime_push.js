@@ -197,3 +197,84 @@
     enableNotifications: enableNotifications
   });
 })();
+(function () {
+  function mountPulseBridgeUI() {
+    var view = (document.documentElement.getAttribute("data-core7-view") || "").toLowerCase();
+    var host = document.getElementById("activeScreen");
+    if (view !== "pulse" || !host || document.getElementById("pulseBridgePanel")) return;
+
+    var savedPrimary = "";
+    var savedBackup = "";
+    var savedRoom = "pulse-global";
+    try {
+      savedPrimary = localStorage.getItem("zml_pulse_wss_url") || "";
+      savedBackup = localStorage.getItem("zml_pulse_backup_wss_url") || "";
+      savedRoom = localStorage.getItem("zml_pulse_room") || "pulse-global";
+    } catch (_) {}
+
+    var box = document.createElement("div");
+    box.id = "pulseBridgePanel";
+    box.style.cssText =
+      "margin:10px 0 68px;padding:10px;border-radius:10px;background:#04101f;" +
+      "border:1px solid #38bdf8;color:#e2e8f0;font:600 12px/1.4 system-ui,sans-serif;" +
+      "display:grid;gap:7px;";
+    box.innerHTML =
+      '<div style="color:#38bdf8;font-weight:800;">PULSE 3-LAYER BRIDGE &amp; ALERTS</div>' +
+      '<input id="pbPrimaryUrl" type="url" placeholder="Primary wss:// Worker URL" value="' + savedPrimary.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
+      '<input id="pbBackupUrl" type="url" placeholder="Backup wss:// Render URL (optional)" value="' + savedBackup.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
+      '<input id="pbRoomName" type="text" placeholder="Room name" value="' + savedRoom.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+        '<button type="button" id="pbSaveBtn" style="padding:8px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#f0f9ff;font-weight:700;font-size:12px;">Save &amp; Connect</button>' +
+        '<button type="button" id="pbNotifyBtn" style="padding:8px 10px;border-radius:6px;border:1px solid #facc15;background:#1e293b;color:#fef08a;font-weight:700;font-size:12px;">Enable Alerts</button>' +
+      "</div>" +
+      '<div style="display:flex;gap:6px;">' +
+        '<input id="pbMsgIn" type="text" placeholder="Test room message..." style="flex:1;min-width:0;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
+        '<button type="button" id="pbSendBtn" style="padding:8px 12px;border-radius:6px;border:1px solid #4ade80;background:#064e3b;color:#dcfce7;font-weight:700;font-size:12px;">Send</button>' +
+      "</div>" +
+      '<div id="pbStatus" style="font:600 11px/1.35 monospace;color:#93c5fd;overflow-wrap:anywhere;">Ready. Enter public wss:// endpoints only (never private keys).</div>';
+
+    host.appendChild(box);
+
+    var statusEl = document.getElementById("pbStatus");
+    document.getElementById("pbSaveBtn").addEventListener("click", function () {
+      var prim = document.getElementById("pbPrimaryUrl").value.trim();
+      var back = document.getElementById("pbBackupUrl").value.trim();
+      var room = document.getElementById("pbRoomName").value.trim() || "pulse-global";
+      var res = window.ZML_PULSE_TRANSPORT.saveEndpoint(prim, room, back);
+      statusEl.textContent = res.ok
+        ? "Connecting room '" + res.room + "' -> " + res.url
+        : "Error: " + res.error;
+    });
+
+    document.getElementById("pbNotifyBtn").addEventListener("click", async function () {
+      var res = await window.ZML_PULSE_TRANSPORT.enableNotifications();
+      statusEl.textContent = res.ok
+        ? "Notifications enabled (" + res.permission + ")"
+        : "Alerts: " + res.error;
+    });
+
+    document.getElementById("pbSendBtn").addEventListener("click", function () {
+      var input = document.getElementById("pbMsgIn");
+      var text = input.value.trim();
+      if (!text) return;
+      var res = window.ZML_PULSE_TRANSPORT.sendSignal({
+        type: "chat",
+        text: text,
+        ts: Date.now()
+      });
+      input.value = "";
+      statusEl.textContent = res.queued
+        ? "Offline: queued in outbox (#" + res.outboxCount + ")"
+        : "Sent live over active socket";
+    });
+  }
+
+  new MutationObserver(mountPulseBridgeUI).observe(document.documentElement, {
+    attributes: true,
+    childList: true,
+    subtree: true,
+    attributeFilter: ["data-core7-view"]
+  });
+  document.addEventListener("DOMContentLoaded", mountPulseBridgeUI);
+  setInterval(mountPulseBridgeUI, 1500);
+})();
