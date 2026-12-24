@@ -10020,5 +10020,66 @@ window.ZML_CODATA_2022 = Object.freeze({
 })();
 </script>
 
+<script id="c7-studio-isolated">
+(function () {
+  function openStudioOnly() {
+    document.documentElement.setAttribute("data-core7-view", "studio");
+    var host = document.getElementById("activeScreen");
+    if (host) {
+      if (
+        window.SCREENS &&
+        window.SCREENS.studio &&
+        typeof window.SCREENS.studio.html === "string" &&
+        window.SCREENS.studio.html.trim()
+      ) {
+        host.innerHTML = window.SCREENS.studio.html;
+      }
+      host.style.display = "block";
+      host.style.visibility = "visible";
+      host.style.opacity = "1";
+    }
+    document
+      .querySelectorAll('[id*="studio" i], [data-screen*="studio" i]')
+      .forEach(function (el) {
+        if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+        el.style.display = "block";
+        el.style.visibility = "visible";
+        el.style.opacity = "1";
+      });
+    try {
+      if (typeof window.renderStudioConsole === "function") {
+        window.renderStudioConsole();
+      } else if (
+        (!window.SCREENS || !window.SCREENS.studio) &&
+        typeof window.renderTubeConsole === "function"
+      ) {
+        window.renderTubeConsole();
+      }
+    } catch (err) {
+      if (host) {
+        host.innerHTML =
+          '<div style="padding:14px;color:#fca5a5;">Studio error: ' +
+          String((err && err.message) || err) +
+          "</div>";
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tile = ev.target && ev.target.closest
+      ? ev.target.closest('[onclick*="studio" i], [data-screen*="studio" i], [id*="studioTile" i]')
+      : null;
+    if (!tile) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button, [onclick], div") : null;
+      if (btn && /Z_M\s*Studio/i.test(btn.textContent || "") && (btn.textContent || "").length < 60) {
+        tile = btn;
+      }
+    }
+    if (!tile) return;
+    setTimeout(openStudioOnly, 0);
+  });
+})();
+</script>
+
 </body></html>
 
