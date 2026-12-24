@@ -83,12 +83,12 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'zaiUniversalModal';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(4,9,20,0.97);z-index:99999;overflow-y:auto;padding:14px;font-family:system-ui,sans-serif;color:#f8fafc;';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(4,9,20,0.97);z-index:99999;overflow-y:auto;padding:8px;font-family:system-ui,sans-serif;color:#f8fafc;';
       document.body.appendChild(modal);
     }
 
     modal.innerHTML = `
-      <div style="max-width:560px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;">
+      <div style="max-width:560px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:10px;">
           <div>
             <div style="font-size:17px;font-weight:800;color:#38bdf8;">🌐 ZAi UNIVERSAL</div>
@@ -103,13 +103,13 @@
         </div>
 
         <div style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:6px;">24 UNIVERSAL ECOSYSTEM PILLARS (TAP ANY DOMAIN):</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;max-height:52vh;-webkit-overflow-scrolling:touch;overflow-y:auto;padding-right:2px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;max-height:28vh;-webkit-overflow-scrolling:touch;overflow-y:auto;padding-right:2px;">
           ${ZAI_DOMAINS.map(d => `
             <button type="button" class="zai-domain-btn" data-id="${d.id}" style="background:${d.id === activeDomain.id ? '#0284c7' : '#1e293b'};color:${d.id === activeDomain.id ? '#fff' : '#e2e8f0'};border:1px solid #334155;border-radius:8px;padding:7px 5px;font-size:10.5px;font-weight:700;text-align:left;">${d.label}</button>
           `).join('')}
         </div>
 
-        <div id="zaiUniversalResultBox" style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;max-height:52vh;-webkit-overflow-scrolling:touch;overflow-y:auto;"></div>
+        <div id="zaiUniversalResultBox" style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;max-height:28vh;-webkit-overflow-scrolling:touch;overflow-y:auto;"></div>
       </div>
     `;
 
@@ -149,7 +149,7 @@
     if (searchCard && searchCard.parentElement) {
       const card = document.createElement('div');
       card.id = 'zormeloZaiCard';
-      card.style.cssText = searchCard.style.cssText + ';margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(135deg,#0f172a,#1e3a8a);border:1px solid #38bdf8;border-radius:14px;';
+      card.style.cssText = searchCard.style.cssText + ';margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:linear-gradient(135deg,#0f172a,#1e3a8a);border:1px solid #38bdf8;border-radius:14px;';
       card.innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;">
           <span style="font-size:24px;">🌐</span>
