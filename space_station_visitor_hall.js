@@ -417,3 +417,116 @@ window.ZML_COSMIC_SCALES = Object.freeze({
     subtree: true
   });
 })();
+(function () {
+  function collectDatasets() {
+    var buckets = {
+      HYDROCARBONS: [],
+      ELEMENTS: [],
+      ATOMS: [],
+      MATTER: [],
+      MINERALS: []
+    };
+
+    var seen = new Set();
+    function scanArray(arr) {
+      if (!Array.isArray(arr) || seen.has(arr)) return;
+      seen.add(arr);
+      arr.forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        var cat = String(item.cat || "").toUpperCase();
+        if (cat.indexOf("HYDROCARBON") !== -1) {
+          buckets.HYDROCARBONS.push(item);
+        } else if (cat.indexOf("ATOM") !== -1) {
+          buckets.ATOMS.push(item);
+        } else if (typeof item.sg === "number" || typeof item.mohs === "number") {
+          buckets.MINERALS.push(item);
+        } else if (typeof item.num === "number" && item.sym) {
+          buckets.ELEMENTS.push(item);
+        } else if (item.sym && item.name) {
+          buckets.MATTER.push(item);
+        }
+      });
+    }
+
+    if (Array.isArray(window.MATTER_DATABASE)) scanArray(window.MATTER_DATABASE);
+    Object.keys(window).forEach(function (k) {
+      try {
+        var val = window[k];
+        if (Array.isArray(val) && val.length > 0 && val.length < 500 && val[0] && typeof val[0] === "object") {
+          if ("sym" in val[0] || "mohs" in val[0] || "cat" in val[0]) scanArray(val);
+        }
+      } catch (_) {}
+    });
+    return buckets;
+  }
+
+  function fmtEntry(item) {
+    var head = (item.sym ? item.sym + " • " : "") + (item.name || "Specimen");
+    var parts = [];
+    if (typeof item.num === "number") parts.push("Z=" + item.num);
+    if (item.mass) parts.push(item.mass);
+    if (typeof item.sg === "number") parts.push("S.g=" + item.sg);
+    if (typeof item.mohs === "number") parts.push("Mohs " + item.mohs);
+    if (item.state) parts.push(item.state);
+    if (item.bond) parts.push(item.bond);
+    if (item.shell) parts.push(item.shell);
+    if (item.use) parts.push(item.use);
+    return (
+      '<div style="padding:6px 7px;border-radius:6px;background:#071426;border:1px solid #1e293b;margin-bottom:4px;">' +
+        '<div style="color:#f8fafc;font-weight:700;font-size:11px;">' + head + "</div>" +
+        '<div style="color:#94a3b8;font-size:10px;line-height:1.35;">' + parts.join(" | ") + "</div>" +
+      "</div>"
+    );
+  }
+
+  function mountSpecimenDeck() {
+    var hall = document.getElementById("stationTourHall");
+    if (!hall || document.getElementById("hallSpecimenDeck")) return;
+
+    var buckets = collectDatasets();
+    var tabs = ["MINERALS", "ELEMENTS", "HYDROCARBONS", "ATOMS", "MATTER"];
+    var active = tabs.find(function (t) { return buckets[t].length > 0; }) || "MINERALS";
+
+    var box = document.createElement("div");
+    box.id = "hallSpecimenDeck";
+    box.style.cssText =
+      "margin-top:8px;padding:8px;border-radius:8px;background:#020617;border:1px solid #1e3a5f;font-size:11px;";
+    hall.appendChild(box);
+
+    function draw() {
+      var tabButtons = tabs.map(function (t) {
+        var on = t === active;
+        return (
+          '<button type="button" data-spec-tab="' + t + '" style="' +
+          "padding:4px 6px;border-radius:5px;border:1px solid " + (on ? "#38bdf8" : "#334155") + ";" +
+          "background:" + (on ? "#0c4a6e" : "#0f172a") + ";" +
+          'color:#e0f2fe;font-size:10px;font-weight:700;">' +
+          t + " (" + buckets[t].length + ")</button>"
+        );
+      }).join("");
+
+      var rows = buckets[active].slice(0, 12).map(fmtEntry).join("") ||
+        '<div style="color:#64748b;font-size:11px;">No entries in this tab yet.</div>';
+
+      box.innerHTML =
+        '<div style="color:#7dd3fc;font-weight:800;margin-bottom:5px;">BUILT-IN MATTER &amp; MINERAL ARCHIVE</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">' + tabButtons + "</div>" +
+        '<div style="max-height:210px;overflow-y:auto;">' + rows + "</div>";
+
+      box.querySelectorAll("[data-spec-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          active = btn.getAttribute("data-spec-tab");
+          draw();
+        });
+      });
+    }
+
+    draw();
+  }
+
+  mountSpecimenDeck();
+  new MutationObserver(mountSpecimenDeck).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
