@@ -7,7 +7,7 @@
 
   var LEO_PERIOD_S = 5554.7;
   var V_ORB_MS = 7668.1;
-  var G_408_MS2 = 8.66;
+  var G_408_MS2 = 8.674;
 
   var state = {
     ppWhole: 100,
@@ -326,3 +326,14 @@
   });
   document.addEventListener("DOMContentLoaded", renderHall);
 })();
+window.ZML_COSMIC_SCALES = Object.freeze({
+  au_m: 149597870700,
+  ly_m: 9.4607304725808e15,
+  pc_m: 3.085677581491367e16,
+  leo_m: 408000,
+  moon_m: 384400000,
+  proxima_ly: 4.246,
+  milky_way_center_ly: 26600,
+  andromeda_ly: 2537000,
+  observable_radius_bly: 46.5
+});
