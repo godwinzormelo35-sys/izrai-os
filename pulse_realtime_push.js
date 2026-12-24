@@ -1,26 +1,55 @@
 (function () {
+  var STORE_KEY = "zml_pulse_wss_url";
   var socket = null;
+  var activeUrl = "";
+  var messageHandler = null;
+  var reconnectTimer = null;
 
   function connectSignal(wssUrl, onMessage) {
-    if (!wssUrl || !/^wss:\/\//i.test(String(wssUrl))) {
+    var url = String(wssUrl || activeUrl || "").trim();
+    if (!/^wss:\/\//i.test(url)) {
       return { ok: false, error: "Provide a valid wss:// signaling server URL" };
+    }
+    activeUrl = url;
+    if (typeof onMessage === "function") messageHandler = onMessage;
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
     }
     try {
       if (socket) socket.close();
-      socket = new WebSocket(wssUrl);
+      socket = new WebSocket(url);
       socket.addEventListener("message", function (ev) {
-        if (typeof onMessage === "function") {
-          try {
-            onMessage(JSON.parse(ev.data));
-          } catch (_) {
-            onMessage(ev.data);
-          }
+        if (typeof messageHandler !== "function") return;
+        try {
+          messageHandler(JSON.parse(ev.data));
+        } catch (_) {
+          messageHandler(ev.data);
+        }
+      });
+      socket.addEventListener("close", function () {
+        if (activeUrl && !reconnectTimer) {
+          reconnectTimer = setTimeout(function () {
+            reconnectTimer = null;
+            connectSignal(activeUrl, messageHandler);
+          }, 4000);
         }
       });
       return { ok: true, socket: socket };
     } catch (err) {
       return { ok: false, error: String((err && err.message) || err) };
     }
+  }
+
+  function saveEndpoint(wssUrl) {
+    var url = String(wssUrl || "").trim();
+    if (!/^wss:\/\//i.test(url)) {
+      return { ok: false, error: "Endpoint must start with wss://" };
+    }
+    try {
+      localStorage.setItem(STORE_KEY, url);
+    } catch (_) {}
+    return connectSignal(url, messageHandler);
   }
 
   function sendSignal(payload) {
@@ -52,8 +81,14 @@
     return { ok: true, permission: perm, subscription: null };
   }
 
+  try {
+    var saved = localStorage.getItem(STORE_KEY);
+    if (saved && /^wss:\/\//i.test(saved)) connectSignal(saved);
+  } catch (_) {}
+
   window.ZML_PULSE_TRANSPORT = Object.freeze({
     connectSignal: connectSignal,
+    saveEndpoint: saveEndpoint,
     sendSignal: sendSignal,
     enableNotifications: enableNotifications
   });
