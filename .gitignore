@@ -6,3 +6,5 @@
 *.pre-fix
 pulse_db.backup.json
 zormelo-pulse/
+monitor_alerts.log
+.monitor_seen.json
