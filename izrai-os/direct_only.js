@@ -503,7 +503,7 @@
     if (inp) inp.value = '';
   };
   window.dirBurnAll = function () {
-    sessionStorage.clear();
+    (function(){var h=sessionStorage.getItem("c7_healed");sessionStorage.clear();if(h)sessionStorage.setItem("c7_healed",h);})();
     alert('🔥 Direct RAM thread burned & purged.');
   };
 })();

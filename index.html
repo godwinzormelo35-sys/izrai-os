@@ -8333,7 +8333,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       if(window.izraiOpticalK10) window.izraiOpticalK10.stopStream();
       if(window.izraiPulseCore1) window.izraiPulseCore1.endCall();
       // 3. Clear sessionStorage & speech queue
-      try { sessionStorage.clear(); } catch(e){}
+      try { (function(){var h=sessionStorage.getItem("c7_healed");sessionStorage.clear();if(h)sessionStorage.setItem("c7_healed",h);})(); } catch(e){}
       if(window.speechSynthesis){ try { window.speechSynthesis.cancel(); } catch(e){} }
       this.renderPrivacyBadge();
     },
