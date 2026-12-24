@@ -1164,7 +1164,7 @@
     box.innerHTML = `
       <div style="font-size:9.5px;font-weight:900;color:#38bdf8;margin-bottom:4px;">🧪 FIELD SAMPLE UNKNOWN S.G. SOLVER (BIND TO 7(6.85+3.15)=70)</div>
       <div style="display:flex;gap:5px;margin-bottom:5px;">
-        <input id="zumsUnknownSgIn" type="number" step="0.001" placeholder="Enter Measured S.G. (e.g. 2.65 or 15.72)" style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
+        <input id="zumsUnknownSgIn" type="number" step="0.001" placeholder="Measured S.G. (e.g. 2.65 or 15.72)" style="flex:1;background:#020617;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:10.5px;">
         <button type="button" onclick="window.zmlSolveUnknownSg()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:900;font-size:10px;">Identify S.G.</button>
       </div>
       <div id="zumsUnknownSgOut"></div>
