@@ -1611,7 +1611,8 @@
     const v2 = +(v1 / kRatio).toFixed(3);
     const omega1 = +(kRatio * (pp * sg)).toFixed(4);
     const dV2dt = +(omega1 * K + Math.sin(t) + 0.497).toFixed(4);
-    const cTerm = Math.cbrt((3 * v1 * pp * sg) / (400 * Math.PI * c2 * mm * Math.pow(t, 3)));
+    const ppWhole = Math.min(100, Math.max(0, Math.round(Number(pp))));
+    const cTerm = Math.cbrt((3 * v1 * ppWhole * sg) / (400 * Math.PI * c2 * mm * Math.pow(t, 3)));
 
     const matEl = document.getElementById("k100MatrixOut");
     const resEl = document.getElementById("k100CalcOut");
@@ -1694,7 +1695,8 @@
     const wx = +(Math.cos(t) * 0.497).toFixed(4);
     const dvdt = +(-1 * (qRate / Math.max(0.01, q2)) * wx + Math.sin(t + wx)).toFixed(4);
     const dV2dt = +(omega1 * 10 + Math.sin(t + wx)).toFixed(4);
-    const cTerm = Math.cbrt((3 * v1 * pp * sg) / (400 * Math.PI * c2 * mm * Math.pow(t, 3)));
+    const ppWhole = Math.min(100, Math.max(0, Math.round(Number(pp))));
+    const cTerm = Math.cbrt((3 * v1 * ppWhole * sg) / (400 * Math.PI * c2 * mm * Math.pow(t, 3)));
 
     const resEl = document.getElementById("k100CalcOut");
     if(resEl){
