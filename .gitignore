@@ -1,1 +1,7 @@
 *.bak*
+.env
+.env.*
+*.bak
+*.bak-*
+*.pre-fix
+pulse_db.backup.json
