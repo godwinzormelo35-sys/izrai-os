@@ -409,7 +409,7 @@
               <canvas id="tubeAudioViz" width="260" height="36" style="width:100%;height:36px;margin-bottom:6px;display:block;"></canvas>
               <div style="font-size:13.5px;font-weight:800;color:#fff;">${activeItem.title}</div>
               <div style="font-size:10.5px;color:#34d399;margin-bottom:8px;">${activeItem.artist} • Live Artist Audio Stream</div>
-              <audio id="tubeVideoPlayer" controls autoplay style="width:100%;height:34px;margin-bottom:6px;"></audio>
+              <audio id="tubeAudioPlayer" controls autoplay style="width:100%;height:34px;margin-bottom:6px;"></audio>
               <button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="background:#10b981;color:#042f2e;border:none;font-weight:800;">💳 Tip Artist (From ₵2)</button>
             </div>
           ` : ''}
