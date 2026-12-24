@@ -41,7 +41,7 @@
     window.speechSynthesis._zmlMathWrapped = true;
   }
 
-  function stampPhysicsBadge() {
+  function stampPhysicsBadge() { if (document.documentElement.getAttribute("data-core7-view") === "tvradio") return;
     if (typeof document === "undefined") return;
     var host = document.getElementById("zmlSpaceCenterOpsPanel") || document.getElementById("zmlCosmicMultiStage");
     if (!host || document.getElementById("zmlPhysicsInvariantBanner")) return;
