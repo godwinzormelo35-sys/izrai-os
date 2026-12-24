@@ -1,7 +1,7 @@
 (function () {
   var USGS_URL = "https://" + "earthquake.usgs.gov" + "/earthquakes/feed/v1.0/summary/all_hour.geojson";
   var ATMOS_URL =
-    "https://" + "open-meteo.com" +
+    "https://" + "api." + "open-meteo.com" +
     "/v1/forecast?latitude=5.6037&longitude=-0.1870&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m";
   var NOAA_KP_URL = "https://" + "services.swpc.noaa.gov" + "/json/planetary_k_index_1m.json";
 
@@ -107,7 +107,7 @@
           var rho = (pHpa * 100) / (287.05 * (tC + 273.15));
           state.atmosSummary =
             tC.toFixed(1) + " C | RH " + rh.toFixed(0) + "% | " +
-            pHpa.toFixed(1) + " hPa | rho ≈ " + rho.toFixed(3) + " kg/m³ | wind " + wind.toFixed(1) + " km/h";
+            pHpa.toFixed(1) + " hPa | rho ≈ " + rho.toFixed(3) + " kg/m³ | S.g = " + (rho / 1000).toFixed(5) + " | wind " + wind.toFixed(1) + " km/h";
         }
       }
     } catch (_) {
