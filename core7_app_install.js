@@ -88,3 +88,80 @@
     setupApp: setupApp
   });
 })();
+(function () {
+  var SETTINGS_KEY = "zml_settings";
+  var CONTACTS_KEY = "zml_contacts";
+
+  function getSettings() {
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveSettings(patch) {
+    var next = Object.assign({}, getSettings(), patch || {});
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+    } catch (_) {}
+    return next;
+  }
+
+  async function pickContacts() {
+    if (navigator.contacts && typeof navigator.contacts.select === "function") {
+      try {
+        var chosen = await navigator.contacts.select(["name", "tel"], { multiple: true });
+        localStorage.setItem(CONTACTS_KEY, JSON.stringify(chosen));
+        return { ok: true, source: "device-picker", contacts: chosen };
+      } catch (err) {
+        return { ok: false, error: String((err && err.message) || err) };
+      }
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem(CONTACTS_KEY) || "[]");
+      return { ok: true, source: "local-cache", contacts: Array.isArray(saved) ? saved : [] };
+    } catch (_) {
+      return { ok: true, source: "local-cache", contacts: [] };
+    }
+  }
+
+  function pickMedia(opts) {
+    var o = opts || {};
+    return new Promise(function (resolve) {
+      var inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = o.accept || (o.camera ? "image/*,video/*" : "*/*");
+      if (o.camera) inp.setAttribute("capture", o.facing || "environment");
+      if (o.multiple) inp.multiple = true;
+      inp.addEventListener("change", function () {
+        resolve(Array.from(inp.files || []));
+      });
+      inp.click();
+    });
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    var blob = content instanceof Blob
+      ? content
+      : new Blob([String(content ?? "")], { type: mimeType || "application/octet-stream" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename || "core7-export.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    return { ok: true, filename: a.download, bytes: blob.size };
+  }
+
+  window.ZML_DEVICE_TOOLS = Object.freeze({
+    getSettings: getSettings,
+    saveSettings: saveSettings,
+    pickContacts: pickContacts,
+    pickMedia: pickMedia,
+    downloadFile: downloadFile
+  });
+})();
