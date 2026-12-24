@@ -1,6 +1,10 @@
 (function () {
-  var USGS_URL = "https://usgs.gov";
-  var NOAA_KP_URL = "https://noaa.gov";
+  var USGS_URL = "https://" + "earthquake.usgs.gov" + "/earthquakes/feed/v1.0/summary/all_hour.geojson";
+  var ATMOS_URL =
+    "https://" + "open-meteo.com" +
+    "/v1/forecast?latitude=5.6037&longitude=-0.1870&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m";
+  var NOAA_KP_URL = "https://" + "services.swpc.noaa.gov" + "/json/planetary_k_index_1m.json";
+
   var LEO_PERIOD_S = 5554.7;
   var V_ORB_MS = 7668.1;
   var G_408_MS2 = 8.66;
@@ -11,8 +15,10 @@
     autoVoice: false,
     telecastActive: true,
     waveHistory: [],
+    earthSummary: "Polling USGS seismic feed...",
+    atmosSummary: "Polling Accra atmosphere feed...",
+    spaceSummary: "Polling NOAA Kp space-weather feed...",
     kpLatest: null,
-    latestQuake: "Waiting for USGS feed...",
     tick: 0,
     pollTimer: null,
     animTimer: null,
@@ -24,15 +30,23 @@
     state.waveHistory.push(Math.sin(i * 0.25) * 0.5);
   }
 
+  function noaaStormLevel(kp) {
+    if (kp >= 9) return "G5 Extreme";
+    if (kp >= 8) return "G4 Severe";
+    if (kp >= 7) return "G3 Strong";
+    if (kp >= 6) return "G2 Moderate";
+    if (kp >= 5) return "G1 Minor";
+    return "G0 Quiet";
+  }
+
   function buildCommentaryLines() {
-    var kpText = state.kpLatest !== null ? "NOAA planetary K-index is " + state.kpLatest.toFixed(2) + "." : "NOAA K-index poll pending.";
     var phase = ((Date.now() / 1000) % LEO_PERIOD_S) / LEO_PERIOD_S;
     var deg = (phase * 360).toFixed(1);
     return [
-      "Orbit telemetry: phase " + deg + " degrees, circular speed " + V_ORB_MS + " m/s, gravity " + G_408_MS2 + " m/s² at 408 km.",
-      "Space weather: " + kpText + " Calibration offset is " + state.calOffset.toFixed(2) + ".",
-      "Spectroscopy lab: whole-number purity pp = " + state.ppWhole + " (fraction " + (state.ppWhole / 100).toFixed(2) + ").",
-      "Live discovery feed: " + state.latestQuake
+      "Earth scan: " + state.earthSummary,
+      "Atmosphere scan (Accra 5.6037 N, -0.1870 E): " + state.atmosSummary,
+      "Space scan: " + state.spaceSummary + " Orbit phase " + deg + " deg at " + V_ORB_MS + " m/s.",
+      "Lab calibration: whole-number pp = " + state.ppWhole + " (fraction " + (state.ppWhole / 100).toFixed(2) + "), offset " + state.calOffset.toFixed(2) + "."
     ];
   }
 
@@ -58,38 +72,72 @@
     speakLine(line);
   }
 
-  async function pollDiscoveries() {
+  async function pollAllDomains() {
+    // 1. Earth scan (USGS hourly GeoJSON)
     try {
-      var r1 = await fetch(USGS_URL);
-      if (r1.ok) {
-        var d1 = await r1.json();
-        var f = d1 && d1.features && d1.features[0];
+      var rEarth = await fetch(USGS_URL);
+      if (rEarth.ok) {
+        var dEarth = await rEarth.json();
+        var f = dEarth && dEarth.features && dEarth.features[0];
         if (f && f.properties) {
           var mag = Number(f.properties.mag || 0);
           var energyJ = Math.pow(10, 4.8 + 1.5 * mag);
-          state.latestQuake =
+          state.earthSummary =
             "M" + mag.toFixed(1) + " " + (f.properties.place || "event") +
-            " (Es ≈ " + energyJ.toExponential(2) + " J)";
+            " | Es = " + energyJ.toExponential(2) + " J";
+        } else {
+          state.earthSummary = "0 earthquakes reported in the past hour";
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      state.earthSummary = "USGS feed temporarily unreachable";
+    }
 
+    // 2. Atmosphere scan (Open-Meteo live conditions for Accra, Ghana)
     try {
-      var r2 = await fetch(NOAA_KP_URL);
-      if (r2.ok) {
-        var d2 = await r2.json();
-        if (Array.isArray(d2) && d2.length) {
-          var last = d2[d2.length - 1];
-          var kpVal = Number(last.kp_index ?? last.kp ?? 0);
-          if (!Number.isNaN(kpVal)) state.kpLatest = kpVal;
+      var rAtmos = await fetch(ATMOS_URL);
+      if (rAtmos.ok) {
+        var dAtmos = await rAtmos.json();
+        var cur = dAtmos && dAtmos.current;
+        if (cur) {
+          var tC = Number(cur.temperature_2m);
+          var rh = Number(cur.relative_humidity_2m);
+          var pHpa = Number(cur.surface_pressure);
+          var wind = Number(cur.wind_speed_10m);
+          var rho = (pHpa * 100) / (287.05 * (tC + 273.15));
+          state.atmosSummary =
+            tC.toFixed(1) + " C | RH " + rh.toFixed(0) + "% | " +
+            pHpa.toFixed(1) + " hPa | rho ≈ " + rho.toFixed(3) + " kg/m³ | wind " + wind.toFixed(1) + " km/h";
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      state.atmosSummary = "Open-Meteo feed temporarily unreachable";
+    }
 
-    var qEl = document.getElementById("hallLiveDiscovery");
-    if (qEl) qEl.textContent = state.latestQuake;
-    var kEl = document.getElementById("hallKpReadout");
-    if (kEl) kEl.textContent = state.kpLatest !== null ? state.kpLatest.toFixed(2) : "—";
+    // 3. Space scan (NOAA SWPC planetary K-index)
+    try {
+      var rSpace = await fetch(NOAA_KP_URL);
+      if (rSpace.ok) {
+        var dSpace = await rSpace.json();
+        if (Array.isArray(dSpace) && dSpace.length) {
+          var last = dSpace[dSpace.length - 1];
+          var kp = Number(last.kp_index ?? last.kp ?? 0);
+          if (!Number.isNaN(kp)) {
+            state.kpLatest = kp;
+            state.spaceSummary = "Kp = " + kp.toFixed(2) + " (" + noaaStormLevel(kp) + ") | g(408 km) = " + G_408_MS2 + " m/s²";
+          }
+        }
+      }
+    } catch (_) {
+      state.spaceSummary = "NOAA Kp feed temporarily unreachable";
+    }
+
+    var eEl = document.getElementById("hallEarthScan");
+    var aEl = document.getElementById("hallAtmosScan");
+    var sEl = document.getElementById("hallSpaceScan");
+    if (eEl) eEl.textContent = state.earthSummary;
+    if (aEl) aEl.textContent = state.atmosSummary;
+    if (sEl) sEl.textContent = state.spaceSummary;
   }
 
   function drawCanvas() {
@@ -103,7 +151,6 @@
     ctx.fillStyle = "#020617";
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle grid
     ctx.strokeStyle = "rgba(56,189,248,0.14)";
     ctx.lineWidth = 1;
     for (var gx = 0; gx <= w; gx += 32) {
@@ -119,7 +166,6 @@
       ctx.stroke();
     }
 
-    // Left: orbital ring + moving station marker (UTC-synced 5554.7 s period)
     var cx = 74;
     var cy = h / 2;
     var rx = 50;
@@ -136,18 +182,15 @@
     ctx.fill();
 
     var theta = (((Date.now() / 1000) % LEO_PERIOD_S) / LEO_PERIOD_S) * Math.PI * 2;
-    var sx = cx + Math.cos(theta) * rx;
-    var sy = cy + Math.sin(theta) * ry;
     ctx.fillStyle = "#facc15";
     ctx.beginPath();
-    ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+    ctx.arc(cx + Math.cos(theta) * rx, cy + Math.sin(theta) * ry, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 9px monospace";
     ctx.fillText("LEO 408 km", 42, h - 8);
 
-    // Right: simulated carrier wave + purity/calibration scaling
     state.tick += 0.22;
     var amp = (state.ppWhole / 100) * 0.85;
     var sample = Math.sin(state.tick) * amp + state.calOffset * 0.1;
@@ -175,8 +218,8 @@
   function startLoops() {
     if (!state.animTimer) state.animTimer = setInterval(drawCanvas, 120);
     if (!state.pollTimer) {
-      pollDiscoveries();
-      state.pollTimer = setInterval(pollDiscoveries, 60000);
+      pollAllDomains();
+      state.pollTimer = setInterval(pollAllDomains, 60000);
     }
     if (!state.commentTimer) {
       pushCommentary();
@@ -208,18 +251,28 @@
         "font:500 12px/1.4 system-ui,sans-serif;box-sizing:border-box;";
       existing.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">' +
-          '<strong style="color:#38bdf8;font-size:14px;">SPACE STATION VISITOR &amp; TELEMETRY HALL</strong>' +
+          '<strong style="color:#38bdf8;font-size:14px;">SPACE STATION VISITOR &amp; 3-DOMAIN SCAN HALL</strong>' +
           '<span style="font-size:10px;padding:2px 7px;border-radius:999px;background:#082f49;color:#7dd3fc;">AUTO</span>' +
         "</div>" +
         '<canvas id="hallSimCanvas" width="340" height="124" style="width:100%;height:auto;border-radius:8px;border:1px solid #1e293b;display:block;margin-bottom:8px;"></canvas>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;font-size:11px;">' +
-          '<div style="background:#020617;padding:6px;border-radius:7px;border:1px solid #1e293b;"><div style="color:#7dd3fc;font-size:10px;">RADIO LINK</div><div>299,792,458 m/s</div></div>' +
-          '<div style="background:#020617;padding:6px;border-radius:7px;border:1px solid #1e293b;"><div style="color:#7dd3fc;font-size:10px;">NOAA Kp (LIVE)</div><div id="hallKpReadout">—</div></div>' +
-          '<div style="background:#020617;padding:6px;border-radius:7px;border:1px solid #1e293b;"><div style="color:#7dd3fc;font-size:10px;">ORBIT SPEED</div><div>7,668.1 m/s</div></div>' +
+        '<div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px;font-size:11px;">' +
+          '<div style="padding:7px 8px;border-radius:7px;background:#020617;border:1px solid #1e3a5f;">' +
+            '<strong style="color:#38bdf8;">EARTH SCAN (USGS SEISMIC): </strong>' +
+            '<span id="hallEarthScan">Connecting...</span>' +
+          "</div>" +
+          '<div style="padding:7px 8px;border-radius:7px;background:#020617;border:1px solid #1e3a5f;">' +
+            '<strong style="color:#4ade80;">ATMOSPHERE SCAN (ACCRA LIVE): </strong>' +
+            '<span id="hallAtmosScan">Connecting...</span>' +
+          "</div>" +
+          '<div style="padding:7px 8px;border-radius:7px;background:#020617;border:1px solid #1e3a5f;">' +
+            '<strong style="color:#facc15;">SPACE SCAN (NOAA Kp &amp; LEO): </strong>' +
+            '<span id="hallSpaceScan">Connecting...</span>' +
+          "</div>" +
         "</div>" +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
           '<button type="button" id="hallCalZero" style="padding:6px 8px;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:11px;font-weight:700;">Calibrate Zero</button>' +
           '<button type="button" id="hallCalStep" style="padding:6px 8px;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:11px;font-weight:700;">Offset +0.5</button>' +
+          '<button type="button" id="hallRefreshScan" style="padding:6px 8px;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:11px;font-weight:700;">Scan Now</button>' +
           '<button type="button" id="hallTvCastBtn" style="padding:6px 8px;border-radius:6px;border:1px solid #4ade80;background:#0f172a;color:#bbf7d0;font-size:11px;font-weight:700;">TV Telecast On/Off</button>' +
           '<button type="button" id="hallVoiceBtn" style="padding:6px 8px;border-radius:6px;border:1px solid #facc15;background:#0f172a;color:#fef08a;font-size:11px;font-weight:700;">Enable Auto Voice</button>' +
         "</div>" +
@@ -228,10 +281,6 @@
           '<span id="hallPpLabel">pp = 100</span>' +
         "</label>" +
         '<input id="hallPpSlider" type="range" min="0" max="100" step="1" value="100" style="width:100%;margin-bottom:8px;" />' +
-        '<div style="padding:7px 8px;border-radius:7px;background:#020617;border:1px solid #1e293b;margin-bottom:6px;font-size:11px;">' +
-          '<strong style="color:#7dd3fc;">LIVE DISCOVERY (USGS): </strong>' +
-          '<span id="hallLiveDiscovery">Connecting...</span>' +
-        "</div>" +
         '<div id="hallAutoCommentary" style="padding:7px 8px;border-radius:7px;background:#020617;border:1px solid #1e3a5f;font:600 11px/1.35 monospace;color:#86efac;">Initializing auto-commentary...</div>';
 
       var anchor = document.getElementById("mcCastPanel");
@@ -246,6 +295,7 @@
         state.calOffset = Number(((state.calOffset + 0.5) % 2.5).toFixed(2));
         pushCommentary();
       });
+      document.getElementById("hallRefreshScan").addEventListener("click", pollAllDomains);
       document.getElementById("hallTvCastBtn").addEventListener("click", function () {
         state.telecastActive = !state.telecastActive;
         if (window.missionCastTV) {
@@ -269,7 +319,7 @@
     startLoops();
   }
 
-  window.stationVisitorHall = { render: renderHall, state: state };
+  window.stationVisitorHall = { render: renderHall, poll: pollAllDomains, state: state };
   new MutationObserver(renderHall).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-core7-view"]
