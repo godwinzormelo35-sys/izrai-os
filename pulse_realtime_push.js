@@ -219,7 +219,7 @@
       "border:1px solid #38bdf8;color:#e2e8f0;font:600 12px/1.4 system-ui,sans-serif;" +
       "display:grid;gap:7px;";
     box.innerHTML =
-      '<div style="color:#38bdf8;font-weight:800;">PULSE 3-LAYER BRIDGE &amp; ALERTS</div>' +
+      '<div style="color:#38bdf8;font-weight:800;">APP-WIDE BRIDGE PULSE 3-LAYER BRIDGE &amp; ALERTSamp; ALERTS</div>' +
       '<input id="pbPrimaryUrl" type="url" placeholder="Primary wss:// Worker URL" value="' + savedPrimary.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
       '<input id="pbBackupUrl" type="url" placeholder="Backup wss:// Render URL (optional)" value="' + savedBackup.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
       '<input id="pbRoomName" type="text" placeholder="Room name" value="' + savedRoom.replace(/"/g, "&quot;") + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' +
