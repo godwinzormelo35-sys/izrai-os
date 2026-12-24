@@ -103,13 +103,13 @@
         </div>
 
         <div style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:6px;">24 UNIVERSAL ECOSYSTEM PILLARS (TAP ANY DOMAIN):</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;max-height:190px;overflow-y:auto;padding-right:2px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;max-height:52vh;-webkit-overflow-scrolling:touch;overflow-y:auto;padding-right:2px;">
           ${ZAI_DOMAINS.map(d => `
             <button type="button" class="zai-domain-btn" data-id="${d.id}" style="background:${d.id === activeDomain.id ? '#0284c7' : '#1e293b'};color:${d.id === activeDomain.id ? '#fff' : '#e2e8f0'};border:1px solid #334155;border-radius:8px;padding:7px 5px;font-size:10.5px;font-weight:700;text-align:left;">${d.label}</button>
           `).join('')}
         </div>
 
-        <div id="zaiUniversalResultBox" style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;max-height:240px;overflow-y:auto;"></div>
+        <div id="zaiUniversalResultBox" style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;max-height:52vh;-webkit-overflow-scrolling:touch;overflow-y:auto;"></div>
       </div>
     `;
 
