@@ -165,3 +165,76 @@
     downloadFile: downloadFile
   });
 })();
+(function () {
+  var AVATAR_KEY = "zml_profile_avatar";
+
+  function getAvatar() {
+    try {
+      return localStorage.getItem(AVATAR_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function clearAvatar() {
+    try {
+      localStorage.removeItem(AVATAR_KEY);
+    } catch (_) {}
+    if (window.ZML_UNIFIED_BUS && typeof window.ZML_UNIFIED_BUS.publish === "function") {
+      window.ZML_UNIFIED_BUS.publish({ avatarUpdated: Date.now() });
+    }
+    return { ok: true };
+  }
+
+  function resizeToDataUrl(file, size) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Could not read image file")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("Unsupported image format")); };
+        img.onload = function () {
+          var side = Math.min(img.width, img.height);
+          var sx = Math.floor((img.width - side) / 2);
+          var sy = Math.floor((img.height - side) / 2);
+          var cv = document.createElement("canvas");
+          cv.width = size;
+          cv.height = size;
+          var ctx = cv.getContext("2d");
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          resolve(cv.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function pickAvatar(useCamera) {
+    if (!window.ZML_DEVICE_TOOLS || typeof window.ZML_DEVICE_TOOLS.pickMedia !== "function") {
+      return { ok: false, error: "ZML_DEVICE_TOOLS missing" };
+    }
+    var files = await window.ZML_DEVICE_TOOLS.pickMedia({
+      accept: "image/*",
+      camera: Boolean(useCamera),
+      facing: "user"
+    });
+    if (!files || !files.length) return { ok: false, cancelled: true };
+    try {
+      var dataUrl = await resizeToDataUrl(files[0], 160);
+      localStorage.setItem(AVATAR_KEY, dataUrl);
+      if (window.ZML_UNIFIED_BUS && typeof window.ZML_UNIFIED_BUS.publish === "function") {
+        window.ZML_UNIFIED_BUS.publish({ avatarUpdated: Date.now() });
+      }
+      return { ok: true, dataUrl: dataUrl, bytes: dataUrl.length };
+    } catch (err) {
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  }
+
+  window.ZML_PROFILE_MEDIA = Object.freeze({
+    getAvatar: getAvatar,
+    pickAvatar: pickAvatar,
+    clearAvatar: clearAvatar
+  });
+})();
