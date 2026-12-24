@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-23T22:12:08.163Z",
+  "fetchedAt": "2026-12-24T02:40:37.297Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,126 +9,108 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T22:12:08.163Z",
+      "fetchedAt": "2026-12-24T02:40:37.297Z",
       "data": {
-        "count": 9,
+        "count": 7,
         "events": [
           {
-            "id": "aka2026zjgaul",
-            "mag": 2,
-            "place": "56 km WSW of Karluk, Alaska",
-            "depthKm": 83.5,
-            "time": 1798063611528,
-            "latencySec": 317,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zjgaul"
+            "id": "nn00928521",
+            "mag": 3.17,
+            "place": "18 km SE of Silver Springs, Nevada",
+            "depthKm": 7.1963,
+            "time": 1798078609318,
+            "latencySec": 1428,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928521"
           },
           {
-            "id": "aka2026zjgaiq",
-            "mag": 2.1,
-            "place": "47 km SSW of Lake Minchumina, Alaska",
-            "depthKm": 6.3,
-            "time": 1798063580295,
-            "latencySec": 348,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zjgaiq"
+            "id": "us7000u890",
+            "mag": 4.6,
+            "place": "254 km SSE of Amahai, Indonesia",
+            "depthKm": 187.454,
+            "time": 1798077851887,
+            "latencySec": 2185,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u890"
           },
           {
-            "id": "nc75483126",
-            "mag": 1.54,
-            "place": "3 km ENE of San Ramon, CA",
-            "depthKm": 6.90000009536743,
-            "time": 1798063475020,
-            "latencySec": 453,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483126"
+            "id": "us7000u88z",
+            "mag": 4.5,
+            "place": "9 km WNW of Ōzu, Japan",
+            "depthKm": 48.282,
+            "time": 1798077345185,
+            "latencySec": 2692,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u88z"
           },
           {
-            "id": "nc75483121",
-            "mag": 1.31,
-            "place": "2 km S of Redwood Valley, CA",
-            "depthKm": 5.40000009536743,
-            "time": 1798062660400,
-            "latencySec": 1268,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483121"
+            "id": "us7000u88x",
+            "mag": 3,
+            "place": "9 km S of Greenfield, Ohio",
+            "depthKm": 2.634,
+            "time": 1798077214740,
+            "latencySec": 2823,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u88x"
           },
           {
-            "id": "hv75088582",
-            "mag": 2.08,
-            "place": "4 km SW of Honaunau-Napoopoo, Hawaii",
-            "depthKm": 8.38000011444092,
-            "time": 1798062487740,
-            "latencySec": 1440,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75088582"
+            "id": "nc75483236",
+            "mag": 0.81,
+            "place": "9 km NW of The Geysers, CA",
+            "depthKm": 1.08000004291534,
+            "time": 1798076833760,
+            "latencySec": 3204,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483236"
           },
           {
-            "id": "ci41379559",
-            "mag": 1.31,
-            "place": "8 km N of Rancho Cucamonga, CA",
-            "depthKm": 2.85,
-            "time": 1798062236520,
-            "latencySec": 1692,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41379559"
+            "id": "nc75483231",
+            "mag": 0.77,
+            "place": "7 km NW of The Geysers, CA",
+            "depthKm": 2.73000001907349,
+            "time": 1798076807670,
+            "latencySec": 3230,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483231"
           },
           {
-            "id": "aka2026zjfacv",
-            "mag": 1.6,
-            "place": "109 km W of Tyonek, Alaska",
-            "depthKm": 5,
-            "time": 1798061765572,
-            "latencySec": 2163,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zjfacv"
-          },
-          {
-            "id": "nc75483111",
-            "mag": 1.06,
-            "place": "3 km NE of San Ramon, CA",
-            "depthKm": 6.3899998664856,
-            "time": 1798061520180,
-            "latencySec": 2408,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483111"
-          },
-          {
-            "id": "nc75483101",
-            "mag": 1.04,
-            "place": "4 km W of Cobb, CA",
-            "depthKm": 2.02999997138977,
-            "time": 1798060845930,
-            "latencySec": 3082,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75483101"
+            "id": "aka2026zjngts",
+            "mag": 2.3,
+            "place": "63 km SW of Cantwell, Alaska",
+            "depthKm": 88.1,
+            "time": 1798076619754,
+            "latencySec": 3418,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zjngts"
           }
         ]
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T22:12:08.163Z",
+      "fetchedAt": "2026-12-24T02:40:37.297Z",
       "data": {
         "current": {
-          "time": "2026-12-23T22:00",
+          "time": "2026-12-24T02:30",
           "interval": 900,
-          "temperature_2m": 28.4,
-          "relative_humidity_2m": 83,
-          "surface_pressure": 1006.4
+          "temperature_2m": 27.3,
+          "relative_humidity_2m": 86,
+          "surface_pressure": 1003.8
         },
         "derived": {
-          "esHpa": 38.7,
-          "tvK": 305.23,
-          "rhoDry": 1.1626,
-          "rhoMoist": 1.1486,
-          "diffPct": 1.21
+          "esHpa": 36.29,
+          "tvK": 304.02,
+          "rhoDry": 1.1639,
+          "rhoMoist": 1.1502,
+          "diffPct": 1.18
         }
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T22:12:08.163Z",
+      "fetchedAt": "2026-12-24T02:40:37.297Z",
       "data": {
-        "kp": 2,
+        "kp": 4,
         "gScale": "G0",
-        "timeTag": "2026-12-23T22:07:00"
+        "timeTag": "2026-12-24T02:34:00"
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-23T22:12:08.163Z",
+      "fetchedAt": "2026-12-24T02:40:37.297Z",
       "data": {
         "events": [
           {
