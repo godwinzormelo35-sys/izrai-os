@@ -10458,11 +10458,37 @@ window.ZML_CODATA_2022 = Object.freeze({
     codata.parentElement.insertBefore(toggle, codata);
   }
 
+  function slimZaiCard() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll("div, section, button, a"));
+    var card = nodes.find(function (el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return t.indexOf("ZAi UNIVERSAL") !== -1 && t.indexOf("24 Pillars") !== -1 && t.length < 180;
+    });
+    if (!card) return;
+    card.style.setProperty("display", "flex", "important");
+    card.style.setProperty("flex-direction", "row", "important");
+    card.style.setProperty("align-items", "center", "important");
+    card.style.setProperty("justify-content", "space-between", "important");
+    card.style.setProperty("gap", "8px", "important");
+    card.style.setProperty("padding", "8px 12px", "important");
+    card.style.setProperty("min-height", "0", "important");
+    card.style.setProperty("margin", "6px 0", "important");
+    Array.prototype.slice.call(card.querySelectorAll("p, small, div")).forEach(function (ch) {
+      if (ch.children.length === 0 && /24 Pillars/i.test(ch.textContent || "")) {
+        ch.textContent = "24 Pillars ▸";
+        ch.style.setProperty("font-size", "11px", "important");
+        ch.style.setProperty("opacity", "0.85", "important");
+        ch.style.setProperty("white-space", "nowrap", "important");
+      }
+    });
+  }
+
   function applyAll() {
     killFloatingPills();
     fixPillRowWrap();
     mountInlineWorldNewsTile();
     dedupeBottomActions();
+    slimZaiCard();
     setupCollapsibleCodata();
   }
 
