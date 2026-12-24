@@ -1,0 +1,18 @@
+{
+  "timestamp_iso8601": "2026-12-24T12:40:45Z",
+  "location": "Accra, Ghana (GMT)",
+  "git_commit": "9cecebd",
+  "html_lines": 9805,
+  "js_modules": 53,
+  "js_syntax_verified": 53,
+  "js_syntax_failed": [],
+  "script_tags_in_index": 128,
+  "constants": {
+    "c_m_s": 299792458,
+    "g_n_m_s2": 9.80665,
+    "G_m3_kg_s2": 6.6743e-11,
+    "au_m": 149597870700.0,
+    "leo_period_s": 5554.68,
+    "ref_lat_accra": 5.6037
+  }
+}
