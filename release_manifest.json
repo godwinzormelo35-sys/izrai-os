@@ -1,18 +1,19 @@
 {
-  "timestamp_iso8601": "2026-12-24T12:40:45Z",
+  "timestamp_iso8601": "2026-12-24T13:19:16Z",
   "location": "Accra, Ghana (GMT)",
-  "git_commit": "9cecebd",
-  "html_lines": 9805,
+  "base_commit": "2b9ff6b",
+  "constants_basis": "CODATA 2022 (NIST) / IAU 2012",
+  "html_lines": 9827,
   "js_modules": 53,
-  "js_syntax_verified": 53,
-  "js_syntax_failed": [],
-  "script_tags_in_index": 128,
+  "script_tags_in_index": 129,
   "constants": {
     "c_m_s": 299792458,
-    "g_n_m_s2": 9.80665,
     "G_m3_kg_s2": 6.6743e-11,
-    "au_m": 149597870700.0,
-    "leo_period_s": 5554.68,
+    "h_J_Hz": 6.62607015e-34,
+    "kB_J_K": 1.380649e-23,
+    "g_n_m_s2": 9.80665,
+    "au_m": 149597870700,
+    "leo_period_s": 5554.7,
     "ref_lat_accra": 5.6037
   }
 }
