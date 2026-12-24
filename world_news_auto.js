@@ -7,7 +7,7 @@
     "https://at1.api." + "radio-browser.info/json/stations/bytagexact/news?hidebroken=true&order=votes&reverse=true&limit=160"
   ];
   var CACHE_KEY = "c7_world_news_auto_v1";
-  var LOCAL_SKIP = /\b(local|municipal|county|parish|township|community access|peg)\b/i;
+  var LOCAL_SKIP = /(\b(local|municipal|county|parish|township|community access|peg)\b|\[geo-blocked\]|geo-blocked)/i;
 
   var channels = [];
   var activeKind = "all";
@@ -127,14 +127,19 @@
 
     return Promise.all([tvReq, rbReq]).then(function (parts) {
       var seen = {};
-      var merged = [];
-      parts[0].concat(parts[1]).forEach(function (item) {
-        var k = normKey(item.streamUrl);
-        if (!k || seen[k]) return;
+      var tvList = parts[0].filter(function (it) {
+        var k = normKey(it.streamUrl);
+        if (!k || seen[k]) return false;
         seen[k] = true;
-        merged.push(item);
-      });
-      merged.sort(function (a, b) { return b.score - a.score; });
+        return true;
+      }).sort(function (a, b) { return b.score - a.score; }).slice(0, 180);
+      var rbList = parts[1].filter(function (it) {
+        var k = normKey(it.streamUrl);
+        if (!k || seen[k]) return false;
+        seen[k] = true;
+        return true;
+      }).sort(function (a, b) { return b.score - a.score; }).slice(0, 140);
+      var merged = tvList.concat(rbList).sort(function (a, b) { return b.score - a.score; });
       try {
         if (merged.length && typeof localStorage !== "undefined") {
           localStorage.setItem(CACHE_KEY, JSON.stringify({
