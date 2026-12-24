@@ -324,3 +324,110 @@
     subtree: true
   });
 })();
+(function () {
+  function renderBaselineGraph() {
+    var box = document.getElementById("hallSevenCountryCal");
+    var listEl = document.getElementById("hallSevenList");
+    if (!box || !listEl) return;
+
+    var cv = document.getElementById("hallSevenChart");
+    if (!cv) {
+      cv = document.createElement("canvas");
+      cv.id = "hallSevenChart";
+      cv.width = 340;
+      cv.height = 112;
+      cv.style.cssText =
+        "width:100%;height:auto;border-radius:6px;border:1px solid #1e3a5f;" +
+        "background:#04101f;display:block;margin:6px 0;";
+      box.insertBefore(cv, listEl);
+    }
+
+    var constBar = document.getElementById("hallSevenConstants");
+    if (!constBar) {
+      var k = window.ZML_CODATA_2022 || {
+        c_m_s: 299792458,
+        g_n_m_s2: 9.80665,
+        G_m3_kg_s2: 6.67430e-11,
+        h_J_Hz: 6.62607015e-34,
+        kB_J_K: 1.380649e-23
+      };
+      constBar = document.createElement("div");
+      constBar.id = "hallSevenConstants";
+      constBar.style.cssText =
+        "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;" +
+        "margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;" +
+        "font:600 10px/1.3 monospace;color:#93c5fd;";
+      constBar.innerHTML =
+        "<div>c = " + k.c_m_s.toLocaleString() + " m/s</div>" +
+        "<div>g_n = " + k.g_n_m_s2 + " m/s²</div>" +
+        "<div>G = " + k.G_m3_kg_s2.toExponential(5) + "</div>" +
+        "<div>h = " + k.h_J_Hz.toExponential(4) + "</div>" +
+        "<div>k_B = " + k.kB_J_K.toExponential(4) + "</div>" +
+        "<div>ρ₀ = 1000 kg/m³</div>";
+      box.appendChild(constBar);
+    }
+
+    var entries = [];
+    listEl.querySelectorAll("div").forEach(function (row) {
+      var spans = row.querySelectorAll("span");
+      if (spans.length < 2) return;
+      var m = (spans[1].textContent || "").match(/S\.g=([0-9.]+)/);
+      if (!m) return;
+      var city = (spans[0].textContent || "").replace(/.*\(([^)]+)\).*/, "$1").slice(0, 6);
+      entries.push({ label: city, sg: Number(m[1]) });
+    });
+
+    var ctx = cv.getContext("2d");
+    if (!ctx) return;
+    var w = cv.width;
+    var h = cv.height;
+    ctx.fillStyle = "#04101f";
+    ctx.fillRect(0, 0, w, h);
+
+    if (!entries.length) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 10px monospace";
+      ctx.fillText("Waiting for 7-country S.g baseline data...", 12, h / 2);
+      return;
+    }
+
+    var mean = entries.reduce(function (a, b) { return a + b.sg; }, 0) / entries.length;
+    var maxVal = Math.max.apply(null, entries.map(function (e) { return e.sg; }).concat([mean])) * 1.15;
+    var padL = 10;
+    var padR = 10;
+    var topY = 18;
+    var baseY = h - 20;
+    var plotH = baseY - topY;
+    var slot = (w - padL - padR) / entries.length;
+
+    entries.forEach(function (e, i) {
+      var barH = Math.max(4, (e.sg / maxVal) * plotH);
+      var x = padL + i * slot + 5;
+      var bw = Math.max(12, slot - 10);
+      var y = baseY - barH;
+      ctx.fillStyle = e.sg >= mean ? "#38bdf8" : "#4ade80";
+      ctx.fillRect(x, y, bw, barH);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 8px monospace";
+      ctx.fillText(e.label, x, h - 7);
+    });
+
+    var meanY = baseY - (mean / maxVal) * plotH;
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, meanY);
+    ctx.lineTo(w - padR, meanY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "600 9px monospace";
+    ctx.fillText("MEAN BASELINE S.g = " + mean.toFixed(5), padL, 11);
+  }
+
+  setInterval(renderBaselineGraph, 2500);
+  document.addEventListener("DOMContentLoaded", renderBaselineGraph);
+})();
