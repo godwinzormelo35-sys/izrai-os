@@ -10423,16 +10423,12 @@ window.ZML_CODATA_2022 = Object.freeze({
 
   function dedupeBottomActions() {
     ["Poster", "MoMo / Pro", "Free Install"].forEach(function (label) {
-      var matches = Array.prototype.slice.call(document.querySelectorAll("button, a, div")).filter(function (el) {
-        if (el.children.length > 2) return false;
+      var found = Array.prototype.slice.call(document.querySelectorAll("button, a")).filter(function (el) {
         var txt = (el.textContent || "").replace(/[^\w\s/]/g, "").replace(/\s+/g, " ").trim();
         return txt === label;
       });
-      var unique = matches.filter(function (el) {
-        return !matches.some(function (other) { return other !== el && other.contains(el); });
-      });
-      for (var i = 1; i < unique.length; i++) {
-        unique[i].style.setProperty("display", "none", "important");
+      for (var i = 1; i < found.length; i++) {
+        found[i].style.setProperty("display", "none", "important");
       }
     });
   }
@@ -10485,25 +10481,26 @@ window.ZML_CODATA_2022 = Object.freeze({
 
   function pairUtilityStrip() {
     var codataBtn = document.getElementById("c7CodataToggleBtn");
-    var zaiCard = Array.prototype.slice.call(document.querySelectorAll("div, section, button, a")).find(function (el) {
+    var zaiNodes = Array.prototype.slice.call(document.querySelectorAll("div, section, button, a")).filter(function (el) {
       var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      return t.indexOf("ZAi UNIVERSAL") !== -1 && t.indexOf("24 Pillars") !== -1 && t.length < 180;
+      return t.indexOf("ZAi UNIVERSAL") !== -1 && t.indexOf("24 Pillars") !== -1 && t.length < 140;
     });
+    var zaiCard = zaiNodes.find(function (el) {
+      return !zaiNodes.some(function (other) { return other !== el && el.contains(other); });
+    }) || zaiNodes[zaiNodes.length - 1];
     if (!codataBtn || !zaiCard || !codataBtn.parentElement) return;
+    if (!document.getElementById("c7PairGridCss")) {
+      var st = document.createElement("style");
+      st.id = "c7PairGridCss";
+      st.textContent = "#c7UtilityPairStrip{display:grid !important;grid-template-columns:1fr 1fr !important;gap:6px !important;margin:6px 0 !important;align-items:stretch !important;} #c7UtilityPairStrip > *{width:100% !important;min-width:0 !important;margin:0 !important;padding:8px 6px !important;box-sizing:border-box !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;font-size:11px !important;}";
+      document.head.appendChild(st);
+    }
     var strip = document.getElementById("c7UtilityPairStrip");
     if (!strip) {
       strip = document.createElement("div");
       strip.id = "c7UtilityPairStrip";
-      strip.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;align-items:stretch;";
       codataBtn.parentElement.insertBefore(strip, codataBtn);
     }
-    zaiCard.style.setProperty("margin", "0", "important");
-    zaiCard.style.setProperty("height", "100%", "important");
-    zaiCard.style.setProperty("min-width", "0", "important");
-    codataBtn.style.setProperty("margin", "0", "important");
-    codataBtn.style.setProperty("height", "100%", "important");
-    codataBtn.style.setProperty("min-width", "0", "important");
-    codataBtn.style.setProperty("text-align", "center", "important");
     if (zaiCard.parentElement !== strip) strip.appendChild(zaiCard);
     if (codataBtn.parentElement !== strip) strip.appendChild(codataBtn);
   }
