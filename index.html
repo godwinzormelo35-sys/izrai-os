@@ -9884,5 +9884,64 @@ window.ZML_CODATA_2022 = Object.freeze({
 })();
 </script>
 
+<script id="c7-universal-home-fab">
+(function () {
+  function goHome() {
+    var stage = document.getElementById("missionControlStage");
+    if (stage) stage.style.display = "none";
+
+    if (window.missionCastTV && typeof window.missionCastTV.stop === "function") {
+      window.missionCastTV.stop(true);
+    }
+
+    document.documentElement.setAttribute("data-core7-view", "home");
+
+    if (typeof window.goHome === "function") {
+      try { window.goHome(); } catch (_) {}
+    } else if (typeof window.openScreen === "function") {
+      try { window.openScreen("home"); } catch (_) {}
+    }
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    syncFab();
+  }
+
+  function ensureFab() {
+    var btn = document.getElementById("c7GlobalHomeFab");
+    if (btn) return btn;
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "c7GlobalHomeFab";
+    btn.textContent = "◀ Home";
+    btn.style.cssText =
+      "position:fixed;left:12px;bottom:14px;z-index:99999;" +
+      "padding:9px 14px;border-radius:999px;" +
+      "border:1px solid #38bdf8;background:#0c4a6e;color:#f0f9ff;" +
+      "font:800 12px/1 system-ui,sans-serif;" +
+      "box-shadow:0 4px 14px rgba(0,0,0,0.45);";
+    btn.addEventListener("click", goHome);
+    document.body.appendChild(btn);
+    return btn;
+  }
+
+  function syncFab() {
+    var btn = ensureFab();
+    var view = (document.documentElement.getAttribute("data-core7-view") || "home").trim().toLowerCase();
+    var stage = document.getElementById("missionControlStage");
+    var stageOpen = Boolean(stage && stage.style.display !== "none");
+    var onHome = !stageOpen && (view === "" || view === "home") && window.scrollY < 260;
+    btn.style.display = onHome ? "none" : "inline-flex";
+  }
+
+  new MutationObserver(syncFab).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-core7-view"]
+  });
+  window.addEventListener("scroll", syncFab, { passive: true });
+  document.addEventListener("DOMContentLoaded", syncFab);
+  setInterval(syncFab, 800);
+})();
+</script>
+
 </body></html>
 
