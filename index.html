@@ -780,7 +780,7 @@ window.addEventListener('unhandledrejection', function(ev) {
           if (orig) {
             orig.click();
           } else {
-            window.dispatchEvent(new CustomEvent("core7:open-module", { detail: app.title }));
+            var _rm={"ZorMeLo Pulse":"pulse","ZorMeLo World":"world","ZorMeLo Lens":"lens","StreamTalk":"talk","ZorMeLo Direct":"direct","Z_M Studio":"studio","ZorMeLo Search":"search","TV & Radio":"tvradio","Culture":"culture","Softwords":"softwords","Tele Reader":"telereader","ZorMeLo Tube":"tube","Mission Control Room":"diag"};var _k=_rm[app.title]||String(app.title||"").toLowerCase().replace(/[^a-z0-9]/g,"");if(typeof openScreen==="function")openScreen(_k);
           }
         });
         grid.appendChild(btn);
