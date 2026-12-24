@@ -67,3 +67,57 @@
   document.addEventListener("DOMContentLoaded", auditOnLoad);
   window.addEventListener("load", auditOnLoad);
 })();
+(function () {
+  var RHO_0 = 1000;
+
+  function evaluate(opts) {
+    var o = opts || {};
+    return window.ZML_PHYSICS_GATE.runGuarded(
+      { pp: o.pp, sg: o.sg },
+      function (valid) {
+        var c2 = Number(o.c2 ?? 40.0);
+        var mM = Number(o.mM ?? 0.02896);
+        var vRatio = Number(o.vRatio ?? 1.0);
+        var omega = Number(o.omega ?? 1.0);
+        var vTim = Number(o.vTim ?? 10.0);
+        var radius = Number(o.R ?? 100.0);
+
+        if (
+          !Number.isFinite(c2) || c2 < 0 ||
+          !Number.isFinite(mM) || mM < 0 ||
+          !Number.isFinite(vRatio) || vRatio <= 0 ||
+          !Number.isFinite(radius) || radius <= 0 ||
+          !Number.isFinite(omega) || !Number.isFinite(vTim)
+        ) {
+          return { halted: true, error: "Invalid non-finite or non-positive input parameter" };
+        }
+
+        if (valid.pp === 0) {
+          return { halted: true, error: "pp = 0 produces division by zero inside the radical" };
+        }
+
+        var ppFraction = valid.pp / 100;
+        var radical = (c2 * mM) / (RHO_0 * valid.sg * ppFraction * vRatio);
+        var rate = -10.04 * omega * (vTim / radius) * Math.sqrt(radical);
+        var tier = window.ZML_STREAM_REACH
+          ? window.ZML_STREAM_REACH.pickMatchMode({
+              latencyMs: o.latencyMs ?? 120,
+              sg: valid.sg,
+              pp: valid.pp
+            })
+          : null;
+
+        return {
+          halted: false,
+          ppWhole: valid.pp,
+          sg: valid.sg,
+          radical: Number(radical.toFixed(6)),
+          rate: Number(rate.toFixed(6)),
+          broadcastTier: tier ? tier.tier : null
+        };
+      }
+    );
+  }
+
+  window.ZML_BROADCAST_FORMULA = Object.freeze({ evaluate: evaluate });
+})();
