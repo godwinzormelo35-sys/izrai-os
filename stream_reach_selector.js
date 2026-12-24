@@ -90,3 +90,48 @@
     rankStreamsForReach: rankStreamsForReach
   });
 })();
+
+window.C7_STATION_ENGINE = (function () {
+  var eng = window.C7_TV_ENGINE || { K: 10, kernel: 70, Z_uc: 0.497 };
+  function scoreStation(st) {
+    var kbps = (window.ZML_STREAM_REACH && typeof window.ZML_STREAM_REACH.inferStreamBitrate === "function")
+      ? Number(window.ZML_STREAM_REACH.inferStreamBitrate(st) || 0)
+      : Number((st && st.bitrate) || 0);
+    var logo = String((st && (st.favicon || st.logo)) || "").trim();
+    var hasHttpsLogo = /^https:\/\//i.test(logo);
+    var votes = Number((st && st.votes) || 0);
+    var raw = (Math.min(kbps, 320) / 320) * (eng.K * eng.Z_uc)
+      + (hasHttpsLogo ? 2.5 : 0)
+      + Math.min(2.53, Math.log10(votes + 1));
+    return Number(Math.min(eng.K, Math.max(0, raw)).toFixed(2));
+  }
+  function fetchByCountry(iso2, limit) {
+    var code = String(iso2 || "GH").trim().toUpperCase().slice(0, 2);
+    var lim = Math.min(200, Math.max(10, Number(limit || 60)));
+    var url = "https://radio-browser.info" + encodeURIComponent(code)
+      + "?hidebroken=true&order=bitrate&reverse=true&limit=" + lim;
+    return fetch(url)
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        return (Array.isArray(list) ? list : [])
+          .filter(function (st) { return st && (st.url_resolved || st.url); })
+          .map(function (st) {
+            var logo = String(st.favicon || "").trim();
+            return {
+              id: st.stationuuid || st.name,
+              name: st.name || "Live Station",
+              country: st.countrycode || code,
+              language: st.languagecodes || st.language || "",
+              streamUrl: st.url_resolved || st.url,
+              poster: /^https:\/\//i.test(logo) ? logo : "",
+              bitrate: Number(st.bitrate || 0),
+              qualityScore: scoreStation(st)
+            };
+          })
+          .sort(function (a, b) { return b.qualityScore - a.qualityScore; });
+      })
+      .catch(function () { return []; });
+  }
+  return Object.freeze({ engine: eng, scoreStation: scoreStation, fetchByCountry: fetchByCountry });
+})();
+
