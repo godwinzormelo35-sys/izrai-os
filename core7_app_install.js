@@ -1,0 +1,90 @@
+(function () {
+  var INSTALL_ID_KEY = "zml_install_id";
+  var PRIMARY_KEY = "zml_pulse_wss_url";
+  var BACKUP_KEY = "zml_pulse_backup_wss_url";
+  var ROOM_KEY = "zml_pulse_room";
+
+  function getOrCreateInstallId() {
+    try {
+      var existing = localStorage.getItem(INSTALL_ID_KEY);
+      if (existing) return existing;
+      var bytes = new Uint8Array(8);
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      var id = "inst-" + Array.from(bytes, function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+      localStorage.setItem(INSTALL_ID_KEY, id);
+      return id;
+    } catch (_) {
+      return "inst-session";
+    }
+  }
+
+  function getConfig() {
+    try {
+      return {
+        installId: getOrCreateInstallId(),
+        primaryWss: localStorage.getItem(PRIMARY_KEY) || "",
+        backupWss: localStorage.getItem(BACKUP_KEY) || "",
+        room: localStorage.getItem(ROOM_KEY) || "core7-global"
+      };
+    } catch (_) {
+      return {
+        installId: "inst-session",
+        primaryWss: "",
+        backupWss: "",
+        room: "core7-global"
+      };
+    }
+  }
+
+  async function setupApp(opts) {
+    var o = opts || {};
+    var cfg = getConfig();
+    var primary = String(o.primaryWss || cfg.primaryWss || "").trim();
+    var backup = String(o.backupWss || cfg.backupWss || "").trim();
+    var room = String(o.room || cfg.room || "core7-global").trim();
+
+    var transportRes = null;
+    if (primary && window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.saveEndpoint === "function") {
+      transportRes = window.ZML_PULSE_TRANSPORT.saveEndpoint(primary, room, backup);
+    }
+
+    var notifyRes = null;
+    if (o.enableAlerts && window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.enableNotifications === "function") {
+      notifyRes = await window.ZML_PULSE_TRANSPORT.enableNotifications(o.vapidPublicKey);
+    }
+
+    if (window.ZML_UNIFIED_BUS && typeof window.ZML_UNIFIED_BUS.publish === "function") {
+      window.ZML_UNIFIED_BUS.publish({
+        installId: cfg.installId,
+        installRoom: room
+      });
+    }
+
+    return {
+      ok: true,
+      config: getConfig(),
+      transport: transportRes,
+      notifications: notifyRes
+    };
+  }
+
+  function autoBoot() {
+    var cfg = getConfig();
+    if (cfg.primaryWss && window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.connectSignal === "function") {
+      window.ZML_PULSE_TRANSPORT.connectSignal(cfg.primaryWss, null, cfg.room, cfg.backupWss);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", autoBoot);
+
+  window.ZML_APP_INSTALL = Object.freeze({
+    getConfig: getConfig,
+    setupApp: setupApp
+  });
+})();
