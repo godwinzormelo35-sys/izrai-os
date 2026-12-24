@@ -254,10 +254,9 @@
 
           <!-- Full-Fit Video Layer -->
           ${cur.src ? `
-            <video id="stStageVideo" src="${cur.src}" playsinline loop autoplay ${isMuted ? 'muted' : ''}
-              onclick="this.paused ? this.play() : this.pause()"
-              ondblclick="window.stVoteStage()"
-              style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#020617;"></video>
+            ${(/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(cur.src || '') || /^data:image\//i.test(cur.src || '') || cur.isImage)
+      ? `<img id="stStageImage" src="${cur.src}" alt="${cur.title || 'Stream Media'}" style="width:100%;height:100%;object-fit:contain;background:#000;display:block;border-radius:10px;">`
+      : `<video id="stStageVideo" src="${cur.src || ''}" controls playsinline loop autoplay preload="metadata" ${isMuted ? 'muted' : ''} style="width:100%;height:100%;object-fit:contain;background:#000;display:block;border-radius:10px;"></video>`}
           ` : ''}
 
           <!-- Subtle Gradient Vignette -->
@@ -287,7 +286,7 @@
             <div style="position:absolute;top:37%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3;width:82%;">
               <div style="font-size:30px;margin-bottom:4px;">🎬</div>
               <div style="font-size:13px;font-weight:800;color:#e2e8f0;">${activeFeed === 'TRENDING' ? 'Trending Stream' : 'For You Stream'} (${currentIdx + 1}/${list.length})</div>
-              <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">Swipe Up ⬆️ for Next • Tap 📁 File to upload • Tap ⏺️ Cam to record</div>
+              <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;padding:0 68px 0 12px;line-height:1.35;">Swipe Up ⬆️ for Next • Tap 📁 File to upload • Tap ⏺️ Cam to record</div>
             </div>
           ` : ''}
 
@@ -335,11 +334,17 @@
             <div style="font-size:12.5px;font-weight:800;color:#ffffff;margin-bottom:2px;">${cur.creator} • ${cur.title}</div>
             <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">${cur.sub}</div>
 
-            ${cur.comments.length ? `
-              <div style="background:rgba(15,23,42,0.82);border-left:2px solid #38bdf8;padding:3px 7px;border-radius:5px;font-size:10px;color:#e2e8f0;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                💬 ${cur.comments[cur.comments.length - 1]}
-              </div>
-            ` : ''}
+            <div style="margin-top:6px;background:#0b1220;border:1px solid #1e293b;border-radius:9px;padding:8px;">
+  <div style="display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto;margin-bottom:6px;">
+    ${(cur.comments || []).length
+      ? (cur.comments || []).map(c => `<div style="font-size:11px;color:#e2e8f0;background:#111827;padding:5px 7px;border-radius:6px;word-break:break-word;">${String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`).join('')
+      : `<div style="font-size:10.5px;color:#64748b;">No messages yet.</div>`}
+  </div>
+  <div style="display:flex;gap:6px;">
+    <input id="stMsgInput" type="text" placeholder="Write a message..." style="flex:1;min-width:0;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11.5px;">
+    <button type="button" onclick="(function(){var el=document.getElementById('stMsgInput');var v=(el&&el.value||'').trim();if(!v)return;cur.comments=cur.comments||[];cur.comments.push('@viewer: '+v);el.value='';if(typeof window.renderTalkConsole==='function')window.renderTalkConsole();})()" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:800;">Send</button>
+  </div>
+</div>
 
             <!-- Interactive Video Timeline Scrubber -->
             <div style="display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.82);padding:4px 8px;border-radius:8px;border:1px solid #1e293b;margin-bottom:6px;">
