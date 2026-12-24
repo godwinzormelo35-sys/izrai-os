@@ -108,7 +108,7 @@ window.C7_STATION_ENGINE = (function () {
   function fetchByCountry(iso2, limit) {
     var code = String(iso2 || "GH").trim().toUpperCase().slice(0, 2);
     var lim = Math.min(200, Math.max(10, Number(limit || 60)));
-    var url = "https://radio-browser.info" + encodeURIComponent(code)
+    var url = "https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/" + encodeURIComponent(code)
       + "?hidebroken=true&order=bitrate&reverse=true&limit=" + lim;
     return fetch(url)
       .then(function (r) { return r.ok ? r.json() : []; })
