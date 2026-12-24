@@ -10250,5 +10250,51 @@ window.ZML_CODATA_2022 = Object.freeze({
 })();
 </script>
 
+<script id="c7-zums-isolated">
+(function () {
+  function openZumsOnly() {
+    document.documentElement.setAttribute("data-core7-view", "zums");
+    var hs = document.getElementById("homeScreen");
+    if (hs) hs.style.display = "none";
+    var host = document.getElementById("activeScreen");
+    if (host) {
+      var entry = window.SCREENS && (window.SCREENS.zums || window.SCREENS.zuns);
+      if (entry && typeof entry.html === "string" && entry.html.trim()) {
+        host.innerHTML = entry.html;
+      }
+      host.style.display = "block";
+      host.style.visibility = "visible";
+      host.style.opacity = "1";
+    }
+    try {
+      if (typeof window.renderZumsStandalone === "function") {
+        window.renderZumsStandalone();
+      }
+    } catch (err) {
+      if (host) {
+        host.innerHTML =
+          '<div style="padding:14px;color:#fca5a5;">ZUMS error: ' +
+          String((err && err.message) || err) +
+          "</div>";
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tile = ev.target && ev.target.closest
+      ? ev.target.closest('[onclick*="zums" i], [onclick*="zuns" i], [data-screen*="zums" i], [data-screen*="zuns" i]')
+      : null;
+    if (!tile) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button, [onclick], div") : null;
+      if (btn && /\bZU[MN]S\b/i.test(btn.textContent || "") && (btn.textContent || "").length < 60) {
+        tile = btn;
+      }
+    }
+    if (!tile) return;
+    setTimeout(openZumsOnly, 0);
+  });
+})();
+</script>
+
 </body></html>
 
