@@ -928,6 +928,23 @@ window.addEventListener('unhandledrejection', function(ev) {
     setTimeout(window.__c7RevealHome, 1200);
   })();
 </script>
+<style id="zormelo-all-subscreens-guard">
+  [data-core7-view]:not([data-core7-view="home"]) * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  [data-core7-view]:not([data-core7-view="home"]) pre,
+  [data-core7-view]:not([data-core7-view="home"]) code {
+    overflow-x: auto;
+    word-break: break-word;
+  }
+  [data-core7-view]:not([data-core7-view="home"]) input,
+  [data-core7-view]:not([data-core7-view="home"]) textarea,
+  [data-core7-view]:not([data-core7-view="home"]) select {
+    max-width: 100%;
+    min-width: 0;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
