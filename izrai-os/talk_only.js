@@ -677,3 +677,55 @@ window.stSyncFeed = function (endpoint, payload) {
   }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 };
 
+window.ST_ISO = {
+  country: "GH",
+  currency: "GHS",
+  defaultLang: "en",
+  languages: [
+    { code: "en", label: "English" },
+    { code: "tw", label: "Twi" },
+    { code: "gaa", label: "Ga" },
+    { code: "ee", label: "Ewe" },
+    { code: "ha", label: "Hausa" },
+    { code: "fr", label: "French" }
+  ]
+};
+window.stFormatIsoPrice = function (amount, currency) {
+  var cur = currency || window.ST_ISO.currency;
+  var val = Number(amount || 0).toFixed(2);
+  return cur + " " + val;
+};
+window.stTranslateText = function (text, targetLang, endpoint) {
+  var clean = String(text || "").trim();
+  var lang = targetLang || window.ST_ISO.defaultLang;
+  if (!clean || lang === window.ST_ISO.defaultLang) return Promise.resolve(clean);
+  var cacheKey = "core7_talk_i18n_v1";
+  try {
+    var cache = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+    var hit = cache[lang + "::" + clean];
+    if (hit && hit.text) return Promise.resolve(hit.text);
+  } catch (e) {}
+  if (!endpoint || typeof fetch !== "function") return Promise.resolve(clean);
+  return fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: clean,
+      target: lang,
+      country: window.ST_ISO.country,
+      at: new Date().toISOString()
+    })
+  })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      var out = (data && (data.translatedText || data.translation || data.text)) || clean;
+      try {
+        var store = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+        store[lang + "::" + clean] = { text: out, at: new Date().toISOString() };
+        localStorage.setItem(cacheKey, JSON.stringify(store));
+      } catch (e) {}
+      return out;
+    })
+    .catch(function () { return clean; });
+};
+
