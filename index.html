@@ -8992,6 +8992,7 @@ setInterval(function(){
 <script src="core7_mission_visualizer.js?v=1797886405"></script>
 <script src="core7_live_canvas.js?v=1797886405"></script>
 <script src="core7_space_center_ops.js?v=1797886405"></script>
+<script src="core7_tv_commentary.js?v=1797886405"></script>
 <script src="core7_physics_invariant_guard.js?v=1797886405"></script>
 <script src="core7_iso_certificate.js?v=1797886405"></script>
 <script src="core7_tv_constant10_lock.js?v=1797886405"></script>
@@ -9750,7 +9751,7 @@ setInterval(function(){
       '</div>' +
       '<div class="mc-presets">' +
         '<button type="button" id="mcPresetIss">ISS Live</button>' +
-        '<button type="button" id="mcPresetHd">ISS HD Earth</button>' +
+        '<button type="button" id="mcPresetHd">ISS HD Earth</button><button type="button" id="mcCommentaryBtn">Commentary</button>' +
       '</div>' +
       '<div class="mc-stage">' +
         '<iframe id="mcCastFrame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
@@ -9770,6 +9771,15 @@ setInterval(function(){
 
     document.getElementById("mcPresetIss").addEventListener("click", function () { loadMcFeed(PRESETS.issLive, false); });
     document.getElementById("mcPresetHd").addEventListener("click", function () { loadMcFeed(PRESETS.issHd, false); });
+      var cBtn = document.getElementById("mcCommentaryBtn");
+      if (cBtn) cBtn.addEventListener("click", function () {
+        if (typeof window.zmlToggleTvCommentary === "function") {
+          window.zmlToggleTvCommentary();
+          setStatus("FEED: COMMENTARY TOGGLED");
+        } else {
+          setStatus("FEED: COMMENTARY MODULE NOT READY");
+        }
+      });
     document.getElementById("mcCastPlayBtn").addEventListener("click", function () {
       loadMcFeed(document.getElementById("mcCastUrl").value, false);
     });
