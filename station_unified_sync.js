@@ -186,3 +186,56 @@
     subtree: true
   });
 })();
+(function () {
+  var wakeSentinel = null;
+  var radioActive = false;
+
+  async function acquireWakeLock() {
+    if (!radioActive || !("wakeLock" in navigator)) return;
+    try {
+      wakeSentinel = await navigator.wakeLock.request("screen");
+      wakeSentinel.addEventListener("release", function () {
+        wakeSentinel = null;
+      });
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    if (!wakeSentinel) return;
+    try {
+      wakeSentinel.release();
+    } catch (_) {}
+    wakeSentinel = null;
+  }
+
+  function updateMediaSession(active) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = active ? "playing" : "paused";
+      if (active && typeof window.MediaMetadata === "function") {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: "Mission Control Radio Commentary",
+          artist: "ZorMeLo CoRe7.OS",
+          album: "Accra GMT Telemetry"
+        });
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#hallUnifiedVoiceBtn") : null;
+    if (!btn) return;
+    setTimeout(function () {
+      radioActive = /ON/i.test(btn.textContent || "");
+      updateMediaSession(radioActive);
+      if (radioActive) acquireWakeLock();
+      else releaseWakeLock();
+    }, 30);
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && radioActive) {
+      acquireWakeLock();
+    }
+  });
+})();
