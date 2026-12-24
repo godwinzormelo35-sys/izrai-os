@@ -9945,5 +9945,56 @@ window.ZML_CODATA_2022 = Object.freeze({
 
 <script src="stream_reach_selector.js?v=3"></script>
 <script src="physics_integrity_gate.js?v=2"></script>
+<script id="c7-tvradio-safe-open">
+(function () {
+  function ensureTvRadioVisible() {
+    document.documentElement.setAttribute("data-core7-view", "tvradio");
+    var host = document.getElementById("activeScreen");
+    if (host) {
+      host.style.display = "block";
+      host.style.visibility = "visible";
+      host.style.opacity = "1";
+    }
+    document
+      .querySelectorAll('[id*="tvradio" i], [data-screen="tvradio"], [id*="tvStage" i]')
+      .forEach(function (el) {
+        el.style.display = "block";
+        el.style.visibility = "visible";
+        el.style.opacity = "1";
+      });
+  }
+
+  function wrapOpenScreen() {
+    var prev = window.openScreen;
+    if (typeof prev !== "function" || prev.__c7TvGuarded) return;
+    var wrapped = function (k) {
+      var res;
+      try {
+        res = prev.apply(this, arguments);
+      } catch (err) {
+        if (k === "tvradio") {
+          var host = document.getElementById("activeScreen");
+          if (host) {
+            host.style.display = "block";
+            host.innerHTML =
+              '<div style="padding:14px;color:#fca5a5;">TV &amp; Radio error: ' +
+              String((err && err.message) || err) +
+              "</div>";
+          }
+        }
+      }
+      if (k === "tvradio") ensureTvRadioVisible();
+      return res;
+    };
+    wrapped.__c7TvGuarded = true;
+    window.openScreen = wrapped;
+  }
+
+  wrapOpenScreen();
+  document.addEventListener("DOMContentLoaded", wrapOpenScreen);
+  window.addEventListener("load", wrapOpenScreen);
+})();
+</script>
+
 </body></html>
 
