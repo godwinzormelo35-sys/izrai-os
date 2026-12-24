@@ -8948,5 +8948,5 @@ setInterval(function(){
 </script>
 <script src="izrai-os/pulse_only.js?v=1797934434"></script>
   <script type="module" src="./core7-runtime-scheduler.js"></script>
-</body></html>
+<script id="core7-layout-fix">(function(){var rx=/(Poster|MoMo\s*\/\s*Pro|Free Install)/i;function fix(){document.querySelectorAll("button,a,div[role=button]").forEach(function(el){if(el.closest("#c7CleanHomeMount"))return;var t=(el.textContent||"").trim();if(t.length>25)return;if(rx.test(t)&&el.getBoundingClientRect().width>window.innerWidth*0.65){el.style.setProperty("display","none","important");}if(/^(Sign In|Sign Out|Core7|Admin|ISO)/.test(t)&&el.parentElement){var p=el.parentElement;p.style.setProperty("flex-wrap","wrap","important");p.style.setProperty("gap","6px","important");p.style.setProperty("max-width","100%","important");p.style.setProperty("box-sizing","border-box","important");el.style.setProperty("flex","0 1 auto","important");el.style.setProperty("min-width","0","important");}});}document.addEventListener("DOMContentLoaded",fix);setTimeout(fix,400);setTimeout(fix,1500);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();</script></body></html>
 
