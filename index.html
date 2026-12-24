@@ -10641,7 +10641,7 @@ window.ZML_CODATA_2022 = Object.freeze({
     { re: /^ZorMeLo\s+Direct$/i, fns: ["openDirectOnly", "openFriendsChat", "openDirect"], ids: ["directScreen", "friendsChatScreen"] },
     { re: /^ZorMeLo\s+Z_M\s+Studio$/i, fns: ["openStudioOnly", "openZmStudio"], ids: ["studioScreen"] },
     { re: /^ZorMeLoSoftwords$/i, fns: ["openSoftwordsOnly", "openSoftwords", "renderSoftwords", "u10SendToSoftwords", "renderSoftwordsConsole", "zumsExportAssayToSoftwords", "zumsExportAllResultsToSoftwords", "fixSoftwordsAndMountZums"], ids: ["softwordsScreen"] },
-    { re: /^Tele\s+Reader$/i, fns: ["openTeleReaderOnly", "openTeleReader", "calcSpaceTelemetry", "zmlToggleTopTelemetry", "zmlToggleFullScreenTelecast", "speakTelecast", "zmlToggleMissionTelecast", "pollLiveTelemetry"], ids: ["teleReaderScreen"] },
+    { re: /^(?:Tele\s+Reader|Telenographer)$/i, fns: ["openTeleReaderOnly", "openTeleReader", "openTelenographer"], ids: ["teleReaderScreen", "telenographerScreen"] },
     { re: /^ZorMeLo\s+Tube$/i, fns: ["openTubeOnly", "openTube"], ids: ["tubeScreen"] },
     { re: /^ZorMeLo\s+TV$/i, fns: ["openTvRadioOnly", "openTvOnly"], ids: ["activeScreen", "tvScreen"] },
     { re: /^Mission\s+Control\s+Room$/i, fns: ["openDedicatedMissionRoom", "openMissionControl"], ids: ["missionControlScreen"] }
