@@ -905,6 +905,29 @@ window.addEventListener('unhandledrejection', function(ev) {
     grid-column: 1 / -1 !important;
   }
 </style>
+<style id="c7-boot-gate-css">
+  html.c7-booting,
+  html.c7-booting body {
+    background: #0b1220 !important;
+  }
+  html.c7-booting body > * {
+    visibility: hidden !important;
+  }
+</style>
+<script id="c7-boot-gate-js">
+  (function () {
+    var root = document.documentElement;
+      if (!root.getAttribute("data-core7-view")) {
+        root.setAttribute("data-core7-view", "home");
+      }
+    root.classList.add("c7-booting");
+    window.__c7RevealHome = function () {
+      root.classList.remove("c7-booting");
+    };
+    // Safety unlock so a slow network or script error never leaves a dark screen
+    setTimeout(window.__c7RevealHome, 1200);
+  })();
+</script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -9502,6 +9525,26 @@ setInterval(function(){
   window.addEventListener("load", arrangeTop);
   setTimeout(arrangeTop, 400);
 })();
+</script>
+
+<script id="c7-boot-reveal-js">
+  (function () {
+    function settleAndReveal() {
+      document.dispatchEvent(new Event("DOMContentLoaded"));
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (window.__c7RevealHome) window.__c7RevealHome();
+        });
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(settleAndReveal, 80);
+      }, { once: true });
+    } else {
+      setTimeout(settleAndReveal, 80);
+    }
+  })();
 </script>
 
 </body></html>
