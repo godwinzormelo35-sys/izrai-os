@@ -84,17 +84,15 @@
       <button type="button" onclick="if(window.openScreen)window.openScreen('search')" style="width:100%;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:9px;padding:9px;font-size:11px;font-weight:800;">🔍 Open 10-Point Structured Synthesis &amp; Live STEM →</button>`;
   };
   const origOpen = window.openScreen;
-  if (typeof origOpen === "function") {
-    window.openScreen = function (k) {
-      if (k === "zums") {
-        const home = document.getElementById("homeScreen"), act = document.getElementById("activeScreen");
-        if (home) home.style.display = "none";
-        if (act) { act.style.display = "block"; window.renderZumsStandalone(); }
-        return;
-      }
-      return origOpen.apply(this, arguments);
-    };
-  }
+  document.addEventListener("click", function (ev) {
+  const tile = ev.target && ev.target.closest
+    ? ev.target.closest('[onclick*="zums" i], [data-screen*="zums" i]')
+    : null;
+  if (!tile) return;
+  setTimeout(function () {
+    if (typeof window.renderZumsStandalone === "function") window.renderZumsStandalone();
+  }, 0);
+});
   setInterval(function () {
     const home = document.getElementById("homeScreen");
     if (!home || home.style.display === "none" || document.getElementById("zmlStandaloneZumsTile")) return;

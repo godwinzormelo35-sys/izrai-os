@@ -393,12 +393,15 @@
   window.SCREENS.talk = { title: '🎬 StreamTalk', html: '' };
 
   const origOpenScreen = window.openScreen;
-  if (typeof origOpenScreen === 'function') {
-    window.openScreen = function (k) {
-      origOpenScreen.apply(this, arguments);
-      if (k === 'talk') window.renderTalkConsole();
-    };
-  }
+  document.addEventListener("click", function (ev) {
+  const tile = ev.target && ev.target.closest
+    ? ev.target.closest('[onclick*="talk" i], [data-screen*="talk" i]')
+    : null;
+  if (!tile) return;
+  setTimeout(function () {
+    if (typeof window.renderTalkConsole === "function") window.renderTalkConsole();
+  }, 0);
+});
 })();
 
 
