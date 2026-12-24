@@ -801,8 +801,10 @@ window.addEventListener('unhandledrejection', function(ev) {
       }
 
       mount.append(grid, actions);
-      const anchor = pulseEl.closest("section, div")?.parentElement || document.body;
-      anchor.insertBefore(mount, pulseEl.closest("section, div") || null);
+      let ref = pulseEl.closest("section, div");
+      while (ref && ref.parentElement && ref.parentElement.classList && ref.parentElement.classList.contains("c7-old-hidden")) ref = ref.parentElement;
+      const anchor = (ref && ref.parentElement) || document.body;
+      anchor.insertBefore(mount, ref || null);
     }
   }
 
@@ -8909,5 +8911,4 @@ setInterval(function(){
 </script>
 <script src="izrai-os/pulse_only.js?v=1797934434"></script>
   <script type="module" src="./core7-runtime-scheduler.js"></script>
-<script id="core7-iso-privacy-fix">window.openIsoSettingsPrivacy=window.openIsoSettingsPrivacy||function(){var s=document.getElementById("activeScreen");if(s){s.classList.add("active");s.style.display="block";s.innerHTML="<div style=padding:14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:10px><h3>ISO &amp; Privacy Settings</h3><p style=font-size:12px;color:#cbd5e1>Local-first session controls active.</p><button onclick=location.reload() style=padding:6px 12px;border-radius:6px>Back</button></div>";document.documentElement.dataset.core7View="screen";window.scrollTo(0,0);}};</script><script src="izrai-os/softwords_only.js" defer></script><script id="core7-open-mod-listener">window.addEventListener("core7:open-module",function(e){var t=String(e&&e.detail||"");var m={"ZorMeLo Pulse":"pulse","ZorMeLo World":"world","ZorMeLo Lens":"lens","StreamTalk":"talk","ZorMeLo Direct":"direct","Z_M Studio":"studio","ZorMeLo Search":"search","TV & Radio":"tvradio","Culture":"culture","Softwords":"softwords","Tele Reader":"telereader","ZorMeLo Tube":"tube","Mission Control Room":"diag"};var k=m[t]||t.toLowerCase().replace(/[^a-z0-9]/g,"");if(typeof window.openScreen==="function")window.openScreen(k);});</script></body></html>
 
