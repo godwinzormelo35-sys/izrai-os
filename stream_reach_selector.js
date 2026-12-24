@@ -135,3 +135,80 @@ window.C7_STATION_ENGINE = (function () {
   return Object.freeze({ engine: eng, scoreStation: scoreStation, fetchByCountry: fetchByCountry });
 })();
 
+window.C7_STATION_MULTI = (function () {
+  var eng = window.C7_TV_ENGINE || { K: 10, kernel: 70, Z_uc: 0.497 };
+  var RB_BASE = "https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/";
+  var TV_BASE = "https://iptv-org.github.io/iptv/countries/";
+  var CACHE_PREFIX = "c7_stations_iso2_v1_";
+  function normStreamKey(u) {
+    return String(u || "").trim().toLowerCase().replace(/^https?:\/\//, "").split("?")[0].replace(/\/+$/, "");
+  }
+  function parseM3u(text, iso2) {
+    var lines = String(text || "").split(/\r?\n/), out = [], meta = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (line.indexOf("#EXTINF:") === 0) {
+        var lm = line.match(/tvg-logo="([^"]+)"/i);
+        var comma = line.lastIndexOf(",");
+        var logo = lm ? lm[1].trim() : "";
+        meta = { name: (comma >= 0 ? line.slice(comma + 1).trim() : "") || "Live TV", poster: /^https:\/\//i.test(logo) ? logo : "", country: iso2 };
+      } else if (line.indexOf("#") !== 0 && meta) {
+        out.push({
+          id: "tv_" + normStreamKey(line).slice(0, 48),
+          name: meta.name, country: iso2, kind: "tv", language: "",
+          streamUrl: line, poster: meta.poster, bitrate: 1200,
+          qualityScore: (window.C7_STATION_ENGINE && typeof window.C7_STATION_ENGINE.scoreStation === "function")
+            ? window.C7_STATION_ENGINE.scoreStation({ bitrate: 320, favicon: meta.poster, votes: 25 })
+            : Number(Math.min(eng.K, eng.K * eng.Z_uc + (meta.poster ? 2.5 : 0)).toFixed(2))
+        });
+        meta = null;
+      }
+    }
+    return out;
+  }
+  function fetchAllByCountry(iso2, limit) {
+    var code = String(iso2 || "GH").trim().toUpperCase().slice(0, 2);
+    var lim = Math.min(300, Math.max(20, Number(limit || 120)));
+    var rbReq = fetch(RB_BASE + encodeURIComponent(code) + "?hidebroken=true&order=bitrate&reverse=true&limit=" + lim)
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        return (Array.isArray(list) ? list : []).filter(function (st) { return st && (st.url_resolved || st.url); }).map(function (st) {
+          var logo = String(st.favicon || "").trim();
+          return {
+            id: st.stationuuid || st.name, name: st.name || "Live Radio",
+            country: st.countrycode || code, kind: "radio",
+            language: st.languagecodes || st.language || "",
+            streamUrl: st.url_resolved || st.url,
+            poster: /^https:\/\//i.test(logo) ? logo : "",
+            bitrate: Number(st.bitrate || 0),
+            qualityScore: (window.C7_STATION_ENGINE && typeof window.C7_STATION_ENGINE.scoreStation === "function")
+              ? window.C7_STATION_ENGINE.scoreStation(st) : 0
+          };
+        });
+      }).catch(function () { return []; });
+    var tvReq = fetch(TV_BASE + encodeURIComponent(code.toLowerCase()) + ".m3u")
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (txt) { return parseM3u(txt, code); })
+      .catch(function () { return []; });
+    return Promise.all([rbReq, tvReq]).then(function (parts) {
+      var seen = {}, merged = [];
+      parts[0].concat(parts[1]).forEach(function (item) {
+        var key = normStreamKey(item.streamUrl);
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        merged.push(item);
+      });
+      merged.sort(function (a, b) { return b.qualityScore - a.qualityScore; });
+      var sliced = merged.slice(0, lim);
+      try {
+        if (sliced.length && typeof localStorage !== "undefined") {
+          localStorage.setItem(CACHE_PREFIX + code, JSON.stringify({ country: code, rulerK: eng.K, updatedAt: new Date().toISOString(), stations: sliced }));
+        }
+      } catch (e) {}
+      return sliced;
+    });
+  }
+  return Object.freeze({ engine: eng, normStreamKey: normStreamKey, parseM3u: parseM3u, fetchAllByCountry: fetchAllByCountry });
+})();
+
