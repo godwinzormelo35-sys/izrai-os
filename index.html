@@ -9522,5 +9522,40 @@ setInterval(function(){
   })();
 </script>
 
+<script id="c7-openscreen-router-fix">
+(function () {
+  var origOpen = window.openScreen;
+  window.openScreen = function (key) {
+    var k = String(key || "home").trim();
+    document.documentElement.setAttribute("data-core7-view", k);
+    var res;
+    if (typeof origOpen === "function") {
+      try {
+        res = origOpen.apply(this, arguments);
+      } catch (err) {
+        console.error("openScreen error:", k, err);
+      }
+    }
+    // Direct fallback triggers for Mission Control and TV & Radio if hidden
+    if (/space|mission/i.test(k)) {
+      if (window.core7MissionVisualizer && typeof window.core7MissionVisualizer.open === "function") {
+        window.core7MissionVisualizer.open();
+      } else if (typeof window.openMissionControl === "function") {
+        window.openMissionControl();
+      }
+    }
+    if (k === "tvradio") {
+      var tvEl = document.querySelector('[id*="tvradio" i], [data-screen="tvradio"], [id*="tvStage" i]');
+      if (tvEl) {
+        tvEl.style.setProperty("display", "block", "important");
+        tvEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    window.scrollTo(0, 0);
+    return res;
+  };
+})();
+</script>
+
 </body></html>
 
