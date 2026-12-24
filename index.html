@@ -9951,30 +9951,133 @@ window.ZML_CODATA_2022 = Object.freeze({
 <script src="core7_app_install.js?v=3"></script>
 <script id="c7-tvradio-isolated">
 (function () {
-  function openTvRadioOnly() { window.C7_TV_ENGINE=window.C7_TV_ENGINE||Object.freeze({K:10,kernel:7*(6.85+3.15),Z_uc:0.497}); document.documentElement.setAttribute("data-core7-view", "tvradio");
-    if (window.SCREENS && window.SCREENS.tvradio) {
-      var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
-      if (host) {
-        if (typeof window.SCREENS.tvradio.html === "string" && window.SCREENS.tvradio.html.trim()) {
-          host.innerHTML = window.SCREENS.tvradio.html;
-        }
-        host.style.display = "block";
-        host.style.visibility = "visible";
-        host.style.opacity = "1";
-      }
-    }
-    document
-      .querySelectorAll('[id*="tvradio" i]:not(script):not(style):not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]')
-      .forEach(function (el) {
-        el.style.display = "block";
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-      });
+  var currentCountry = "GH";
+  var currentKind = "all";
+  var loadedList = [];
+
+  function esc(v) {
+    return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function getHost() {
+    var hs = document.getElementById("homeScreen");
+    if (hs) hs.style.display = "none";
+    var host = document.getElementById("activeScreen");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "activeScreen";
+      document.body.appendChild(host);
+    }
+    host.style.display = "block";
+    host.style.visibility = "visible";
+    host.style.opacity = "1";
+    return host;
+  }
+
+  function playItem(item) {
+    var box = document.getElementById("c7TvPlayerBox");
+    if (!box || !item) return;
+    var url = esc(item.streamUrl);
+    var poster = item.poster ? ' poster="' + esc(item.poster) + '"' : "";
+    if (item.kind === "tv") {
+      box.innerHTML = '<div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:5px;">' + esc(item.name) + ' • ' + item.qualityScore + '/10</div>'
+        + '<video src="' + url + '"' + poster + ' controls playsinline autoplay style="width:100%;max-height:52vh;background:#000;border-radius:10px;display:block;"></video>';
+    } else {
+      box.innerHTML = '<div style="font-size:12px;font-weight:800;color:#34d399;margin-bottom:5px;">' + esc(item.name) + ' • ' + item.qualityScore + '/10</div>'
+        + '<audio src="' + url + '" controls autoplay style="width:100%;display:block;"></audio>';
+    }
+  }
+
+  function renderRows() {
+    var listEl = document.getElementById("c7TvStationRows");
+    if (!listEl) return;
+    var items = loadedList.filter(function (x) {
+      return currentKind === "all" || x.kind === currentKind;
+    });
+    if (!items.length) {
+      listEl.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px;">No stations found for ' + esc(currentCountry) + '.</div>';
+      return;
+    }
+    listEl.innerHTML = items.map(function (st, idx) {
+      var logo = st.poster
+        ? '<img src="' + esc(st.poster) + '" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px;background:#0f172a;flex-shrink:0;">'
+        : '<div style="width:32px;height:32px;border-radius:6px;background:#1e293b;color:#93c5fd;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;">' + (st.kind === "tv" ? "TV" : "FM") + '</div>';
+      return '<button type="button" data-c7-st="' + idx + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;color:#f8fafc;">'
+        + logo
+        + '<div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(st.name) + '</div>'
+        + '<div style="font-size:10.5px;color:#94a3b8;">' + esc(st.country) + ' • ' + esc(st.kind.toUpperCase()) + '</div></div>'
+        + '<div style="font-size:11px;font-weight:800;color:#34d399;flex-shrink:0;">' + st.qualityScore + '/10</div></button>';
+    }).join("");
+    listEl.querySelectorAll("[data-c7-st]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        playItem(items[Number(btn.getAttribute("data-c7-st"))]);
+      });
+    });
+  }
+
+  function loadCountry(iso2) {
+    currentCountry = String(iso2 || "GH").trim().toUpperCase().slice(0, 2);
+    var status = document.getElementById("c7TvStatus");
+    if (status) status.textContent = "Loading " + currentCountry + " stations (K = 10)...";
+    var loader = (window.C7_STATION_MULTI && typeof window.C7_STATION_MULTI.fetchAllByCountry === "function")
+      ? window.C7_STATION_MULTI.fetchAllByCountry(currentCountry, 120)
+      : Promise.resolve([]);
+    loader.then(function (list) {
+      loadedList = Array.isArray(list) ? list : [];
+      if (status) status.textContent = currentCountry + ": " + loadedList.length + " live stations ranked on K = 10";
+      renderRows();
+    }).catch(function () {
+      if (status) status.textContent = "Could not load stations for " + currentCountry;
+    });
+  }
+
+  function openTvRadioOnly() {
+    window.C7_TV_ENGINE = window.C7_TV_ENGINE || Object.freeze({ K: 10, kernel: 7 * (6.85 + 3.15), Z_uc: 0.497 });
+    document.documentElement.setAttribute("data-core7-view", "tvradio");
+    var host = getHost();
+    host.innerHTML = '<div style="padding:12px;background:#020617;color:#f8fafc;min-height:70vh;">'
+      + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">'
+      + '<button type="button" id="c7TvBackBtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 11px;font-weight:800;">Back</button>'
+      + '<div style="font-size:15px;font-weight:800;flex:1;">TV &amp; Radio</div>'
+      + '<select id="c7TvCountrySel" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:12px;">'
+      + '<option value="GH">GH</option><option value="NG">NG</option><option value="CI">CI</option><option value="GB">GB</option><option value="US">US</option><option value="FR">FR</option>'
+      + '</select></div>'
+      + '<div id="c7TvPlayerBox" style="background:#0b1220;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;color:#94a3b8;">Select a TV or Radio station below to start playback.</div>'
+      + '<div style="display:flex;gap:6px;margin-bottom:8px;">'
+      + '<button type="button" data-c7-kind="all" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;">All</button>'
+      + '<button type="button" data-c7-kind="tv" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;">TV</button>'
+      + '<button type="button" data-c7-kind="radio" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;">Radio</button>'
+      + '</div>'
+      + '<div id="c7TvStatus" style="font-size:11px;color:#38bdf8;margin-bottom:8px;"></div>'
+      + '<div id="c7TvStationRows" style="display:flex;flex-direction:column;gap:6px;"></div>'
+      + '</div>';
+    var sel = document.getElementById("c7TvCountrySel");
+    if (sel) {
+      sel.value = currentCountry;
+      sel.addEventListener("change", function () { loadCountry(sel.value); });
+    }
+    var back = document.getElementById("c7TvBackBtn");
+    if (back) {
+      back.addEventListener("click", function () {
+        document.documentElement.setAttribute("data-core7-view", "home");
+        host.style.display = "none";
+        var hs = document.getElementById("homeScreen");
+        if (hs) hs.style.display = "";
+      });
+    }
+    host.querySelectorAll("[data-c7-kind]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        currentKind = b.getAttribute("data-c7-kind");
+        renderRows();
+      });
+    });
+    loadCountry(currentCountry);
+  }
+
+  window.openTvRadioOnly = openTvRadioOnly;
   document.addEventListener("click", function (ev) {
     var tile = ev.target && ev.target.closest
-      ? ev.target.closest('[onclick*="tvradio"], [data-screen="tvradio"]')
+      ? ev.target.closest('[onclick*="tvradio" i], [data-screen="tvradio"]')
       : null;
     if (!tile) return;
     setTimeout(openTvRadioOnly, 0);
