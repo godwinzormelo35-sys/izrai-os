@@ -9196,5 +9196,53 @@ setInterval(function(){
 })();
 </script>
 
+
+<style id="zormelo-card-height-fix">
+  .c7-snug-card {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: fit-content !important;
+    padding: 14px 16px !important;
+    flex: 0 0 auto !important;
+    align-self: start !important;
+    aspect-ratio: auto !important;
+    grid-auto-rows: auto !important;
+  }
+</style>
+<script id="zormelo-card-height-js">
+(function () {
+  function snug(phrase) {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if ((node.nodeValue || "").indexOf(phrase) !== -1) {
+        var cur = node.parentElement;
+        for (var i = 0; i < 4 && cur && cur !== document.body; i++) {
+          var r = cur.getBoundingClientRect();
+          if (r.height > 150 && r.width < window.innerWidth * 1.05) {
+            cur.classList.add("c7-snug-card");
+            cur.style.setProperty("height", "auto", "important");
+            cur.style.setProperty("min-height", "0px", "important");
+            cur.style.setProperty("padding-top", "14px", "important");
+            cur.style.setProperty("padding-bottom", "14px", "important");
+            cur.style.setProperty("aspect-ratio", "auto", "important");
+          }
+          cur = cur.parentElement;
+        }
+      }
+    }
+  }
+  function run() {
+    snug("Sovereign Cloud");
+    snug("Universal Mass Spectrometer (ZUMS)");
+  }
+  run();
+  document.addEventListener("DOMContentLoaded", run);
+  window.addEventListener("load", run);
+  setTimeout(run, 500);
+  setTimeout(run, 1500);
+})();
+</script>
+
 </body></html>
 
