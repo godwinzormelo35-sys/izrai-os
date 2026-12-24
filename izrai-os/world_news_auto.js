@@ -289,20 +289,5 @@
     open: openWorldNewsAuto
   });
   window.openWorldNewsAuto = openWorldNewsAuto;
-
-  function mountWorldNewsTrigger() {
-    if (document.getElementById("c7WnLaunchBtn")) return;
-    var btn = document.createElement("button");
-    btn.id = "c7WnLaunchBtn";
-    btn.type = "button";
-    btn.textContent = "World News";
-    btn.style.cssText = "position:fixed;right:12px;bottom:14px;z-index:99990;background:#10b981;color:#042f2e;border:1px solid #34d399;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,0.45);";
-    btn.addEventListener("click", openWorldNewsAuto);
-    document.body.appendChild(btn);
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountWorldNewsTrigger);
-  } else {
-    mountWorldNewsTrigger();
-  }
+var _oldWnBtn = document.getElementById("c7WnLaunchBtn"); if (_oldWnBtn && _oldWnBtn.parentNode) _oldWnBtn.parentNode.removeChild(_oldWnBtn);
 })();
