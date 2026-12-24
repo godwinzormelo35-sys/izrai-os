@@ -153,9 +153,9 @@
       return;
     }
     try {
-      camRecStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      camRecStream = await (function(){var _p=window.stGetMaxCameraProfile?window.stGetMaxCameraProfile():{constraints:{video:true,audio:true}};return navigator.mediaDevices.getUserMedia(_p.constraints).then(function(_s){if(window.stBoostVideoTrack)window.stBoostVideoTrack(_s);return _s;});})();
       camChunks = [];
-      camRecorder = new MediaRecorder(camRecStream);
+      camRecorder = new MediaRecorder(camRecStream, (window.stGetMaxCameraProfile ? window.stGetMaxCameraProfile().recorderOptions : undefined));
       camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
       camRecorder.onstop = () => {
         const blob = new Blob(camChunks, { type: 'video/webm' });
@@ -254,10 +254,9 @@
 
           <!-- Full-Fit Video Layer -->
           ${cur.src ? `
-            <video id="stStageVideo" src="${cur.src}" playsinline loop autoplay ${isMuted ? 'muted' : ''}
-              onclick="this.paused ? this.play() : this.pause()"
-              ondblclick="window.stVoteStage()"
-              style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#020617;"></video>
+            ${(/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(cur.src || '') || /^data:image\//i.test(cur.src || '') || cur.isImage)
+      ? `<img id="stStageImage" src="${cur.src}" alt="${cur.title || 'Stream Media'}" style="width:100%;height:100%;object-fit:contain;background:#000;display:block;border-radius:10px;">`
+      : `<video id="stStageVideo" src="${cur.src || ''}" controls playsinline loop autoplay preload="metadata" ${isMuted ? 'muted' : ''} style="width:100%;height:100%;object-fit:contain;background:#000;display:block;border-radius:10px;"></video>`}
           ` : ''}
 
           <!-- Subtle Gradient Vignette -->
@@ -287,7 +286,7 @@
             <div style="position:absolute;top:37%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3;width:82%;">
               <div style="font-size:30px;margin-bottom:4px;">🎬</div>
               <div style="font-size:13px;font-weight:800;color:#e2e8f0;">${activeFeed === 'TRENDING' ? 'Trending Stream' : 'For You Stream'} (${currentIdx + 1}/${list.length})</div>
-              <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">Swipe Up ⬆️ for Next • Tap 📁 File to upload • Tap ⏺️ Cam to record</div>
+              <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;padding:0 68px 0 12px;line-height:1.35;">Swipe Up ⬆️ for Next • Tap 📁 File to upload • Tap ⏺️ Cam to record</div>
             </div>
           ` : ''}
 
@@ -335,11 +334,17 @@
             <div style="font-size:12.5px;font-weight:800;color:#ffffff;margin-bottom:2px;">${cur.creator} • ${cur.title}</div>
             <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">${cur.sub}</div>
 
-            ${cur.comments.length ? `
-              <div style="background:rgba(15,23,42,0.82);border-left:2px solid #38bdf8;padding:3px 7px;border-radius:5px;font-size:10px;color:#e2e8f0;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                💬 ${cur.comments[cur.comments.length - 1]}
-              </div>
-            ` : ''}
+            <div style="margin-top:6px;background:#0b1220;border:1px solid #1e293b;border-radius:9px;padding:8px;">
+  <div style="display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto;margin-bottom:6px;">
+    ${(cur.comments || []).length
+      ? (cur.comments || []).map(c => `<div style="font-size:11px;color:#e2e8f0;background:#111827;padding:5px 7px;border-radius:6px;word-break:break-word;">${String(c).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`).join('')
+      : `<div style="font-size:10.5px;color:#64748b;">No messages yet.</div>`}
+  </div>
+  <div style="display:flex;gap:6px;">
+    <input id="stMsgInput" type="text" placeholder="Write a message..." style="flex:1;min-width:0;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11.5px;">
+    <button type="button" onclick="(function(){var el=document.getElementById('stMsgInput');var v=(el&&el.value||'').trim();if(!v)return;cur.comments=cur.comments||[];cur.comments.push('@viewer: '+v);el.value='';if(typeof window.renderTalkConsole==='function')window.renderTalkConsole();})()" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:800;">Send</button>
+  </div>
+</div>
 
             <!-- Interactive Video Timeline Scrubber -->
             <div style="display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.82);padding:4px 8px;border-radius:8px;border:1px solid #1e293b;margin-bottom:6px;">
@@ -393,15 +398,12 @@
   window.SCREENS.talk = { title: '🎬 StreamTalk', html: '' };
 
   const origOpenScreen = window.openScreen;
-  document.addEventListener("click", function (ev) {
-  const tile = ev.target && ev.target.closest
-    ? ev.target.closest('[onclick*="talk" i], [data-screen*="talk" i]')
-    : null;
-  if (!tile) return;
-  setTimeout(function () {
-    if (typeof window.renderTalkConsole === "function") window.renderTalkConsole();
-  }, 0);
-});
+  if (typeof origOpenScreen === 'function') {
+    window.openScreen = function (k) {
+      origOpenScreen.apply(this, arguments);
+      if (k === 'talk') window.renderTalkConsole();
+    };
+  }
 })();
 
 
@@ -826,6 +828,88 @@
 })();
 
 window.TALK_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-talk",pool:"C4",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("talk:stage",p,"core7-talk");}};
+
+window.stSaveState = function (item) {
+  try {
+    var key = "core7_talk_state_v1";
+    var store = JSON.parse(localStorage.getItem(key) || "{}");
+    if (item && item.id !== undefined) {
+      store[String(item.id)] = { likes: item.likes || 0, liked: !!item.liked, comments: item.comments || [] };
+      localStorage.setItem(key, JSON.stringify(store));
+    }
+  } catch (e) {}
+};
+window.stLoadState = function (item) {
+  try {
+    var store = JSON.parse(localStorage.getItem("core7_talk_state_v1") || "{}");
+    var saved = item && store[String(item.id)];
+    if (saved) {
+      item.likes = saved.likes;
+      item.liked = saved.liked;
+      item.comments = saved.comments;
+    }
+  } catch (e) {}
+};
+window.stSyncFeed = function (endpoint, payload) {
+  if (!endpoint || typeof fetch !== "function") return Promise.resolve(null);
+  return fetch(endpoint, {
+    method: payload ? "POST" : "GET",
+    headers: { "Content-Type": "application/json" },
+    body: payload ? JSON.stringify(payload) : undefined
+  }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+};
+
+window.ST_ISO = {
+  country: "GH",
+  currency: "GHS",
+  defaultLang: "en",
+  languages: [
+    { code: "en", label: "English" },
+    { code: "tw", label: "Twi" },
+    { code: "gaa", label: "Ga" },
+    { code: "ee", label: "Ewe" },
+    { code: "ha", label: "Hausa" },
+    { code: "fr", label: "French" }
+  ]
+};
+window.stFormatIsoPrice = function (amount, currency) {
+  var cur = currency || window.ST_ISO.currency;
+  var val = Number(amount || 0).toFixed(2);
+  return cur + " " + val;
+};
+window.stTranslateText = function (text, targetLang, endpoint) {
+  var clean = String(text || "").trim();
+  var lang = targetLang || window.ST_ISO.defaultLang;
+  if (!clean || lang === window.ST_ISO.defaultLang) return Promise.resolve(clean);
+  var cacheKey = "core7_talk_i18n_v1";
+  try {
+    var cache = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+    var hit = cache[lang + "::" + clean];
+    if (hit && hit.text) return Promise.resolve(hit.text);
+  } catch (e) {}
+  if (!endpoint || typeof fetch !== "function") return Promise.resolve(clean);
+  return fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: clean,
+      target: lang,
+      country: window.ST_ISO.country,
+      at: new Date().toISOString()
+    })
+  })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      var out = (data && (data.translatedText || data.translation || data.text)) || clean;
+      try {
+        var store = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+        store[lang + "::" + clean] = { text: out, at: new Date().toISOString() };
+        localStorage.setItem(cacheKey, JSON.stringify(store));
+      } catch (e) {}
+      return out;
+    })
+    .catch(function () { return clean; });
+};
 
 window.stGetMaxCameraProfile = function (freqHz, stepN) {
   var drv = (typeof window.ZUMS_DRIVER === "function")

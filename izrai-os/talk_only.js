@@ -153,9 +153,9 @@
       return;
     }
     try {
-      camRecStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      camRecStream = await (function(){var _p=window.stGetMaxCameraProfile?window.stGetMaxCameraProfile():{constraints:{video:true,audio:true}};return navigator.mediaDevices.getUserMedia(_p.constraints).then(function(_s){if(window.stBoostVideoTrack)window.stBoostVideoTrack(_s);return _s;});})();
       camChunks = [];
-      camRecorder = new MediaRecorder(camRecStream);
+      camRecorder = new MediaRecorder(camRecStream, (window.stGetMaxCameraProfile ? window.stGetMaxCameraProfile().recorderOptions : undefined));
       camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
       camRecorder.onstop = () => {
         const blob = new Blob(camChunks, { type: 'video/webm' });
