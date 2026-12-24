@@ -11,21 +11,27 @@
     var score = gamma * (ppWhole / 100);
 
     var tier = {
-      id: "audio-64k",
-      label: "64 kbps AAC (Low-Bandwidth Global)",
-      maxKbps: 64
+      id: "audio-32k",
+      label: "32 kbps Mono Audio Commentary (~14 MB/hr)",
+      maxKbps: 32
     };
     if (score >= 0.72) {
       tier = {
         id: "tv-720p-hls",
-        label: "720p HLS + 128 kbps AAC (High Reach)",
-        maxKbps: 2500
+        label: "720p HLS + 96 kbps AAC",
+        maxKbps: 2200
       };
-    } else if (score >= 0.42) {
+    } else if (score >= 0.48) {
       tier = {
-        id: "audio-128k",
-        label: "128 kbps AAC / 480p HLS (Balanced)",
-        maxKbps: 900
+        id: "tv-360p-hls",
+        label: "360p Village HLS + 64 kbps AAC",
+        maxKbps: 750
+      };
+    } else if (score >= 0.25) {
+      tier = {
+        id: "tv-240p-hls",
+        label: "240p Ultra-Light HLS + 48 kbps AAC",
+        maxKbps: 360
       };
     }
 
@@ -39,5 +45,8 @@
     };
   }
 
-  window.ZML_STREAM_REACH = Object.freeze({ pickStreamTier: pickStreamTier });
+  window.ZML_STREAM_REACH = Object.freeze({
+    pickStreamTier: pickStreamTier,
+    pickMatchMode: pickStreamTier
+  });
 })();
