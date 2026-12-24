@@ -1503,8 +1503,8 @@ window.addEventListener('unhandledrejection', function(ev) {
         log.innerHTML = vaultLedger.slice(0, 8).map(function(t){ return '<div style="padding:2px 0;border-bottom:1px dashed #233047;">' + t + '</div>'; }).join('');
       }
     }
-    function openScreen(k){ pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; document.getElementById('launcherGrid').style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=document.getElementById('activeScreen'); s.classList.add('active'); if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
-    function goHome(){ document.getElementById('activeScreen').classList.remove('active'); document.getElementById('launcherGrid').style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
+    function openScreen(k){ pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; document.getElementById('launcherGrid').style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=(function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})(); s.classList.add('active'); if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
+    function goHome(){ (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})().classList.remove('active'); document.getElementById('launcherGrid').style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
     var profAvatarUrl = '', profCamStream = null, workAttachHtml = '';
     userProfile.badge = userProfile.badge || 'STANDARD';
 
@@ -6437,7 +6437,7 @@ async function runOmniSearch(){
     }
     const grid = document.getElementById('launcherGrid');
     const hb = document.getElementById('homeBanner');
-    const s = document.getElementById('activeScreen');
+    const s = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
     if (typeof SCREENS !== 'undefined' && SCREENS[k] && s) {
       if (grid) grid.style.display = 'none';
       if (hb) hb.style.display = 'none'; s.style.display = 'block'; s.classList.add('active');
@@ -8613,7 +8613,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 (function(){
   // A. Fix ZorMeLo Search U_10(M) 10-Point Canonical Synthesis (works on any search input in #activeScreen)
   window.runU10Search = function() {
-    const act = document.getElementById('activeScreen') || document;
+    const act = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})() || document;
     const inp = act.querySelector('input[type="text"], input:not([type]), #coreSearchIn');
     const out = document.getElementById('searchRes');
     const q = (inp && inp.value ? inp.value : '').trim();
@@ -8659,7 +8659,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     { name: 'PILLAR 3 • SOVEREIGN CREATOR & GLOBAL STAGE', desc: 'Zero-disk creator broadcasts with instant Paystack/MoMo settlement rail (API-10).', bitrate: '1.2 Mbps Low-Latency' }
   ];
   window.syncTubeAvatar = function() {
-    const act = document.getElementById('activeScreen');
+    const act = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
     if (!act) return;
     let stage = document.getElementById('tubeLivePlayer');
     if (!stage) {
@@ -8968,7 +8968,7 @@ setInterval(function(){
     if (!btn) return;
     var txt = btn.textContent || "";
     if (txt.indexOf("Back") !== -1 || txt.indexOf("Exit") !== -1) {
-      var scr = document.getElementById("activeScreen");
+      var scr = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
       if (scr) { scr.style.display = "none"; scr.innerHTML = ""; }
     }
   }, true);
@@ -9954,7 +9954,7 @@ window.ZML_CODATA_2022 = Object.freeze({
   function openTvRadioOnly() {
     document.documentElement.setAttribute("data-core7-view", "tvradio");
     if (window.SCREENS && window.SCREENS.tvradio) {
-      var host = document.getElementById("activeScreen");
+      var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
       if (host) {
         if (typeof window.SCREENS.tvradio.html === "string" && window.SCREENS.tvradio.html.trim()) {
           host.innerHTML = window.SCREENS.tvradio.html;
@@ -9987,7 +9987,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 (function () {
   function openPulseOnly() {
     document.documentElement.setAttribute("data-core7-view", "pulse");
-    var host = document.getElementById("activeScreen");
+    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
     if (host) {
       if (window.SCREENS && window.SCREENS.pulse && typeof window.SCREENS.pulse.html === "string" && window.SCREENS.pulse.html.trim()) {
         host.innerHTML = window.SCREENS.pulse.html;
@@ -10024,7 +10024,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 (function () {
   function openStudioOnly() {
     document.documentElement.setAttribute("data-core7-view", "studio");
-    var host = document.getElementById("activeScreen");
+    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
     if (host) {
       if (
         window.SCREENS &&
@@ -10085,7 +10085,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 (function () {
   function openStreamTalkOnly() {
     document.documentElement.setAttribute("data-core7-view", "streamtalk");
-    var host = document.getElementById("activeScreen");
+    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
     if (host) {
       if (
         window.SCREENS &&
@@ -10141,7 +10141,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 (function () {
   function openDirectOnly() {
     document.documentElement.setAttribute("data-core7-view", "direct");
-    var host = document.getElementById("activeScreen");
+    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
     if (host) {
       if (
         window.SCREENS &&
