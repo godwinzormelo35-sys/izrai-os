@@ -9983,5 +9983,42 @@ window.ZML_CODATA_2022 = Object.freeze({
 })();
 </script>
 
+<script id="c7-pulse-isolated">
+(function () {
+  function openPulseOnly() {
+    document.documentElement.setAttribute("data-core7-view", "pulse");
+    var host = document.getElementById("activeScreen");
+    if (host) {
+      if (window.SCREENS && window.SCREENS.pulse && typeof window.SCREENS.pulse.html === "string" && window.SCREENS.pulse.html.trim()) {
+        host.innerHTML = window.SCREENS.pulse.html;
+      }
+      host.style.display = "block";
+      host.style.visibility = "visible";
+      host.style.opacity = "1";
+    }
+    try {
+      if (window.izraiPulseCore1 && typeof window.izraiPulseCore1.init === "function") {
+        window.izraiPulseCore1.init();
+      }
+    } catch (err) {
+      if (host) {
+        host.innerHTML =
+          '<div style="padding:14px;color:#fca5a5;">Pulse error: ' +
+          String((err && err.message) || err) +
+          "</div>";
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tile = ev.target && ev.target.closest
+      ? ev.target.closest('[onclick*="pulse"], [data-screen="pulse"]')
+      : null;
+    if (!tile) return;
+    setTimeout(openPulseOnly, 0);
+  });
+})();
+</script>
+
 </body></html>
 
