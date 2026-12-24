@@ -224,7 +224,7 @@
       <div style="background:#0f172a;padding:8px 10px;border-bottom:1px solid #1e293b;display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-            <button type="button" onclick="if(typeof openScreen==='function')openScreen('home')" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;flex-shrink:0;">◀</button>
+            <button type="button" onclick="if(typeof openScreen==='function')goHome()" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;flex-shrink:0;">◀</button>
             <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#10b981,#0284c7);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${tabMeta.icon}</div>
             <div style="min-width:0;flex:1;">
               <div style="font-size:13.5px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tabMeta.title}</div>
