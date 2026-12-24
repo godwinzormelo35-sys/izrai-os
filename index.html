@@ -9547,7 +9547,7 @@ setInterval(function(){
       }
     }
     if (k === "tvradio") {
-      var tvEl = document.querySelector('[id*="tvradio" i]:not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]');
+      var tvEl = document.querySelector('[id*="tvradio" i]:not(script):not(style):not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]');
       if (tvEl) {
         tvEl.style.setProperty("display", "block", "important");
         tvEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -9965,7 +9965,7 @@ window.ZML_CODATA_2022 = Object.freeze({
       }
     }
     document
-      .querySelectorAll('[id*="tvradio" i]:not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]')
+      .querySelectorAll('[id*="tvradio" i]:not(script):not(style):not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]')
       .forEach(function (el) {
         el.style.display = "block";
         el.style.visibility = "visible";
