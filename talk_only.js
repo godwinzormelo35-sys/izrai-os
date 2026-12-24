@@ -826,3 +826,46 @@
 })();
 
 window.TALK_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-talk",pool:"C4",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("talk:stage",p,"core7-talk");}};
+
+window.stGetMaxCameraProfile = function (freqHz, stepN) {
+  var drv = (typeof window.ZUMS_DRIVER === "function")
+    ? window.ZUMS_DRIVER(freqHz || 479.50, stepN || 0)
+    : { K: 10, Z_uc: 0.497, expFactor: 1 };
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  var baseBps = saveData ? 2500000 : 8000000;
+  var scaledBps = Math.round(Math.min(12000000, Math.max(2500000, baseBps * (drv.expFactor || 1))));
+  return {
+    constraints: {
+      video: {
+        width: { ideal: saveData ? 1280 : 3840 },
+        height: { ideal: saveData ? 720 : 2160 },
+        frameRate: { ideal: saveData ? 30 : 60, max: 60 },
+        facingMode: "user"
+      },
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        sampleRate: 48000
+      }
+    },
+    recorderOptions: {
+      videoBitsPerSecond: scaledBps,
+      audioBitsPerSecond: 192000
+    },
+    driver: drv
+  };
+};
+window.stBoostVideoTrack = function (stream, freqHz, stepN) {
+  var prof = window.stGetMaxCameraProfile(freqHz, stepN);
+  var track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+  if (!track || !track.applyConstraints) return Promise.resolve(prof);
+  var caps = track.getCapabilities ? track.getCapabilities() : {};
+  var target = {
+    width: caps.width && caps.width.max ? caps.width.max : prof.constraints.video.width.ideal,
+    height: caps.height && caps.height.max ? caps.height.max : prof.constraints.video.height.ideal,
+    frameRate: caps.frameRate && caps.frameRate.max ? Math.min(60, caps.frameRate.max) : 30
+  };
+  return track.applyConstraints(target).then(function () { return prof; }).catch(function () { return prof; });
+};
+
