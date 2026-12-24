@@ -278,3 +278,25 @@
   document.addEventListener("DOMContentLoaded", mountPulseBridgeUI);
   setInterval(mountPulseBridgeUI, 1500);
 })();
+(function () {
+  function sendReceipt(msgId, kind) {
+    var state = kind === "read" ? "readReceipt" : "delivered";
+    return window.ZML_PULSE_TRANSPORT.sendSignal({
+      type: state,
+      msgId: String(msgId || ""),
+      ts: Date.now()
+    });
+  }
+
+  function createPeerCall(iceList) {
+    var servers = Array.isArray(iceList) && iceList.length
+      ? iceList
+      : [{ urls: "stun:cloudflare.com" }];
+    return new RTCPeerConnection({ iceServers: servers });
+  }
+
+  window.ZML_PULSE_EXTRAS = Object.freeze({
+    sendReceipt: sendReceipt,
+    createPeerCall: createPeerCall
+  });
+})();
