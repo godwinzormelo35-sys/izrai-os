@@ -579,7 +579,7 @@ window.SCREENS = window.SCREENS || {};
 
   const origOpenScreen = window.openScreen;
   if (typeof origOpenScreen === 'function') {
-    window.openScreen = function (k) {
+    const _zmlUnusedPulseOpen1 = function (k) {
       origOpenScreen.apply(this, arguments);
       if (k === 'pulse') window.renderPulseConsole();
     };
@@ -808,7 +808,7 @@ window.wtAttachRemoteTile = function (peerId, stream) {
       return res;
     };
     wrapped._zmlPulseDirect = true;
-    window.openScreen = wrapped;
+    const _zmlUnusedPulseOpen2 = wrapped;
   }
 
   if (window.SCREENS) {
