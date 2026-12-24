@@ -9307,5 +9307,61 @@ setInterval(function(){
   }
 </style>
 
+
+<style id="zormelo-vault-header-fix">
+  .c7-vault-top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  .c7-vault-top > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .c7-vault-title {
+    display: block !important;
+    width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+</style>
+<script id="zormelo-vault-header-js">
+(function () {
+  function fixVaultHeader() {
+    document.querySelectorAll("div, header, section").forEach(function (el) {
+      var t = (el.textContent || "");
+      if (
+        t.indexOf("Sovereign") !== -1 &&
+        t.indexOf("Multi-Currency") !== -1 &&
+        t.indexOf("Mesh Ready") !== -1 &&
+        t.indexOf("POT-01") === -1 &&
+        t.length < 360
+      ) {
+        el.classList.add("c7-vault-top");
+        Array.from(el.children).forEach(function (ch) {
+          if ((ch.textContent || "").indexOf("Multi-Currency") !== -1) {
+            ch.classList.add("c7-vault-title");
+          }
+        });
+      }
+    });
+  }
+  fixVaultHeader();
+  document.addEventListener("DOMContentLoaded", fixVaultHeader);
+  window.addEventListener("load", fixVaultHeader);
+  setTimeout(fixVaultHeader, 400);
+  setTimeout(fixVaultHeader, 1200);
+  new MutationObserver(fixVaultHeader).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
+})();
+</script>
+
 </body></html>
 
