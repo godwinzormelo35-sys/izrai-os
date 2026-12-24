@@ -9122,5 +9122,79 @@ setInterval(function(){
 })();
 </script>
 
+
+<style id="zormelo-polish-pass">
+  .c7-hide-extra {
+    display: none !important;
+  }
+  .c7-tight-box,
+  .c7-tight-box > div,
+  .c7-tight-box > section {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    aspect-ratio: auto !important;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+    justify-content: flex-start !important;
+  }
+  .c7-tight-box::before,
+  .c7-tight-box::after {
+    content: none !important;
+    display: none !important;
+    padding: 0 !important;
+    height: 0 !important;
+  }
+</style>
+<script id="zormelo-polish-pass-js">
+(function () {
+  function polish() {
+    // 1. Keep only the first Sign Out button
+    var signOutCount = 0;
+    document.querySelectorAll("button, a").forEach(function (el) {
+      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt === "Sign Out" || txt.endsWith("Sign Out")) {
+        signOutCount += 1;
+        if (signOutCount > 1) {
+          el.classList.add("c7-hide-extra");
+        }
+      }
+    });
+
+    // 2. Shrink yellow-bordered Sovereign Cloud box and ZUMS card to fit text
+    document.querySelectorAll("div, section, article, aside").forEach(function (el) {
+      var t = (el.textContent || "").trim();
+      var isSovereign = t.indexOf("Sovereign Cloud") !== -1 && t.indexOf("Built in Ghana") !== -1 && t.length < 220;
+      var isZums = t.indexOf("Universal Mass Spectrometer (ZUMS)") !== -1 && t.length < 260;
+      if (isSovereign || isZums) {
+        el.classList.add("c7-tight-box");
+        el.style.setProperty("height", "auto", "important");
+        el.style.setProperty("min-height", "0px", "important");
+        el.style.setProperty("padding-top", "14px", "important");
+        el.style.setProperty("padding-bottom", "14px", "important");
+        if (el.parentElement && (el.parentElement.textContent || "").trim().length < 280) {
+          el.parentElement.classList.add("c7-tight-box");
+          el.parentElement.style.setProperty("height", "auto", "important");
+          el.parentElement.style.setProperty("min-height", "0px", "important");
+        }
+        // Hide empty tall spacer divs/iframes/canvases inside the banner
+        el.querySelectorAll("div, span, iframe, canvas").forEach(function (child) {
+          if ((child.textContent || "").trim() === "" && child.children.length === 0) {
+            child.style.setProperty("display", "none", "important");
+          }
+        });
+      }
+    });
+  }
+
+  polish();
+  document.addEventListener("DOMContentLoaded", polish);
+  window.addEventListener("load", polish);
+  setTimeout(polish, 500);
+  setTimeout(polish, 1500);
+})();
+</script>
+
 </body></html>
 
