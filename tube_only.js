@@ -475,12 +475,25 @@
   window.SCREENS.tube = { title: '📺 ZorMeLo Tube', html: '' };
 
   const origOpenScreen = window.openScreen;
-  if (typeof origOpenScreen === 'function') {
-    window.openScreen = function (k) {
-      origOpenScreen.apply(this, arguments);
-      if (k === 'tube') window.renderTubeConsole();
-    };
-  }
+  window.openScreen = function (k) {
+    if (typeof origOpenScreen === 'function') {
+      try { origOpenScreen.apply(this, arguments); } catch (_) {}
+    }
+    if (k === 'tube') {
+      document.documentElement.setAttribute('data-core7-view', 'tube');
+      const host = document.getElementById('activeScreen') || document.body;
+      if (host) {
+        host.style.display = 'block';
+        host.style.visibility = 'visible';
+        host.style.opacity = '1';
+      }
+      try {
+        if (typeof window.renderTubeConsole === 'function') window.renderTubeConsole();
+      } catch (err) {
+        if (host) host.innerHTML = '<div style="padding:14px;color:#fca5a5;">Tube error: ' + String(err.message || err) + '</div>';
+      }
+    }
+  };
 })();
 
 window.TUBE_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-tube",pool:"C6",controlStyle:"display:flex;flex-wrap:wrap;gap:6px;min-height:44px;",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("tube:stage",p,"core7-tube");}};
