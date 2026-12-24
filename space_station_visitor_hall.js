@@ -337,3 +337,83 @@ window.ZML_COSMIC_SCALES = Object.freeze({
   andromeda_ly: 2537000,
   observable_radius_bly: 46.5
 });
+(function () {
+  var C_MS = 299792458;
+  var JULIAN_YR_S = 365.25 * 86400;
+
+  function getStops() {
+    var s = window.ZML_COSMIC_SCALES || {
+      au_m: 149597870700,
+      ly_m: 9.4607304725808e15,
+      leo_m: 408000,
+      proxima_ly: 4.246,
+      observable_radius_bly: 46.5
+    };
+    return [
+      { id: "leo", label: "408 km", name: "LEO Station", distM: s.leo_m },
+      { id: "au", label: "1 AU", name: "Earth–Sun Mean", distM: s.au_m },
+      { id: "prox", label: "4.246 ly", name: "Proxima Centauri", distM: s.proxima_ly * s.ly_m },
+      { id: "obs", label: "46.5 Bly", name: "Observable Radius", distM: s.observable_radius_bly * 1e9 * s.ly_m }
+    ];
+  }
+
+  function fmtLightTime(distM) {
+    var sec = distM / C_MS;
+    if (sec < 60) return (sec * 1000).toFixed(2) + " ms (" + sec.toFixed(5) + " s)";
+    if (sec < 7200) return (sec / 60).toFixed(2) + " min (" + sec.toFixed(1) + " s)";
+    return (sec / JULIAN_YR_S).toLocaleString(undefined, { maximumSignificantDigits: 4 }) + " yr";
+  }
+
+  function mountLadder() {
+    var hall = document.getElementById("stationTourHall");
+    if (!hall || document.getElementById("hallCosmicLadder")) return;
+
+    var stops = getStops();
+    var box = document.createElement("div");
+    box.id = "hallCosmicLadder";
+    box.style.cssText =
+      "margin-top:8px;padding:8px;border-radius:8px;background:#020617;border:1px solid #1e3a5f;font-size:11px;";
+
+    var btns = stops.map(function (st, idx) {
+      return (
+        '<button type="button" data-cosmic-idx="' + idx + '" style="' +
+        "padding:5px 7px;border-radius:6px;border:1px solid #38bdf8;" +
+        "background:" + (idx === 0 ? "#0c4a6e" : "#0f172a") + ";" +
+        'color:#e0f2fe;font-size:11px;font-weight:700;">' + st.label + "</button>"
+      );
+    }).join("");
+
+    box.innerHTML =
+      '<div style="color:#7dd3fc;font-weight:800;margin-bottom:5px;">COSMIC DISTANCE LADDER (c = 299,792,458 m/s)</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">' + btns + "</div>" +
+      '<div id="hallCosmicReadout" style="font-family:monospace;color:#e2e8f0;word-break:break-word;"></div>';
+
+    hall.appendChild(box);
+
+    function showStop(idx) {
+      var st = stops[idx] || stops[0];
+      var out = document.getElementById("hallCosmicReadout");
+      if (out) {
+        out.textContent =
+          st.name + " | d = " + st.distM.toExponential(4) + " m | light time = " + fmtLightTime(st.distM);
+      }
+      box.querySelectorAll("[data-cosmic-idx]").forEach(function (b) {
+        var active = Number(b.getAttribute("data-cosmic-idx")) === idx;
+        b.style.background = active ? "#0c4a6e" : "#0f172a";
+      });
+    }
+
+    box.querySelectorAll("[data-cosmic-idx]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        showStop(Number(b.getAttribute("data-cosmic-idx")));
+      });
+    });
+    showStop(0);
+  }
+
+  mountLadder();
+  new MutationObserver(mountLadder).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
