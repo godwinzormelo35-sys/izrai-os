@@ -602,7 +602,7 @@
         <line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/>
         <line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>
         ${bars}
-        <text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Mass-to-Charge Ratio (m/z • Da/e) — Blue Peaks = New Discovery (Engineer Godwin Zormelo)</text>
+        <text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Mass-to-Charge Ratio (m/z • Da/e) — Blue Peaks = Simulated Reference Entry</text>
       </svg>
     `;
 
@@ -619,7 +619,7 @@
 
     const newDisc = items.find(x=>x.isNew);
     if(newDisc && typeof window.zumsLogResult === "function"){
-      window.zumsLogResult(`NEW DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) — Attributed to Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Matter Class: ${label} | Base Peak: ${newDisc.mz} Da/e | Signature: ${newDisc.iso} | Discoverer: Inventor: Engineer Godwin Zormelo (🇬🇭 Accra, Republic of Ghana)`);
+      window.zumsLogResult(`NEW DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) — Simulated Model Entry (Unverified) [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Matter Class: ${label} | Base Peak: ${newDisc.mz} Da/e | Signature: ${newDisc.iso} | Source: Local Client Simulation (🇬🇭 Accra, Republic of Ghana)`);
     }
   };
 
@@ -680,7 +680,7 @@
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS ATMOSPHERIC m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">m/z (Da/e) - Blue = New Discovery (Engineer Godwin Zormelo)</text></svg>`;
       list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const newDisc = items.find(x=>x.isNew);
-      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW ATMOSPHERIC DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Inventor: Engineer Godwin Zormelo`);
+      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW ATMOSPHERIC DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Source: Local Client Simulation`);
     };
   }, 650);
 })();
@@ -702,7 +702,7 @@
       chart.innerHTML = `<div style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;">ZUMS WHOLE-EARTH m/z SPECTRUM - ${label} (K=10)</div><svg viewBox="0 0 320 98" style="width:100%;height:96px;background:#020617;border:1px solid #1e293b;border-radius:7px;display:block;"><line x1="22" y1="82" x2="308" y2="82" stroke="#475569" stroke-width="1"/><line x1="22" y1="10" x2="22" y2="82" stroke="#475569" stroke-width="1"/>${bars}<text x="165" y="94" fill="#94a3b8" font-size="7.5" text-anchor="middle">Planetary m/z (Da/e) - Blue = New Discovery (Engineer Godwin Zormelo)</text></svg>`;
       list.innerHTML = items.map(x=>`<div style="padding:6px 8px;margin-top:5px;border-radius:7px;background:#020617;border:1px solid ${x.isNew?"#38bdf8":"#1e293b"};display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:10.5px;font-weight:900;color:${x.isNew?"#38bdf8":"#f8fafc"};">${x.n}</div><div style="font-size:9px;color:#94a3b8;">m/z: <b>${x.mz} Da/e</b> | Int: <b>${x.int}%</b> | ${x.iso}</div>${x.isNew?`<div style="font-size:8.5px;color:#7dd3fc;margin-top:2px;">Attributed to: <b>Engineer Godwin Zormelo</b> | 🇬🇭 Accra, Republic of Ghana | K=10</div>`:""}</div>${x.isNew?`<span class="zml-pulse-blue" style="background:#0284c7;color:#fff;padding:3px 7px;border-radius:999px;font-size:8.5px;font-weight:900;white-space:nowrap;">NEW - ZORMELO</span>`:`<span style="background:#1e293b;color:#cbd5e1;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:800;">VERIFIED</span>`}</div>`).join("");
       const newDisc = items.find(x=>x.isNew);
-      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Discoverer: Inventor: Engineer Godwin Zormelo`);
+      if(newDisc && typeof window.zumsLogResult === "function") window.zumsLogResult(`NEW EARTH DISCOVERY (${key})`, `${newDisc.n} (${newDisc.mz} m/z) - Engineer Godwin Zormelo [SHA-256:ZML-${Math.round(newDisc.mz*10)}]`, `Layer: ${label} | Base Peak: ${newDisc.mz} Da/e | Source: Local Client Simulation`);
     };
   }, 700);
 
@@ -924,7 +924,7 @@
   window.zmlBroadcastPacket = function(cat, title, details){
     bcastCount++;
     const ts = new Date().toISOString().slice(11, 19) + " UTC";
-    const msg = `[ZUMS LIVE #${bcastCount} • ${ts}] ${cat}: ${title} | ${details} • Discoverer: Inventor: Engineer Godwin Zormelo (🇬🇭 Accra, Republic of Ghana) • 7(6.85+3.15)=70`;
+    const msg = `[ZUMS LIVE #${bcastCount} • ${ts}] ${cat}: ${title} | ${details} • Source: Local Client Simulation (🇬🇭 Accra, Republic of Ghana) • 7(6.85+3.15)=70`;
     const ticker = document.getElementById("zumsLiveBcastTicker");
     if(ticker) ticker.textContent = msg;
 

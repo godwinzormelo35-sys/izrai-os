@@ -460,7 +460,7 @@
 
     var latest = RESEARCH_CORRECTIONS[RESEARCH_CORRECTIONS.length - 1];
     box.innerHTML =
-      '<div style="color:#38bdf8;">LAUNCH BASELINE (LOCKED, 0 DEVIATION): ' +
+      '<div style="color:#38bdf8;">LAUNCH RECORD (Dec 19, 2026 15:59 GMT; later edits logged separately): ' +
         LAUNCH_BASELINE.launchLabel + " • " + LAUNCH_BASELINE.hq +
       "</div>" +
       '<div style="color:#fde68a;margin-top:3px;">CORRECTION LOG (' +
