@@ -940,6 +940,61 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 <style id="c7-fab-bottom-pad">body{padding-bottom:72px!important;}</style>
+<style id="c7-home-clean-layout">
+  #c7GlobalHomeFab,
+  #c7WnLaunchBtn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .top-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+  }
+  .telemetry {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
+  .os-banner {
+    padding: 8px 10px !important;
+    margin-bottom: 6px !important;
+  }
+  .c7-grid-news-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 1px solid #10b981;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .c7-telemetry-toggle {
+    display: block;
+    width: 100%;
+    margin: 6px 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #93c5fd;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .c7-folded-card {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -10288,6 +10343,70 @@ window.ZML_CODATA_2022 = Object.freeze({
 })();
 </script>
 
-<script src="world_news_auto.js?v=1798144204"></script>
+<script src="world_news_auto.js?v=1798147885"></script>
+<script id="c7-home-clean-js">
+(function () {
+  function killFloatingPills() {
+    ["c7GlobalHomeFab", "c7WnLaunchBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+
+  function mountInlineWorldNewsTile() {
+    if (document.getElementById("c7InlineWorldNewsTile")) return;
+    var candidates = Array.prototype.slice.call(document.querySelectorAll("button, div, a"));
+    var directTile = candidates.find(function (el) {
+      return el.children.length <= 3 && /ZorMeLo\s+Direct/i.test((el.textContent || "").trim());
+    });
+    if (!directTile || !directTile.parentElement) return;
+    var tile = document.createElement("button");
+    tile.id = "c7InlineWorldNewsTile";
+    tile.type = "button";
+    tile.className = "c7-grid-news-tile";
+    tile.innerHTML = '<span style="font-size:18px;line-height:1;">🌐</span><span>World News</span>';
+    tile.addEventListener("click", function () {
+      if (typeof window.openWorldNewsAuto === "function") {
+        window.openWorldNewsAuto();
+      }
+    });
+    directTile.parentElement.appendChild(tile);
+  }
+
+  function setupCollapsibleCodata() {
+    if (document.getElementById("c7CodataToggleBtn")) return;
+    var blocks = Array.prototype.slice.call(document.querySelectorAll("div, section"));
+    var codata = blocks.find(function (el) {
+      var t = (el.textContent || "").trim();
+      return t.indexOf("CODATA 2022 Constant-Aligned") !== -1 && t.length < 480;
+    });
+    if (!codata || !codata.parentElement) return;
+    var toggle = document.createElement("button");
+    toggle.id = "c7CodataToggleBtn";
+    toggle.type = "button";
+    toggle.className = "c7-telemetry-toggle";
+    toggle.textContent = "▸ Show CODATA 2022 Constants";
+    codata.classList.add("c7-folded-card");
+    toggle.addEventListener("click", function () {
+      var folded = codata.classList.toggle("c7-folded-card");
+      toggle.textContent = folded ? "▸ Show CODATA 2022 Constants" : "▾ Hide CODATA 2022 Constants";
+    });
+    codata.parentElement.insertBefore(toggle, codata);
+  }
+
+  function applyCleanLayout() {
+    killFloatingPills();
+    mountInlineWorldNewsTile();
+    setupCollapsibleCodata();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyCleanLayout);
+  } else {
+    applyCleanLayout();
+  }
+  setTimeout(applyCleanLayout, 400);
+})();
+</script>
 </body></html>
 
