@@ -431,3 +431,53 @@
   setInterval(renderBaselineGraph, 2500);
   document.addEventListener("DOMContentLoaded", renderBaselineGraph);
 })();
+(function () {
+  var LAUNCH_BASELINE = Object.freeze({
+    launchUtc: "2026-12-19T15:59:00Z",
+    launchLabel: "Saturday, December 19, 2026 15:59 GMT",
+    hq: "Accra, Ghana (5.6037 N, -0.1870 E)",
+    c_km_s: 299792.458,
+    sg_h2o_ref: 0.99852,
+    sg_au_ref: 19.3154
+  });
+
+  var RESEARCH_CORRECTIONS = [
+    {
+      dateUtc: "2026-12-24",
+      note: "Active .js module count reconciled to release_manifest.json (55 files on disk vs. 82 in launch post); pp kept as whole number 0-100."
+    }
+  ];
+
+  function mountBaselineBox() {
+    var wrap = document.getElementById("hallUnifiedFeed");
+    if (!wrap || document.getElementById("hallLaunchBaseline")) return;
+
+    var box = document.createElement("div");
+    box.id = "hallLaunchBaseline";
+    box.style.cssText =
+      "padding:7px 8px;border-radius:6px;background:#020617;" +
+      "border:1px solid #1e3a5f;font:600 10px/1.4 monospace;color:#cbd5e1;";
+
+    var latest = RESEARCH_CORRECTIONS[RESEARCH_CORRECTIONS.length - 1];
+    box.innerHTML =
+      '<div style="color:#38bdf8;">LAUNCH BASELINE (LOCKED, 0 DEVIATION): ' +
+        LAUNCH_BASELINE.launchLabel + " • " + LAUNCH_BASELINE.hq +
+      "</div>" +
+      '<div style="color:#fde68a;margin-top:3px;">CORRECTION LOG (' +
+        latest.dateUtc + "): " + latest.note +
+      "</div>";
+
+    wrap.appendChild(box);
+  }
+
+  window.ZML_LAUNCH_RECORD = Object.freeze({
+    baseline: LAUNCH_BASELINE,
+    corrections: RESEARCH_CORRECTIONS
+  });
+
+  mountBaselineBox();
+  new MutationObserver(mountBaselineBox).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
