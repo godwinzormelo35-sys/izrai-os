@@ -9244,5 +9244,24 @@ setInterval(function(){
 })();
 </script>
 
+
+<script id="zormelo-grid-tail-js">
+(function () {
+  function widenLastTile() {
+    document.querySelectorAll("button, a, div").forEach(function (el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (t === "Mission Control Room" && el.children.length <= 3) {
+        el.style.setProperty("grid-column", "1 / -1", "important");
+        el.style.setProperty("width", "100%", "important");
+        el.style.setProperty("white-space", "normal", "important");
+      }
+    });
+  }
+  widenLastTile();
+  document.addEventListener("DOMContentLoaded", widenLastTile);
+  setTimeout(widenLastTile, 500);
+})();
+</script>
+
 </body></html>
 
