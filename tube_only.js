@@ -506,3 +506,65 @@ window.TUBE_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-tube",pool:"C6",contro
     setTimeout(openTubeOnly, 0);
   });
 })();
+(function () {
+  const KEY = "zml_tube_engage";
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        likes: parsed.likes && typeof parsed.likes === "object" ? parsed.likes : {},
+        subscribed: Array.isArray(parsed.subscribed) ? parsed.subscribed : [],
+        comments: parsed.comments && typeof parsed.comments === "object" ? parsed.comments : {}
+      };
+    } catch (_) {
+      return { likes: {}, subscribed: [], comments: {} };
+    }
+  }
+
+  function save(state) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (_) {}
+    return state;
+  }
+
+  function toggleLike(itemId) {
+    const id = String(itemId || "default");
+    const st = load();
+    st.likes[id] = !st.likes[id];
+    save(st);
+    return { id, liked: Boolean(st.likes[id]) };
+  }
+
+  function toggleSubscribe(channelId) {
+    const ch = String(channelId || "default");
+    const st = load();
+    const idx = st.subscribed.indexOf(ch);
+    if (idx >= 0) st.subscribed.splice(idx, 1);
+    else st.subscribed.push(ch);
+    save(st);
+    return { channel: ch, subscribed: idx < 0 };
+  }
+
+  function addComment(itemId, text) {
+    const id = String(itemId || "default");
+    const body = String(text || "").trim();
+    if (!body) return { ok: false, error: "Comment cannot be empty" };
+    const st = load();
+    const list = Array.isArray(st.comments[id]) ? st.comments[id] : [];
+    const entry = { text: body.slice(0, 500), ts: Date.now() };
+    list.push(entry);
+    st.comments[id] = list.slice(-100);
+    save(st);
+    return { ok: true, entry, count: st.comments[id].length };
+  }
+
+  window.ZML_TUBE_ENGAGE = Object.freeze({
+    getState: load,
+    toggleLike,
+    toggleSubscribe,
+    addComment
+  });
+})();
