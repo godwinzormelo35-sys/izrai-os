@@ -10439,21 +10439,9 @@ window.ZML_CODATA_2022 = Object.freeze({
     }
   }
 
-  function renderZaiInlineSeal() {
-  var nodes = Array.prototype.slice.call(document.querySelectorAll("div, section, button, a"));
-  var card = nodes.find(function (el) {
-    var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-    return t.indexOf("ZAi UNIVERSAL") !== -1 && t.length < 180;
-  });
-  if (!card) return;
-  card.style.cssText = "display:inline-flex !important;align-items:center !important;gap:6px !important;width:auto !important;min-height:0 !important;padding:4px 10px !important;margin:4px 0 !important;background:rgba(16,185,129,0.08) !important;border:1px solid rgba(16,185,129,0.45) !important;border-radius:999px !important;cursor:pointer !important;";
-  card.innerHTML = '<span style="font-size:10px;font-weight:700;color:#10b981;white-space:nowrap;">&#10003; ZAi UNIVERSAL &bull; 24 VERIFIED NODES (K=10)</span>';
-}
-
   function applyCleanPass() {
     killFloatingPills();
     fixPillRowSingleLine();
-    renderZaiInlineSeal();
     setupCodataAndZai();
     hideDuplicateBottomRows();
   }
