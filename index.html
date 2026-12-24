@@ -10423,11 +10423,16 @@ window.ZML_CODATA_2022 = Object.freeze({
 
   function dedupeBottomActions() {
     ["Poster", "MoMo / Pro", "Free Install"].forEach(function (label) {
-      var matches = Array.prototype.slice.call(document.querySelectorAll("button, a")).filter(function (el) {
-        return (el.textContent || "").replace(/\s+/g, " ").trim() === label;
+      var matches = Array.prototype.slice.call(document.querySelectorAll("button, a, div")).filter(function (el) {
+        if (el.children.length > 2) return false;
+        var txt = (el.textContent || "").replace(/[^\w\s/]/g, "").replace(/\s+/g, " ").trim();
+        return txt === label;
       });
-      for (var i = 1; i < matches.length; i++) {
-        matches[i].style.setProperty("display", "none", "important");
+      var unique = matches.filter(function (el) {
+        return !matches.some(function (other) { return other !== el && other.contains(el); });
+      });
+      for (var i = 1; i < unique.length; i++) {
+        unique[i].style.setProperty("display", "none", "important");
       }
     });
   }
@@ -10467,6 +10472,7 @@ window.ZML_CODATA_2022 = Object.freeze({
     applyAll();
   }
   setTimeout(applyAll, 350);
+  setTimeout(dedupeBottomActions, 1200);
 })();
 </script>
 </body></html>
