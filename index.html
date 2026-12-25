@@ -10861,9 +10861,11 @@ window.ZML_CODATA_2022 = Object.freeze({
     min-height: 100dvh !important;
     pointer-events: auto !important;
   }
-  body.c7-in-screen:not(.c7-has-active) #activeScreen {
-    display: none !important;
-    pointer-events: none !important;
+  body.c7-in-screen #activeScreen {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
   }
   .c7-pill-scroll {
     display: flex !important;
@@ -10922,7 +10924,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 
     function syncActiveFlag() {
       var active = document.getElementById("activeScreen");
-      var hasContent = !!(active && active.children.length > 0 && active.textContent.trim().length > 0);
+      var hasContent = !!(active && (active.children.length > 0 || document.body.classList.contains('c7-in-screen')));
       document.body.classList.toggle("c7-has-active", hasContent);
     }
 
@@ -11025,29 +11027,21 @@ window.ZML_CODATA_2022 = Object.freeze({
 
 <script id="c7-fast-boot">
   (function () {
-    function dismissSplash() {
-      document.querySelectorAll("div, section").forEach(function (el) {
-        if (el.id === "homeScreen" || el.id === "activeScreen" || el.id === "c7CleanHomeMount") return;
-        var st = el.getAttribute("style") || "";
-        if (/position\s*:\s*fixed/i.test(st) && /inset\s*:\s*0/i.test(st) && /padding\s*:\s*18px/i.test(st)) {
-          el.style.setProperty("pointer-events", "none", "important");
-          el.style.setProperty("display", "none", "important");
-        }
-      });
-    }
+    var userInteracted = false;
+    document.addEventListener("click", function () { userInteracted = true; }, true);
+    document.addEventListener("touchstart", function () { userInteracted = true; }, true);
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () {
-        setTimeout(dismissSplash, 150);
+    function dismissSplash() {
+      if (userInteracted || document.body.classList.contains("c7-in-screen")) return;
+      document.querySelectorAll('[id*="splash" i], [class*="splash" i], [id*="preload" i]').forEach(function (el) {
+        if (el.id === "homeScreen" || el.id === "activeScreen" || el.id === "c7CleanHomeMount") return;
+        el.style.setProperty("pointer-events", "none", "important");
+        el.style.setProperty("display", "none", "important");
       });
-    } else {
-      setTimeout(dismissSplash, 150);
     }
-    setTimeout(dismissSplash, 500);
+    setTimeout(dismissSplash, 250);
   })();
 </script>
-
-
 <style id="c7-admin-only-css">
   body:not(.c7-admin-unlocked) .c7-c17-locked {
     display: none !important;
