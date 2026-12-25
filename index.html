@@ -10579,6 +10579,7 @@ window.ZML_CODATA_2022 = Object.freeze({
   }
 
   document.addEventListener("click", function (ev) {
+    return; // disabled duplicate tile router
     var node = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button'], div") : null;
     if (!node) return;
     var label = (node.textContent || "").replace(/\s+/g, " ").trim();
