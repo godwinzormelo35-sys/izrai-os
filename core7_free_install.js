@@ -72,6 +72,14 @@
   };
 
   setInterval(function () {
-    
+    if (!document.getElementById("zmlInstallFreeBtn") && document.body) {
+      var btn = document.createElement("button");
+      btn.id = "zmlInstallFreeBtn";
+      btn.type = "button";
+      btn.textContent = "📲 Free Install";
+      btn.onclick = window.zmlTriggerFreeInstall;
+      btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
+      document.body.appendChild(btn);
+    }
   }, 1000);
 })();

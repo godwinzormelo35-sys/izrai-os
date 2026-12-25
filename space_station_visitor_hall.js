@@ -285,7 +285,7 @@
 
       var anchor = document.getElementById("mcCastPanel");
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(existing, anchor.nextSibling);
-      else { existing.style.display = "none"; document.body.appendChild(existing); }
+      else document.body.insertBefore(existing, document.body.firstChild);
 
       document.getElementById("hallCalZero").addEventListener("click", function () {
         state.calOffset = 0;

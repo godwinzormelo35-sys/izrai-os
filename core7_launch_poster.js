@@ -110,6 +110,14 @@
 
   // Add compact "📢 Poster" button to top-right header bar
   setInterval(function () {
-    
+    if (!document.getElementById("zmlPosterTriggerBtn") && document.body) {
+      var btn = document.createElement("button");
+      btn.id = "zmlPosterTriggerBtn";
+      btn.type = "button";
+      btn.textContent = "📢 Poster";
+      btn.onclick = window.zmlOpenLaunchPoster;
+      btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
+      document.body.appendChild(btn);
+    }
   }, 1000);
 })();
