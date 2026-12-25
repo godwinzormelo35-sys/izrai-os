@@ -10126,7 +10126,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 
 <script id="c7-pulse-isolated">
 (function () {
-  function openPulseOnly() {
+  function openPulseOnly() { if (typeof openScreen === 'function') { openScreen('pulse'); return; }
   document.documentElement.setAttribute("data-core7-view", "pulse");
   var hs = document.getElementById("homeScreen");
   if (hs) hs.style.display = "none";
@@ -10538,7 +10538,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 <script id="c7-home-tile-router">
 (function () {
   var ROUTES = [
-    { re: /^ZorMeLo\s+Pulse$/i, fns: ["openPulseOnly", "openPulse", "pulseStartSession"], ids: ["pulseScreen", "pulseModal"] },
+    { re: /^ZorMeLo\s+Pulse$/i, fns: [], ids: ["pulseScreen", "pulseModal"] },
     { re: /^ZorMeLo\s+World$/i, fns: ["openSearchOnly", "openWorldOnly", "openWorld"], ids: ["searchRes", "worldScreen"] },
     { re: /^ZorMeLo\s+Lens$/i, fns: ["openLensOnly", "openLens", "lensStartCam"], ids: ["lensScreen", "lensModal"] },
     { re: /^ZorMeLo\s+StreamTalk$/i, fns: ["openTalkOnly", "openStreamTalk"], screenKey: "talk", ids: ["talkScreen", "streamTalkScreen"] },
