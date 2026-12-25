@@ -587,8 +587,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 
-<script src="https://paystack.co"></script>
-  <script type="module" src="./core7_relay_config.js"></script>
+<script type="module" src="./core7_relay_config.js"></script>
   <script type="module" src="./core7_universal_bus.js"></script>
   <script src="./core7_tube_bus_bridge.js"></script>
 
@@ -1063,7 +1062,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     box-sizing: border-box !important;
   }
 </style>
-  <script src="https://paystack.co"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -10828,6 +10827,167 @@ window.ZML_CODATA_2022 = Object.freeze({
     window.addEventListener("hashchange", mount);
     window.addEventListener("DOMContentLoaded", mount);
     mount();
+  })();
+</script>
+
+
+<script id="izrai-telenographer-runtime">
+  (function () {
+    const STORE_KEY = "izrai_telenographer_dispatches_v1";
+
+    function loadDispatches() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveDispatches(items) {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    function renderList(container, readOnly) {
+      const items = loadDispatches();
+      container.innerHTML = "";
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.textContent = readOnly
+          ? "No dispatches in Tele Reader yet."
+          : "No dispatches yet. Send your first note below.";
+        empty.style.cssText = "opacity:0.75;font-size:14px;margin:8px 0;";
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach((item) => {
+        const card = document.createElement("div");
+        card.style.cssText =
+          "padding:10px 12px;margin:8px 0;border-radius:10px;" +
+          "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);";
+        const meta = document.createElement("div");
+        meta.textContent = item.time + " • " + (item.channel || "Telenographer");
+        meta.style.cssText = "font-size:11px;opacity:0.7;margin-bottom:4px;";
+        const body = document.createElement("div");
+        body.textContent = item.text;
+        body.style.cssText = "font-size:14px;white-space:pre-wrap;";
+        card.appendChild(meta);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    function openPanel(opts) {
+      const readOnly = Boolean(opts && opts.readOnly);
+      const existing = document.getElementById("telenographer");
+      if (existing) existing.remove();
+
+      const panel = document.createElement("section");
+      panel.id = "telenographer";
+      panel.setAttribute("data-screen", "telenographer");
+      panel.style.cssText =
+        "position:fixed;inset:0;z-index:9998;overflow:auto;padding:20px;" +
+        "background:#0b1220;color:#f1f5f9;font-family:system-ui,sans-serif;";
+
+      const header = document.createElement("div");
+      header.style.cssText =
+        "display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;";
+      const title = document.createElement("h2");
+      title.textContent = readOnly ? "Tele Reader" : "Telenographer";
+      title.style.cssText = "margin:0;font-size:20px;";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.textContent = "Close";
+      closeBtn.style.cssText =
+        "padding:8px 14px;border:0;border-radius:8px;background:#334155;color:#fff;cursor:pointer;";
+      closeBtn.onclick = () => panel.remove();
+      header.appendChild(title);
+      header.appendChild(closeBtn);
+      panel.appendChild(header);
+
+      const listEl = document.createElement("div");
+
+      if (!readOnly) {
+        const input = document.createElement("textarea");
+        input.rows = 4;
+        input.placeholder = "Write a dispatch...";
+        input.style.cssText =
+          "width:100%;box-sizing:border-box;padding:12px;border-radius:10px;" +
+          "border:1px solid #334155;background:#0f172a;color:#f8fafc;margin-bottom:10px;";
+        panel.appendChild(input);
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;";
+
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.textContent = "Save Dispatch";
+        sendBtn.style.cssText =
+          "padding:10px 16px;border:0;border-radius:10px;background:#22c55e;color:#052e16;font-weight:600;cursor:pointer;";
+        sendBtn.onclick = () => {
+          const text = input.value.trim();
+          if (!text) return;
+          const items = loadDispatches();
+          items.unshift({
+            text,
+            channel: "Telenographer",
+            time: new Date().toLocaleString()
+          });
+          saveDispatches(items);
+          input.value = "";
+          renderList(listEl, false);
+        };
+
+        const exportBtn = document.createElement("button");
+        exportBtn.type = "button";
+        exportBtn.textContent = "Export JSON";
+        exportBtn.style.cssText =
+          "padding:10px 16px;border:0;border-radius:10px;background:#1e293b;color:#e2e8f0;cursor:pointer;";
+        exportBtn.onclick = () => {
+          const blob = new Blob([JSON.stringify(loadDispatches(), null, 2)], {
+            type: "application/json"
+          });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "telenographer-dispatches.json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+        };
+
+        const payBtn = document.createElement("button");
+        payBtn.id = "telenographer-pay-btn";
+        payBtn.type = "button";
+        payBtn.textContent = "Pay with Paystack (GHS 50)";
+        payBtn.style.cssText =
+          "padding:10px 16px;border:0;border-radius:10px;background:#0ba4db;color:#fff;font-weight:600;cursor:pointer;";
+        payBtn.onclick = () => {
+          if (typeof window.payWithPaystackTelenographer === "function") {
+            window.payWithPaystackTelenographer({ amountGhs: 50 });
+          }
+        };
+
+        actions.appendChild(sendBtn);
+        actions.appendChild(exportBtn);
+        actions.appendChild(payBtn);
+        panel.appendChild(actions);
+      }
+
+      renderList(listEl, readOnly);
+      panel.appendChild(listEl);
+      document.body.appendChild(panel);
+      return true;
+    }
+
+    window.openTelenographer = function () {
+      return openPanel({ readOnly: false });
+    };
+    window.openTeleReader = function () {
+      return openPanel({ readOnly: true });
+    };
+    window.openTeleReaderOnly = function () {
+      return openPanel({ readOnly: true });
+    };
   })();
 </script>
 
