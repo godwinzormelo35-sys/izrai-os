@@ -5,7 +5,10 @@ async function callLayer(binding, request, timeoutMs = 4000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error("layer_timeout")), timeoutMs);
   try {
-    const res = await binding.fetch(request.clone(), { signal: controller.signal });
+    const targetReq = request.method === "GET" || request.method === "HEAD"
+      ? request
+      : request.clone();
+    const res = await binding.fetch(targetReq, { signal: controller.signal });
     if (res.status >= 500) throw new Error(`layer_status_${res.status}`);
     return res;
   } finally {
@@ -15,28 +18,34 @@ async function callLayer(binding, request, timeoutMs = 4000) {
 
 async function readKvFallback(request, env) {
   if (!env.TELEMETRY_KV || request.method !== "GET") return null;
-  const { pathname } = new URL(request.url);
-  const key = pathname.includes("feed") ? "feed" : "latest";
-  const cached = await env.TELEMETRY_KV.get(key);
-  if (!cached) return null;
-  return new Response(cached, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
-      "Access-Control-Allow-Origin": "*",
-      "x-core7-layer": "kv-fallback",
-    },
-  });
+  try {
+    const { pathname } = new URL(request.url);
+    const key = pathname.includes("feed") ? "feed" : "latest";
+    const cached = await env.TELEMETRY_KV.get(key);
+    if (!cached) return null;
+    return new Response(cached, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+        "Access-Control-Allow-Origin": "*",
+        "x-core7-layer": "kv-fallback",
+      },
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function routeWithFailover(request, env, ctx, timeoutMs = 4000) {
   try {
     return await callLayer(env.PRIMARY, request, timeoutMs);
   } catch (primaryErr) {
-    if (env.TELEMETRY_KV && ctx?.waitUntil) {
+    if (env.TELEMETRY_KV && ctx?.waitUntil && Math.random() < 0.05) {
       ctx.waitUntil(
-        env.TELEMETRY_KV.put("last_primary_fail", `${Date.now()}:${primaryErr.message}`),
+        Promise.resolve()
+          .then(() => env.TELEMETRY_KV.put("last_primary_fail", `${Date.now()}:${primaryErr.message}`))
+          .catch(() => {}),
       );
     }
     try {
