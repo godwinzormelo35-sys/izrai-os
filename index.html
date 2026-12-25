@@ -11140,6 +11140,78 @@ window.ZML_CODATA_2022 = Object.freeze({
 </script>
 
 
+<style id="c7-pulse-keep-open">
+  body.c7-in-screen #activeScreen,
+  body.c7-in-screen #pulseList {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+</style>
+
+
+<script id="c7-pulse-only-contacts">
+  (function () {
+    function isPulseViewOpen() {
+      if (document.getElementById("zmlPulseCallPhone") || document.getElementById("pulseList")) {
+        return true;
+      }
+      var active = document.getElementById("activeScreen");
+      return !!(
+        document.body.classList.contains("c7-in-screen") &&
+        active &&
+        /pulse/i.test(active.textContent || "")
+      );
+    }
+
+    function scopeContactsAndDialToPulse() {
+      var inPulse = isPulseViewOpen();
+
+      // Hide Pulse contact search/add/dial controls outside Pulse
+      ["zmlFriendSearchInput", "zmlAddFriendPhone", "zmlDialNumberInput"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var wrap = el.closest("div") || el;
+        wrap.style.setProperty("display", inPulse ? "" : "none", inPulse ? "" : "important");
+      });
+
+      // Show active Dial code pill inside Pulse right above #zmlPulseCallPhone
+      var callInput = document.getElementById("zmlPulseCallPhone");
+      if (!callInput || !callInput.parentElement) return;
+      var host = callInput.parentElement.parentElement || callInput.parentElement;
+      var badge = document.getElementById("zmlPulseDialBadge");
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "zmlPulseDialBadge";
+        badge.style.cssText =
+          "font-size:11px;font-weight:700;color:#eab308;margin-bottom:6px;";
+        host.insertBefore(badge, callInput.parentElement);
+      }
+      var code = window.zmlActiveDialCode || "+233";
+      badge.textContent = "Pulse Dial Node: " + code + " • Contacts scoped to Pulse";
+    }
+
+    document.addEventListener("click", function () {
+      setTimeout(scopeContactsAndDialToPulse, 60);
+      setTimeout(scopeContactsAndDialToPulse, 300);
+    }, true);
+    document.addEventListener("DOMContentLoaded", scopeContactsAndDialToPulse);
+    window.addEventListener("load", scopeContactsAndDialToPulse);
+    setTimeout(scopeContactsAndDialToPulse, 250);
+  })();
+</script>
+
+
+
+<style id="c7-shell-only-header">
+  body:not(.c7-in-screen) .c7-pulse-node-only {
+    display: none !important;
+  }
+</style>
+
+
+
 <style id="c7-top-selects-full">
   body:not(.c7-in-screen) .c7-pulse-node-only {
     display: none !important;
@@ -11199,34 +11271,9 @@ window.ZML_CODATA_2022 = Object.freeze({
 
 
 
-
-
-<style id="c7-clean-screen-router">
-  body.c7-screen-open #c7CleanHomeMount,
-  body.c7-screen-open #launcherGrid,
-  body.c7-screen-open #homeBanner,
-  body.c7-screen-open #homeScreen {
-    display: none !important;
-  }
-  body.c7-screen-open #activeScreen {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    width: 100% !important;
-    min-height: 70vh !important;
-    padding: 10px !important;
-    box-sizing: border-box !important;
-    pointer-events: auto !important;
-    position: relative !important;
-    z-index: 50 !important;
-  }
-  body:not(.c7-screen-open) #activeScreen {
-    display: none !important;
-  }
-  body:not(.c7-screen-open) .c7-world-settings-bar {
-    display: none !important;
-  }
-  .c7-world-settings-bar.c7-in-pulse {
+<style id="c7-pulse-settings-bar">
+  .c7-pulse-settings-hidden { display: none !important; }
+  .c7-pulse-settings-inside {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
@@ -11235,149 +11282,56 @@ window.ZML_CODATA_2022 = Object.freeze({
     padding: 8px !important;
     box-sizing: border-box !important;
   }
-  .c7-world-settings-bar.c7-in-pulse select {
+  .c7-pulse-settings-inside select {
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
   }
 </style>
-<script id="c7-clean-screen-router">
+<script id="c7-pulse-settings-bar">
   (function () {
-    var savedWorldBar = null;
-
-    function captureWorldBar() {
-      if (savedWorldBar && savedWorldBar.isConnected) return savedWorldBar;
+    var cachedBar = null;
+    function getWorldBar() {
+      if (cachedBar && cachedBar.isConnected) return cachedBar;
       var region = document.querySelector('select[onchange*="zmlSetWorldRegion"]');
       var lang = document.querySelector('select[onchange*="zmlSetWorldLang"]');
       if (!region) return null;
-      var box = region.parentElement;
-      while (box && box !== document.body && lang && !box.contains(lang)) {
-        box = box.parentElement;
+      var el = region.parentElement;
+      while (el && el !== document.body && lang && !el.contains(lang)) {
+        el = el.parentElement;
       }
-      if (box && box !== document.body) {
-        box.classList.add("c7-world-settings-bar");
-        savedWorldBar = box;
-      }
-      return savedWorldBar;
+      cachedBar = (el && el !== document.body) ? el : region.parentElement;
+      return cachedBar;
     }
 
-    function ensureActiveHost() {
-      var host = document.getElementById("activeScreen");
-      if (!host) {
-        host = document.createElement("div");
-        host.id = "activeScreen";
-        document.body.appendChild(host);
+    function placeWorldBar() {
+      var bar = getWorldBar();
+      if (!bar) return;
+      var pl = document.getElementById("pulseList");
+      var active = document.getElementById("activeScreen");
+      var pulseActive = !!(pl && active && active.classList.contains("active"));
+      if (pulseActive) {
+        if (pl.parentElement && !pl.parentElement.contains(bar)) {
+          pl.parentElement.insertBefore(bar, pl);
+        }
+        bar.classList.remove("c7-pulse-settings-hidden");
+        bar.classList.add("c7-pulse-settings-inside");
+      } else {
+        bar.classList.add("c7-pulse-settings-hidden");
+        bar.classList.remove("c7-pulse-settings-inside");
       }
-      return host;
     }
 
-    window.goHome = function () {
-      var bar = captureWorldBar();
-      if (bar && bar.parentElement && bar.parentElement.id === "activeScreen") {
-        bar.classList.remove("c7-in-pulse");
-        document.body.appendChild(bar);
-      }
-      var host = document.getElementById("activeScreen");
-      if (host) {
-        host.classList.remove("active");
-        host.innerHTML = "";
-        host.style.display = "none";
-      }
-      document.body.classList.remove("c7-screen-open", "c7-in-screen", "c7-has-active");
-      var grid = document.getElementById("launcherGrid");
-      if (grid) grid.style.display = "";
-      var hb = document.getElementById("homeBanner");
-      if (hb) hb.style.display = "";
-      var hs = document.getElementById("homeScreen");
-      if (hs) hs.style.display = "";
+    var origRender = window.renderPulseConsole;
+    window.renderPulseConsole = function () {
+      var res = typeof origRender === "function" ? origRender.apply(this, arguments) : undefined;
+      setTimeout(placeWorldBar, 20);
+      return res;
     };
 
-    window.openScreen = function (screenKey) {
-      if (screenKey === "home") {
-        window.goHome();
-        return;
-      }
-      if (typeof pauseInactiveStreams === "function") {
-        try { pauseInactiveStreams(screenKey); } catch (e) {}
-      }
-      if (screenKey === "admin" && typeof checkAdminPin === "function" && !checkAdminPin()) {
-        return;
-      }
-
-      var bar = captureWorldBar();
-      if (bar && bar.parentElement && bar.parentElement.id === "activeScreen") {
-        bar.classList.remove("c7-in-pulse");
-        document.body.appendChild(bar);
-      }
-
-      var registry = (typeof SCREENS !== "undefined" && SCREENS) ? SCREENS : {};
-      var def = registry[screenKey];
-      if (!def && screenKey === "pulse") {
-        def = {
-          title: "ZorMeLo Pulse",
-          html: '<div id="pulseList"></div>'
-        };
-      }
-      if (!def) {
-        def = {
-          title: String(screenKey || "Module").toUpperCase(),
-          html: '<div id="screenBody"></div>'
-        };
-      }
-
-      var host = ensureActiveHost();
-      document.body.classList.add("c7-screen-open", "c7-in-screen", "c7-has-active");
-      host.classList.add("active");
-      host.innerHTML =
-        '<div class="screen-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
-        '<strong>' + (def.title || String(screenKey).toUpperCase()) + '</strong>' +
-        '<button type="button" class="pill" style="flex:0 0 auto;padding:6px 12px;" onclick="window.goHome()">Back</button>' +
-        '</div>' +
-        (def.html || "");
-
-      if (screenKey === "pulse") {
-        var pl = document.getElementById("pulseList");
-        if (!pl) {
-          pl = document.createElement("div");
-          pl.id = "pulseList";
-          host.appendChild(pl);
-        }
-        if (bar) {
-          bar.classList.add("c7-in-pulse");
-          host.insertBefore(bar, pl);
-        }
-        if (typeof window.renderPulseConsole === "function") {
-          try { window.renderPulseConsole(); } catch (err) {
-            pl.innerHTML = '<div style="padding:10px;color:#fca5a5;">Pulse error: ' + err.message + '</div>';
-          }
-        }
-        if (!pl.children.length && !pl.textContent.trim()) {
-          pl.innerHTML =
-            '<div style="padding:12px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#e2e8f0;">' +
-            '<div style="font-weight:700;margin-bottom:6px;">ZorMeLo Pulse Ready</div>' +
-            '<div style="font-size:12px;opacity:0.85;">Global region and language controls are active above.</div>' +
-            '</div>';
-        }
-      } else if (screenKey === "softwords") {
-        if (typeof window.renderSoftwordsConsole === "function") window.renderSoftwordsConsole();
-        else if (typeof window.renderSoftwords === "function") window.renderSoftwords();
-      } else if (screenKey === "tvradio" && typeof window.openTvRadioOnly === "function") {
-        window.openTvRadioOnly();
-      } else if (screenKey === "tube") {
-        if (typeof window.openTubeOnly === "function") window.openTubeOnly();
-        else if (typeof window.renderTubeConsole === "function") window.renderTubeConsole();
-      } else if (screenKey === "zums" && typeof window.openZumsOnly === "function") {
-        window.openZumsOnly();
-      } else if (screenKey === "admin" && typeof window.renderAdminCores === "function") {
-        window.renderAdminCores();
-      }
-
-      window.scrollTo({ top: 0, behavior: "instant" });
-    };
-
-    document.addEventListener("DOMContentLoaded", captureWorldBar);
-    window.addEventListener("load", captureWorldBar);
-    setTimeout(captureWorldBar, 200);
+    document.addEventListener("DOMContentLoaded", placeWorldBar);
+    window.addEventListener("load", placeWorldBar);
+    setTimeout(placeWorldBar, 250);
   })();
 </script>
 
