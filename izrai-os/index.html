@@ -10066,7 +10066,7 @@ window.ZML_CODATA_2022 = Object.freeze({
       var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
       if (host) {
         if (typeof window.SCREENS.tvradio.html === "string" && window.SCREENS.tvradio.html.trim()) {
-          host.innerHTML = window.SCREENS.tvradio.html;
+          /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
         }
         host.style.display = "block";
         host.style.visibility = "visible";
@@ -10115,7 +10115,7 @@ window.ZML_CODATA_2022 = Object.freeze({
         typeof window.SCREENS.studio.html === "string" &&
         window.SCREENS.studio.html.trim()
       ) {
-        host.innerHTML = window.SCREENS.studio.html;
+        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
       }
       host.style.display = "block";
       host.style.visibility = "visible";
@@ -10176,7 +10176,7 @@ window.ZML_CODATA_2022 = Object.freeze({
         typeof window.SCREENS.streamtalk.html === "string" &&
         window.SCREENS.streamtalk.html.trim()
       ) {
-        host.innerHTML = window.SCREENS.streamtalk.html;
+        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
       }
       host.style.display = "block";
       host.style.visibility = "visible";
@@ -10232,7 +10232,7 @@ window.ZML_CODATA_2022 = Object.freeze({
         typeof window.SCREENS.direct.html === "string" &&
         window.SCREENS.direct.html.trim()
       ) {
-        host.innerHTML = window.SCREENS.direct.html;
+        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
       }
       var node = host;
       while (node && node !== document.body) {
