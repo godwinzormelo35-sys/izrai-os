@@ -68,7 +68,7 @@
     bar.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:#041318;border:1px solid #0284c7;border-radius:8px;padding:6px 9px;margin:6px auto;max-width:760px;font-family:sans-serif;color:#f8fafc;">' +
         '<div style="font-size:10px;font-weight:800;color:#38bdf8;">' +
-          '🌐 WORLDWIDE NODE: <span style="color:#34d399;">' + info.tz + ' (' + localTime + ')</span> • Dial: <span style="color:#eab308;">' + info.code + '</span> • HQ: Accra, Ghana' +
+          '🌐 WORLDWIDE NODE: <span style="color:#34d399;">' + info.tz + ' (' + localTime + ')</span> • HQ: Accra, Ghana' +
         '</div>' +
         '<div style="display:flex;gap:5px;align-items:center;">' +
           '<select onchange="window.zmlSetWorldRegion(this.value)" style="padding:4px 6px;border-radius:5px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:10px;font-weight:700;">' +

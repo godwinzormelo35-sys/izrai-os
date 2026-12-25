@@ -9138,7 +9138,7 @@ setInterval(function(){
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
 <script src="core7_launch_poster.js?v=1798184934"></script>
 <script type="module" src="core7_p2p_mesh.js?v=1797886405"></script>
-<script src="core7_global_world_mode.js?v=1797886405"></script>
+<script src="core7_global_world_mode.js?v=1798189533"></script>
 <script src="core7_monetize.js?v=1797886405"></script>
 <script src="core7_free_install.js?v=1798184981"></script>
 <script src="core7_music_instruments_synth.js?v=1797886405"></script>
@@ -11138,6 +11138,58 @@ window.ZML_CODATA_2022 = Object.freeze({
     pointer-events: auto !important;
   }
 </style>
+
+
+<script id="c7-pulse-only-contacts">
+  (function () {
+    function isPulseViewOpen() {
+      if (document.getElementById("zmlPulseCallPhone") || document.getElementById("pulseList")) {
+        return true;
+      }
+      var active = document.getElementById("activeScreen");
+      return !!(
+        document.body.classList.contains("c7-in-screen") &&
+        active &&
+        /pulse/i.test(active.textContent || "")
+      );
+    }
+
+    function scopeContactsAndDialToPulse() {
+      var inPulse = isPulseViewOpen();
+
+      // Hide Pulse contact search/add/dial controls outside Pulse
+      ["zmlFriendSearchInput", "zmlAddFriendPhone", "zmlDialNumberInput"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var wrap = el.closest("div") || el;
+        wrap.style.setProperty("display", inPulse ? "" : "none", inPulse ? "" : "important");
+      });
+
+      // Show active Dial code pill inside Pulse right above #zmlPulseCallPhone
+      var callInput = document.getElementById("zmlPulseCallPhone");
+      if (!callInput || !callInput.parentElement) return;
+      var host = callInput.parentElement.parentElement || callInput.parentElement;
+      var badge = document.getElementById("zmlPulseDialBadge");
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "zmlPulseDialBadge";
+        badge.style.cssText =
+          "font-size:11px;font-weight:700;color:#eab308;margin-bottom:6px;";
+        host.insertBefore(badge, callInput.parentElement);
+      }
+      var code = window.zmlActiveDialCode || "+233";
+      badge.textContent = "Pulse Dial Node: " + code + " • Contacts scoped to Pulse";
+    }
+
+    document.addEventListener("click", function () {
+      setTimeout(scopeContactsAndDialToPulse, 60);
+      setTimeout(scopeContactsAndDialToPulse, 300);
+    }, true);
+    document.addEventListener("DOMContentLoaded", scopeContactsAndDialToPulse);
+    window.addEventListener("load", scopeContactsAndDialToPulse);
+    setTimeout(scopeContactsAndDialToPulse, 250);
+  })();
+</script>
 
 </body></html>
 
