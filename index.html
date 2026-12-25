@@ -10850,5 +10850,41 @@ window.ZML_CODATA_2022 = Object.freeze({
   })();
 </script>
 
-</body></html>
+<script id="single-home-and-back-fix">
+(function(){
+  if ('serviceWorker' in navigator && sessionStorage.getItem('zml_sw_v2') !== '1') {
+    sessionStorage.setItem('zml_sw_v2', '1');
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      regs.forEach(function(r){ r.unregister(); });
+    });
+    if (window.caches && caches.keys) {
+      caches.keys().then(function(keys){
+        keys.forEach(function(k){ caches.delete(k); });
+      });
+    }
+  }
+  window.goHome = function(){
+    var holder = document.getElementById('screensHolder');
+    if (holder) {
+      Array.from(holder.children).forEach(function(el){
+        el.classList.remove('active');
+        el.style.display = 'none';
+      });
+      holder.style.display = 'none';
+    }
+    ['pulseScreen', 'pulseModal', 'activeScreen'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('active');
+        el.style.display = 'none';
+      }
+    });
+    var lg = document.getElementById('launcherGrid');
+    if (lg) lg.style.display = '';
+    var hb = document.getElementById('homeBanner');
+    if (hb) hb.style.display = '';
+    window.scrollTo(0, 0);
+  };
+})();
+</script></body></html>
 
