@@ -1,1 +1,1 @@
-window.renderSoftwords=window.renderSoftwords||function(){var s=document.getElementById("activeScreen");if(s){s.classList.add("active");s.style.display="block";}};
+window.renderSoftwords=window.renderSoftwords||function(){var s=document.getElementById("screen-softwords");if(s){s.classList.add("active");s.style.display="block";}};
