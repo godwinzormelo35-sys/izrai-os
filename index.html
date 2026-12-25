@@ -767,6 +767,9 @@ window.addEventListener('unhandledrejection', function(ev) {
     }
 
     document.documentElement.dataset.core7View = "home";
+    var _mTop = document.getElementById("c7CleanHomeMount");
+    var _lgTop = document.getElementById("launcherGrid");
+    if (_mTop && _lgTop && _lgTop.parentNode && _mTop.nextElementSibling !== _lgTop) { _lgTop.parentNode.insertBefore(_mTop, _lgTop); }
 
     // Hide all old stacked Poster / MoMo / Pro / Free Install buttons outside #c7CleanHomeMount
     for (const btn of document.querySelectorAll("button, a, div[role='button']")) {
