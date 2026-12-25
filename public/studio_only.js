@@ -1,4 +1,5 @@
-function openStudioOnly() {
+/* Extracted from 24d9f03:index.html (10152..10193) */
+  function openStudioOnly() {
     document.documentElement.setAttribute("data-core7-view", "studio");
     var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
     if (host) {
@@ -40,3 +41,6 @@ function openStudioOnly() {
       }
     }
   }
+
+window.openStudioOnly = openStudioOnly;
+window.openZmStudio = openStudioOnly;

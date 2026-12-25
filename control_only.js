@@ -1,4 +1,5 @@
-function openControlStationOnly(keyHint) {
+/* Extracted from 24d9f03:index.html (10315..10358) */
+  function openControlStationOnly(keyHint) {
     var key = keyHint || "controlstation";
     document.documentElement.setAttribute("data-core7-view", key);
     var hs = document.getElementById("homeScreen");
@@ -42,3 +43,5 @@ function openControlStationOnly(keyHint) {
       }
     }
   }
+
+window.openControlStationOnly = openControlStationOnly;
