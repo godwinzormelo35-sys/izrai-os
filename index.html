@@ -11200,18 +11200,62 @@ window.ZML_CODATA_2022 = Object.freeze({
 </style>
 
 
+
 <style id="c7-top-selects-full">
   body:not(.c7-in-screen) .c7-pulse-node-only {
     display: none !important;
   }
-  select[onchange*="zmlSetWorldRegion"],
-  select[onchange*="zmlSetWorldLang"] {
-    flex: 1 1 100% !important;
+  .c7-compact-select-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
     width: 100% !important;
     max-width: 100% !important;
-    margin-left: 0 !important;
+    padding: 6px 8px !important;
+    box-sizing: border-box !important;
+    justify-content: stretch !important;
+    align-items: center !important;
+  }
+  .c7-compact-select-bar > div,
+  .c7-compact-select-bar > span:not(.c7-pulse-node-only) {
+    display: contents !important;
+  }
+  .c7-compact-select-bar select {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    box-sizing: border-box !important;
   }
 </style>
+<script id="c7-top-selects-layout">
+  (function () {
+    function layoutTopSelects() {
+      var region = document.querySelector('select[onchange*="zmlSetWorldRegion"]');
+      var lang = document.querySelector('select[onchange*="zmlSetWorldLang"]');
+      if (!region || !lang) return;
+
+      var bar = region.parentElement;
+      while (bar && bar !== document.body && !bar.contains(lang)) {
+        bar = bar.parentElement;
+      }
+      if (!bar || bar === document.body) return;
+
+      bar.classList.add("c7-compact-select-bar");
+      bar.appendChild(region);
+      bar.appendChild(lang);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", layoutTopSelects);
+    } else {
+      layoutTopSelects();
+    }
+    window.addEventListener("load", layoutTopSelects);
+    setTimeout(layoutTopSelects, 250);
+  })();
+</script>
 
 </body></html>
 
