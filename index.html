@@ -11023,134 +11023,6 @@ window.ZML_CODATA_2022 = Object.freeze({
 </script>
 
 
-<style id="c7-admin-only-css">
-  .c7-moved-into-admin {
-    display: inline-flex !important;
-    width: 100% !important;
-    justify-content: center !important;
-    align-items: center !important;
-    margin-top: 10px !important;
-    pointer-events: auto !important;
-  }
-  body:not(.c7-is-admin) .c7-admin-only-el {
-    display: none !important;
-    pointer-events: none !important;
-  }
-</style>
-<script id="c7-admin-only-guard">
-  (function () {
-    function norm(el) {
-      return (el.textContent || "")
-        .replace(/[^a-zA-Z0-9 /–-]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
-    }
-
-    function findC17Button() {
-      return Array.from(document.querySelectorAll("button, a, [role='button']")).find(function (el) {
-        return /^c1\s*[–-]\s*7$/.test(norm(el));
-      });
-    }
-
-    function findAdminContainer() {
-      var candidates = Array.from(document.querySelectorAll("div, section, dialog, aside"));
-      return candidates.find(function (el) {
-        if (el.id === "activeScreen" || el.id === "homeScreen" || el.id === "c7CleanHomeMount") return false;
-        if (el.children.length === 0 || el.children.length > 20) return false;
-        var txt = (el.textContent || "");
-        if (txt.indexOf("7-Stage Cache Engine") !== -1) return false;
-        var hasAdminHeading = /\badmin\b/i.test(txt) && /(panel|console|control|dashboard|mode|settings|access|security|system)/i.test(txt);
-        return hasAdminHeading && txt.length < 1800;
-      });
-    }
-
-    function detectAdminActive() {
-      if (document.body.classList.contains("admin") ||
-          document.body.classList.contains("is-admin") ||
-          document.body.dataset.role === "admin" ||
-          document.body.dataset.mode === "admin") {
-        return true;
-      }
-      var stored = (
-        localStorage.getItem("role") ||
-        localStorage.getItem("userRole") ||
-        localStorage.getItem("c7_role") ||
-        localStorage.getItem("core7_admin") ||
-        ""
-      ).toLowerCase();
-      if (stored === "admin" || stored === "true" || stored === "1") {
-        return true;
-      }
-      var adminBtn = Array.from(document.querySelectorAll("button, a, [role='button']")).find(function (el) {
-        return norm(el) === "admin";
-      });
-      if (adminBtn && (
-        adminBtn.classList.contains("active") ||
-        adminBtn.classList.contains("is-active") ||
-        adminBtn.getAttribute("aria-pressed") === "true"
-      )) {
-        return true;
-      }
-      return !!findAdminContainer();
-    }
-
-    function placeInsideAdmin() {
-      var isAdmin = detectAdminActive();
-      document.body.classList.toggle("c7-is-admin", isAdmin);
-
-      var c17Btn = findC17Button();
-      var adminBox = findAdminContainer();
-
-      if (c17Btn && adminBox) {
-        if (!adminBox.contains(c17Btn)) {
-          adminBox.appendChild(c17Btn);
-        }
-        c17Btn.classList.remove("c7-admin-only-el");
-        c17Btn.classList.add("c7-moved-into-admin");
-        c17Btn.setAttribute("aria-hidden", "false");
-        c17Btn.tabIndex = 0;
-      } else if (c17Btn) {
-        c17Btn.classList.add("c7-admin-only-el");
-        c17Btn.classList.remove("c7-moved-into-admin");
-        c17Btn.setAttribute("aria-hidden", "true");
-        c17Btn.tabIndex = -1;
-      }
-
-      document.querySelectorAll("div, section, dialog").forEach(function (el) {
-        if (el.children.length > 0 && el.children.length <= 12) {
-          var txt = (el.textContent || "");
-          if (txt.indexOf("7-Stage Cache Engine") !== -1 && txt.indexOf("Save to Selected Stage") !== -1) {
-            el.classList.toggle("c7-admin-only-el", !isAdmin);
-          }
-        }
-      });
-    }
-
-    document.addEventListener("click", function (ev) {
-      var target = ev.target.closest("button, a, [role='button']");
-      if (!target) return;
-      if (/^c1\s*[–-]\s*7$/.test(norm(target)) && !detectAdminActive() && !findAdminContainer()) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        ev.stopImmediatePropagation();
-      }
-      if (norm(target) === "admin") {
-        setTimeout(placeInsideAdmin, 80);
-        setTimeout(placeInsideAdmin, 300);
-      }
-    }, true);
-
-    var obs = new MutationObserver(placeInsideAdmin);
-    obs.observe(document.documentElement, { childList: true, subtree: false });
-    document.addEventListener("DOMContentLoaded", placeInsideAdmin);
-    window.addEventListener("load", placeInsideAdmin);
-    placeInsideAdmin();
-  })();
-</script>
-
-
-
 <script id="c7-fast-boot">
   (function () {
     function dismissSplash() {
@@ -11172,6 +11044,53 @@ window.ZML_CODATA_2022 = Object.freeze({
       setTimeout(dismissSplash, 150);
     }
     setTimeout(dismissSplash, 500);
+  })();
+</script>
+
+
+<style id="c7-admin-only-css">
+  body:not(.c7-admin-unlocked) .c7-c17-locked {
+    display: none !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="c7-admin-only-guard">
+  (function () {
+    function norm(el) {
+      return (el.textContent || "")
+        .replace(/[^a-zA-Z0-9 /–-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function applyLock() {
+      var unlocked = sessionStorage.getItem("c7_admin_unlocked") === "1";
+      document.body.classList.toggle("c7-admin-unlocked", unlocked);
+
+      document.querySelectorAll("button, a, [role='button']").forEach(function (el) {
+        if (/^c1\s*[–-]\s*7$/.test(norm(el))) {
+          el.classList.add("c7-c17-locked");
+        }
+      });
+    }
+
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button, a, [role='button']");
+      if (!btn) return;
+      if (norm(btn) === "admin") {
+        var next = sessionStorage.getItem("c7_admin_unlocked") === "1" ? "0" : "1";
+        sessionStorage.setItem("c7_admin_unlocked", next);
+        setTimeout(applyLock, 30);
+      }
+    }, true);
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyLock);
+    } else {
+      applyLock();
+    }
+    setTimeout(applyLock, 300);
   })();
 </script>
 
