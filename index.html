@@ -10932,7 +10932,7 @@ window.ZML_CODATA_2022 = Object.freeze({
     }
 
     var obs = new MutationObserver(refresh);
-    obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    obs.observe(document.documentElement, { childList: true, subtree: false });
     document.addEventListener("DOMContentLoaded", refresh);
     refresh();
   })();
@@ -11142,10 +11142,39 @@ window.ZML_CODATA_2022 = Object.freeze({
     }, true);
 
     var obs = new MutationObserver(placeInsideAdmin);
-    obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    obs.observe(document.documentElement, { childList: true, subtree: false });
     document.addEventListener("DOMContentLoaded", placeInsideAdmin);
     window.addEventListener("load", placeInsideAdmin);
     placeInsideAdmin();
+  })();
+</script>
+
+
+<script id="c7-fast-boot">
+  (function () {
+    function dismissSplash() {
+      var candidates = document.querySelectorAll(
+        '[id*="splash" i], [class*="splash" i], [id*="preload" i], [class*="preload" i], [id*="boot" i]'
+      );
+      candidates.forEach(function (el) {
+        if (el.id === "homeScreen" || el.id === "activeScreen" || el.id === "c7CleanHomeMount") return;
+        el.style.setProperty("pointer-events", "none", "important");
+        el.style.setProperty("opacity", "0", "important");
+        el.style.setProperty("transition", "opacity 0.18s ease", "important");
+        setTimeout(function () {
+          el.style.setProperty("display", "none", "important");
+        }, 200);
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(dismissSplash, 250);
+      });
+    } else {
+      setTimeout(dismissSplash, 250);
+    }
+    setTimeout(dismissSplash, 800);
   })();
 </script>
 
