@@ -10875,6 +10875,34 @@ window.ZML_CODATA_2022 = Object.freeze({
     -webkit-overflow-scrolling: touch;
   }
   .c7-pill-scroll > * { flex: 0 0 auto !important; }
+
+  /* Prevent top header pill bar overlap and right-edge clipping */
+  header,
+  .c7-pill-scroll {
+    box-sizing: border-box !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+  }
+  .c7-pill-scroll {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 4px 12px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .c7-pill-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .c7-pill-scroll > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    position: relative !important;
+  }
+
 </style>
 <script>
   (function () {
