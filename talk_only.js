@@ -228,7 +228,7 @@
   }
 
   window.renderTalkConsole = function () {
-    const scr = document.getElementById('activeScreen');
+    const scr = document.(document.querySelector('#screensHolder > div:last-child')||document.getElementById('screensHolder'));
     if (!scr) return;
     const list = getFilteredStreams();
     const cur = list[currentIdx] || { id: 0, feed: activeFeed, creator: '@creator', title: 'Standby Stage', sub: '0B Disk RAM', src: '', likes: 0, liked: false, comments: [] };

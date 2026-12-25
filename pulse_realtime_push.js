@@ -200,7 +200,7 @@
 (function () {
   function mountPulseBridgeUI() {
     var view = (document.documentElement.getAttribute("data-core7-view") || "").toLowerCase();
-    var host = document.getElementById("activeScreen");
+    var host = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if (view !== "pulse" || !host || document.getElementById("pulseBridgePanel")) return;
 
     var savedPrimary = "";

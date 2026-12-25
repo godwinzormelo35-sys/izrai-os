@@ -17,7 +17,7 @@
   const kBurstVault = [];  // Strict K = 10 zero-disk RAM ring buffer
 
   function getVid() {
-    const scr = document.getElementById('activeScreen');
+    const scr = document.(document.querySelector('#screensHolder > div:last-child')||document.getElementById('screensHolder'));
     return scr ? scr.querySelector('#lensLiveVideo') : null;
   }
 
@@ -297,7 +297,7 @@
   }
 
   window.renderLensConsole = function () {
-    const scr = document.getElementById('activeScreen');
+    const scr = document.(document.querySelector('#screensHolder > div:last-child')||document.getElementById('screensHolder'));
     if (!scr) return;
     scr.innerHTML = `
       <div style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">

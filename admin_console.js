@@ -105,7 +105,7 @@
   }
 
   window.renderCleanAdminConsole = function () {
-    const screen = document.getElementById('activeScreen');
+    const screen = document.(document.querySelector('#screensHolder > div:last-child')||document.getElementById('screensHolder'));
     if (!screen) return;
     const isAdminView = screen.dataset.zmlClean === '1' || screen.innerText.includes('Admin Master Control Console');
     if (!isAdminView) return;
@@ -175,7 +175,7 @@
   };
 
   const obs = new MutationObserver(() => {
-    const screen = document.getElementById('activeScreen');
+    const screen = document.(document.querySelector('#screensHolder > div:last-child')||document.getElementById('screensHolder'));
     if (screen && screen.dataset.zmlClean !== '1' && screen.innerText.includes('Admin Master Control Console')) {
       window.renderCleanAdminConsole();
     }

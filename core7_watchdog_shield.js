@@ -45,12 +45,12 @@
   }
 
   function healDomIntegrity() {
-    if (!document.getElementById("activeScreen") && document.body) {
+    if (!document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder")) && document.body) {
       var scr = document.createElement("div");
-      scr.id = "activeScreen";
+      scr.id = "screensHolder";
       scr.style.display = "none";
       document.body.insertBefore(scr, document.body.firstChild);
-      recordHeal("DOM_MOUNT", "Reconstructed missing #activeScreen container");
+      recordHeal("DOM_MOUNT", "Reconstructed missing #screensHolder > div:last-child container");
     }
   }
 

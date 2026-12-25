@@ -273,7 +273,7 @@
   }
 
   window.renderWorldConsole = function () {
-    const scr = document.getElementById('activeScreen');
+    const scr = document.(document.querySelector('#screensHolder > div:last-child')||document.getElementById('screensHolder'));
     if (!scr) return;
     scr.innerHTML = `
       <div style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">

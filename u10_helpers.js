@@ -1,6 +1,6 @@
 (function () {
   function getBox() {
-    return Array.from(document.querySelectorAll("#activeScreen div")).find(d => d.textContent && (d.textContent.includes("1. Filter & Scope") || d.textContent.includes("Ready for 10-Point"))) || document.getElementById("u10OutputBox");
+    return Array.from(document.querySelectorAll("#screensHolder > div:last-child div")).find(d => d.textContent && (d.textContent.includes("1. Filter & Scope") || d.textContent.includes("Ready for 10-Point"))) || document.getElementById("u10OutputBox");
   }
   window.ZAI_ACTIVE_DOMAIN = "All Domains";
   let activeStemSubj = "", stemAnimId = null, stemPhase = 0;
@@ -22,7 +22,7 @@
       window.ZAI_ACTIVE_DOMAIN = "All Sciences";
       if (canvasWrap) canvasWrap.style.display = "block";
       startStemLoop();
-      const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+      const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
       if (inp && STEM_PRESETS[subj]) inp.value = `[ADVANCED ${subj.toUpperCase()}] ` + STEM_PRESETS[subj];
       if (typeof window.u10Execute === "function") window.u10Execute();
     } else {
@@ -46,7 +46,7 @@
   };
 
   window.u10SendToSoftwords = function () {
-    const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+    const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
     const q = (inp && inp.value ? inp.value : "U10 Canonical Synthesis").trim();
     const b = getBox();
     const body = b ? b.innerText : "10-Point Structured Synthesis (1 ... 10)";
@@ -60,7 +60,7 @@
   };
 
   window.u10Export = function (fmt) {
-    const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+    const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
     const q = (inp && inp.value ? inp.value : "ZorMeLo_Report").trim();
     const b = getBox();
     const body = b ? b.innerText : "10-Point Structured Synthesis";
@@ -80,7 +80,7 @@
     if (!SR) { alert("Voice input not supported in this browser."); return; }
     const r = new SR(); r.lang = "en-GH";
     r.onresult = e => {
-      const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+      const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
       if (inp) inp.value = e.results[0][0].transcript.trim();
       if (typeof window.u10Execute === "function") window.u10Execute();
     };
@@ -96,7 +96,7 @@
   };
 
   window.u10Clear = function () {
-    const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+    const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
     if (inp) inp.value = "";
     const b = getBox();
     if (b) b.textContent = "Ready for 10-Point Structured Synthesis (1 ... 10).";
@@ -124,7 +124,7 @@
   }
 
   setInterval(function () {
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if (!scr || !scr.textContent.includes("ZorMeLo Search")) return;
 
     // Hide cluttered button rows (Voice, Read Aloud, Clear, HTML, Word, JSON) cleanly
@@ -193,7 +193,7 @@
       if (k === "zums") {
         origOpenZums.call(this, "search");
         setTimeout(() => {
-          const h = document.querySelector("#activeScreen b, #activeScreen h2, #activeScreen h3");
+          const h = document.querySelector("#screensHolder > div:last-child b, #screensHolder > div:last-child h2, #screensHolder > div:last-child h3");
           if (h && !h.textContent.includes("ZUMS")) h.textContent = "ZUMS • ZorMeLo Search (K=10)";
         }, 60);
         return;
@@ -203,7 +203,7 @@
   }
 
   setInterval(function () {
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if (!scr || !scr.textContent.includes("ZorMeLo Search")) return;
     if (!document.getElementById("zmlZumsBanner")) {
       const topBar = document.getElementById("zmlCleanDropdownBar");
@@ -224,7 +224,7 @@
       if (k === "zums" || k === "zai") {
         prevOpenUnified.call(this, "search");
         setTimeout(() => {
-          const h = document.querySelector("#activeScreen b, #activeScreen h2, #activeScreen h3");
+          const h = document.querySelector("#screensHolder > div:last-child b, #screensHolder > div:last-child h2, #screensHolder > div:last-child h3");
           if (h) h.textContent = "ZAi UNIVERSAL • ZUMS (K=10)";
         }, 60);
         return;
@@ -239,8 +239,8 @@
 
   // 1. Trigger Run U10 immediately when pressing Enter on mobile keyboard
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && e.target && e.target.closest("#activeScreen")) {
-      const scr = document.getElementById("activeScreen");
+    if (e.key === "Enter" && e.target && e.target.closest("#screensHolder > div:last-child")) {
+      const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
       if (scr && scr.textContent.includes("ZorMeLo Search")) {
         e.preventDefault();
         if (typeof window.u10Execute === "function") window.u10Execute();
@@ -252,7 +252,7 @@
   const origExec = window.u10Execute;
   if (typeof origExec === "function") {
     window.u10Execute = async function () {
-      const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+      const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
       const q = (inp && inp.value ? inp.value : "").trim();
       if (q && !ramSearchHistory.includes(q)) {
         ramSearchHistory.unshift(q);
@@ -261,7 +261,7 @@
       await origExec.apply(this, arguments);
 
       // Enhance 1-10 text block into scannable cards with bold titles
-      const outBox = Array.from(document.querySelectorAll("#activeScreen div")).find(d => d.textContent && d.textContent.includes("1. Filter & Scope"));
+      const outBox = Array.from(document.querySelectorAll("#screensHolder > div:last-child div")).find(d => d.textContent && d.textContent.includes("1. Filter & Scope"));
       if (outBox) {
         const textDiv = Array.from(outBox.querySelectorAll("div")).find(d => d.style && d.style.whiteSpace === "pre-wrap");
         if (textDiv) {
@@ -299,7 +299,7 @@
     if (sel.value && sel.value.startsWith("HIST:")) {
       const q = sel.value.slice(5);
       sel.selectedIndex = 0;
-      const inp = document.querySelector("#activeScreen input, #zmlSearchQueryIn");
+      const inp = document.querySelector("#screensHolder > div:last-child input, #zmlSearchQueryIn");
       if (inp) inp.value = q;
       if (typeof window.u10Execute === "function") window.u10Execute();
       return;
@@ -359,7 +359,7 @@
   if (typeof prevExec === "function") {
     window.u10Execute = async function () {
       await prevExec.apply(this, arguments);
-      const outBox = Array.from(document.querySelectorAll("#activeScreen div")).find(d => d.textContent && d.textContent.includes("1. Filter & Scope"));
+      const outBox = Array.from(document.querySelectorAll("#screensHolder > div:last-child div")).find(d => d.textContent && d.textContent.includes("1. Filter & Scope"));
       if (outBox && zumsAnnounceOn) {
         window.zmlSpeakZums("ZUMS Synthesis Complete. " + outBox.innerText.replace(/\s+/g, " "));
       }
@@ -374,7 +374,7 @@
 
   // Mount Live Discovery Ticker + Announce Toggle inside ZUMS banner & hide duplicate button rows
   setInterval(function () {
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if (!scr || !scr.textContent.includes("ZorMeLo Search")) return;
 
     // Aggressively hide the 6 redundant buttons so the 2-dropdown bar stays clean

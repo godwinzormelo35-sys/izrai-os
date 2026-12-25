@@ -76,7 +76,7 @@
     if (tier === "VIP" && typeof window.zmlSearchCheckout === "function") window.zmlSearchCheckout("VIP");
   };
   window.renderZumsStandalone = function () {
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if (!scr) return;
     scr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><b style="font-size:15px;color:#fbbf24;">⚡ ZorMeLo Universal Mass Spectrometer (ZUMS)</b><div style="font-size:9.5px;color:#38bdf8;">By Inventor: Engineer Godwin Zormelo • 🇬🇭 Accra, Republic of Ghana • Dec 24, 2026 • K=10</div></div><button type="button" onclick="if(window.goHome)window.goHome();else location.reload();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;">◀ Back</button></div>
       <div style="background:#090d16;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:11px;font-weight:900;color:#38bdf8;">🌍 GUIDED VOICE TOURS</span><select id="zumsTourSelect" style="background:#020617;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;"><option value="VOLTA">🇬🇭 Volta Basin &amp; Accra</option><option value="COSMOS">🚀 Deep Cosmos &amp; Exoplanets</option><option value="ENERGY">⚡ Clean Energy &amp; Minerals</option></select></div><div id="zumsTourDisplay" style="font-size:11px;color:#e2e8f0;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;">Choose a tour route and tap Free ($0) or VIP ($5 / GHS 50).</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><button type="button" onclick="window.zmlStartUniverseTour('FREE')" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">🎧 Free Voice Tour ($0)</button><button type="button" onclick="window.zmlStartUniverseTour('VIP')" style="background:#eab308;color:#0f172a;border:none;border-radius:8px;padding:8px;font-size:10.5px;font-weight:900;">👑 VIP Tour ($5 / GHS 50)</button></div></div>
@@ -105,7 +105,7 @@
   }, 500);
 
   setInterval(function () {
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if (!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsLaunchProclamation")) return;
     const ban = document.createElement("div");
     ban.id = "zumsLaunchProclamation";
@@ -190,7 +190,7 @@
   if (typeof origRenderZums === "function") {
     window.renderZumsStandalone = function () {
       origRenderZums.apply(this, arguments);
-      const scr = document.getElementById("activeScreen");
+      const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
       if (!scr || document.getElementById("zumsResultsPanel")) return;
       const panel = document.createElement("div");
       panel.id = "zumsResultsPanel";
@@ -251,7 +251,7 @@
   if (typeof prevRender === "function") {
     window.renderZumsStandalone = function () {
       prevRender.apply(this, arguments);
-      const scr = document.getElementById("activeScreen"), resPanel = document.getElementById("zumsResultsPanel");
+      const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder")), resPanel = document.getElementById("zumsResultsPanel");
       if (!scr || document.getElementById("zumsAutoResearchBox")) return;
       const box = document.createElement("div");
       box.id = "zumsAutoResearchBox";
@@ -473,7 +473,7 @@
           e.preventDefault();
           e.stopPropagation();
           const home = document.getElementById("homeScreen");
-          const act = document.getElementById("activeScreen");
+          const act = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
           if (home) home.style.display = "none";
           if (act) act.style.display = "block";
           if (typeof window.renderSoftwordsConsole === "function") window.renderSoftwordsConsole();
@@ -493,7 +493,7 @@
     card.id = "zmlCore7ZumsCard";
     card.onclick = function () {
       const home = document.getElementById("homeScreen");
-      const act = document.getElementById("activeScreen");
+      const act = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
       if (home) home.style.display = "none";
       if (act) {
         act.style.display = "block";
@@ -543,7 +543,7 @@
     if(zCards.length > 1) zCards.slice(1).forEach(el=>el.remove());
 
     // 2. Inject Live m/z Mass Spectrometer Telemetry Box inside ZUMS screen
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if(scr && scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") && !document.getElementById("zumsMzBox")){
       const box = document.createElement("div");
       box.id = "zumsMzBox";
@@ -628,7 +628,7 @@
       st.textContent = `@keyframes zmlBluePulse{0%,100%{transform:scale(1);box-shadow:0 0 6px #38bdf8;}50%{transform:scale(1.06);box-shadow:0 0 16px #38bdf8,0 0 24px #0284c7;}} .zml-pulse-blue{animation:zmlBluePulse 1.4s infinite ease-in-out;}`;
       document.head.appendChild(st);
     }
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if(scr && scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") && !document.getElementById("zumsSpaceBox")){
       const box = document.createElement("div");
       box.id = "zumsSpaceBox";
@@ -847,7 +847,7 @@
   };
 
   setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsRadarHub")) return;
 
     const hub = document.createElement("div");
@@ -1108,7 +1108,7 @@
   };
 
   setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsMasterSgPanel")) return;
     const p = document.createElement("div");
     p.id = "zumsMasterSgPanel";
@@ -1524,7 +1524,7 @@
   };
 
   setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsScholarPavilion")) return;
     const pav = document.createElement("div");
     pav.id = "zumsScholarPavilion";
@@ -1630,7 +1630,7 @@
   };
 
   setInterval(()=>{
-    const scr = document.getElementById("activeScreen");
+    const scr = document.(document.querySelector("#screensHolder > div:last-child")||document.getElementById("screensHolder"));
     if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsK100Box")) return;
     const box = document.createElement("div");
     box.id = "zumsK100Box";
