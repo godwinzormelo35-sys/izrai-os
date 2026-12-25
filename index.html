@@ -731,7 +731,6 @@ window.addEventListener('unhandledrejection', function(ev) {
 
   const ACTIONS = [
     { icon: "📣", title: "Poster", match: "Poster" },
-    { icon: "💳", title: "MoMo / Pro", match: "MoMo / Pro" },
     { icon: "📲", title: "Free Install", match: "Free Install" },
   ];
 
@@ -1561,7 +1560,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       account: { title:'🔐 Admin Vault & Account Pots', html:'<div class="feed-item"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"><div style="background:#0b111e;padding:8px;border-radius:8px;"><span style="font-size:10px;color:#94a3b8;">GHS (Accra, GH)</span><strong style="display:block;font-size:15px;color:#10b981;" id="balGHS">₵ 2,500.00</strong></div><div style="background:#0b111e;padding:8px;border-radius:8px;"><span style="font-size:10px;color:#94a3b8;">USD (Global)</span><strong style="display:block;font-size:15px;color:#38bdf8;" id="balUSD">$ 420.00</strong></div></div><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="convertGhsUsd()">💱 Convert ₵100 → $</button><button type="button" class="btn-outline" onclick="topUpVault()">➕ Top Up</button></div></div><div class="feed-item" style="border-color:#38bdf8;"><span class="tag">ACCOUNT POTS • KEY-GATED</span><div class="row" style="margin-top:8px;"><input id="newPotName" style="margin-bottom:0;" placeholder="New pot name..." /><select id="newPotCurr" style="width:30%;margin-bottom:0;"><option value="GHS">GHS</option><option value="USD">USD</option></select><button type="button" class="btn-install" onclick="createAccountPot()">+ Create</button></div><div id="vaultPotsList" style="margin-top:6px;font-size:11px;"></div></div><div class="feed-item"><span class="tag">GMT LEDGER</span><div id="momoReceipt" style="margin-top:6px;font-size:11px;">No transactions yet.</div></div>' },
             vault: {
         title:'🔐 Sovereign Multi-Currency Vault',
-        html:'<div class="feed-item" style="border-color:#f59e0b;">' +
+        html:'<div style="margin-bottom:10px;"><button type="button" id="vaultMoMoProBtn" style="width:100%;padding:10px 12px;border-radius:10px;background:#10233a;border:1px solid #38bdf8;color:#f8fafc;font-weight:700;cursor:pointer;" onclick="if(window.startZmlCreatorTip){window.startZmlCreatorTip(this.textContent.trim());}">&#128179; MoMo / Pro</button></div><div class="feed-item" style="border-color:#f59e0b;">' +
                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag" style="background:rgba(245,158,11,0.2);color:#f59e0b;">SOVEREIGN VAULT • ISO 4217 • 0B DISK</span><button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" onclick="renderVaultPots()">🔄 Sync</button><button type="button" class="btn-install" style="padding:3px 8px;font-size:10px;" onclick="createCustomPot()">+ New Pot</button></div>' +
                '<div id="vaultBalancesBox" style="font-size:13px;font-weight:700;color:#10b981;margin-bottom:8px;">₵1,250.00 GHS • $85.00 USD • €40.00 EUR</div>' +
                '<div class="row" style="margin-bottom:6px;">' +
@@ -9183,7 +9182,7 @@ setInterval(function(){
 (function () {
   function cleanLayout() {
     var mount = document.getElementById("c7CleanHomeMount");
-    var labels = ["Poster", "MoMo / Pro", "Free Install"];
+    var labels = ["Poster", "Free Install"];
     document.querySelectorAll("button, a").forEach(function (el) {
       if (mount && mount.contains(el)) return;
       var txt = (el.textContent || "").trim();
@@ -9278,7 +9277,7 @@ setInterval(function(){
     });
 
     // 3. Keep only the first Poster, MoMo / Pro, and Free Install button; hide duplicates below ZUMS
-    ["Poster", "MoMo / Pro", "Free Install"].forEach(function (label) {
+    ["Poster", "Free Install"].forEach(function (label) {
       var norm = label.replace(/\s+/g, "");
       var seen = 0;
       document.querySelectorAll("button, a").forEach(function (el) {
