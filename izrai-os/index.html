@@ -1051,6 +1051,18 @@ window.addEventListener('unhandledrejection', function(ev) {
     border-radius: 16px !important;
   }
 </style>
+<style id="c7-active-center">
+  #activeScreen.screen { display: none; }
+  #activeScreen.screen.active {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 10px auto !important;
+    box-sizing: border-box !important;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -1182,9 +1194,9 @@ window.addEventListener('unhandledrejection', function(ev) {
 
 
     </div>
-<div id="activeScreen" class="screen"></div>
   </div>
-<div id="zmlStaticMissionCard" onclick="if(window.zmlOpenMissionRoom)window.zmlOpenMissionRoom();" style="cursor:pointer;background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1.5px solid #38bdf8;border-radius:14px;padding:14px 12px;margin:8px 0;text-align:center;box-sizing:border-box;">
+<div id="activeScreen" class="screen"></div>
+  <div id="zmlStaticMissionCard" onclick="if(window.zmlOpenMissionRoom)window.zmlOpenMissionRoom();" style="cursor:pointer;background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1.5px solid #38bdf8;border-radius:14px;padding:14px 12px;margin:8px 0;text-align:center;box-sizing:border-box;">
   <div style="font-size:24px;margin-bottom:4px;">🏛️</div>
   <div style="font-size:14px;font-weight:900;color:#38bdf8;">ZorMeLo Universal Mission Control Room</div>
   <div style="font-size:10.5px;color:#eab308;margin-top:3px;font-weight:700;">Live 60fps Canvas • All 10 Sentinels (W-01..10) • 6 International Tour Rooms • Radio Commentary • Free ($0)</div>
