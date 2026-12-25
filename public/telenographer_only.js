@@ -1,4 +1,4 @@
-window.FAULT_LOG = window.FAULT_LOG || [];
+window.FAULT_LOG = Array.isArray(window.FAULT_LOG) ? window.FAULT_LOG : [];
 /* Extracted from 24d9f03:index.html */
 var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
     var ringRAM = new Uint8Array(4096), laneLoad = [14,22,18,12,16,25,19];
@@ -63,7 +63,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       const tag = document.getElementById('autoModeTag');
       if(tag){ tag.textContent = adminOverrideBeta!==null?'[MANUAL]':(beta===1?'[AUTO:DIRECT]':(beta===0.5?'[AUTO:SAVER]':'[AUTO:OFFLINE]')); tag.style.color = beta===1?'#10b981':(beta===0.5?'#38bdf8':'#f59e0b'); }
       const fl = document.getElementById('diagFaultList');
-      if(fl){ const locked = ramApiVault.filter(function(k){return !k.active;}).map(function(k){return k.id;}); fl.innerHTML = (window.FAULT_LOG.length || locked.length) ? (window.FAULT_LOG.map(function(x){return '<div style="color:#fca5a5;">⚠️ '+x+'</div>';}).join('') + (locked.length?'<div style="color:#fcd34d;">🔒 Gated Keys: '+locked.join(', ')+'</div>':'')) : '<div style="color:#10b981;">✓ 0 FAULTS • All 7 Cores &amp; 10 Keys Nominal ('+gmtNow()+')</div>'; }
+      if(fl){ const locked = ramApiVault.filter(function(k){return !k.active;}).map(function(k){return k.id;}); fl.innerHTML = ((window.FAULT_LOG || []).length || locked.length) ? ((window.FAULT_LOG || []).map(function(x){return '<div style="color:#fca5a5;">⚠️ '+x+'</div>';}).join('') + (locked.length?'<div style="color:#fcd34d;">🔒 Gated Keys: '+locked.join(', ')+'</div>':'')) : '<div style="color:#10b981;">✓ 0 FAULTS • All 7 Cores &amp; 10 Keys Nominal ('+gmtNow()+')</div>'; }
       const eOut=document.getElementById('eGrandOut'), tOut=document.getElementById('tempOut'), gOut=document.getElementById('gammaOut'), qOut=document.getElementById('qPct'), qBar=document.getElementById('qBar');
       if(eOut) eOut.textContent = eGrand.toLocaleString('en-US', {maximumFractionDigits:1});
       if(tOut) tOut.textContent = tempC.toFixed(1) + '°C';
