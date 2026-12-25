@@ -11094,5 +11094,45 @@ window.ZML_CODATA_2022 = Object.freeze({
   })();
 </script>
 
+
+<script id="c7-overlap-scanner">
+  (function () {
+    if (!/[?&]scan=1/.test(location.search)) return;
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var els = Array.from(document.querySelectorAll("button, a, [role='button']")).filter(function (el) {
+          var r = el.getBoundingClientRect();
+          var cs = getComputedStyle(el);
+          return r.width > 4 && r.height > 4 && cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05;
+        });
+        var hits = [];
+        for (var i = 0; i < els.length; i++) {
+          var a = els[i].getBoundingClientRect();
+          for (var j = i + 1; j < els.length; j++) {
+            if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
+            var b = els[j].getBoundingClientRect();
+            var ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            var oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox > 2 && oy > 2) {
+              els[i].style.outline = "2px solid #ef4444";
+              els[j].style.outline = "2px solid #f59e0b";
+              hits.push(
+                (els[i].textContent || "").trim().slice(0, 24) +
+                " <-> " +
+                (els[j].textContent || "").trim().slice(0, 24) +
+                " (" + Math.round(ox) + "x" + Math.round(oy) + "px)"
+              );
+            }
+          }
+        }
+        var banner = document.createElement("div");
+        banner.style.cssText = "position:fixed;bottom:10px;left:10px;right:10px;z-index:999999;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:10px;padding:10px;font:12px/1.4 monospace;max-height:40vh;overflow:auto;";
+        banner.textContent = hits.length ? "OVERLAPS (" + hits.length + "): " + hits.join(" | ") : "OVERLAPS: 0 (all " + els.length + " visible controls clear)";
+        document.body.appendChild(banner);
+      }, 900);
+    });
+  })();
+</script>
+
 </body></html>
 
