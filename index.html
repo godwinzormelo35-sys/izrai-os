@@ -8985,7 +8985,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       const m = oc.match(/openScreen\(['"]([^'"]+)['"]\)/);
       if(m && m[1] && typeof window.openScreen === "function"){
         e.preventDefault();
-        window.openScreen(m[1]);
+        /* disabled duplicate pointerup call; native onclick opens once */ void 0;
       }
     }
   });
