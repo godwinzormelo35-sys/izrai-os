@@ -1614,8 +1614,8 @@ window.addEventListener('unhandledrejection', function(ev) {
         log.innerHTML = vaultLedger.slice(0, 8).map(function(t){ return '<div style="padding:2px 0;border-bottom:1px dashed #233047;">' + t + '</div>'; }).join('');
       }
     }
-    function openScreen(k){ pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; document.getElementById('launcherGrid').style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=(function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})(); s.classList.add('active'); if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
-    function goHome(){ (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})().classList.remove('active'); document.getElementById('launcherGrid').style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
+    function openScreen(k){ pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=(function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})(); if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';} if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
+    function goHome(){ (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})().classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
     var profAvatarUrl = '', profCamStream = null, workAttachHtml = '';
     userProfile.badge = userProfile.badge || 'STANDARD';
 
@@ -1667,7 +1667,7 @@ window.addEventListener('unhandledrejection', function(ev) {
         logVaultTx('Badge Upgrade: ' + tier + ' (₵' + feeGHS + ') • ' + gmtNow());
       }
       userProfile.badge = tier;
-      btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       btn.classList.add('active');
       updateProfSha();
     }
@@ -1920,7 +1920,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     }
 
     function filterMatterCat(cat, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       const row = document.getElementById('matterChipRow');
       if(!row) return;
@@ -2312,7 +2312,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 
     function setSearchMode(mode, btn){
       searchMode = mode;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
     }
 
@@ -2714,7 +2714,7 @@ async function runOmniSearch(){
       const g=document.getElementById('zaiDomainGrid'); if(g) g.innerHTML=ZAI_DOMAINS.map(function(d,i){ return '<button type="button" onclick="selectZaiDomain('+i+')" style="grid-column:1/-1;background:#0f172a;border:1px solid #233047;border-radius:8px;padding:7px 4px;cursor:pointer;text-align:center;"><strong style="font-size:10px;display:block;">'+d.name+'</strong></button>'; }).join('');
     }
     function selectZaiDomain(i){ const d=ZAI_DOMAINS[i]; document.getElementById('zaiDomainDetail').innerHTML='<span class="tag">U(Ai) • '+gmtNow()+'</span><strong>'+d.name+'</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-install" onclick="openScreen(\'search\');setTimeout(function(){document.getElementById(\'omniInput\').value=\''+d.topic+'\';runOmniSearch();},50);">📘 10-Part Brief</button><button type="button" class="btn-outline" onclick="openScreen(\''+d.lane+'\')">⚡ Open Core</button></div>'; }
-    function setAdminGate(v,btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');}); btn.classList.add('active'); runSuperEngine(); renderVaultMatrix(); }
+    function setAdminGate(v,btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';}); btn.classList.add('active'); runSuperEngine(); renderVaultMatrix(); }
     function renderAdminCores(){ const b=document.getElementById('adminCoreGrid'); if(!b) return; const n=['1:Pulse','2:World','3:Lens','4:Talk','5:Direct','6:Tube','7:Search']; b.innerHTML=n.map(function(nm,i){ const on=ramApiVault[i].active; return '<button type="button" class="pill '+(on?'active':'')+'" onclick="toggleApiKeyLock('+i+')">'+(on?'✓ ':'✕ ')+nm+'</button>'; }).join(''); }
     function renderVaultMatrix(){ const b=document.getElementById('vaultMatrix'); if(!b) return; b.innerHTML=ramApiVault.map(function(k,i){ const c=k.active?'#10b981':'#ef4444'; return '<div style="background:#0b111e;padding:6px;border-radius:8px;border:1px solid '+c+';"><div style="display:flex;justify-content:space-between;"><strong style="color:'+c+';font-size:10px;">'+k.id+' POT</strong><button type="button" onclick="toggleApiKeyLock('+i+')" style="background:none;border:none;color:'+c+';font-size:9px;font-weight:700;">'+(k.active?'● ON':'✕ OFF')+'</button></div><div style="color:#f8fafc;font-size:10.5px;font-weight:600;margin:2px 0;">'+k.scope+'</div><button type="button" onclick="setKeyPot('+i+')" style="width:100%;background:#151e2e;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;padding:3px;font-size:9.5px;text-align:center;">'+(k.extKey?'✓ Key Loaded':'🔑 Load Key Pot')+'</button></div>'; }).join(''); }
     window.ZML_REGULATOR = window.ZML_REGULATOR || {
@@ -2985,7 +2985,7 @@ async function runOmniSearch(){
       if(pulseRecorder && pulseRecorder.state === 'recording'){
         pulseRecorder.stop();
         btn.textContent = '🎥 Record';
-        btn.classList.remove('active');
+        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
         return;
       }
       if(!pulseCamStream) return alert('Start camera first.');
@@ -3010,7 +3010,7 @@ async function runOmniSearch(){
       if(pulseRecorder && pulseRecorder.state === 'recording'){
         pulseRecorder.stop();
         btn.textContent = '🎙️ Audio';
-        btn.classList.remove('active');
+        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
         return;
       }
       try {
@@ -3195,7 +3195,7 @@ async function runOmniSearch(){
     }
 
     function filterWorldSimple(mode, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       document.querySelectorAll('#worldFeed .feed-item').forEach(function(el){
         if(mode === 'ALL') el.style.display = 'block';
@@ -3214,7 +3214,7 @@ async function runOmniSearch(){
     var worldAudience = '🌐 PUBLIC';
     function setWorldAudience(aud, btn){
       worldAudience = aud;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
     }
     function toggleWorldSettings(){
@@ -3276,7 +3276,7 @@ async function runOmniSearch(){
     ];
 
     function switchWorldMainView(view, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       const sv = document.getElementById('worldSocialView');
       const bv = document.getElementById('worldBizView');
@@ -3454,7 +3454,7 @@ async function runOmniSearch(){
     function lensCycleFilter(){
       lensVisionMode = 0;
       const btn = document.getElementById('lensVisionBtn');
-      if(btn){ btn.textContent = '☀️ Day Vision'; btn.classList.remove('active'); }
+      if(btn){ btn.textContent = '☀️ Day Vision'; btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; }
       lensFilterIdx = (lensFilterIdx + 1) % LENS_FILTERS.length;
       const v = document.getElementById('camPreview');
       if(v) v.style.filter = lensGetActiveFilter();
@@ -3578,7 +3578,7 @@ async function runOmniSearch(){
       if(lensRecorder && lensRecorder.state === 'recording'){
         lensRecorder.stop();
         btn.textContent = '🎥 Record';
-        btn.classList.remove('active');
+        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
         return;
       }
       if(!camStream) return alert('Start camera first.');
@@ -3745,7 +3745,7 @@ async function runOmniSearch(){
       document.getElementById('shortReadyPreview').innerHTML = '<span class="tag">UPLOADED • ' + file.name + '</span>' + (pendingShortType === 'image' ? '<img src="' + pendingShortUrl + '" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin-top:5px;" />' : '<video src="' + pendingShortUrl + '" controls playsinline style="object-fit:cover;width:100%;max-height:160px;border-radius:8px;margin-top:5px;"></video>');
     }
     function switchTalkView(view, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       document.getElementById('talkFeedView').style.display = (view === 'FEED') ? 'block' : 'none';
       document.getElementById('talkCreateView').style.display = (view === 'CREATE') ? 'block' : 'none';
@@ -3876,7 +3876,7 @@ async function runOmniSearch(){
         nvgSentryOn = false;
         clearInterval(nvgSentryTimer);
         prevFrameData = null;
-        if(btn){ btn.textContent = '🚨 Motion Sentry: Off'; btn.classList.remove('active'); }
+        if(btn){ btn.textContent = '🚨 Motion Sentry: Off'; btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; }
         if(tag) tag.textContent = '0B Disk • Standby';
         return;
       }
@@ -3946,7 +3946,7 @@ async function runOmniSearch(){
         shortRec.stop();
         if(shortNvgRaf) cancelAnimationFrame(shortNvgRaf);
         btn.textContent = '🎥 Rec NVG';
-        btn.classList.remove('active');
+        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
         return;
       }
       const v = document.getElementById('shortCamPreview');
@@ -4284,7 +4284,7 @@ async function runOmniSearch(){
 
     function switchExhibitSub(cat, btn){
       activeExhibitCat = cat;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       const tag = document.getElementById('exhibitFormTag');
       const pubBtn = document.getElementById('exhibitPubBtn');
@@ -4374,7 +4374,7 @@ async function runOmniSearch(){
 
     function filterStageCat(cat, btn){
       stageActiveCat = cat;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       renderStageFeed();
     }
@@ -4458,7 +4458,7 @@ async function runOmniSearch(){
       if(tvMusicRec && tvMusicRec.state === 'recording'){
         tvMusicRec.stop();
         btn.textContent = '🎥 Record Set';
-        btn.classList.remove('active');
+        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
         return;
       }
       if(!tvMusicStream) return alert('Tap 🔴 Go Live first.');
@@ -4515,7 +4515,7 @@ async function runOmniSearch(){
       if(el) el.innerHTML = profAvatarUrl ? '<img src="' + profAvatarUrl + '" style="width:100%;height:100%;object-fit:cover;" />' : '👤';
     }
     function switchTubeTab(tab, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
       if(btn) btn.classList.add('active');
       const vv = document.getElementById('tubeVideoView'); if(vv) vv.style.display = (tab === 'VIDEO') ? 'block' : 'none';
       const mv = document.getElementById('tubeMusicView'); if(mv) mv.style.display = (tab === 'MUSIC') ? 'block' : 'none';
@@ -6551,8 +6551,8 @@ async function runOmniSearch(){
     const s = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
     if (typeof SCREENS !== 'undefined' && SCREENS[k] && s) {
       if (grid) grid.style.display = 'none';
-      if (hb) hb.style.display = 'none'; s.style.display = 'block'; s.classList.add('active');
-      s.classList.add('active');
+      if (hb) hb.style.display = 'none'; s.style.display = 'block'; if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';}
+      if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';}
       s.innerHTML = '<div class="screen-head"><strong>' + (SCREENS[k].title || k.toUpperCase()) + '</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">◀ Back</button></div>' + SCREENS[k].html;
       if (k === 'profile' && typeof renderProfAvatar === 'function') { renderProfAvatar(); if (typeof loadRamProfileFields === 'function') loadRamProfileFields(); }
       if (k === 'account' && typeof syncWalletUI === 'function') { syncWalletUI(); if (typeof renderAccountPots === 'function') renderAccountPots(); }
