@@ -1063,6 +1063,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     box-sizing: border-box !important;
   }
 </style>
+  <script src="https://paystack.co"></script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -10768,5 +10769,67 @@ window.ZML_CODATA_2022 = Object.freeze({
   document.addEventListener("click", function () { setTimeout(skinForYouStage, 120); }, false);
 })();
 </script>
+
+<script id="izrai-telenographer-paystack">
+  window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
+
+  window.payWithPaystackTelenographer = function (opts = {}) {
+    if (typeof PaystackPop === "undefined") {
+      alert("Paystack script did not load. Check your connection.");
+      return;
+    }
+    const amountGhs = Number(opts.amountGhs || 50);
+    const handler = PaystackPop.setup({
+      key: window.PAYSTACK_PUBLIC_KEY,
+      email: opts.email || "customer@izrai.app",
+      amount: Math.round(amountGhs * 100),
+      currency: "GHS",
+      ref: "TEL-" + Date.now(),
+      metadata: {
+        custom_fields: [
+          { display_name: "Screen", variable_name: "screen", value: "telenographer" }
+        ]
+      },
+      callback: function (response) {
+        if (typeof opts.onSuccess === "function") {
+          opts.onSuccess(response);
+        } else {
+          alert("Payment complete. Ref: " + response.reference);
+        }
+      },
+      onClose: function () {
+        if (typeof opts.onClose === "function") opts.onClose();
+      }
+    });
+    handler.openIframe();
+  };
+
+  (function attachTelenographerPayButton() {
+    const mount = () => {
+      const hash = (location.hash || "").toLowerCase();
+      const target =
+        document.querySelector('[data-screen="telenographer"]') ||
+        document.getElementById("telenographer") ||
+        (hash.includes("telenographer") ? document.body : null);
+      if (!target || document.getElementById("telenographer-pay-btn")) return;
+
+      const btn = document.createElement("button");
+      btn.id = "telenographer-pay-btn";
+      btn.type = "button";
+      btn.textContent = "Pay with Paystack (GHS 50)";
+      btn.style.cssText =
+        "margin:12px 0;padding:12px 18px;border:0;border-radius:10px;" +
+        "background:#0ba4db;color:#fff;font-weight:600;cursor:pointer;";
+      btn.addEventListener("click", () => {
+        window.payWithPaystackTelenographer({ amountGhs: 50 });
+      });
+      target.appendChild(btn);
+    };
+    window.addEventListener("hashchange", mount);
+    window.addEventListener("DOMContentLoaded", mount);
+    mount();
+  })();
+</script>
+
 </body></html>
 
