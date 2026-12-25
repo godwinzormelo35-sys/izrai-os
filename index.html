@@ -10845,5 +10845,70 @@ window.ZML_CODATA_2022 = Object.freeze({
   })();
 </script>
 
+<!-- c7-test-ui-patch -->
+<style>
+  .c7-remove-dup,
+  .c7-old-hidden { display: none !important; }
+  body.c7-in-screen.c7-has-active #c7CleanHomeMount,
+  body.c7-in-screen.c7-has-active #launcherGrid,
+  body.c7-in-screen.c7-has-active #homeBanner,
+  body.c7-in-screen.c7-has-active #homeScreen { display: none !important; }
+  body.c7-in-screen.c7-has-active #activeScreen {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    min-height: 100dvh !important;
+    pointer-events: auto !important;
+  }
+  body.c7-in-screen:not(.c7-has-active) #activeScreen {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  .c7-pill-scroll {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .c7-pill-scroll > * { flex: 0 0 auto !important; }
+</style>
+<script>
+  (function () {
+    function hideDuplicateButtons() {
+      var seen = {};
+      document.querySelectorAll("button, a").forEach(function (el) {
+        var label = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (label === "Poster" || label === "Free Install") {
+          if (seen[label]) {
+            el.classList.add("c7-remove-dup");
+          } else {
+            seen[label] = true;
+          }
+        }
+      });
+    }
+
+    function syncActiveFlag() {
+      var active = document.getElementById("activeScreen");
+      var hasContent = !!(active && active.children.length > 0 && active.textContent.trim().length > 0);
+      document.body.classList.toggle("c7-has-active", hasContent);
+    }
+
+    function refresh() {
+      hideDuplicateButtons();
+      syncActiveFlag();
+    }
+
+    var obs = new MutationObserver(refresh);
+    obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+    document.addEventListener("DOMContentLoaded", refresh);
+    refresh();
+  })();
+</script>
+
 </body></html>
 
