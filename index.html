@@ -1663,7 +1663,7 @@ body:not(.c7-in-screen) .c7-old-hidden:not(#activeScreen):not(#pulseList) {
         log.innerHTML = vaultLedger.slice(0, 8).map(function(t){ return '<div style="padding:2px 0;border-bottom:1px dashed #233047;">' + t + '</div>'; }).join('');
       }
     }
-    function openScreen(k){ if(k==='home'){ if(typeof goHome==='function') goHome(); return; } pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=(function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})(); if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';} if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='softwords'){ if(typeof window.renderSoftwordsConsole==='function'){ window.renderSoftwordsConsole(); } else if(typeof window.renderSoftwords==='function'){ window.renderSoftwords(); } } if(k==='tvradio' && typeof window.openTvRadioOnly==='function'){ window.openTvRadioOnly(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube'){ syncTubeAvatar(); if(typeof window.openTubeOnly==='function'){ window.openTubeOnly(); } else if(typeof window.renderTubeConsole==='function'){ window.renderTubeConsole(); } } if(k==='zums' && typeof window.openZumsOnly==='function'){ window.openZumsOnly(); } if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
+    function openScreen(k){ if(k==='home'){ if(typeof goHome==='function') goHome(); return; } pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=(function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})(); if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';} if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else if(k==='pulse') { SCREENS.pulse = SCREENS.pulse || { title: 'ZorMeLo Pulse', html: '<div id="pulseList"></div>' }; } else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='softwords'){ if(typeof window.renderSoftwordsConsole==='function'){ window.renderSoftwordsConsole(); } else if(typeof window.renderSoftwords==='function'){ window.renderSoftwords(); } } if(k==='tvradio' && typeof window.openTvRadioOnly==='function'){ window.openTvRadioOnly(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube'){ syncTubeAvatar(); if(typeof window.openTubeOnly==='function'){ window.openTubeOnly(); } else if(typeof window.renderTubeConsole==='function'){ window.renderTubeConsole(); } } if(k==='zums' && typeof window.openZumsOnly==='function'){ window.openZumsOnly(); } if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
     function goHome(){ (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})().classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
     var profAvatarUrl = '', profCamStream = null, workAttachHtml = '';
     userProfile.badge = userProfile.badge || 'STANDARD';
@@ -11258,11 +11258,11 @@ window.ZML_CODATA_2022 = Object.freeze({
 </script>
 
 
+
+
 <style id="c7-pulse-settings-bar">
-  .c7-pulse-settings-hidden {
-    display: none !important;
-  }
-  .c7-pulse-settings-mounted {
+  .c7-pulse-settings-hidden { display: none !important; }
+  .c7-pulse-settings-inside {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
@@ -11271,7 +11271,7 @@ window.ZML_CODATA_2022 = Object.freeze({
     padding: 8px !important;
     box-sizing: border-box !important;
   }
-  .c7-pulse-settings-mounted select {
+  .c7-pulse-settings-inside select {
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
@@ -11279,10 +11279,9 @@ window.ZML_CODATA_2022 = Object.freeze({
 </style>
 <script id="c7-pulse-settings-bar">
   (function () {
-    var barNode = null;
-
-    function findWorldBar() {
-      if (barNode && barNode.isConnected) return barNode;
+    var cachedBar = null;
+    function getWorldBar() {
+      if (cachedBar && cachedBar.isConnected) return cachedBar;
       var region = document.querySelector('select[onchange*="zmlSetWorldRegion"]');
       var lang = document.querySelector('select[onchange*="zmlSetWorldLang"]');
       if (!region) return null;
@@ -11290,45 +11289,38 @@ window.ZML_CODATA_2022 = Object.freeze({
       while (el && el !== document.body && lang && !el.contains(lang)) {
         el = el.parentElement;
       }
-      barNode = (el && el !== document.body) ? el : region.parentElement;
-      return barNode;
+      cachedBar = (el && el !== document.body) ? el : region.parentElement;
+      return cachedBar;
     }
 
-    function syncPulseSettingsBar() {
-      var bar = findWorldBar();
+    function placeWorldBar() {
+      var bar = getWorldBar();
       if (!bar) return;
-
-      var pulseHost = document.getElementById("pulseList") || document.querySelector("#screenBody");
-      var isPulseOpen = !!(
-        pulseHost &&
-        (document.getElementById("pulseList") ||
-         document.getElementById("zmlPulseCallPhone") ||
-         document.body.classList.contains("c7-in-screen"))
-      );
-
-      if (isPulseOpen && pulseHost) {
-        if (!pulseHost.contains(bar)) {
-          pulseHost.insertBefore(bar, pulseHost.firstChild);
+      var pl = document.getElementById("pulseList");
+      var active = document.getElementById("activeScreen");
+      var pulseActive = !!(pl && active && active.classList.contains("active"));
+      if (pulseActive) {
+        if (pl.parentElement && !pl.parentElement.contains(bar)) {
+          pl.parentElement.insertBefore(bar, pl);
         }
         bar.classList.remove("c7-pulse-settings-hidden");
-        bar.classList.add("c7-pulse-settings-mounted");
+        bar.classList.add("c7-pulse-settings-inside");
       } else {
         bar.classList.add("c7-pulse-settings-hidden");
-        bar.classList.remove("c7-pulse-settings-mounted");
+        bar.classList.remove("c7-pulse-settings-inside");
       }
     }
 
-    document.addEventListener("click", function () {
-      setTimeout(syncPulseSettingsBar, 40);
-      setTimeout(syncPulseSettingsBar, 220);
-    }, true);
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", syncPulseSettingsBar);
-    } else {
-      syncPulseSettingsBar();
-    }
-    window.addEventListener("load", syncPulseSettingsBar);
-    setTimeout(syncPulseSettingsBar, 250);
+    var origRender = window.renderPulseConsole;
+    window.renderPulseConsole = function () {
+      var res = typeof origRender === "function" ? origRender.apply(this, arguments) : undefined;
+      setTimeout(placeWorldBar, 20);
+      return res;
+    };
+
+    document.addEventListener("DOMContentLoaded", placeWorldBar);
+    window.addEventListener("load", placeWorldBar);
+    setTimeout(placeWorldBar, 250);
   })();
 </script>
 
