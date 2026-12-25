@@ -1,3 +1,4 @@
+window.FAULT_LOG = window.FAULT_LOG || [];
 /* Extracted from 24d9f03:index.html */
 (() => {
   const APPS = [
