@@ -168,7 +168,7 @@
   };
 
   window.tubePlayNextStory = async function (autoAdvance) {
-    const scr = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
+    const scr = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.(getElementById('screen-tube')||document.querySelector('#screensHolder > div:last-child'));})();
     if (!scr || !document.getElementById('zmlTubeOfficial')) { stopNarration(); return; }
 
     const lang = LANGS[activeLangIdx];
@@ -335,7 +335,7 @@
   }
 
   window.renderTubeConsole = function () {
-    const scr = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
+    const scr = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.(getElementById('screen-tube')||document.querySelector('#screensHolder > div:last-child'));})();
     if (!scr) return;
     const p = PILLARS[pillarIdx];
     const lang = LANGS[activeLangIdx];
@@ -480,7 +480,7 @@ window.TUBE_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-tube",pool:"C6",contro
 (function () {
   function openTubeOnly() {
     document.documentElement.setAttribute('data-core7-view', 'tube');
-    const host = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
+    const host = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.(getElementById('screen-tube')||document.querySelector('#screensHolder > div:last-child'));})();
     if (host) {
       host.style.display = 'block';
       host.style.visibility = 'visible';
