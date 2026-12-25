@@ -11150,31 +11150,28 @@ window.ZML_CODATA_2022 = Object.freeze({
 </script>
 
 
+
 <script id="c7-fast-boot">
   (function () {
     function dismissSplash() {
-      var candidates = document.querySelectorAll(
-        '[id*="splash" i], [class*="splash" i], [id*="preload" i], [class*="preload" i], [id*="boot" i]'
-      );
-      candidates.forEach(function (el) {
+      document.querySelectorAll("div, section").forEach(function (el) {
         if (el.id === "homeScreen" || el.id === "activeScreen" || el.id === "c7CleanHomeMount") return;
-        el.style.setProperty("pointer-events", "none", "important");
-        el.style.setProperty("opacity", "0", "important");
-        el.style.setProperty("transition", "opacity 0.18s ease", "important");
-        setTimeout(function () {
+        var st = el.getAttribute("style") || "";
+        if (/position\s*:\s*fixed/i.test(st) && /inset\s*:\s*0/i.test(st) && /padding\s*:\s*18px/i.test(st)) {
+          el.style.setProperty("pointer-events", "none", "important");
           el.style.setProperty("display", "none", "important");
-        }, 200);
+        }
       });
     }
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
-        setTimeout(dismissSplash, 250);
+        setTimeout(dismissSplash, 150);
       });
     } else {
-      setTimeout(dismissSplash, 250);
+      setTimeout(dismissSplash, 150);
     }
-    setTimeout(dismissSplash, 800);
+    setTimeout(dismissSplash, 500);
   })();
 </script>
 
