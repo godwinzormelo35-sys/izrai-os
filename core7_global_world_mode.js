@@ -89,7 +89,7 @@
     if (!document.getElementById("core7GlobalWorldBar") && document.body) {
       var bar = document.createElement("div");
       bar.id = "core7GlobalWorldBar";
-      document.body.insertBefore(bar, document.body.firstChild);
+      ((document.getElementById("pulseList") || document.querySelector("#screenBody") || document.body).appendChild(bar));
     }
     updateWorldBar();
   }, 1500);

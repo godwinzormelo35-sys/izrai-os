@@ -9138,7 +9138,7 @@ setInterval(function(){
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
 <script src="core7_launch_poster.js?v=1798184934"></script>
 <script type="module" src="core7_p2p_mesh.js?v=1797886405"></script>
-<script src="core7_global_world_mode.js?v=1798189879"></script>
+<script src="core7_global_world_mode.js?v=1798193249"></script>
 <script src="core7_monetize.js?v=1797886405"></script>
 <script src="core7_free_install.js?v=1798184981"></script>
 <script src="core7_music_instruments_synth.js?v=1797886405"></script>
@@ -11254,6 +11254,81 @@ window.ZML_CODATA_2022 = Object.freeze({
     }
     window.addEventListener("load", layoutTopSelects);
     setTimeout(layoutTopSelects, 250);
+  })();
+</script>
+
+
+<style id="c7-pulse-settings-bar">
+  .c7-pulse-settings-hidden {
+    display: none !important;
+  }
+  .c7-pulse-settings-mounted {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 0 10px 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+  }
+  .c7-pulse-settings-mounted select {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+</style>
+<script id="c7-pulse-settings-bar">
+  (function () {
+    var barNode = null;
+
+    function findWorldBar() {
+      if (barNode && barNode.isConnected) return barNode;
+      var region = document.querySelector('select[onchange*="zmlSetWorldRegion"]');
+      var lang = document.querySelector('select[onchange*="zmlSetWorldLang"]');
+      if (!region) return null;
+      var el = region.parentElement;
+      while (el && el !== document.body && lang && !el.contains(lang)) {
+        el = el.parentElement;
+      }
+      barNode = (el && el !== document.body) ? el : region.parentElement;
+      return barNode;
+    }
+
+    function syncPulseSettingsBar() {
+      var bar = findWorldBar();
+      if (!bar) return;
+
+      var pulseHost = document.getElementById("pulseList") || document.querySelector("#screenBody");
+      var isPulseOpen = !!(
+        pulseHost &&
+        (document.getElementById("pulseList") ||
+         document.getElementById("zmlPulseCallPhone") ||
+         document.body.classList.contains("c7-in-screen"))
+      );
+
+      if (isPulseOpen && pulseHost) {
+        if (!pulseHost.contains(bar)) {
+          pulseHost.insertBefore(bar, pulseHost.firstChild);
+        }
+        bar.classList.remove("c7-pulse-settings-hidden");
+        bar.classList.add("c7-pulse-settings-mounted");
+      } else {
+        bar.classList.add("c7-pulse-settings-hidden");
+        bar.classList.remove("c7-pulse-settings-mounted");
+      }
+    }
+
+    document.addEventListener("click", function () {
+      setTimeout(syncPulseSettingsBar, 40);
+      setTimeout(syncPulseSettingsBar, 220);
+    }, true);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncPulseSettingsBar);
+    } else {
+      syncPulseSettingsBar();
+    }
+    window.addEventListener("load", syncPulseSettingsBar);
+    setTimeout(syncPulseSettingsBar, 250);
   })();
 </script>
 
