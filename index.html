@@ -10980,5 +10980,43 @@ window.ZML_CODATA_2022 = Object.freeze({
   })();
 </script>
 
+
+<script id="c7-grid-polish">
+  (function () {
+    function norm(el) {
+      return (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    function polishRows() {
+      var els = Array.from(document.querySelectorAll("button, a, [role='button'], div"));
+      var posterBtn = els.find(function (el) {
+        return el.children.length <= 2 && norm(el) === "poster";
+      });
+      var momoBtn = els.find(function (el) {
+        return el.children.length <= 2 && norm(el) === "momo / pro";
+      });
+      if (posterBtn && momoBtn && posterBtn.parentElement && momoBtn.parentElement !== posterBtn.parentElement) {
+        posterBtn.parentElement.appendChild(momoBtn);
+        momoBtn.style.setProperty("width", "100%", "important");
+        momoBtn.style.setProperty("height", "100%", "important");
+        momoBtn.style.setProperty("margin", "0", "important");
+      }
+
+      var c17Btn = els.find(function (el) {
+        return el.children.length <= 2 && /^c1\s*[–-]\s*7$/.test(norm(el));
+      });
+      if (c17Btn) {
+        c17Btn.style.setProperty("grid-column", "1 / -1", "important");
+        c17Btn.style.setProperty("width", "100%", "important");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", polishRows);
+    window.addEventListener("load", polishRows);
+    setTimeout(polishRows, 400);
+    setTimeout(polishRows, 1200);
+  })();
+</script>
+
 </body></html>
 
