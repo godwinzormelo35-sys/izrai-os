@@ -9138,7 +9138,7 @@ setInterval(function(){
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
 <script src="core7_launch_poster.js?v=1798184934"></script>
 <script type="module" src="core7_p2p_mesh.js?v=1797886405"></script>
-<script src="core7_global_world_mode.js?v=1798189533"></script>
+<script src="core7_global_world_mode.js?v=1798189720"></script>
 <script src="core7_monetize.js?v=1797886405"></script>
 <script src="core7_free_install.js?v=1798184981"></script>
 <script src="core7_music_instruments_synth.js?v=1797886405"></script>
@@ -11190,6 +11190,14 @@ window.ZML_CODATA_2022 = Object.freeze({
     setTimeout(scopeContactsAndDialToPulse, 250);
   })();
 </script>
+
+
+<style id="c7-shell-only-header">
+  body:not(.c7-in-screen) #zmlWorldNodeBar,
+  body:not(.c7-in-screen) .zml-world-node-bar {
+    display: none !important;
+  }
+</style>
 
 </body></html>
 
