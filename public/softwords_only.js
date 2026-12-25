@@ -1,3 +1,4 @@
+window.gmtNow = window.gmtNow || function () { return new Date().toISOString().slice(11, 19) + " GMT"; };
 window.FAULT_LOG = Array.isArray(window.FAULT_LOG) ? window.FAULT_LOG : [];
 /* Extracted from 24d9f03:index.html */
 (() => {
