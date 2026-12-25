@@ -10088,37 +10088,18 @@ window.ZML_CODATA_2022 = Object.freeze({
 <script id="c7-pulse-isolated">
 (function () {
   function openPulseOnly() {
-    document.documentElement.setAttribute("data-core7-view", "pulse");
-    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
-    if (host) {
-      if (window.SCREENS && window.SCREENS.pulse && typeof window.SCREENS.pulse.html === "string" && window.SCREENS.pulse.html.trim()) {
-        host.innerHTML = window.SCREENS.pulse.html;
-      }
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
-    }
-    try {
-      if (window.izraiPulseCore1 && typeof window.izraiPulseCore1.init === "function") {
-        window.izraiPulseCore1.init();
-      }
-    } catch (err) {
-      if (host) {
-        host.innerHTML =
-          '<div style="padding:14px;color:#fca5a5;">Pulse error: ' +
-          String((err && err.message) || err) +
-          "</div>";
-      }
-    }
+  document.documentElement.setAttribute("data-core7-view", "pulse");
+  var hs = document.getElementById("homeScreen");
+  if (hs) hs.style.display = "none";
+  var host = document.getElementById("activeScreen");
+  if (host) {
+    host.style.display = "block";
+    host.style.visibility = "visible";
+    host.style.opacity = "1";
   }
-
-  document.addEventListener("click", function (ev) {
-    var tile = ev.target && ev.target.closest
-      ? ev.target.closest('[onclick*="pulse"], [data-screen="pulse"]')
-      : null;
-    if (!tile) return;
-    setTimeout(openPulseOnly, 0);
-  });
+  if (window.izraiPulseCore1 && typeof window.izraiPulseCore1.init === "function" && host) {
+    try { window.izraiPulseCore1.init(host); } catch (e) {}
+  }
 })();
 </script>
 
