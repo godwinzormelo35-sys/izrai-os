@@ -632,7 +632,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style>/* CORE7_COMPACT_APPS */
-.c7-old-hidden {
+body:not(.c7-in-screen) .c7-old-hidden:not(#activeScreen):not(#pulseList) {
   display: none !important;
 }
 #c7CleanHomeMount {
@@ -10848,7 +10848,7 @@ window.ZML_CODATA_2022 = Object.freeze({
 <!-- c7-test-ui-patch -->
 <style>
   .c7-remove-dup,
-  .c7-old-hidden { display: none !important; }
+  body:not(.c7-in-screen) .c7-old-hidden:not(#activeScreen):not(#pulseList) { display: none !important; }
   body.c7-in-screen.c7-has-active #c7CleanHomeMount,
   body.c7-in-screen.c7-has-active #launcherGrid,
   body.c7-in-screen.c7-has-active #homeBanner,
@@ -11127,6 +11127,17 @@ window.ZML_CODATA_2022 = Object.freeze({
     });
   })();
 </script>
+
+
+<style id="c7-pulse-keep-open">
+  body.c7-in-screen #activeScreen,
+  body.c7-in-screen #pulseList {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+</style>
 
 </body></html>
 
