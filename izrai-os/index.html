@@ -1010,6 +1010,47 @@ window.addEventListener('unhandledrejection', function(ev) {
     display: none !important;
   }
 </style>
+<style id="c7-stage-glass-skin">
+  .c7-glass-stage {
+    position: relative !important;
+    min-height: 82vh !important;
+    border-radius: 20px !important;
+    overflow: visible !important;
+    padding: 12px 12px 18px !important;
+    background: radial-gradient(circle at 50% 25%, #163a5f 0%, #0b1c30 58%, #071322 100%) !important;
+    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+  }
+  .c7-glass-stage button,
+  .c7-glass-stage input[type="range"],
+  .c7-glass-stage video {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .c7-glass-pill {
+    background: rgba(15, 34, 58, 0.56) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(186, 230, 253, 0.28) !important;
+    border-radius: 999px !important;
+    color: #f0f9ff !important;
+  }
+  .c7-glass-active {
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.55), rgba(14, 165, 233, 0.45)) !important;
+    border-color: rgba(165, 243, 252, 0.72) !important;
+  }
+  .c7-glass-rail-btn {
+    background: rgba(15, 34, 58, 0.52) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(186, 230, 253, 0.32) !important;
+    border-radius: 999px !important;
+    color: #f8fafc !important;
+  }
+  .c7-glass-video-cover {
+    object-fit: cover !important;
+    border-radius: 16px !important;
+  }
+</style>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -10681,6 +10722,41 @@ window.ZML_CODATA_2022 = Object.freeze({
       }
     }
   }, false);
+})();
+</script>
+<script id="c7-stage-glass-js">
+(function () {
+  function skinForYouStage() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll("button"));
+    var forYou = btns.find(function (b) { return /For\s+You/i.test((b.textContent || "").trim()); });
+    var trending = btns.find(function (b) { return /Trending/i.test((b.textContent || "").trim()); });
+    if (!forYou) return;
+    forYou.classList.add("c7-glass-pill", "c7-glass-active");
+    if (trending) trending.classList.add("c7-glass-pill");
+    var stage = forYou.closest("section, [id*='talk' i], [id*='stage' i]") || (forYou.parentElement && forYou.parentElement.parentElement);
+    if (!stage || stage === document.body) return;
+    stage.classList.add("c7-glass-stage");
+    Array.prototype.slice.call(stage.querySelectorAll("button")).forEach(function (b) {
+      if (b === forYou || b === trending) return;
+      var txt = (b.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^(Voice|Back|Share|Lake|720p|File|Cam|\d+)$/i.test(txt)) {
+        b.classList.add("c7-glass-rail-btn");
+      } else if (/Tip|PPV/i.test(txt)) {
+        b.classList.add("c7-glass-pill");
+        if (/Tip/i.test(txt)) b.classList.add("c7-glass-active");
+      }
+    });
+    Array.prototype.slice.call(stage.querySelectorAll("video")).forEach(function (v) {
+      v.classList.add("c7-glass-video-cover");
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", skinForYouStage);
+  } else {
+    skinForYouStage();
+  }
+  setTimeout(skinForYouStage, 450);
+  document.addEventListener("click", function () { setTimeout(skinForYouStage, 120); }, false);
 })();
 </script>
 </body></html>
