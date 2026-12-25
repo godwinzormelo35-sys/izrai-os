@@ -10981,20 +10981,22 @@ window.ZML_CODATA_2022 = Object.freeze({
 </script>
 
 
+
 <script id="c7-grid-polish">
   (function () {
     function norm(el) {
-      return (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      return (el.textContent || "")
+        .replace(/[^a-zA-Z0-9 /–-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
     }
 
     function polishRows() {
-      var els = Array.from(document.querySelectorAll("button, a, [role='button'], div"));
-      var posterBtn = els.find(function (el) {
-        return el.children.length <= 2 && norm(el) === "poster";
-      });
-      var momoBtn = els.find(function (el) {
-        return el.children.length <= 2 && norm(el) === "momo / pro";
-      });
+      var controls = Array.from(document.querySelectorAll("button, a, [role='button']"));
+
+      var posterBtn = controls.find(function (el) { return norm(el) === "poster"; });
+      var momoBtn = controls.find(function (el) { return norm(el) === "momo / pro"; });
       if (posterBtn && momoBtn && posterBtn.parentElement && momoBtn.parentElement !== posterBtn.parentElement) {
         posterBtn.parentElement.appendChild(momoBtn);
         momoBtn.style.setProperty("width", "100%", "important");
@@ -11002,19 +11004,21 @@ window.ZML_CODATA_2022 = Object.freeze({
         momoBtn.style.setProperty("margin", "0", "important");
       }
 
-      var c17Btn = els.find(function (el) {
-        return el.children.length <= 2 && /^c1\s*[–-]\s*7$/.test(norm(el));
-      });
+      var c17Btn = controls.find(function (el) { return /^c1\s*[–-]\s*7$/.test(norm(el)); });
       if (c17Btn) {
         c17Btn.style.setProperty("grid-column", "1 / -1", "important");
+        c17Btn.style.setProperty("flex", "1 0 100%", "important");
         c17Btn.style.setProperty("width", "100%", "important");
+        c17Btn.style.setProperty("max-width", "100%", "important");
+        c17Btn.style.setProperty("justify-content", "center", "important");
       }
     }
 
+    var obs = new MutationObserver(polishRows);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener("DOMContentLoaded", polishRows);
     window.addEventListener("load", polishRows);
-    setTimeout(polishRows, 400);
-    setTimeout(polishRows, 1200);
+    polishRows();
   })();
 </script>
 
