@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo Pulse</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 12px;
+      background: #070d18;
+      color: #e6eefb;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    button, a, input, select, textarea { min-height: 44px; }
+    #statusBanner {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0d182c;
+      border: 1px solid #213659;
+      color: #b7c9e8;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="statusBanner" role="status" aria-live="polite">ZorMeLo Pulse · Isolated Screen · Africa/Accra (GMT)</div>
+  <main id="app" aria-label="ZorMeLo Pulse workspace"></main>
+  <script src="../pulse_only.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById("app");
+      var status = document.getElementById("statusBanner");
+      var candidates = ["openPulseOnly", "renderPulseConsole"];
+      var entryName = candidates.find(function (n) { return typeof window[n] === "function"; });
+      window.goHome = function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+      if (entryName) {
+        try {
+          window[entryName](host);
+          status.textContent = "ZorMeLo Pulse active (" + entryName + ") · Isolated frame";
+        } catch (err) {
+          status.textContent = "ZorMeLo Pulse error: " + err.message;
+        }
+      } else {
+        status.textContent = "ZorMeLo Pulse loaded (pulse_only.js)";
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -361,12 +361,15 @@
   window.SCREENS.world = { title: '🌐 ZorMeLo World', html: '' };
 
   const origOpenScreen = window.openScreen;
-  if (typeof origOpenScreen === 'function') {
-    window.openScreen = function (k) {
-      origOpenScreen.apply(this, arguments);
-      if (k === 'world') window.renderWorldConsole();
-    };
-  }
+  document.addEventListener("click", function (ev) {
+  const tile = ev.target && ev.target.closest
+    ? ev.target.closest('[onclick*="world" i], [data-screen*="world" i]')
+    : null;
+  if (!tile) return;
+  setTimeout(function () {
+    if (typeof window.renderWorldConsole === "function") window.renderWorldConsole();
+  }, 0);
+});
 })();
 
 window.WORLD_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-world",continents:["Africa","Asia","Europe","America","Oceania"],evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("world:post",p,"core7-world");}};
