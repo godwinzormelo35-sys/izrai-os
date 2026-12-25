@@ -10938,5 +10938,47 @@ window.ZML_CODATA_2022 = Object.freeze({
   })();
 </script>
 
+
+<script id="c7-iso-bar-fix">
+  (function () {
+    function fixPillBar() {
+      var btns = Array.from(document.querySelectorAll("button, a, span, div"));
+      var isoBtn = btns.find(function (el) {
+        return el.children.length <= 2 && /\bISO\b/.test(el.textContent || "") && (el.textContent || "").trim().length <= 16;
+      });
+      if (!isoBtn) return;
+
+      var row = isoBtn.parentElement;
+      if (!row) return;
+
+      row.style.setProperty("display", "flex", "important");
+      row.style.setProperty("flex-wrap", "nowrap", "important");
+      row.style.setProperty("align-items", "center", "important");
+      row.style.setProperty("justify-content", "flex-start", "important");
+      row.style.setProperty("gap", "8px", "important");
+      row.style.setProperty("overflow-x", "auto", "important");
+      row.style.setProperty("overflow-y", "hidden", "important");
+      row.style.setProperty("max-width", "100%", "important");
+      row.style.setProperty("padding", "6px 10px", "important");
+      row.style.setProperty("box-sizing", "border-box", "important");
+      row.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
+
+      Array.from(row.children).forEach(function (item) {
+        item.style.setProperty("flex", "0 0 auto", "important");
+        item.style.setProperty("width", "auto", "important");
+        item.style.setProperty("min-width", "max-content", "important");
+        item.style.setProperty("position", "relative", "important");
+        item.style.setProperty("margin", "0", "important");
+        item.style.setProperty("white-space", "nowrap", "important");
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", fixPillBar);
+    window.addEventListener("load", fixPillBar);
+    setTimeout(fixPillBar, 400);
+    setTimeout(fixPillBar, 1200);
+  })();
+</script>
+
 </body></html>
 
