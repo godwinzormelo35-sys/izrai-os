@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Z_M Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: #040810;
+      color: #edf3ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    canvas, svg { max-width: 100%; display: block; }
+    button, a, input, select, textarea { min-height: 44px; }
+  </style>
+</head>
+<body>
+  <div id="mount"></div>
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script src="../core7_legacy_engines.js"></script>
+  <script src="../u10_helpers.js"></script>
+  <script src="../core7_universal_bus.js"></script>
+  <script src="../cache_engine_7.js"></script>
+  <script src="../studio_engine.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById("mount");
+      window.goHome = function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+      ["openStudioOnly", "openZmStudio", "renderStudio", "initStudio"].forEach(function (fn) {
+        if (typeof window[fn] === "function") {
+          try { window[fn](host); } catch (e) { console.error(fn, e); }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

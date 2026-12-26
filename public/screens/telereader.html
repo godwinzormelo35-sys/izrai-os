@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Telenographer</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 10px;
+      background: #070d18;
+      color: #e6eefb;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    button, a, input, select, textarea { min-height: 44px; }
+    #homeScreen { display: none !important; }
+    #activeScreen { display: block; width: 100%; }
+  
+    html, body {
+      width: 100%;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 6px !important;
+      overflow-x: hidden;
+    }
+    .card, main, section {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    #sigWordsOut, #sigBrailleOut {
+      width: 100%;
+      min-height: 22vh !important;
+      padding: 14px !important;
+      font-size: clamp(20px, 5.2vw, 34px);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    #btnSigPulse {
+      min-height: 68px !important;
+    }
+    #btnStageExpand {
+      width: 100%;
+      min-height: 44px;
+      margin: 6px 0;
+    }
+  
+    .zml-menu-bar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .zml-menu-sel {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="netStatusBar" class="meta" role="status" aria-live="polite" style="padding:6px 10px;margin-bottom:8px;border:1px solid #1d2f4d;border-radius:10px;background:#0a1220;"></div>
+  <button id="btnStageExpand" type="button" aria-pressed="false">EXPAND SCREEN</button>
+  <div id="isoStatusBar" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border:1px solid #1d2f4d;border-radius:8px;background:#0a1220;color:#8ea4c8;font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;"><span id="isoTzLbl"></span><span id="isoShaLbl"></span><span id="isoUtcLbl"></span></div>
+
+  <div id="homeScreen" hidden></div>
+  <main id="activeScreen" aria-label="Telenographer workspace"></main>
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script src="../core7_legacy_engines.js"></script>
+  <script src="../u10_helpers.js"></script>
+  <script src="../core7_universal_bus.js"></script>
+  <script src="../cache_engine_7.js"></script>
+  <script src="../telenographer_only.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById("activeScreen");
+      window.goHome = function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+      if (true) {
+        var candidates = ["openTelenographerOnly", "openTelenographer", "openTeleReaderOnly"];
+        var fnName = candidates.find(function (n) { return typeof window[n] === "function"; });
+        if (fnName) {
+          try { window[fnName](host); } catch (e) { console.error(fnName, e); }
+        }
+      }
+    })();
+  </script>
+  <script>
+      (function () {
+        var tzEl = document.getElementById("isoTzLbl");
+        var shaEl = document.getElementById("isoShaLbl");
+        var utcEl = document.getElementById("isoUtcLbl");
+        if (!tzEl || !shaEl || !utcEl) return;
+        if (typeof Intl.DateTimeFormat === "function") {
+          tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        }
+        function tick() {
+          utcEl.textContent = new Date().toISOString();
+        }
+        tick();
+        setInterval(tick, Math.pow(10, 3));
+        if (window.crypto && crypto.subtle) {
+          var raw = new TextEncoder().encode(document.title + "|" + location.pathname);
+          crypto.subtle.digest("SHA-256", raw).then(function (buf) {
+            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+              return ("0" + b.toString(16)).slice(-2);
+            }).join("").slice(0, 12);
+            shaEl.textContent = "SHA-256:" + hex;
+          }).catch(function () {});
+        }
+      })();
+  </script>
+  <section class="card" aria-label="Signal to word reader" style="margin:8px 0;padding:10px;border:1px solid #1d2f4d;border-radius:12px;background:#0a1220;">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px;">
+      <input id="sigFreqHz" type="number" min="0" step="any" aria-label="Signal frequency Hz" placeholder="f (Hz)" />
+      <input id="sigDotMs" type="number" min="1" step="any" aria-label="Dot threshold milliseconds" placeholder="T_dot (ms)" />
+    </div>
+    <div id="sigWaveMeta" role="status" aria-live="polite" style="font:700 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8ea4c8;margin-bottom:6px;">λ -- m</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px;">
+      <button id="btnSigPulse" type="button" aria-label="Hold to send signal pulse">PULSE</button>
+      <button id="btnSigSpace" type="button">LETTER</button>
+      <button id="btnSigWord" type="button">WORD</button>
+    </div>
+    <div id="sigCodeBuf" style="font:700 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#38bdf8;min-height:20px;margin-bottom:4px;"></div>
+    <div id="sigWordsOut" dir="auto" role="status" aria-live="polite" style="min-height:44px;padding:8px;border:1px solid #243b61;border-radius:10px;background:#060d18;margin-bottom:6px;"></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+      <button id="btnSigSpeak" type="button">READ ALOUD</button>
+      <button id="btnSigClear" type="button">CLEAR</button>
+    </div>
+  </section>
+  <script>
+      (function () {
+        var C_M_S = 299792458;
+        var ITU_MORSE = {
+          ".-": "A", "-...": "B", "-.-.": "C", "-..": "D", ".": "E",
+          "..-.": "F", "--.": "G", "....": "H", "..": "I", ".---": "J",
+          "-.-": "K", ".-..": "L", "--": "M", "-.": "N", "---": "O",
+          ".--.": "P", "--.-": "Q", ".-.": "R", "...": "S", "-": "T",
+          "..-": "U", "...-": "V", ".--": "W", "-..-": "X", "-.--": "Y",
+          "--..": "Z",
+          "-----": "0", ".----": "1", "..---": "2", "...--": "3", "....-": "4",
+          ".....": "5", "-....": "6", "--...": "7", "---..": "8", "----.": "9"
+        };
+
+        var fIn = document.getElementById("sigFreqHz");
+        var dotIn = document.getElementById("sigDotMs");
+        var waveMeta = document.getElementById("sigWaveMeta");
+        var pulseBtn = document.getElementById("btnSigPulse");
+        var letterBtn = document.getElementById("btnSigSpace");
+        var wordBtn = document.getElementById("btnSigWord");
+        var codeEl = document.getElementById("sigCodeBuf");
+        var outEl = document.getElementById("sigWordsOut");
+        var speakBtn = document.getElementById("btnSigSpeak");
+        var clearBtn = document.getElementById("btnSigClear");
+        if (!fIn || !dotIn || !waveMeta || !pulseBtn || !outEl) return;
+
+        var symbolBuf = "";
+        var decoded = "";
+        var pressStart = 0;
+
+        function updateWave() {
+          var f = parseFloat(fIn.value);
+          if (f > 0) {
+            waveMeta.textContent = "λ " + (C_M_S / f).toExponential(4) + " m · f " + f + " Hz";
+          } else {
+            waveMeta.textContent = "λ -- m";
+          }
+        }
+        fIn.addEventListener("input", updateWave);
+
+        function commitLetter() {
+          if (!symbolBuf) return;
+          decoded += ITU_MORSE[symbolBuf] || "?";
+          symbolBuf = "";
+          codeEl.textContent = "";
+          outEl.textContent = decoded;
+        }
+
+        function startPress(ev) {
+          if (ev && ev.cancelable) ev.preventDefault();
+          pressStart = performance.now();
+        }
+
+        function endPress() {
+          if (!pressStart) return;
+          var dt = performance.now() - pressStart;
+          pressStart = 0;
+          var dotThreshold = parseFloat(dotIn.value);
+          if (!(dotThreshold > 0)) {
+            waveMeta.textContent = "ENTER T_dot (ms)";
+            return;
+          }
+          symbolBuf += dt <= dotThreshold ? "." : "-";
+          codeEl.textContent = symbolBuf;
+        }
+
+        pulseBtn.addEventListener("pointerdown", startPress);
+        pulseBtn.addEventListener("pointerup", endPress);
+        pulseBtn.addEventListener("pointercancel", endPress);
+        letterBtn.addEventListener("click", commitLetter);
+        wordBtn.addEventListener("click", function () {
+          commitLetter();
+          if (decoded && decoded[decoded.length - 1] !== " ") {
+            decoded += " ";
+            outEl.textContent = decoded;
+          }
+        });
+
+        speakBtn.addEventListener("click", function () {
+          commitLetter();
+          var text = decoded.trim();
+          if (!text || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          if (document.documentElement.lang) u.lang = document.documentElement.lang;
+          window.speechSynthesis.speak(u);
+        });
+
+        clearBtn.addEventListener("click", function () {
+          symbolBuf = "";
+          decoded = "";
+          codeEl.textContent = "";
+          outEl.textContent = "";
+        });
+      })();
+  </script>
+  <section id="a11yDeck" class="card" aria-label="Deaf and Blind accessibility controls" style="margin:8px 0;padding:10px;border:1px solid #1d2f4d;border-radius:12px;background:#0a1220;">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px;">
+      <button id="btnVoiceCue" type="button" aria-pressed="false">VOICE CUES</button>
+      <button id="btnFlashHaptic" type="button" aria-pressed="true">FLASH + VIBRATE</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px;">
+      <input id="a11yFontPx" type="number" min="12" step="1" aria-label="Reader text size pixels" placeholder="Text (px)" />
+      <button id="btnContrastMode" type="button" aria-pressed="false">HIGH CONTRAST</button>
+    </div>
+    <div id="sigBrailleOut" dir="ltr" role="status" aria-live="polite" aria-label="Braille output" style="min-height:44px;padding:8px;border:1px solid #243b61;border-radius:10px;background:#060d18;font-size:22px;letter-spacing:0.08em;margin-bottom:4px;"></div>
+    <div id="a11yAlert" role="alert" aria-live="assertive" style="font:700 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8ea4c8;min-height:16px;"></div>
+  </section>
+  <script>
+      (function () {
+        var BRAILLE = {
+          A: "⠁", B: "⠃", C: "⠉", D: "⠙", E: "⠑",
+          F: "⠋", G: "⠛", H: "⠓", I: "⠊", J: "⠚",
+          K: "⠅", L: "⠇", M: "⠍", N: "⠝", O: "⠕",
+          P: "⠏", Q: "⠟", R: "⠗", S: "⠎", T: "⠞",
+          U: "⠥", V: "⠧", W: "⠺", X: "⠭", Y: "⠽",
+          Z: "⠵",
+          "1": "⠼⠁", "2": "⠼⠃", "3": "⠼⠉",
+          "4": "⠼⠙", "5": "⠼⠑", "6": "⠼⠋",
+          "7": "⠼⠛", "8": "⠼⠓", "9": "⠼⠊",
+          "0": "⠼⠚", " ": " "
+        };
+
+        var wordsEl = document.getElementById("sigWordsOut");
+        var brailleEl = document.getElementById("sigBrailleOut");
+        var alertEl = document.getElementById("a11yAlert");
+        var dotIn = document.getElementById("sigDotMs");
+        var voiceBtn = document.getElementById("btnVoiceCue");
+        var flashBtn = document.getElementById("btnFlashHaptic");
+        var fontIn = document.getElementById("a11yFontPx");
+        var contrastBtn = document.getElementById("btnContrastMode");
+        if (!wordsEl || !brailleEl || !alertEl) return;
+
+        var voiceOn = false;
+        var flashOn = true;
+        var prevText = "";
+
+        function toBraille(text) {
+          return String(text || "").toUpperCase().split("").map(function (ch) {
+            return BRAILLE[ch] || ch;
+          }).join("");
+        }
+
+        function triggerSignal(kind, spoken) {
+          var unit = dotIn && parseFloat(dotIn.value) > 0 ? Math.round(parseFloat(dotIn.value)) : 0;
+          if (flashOn) {
+            wordsEl.style.borderColor = "#38bdf8";
+            setTimeout(function () {
+              wordsEl.style.borderColor = contrastBtn.getAttribute("aria-pressed") === "true" ? "#ffffff" : "#243b61";
+            }, unit > 0 ? unit : 120);
+            if (typeof navigator.vibrate === "function" && unit > 0) {
+              navigator.vibrate(kind === "letter" ? [unit, unit, unit] : [unit]);
+            }
+          }
+          if (voiceOn && spoken && window.speechSynthesis && typeof SpeechSynthesisUtterance === "function") {
+            try {
+              window.speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(spoken);
+              if (document.documentElement.lang) u.lang = document.documentElement.lang;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          }
+        }
+
+        voiceBtn.addEventListener("click", function () {
+          voiceOn = !voiceOn;
+          voiceBtn.setAttribute("aria-pressed", String(voiceOn));
+          alertEl.textContent = voiceOn ? "VOICE ON" : "VOICE OFF";
+          triggerSignal("cue", alertEl.textContent);
+        });
+
+        flashBtn.addEventListener("click", function () {
+          flashOn = !flashOn;
+          flashBtn.setAttribute("aria-pressed", String(flashOn));
+          alertEl.textContent = flashOn ? "FLASH + VIBRATE ON" : "FLASH + VIBRATE OFF";
+        });
+
+        fontIn.addEventListener("input", function () {
+          var px = parseFloat(fontIn.value);
+          if (px >= 12) {
+            wordsEl.style.fontSize = px + "px";
+            brailleEl.style.fontSize = px + "px";
+          } else {
+            wordsEl.style.fontSize = "";
+            brailleEl.style.fontSize = "22px";
+          }
+        });
+
+        contrastBtn.addEventListener("click", function () {
+          var on = contrastBtn.getAttribute("aria-pressed") !== "true";
+          contrastBtn.setAttribute("aria-pressed", String(on));
+          wordsEl.style.background = on ? "#000000" : "#060d18";
+          wordsEl.style.color = on ? "#ffffff" : "#edf3ff";
+          wordsEl.style.borderColor = on ? "#ffffff" : "#243b61";
+          brailleEl.style.background = on ? "#000000" : "#060d18";
+          brailleEl.style.color = on ? "#ffffff" : "#edf3ff";
+          brailleEl.style.borderColor = on ? "#ffffff" : "#243b61";
+        });
+
+        var obs = new MutationObserver(function () {
+          var now = wordsEl.textContent || "";
+          brailleEl.textContent = toBraille(now);
+          if (now.length > prevText.length) {
+            var added = now.slice(prevText.length).trim();
+            if (added) {
+              alertEl.textContent = added;
+              triggerSignal("letter", added);
+            }
+          }
+          prevText = now;
+        });
+        obs.observe(wordsEl, { childList: true, characterData: true, subtree: true });
+      })();
+  </script>
+  <script>
+      (function () {
+        var btn = document.getElementById("btnStageExpand");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(function () {});
+            return;
+          }
+          var root = document.documentElement;
+          if (typeof root.requestFullscreen === "function") {
+            root.requestFullscreen().catch(function () {});
+          }
+        });
+        document.addEventListener("fullscreenchange", function () {
+          var active = Boolean(document.fullscreenElement);
+          btn.setAttribute("aria-pressed", String(active));
+          btn.textContent = active ? "EXIT EXPAND" : "EXPAND SCREEN";
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var btn = document.getElementById("btnExportPdf");
+        var wordsEl = document.getElementById("sigWordsOut");
+        var txIn = document.getElementById("txTextIn");
+        var morseEl = document.getElementById("txMorseOut");
+        var statusEl = document.getElementById("msgStatus");
+        if (!btn) return;
+
+        function pdfEscape(str) {
+          return String(str || "")
+            .replace(/[^\x20-\x7E]/g, "?")
+            .replace(/\\/g, "\\\\")
+            .replace(/\(/g, "\\(")
+            .replace(/\)/g, "\\)");
+        }
+
+        function wrapLine(text, maxChars) {
+          var out = [];
+          var s = String(text || "");
+          while (s.length > maxChars) {
+            out.push(s.slice(0, maxChars));
+            s = s.slice(maxChars);
+          }
+          out.push(s);
+          return out;
+        }
+
+        function buildPdfBlob(lines) {
+          var streamLines = ["BT", "/F1 12 Tf", "48 760 Td", "16 TL"];
+          lines.forEach(function (ln, idx) {
+            streamLines.push((idx === 0 ? "" : "T* ") + "(" + pdfEscape(ln) + ") Tj");
+          });
+          streamLines.push("ET");
+          var stream = streamLines.join("\n");
+          var objs = [
+            "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+            "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+            "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+            "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+            "5 0 obj\n<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream\nendobj\n"
+          ];
+          var pdf = "%PDF-1.4\n";
+          var offsets = [0];
+          objs.forEach(function (obj) {
+            offsets.push(pdf.length);
+            pdf += obj;
+          });
+          var xrefStart = pdf.length;
+          pdf += "xref\n0 " + (objs.length + 1) + "\n";
+          pdf += "0000000000 65535 f \n";
+          for (var i = 1; i < offsets.length; i++) {
+            pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+          }
+          pdf += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R >>\n";
+          pdf += "startxref\n" + xrefStart + "\n%%EOF";
+          return new Blob([pdf], { type: "application/pdf" });
+        }
+
+        btn.addEventListener("click", async function () {
+          var words = (wordsEl && wordsEl.textContent.trim()) || (txIn && txIn.value.trim()) || "";
+          if (!words) {
+            if (statusEl) statusEl.textContent = "EMPTY";
+            return;
+          }
+          var ts = new Date().toISOString();
+          var morse = morseEl ? morseEl.textContent.trim() : "";
+          var sha = "";
+          if (window.crypto && crypto.subtle) {
+            var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ts + "|" + words));
+            sha = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+              return ("0" + b.toString(16)).slice(-2);
+            }).join("").slice(0, 16);
+          }
+          var lines = []
+            .concat(wrapLine(document.title + " - " + ts, 72))
+            .concat(sha ? ["SHA-256: " + sha] : [])
+            .concat([""])
+            .concat(wrapLine(words, 72))
+            .concat(morse ? [""].concat(wrapLine(morse, 72)) : []);
+          var blob = buildPdfBlob(lines.slice(0, 42));
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "signal-words.pdf";
+          a.click();
+          if (statusEl) statusEl.textContent = "PDF " + blob.size + " B";
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var BRAILLE = {
+          A: "\u2801", B: "\u2803", C: "\u2809", D: "\u2819", E: "\u2811",
+          F: "\u280b", G: "\u281b", H: "\u2813", I: "\u280a", J: "\u281a",
+          K: "\u2805", L: "\u2807", M: "\u280d", N: "\u281d", O: "\u2815",
+          P: "\u280f", Q: "\u281f", R: "\u2817", S: "\u280e", T: "\u281e",
+          U: "\u2825", V: "\u2827", W: "\u283a", X: "\u282d", Y: "\u283d",
+          Z: "\u2835",
+          "1": "\u283c\u2801", "2": "\u283c\u2803", "3": "\u283c\u2809",
+          "4": "\u283c\u2819", "5": "\u283c\u2811", "6": "\u283c\u280b",
+          "7": "\u283c\u281b", "8": "\u283c\u2813", "9": "\u283c\u280a",
+          "0": "\u283c\u281a", " ": " "
+        };
+        var micBtn = document.getElementById("btnMicCap");
+        var txIn = document.getElementById("txTextIn");
+        var wordsEl = document.getElementById("sigWordsOut");
+        var brailleEl = document.getElementById("sigBrailleOut");
+        if (!micBtn) return;
+
+        micBtn.textContent = "VOICE INPUT";
+        micBtn.setAttribute("aria-label", "Toggle voice input");
+
+        if (wordsEl && (txIn || brailleEl)) {
+          var sync = new MutationObserver(function () {
+            var txt = (wordsEl.textContent || "").trim();
+            if (txIn && document.activeElement !== txIn && txt) {
+              txIn.value = txt;
+            }
+            if (brailleEl && txt) {
+              brailleEl.textContent = txt.toUpperCase().split("").map(function (ch) {
+                return BRAILLE[ch] || ch;
+              }).join("");
+            }
+          });
+          sync.observe(wordsEl, { childList: true, characterData: true, subtree: true });
+        }
+      })();
+  </script>
+  <section id="teleTxDeck" class="card" aria-label="Two-way signal transmitter and live captions" style="margin:8px 0;padding:10px;border:1px solid #1d2f4d;border-radius:12px;background:#0a1220;">
+    <input id="txTextIn" type="text" dir="auto" aria-label="Text to encode as signal" placeholder="Text -> signal" style="width:100%;min-height:44px;margin-bottom:6px;" />
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:4px;">
+      <button id="btnTxPlay" type="button">TRANSMIT</button>
+      <button id="btnMicCap" type="button" aria-pressed="false" aria-label="Toggle voice input">VOICE INPUT</button>
+      <button id="btnExportTxt" type="button">.TXT</button>
+    </div>
+    <div id="txMorseOut" dir="ltr" role="status" aria-live="polite" style="font:700 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#38bdf8;word-break:break-word;min-height:18px;"></div>
+  </section>
+  <section id="teleMsgDeck" class="card" aria-label="Loopback test and message dispatch" style="margin:8px 0;padding:10px;border:1px solid #1d2f4d;border-radius:12px;background:#0a1220;">
+    <input id="msgRecipient" type="text" aria-label="Recipient phone or email" placeholder="Phone (E.164) or email" style="width:100%;min-height:44px;margin-bottom:6px;" />
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px;">
+      <button id="btnRunSelfTest" type="button">RUN TEST</button>
+      <button id="btnMsgShare" type="button">SHARE</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:4px;">
+      <button id="btnMsgSms" type="button">SMS</button>
+      <button id="btnMsgMail" type="button">EMAIL</button>
+    </div>
+    <button id="btnExportPdf" type="button" style="width:100%;min-height:44px;margin-top:6px;">EXPORT .PDF</button>
+    <div id="msgStatus" role="status" aria-live="polite" style="font:700 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8ea4c8;min-height:16px;"></div>
+  </section>
+  <script>
+      (function () {
+        var el = document.getElementById("netStatusBar");
+        if (!el) return;
+
+        function renderNet() {
+          var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          var parts = [
+            new Date().toISOString(),
+            navigator.onLine ? "ONLINE" : "OFFLINE"
+          ];
+          if (conn) {
+            if (conn.effectiveType) parts.push(String(conn.effectiveType).toUpperCase());
+            if (typeof conn.downlink === "number" && conn.downlink > 0) {
+              parts.push(conn.downlink + " Mbps");
+            }
+            if (typeof conn.rtt === "number" && conn.rtt > 0) {
+              parts.push(conn.rtt + " ms");
+            }
+            if (conn.saveData) parts.push("SAVE-DATA");
+          }
+          el.textContent = parts.join(" · ");
+        }
+
+        window.addEventListener("online", renderNet);
+        window.addEventListener("offline", renderNet);
+        var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (c && typeof c.addEventListener === "function") {
+          c.addEventListener("change", renderNet);
+        }
+        renderNet();
+      })();
+  </script>
+</body>
+</html>

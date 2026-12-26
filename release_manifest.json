@@ -1,0 +1,19 @@
+{
+  "timestamp_iso8601": "2026-12-24T16:33:15Z",
+  "location": "Accra, Ghana (GMT)",
+  "base_commit": "f7ec36b",
+  "constants_basis": "CODATA 2022 (NIST) / IAU 2012",
+  "html_lines": 10050,
+  "js_modules": 62,
+  "script_tags_in_index": 141,
+  "constants": {
+    "c_m_s": 299792458,
+    "G_m3_kg_s2": 6.6743e-11,
+    "h_J_Hz": 6.62607015e-34,
+    "kB_J_K": 1.380649e-23,
+    "g_n_m_s2": 9.80665,
+    "au_m": 149597870700,
+    "leo_period_s": 5554.7,
+    "ref_lat_accra": 5.6037
+  }
+}

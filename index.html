@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo CoRe7.OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #040810;
+      color: #edf3ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #0a1220;
+      border-bottom: 1px solid #1d2f4d;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 700; font-size: 15px; }
+    .meta { font-size: 12px; color: #8ea4c8; }
+    .btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 14px;
+      background: #13233d;
+      color: #edf3ff;
+      border: 1px solid #2b4570;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #homeView {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    #launcherGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tile {
+      min-height: 76px;
+      padding: 12px 10px;
+      background: #0c172a;
+      color: #edf3ff;
+      border: 1px solid #21375c;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    #screenView {
+      display: none;
+      width: 100%;
+      margin: 0;
+      padding: 4px 2px 10px;
+    }
+    #screenFrame {
+      width: 100%;
+      min-height: 88vh;
+      border: 0;
+      background: #040810;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand" id="headerTitle">ZorMeLo CoRe7.OS</div>
+      <div class="meta" id="launcherMeta"></div>
+    </div>
+    <button id="topBackBtn" class="btn" type="button" hidden>← Back</button>
+  </header>
+
+  <main id="homeView">
+    <div id="launcherGrid" role="navigation" aria-label="Core7 modules"></div>
+  </main>
+
+  <section id="screenView" aria-label="Mission Control Center">
+    <iframe
+      id="screenFrame"
+      title="Active module"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
+      src="about:blank"
+    ></iframe>
+  </section>
+
+  <script>
+    (function () {
+      var MODULES = [
+        ["zums", "ZUMS"],
+        ["pulse", "ZorMeLo Pulse"],
+        ["world", "ZorMeLo World"],
+        ["lens", "ZorMeLo Lens"],
+        ["streamtalk", "StreamTalk"],
+        ["direct", "ZorMeLo Direct"],
+        ["studio", "Z_M Studio"],
+        ["search", "ZorMeLo Search"],
+        ["tvradio", "ZorMeLo Universal TV Station"],
+        ["culture", "GlobalCultureShare"],
+        ["softwords", "Softwords"],
+        ["control", "Mission Control Center"],
+        ["talk", "ZorMeLo Talk"],
+        ["tube", "ZorMeLo Tube"],
+        ["zai", "Z-AI"],
+        ["monetize", "MoMo / Pro"],
+        ["telereader", "Telenographer"]
+      ];
+      var homeView = document.getElementById("homeView");
+      var grid = document.getElementById("launcherGrid");
+      var screenView = document.getElementById("screenView");
+      var headerTitle = document.getElementById("headerTitle");
+      var frame = document.getElementById("screenFrame");
+      var topBackBtn = document.getElementById("topBackBtn");
+
+      MODULES.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        btn.textContent = item[1];
+        btn.addEventListener("click", function () {
+          window.openScreen(item[0], item[1]);
+        });
+        grid.appendChild(btn);
+      });
+
+      window.goHome = function () {
+        frame.src = "about:blank";
+        screenView.style.display = "none";
+        topBackBtn.hidden = true;
+        headerTitle.textContent = "ZorMeLo CoRe7.OS";
+        homeView.style.display = "block";
+        window.scrollTo(0, 0);
+      };
+
+      window.openScreen = function (key, label) {
+        var match = MODULES.find(function (m) { return m[0] === key; });
+        headerTitle.textContent = label || (match ? match[1] : key);
+        homeView.style.display = "none";
+        screenView.style.display = "block";
+        topBackBtn.hidden = false;
+        frame.src = "about:blank";
+        frame.src = "screens/" + key + ".html?v=" + Date.now();
+        window.scrollTo(0, 0);
+      };
+
+      topBackBtn.addEventListener("click", window.goHome);
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+      window.addEventListener("message", function (ev) {
+        if (ev.data && ev.data.type === "ZML_HOME") window.goHome();
+        if (ev.data && ev.data.type === "ZML_OPEN" && ev.data.key) window.openScreen(ev.data.key, ev.data.label);
+      });
+      var metaEl = document.getElementById("launcherMeta");
+      if (metaEl && typeof Intl.DateTimeFormat === "function") {
+        metaEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      }
+    })();
+  </script>
+  <script src="./zums_engine.js?v=zums1"></script>
+  <script src="./zuf_engine.js?v=zuf5"></script>
+</body>
+</html>

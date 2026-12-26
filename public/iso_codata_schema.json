@@ -1,0 +1,120 @@
+{
+  "generated_utc": "2026-12-26T13:04:33.902597+00:00",
+  "metrology_basis": [
+    "SI Brochure (9th ed., 2019 defining constants \u2014 exact, u = 0)",
+    "CODATA 2022 (adjusted constants \u2014 reported with standard uncertainty u)",
+    "ISO 80000-1/-3/-4/-5/-7/-9 (quantity symbols, spacing, italic variables, upright units)",
+    "ISO/IEC Guide 98-3 (GUM: combined standard uncertainty u_c and expanded U = k * u_c)",
+    "ISO 8601-1 (UTC timestamps: YYYY-MM-DDTHH:MM:SS.sssZ)",
+    "ISO 6709 / WGS84 (Earth discovery latitude, longitude, ellipsoidal height in m)",
+    "IAU 2012/2015 & ICRS (au, pc, ly, and celestial RA/Dec J2000.0 / ICRS frames)"
+  ],
+  "exact_defining_constants": {
+    "delta_nu_Cs_Hz": {
+      "value": 9192631770,
+      "u": 0
+    },
+    "c_m_s": {
+      "value": 299792458,
+      "u": 0
+    },
+    "h_J_s": {
+      "value": 6.62607015e-34,
+      "u": 0
+    },
+    "e_C": {
+      "value": 1.602176634e-19,
+      "u": 0
+    },
+    "k_B_J_K": {
+      "value": 1.380649e-23,
+      "u": 0
+    },
+    "N_A_mol_inv": {
+      "value": 6.02214076e+23,
+      "u": 0
+    },
+    "K_cd_lm_W": {
+      "value": 683,
+      "u": 0
+    },
+    "au_m": {
+      "value": 149597870700,
+      "u": 0
+    }
+  },
+  "empirical_constants_with_uncertainty": {
+    "G_m3_kg_s2": {
+      "value": 6.6743e-11,
+      "u": 1.5e-15
+    },
+    "g_n_m_s2": {
+      "value": 9.80665,
+      "u": 0,
+      "note": "conventional standard acceleration"
+    }
+  },
+  "modules": {
+    "visualization": {
+      "axis_label_rule": "quantity_symbol / unit (ISO 80000-1)",
+      "uncertainty_display": "error bars at +/- u_c or shaded band +/- 2*u_c (k = 2)"
+    },
+    "radio_commentary": {
+      "utc_stamp": "ISO 8601 UTC prefix on every spoken or captioned bulletin",
+      "carrier_format": "f in Hz (kHz/MHz/GHz) and lambda = c / f in m",
+      "speech_output": "Web Speech API synthesis reading verified packet fields"
+    },
+    "live_canvas": {
+      "coordinate_mapping": "linear or log10 scale from domain min/max SI bounds",
+      "frame_sync": "requestAnimationFrame with monotonic performance.now() delta"
+    },
+    "live_update_and_telemetry": {
+      "transport": "BroadcastChannel (zml_aim1_telemetry, zml_aim2_telemetry, zml_aim3_telemetry)",
+      "packet_fields": [
+        "aim",
+        "utc",
+        "quantity",
+        "value",
+        "u",
+        "unit",
+        "frame",
+        "sha256_12"
+      ]
+    },
+    "scientific_reports": {
+      "required_sections": [
+        "Title & ISO 8601 UTC timestamp",
+        "Method & Governing Equation (SI symbols)",
+        "Raw & Calibrated Measurements (value +/- u_c, unit)",
+        "Reference Frame & Discovery Coordinates",
+        "SHA-256 Digest of Canonical JSON Payload"
+      ]
+    },
+    "discovery_charts": {
+      "known_entries": "grouped by official family",
+      "candidate_entries": "marked CANDIDATE with blue pulse until ratified"
+    },
+    "calibration_graphs": {
+      "axes": "residual r_i = y_meas,i - y_ref,i vs reference standard x_ref,i",
+      "pass_criteria": "|r_i| <= U_i where U_i = k * sqrt(u_meas,i^2 + u_ref,i^2), k = 2"
+    },
+    "distance_measurement": {
+      "earth_and_atmosphere": "m (km regional), WGS84 ellipsoidal height h in m",
+      "solar_system": "m and exact IAU au (149 597 870 700 m)",
+      "interstellar_and_cosmic": "m, pc, and Julian ly with redshift z"
+    },
+    "places_of_discovery": {
+      "earth_surface_subsurface": "ISO 6709 WGS84 (lat_deg, lon_deg, h_m) + ISO 3166-1 / UN M49",
+      "atmosphere": "WGS84 (lat_deg, lon_deg) + geometric height h in m + P in Pa",
+      "space_and_cosmos": "ICRS alpha (deg), delta (deg), radial distance d in m or pc"
+    },
+    "naming_methods": {
+      "elements": "IUPAC systematic provisional name/symbol from Z until ratification",
+      "minerals": "IMA CNMNC approved species name + empirical formula",
+      "hydrocarbons": "IUPAC Blue Book systematic parent hydride + locants + suffix",
+      "atmospheric_species": "IUPAC formula + charge/electronic state",
+      "celestial_and_cosmic": "IAU designation (acronym + J2000/ICRS coordinate stem)"
+    }
+  },
+  "sha256": "df1d7d1a391c0a5cb00869db120fe1929a105f15637ef737986a05c9949708a2"
+}

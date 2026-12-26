@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo Search</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 10px;
+      background: #070d18;
+      color: #e6eefb;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    button, a, input, select, textarea { min-height: 44px; }
+    #homeScreen { display: none !important; }
+    #activeScreen { display: block; width: 100%; }
+  
+    .zml-menu-bar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .zml-menu-sel {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  
+    #searchMenuBar { background: #0a1220; border: 1px solid #1d2f4d; border-radius: 12px; padding: 6px; margin-bottom: 8px; }
+    #searchMenuSel { width: 100%; min-height: 44px; font-size: 12px; font-weight: 700; background: #060d18; color: #edf3ff; border: 1px solid #243b61; border-radius: 10px; padding: 8px 10px; }
+    .zml-folded { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="searchMenuBar"><select id="searchMenuSel" aria-label="Search actions menu"><option value="">MENU</option></select></div>
+
+  <div id="isoStatusBar" dir="auto" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border:1px solid #1d2f4d;border-radius:8px;background:#0a1220;color:#8ea4c8;font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;"><span id="isoTzLbl"></span><span id="isoShaLbl"></span><span id="isoUtcLbl"></span></div>
+
+  <div id="homeScreen" hidden></div>
+  <main dir="auto" id="activeScreen" aria-label="ZorMeLo Search workspace"><div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">API-06/07/08 • UNIFIED U₁₀(M) 10-POINT CANONICAL SYNTHESIS &amp; EXPORT</div><label for="coreSearchIn" style="display:block;font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Canonical Query Input (M)</label><div class="row" style="margin-bottom:8px;"><input id="coreSearchIn" placeholder="Enter U₁₀(M) canonical query..." style="flex:1;min-height:44px;margin-bottom:0;" onkeydown="if(event.key==='Enter')u10Execute()" /><button type="button" class="btn-install" style="width:auto;padding:0 16px;" onclick="u10Execute()">Run U₁₀</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;"><button type="button" onclick="u10VoiceIn()">🎙️ Voice</button><button type="button" onclick="u10SpeakOut()">🔊 Read Aloud</button><button type="button" style="background:#991b1b !important;" onclick="u10Clear()">🗑 Clear</button></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;"><button type="button" onclick="u10Export('html')">⬇ HTML</button><button type="button" onclick="u10Export('doc')">⬇ Word</button><button type="button" onclick="u10Export('json')">⬇ JSON</button></div><div id="searchRes" aria-live="polite" style="font-size:12px;color:#f8fafc;line-height:1.5;">Ready for 10-Point Canonical Synthesis (D₁ … D₁₀).</div></main>
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script src="../core7_legacy_engines.js"></script>
+  <script src="../u10_helpers.js"></script>
+  <script src="../core7_universal_bus.js"></script>
+  <script src="../cache_engine_7.js"></script>
+  <script src="../search_only.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById("activeScreen");
+      window.goHome = function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+      if (true) {
+        var candidates = ["u10Execute", "openSearchOnly"];
+        var fnName = candidates.find(function (n) { return typeof window[n] === "function"; });
+        if (fnName) {
+          try { window[fnName](host); } catch (e) { console.error(fnName, e); }
+        }
+      }
+    })();
+  </script>
+  <script>
+      (function () {
+        var tzEl = document.getElementById("isoTzLbl");
+        var shaEl = document.getElementById("isoShaLbl");
+        var utcEl = document.getElementById("isoUtcLbl");
+        if (!tzEl || !shaEl || !utcEl) return;
+        if (typeof Intl.DateTimeFormat === "function") {
+          tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        }
+        function tick() {
+          utcEl.textContent = new Date().toISOString();
+        }
+        tick();
+        setInterval(tick, Math.pow(10, 3));
+        if (window.crypto && crypto.subtle) {
+          var raw = new TextEncoder().encode(document.title + "|" + location.pathname);
+          crypto.subtle.digest("SHA-256", raw).then(function (buf) {
+            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+              return ("0" + b.toString(16)).slice(-2);
+            }).join("").slice(0, 12);
+            shaEl.textContent = "SHA-256:" + hex;
+          }).catch(function () {});
+        }
+      })();
+  </script>
+  <script>
+(function () {
+  var btns = [];
+  function syncMenu() {
+    Array.prototype.slice.call(document.querySelectorAll(".zml-menu-bar")).forEach(function (n) { n.remove(); });
+    btns = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+      var t = (b.textContent || "").replace(/\s+/g, " ").trim();
+      var u = t.toUpperCase();
+      if (!t || u.find ("u ") === 0 || u.indexOf("RUN U") !== -1 || u.indexOf("BACK") !== -1) return false;
+      return true;
+    });
+    if (!btns.length) return;
+    var bar = document.getElementById("searchMenuBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "searchMenuBar";
+      var sel = document.createElement("select");
+      sel.id = "searchMenuSel";
+      sel.setAttribute("aria-label", "Search actions menu");
+      sel.addEventListener("change", function () {
+        var i = parseInt(sel.value, 10);
+        if (!Number.isNaN(i) && btns[i]) btns[i].click();
+        sel.value = "";
+      });
+      bar.appendChild(sel);
+      var anchor = document.getElementById("searchMenuBar") || document.querySelector("input");
+      if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(bar, anchor);
+      else document.body.insertBefore(bar, document.body.firstChild);
+    }
+    var selEl = document.getElementById("searchMenuSel");
+    selEl.innerHTML = "";
+    var h = document.createElement("option");
+    h.value = ""; h.textContent = "MENU"; selEl.appendChild(h);
+    btns.forEach(function (b, idx) {
+      var opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = (b.textContent || "").replace(/\s+/g, " ").trim();
+      selEl.appendChild(opt);
+      b.classList.add("zml-folded");
+    });
+  }
+  syncMenu();
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(syncMenu).observe(document.body, { childList: true, subtree: true });
+  }
+})();
+  </script>
+</body>
+</html>

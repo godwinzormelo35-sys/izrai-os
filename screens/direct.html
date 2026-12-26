@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo Direct</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #040810;
+      --surface: #0a1220;
+      --field: #060d18;
+      --border: #243b61;
+      --fg: #edf3ff;
+      --muted: #8ea4c8;
+      --fs: 14px;
+    }
+    html[data-contrast="high"] {
+      --bg: #000000;
+      --surface: #000000;
+      --field: #000000;
+      --border: #ffffff;
+      --fg: #ffffff;
+      --muted: #ffff00;
+    }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: var(--fs);
+      min-height: 100vh;
+    }
+    .hud, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      align-items: center;
+      gap: 8px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .deaf-banner {
+      display: none;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 2px solid #facc15;
+      background: #1c1900;
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    html[data-deaf="true"] .deaf-banner {
+      display: block;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--fg);
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+    button {
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #14539a;
+      border-color: #4ea1ff;
+    }
+    .ok {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .danger {
+      background: #47131c;
+      border-color: #991b1b;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 84px;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    #avatarImg {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      background: var(--field);
+      display: block;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #132847;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+    .item {
+      padding: 9px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+    .panel[hidden] { display: none; }
+    canvas {
+      display: block;
+      margin-top: 8px;
+      background: #edf3ff;
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .file-btn {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  
+    #directMenuBar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    #directMenuSelect {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" role="status" aria-live="polite">
+    <span id="hudCipher">AES-GCM</span>
+    <span id="hudTtl">TTL</span>
+    <span id="hudClock"></span>
+  </div>
+
+  <div id="deafCaption" class="deaf-banner" role="alert" aria-live="assertive"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Direct">
+    <button class="tab" type="button" data-tab="mail" aria-pressed="true">INMAIL</button>
+    <button class="tab" type="button" data-tab="cv" aria-pressed="false">PROFILE</button>
+    <button class="tab" type="button" data-tab="roles" aria-pressed="false">ROLES</button>
+    <button class="tab" type="button" data-tab="files" aria-pressed="false">FILES</button>
+    <button class="tab" type="button" data-tab="invite" aria-pressed="false">INVITE</button>
+    <button class="tab" type="button" data-tab="dir" aria-pressed="false">DIR</button>
+    <button class="tab" type="button" data-tab="a11y" aria-pressed="false">BLIND / DEAF</button>
+    <button class="tab" type="button" data-tab="cfg" aria-pressed="false">SETTINGS</button>
+  </nav>
+
+  <section id="panel-mail" class="panel card">
+    <div class="row">
+      <input dir="auto" id="ttlInput" type="number" min="0" step="1" aria-label="TTL seconds" placeholder="TTL (s)" />
+      <button id="btnBurn" class="danger" type="button">PURGE</button>
+    </div>
+    <form id="mailForm">
+      <div class="row">
+        <input id="mailInput" type="text" aria-label="Message" />
+        <button class="ok" type="submit">SEND</button>
+      </div>
+      <div class="grid2">
+        <button id="btnMic" type="button" aria-pressed="false">MIC IN</button>
+        <button id="btnSpeakInput" type="button">SPEAKER OUT</button>
+      </div>
+    </form>
+    <div id="mailList" aria-live="polite"></div>
+  </section>
+
+  <section id="panel-cv" class="panel card" hidden>
+    <div class="avatar-wrap">
+      <img id="avatarImg" alt="" />
+      <label class="file-btn">
+        PHOTO
+        <input id="avatarIn" type="file" accept="image/*" hidden />
+      </label>
+      <button id="btnAvatarClear" class="danger" type="button">CLEAR</button>
+    </div>
+    <div class="grid2">
+      <input id="cvName" type="text" aria-label="Name" placeholder="Name" />
+      <input id="cvRole" type="text" aria-label="Headline" placeholder="Headline" />
+    </div>
+    <div class="grid2">
+      <select id="cvRegion" aria-label="ISO 3166-1 alpha-2"></select>
+      <input id="cvSkill" type="text" aria-label="Skill" placeholder="Skill" />
+    </div>
+    <div class="grid2">
+      <button id="btnAddSkill" type="button">+ SKILL</button>
+      <button id="btnVcf" class="ok" type="button">.VCF</button>
+    </div>
+    <div id="skillWrap"></div>
+    <div id="cvDigest" class="meta" style="margin-top:8px;word-break:break-all;"></div>
+    <canvas id="idMatrix" aria-label="SHA-256 matrix"></canvas>
+    <div class="grid2" style="margin-top:8px;">
+      <button id="btnSignCv" class="ok" type="button">SIGN</button>
+      <button id="btnVerifyCv" type="button">VERIFY</button>
+    </div>
+    <div class="grid2">
+      <button id="btnExportJson" type="button">.JSON</button>
+      <label class="file-btn">
+        IMPORT .JSON
+        <input id="importJsonIn" type="file" accept="application/json,.json" hidden />
+      </label>
+    </div>
+    <div id="sigStatus" class="meta" style="margin-top:6px;word-break:break-all;"></div>
+  </section>
+
+  <section id="panel-roles" class="panel card" hidden>
+    <form id="jobForm">
+      <div class="grid2">
+        <input id="jobTitle" type="text" aria-label="Role" placeholder="Role" />
+        <select id="jobRegion" aria-label="ISO 3166-1 alpha-2"></select>
+      </div>
+      <div class="row">
+        <div class="grid2" style="margin:0;">
+          <input id="jobPay" type="number" min="0" step="any" aria-label="Amount" placeholder="Amount" />
+          <select id="jobCur" aria-label="ISO 4217"></select>
+        </div>
+        <button class="ok" type="submit">POST</button>
+      </div>
+    </form>
+    <div id="jobList"></div>
+  </section>
+
+  <section id="panel-files" class="panel card" hidden>
+    <label class="file-btn">
+      SEAL FILE
+      <input id="fileIn" type="file" hidden />
+    </label>
+    <div id="vaultList"></div>
+  </section>
+
+  <section id="panel-invite" class="panel card" hidden>
+    <div class="row">
+      <input id="inviteHandle" type="text" aria-label="Contact" placeholder="Contact" />
+      <button id="btnGenInvite" class="ok" type="button">INVITE</button>
+    </div>
+    <div class="grid2">
+      <button id="btnCopyInvite" type="button">COPY</button>
+      <button id="btnShareInvite" type="button">SHARE</button>
+    </div>
+    <div id="inviteList"></div>
+  </section>
+
+  <section id="panel-dir" class="panel card" hidden>
+    <div class="row">
+      <select id="dirKind" aria-label="Group">
+        <option value="ALL">ALL</option>
+        <option value="PRES">PRES</option>
+        <option value="PROF">PROF</option>
+        <option value="PHD">PHD</option>
+      </select>
+      <button id="btnDirSync" class="ok" type="button">SYNC</button>
+    </div>
+    <div id="dirMeta" class="meta" role="status" aria-live="polite"></div>
+    <div id="dirList"></div>
+  </section>
+
+  <section id="panel-a11y" class="panel card" hidden>
+    <div class="grid2">
+      <button id="btnBlind" type="button" aria-pressed="false">BLIND AUDIO</button>
+      <button id="btnDeaf" type="button" aria-pressed="false">DEAF CAPTION</button>
+    </div>
+    <div class="grid2">
+      <button id="btnContrast" type="button" aria-pressed="false">CONTRAST</button>
+      <button id="btnReadScreen" type="button">READ ACTIVE</button>
+    </div>
+  </section>
+
+  <section id="panel-cfg" class="panel card" hidden>
+    <div class="grid2">
+      <label class="meta" for="cfgFont">FONT (px)</label>
+      <input id="cfgFont" type="number" min="10" step="1" aria-label="Font size px" />
+    </div>
+    <div class="grid2">
+      <label class="meta" for="cfgRate">SPEECH RATE</label>
+      <input id="cfgRate" type="number" min="0.1" step="0.1" aria-label="Speech rate" />
+    </div>
+    <div class="grid2">
+      <button id="btnResetCfg" type="button">RESET</button>
+      <button id="btnWipeAll" class="danger" type="button">WIPE RAM</button>
+    </div>
+  </section>
+
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script>
+    (function () {
+      var sessionKey = null;
+      var signPair = null;
+      var lastPayload = "";
+      var lastSig = null;
+      var lastPubJwk = null;
+      var messages = [];
+      var skills = [];
+      var jobs = [];
+      var sealedFiles = [];
+      var invites = [];
+      var records = [];
+      var acked = {};
+      var avatarUrl = "";
+      var blindOn = false;
+      var deafOn = false;
+      var contrastOn = false;
+      var recognition = null;
+      var micActive = false;
+
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function announce(msg) {
+        if (!msg) return;
+        var cap = document.getElementById("deafCaption");
+        if (deafOn && cap) {
+          cap.textContent = nowIso() + " · " + msg;
+        }
+        if (blindOn && window.speechSynthesis && typeof SpeechSynthesisUtterance === "function") {
+          speakText(msg);
+        }
+      }
+
+      function speakText(msg) {
+        if (!msg || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(msg);
+          var r = parseFloat(document.getElementById("cfgRate").value);
+          if (r > 0) u.rate = r;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function populateRegions(sel) {
+        sel.innerHTML = "";
+        var blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "ISO 3166-1";
+        sel.appendChild(blank);
+        if (typeof Intl.DisplayNames !== "function") return;
+        var dn = new Intl.DisplayNames(undefined, { type: "region" });
+        var az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        for (var i = 0; i < az.length; i++) {
+          for (var j = 0; j < az.length; j++) {
+            var code = az[i] + az[j];
+            var name = dn.of(code);
+            if (name && name !== code && name !== "Unknown Region") {
+              var opt = document.createElement("option");
+              opt.value = code;
+              opt.textContent = code + " · " + name;
+              sel.appendChild(opt);
+            }
+          }
+        }
+      }
+
+      function populateCurrencies(sel) {
+        sel.innerHTML = "";
+        var blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "ISO 4217";
+        sel.appendChild(blank);
+        if (typeof Intl.supportedValuesOf !== "function") return;
+        Intl.supportedValuesOf("currency").forEach(function (c) {
+          var opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+      }
+
+      populateRegions(document.getElementById("cvRegion"));
+      populateRegions(document.getElementById("jobRegion"));
+      populateCurrencies(document.getElementById("jobCur"));
+
+      window.goHome = function () {
+        if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = ""; }
+        if (recognition) { try { recognition.stop(); } catch (e) {} }
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        messages = [];
+        sealedFiles = [];
+        invites = [];
+        sessionKey = null;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      function updateClock() {
+        document.getElementById("hudClock").textContent = nowIso();
+      }
+      updateClock();
+      setInterval(updateClock, Math.pow(10, 3));
+
+      function toHex(buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      }
+
+      function fromHex(h) {
+        var out = new Uint8Array(Math.floor(h.length / 2));
+        for (var i = 0; i < out.length; i++) {
+          out[i] = parseInt(h.substr(i * 2, 2), 16);
+        }
+        return out;
+      }
+
+      async function ensureKey() {
+        if (sessionKey) return sessionKey;
+        if (window.crypto && crypto.subtle) {
+          sessionKey = await crypto.subtle.generateKey(
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"]
+          );
+        }
+        return sessionKey;
+      }
+
+      document.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.dataset.tab;
+          document.querySelectorAll(".tab").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.hidden = p.id !== "panel-" + target;
+          });
+          announce(btn.textContent);
+        });
+      });
+
+      document.getElementById("ttlInput").addEventListener("input", function (ev) {
+        var v = parseFloat(ev.target.value);
+        document.getElementById("hudTtl").textContent = v > 0 ? "TTL " + v + "s" : "TTL";
+      });
+
+      function renderMail() {
+        var list = document.getElementById("mailList");
+        list.innerHTML = "";
+        var now = Date.now();
+        messages = messages.filter(function (m) {
+          return !m.expiresAt || m.expiresAt > now;
+        });
+        messages.forEach(function (m) {
+          var d = document.createElement("div");
+          d.className = "item";
+          var head = document.createElement("div");
+          head.className = "meta";
+          var rem = m.expiresAt ? Math.max(0, Math.ceil((m.expiresAt - now) / Math.pow(10, 3))) + "s" : "";
+          head.textContent = m.ts + " · IV:" + m.iv + (rem ? " · " + rem : "");
+          var body = document.createElement("div");
+          body.textContent = m.plain;
+          var spk = document.createElement("button");
+          spk.type = "button";
+          spk.textContent = "SPEAK";
+          spk.addEventListener("click", function () { speakText(m.plain); });
+          d.appendChild(head);
+          d.appendChild(body);
+          d.appendChild(spk);
+          list.appendChild(d);
+        });
+      }
+      setInterval(renderMail, Math.pow(10, 3));
+
+      document.getElementById("mailForm").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var inp = document.getElementById("mailInput");
+        var text = inp.value.trim();
+        if (!text) return;
+        inp.value = "";
+        var ttl = parseFloat(document.getElementById("ttlInput").value);
+        var ivHex = "RAM";
+        var key = await ensureKey();
+        if (key) {
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: iv },
+            key,
+            new TextEncoder().encode(text)
+          );
+          ivHex = toHex(iv);
+        }
+        messages.unshift({
+          ts: nowIso(),
+          iv: ivHex,
+          plain: text,
+          expiresAt: ttl > 0 ? Date.now() + ttl * Math.pow(10, 3) : 0
+        });
+        announce(text);
+        renderMail();
+      });
+
+      document.getElementById("btnMic").addEventListener("click", function (ev) {
+        var btn = ev.currentTarget;
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          announce("NO MIC API");
+          return;
+        }
+        if (micActive && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SR();
+        recognition.interimResults = true;
+        recognition.onstart = function () {
+          micActive = true;
+          btn.setAttribute("aria-pressed", "true");
+          announce("MIC ON");
+        };
+        recognition.onresult = function (e) {
+          var out = "";
+          for (var i = 0; i < e.results.length; i++) {
+            out += e.results[i][0].transcript;
+          }
+          document.getElementById("mailInput").value = out;
+          if (deafOn) document.getElementById("deafCaption").textContent = out;
+        };
+        recognition.onend = function () {
+          micActive = false;
+          btn.setAttribute("aria-pressed", "false");
+        };
+        recognition.start();
+      });
+
+      document.getElementById("btnSpeakInput").addEventListener("click", function () {
+        var val = document.getElementById("mailInput").value.trim();
+        speakText(val);
+        announce(val);
+      });
+
+      document.getElementById("btnBurn").addEventListener("click", function () {
+        messages = [];
+        sealedFiles = [];
+        sessionKey = null;
+        renderMail();
+        renderVault();
+        announce("PURGED");
+      });
+
+      document.getElementById("avatarIn").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+        avatarUrl = URL.createObjectURL(f);
+        var img = document.getElementById("avatarImg");
+        img.src = avatarUrl;
+        img.alt = f.name;
+        announce(f.name);
+      });
+
+      document.getElementById("btnAvatarClear").addEventListener("click", function () {
+        if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = ""; }
+        var img = document.getElementById("avatarImg");
+        img.removeAttribute("src");
+        img.alt = "";
+      });
+
+      function currentPayload() {
+        return JSON.stringify({
+          name: document.getElementById("cvName").value.trim(),
+          role: document.getElementById("cvRole").value.trim(),
+          region: document.getElementById("cvRegion").value,
+          skills: skills.slice(),
+          issuedAt: nowIso()
+        });
+      }
+
+      async function renderCv() {
+        var wrap = document.getElementById("skillWrap");
+        wrap.innerHTML = "";
+        skills.forEach(function (sk, idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill";
+          b.textContent = sk + " ×";
+          b.addEventListener("click", function () {
+            skills.splice(idx, 1);
+            renderCv();
+          });
+          wrap.appendChild(b);
+        });
+        var raw = [
+          document.getElementById("cvName").value.trim(),
+          document.getElementById("cvRole").value.trim(),
+          document.getElementById("cvRegion").value,
+          skills.join(",")
+        ].join("|");
+        var hex = "";
+        if (window.crypto && crypto.subtle) {
+          var d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+          hex = toHex(d);
+        }
+        document.getElementById("cvDigest").textContent = hex ? "SHA-256 " + hex : "";
+        var cv = document.getElementById("idMatrix");
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#edf3ff";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        if (!hex) return;
+        var side = Math.round(Math.sqrt(hex.length));
+        var step = Math.floor(Math.min(cv.width, cv.height) / side);
+        ctx.fillStyle = "#040810";
+        for (var i = 0; i < side * side; i++) {
+          var val = parseInt(hex[i % hex.length], 16);
+          if (val % 2 === 0) {
+            ctx.fillRect((i % side) * step, Math.floor(i / side) * step, step, step);
+          }
+        }
+      }
+
+      ["cvName", "cvRole", "cvRegion"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderCv);
+      });
+      document.getElementById("btnAddSkill").addEventListener("click", function () {
+        var s = document.getElementById("cvSkill").value.trim();
+        if (!s) return;
+        skills.push(s);
+        document.getElementById("cvSkill").value = "";
+        renderCv();
+      });
+      document.getElementById("btnVcf").addEventListener("click", function () {
+        var vcf = [
+          "BEGIN:VCARD",
+          "VERSION:4.0",
+          "FN:" + document.getElementById("cvName").value.trim(),
+          "TITLE:" + document.getElementById("cvRole").value.trim(),
+          "ADR:;;;;;" + document.getElementById("cvRegion").value,
+          "NOTE:" + skills.join("; "),
+          "REV:" + nowIso(),
+          "END:VCARD"
+        ].join("\r\n");
+        var url = URL.createObjectURL(new Blob([vcf], { type: "text/vcard;charset=utf-8" }));
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "card.vcf";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, Math.pow(10, 3));
+      });
+
+      document.getElementById("btnSignCv").addEventListener("click", async function () {
+        if (!window.crypto || !crypto.subtle) return;
+        if (!signPair) {
+          signPair = await crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-256" },
+            true,
+            ["sign", "verify"]
+          );
+        }
+        lastPayload = currentPayload();
+        lastSig = await crypto.subtle.sign(
+          { name: "ECDSA", hash: "SHA-256" },
+          signPair.privateKey,
+          new TextEncoder().encode(lastPayload)
+        );
+        lastPubJwk = await crypto.subtle.exportKey("jwk", signPair.publicKey);
+        document.getElementById("sigStatus").textContent = "ES256 " + toHex(lastSig);
+        announce("SIGNED");
+      });
+
+      document.getElementById("btnVerifyCv").addEventListener("click", async function () {
+        var out = document.getElementById("sigStatus");
+        if (!signPair || !lastSig || !lastPayload) {
+          out.textContent = "UNSIGNED";
+          return;
+        }
+        var ok = await crypto.subtle.verify(
+          { name: "ECDSA", hash: "SHA-256" },
+          signPair.publicKey,
+          lastSig,
+          new TextEncoder().encode(lastPayload)
+        );
+        out.textContent = ok ? "VALID" : "INVALID";
+        announce(out.textContent);
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", function () {
+        var bundle = {
+          payload: lastPayload ? JSON.parse(lastPayload) : JSON.parse(currentPayload()),
+          alg: "ES256",
+          signatureHex: lastSig ? toHex(lastSig) : null,
+          publicKeyJwk: lastPubJwk
+        };
+        var url = URL.createObjectURL(
+          new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" })
+        );
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "credential.json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, Math.pow(10, 3));
+      });
+
+      document.getElementById("importJsonIn").addEventListener("change", async function (ev) {
+        var out = document.getElementById("sigStatus");
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        try {
+          var doc = JSON.parse(await f.text());
+          var pub = await crypto.subtle.importKey(
+            "jwk",
+            doc.publicKeyJwk,
+            { name: "ECDSA", namedCurve: "P-256" },
+            false,
+            ["verify"]
+          );
+          var ok = await crypto.subtle.verify(
+            { name: "ECDSA", hash: "SHA-256" },
+            pub,
+            fromHex(doc.signatureHex),
+            new TextEncoder().encode(JSON.stringify(doc.payload))
+          );
+          out.textContent = (ok ? "VALID · " : "INVALID · ") + ((doc.payload && doc.payload.name) || "");
+          announce(out.textContent);
+        } catch (e) {
+          out.textContent = "INVALID";
+        }
+      });
+
+      function renderJobs() {
+        var list = document.getElementById("jobList");
+        list.innerHTML = "";
+        jobs.forEach(function (j) {
+          var d = document.createElement("div");
+          d.className = "item";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = [j.ts, j.region, j.cur && j.pay ? j.cur + " " + j.pay : ""].filter(Boolean).join(" · ");
+          var title = document.createElement("div");
+          title.textContent = j.title;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", String(j.applied));
+          btn.textContent = j.applied ? "APPLIED" : "APPLY";
+          btn.addEventListener("click", function () {
+            j.applied = true;
+            renderJobs();
+          });
+          d.appendChild(meta);
+          d.appendChild(title);
+          d.appendChild(btn);
+          list.appendChild(d);
+        });
+      }
+
+      document.getElementById("jobForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var title = document.getElementById("jobTitle").value.trim();
+        if (!title) return;
+        jobs.unshift({
+          ts: nowIso(),
+          title: title,
+          region: document.getElementById("jobRegion").value,
+          cur: document.getElementById("jobCur").value,
+          pay: document.getElementById("jobPay").value.trim(),
+          applied: false
+        });
+        document.getElementById("jobTitle").value = "";
+        document.getElementById("jobPay").value = "";
+        renderJobs();
+      });
+
+      function renderVault() {
+        var list = document.getElementById("vaultList");
+        list.innerHTML = "";
+        sealedFiles.forEach(function (f) {
+          var d = document.createElement("div");
+          d.className = "item";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = f.ts + " · " + f.bytes + " B · IV:" + f.iv;
+          var nm = document.createElement("div");
+          nm.textContent = f.name;
+          d.appendChild(meta);
+          d.appendChild(nm);
+          list.appendChild(d);
+        });
+      }
+
+      document.getElementById("fileIn").addEventListener("change", async function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        var ivHex = "RAM";
+        var key = await ensureKey();
+        if (key) {
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, await f.arrayBuffer());
+          ivHex = toHex(iv);
+        }
+        sealedFiles.unshift({ ts: nowIso(), name: f.name, bytes: f.size, iv: ivHex });
+        renderVault();
+      });
+
+      function renderInvites() {
+        var list = document.getElementById("inviteList");
+        list.innerHTML = "";
+        invites.forEach(function (inv) {
+          var d = document.createElement("div");
+          d.className = "item";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = inv.ts + (inv.contact ? " · " + inv.contact : "");
+          var tok = document.createElement("div");
+          tok.style.wordBreak = "break-all";
+          tok.textContent = inv.link;
+          d.appendChild(meta);
+          d.appendChild(tok);
+          list.appendChild(d);
+        });
+      }
+
+      function buildInvite() {
+        var rand = crypto.getRandomValues(new Uint8Array(16));
+        var token = toHex(rand);
+        var url = new URL(location.href);
+        url.hash = "invite=" + token;
+        return url.toString();
+      }
+
+      document.getElementById("btnGenInvite").addEventListener("click", function () {
+        var contact = document.getElementById("inviteHandle").value.trim();
+        var link = buildInvite();
+        invites.unshift({ ts: nowIso(), contact: contact, link: link });
+        document.getElementById("inviteHandle").value = "";
+        renderInvites();
+        announce(link);
+      });
+
+      document.getElementById("btnCopyInvite").addEventListener("click", async function () {
+        if (!invites.length || !navigator.clipboard) return;
+        try {
+          await navigator.clipboard.writeText(invites[0].link);
+          announce("COPIED");
+        } catch (e) {}
+      });
+
+      document.getElementById("btnShareInvite").addEventListener("click", async function () {
+        if (!invites.length || !navigator.share) return;
+        try {
+          await navigator.share({ url: invites[0].link });
+        } catch (e) {}
+      });
+
+      var SPARQL = [
+        "SELECT ?item ?itemLabel ?kind ?iso WHERE {",
+        "  {",
+        "    ?country wdt:P31 wd:Q3624078; wdt:P297 ?iso; wdt:P35 ?item.",
+        '    BIND("PRES" AS ?kind)',
+        "  } UNION {",
+        "    ?item wdt:P106 wd:Q1622272; wdt:P27 ?c.",
+        "    ?c wdt:P297 ?iso.",
+        '    BIND("PROF" AS ?kind)',
+        "  } UNION {",
+        "    ?item wdt:P512 wd:Q752297; wdt:P27 ?c.",
+        "    ?c wdt:P297 ?iso.",
+        '    BIND("PHD" AS ?kind)',
+        "  }",
+        '  SERVICE wikibase:label { bd:serviceParam wikibase:language "auto,en". }',
+        "}"
+      ].join("\n");
+
+      function renderDir() {
+        var list = document.getElementById("dirList");
+        var f = document.getElementById("dirKind").value;
+        list.innerHTML = "";
+        records.filter(function (r) {
+          return f === "ALL" || r.kind === f;
+        }).forEach(function (r) {
+          var row = document.createElement("div");
+          row.className = "item";
+          row.style.display = "flex";
+          row.style.justifyContent = "space-between";
+          row.style.alignItems = "center";
+          row.style.gap = "8px";
+          var left = document.createElement("div");
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = r.kind + " · " + r.iso + " · " + r.ts;
+          var nm = document.createElement("div");
+          nm.textContent = r.name;
+          left.appendChild(meta);
+          left.appendChild(nm);
+          var ack = document.createElement("button");
+          ack.type = "button";
+          ack.setAttribute("aria-pressed", String(Boolean(acked[r.id])));
+          ack.textContent = acked[r.id] ? "ACK ✓" : "ACK";
+          ack.addEventListener("click", function () {
+            acked[r.id] = !acked[r.id];
+            renderDir();
+          });
+          row.appendChild(left);
+          row.appendChild(ack);
+          list.appendChild(row);
+        });
+      }
+
+      async function syncDir() {
+        var meta = document.getElementById("dirMeta");
+        var ts = nowIso();
+        meta.textContent = ts;
+        try {
+          var url = "https://wikidata.org" + encodeURIComponent(SPARQL);
+          var res = await fetch(url, { headers: { Accept: "application/sparql-results+json" } });
+          if (!res.ok) throw new Error(String(res.status));
+          var data = await res.json();
+          var rows = (data.results && data.results.bindings) || [];
+          var seen = {};
+          records = [];
+          rows.forEach(function (b) {
+            var id = b.item && b.item.value;
+            var name = b.itemLabel && b.itemLabel.value;
+            var kind = b.kind && b.kind.value;
+            var iso = (b.iso && b.iso.value) || "";
+            if (!id || !name || seen[id]) return;
+            seen[id] = true;
+            records.push({ id: id, name: name, kind: kind, iso: iso, ts: ts });
+            acked[id] = true;
+          });
+          meta.textContent = ts + " · " + records.length;
+          renderDir();
+        } catch (e) {
+          meta.textContent = ts + " · OFFLINE";
+        }
+      }
+
+      document.getElementById("dirKind").addEventListener("change", renderDir);
+      document.getElementById("btnDirSync").addEventListener("click", syncDir);
+
+      document.getElementById("btnBlind").addEventListener("click", function (ev) {
+        blindOn = !blindOn;
+        ev.currentTarget.setAttribute("aria-pressed", String(blindOn));
+        announce(blindOn ? "BLIND AUDIO ON" : "BLIND AUDIO OFF");
+      });
+      document.getElementById("btnDeaf").addEventListener("click", function (ev) {
+        deafOn = !deafOn;
+        ev.currentTarget.setAttribute("aria-pressed", String(deafOn));
+        document.documentElement.setAttribute("data-deaf", String(deafOn));
+        announce(deafOn ? "DEAF CAPTION ON" : "");
+      });
+      document.getElementById("btnContrast").addEventListener("click", function (ev) {
+        contrastOn = !contrastOn;
+        ev.currentTarget.setAttribute("aria-pressed", String(contrastOn));
+        document.documentElement.setAttribute("data-contrast", contrastOn ? "high" : "");
+      });
+      document.getElementById("btnReadScreen").addEventListener("click", function () {
+        var visible = document.querySelector(".panel:not([hidden])");
+        if (visible) speakText(visible.textContent.trim());
+      });
+
+      document.getElementById("cfgFont").addEventListener("input", function (ev) {
+        var v = parseFloat(ev.target.value);
+        if (v > 0) document.documentElement.style.setProperty("--fs", v + "px");
+      });
+      document.getElementById("btnResetCfg").addEventListener("click", function () {
+        document.getElementById("cfgFont").value = "";
+        document.getElementById("cfgRate").value = "";
+        document.documentElement.style.removeProperty("--fs");
+        document.documentElement.removeAttribute("data-contrast");
+        document.documentElement.removeAttribute("data-deaf");
+        blindOn = false;
+        deafOn = false;
+        contrastOn = false;
+        ["btnBlind", "btnDeaf", "btnContrast"].forEach(function (id) {
+          document.getElementById(id).setAttribute("aria-pressed", "false");
+        });
+      });
+      document.getElementById("btnWipeAll").addEventListener("click", function () {
+        messages = [];
+        skills = [];
+        jobs = [];
+        sealedFiles = [];
+        invites = [];
+        records = [];
+        acked = {};
+        sessionKey = null;
+        signPair = null;
+        lastPayload = "";
+        lastSig = null;
+        lastPubJwk = null;
+        renderMail();
+        renderCv();
+        renderJobs();
+        renderVault();
+        renderInvites();
+        renderDir();
+      });
+
+      renderCv();
+      syncDir();
+    })();
+  </script>
+  <script>
+      (function () {
+        var skip = { SEND: 1, BACK: 1 };
+        var btns = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+          var label = (b.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!label || skip[label] || label.indexOf("BACK") !== -1) return false;
+          return true;
+        });
+        if (!btns.length) return;
+
+        var bar = document.createElement("div");
+        bar.id = "directMenuBar";
+        var sel = document.createElement("select");
+        sel.id = "directMenuSelect";
+        sel.setAttribute("aria-label", "Direct actions menu");
+
+        var head = document.createElement("option");
+        head.value = "";
+        head.textContent = "MENU";
+        sel.appendChild(head);
+
+        var parents = [];
+        btns.forEach(function (b, idx) {
+          var label = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = label;
+          sel.appendChild(opt);
+          b.classList.add("zml-folded");
+          if (b.parentElement && parents.indexOf(b.parentElement) === -1) {
+            parents.push(b.parentElement);
+          }
+        });
+
+        parents.forEach(function (p) {
+          var hasVisible = Array.prototype.some.call(p.children, function (c) {
+            return !c.classList.contains("zml-folded");
+          });
+          if (!hasVisible) p.classList.add("zml-folded");
+        });
+
+        sel.addEventListener("change", function () {
+          var i = parseInt(sel.value, 10);
+          if (!Number.isNaN(i) && btns[i]) {
+            btns[i].click();
+          }
+          sel.value = "";
+        });
+
+        bar.appendChild(sel);
+        var anchor = document.querySelector("main, form") || document.body.firstElementChild;
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(bar, anchor);
+        } else {
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      })();
+  </script>
+</body>
+</html>

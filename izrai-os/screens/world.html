@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo World</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: #040810;
+      color: #edf3ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .bar, .composer, .card {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      color: #edf3ff;
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+    button {
+      background: #0e1a2e;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #14539a;
+      border-color: #4ea1ff;
+    }
+    .primary {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .danger {
+      background: #3a1219;
+      border-color: #7f1d1d;
+    }
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 96px 110px;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .meta {
+      font-size: 11px;
+      color: #8ea4c8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .amount {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #0f7a53;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .body {
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 6px 0 8px;
+      white-space: pre-wrap;
+    }
+    .media {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #1d2f4d;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .comments {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #1a2b47;
+      display: grid;
+      gap: 6px;
+    }
+    .citem {
+      padding: 6px 8px;
+      background: #060d18;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .cform {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+
+    :root {
+      --wbg: #040810;
+      --wsurf: #0a1220;
+      --wfield: #060d18;
+      --wborder: #243b61;
+      --wfg: #edf3ff;
+      --wfs: 14px;
+    }
+    html[data-contrast="high"] {
+      --wbg: #000000;
+      --wsurf: #000000;
+      --wfield: #000000;
+      --wborder: #ffffff;
+      --wfg: #ffffff;
+    }
+    html, body {
+      background: var(--wbg);
+      color: var(--wfg);
+      font-size: var(--wfs);
+    }
+    .bar, .composer, .card, details.wpanel {
+      background: var(--wsurf);
+      border: 1px solid var(--wborder);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    details.wpanel summary {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    fieldset.wgroup {
+      margin: 8px 0 0;
+      padding: 8px;
+      border: 1px solid var(--wborder);
+      border-radius: 10px;
+      background: var(--wfield);
+    }
+    fieldset.wgroup legend {
+      padding: 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .wgrid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .wavatar {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    #wAvatarImg {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--wborder);
+      object-fit: cover;
+      background: var(--wfield);
+    }
+    #wCaption {
+      display: none;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 2px solid #facc15;
+      background: #1c1900;
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    html[data-deaf="true"] #wCaption {
+      display: block;
+    }
+
+    .row3 > *, .row2 > *, .bar > * {
+      min-width: 0;
+    }
+    .row3 {
+      grid-template-columns: minmax(0, 1fr) 96px minmax(0, 96px);
+    }
+    #isoClock {
+      white-space: nowrap;
+      font-size: 10px;
+    }
+    #worldSceneCv[hidden] {
+      display: none !important;
+    }
+  
+    #worldMenuBar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    #worldMenuSelect {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  
+    main button,
+    article button,
+    footer button {
+      font-size: 0 !important;
+      line-height: 0 !important;
+    }
+    main button::before,
+    article button::before,
+    footer button::before {
+      content: attr(data-glyph);
+      font-size: 16px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <input dir="auto" id="qSearch" type="search" aria-label="Search" />
+    <span id="isoClock" class="meta">--:--:--Z</span>
+  </div>
+
+  <div id="wCaption" role="alert" aria-live="assertive"></div>
+
+  <details class="wpanel">
+    <summary>PROFILE</summary>
+    <fieldset class="wgroup">
+      <legend>IDENTITY</legend>
+      <div class="wavatar">
+        <img id="wAvatarImg" alt="" />
+        <label style="display:grid;place-items:center;min-height:44px;border:1px solid var(--wborder);border-radius:10px;background:#0e1a2e;font-size:11px;font-weight:700;cursor:pointer;">
+          PHOTO
+          <input id="wAvatarIn" type="file" accept="image/*" hidden />
+        </label>
+        <button id="wAvatarClear" class="danger" type="button">CLEAR</button>
+      </div>
+      <div class="wgrid2">
+        <input id="wDisplayName" type="text" aria-label="Display name" placeholder="Name" />
+        <input id="wHandle" type="text" aria-label="Handle" placeholder="Handle" />
+      </div>
+    </fieldset>
+  </details>
+
+  <details class="wpanel">
+    <summary>SETTINGS</summary>
+    <fieldset class="wgroup">
+      <legend>LOCALE</legend>
+      <div class="wgrid2">
+        <select id="wLang" aria-label="ISO 639-1"></select>
+        <select id="wTz" aria-label="IANA time zone"></select>
+      </div>
+    </fieldset>
+    <fieldset class="wgroup">
+      <legend>ACCESS &amp; DISPLAY</legend>
+      <div class="wgrid2" style="margin-bottom:6px;">
+        <button id="wBlind" type="button" aria-pressed="false">BLIND AUDIO</button>
+        <button id="wDeaf" type="button" aria-pressed="false">DEAF CAPTION</button>
+      </div>
+      <div class="wgrid2">
+        <button id="wContrast" type="button" aria-pressed="false">CONTRAST</button>
+        <input id="wFont" type="number" min="10" step="1" aria-label="Font px" placeholder="Font (px)" />
+      </div>
+    </fieldset>
+    <fieldset class="wgroup">
+      <legend>RAM</legend>
+      <button id="wReset" class="danger" type="button" style="width:100%;">RESET</button>
+    </fieldset>
+  </details>
+
+  <form id="composer" class="composer">
+    <textarea id="postText" aria-label="Text"></textarea>
+    <div class="row3">
+      <select id="postRegion" aria-label="ISO 3166-1 alpha-2"></select>
+      <select id="postCurrency" aria-label="ISO 4217"></select>
+      <input id="postAmount" type="number" min="0" step="0.01" aria-label="Amount" />
+    </div>
+    <div class="row2">
+      <label style="display:grid;place-items:center;min-height:44px;border:1px solid #243b61;border-radius:10px;background:#0e1a2e;font-size:12px;font-weight:700;cursor:pointer;">
+        MEDIA
+        <input id="postMedia" type="file" accept="image/*,video/*" hidden />
+      </label>
+      <button class="primary" type="submit">POST</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;">
+      <button id="btnSceneGen" type="button" aria-pressed="false">SCENE</button>
+      <button id="btnSceneAuto" type="button" aria-pressed="false">AUTO</button>
+      <button id="btnSceneNext" type="button">NEXT</button>
+      <button id="btnSceneUse" class="primary" type="button">ATTACH</button>
+    </div>
+    <canvas id="worldSceneCv" width="640" height="240" aria-label="Procedural scenery preview" style="width:100%;height:auto;margin-top:6px;border-radius:10px;border:1px solid #1d2f4d;display:block;" hidden></canvas>
+    <div id="worldSceneMeta" class="meta" style="margin-top:4px;"></div>
+  </form>
+
+  <nav class="tabs" role="tablist" aria-label="Filter">
+    <button class="tab" type="button" data-tab="all" aria-pressed="true">ALL</button>
+    <button class="tab" type="button" data-tab="iso4217" aria-pressed="false">ISO 4217</button>
+    <button class="tab" type="button" data-tab="media" aria-pressed="false">MEDIA</button>
+    <button class="tab" type="button" data-tab="saved" aria-pressed="false">SAVED</button>
+  </nav>
+
+  <main id="feed" aria-live="polite"></main>
+
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script>
+    (function () {
+      var regionSel = document.getElementById("postRegion");
+      var curSel = document.getElementById("postCurrency");
+      var regionNames = typeof Intl.DisplayNames === "function"
+        ? new Intl.DisplayNames(["en"], { type: "region" })
+        : null;
+
+      var allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "ISO 3166-1";
+      regionSel.appendChild(allOpt);
+
+      if (regionNames) {
+        var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        for (var i = 0; i < 26; i++) {
+          for (var j = 0; j < 26; j++) {
+            var code = letters[i] + letters[j];
+            var label = regionNames.of(code);
+            if (label && label !== code && label !== "Unknown Region") {
+              var opt = document.createElement("option");
+              opt.value = code;
+              opt.textContent = code + " · " + label;
+              regionSel.appendChild(opt);
+            }
+          }
+        }
+      }
+
+      var curNone = document.createElement("option");
+      curNone.value = "";
+      curNone.textContent = "ISO 4217";
+      curSel.appendChild(curNone);
+
+      var currencies = typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("currency")
+        : [];
+      currencies.forEach(function (c) {
+        var opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        curSel.appendChild(opt);
+      });
+
+      var posts = [];
+      var activeTab = "all";
+      var openComments = {};
+      var pendingMedia = { url: "", type: "" };
+
+      window.goHome = function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      function updateClock() {
+        var tzEl = document.getElementById("wTz");
+        var tzVal = tzEl ? tzEl.value : "";
+        document.getElementById("isoClock").textContent = tzVal
+          ? new Intl.DateTimeFormat(undefined, { timeZone: tzVal, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZoneName: "shortOffset" }).format(new Date())
+          : new Date().toISOString();
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      document.getElementById("postMedia").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        pendingMedia = f ? { url: URL.createObjectURL(f), type: f.type || "" } : { url: "", type: "" };
+      });
+
+      document.getElementById("composer").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var text = document.getElementById("postText").value.trim();
+        var cur = curSel.value;
+        var amount = parseFloat(document.getElementById("postAmount").value) || 0;
+        if (!text && !pendingMedia.url) return;
+        var ts = new Date().toISOString().slice(0, 19) + "Z";
+        var digest = "";
+        if (window.crypto && crypto.subtle) {
+          var buf = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode([ts, regionSel.value, cur, text].join("|"))
+          );
+          digest = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("").slice(0, 12);
+        }
+        posts.unshift({
+          id: "p" + Date.now(),
+          region: regionSel.value,
+          currency: cur,
+          amount: cur ? amount : 0,
+          author: ((document.getElementById("wDisplayName") && document.getElementById("wDisplayName").value.trim()) || ""),
+          handle: ((document.getElementById("wHandle") && document.getElementById("wHandle").value.trim()) || ""),
+          ts: ts,
+          digest: digest,
+          text: text,
+          likes: 0,
+          liked: false,
+          saved: false,
+          mediaUrl: pendingMedia.url,
+          mediaType: pendingMedia.type,
+          comments: []
+        });
+        document.getElementById("postText").value = "";
+        document.getElementById("postAmount").value = "";
+        document.getElementById("postMedia").value = "";
+        pendingMedia = { url: "", type: "" };
+        render();
+      });
+
+      document.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          render();
+        });
+      });
+
+      document.getElementById("qSearch").addEventListener("input", render);
+
+      function render() {
+        var feed = document.getElementById("feed");
+        var q = document.getElementById("qSearch").value.trim().toLowerCase();
+        feed.innerHTML = "";
+        posts.filter(function (p) {
+          if (activeTab === "saved" && !p.saved) return false;
+          if (activeTab === "iso4217" && !(p.currency && p.amount > 0)) return false;
+          if (activeTab === "media" && !p.mediaUrl) return false;
+          if (q) {
+            var hay = (p.region + " " + p.currency + " " + p.text + " " + p.ts).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).forEach(function (p) {
+          var card = document.createElement("article");
+          card.className = "card";
+
+          var head = document.createElement("div");
+          head.className = "head";
+          var meta = document.createElement("span");
+          meta.className = "meta";
+          meta.textContent = [p.author, p.handle, p.region, p.ts, p.digest ? "SHA-256:" + p.digest : ""].filter(Boolean).join(" · ");
+          head.appendChild(meta);
+
+          if (p.currency && p.amount > 0) {
+            var am = document.createElement("span");
+            am.className = "amount";
+            am.textContent = p.currency + " " + p.amount.toFixed(2);
+            head.appendChild(am);
+          }
+          card.appendChild(head);
+
+          if (p.text) {
+            var body = document.createElement("div");
+            body.className = "body";
+            body.textContent = p.text;
+            card.appendChild(body);
+          }
+
+          if (p.mediaUrl) {
+            var mediaEl = document.createElement(p.mediaType.indexOf("video") === 0 ? "video" : "img");
+            mediaEl.className = "media";
+            mediaEl.src = p.mediaUrl;
+            if (mediaEl.tagName === "VIDEO") mediaEl.controls = true;
+            else mediaEl.alt = p.region || "";
+            card.appendChild(mediaEl);
+          }
+
+          var acts = document.createElement("div");
+          acts.className = "actions";
+
+          var bLike = document.createElement("button");
+          bLike.type = "button";
+          bLike.setAttribute("aria-pressed", String(p.liked));
+          bLike.textContent = "▲ " + p.likes;
+          bLike.addEventListener("click", function () {
+            p.liked = !p.liked;
+            p.likes += p.liked ? 1 : -1;
+            render();
+          });
+
+          var bCom = document.createElement("button");
+          bCom.type = "button";
+          bCom.setAttribute("aria-pressed", String(Boolean(openComments[p.id])));
+          bCom.textContent = "💬 " + p.comments.length;
+          bCom.addEventListener("click", function () {
+            openComments[p.id] = !openComments[p.id];
+            render();
+          });
+
+          var bSave = document.createElement("button");
+          bSave.type = "button";
+          bSave.setAttribute("aria-pressed", String(p.saved));
+          bSave.textContent = p.saved ? "★" : "☆";
+          bSave.addEventListener("click", function () {
+            p.saved = !p.saved;
+            render();
+          });
+
+          var bDel = document.createElement("button");
+          bDel.type = "button";
+          bDel.className = "danger";
+          bDel.setAttribute("aria-label", "Delete");
+          bDel.textContent = "⌫";
+          bDel.addEventListener("click", function () {
+            posts = posts.filter(function (x) { return x.id !== p.id; });
+            render();
+          });
+
+          acts.appendChild(bLike);
+          acts.appendChild(bCom);
+          acts.appendChild(bSave);
+          acts.appendChild(bDel);
+          card.appendChild(acts);
+
+          if (openComments[p.id]) {
+            var cw = document.createElement("div");
+            cw.className = "comments";
+            p.comments.forEach(function (c) {
+              var ci = document.createElement("div");
+              ci.className = "citem";
+              ci.textContent = c;
+              cw.appendChild(ci);
+            });
+            var cf = document.createElement("form");
+            cf.className = "cform";
+            var cin = document.createElement("input");
+            cin.type = "text";
+            cin.setAttribute("aria-label", "Reply");
+            var csub = document.createElement("button");
+            csub.type = "submit";
+            csub.textContent = "SEND";
+            cf.addEventListener("submit", function (ev) {
+              ev.preventDefault();
+              var v = cin.value.trim();
+              if (!v) return;
+              p.comments.push(v);
+              render();
+            });
+            cf.appendChild(cin);
+            cf.appendChild(csub);
+            cw.appendChild(cf);
+            card.appendChild(cw);
+          }
+
+          feed.appendChild(card);
+        });
+      }
+
+      render();
+    })();
+  </script>
+  <script>
+      (function () {
+        var cv = document.getElementById("worldSceneCv");
+        var meta = document.getElementById("worldSceneMeta");
+        var btnGen = document.getElementById("btnSceneGen");
+        var btnAuto = document.getElementById("btnSceneAuto");
+        var btnNext = document.getElementById("btnSceneNext");
+        var btnUse = document.getElementById("btnSceneUse");
+        if (!cv || !meta || !btnGen || !btnAuto || !btnNext || !btnUse) return;
+
+        var ctx = cv.getContext("2d");
+        var TOTAL = Math.pow(10, 3);
+        var seed = 0;
+        var timer = null;
+
+        async function drawSeed(idx) {
+          seed = ((idx % TOTAL) + TOTAL) % TOTAL;
+          var raw = new TextEncoder().encode("world-scene:" + seed);
+          var bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", raw));
+          var w = cv.width;
+          var h = cv.height;
+          var h1 = Math.round((bytes[0] / 255) * 360);
+          var h2 = (h1 + Math.round((bytes[1] / 255) * 180)) % 360;
+
+          var sky = ctx.createLinearGradient(0, 0, 0, h);
+          sky.addColorStop(0, "hsl(" + h1 + ", 55%, 14%)");
+          sky.addColorStop(0.6, "hsl(" + h2 + ", 48%, 28%)");
+          sky.addColorStop(1, "hsl(" + h2 + ", 35%, 10%)");
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+
+          var sx = (bytes[2] / 255) * w;
+          var sy = (0.15 + (bytes[3] / 255) * 0.4) * h;
+          var sr = Math.max(8, (bytes[4] / 255) * Math.min(w, h) * 0.16);
+          var glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 2.5);
+          glow.addColorStop(0, "hsla(" + h2 + ", 90%, 88%, 0.95)");
+          glow.addColorStop(1, "hsla(" + h2 + ", 80%, 50%, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          var layers = 2 + (bytes[5] % 4);
+          for (var l = 0; l < layers; l++) {
+            var base = h * (0.45 + (l / layers) * 0.45);
+            var amp = h * (0.04 + (bytes[(6 + l) % bytes.length] / 255) * 0.14);
+            var f1 = 1 + (bytes[(10 + l) % bytes.length] % 7);
+            var f2 = 2 + (bytes[(15 + l) % bytes.length] % 11);
+            var ph = (bytes[(20 + l) % bytes.length] / 255) * Math.PI * 2;
+            ctx.fillStyle = "hsl(" + h1 + ", 32%, " + Math.max(5, 22 - l * 4) + "%)";
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            for (var x = 0; x <= w; x += Math.max(2, Math.floor(w / 96))) {
+              var t = x / w;
+              var y = base
+                + Math.sin(t * Math.PI * 2 * f1 + ph) * amp
+                + Math.cos(t * Math.PI * 2 * f2 - ph) * (amp * 0.4);
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+          }
+          meta.textContent = "SEED " + String(seed).padStart(3, "0");
+        }
+
+        btnGen.addEventListener("click", function () {
+          var show = cv.hidden;
+          cv.hidden = !show;
+          btnGen.setAttribute("aria-pressed", String(show));
+          if (show) drawSeed(seed);
+        });
+
+        btnNext.addEventListener("click", function () {
+          cv.hidden = false;
+          btnGen.setAttribute("aria-pressed", "true");
+          drawSeed(seed + 1);
+        });
+
+        btnAuto.addEventListener("click", function () {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+            btnAuto.setAttribute("aria-pressed", "false");
+            return;
+          }
+          cv.hidden = false;
+          btnGen.setAttribute("aria-pressed", "true");
+          btnAuto.setAttribute("aria-pressed", "true");
+          drawSeed(seed + 1);
+          timer = setInterval(function () {
+            drawSeed(seed + 1);
+          }, Math.pow(10, 3));
+        });
+
+        btnUse.addEventListener("click", async function () {
+          if (cv.hidden) {
+            cv.hidden = false;
+            btnGen.setAttribute("aria-pressed", "true");
+            await drawSeed(seed);
+          }
+          cv.toBlob(function (blob) {
+            if (!blob) return;
+            var file = new File([blob], "scene-" + String(seed).padStart(3, "0") + ".webp", { type: "image/webp" });
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            var mediaIn = document.getElementById("postMedia");
+            mediaIn.files = dt.files;
+            mediaIn.dispatchEvent(new Event("change"));
+            meta.textContent = "ATTACHED " + String(seed).padStart(3, "0");
+          }, "image/webp");
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var langSel = document.getElementById("wLang");
+        var tzSel = document.getElementById("wTz");
+        var avImg = document.getElementById("wAvatarImg");
+        var avIn = document.getElementById("wAvatarIn");
+        var avClr = document.getElementById("wAvatarClear");
+        var cap = document.getElementById("wCaption");
+        var blindBtn = document.getElementById("wBlind");
+        var deafBtn = document.getElementById("wDeaf");
+        var contrastBtn = document.getElementById("wContrast");
+        var fontIn = document.getElementById("wFont");
+        var resetBtn = document.getElementById("wReset");
+        if (!langSel || !tzSel || !avImg || !avIn) return;
+
+        var avUrl = "";
+        var blindOn = false;
+        var deafOn = false;
+        var contrastOn = false;
+
+        var lBlank = document.createElement("option");
+        lBlank.value = "";
+        lBlank.textContent = "ISO 639-1";
+        langSel.appendChild(lBlank);
+        if (typeof Intl.DisplayNames === "function") {
+          var dn = new Intl.DisplayNames(undefined, { type: "language" });
+          var az = "abcdefghijklmnopqrstuvwxyz";
+          for (var i = 0; i < az.length; i++) {
+            for (var j = 0; j < az.length; j++) {
+              var code = az[i] + az[j];
+              var lbl = dn.of(code);
+              if (lbl && lbl !== code) {
+                var o = document.createElement("option");
+                o.value = code;
+                o.textContent = code + " · " + lbl;
+                langSel.appendChild(o);
+              }
+            }
+          }
+        }
+
+        var tBlank = document.createElement("option");
+        tBlank.value = "";
+        tBlank.textContent = "UTC";
+        tzSel.appendChild(tBlank);
+        if (typeof Intl.supportedValuesOf === "function") {
+          Intl.supportedValuesOf("timeZone").forEach(function (tz) {
+            var o = document.createElement("option");
+            o.value = tz;
+            o.textContent = tz;
+            tzSel.appendChild(o);
+          });
+        }
+
+        function signal(msg) {
+          if (!msg) return;
+          if (deafOn && cap) cap.textContent = new Date().toISOString() + " · " + msg;
+          if (blindOn && window.speechSynthesis && typeof SpeechSynthesisUtterance === "function") {
+            try {
+              window.speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(msg);
+              if (langSel.value) u.lang = langSel.value;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          }
+        }
+
+        avIn.addEventListener("change", function (ev) {
+          var f = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
+          if (!f) return;
+          if (avUrl) URL.revokeObjectURL(avUrl);
+          avUrl = URL.createObjectURL(f);
+          avImg.src = avUrl;
+          avImg.alt = f.name;
+          signal(f.name);
+        });
+
+        avClr.addEventListener("click", function () {
+          if (avUrl) { URL.revokeObjectURL(avUrl); avUrl = ""; }
+          avImg.removeAttribute("src");
+          avImg.alt = "";
+        });
+
+        blindBtn.addEventListener("click", function () {
+          blindOn = !blindOn;
+          blindBtn.setAttribute("aria-pressed", String(blindOn));
+          signal(blindOn ? "BLIND AUDIO ON" : "BLIND AUDIO OFF");
+        });
+
+        deafBtn.addEventListener("click", function () {
+          deafOn = !deafOn;
+          deafBtn.setAttribute("aria-pressed", String(deafOn));
+          document.documentElement.setAttribute("data-deaf", String(deafOn));
+          signal(deafOn ? "DEAF CAPTION ON" : "");
+        });
+
+        contrastBtn.addEventListener("click", function () {
+          contrastOn = !contrastOn;
+          contrastBtn.setAttribute("aria-pressed", String(contrastOn));
+          document.documentElement.setAttribute("data-contrast", contrastOn ? "high" : "");
+        });
+
+        fontIn.addEventListener("input", function () {
+          var v = parseFloat(fontIn.value);
+          if (v > 0) document.documentElement.style.setProperty("--wfs", v + "px");
+        });
+
+        resetBtn.addEventListener("click", function () {
+          if (avUrl) { URL.revokeObjectURL(avUrl); avUrl = ""; }
+          avImg.removeAttribute("src");
+          avImg.alt = "";
+          document.getElementById("wDisplayName").value = "";
+          document.getElementById("wHandle").value = "";
+          langSel.value = "";
+          tzSel.value = "";
+          fontIn.value = "";
+          blindOn = false;
+          deafOn = false;
+          contrastOn = false;
+          blindBtn.setAttribute("aria-pressed", "false");
+          deafBtn.setAttribute("aria-pressed", "false");
+          contrastBtn.setAttribute("aria-pressed", "false");
+          document.documentElement.removeAttribute("data-deaf");
+          document.documentElement.removeAttribute("data-contrast");
+          document.documentElement.style.removeProperty("--wfs");
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var skip = { POST: 1, BACK: 1 };
+        var btns = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+          if (b.closest("article, main")) return false;
+          var label = (b.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!label || skip[label] || label.indexOf("BACK") !== -1) return false;
+          return true;
+        });
+        if (!btns.length) return;
+
+        var bar = document.createElement("div");
+        bar.id = "worldMenuBar";
+        var sel = document.createElement("select");
+        sel.id = "worldMenuSelect";
+        sel.setAttribute("aria-label", "World actions menu");
+
+        var head = document.createElement("option");
+        head.value = "";
+        head.textContent = "MENU";
+        sel.appendChild(head);
+
+        var parents = [];
+        btns.forEach(function (b, idx) {
+          var label = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = label;
+          sel.appendChild(opt);
+          b.classList.add("zml-folded");
+          if (b.parentElement && parents.indexOf(b.parentElement) === -1) {
+            parents.push(b.parentElement);
+          }
+        });
+
+        parents.forEach(function (p) {
+          var hasVisible = Array.prototype.some.call(p.children, function (c) {
+            return !c.classList.contains("zml-folded");
+          });
+          if (!hasVisible) p.classList.add("zml-folded");
+        });
+
+        sel.addEventListener("change", function () {
+          var i = parseInt(sel.value, 10);
+          if (!Number.isNaN(i) && btns[i]) {
+            btns[i].click();
+          }
+          sel.value = "";
+        });
+
+        bar.appendChild(sel);
+        var anchor = document.querySelector("form, main") || document.body.firstElementChild;
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(bar, anchor);
+        } else {
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      })();
+  </script>
+  <script>
+      (function () {
+        function cleanLowerButtons() {
+          document.querySelectorAll("main button, article button, footer button").forEach(function (b) {
+            var raw = (b.textContent || "").replace(/\s+/g, " ").trim();
+            if (raw && !b.getAttribute("aria-label")) {
+              b.setAttribute("aria-label", raw);
+            }
+            if (!b.getAttribute("data-glyph")) {
+              var sym = raw.replace(/[A-Za-z0-9_.:/\-]+/g, "").trim();
+              b.setAttribute("data-glyph", sym ? sym.charAt(0) : "•");
+            }
+            if (raw) {
+              b.textContent = "";
+            }
+          });
+        }
+        cleanLowerButtons();
+        var host = document.querySelector("main") || document.body;
+        if (host && typeof MutationObserver === "function") {
+          new MutationObserver(cleanLowerButtons).observe(host, { childList: true, subtree: true });
+        }
+      })();
+  </script>
+</body>
+</html>

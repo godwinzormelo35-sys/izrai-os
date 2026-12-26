@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "notice": "Automated calculations from public feeds; not official hazard advisories.",
+  "fetchedAt": "2026-12-26T13:55:37.250Z",
+  "referencePoint": {
+    "lat": 5.6037,
+    "lon": -0.187
+  },
+  "sources": {
+    "usgs": {
+      "status": "ok",
+      "fetchedAt": "2026-12-26T13:55:37.250Z",
+      "data": {
+        "count": 2,
+        "events": [
+          {
+            "id": "aka2026zodmwg",
+            "mag": 1.2,
+            "place": "53 km WNW of Tatitlek, Alaska",
+            "depthKm": 25.5,
+            "time": 1798292942795,
+            "latencySec": 394,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zodmwg"
+          },
+          {
+            "id": "aka2026zocfky",
+            "mag": 1.7,
+            "place": "76 km SSE of Cantwell, Alaska",
+            "depthKm": 61.1,
+            "time": 1798290630143,
+            "latencySec": 2707,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zocfky"
+          }
+        ]
+      }
+    },
+    "openMeteo": {
+      "status": "ok",
+      "fetchedAt": "2026-12-26T13:55:37.250Z",
+      "data": {
+        "current": {
+          "time": "2026-12-26T13:45",
+          "interval": 900,
+          "temperature_2m": 32.8,
+          "relative_humidity_2m": 58,
+          "surface_pressure": 1002.3
+        },
+        "derived": {
+          "esHpa": 49.79,
+          "tvK": 309.32,
+          "rhoDry": 1.1412,
+          "rhoMoist": 1.1288,
+          "diffPct": 1.09
+        }
+      }
+    },
+    "noaa": {
+      "status": "ok",
+      "fetchedAt": "2026-12-26T13:55:37.250Z",
+      "data": {
+        "kp": 1,
+        "gScale": "G0",
+        "timeTag": "2026-12-26T13:50:00"
+      }
+    },
+    "eonet": {
+      "status": "ok",
+      "fetchedAt": "2026-12-26T13:55:37.250Z",
+      "data": {
+        "events": [
+          {
+            "id": "EONET_27376",
+            "title": "Tropical Cyclone 08P",
+            "category": "Severe Storms",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27376"
+          },
+          {
+            "id": "EONET_27375",
+            "title": "Prescribed Fire Rx Newton 0510, Newton, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27375"
+          },
+          {
+            "id": "EONET_27297",
+            "title": "Prescribed Fire TPR Texas Point RX, Jefferson, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27297"
+          },
+          {
+            "id": "EONET_27298",
+            "title": "Prescribed Fire TXBRR-HFR-FY26-RX-Austin Bayou, Brazoria, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27298"
+          },
+          {
+            "id": "EONET_27299",
+            "title": "Prescribed Fire BRR Brood Pond RX, Matagorda, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27299"
+          },
+          {
+            "id": "EONET_27300",
+            "title": "Prescribed Fire BRR Middle Bayou RX, Brazoria, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27300"
+          },
+          {
+            "id": "EONET_27421",
+            "title": "Prescribed Fire RX - Spruce 2, Saguache, Colorado",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27421"
+          },
+          {
+            "id": "EONET_27422",
+            "title": "Prescribed Fire RX - Spruce Stewardship Sub 1, Saguache, Colorado",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27422"
+          },
+          {
+            "id": "EONET_27140",
+            "title": "Wildfire Marsh 2, Yuma, Arizona",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27140"
+          },
+          {
+            "id": "EONET_27141",
+            "title": "Prescribed Fire NP RX - KINGS LAKE TS, Pend Oreille, Washington",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27141"
+          },
+          {
+            "id": "EONET_27005",
+            "title": "Prescribed Fire SL RX - CEDAR SMACKOUT, Pend Oreille, Washington",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27005"
+          },
+          {
+            "id": "EONET_27142",
+            "title": "Prescribed Fire RX - Race Piles, Rio Grande, Colorado",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27142"
+          },
+          {
+            "id": "EONET_27010",
+            "title": "Karangtang Volcano, Indonesia",
+            "category": "Volcanoes",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27010"
+          },
+          {
+            "id": "EONET_27006",
+            "title": "Prescribed Fire BRR FY 27 Butterfly RX, Brazoria, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27006"
+          },
+          {
+            "id": "EONET_27295",
+            "title": "Prescribed Fire RX UPPER SHIRTS, Boise, Idaho",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27295"
+          }
+        ]
+      }
+    },
+    "crossref": {
+      "status": "cached",
+      "fetchedAt": "2026-12-26T00:53:24.583Z",
+      "data": {
+        "works": [
+          {
+            "doi": "10.1016/j.polar.2026.101470",
+            "title": "Ionospheric response to geomagnetic storms for different local times and polar regions reckoned using two decadal data of Global Ionospheric Maps",
+            "url": "https://doi.org/10.1016/j.polar.2026.101470"
+          },
+          {
+            "doi": "10.1016/j.ress.2026.113781",
+            "title": "How do hazard–exit–behavior interactions amplify risk in classroom earthquake evacuation?",
+            "url": "https://doi.org/10.1016/j.ress.2026.113781"
+          },
+          {
+            "doi": "10.1016/j.polar.2026.101465",
+            "title": "Why a minor storm can produce stronger anomalies than an extreme one: Comparison of effects of the 2022 February G2 and 2024 May G5 geomagnetic storms",
+            "url": "https://doi.org/10.1016/j.polar.2026.101465"
+          },
+          {
+            "doi": "10.1016/j.measurement.2026.124126",
+            "title": "An intelligent path planning algorithm incorporating multi-feature geomagnetic data from the ocean",
+            "url": "https://doi.org/10.1016/j.measurement.2026.124126"
+          },
+          {
+            "doi": "10.1016/j.measurement.2026.124157",
+            "title": "Optimization of autonomous vehicles geomagnetic perceiving navigation fusing long short-term memory network and artificial potential field method",
+            "url": "https://doi.org/10.1016/j.measurement.2026.124157"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lens</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 4px;
+      background: #040810;
+      color: #edf3ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 100vh;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      background: #0a1220;
+      border: 1px solid #2b4570;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+    .hud-ts {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      background: #02050a;
+      border: 1px solid #1d2f4d;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(237, 243, 255, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(237, 243, 255, 0.22) 1px, transparent 1px);
+      background-size: calc(100% / 3) calc(100% / 3);
+    }
+    .grid-overlay[hidden] { display: none; }
+    #hist {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      border: 1px solid rgba(43, 69, 112, 0.8);
+      border-radius: 6px;
+      background: rgba(4, 8, 16, 0.65);
+      pointer-events: none;
+    }
+    .row4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .row3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .panel {
+      display: grid;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+    .srow {
+      display: grid;
+      grid-template-columns: 52px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+    }
+    .srow output {
+      text-align: right;
+    }
+    button {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid #243b61;
+      background: #0e1a2e;
+      color: #edf3ff;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #14539a;
+      border-color: #4ea1ff;
+    }
+    .ok {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .stop {
+      background: #5b1822;
+      border-color: #c83d52;
+    }
+    .status-line {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #1d2f4d;
+      background: #0a1220;
+      font-size: 11px;
+      word-break: break-all;
+    }
+    .status-line:empty { display: none; }
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .frame-card {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 8px;
+      padding: 4px;
+      display: grid;
+      gap: 4px;
+      font-size: 10px;
+    }
+    .frame-card img, .frame-card video {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+  
+    .zml-menu-bar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .zml-menu-sel {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" role="status" aria-live="polite">
+    <span id="hudRes"></span>
+    <span id="hudCount"></span>
+    <span id="hudTs" class="hud-ts"></span>
+  </div>
+
+  <div class="stage">
+    <canvas id="sceneCanvas" aria-label="Procedural scenery layer" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" hidden></canvas>
+    <video id="cam" autoplay playsinline muted aria-label="Optical sensor stream"></video>
+    <div id="gridOverlay" class="grid-overlay" aria-hidden="true"></div>
+    <canvas id="hist" aria-label="Luminance histogram"></canvas>
+  </div>
+
+  <div class="row4">
+    <button id="btnStart" class="ok" type="button" aria-label="Start sensor">ON</button>
+    <button id="btnSwitch" type="button" aria-label="Switch facing mode">CAM</button>
+    <button id="btnTorch" type="button" aria-pressed="false" aria-label="Toggle torch">LED</button>
+    <button id="btnStop" class="stop" type="button" aria-label="Stop sensor">OFF</button>
+  </div>
+
+  <div class="row3">
+    <button class="mode" type="button" data-wb="continuous" aria-pressed="true">AWB</button>
+    <button class="mode" type="button" data-wb="manual" aria-pressed="false">MWB</button>
+    <button id="btnCode" type="button" aria-label="Scan optical code">CODE</button>
+  </div>
+
+  <div class="panel">
+    <label class="srow">
+      <span>ISO</span>
+      <input dir="auto" id="rngIso" type="range" aria-label="ISO 12232 sensitivity" disabled />
+      <output id="valIso"></output>
+    </label>
+    <label class="srow">
+      <span>ZOOM</span>
+      <input id="rngZoom" type="range" aria-label="Optical zoom ratio" disabled />
+      <output id="valZoom"></output>
+    </label>
+    <label class="srow">
+      <span>EV</span>
+      <input id="rngEv" type="range" aria-label="Exposure compensation EV" disabled />
+      <output id="valEv"></output>
+    </label>
+    <label class="srow">
+      <span>WB (K)</span>
+      <input id="rngWb" type="range" aria-label="Color temperature Kelvin" disabled />
+      <output id="valWb"></output>
+    </label>
+  </div>
+
+  <div class="row4">
+    <button id="btnSnap" class="ok" type="button" aria-label="Capture WebP frame">WEBP</button>
+    <button id="btnRec" type="button" aria-pressed="false" aria-label="Record video stream">REC</button>
+    <button id="btnGrid" type="button" aria-pressed="true" aria-label="Toggle rule-of-thirds grid">GRID</button>
+    <button id="btnPurge" class="stop" type="button" aria-label="Purge volatile RAM">PURGE</button>
+  </div>
+
+  <div class="row3" style="margin-top:6px;">
+    <button id="btnPhoto" class="ok" type="button" aria-label="Full sensor still capture">RAW/STILL</button>
+    <button id="btnPng" type="button" aria-label="Capture lossless PNG">PNG</button>
+    <button id="btnManifest" type="button" aria-label="Export SHA-256 JSON manifest">JSON</button>
+  </div>
+
+  <div class="panel" id="scenePanel">
+    <div class="row4" style="margin-top:0;">
+      <button id="btnSceneToggle" type="button" aria-pressed="false">SCENE</button>
+      <button id="btnSceneAuto" type="button" aria-pressed="false">AUTO</button>
+      <button id="btnScenePrev" type="button" aria-label="Previous seed">PREV</button>
+      <button id="btnSceneNext" type="button" aria-label="Next seed">NEXT</button>
+    </div>
+    <label class="srow">
+      <span>SEED</span>
+      <input id="rngScene" type="range" aria-label="Scenery seed index" />
+      <output id="valScene"></output>
+    </label>
+  </div>
+
+  <div class="panel" style="margin-top:6px;">
+    <div class="row3" style="margin-top:0;">
+      <input id="seedJump" type="number" min="0" max="999" step="1" aria-label="Jump to seed" placeholder="0..999" />
+      <button id="btnSceneSave" class="ok" type="button" aria-label="Export composite WebP">COMP WEBP</button>
+      <button id="btnScenePng" type="button" aria-label="Export composite PNG">COMP PNG</button>
+    </div>
+  </div>
+
+  <div class="panel" id="kPanel">
+    <div class="row3" style="margin-top:0;">
+      <input id="inK" type="number" step="any" aria-label="K factor" placeholder="K" />
+      <button id="btnKAdd" type="button" aria-pressed="true">+ K</button>
+      <button id="btnKMul" type="button" aria-pressed="false">× K</button>
+    </div>
+  </div>
+
+  <div id="codeOut" class="status-line" role="status" aria-live="polite"></div>
+  <div id="strip" class="strip" aria-label="Captured RAM items"></div>
+
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script>
+    (function () {
+      var video = document.getElementById("cam");
+      var hist = document.getElementById("hist");
+      var hctx = hist.getContext("2d");
+      var gridOverlay = document.getElementById("gridOverlay");
+      var strip = document.getElementById("strip");
+      var codeOut = document.getElementById("codeOut");
+      var numFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+      var stream = null;
+      var track = null;
+      var facing = "environment";
+      var torchOn = false;
+      var recorder = null;
+      var recChunks = [];
+      var items = [];
+      var probeCanvas = document.createElement("canvas");
+      var probeCtx = probeCanvas.getContext("2d", { willReadFrequently: true });
+
+      function updateClock() {
+        document.getElementById("hudTs").textContent = new Date().toISOString();
+      }
+      updateClock();
+      setInterval(updateClock, Math.pow(10, 3));
+
+      function updateMeta() {
+        document.getElementById("hudRes").textContent =
+          video.videoWidth && video.videoHeight ? video.videoWidth + "×" + video.videoHeight : "";
+        document.getElementById("hudCount").textContent = numFmt.format(items.length);
+      }
+
+      function bindRange(inputId, outId, cap, cur, suffix) {
+        var inp = document.getElementById(inputId);
+        var out = document.getElementById(outId);
+        if (!cap || typeof cap.min !== "number" || typeof cap.max !== "number") {
+          inp.disabled = true;
+          out.textContent = typeof cur === "number" ? numFmt.format(cur) + suffix : "";
+          return;
+        }
+        inp.disabled = false;
+        inp.min = String(cap.min);
+        inp.max = String(cap.max);
+        inp.step = String(typeof cap.step === "number" && cap.step > 0 ? cap.step : "any");
+        var v = typeof cur === "number" ? cur : cap.min;
+        inp.value = String(v);
+        out.textContent = numFmt.format(v) + suffix;
+      }
+
+      function syncHardware() {
+        if (!track) {
+          bindRange("rngIso", "valIso", null, null, "");
+          bindRange("rngZoom", "valZoom", null, null, "×");
+          bindRange("rngEv", "valEv", null, null, "");
+          bindRange("rngWb", "valWb", null, null, "K");
+          return;
+        }
+        var caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : {};
+        var sets = typeof track.getSettings === "function" ? track.getSettings() : {};
+        bindRange("rngIso", "valIso", caps.iso, sets.iso, "");
+        bindRange("rngZoom", "valZoom", caps.zoom, sets.zoom, "×");
+        bindRange("rngEv", "valEv", caps.exposureCompensation, sets.exposureCompensation, "");
+        bindRange("rngWb", "valWb", caps.colorTemperature, sets.colorTemperature, "K");
+      }
+
+      async function applyConstraint(key, val, outId, suffix) {
+        document.getElementById(outId).textContent = numFmt.format(val) + suffix;
+        if (!track || typeof track.applyConstraints !== "function") return;
+        var adv = {};
+        adv[key] = val;
+        try {
+          await track.applyConstraints({ advanced: [adv] });
+        } catch (e) {}
+      }
+
+      document.getElementById("rngIso").addEventListener("input", function (ev) {
+        applyConstraint("iso", Number(ev.target.value), "valIso", "");
+      });
+      document.getElementById("rngZoom").addEventListener("input", function (ev) {
+        applyConstraint("zoom", Number(ev.target.value), "valZoom", "×");
+      });
+      document.getElementById("rngEv").addEventListener("input", function (ev) {
+        applyConstraint("exposureCompensation", Number(ev.target.value), "valEv", "");
+      });
+      document.getElementById("rngWb").addEventListener("input", function (ev) {
+        applyConstraint("colorTemperature", Number(ev.target.value), "valWb", "K");
+      });
+
+      document.querySelectorAll(".mode").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var wb = btn.dataset.wb;
+          document.querySelectorAll(".mode").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          if (track && typeof track.applyConstraints === "function") {
+            try {
+              await track.applyConstraints({ advanced: [{ whiteBalanceMode: wb }] });
+            } catch (e) {}
+          }
+          syncHardware();
+        });
+      });
+
+      function stopCam() {
+        if (recorder && recorder.state === "recording") {
+          try { recorder.stop(); } catch (e) {}
+        }
+        if (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          stream = null;
+          track = null;
+        }
+        video.srcObject = null;
+        torchOn = false;
+        document.getElementById("btnTorch").setAttribute("aria-pressed", "false");
+        syncHardware();
+        updateMeta();
+      }
+
+      window.goHome = function () {
+        stopCam();
+        items.forEach(function (it) { URL.revokeObjectURL(it.url); });
+        items = [];
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      async function startCam() {
+        stopCam();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facing } },
+            audio: false
+          });
+          video.srcObject = stream;
+          track = stream.getVideoTracks()[0] || null;
+          video.onloadedmetadata = function () {
+            syncHardware();
+            updateMeta();
+          };
+        } catch (e) {
+          codeOut.textContent = String(e.message || e);
+        }
+      }
+
+      document.getElementById("btnStart").addEventListener("click", startCam);
+      document.getElementById("btnStop").addEventListener("click", stopCam);
+      document.getElementById("btnSwitch").addEventListener("click", function () {
+        facing = facing === "environment" ? "user" : "environment";
+        startCam();
+      });
+      document.getElementById("btnTorch").addEventListener("click", async function (ev) {
+        if (!track || typeof track.applyConstraints !== "function") return;
+        torchOn = !torchOn;
+        try {
+          await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+          ev.currentTarget.setAttribute("aria-pressed", String(torchOn));
+        } catch (e) {
+          torchOn = false;
+          ev.currentTarget.setAttribute("aria-pressed", "false");
+        }
+      });
+
+      document.getElementById("btnGrid").addEventListener("click", function (ev) {
+        var next = ev.currentTarget.getAttribute("aria-pressed") !== "true";
+        ev.currentTarget.setAttribute("aria-pressed", String(next));
+        gridOverlay.hidden = !next;
+      });
+
+      function toHex(buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      }
+
+      function renderStrip() {
+        strip.innerHTML = "";
+        items.forEach(function (it) {
+          var card = document.createElement("div");
+          card.className = "frame-card";
+          var media = document.createElement(it.kind === "video" ? "video" : "img");
+          media.src = it.url;
+          if (it.kind === "video") media.controls = true;
+          else media.alt = it.ts;
+          var meta = document.createElement("div");
+          meta.textContent = it.ts + (it.sha ? " " + it.sha : "");
+          card.appendChild(media);
+          card.appendChild(meta);
+          strip.appendChild(card);
+        });
+        updateMeta();
+      }
+
+      document.getElementById("btnSnap").addEventListener("click", function () {
+        if (!video.videoWidth || !video.videoHeight) return;
+        var c = document.createElement("canvas");
+        c.width = video.videoWidth;
+        c.height = video.videoHeight;
+        c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+        c.toBlob(async function (blob) {
+          if (!blob) return;
+          var sha = "";
+          if (window.crypto && crypto.subtle) {
+            sha = toHex(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+          }
+          items.unshift({
+            kind: "image",
+            url: URL.createObjectURL(blob),
+            ts: new Date().toISOString(),
+            sha: sha
+          });
+          renderStrip();
+        }, "image/webp");
+      });
+
+      document.getElementById("btnRec").addEventListener("click", function (ev) {
+        var btn = ev.currentTarget;
+        if (recorder && recorder.state === "recording") {
+          recorder.stop();
+          btn.setAttribute("aria-pressed", "false");
+          return;
+        }
+        if (!stream || typeof MediaRecorder !== "function") return;
+        recChunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) recChunks.push(e.data);
+        };
+        recorder.onstop = async function () {
+          var blob = new Blob(recChunks, { type: recorder.mimeType || "video/webm" });
+          var sha = "";
+          if (window.crypto && crypto.subtle) {
+            sha = toHex(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+          }
+          items.unshift({
+            kind: "video",
+            url: URL.createObjectURL(blob),
+            ts: new Date().toISOString(),
+            sha: sha
+          });
+          renderStrip();
+        };
+        recorder.start();
+        btn.setAttribute("aria-pressed", "true");
+      });
+
+      document.getElementById("btnCode").addEventListener("click", async function () {
+        if (!video.videoWidth || typeof window.BarcodeDetector !== "function") {
+          codeOut.textContent = typeof window.BarcodeDetector === "function" ? "" : "NO BARCODEDETECTOR";
+          return;
+        }
+        try {
+          var det = new window.BarcodeDetector();
+          var found = await det.detect(video);
+          codeOut.textContent = found.map(function (b) { return b.format + ": " + b.rawValue; }).join(" | ");
+        } catch (e) {
+          codeOut.textContent = String(e.message || e);
+        }
+      });
+
+      document.getElementById("btnPurge").addEventListener("click", function () {
+        items.forEach(function (it) { URL.revokeObjectURL(it.url); });
+        items = [];
+        codeOut.textContent = "";
+        renderStrip();
+      });
+
+      function drawHistogram() {
+        hctx.clearRect(0, 0, hist.width, hist.height);
+        if (video.videoWidth && video.videoHeight) {
+          probeCanvas.width = hist.width;
+          probeCanvas.height = hist.height;
+          probeCtx.drawImage(video, 0, 0, probeCanvas.width, probeCanvas.height);
+          var px = probeCtx.getImageData(0, 0, probeCanvas.width, probeCanvas.height).data;
+          var bins = new Uint32Array(hist.width);
+          var peak = 1;
+          for (var i = 0; i < px.length; i += 4) {
+            var luma = Math.round(0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]);
+            var idx = Math.min(bins.length - 1, Math.floor((luma / 255) * bins.length));
+            bins[idx] += 1;
+            if (bins[idx] > peak) peak = bins[idx];
+          }
+          hctx.fillStyle = "rgba(78, 161, 255, 0.85)";
+          for (var x = 0; x < bins.length; x++) {
+            var h = (bins[x] / peak) * hist.height;
+            hctx.fillRect(x, hist.height - h, 1, h);
+          }
+        }
+        requestAnimationFrame(drawHistogram);
+      }
+
+      syncHardware();
+      updateMeta();
+      drawHistogram();
+    })();
+  </script>
+  <script>
+      (function () {
+        var btnPhoto = document.getElementById("btnPhoto");
+        var btnPng = document.getElementById("btnPng");
+        var btnManifest = document.getElementById("btnManifest");
+        var strip = document.getElementById("strip");
+        var video = document.getElementById("cam");
+        var codeOut = document.getElementById("codeOut");
+        if (!btnPhoto || !btnPng || !btnManifest || !strip || !video) return;
+
+        var manifest = [];
+
+        function hex(buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+        }
+
+        async function recordBlob(blob, mime, ext, w, h) {
+          var sha = "";
+          if (window.crypto && crypto.subtle) {
+            sha = hex(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+          }
+          var ts = new Date().toISOString();
+          var url = URL.createObjectURL(blob);
+          manifest.unshift({
+            ts: ts,
+            mime: mime,
+            bytes: blob.size,
+            width: w || 0,
+            height: h || 0,
+            sha256: sha
+          });
+          var card = document.createElement("div");
+          card.className = "frame-card";
+          var img = document.createElement("img");
+          img.src = url;
+          img.alt = ts;
+          var meta = document.createElement("div");
+          meta.textContent = ts + " " + sha;
+          var dl = document.createElement("a");
+          dl.href = url;
+          dl.download = ts.replace(/[:.]/g, "-") + "." + ext;
+          dl.textContent = ext.toUpperCase();
+          dl.style.color = "#4ea1ff";
+          dl.style.fontWeight = "700";
+          card.appendChild(img);
+          card.appendChild(meta);
+          card.appendChild(dl);
+          strip.insertBefore(card, strip.firstChild);
+        }
+
+        btnPhoto.addEventListener("click", async function () {
+          var st = video.srcObject;
+          var tr = st && st.getVideoTracks ? st.getVideoTracks()[0] : null;
+          if (!tr || typeof window.ImageCapture !== "function") {
+            if (codeOut) codeOut.textContent = typeof window.ImageCapture === "function" ? "" : "NO IMAGECAPTURE";
+            return;
+          }
+          try {
+            var ic = new window.ImageCapture(tr);
+            var blob = await ic.takePhoto();
+            var ext = (blob.type && blob.type.split("/")[1]) || "bin";
+            await recordBlob(blob, blob.type || "", ext, video.videoWidth, video.videoHeight);
+          } catch (e) {
+            if (codeOut) codeOut.textContent = String(e.message || e);
+          }
+        });
+
+        btnPng.addEventListener("click", function () {
+          if (!video.videoWidth || !video.videoHeight) return;
+          var c = document.createElement("canvas");
+          c.width = video.videoWidth;
+          c.height = video.videoHeight;
+          c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+          c.toBlob(function (blob) {
+            if (blob) recordBlob(blob, "image/png", "png", c.width, c.height);
+          }, "image/png");
+        });
+
+        btnManifest.addEventListener("click", function () {
+          var blob = new Blob([JSON.stringify(manifest, null, 2)], {
+            type: "application/json;charset=utf-8"
+          });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); }, Math.pow(10, 3));
+        });
+
+        var purgeBtn = document.getElementById("btnPurge");
+        if (purgeBtn) {
+          purgeBtn.addEventListener("click", function () {
+            manifest = [];
+          });
+        }
+      })();
+  </script>
+  <script>
+      (function () {
+        var panel = document.getElementById("scenePanel");
+        var stage = document.querySelector(".stage");
+        var video = document.getElementById("cam");
+        var rng = document.getElementById("rngScene");
+        var out = document.getElementById("valScene");
+        var btnToggle = document.getElementById("btnSceneToggle");
+        var btnAuto = document.getElementById("btnSceneAuto");
+        var btnPrev = document.getElementById("btnScenePrev");
+        var btnNext = document.getElementById("btnSceneNext");
+        if (!panel || !stage || !rng || !out) return;
+
+        var TOTAL = Math.pow(10, 3);
+        rng.min = "0";
+        rng.max = String(TOTAL - 1);
+        rng.step = "1";
+        rng.value = "0";
+
+        var cv = document.getElementById("sceneCanvas");
+
+        var ctx = cv.getContext("2d");
+        var active = false;
+        var autoTimer = null;
+
+        async function digestSeed(seed) {
+          var raw = new TextEncoder().encode("scene:" + seed);
+          if (window.crypto && crypto.subtle) {
+            return new Uint8Array(await crypto.subtle.digest("SHA-256", raw));
+          }
+          var fallback = new Uint8Array(32);
+          for (var i = 0; i < fallback.length; i++) {
+            fallback[i] = (seed * (i + 1)) % 256;
+          }
+          return fallback;
+        }
+
+        async function renderSeed(seed) {
+          var idx = ((Number(seed) % TOTAL) + TOTAL) % TOTAL;
+          rng.value = String(idx);
+          out.textContent = String(idx).padStart(3, "0");
+          var bytes = await digestSeed(idx);
+
+          var w = (video && video.videoWidth) || stage.clientWidth || Math.pow(2, 9);
+          var h = (video && video.videoHeight) || stage.clientHeight || Math.pow(2, 8);
+          cv.width = w;
+          cv.height = h;
+
+          var h1 = Math.round((bytes[0] / 255) * 360);
+          var h2 = (h1 + Math.round((bytes[1] / 255) * 180)) % 360;
+          var sky = ctx.createLinearGradient(0, 0, 0, h);
+          sky.addColorStop(0, "hsl(" + h1 + ", 55%, 14%)");
+          sky.addColorStop(0.6, "hsl(" + h2 + ", 48%, 28%)");
+          sky.addColorStop(1, "hsl(" + h2 + ", 35%, 10%)");
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+
+          var sunX = (bytes[2] / 255) * w;
+          var sunY = (0.15 + (bytes[3] / 255) * 0.4) * h;
+          var sunR = Math.max(8, (bytes[4] / 255) * Math.min(w, h) * 0.14);
+          var glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 2.5);
+          glow.addColorStop(0, "hsla(" + h2 + ", 90%, 88%, 0.95)");
+          glow.addColorStop(1, "hsla(" + h2 + ", 80%, 50%, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          var layers = 2 + (bytes[5] % 4);
+          for (var l = 0; l < layers; l++) {
+            var base = h * (0.45 + (l / layers) * 0.45);
+            var amp = h * (0.04 + (bytes[(6 + l) % bytes.length] / 255) * 0.14);
+            var f1 = 1 + (bytes[(10 + l) % bytes.length] % 7);
+            var f2 = 2 + (bytes[(15 + l) % bytes.length] % 11);
+            var ph = (bytes[(20 + l) % bytes.length] / 255) * Math.PI * 2;
+            var light = Math.max(5, 22 - l * 4);
+            ctx.fillStyle = "hsl(" + h1 + ", 32%, " + light + "%)";
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            for (var x = 0; x <= w; x += Math.max(2, Math.floor(w / 96))) {
+              var t = x / w;
+              var y = base
+                + Math.sin(t * Math.PI * 2 * f1 + ph) * amp
+                + Math.cos(t * Math.PI * 2 * f2 - ph) * (amp * 0.4);
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        function setVisible(on) {
+          active = on;
+          cv.hidden = !on;
+          btnToggle.setAttribute("aria-pressed", String(on));
+          if (video) {
+            video.style.opacity = on && video.videoWidth ? "0.65" : "1";
+          }
+          if (on) renderSeed(rng.value);
+        }
+
+        btnToggle.addEventListener("click", function () {
+          setVisible(!active);
+        });
+        rng.addEventListener("input", function () {
+          if (!active) setVisible(true);
+          else renderSeed(rng.value);
+        });
+        btnPrev.addEventListener("click", function () {
+          setVisible(true);
+          renderSeed(Number(rng.value) - 1);
+        });
+        btnNext.addEventListener("click", function () {
+          setVisible(true);
+          renderSeed(Number(rng.value) + 1);
+        });
+        btnAuto.addEventListener("click", function () {
+          if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            btnAuto.setAttribute("aria-pressed", "false");
+            return;
+          }
+          setVisible(true);
+          btnAuto.setAttribute("aria-pressed", "true");
+          autoTimer = setInterval(function () {
+            renderSeed(Number(rng.value) + 1);
+          }, Math.pow(10, 3));
+        });
+
+        renderSeed(0);
+      })();
+  </script>
+  <script>
+      (function () {
+        var jump = document.getElementById("seedJump");
+        var rng = document.getElementById("rngScene");
+        var btnWebp = document.getElementById("btnSceneSave");
+        var btnPng = document.getElementById("btnScenePng");
+        var sceneCv = document.getElementById("sceneCanvas");
+        var video = document.getElementById("cam");
+        var strip = document.getElementById("strip");
+        if (!jump || !rng || !btnWebp || !btnPng || !sceneCv || !strip) return;
+
+        jump.addEventListener("input", function () {
+          if (jump.value === "") return;
+          rng.value = jump.value;
+          rng.dispatchEvent(new Event("input"));
+        });
+
+        function hex(buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+        }
+
+        function exportComposite(mime, ext) {
+          var w = (video && video.videoWidth) || sceneCv.width;
+          var h = (video && video.videoHeight) || sceneCv.height;
+          if (!w || !h) return;
+          var out = document.createElement("canvas");
+          out.width = w;
+          out.height = h;
+          var ctx = out.getContext("2d");
+          if (!sceneCv.hidden) {
+            ctx.drawImage(sceneCv, 0, 0, w, h);
+          }
+          if (video && video.videoWidth) {
+            ctx.save();
+            ctx.globalAlpha = sceneCv.hidden ? 1 : 0.65;
+            ctx.drawImage(video, 0, 0, w, h);
+            ctx.restore();
+          }
+          out.toBlob(async function (blob) {
+            if (!blob) return;
+            var sha = "";
+            if (window.crypto && crypto.subtle) {
+              sha = hex(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+            }
+            var ts = new Date().toISOString();
+            var url = URL.createObjectURL(blob);
+            var card = document.createElement("div");
+            card.className = "frame-card";
+            var img = document.createElement("img");
+            img.src = url;
+            img.alt = ts;
+            var meta = document.createElement("div");
+            meta.textContent = ts + " " + sha;
+            var dl = document.createElement("a");
+            dl.href = url;
+            dl.download = ts.replace(/[:.]/g, "-") + "." + ext;
+            dl.textContent = ext.toUpperCase();
+            dl.style.color = "#4ea1ff";
+            dl.style.fontWeight = "700";
+            card.appendChild(img);
+            card.appendChild(meta);
+            card.appendChild(dl);
+            strip.insertBefore(card, strip.firstChild);
+          }, mime);
+        }
+
+        btnWebp.addEventListener("click", function () { exportComposite("image/webp", "webp"); });
+        btnPng.addEventListener("click", function () { exportComposite("image/png", "png"); });
+      })();
+  </script>
+  <script>
+      (function () {
+        var inK = document.getElementById("inK");
+        var btnAdd = document.getElementById("btnKAdd");
+        var btnMul = document.getElementById("btnKMul");
+        var video = document.getElementById("cam");
+        var sceneCv = document.getElementById("sceneCanvas");
+        if (!inK || !btnAdd || !btnMul || !video) return;
+
+        var op = "add";
+
+        function computeGain() {
+          var raw = inK.value.trim();
+          if (raw === "") return 1;
+          var k = Number(raw);
+          if (!Number.isFinite(k)) return 1;
+          return op === "add" ? Math.max(0, 1 + k) : Math.max(0, k);
+        }
+
+        function applyK() {
+          var g = computeGain();
+          var flt = inK.value.trim() === "" ? "" : "brightness(" + g + ")";
+          video.style.filter = flt;
+          if (sceneCv) sceneCv.style.filter = flt;
+        }
+
+        inK.addEventListener("input", applyK);
+        btnAdd.addEventListener("click", function () {
+          op = "add";
+          btnAdd.setAttribute("aria-pressed", "true");
+          btnMul.setAttribute("aria-pressed", "false");
+          applyK();
+        });
+        btnMul.addEventListener("click", function () {
+          op = "mul";
+          btnMul.setAttribute("aria-pressed", "true");
+          btnAdd.setAttribute("aria-pressed", "false");
+          applyK();
+        });
+      })();
+  </script>
+</body>
+</html>

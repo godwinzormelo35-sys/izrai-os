@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Universal Mass Spectrometer · Local</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #040810;
+      --card: #08111f;
+      --line: #1d2f4d;
+      --ink: #e2e8f0;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 15px; color: var(--accent); letter-spacing: 0.04em; }
+    .badge {
+      padding: 3px 8px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      font-size: 11px;
+      color: #e0f2fe;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    input, button {
+      font: inherit;
+      color: var(--ink);
+      background: #030712;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    button {
+      cursor: pointer;
+      border-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      background: #02060c;
+      border: 1px solid #162640;
+      border-radius: 6px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #162640;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: #7dd3fc; }
+    .prov { color: #38bdf8; font-weight: 700; }
+    .status { font-size: 11px; color: #cbd5e1; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>UNIVERSAL MASS SPECTROMETER (LOCAL ENGINE MODE)</h1>
+    <span class="badge" id="hdrLock">OWNER LOCK · LOCAL 127.0.0.1</span>
+  </header>
+
+  <section class="grid" aria-label="Spectrometer inlet controls">
+    <label>Formula
+      <input id="inFormula" value="CuFeS2" />
+    </label>
+    <label>Charge state z (whole)
+      <input id="inCharge" type="number" min="1" step="1" value="1" />
+    </label>
+    <label>Specific gravity Sg (whole)
+      <input id="inSg" type="number" min="1" step="1" value="4" />
+    </label>
+    <label>PP_whole (whole %)
+      <input id="inPp" type="number" min="1" step="1" value="96" />
+    </label>
+    <label>V1 (mL)
+      <input id="inV1" type="number" min="1" step="any" value="1000" />
+    </label>
+    <label>V2 (L)
+      <input id="inV2" type="number" min="0.001" step="any" value="1" />
+    </label>
+    <label>Wave f (Hz)
+      <input id="inFreq" type="number" step="any" value="1575420000" />
+    </label>
+    <label>Temperature T (K)
+      <input id="inTemp" type="number" min="0.01" step="any" value="298.15" />
+    </label>
+  </section>
+
+  <section class="panel" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <button id="btnScan" type="button">Run Spectrum Scan</button>
+    <button id="btnRegister" type="button">Register Provisional Entry</button>
+    <label style="flex-direction:row;align-items:center;border:none;padding:0;background:none;">
+      Import peak JSON/CSV:
+      <input id="inFile" type="file" accept=".json,.csv,text/csv,application/json" style="margin-left:6px;" />
+    </label>
+  </section>
+
+  <section class="panel">
+    <canvas id="cvMassSpec" width="960" height="240"></canvas>
+    <div class="status" id="specSummary" style="margin-top:8px;"></div>
+  </section>
+
+  <section class="panel table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Peak / Species</th>
+          <th>Z</th>
+          <th>m/z (Da/e)</th>
+          <th>Rel. Intensity (%)</th>
+          <th>Weighted dω/dt</th>
+          <th>Attribution</th>
+        </tr>
+      </thead>
+      <tbody id="peakRows"></tbody>
+    </table>
+  </section>
+
+  <section class="panel status" id="healStatus"></section>
+
+  <script src="../zums_engine.js"></script>
+  <script src="../zuf_engine.js"></script>
+  <script src="../sat_feed_bridge.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var importedPeaks = null;
+
+      var ISOTOPES = {
+        C: [
+          { label: "12C", mass: 12.0000, abund: 0.9893 },
+          { label: "13C", mass: 13.0034, abund: 0.0107 }
+        ],
+        S: [
+          { label: "32S", mass: 31.9721, abund: 0.9499 },
+          { label: "34S", mass: 33.9679, abund: 0.0425 }
+        ],
+        Cl: [
+          { label: "35Cl", mass: 34.9689, abund: 0.7576 },
+          { label: "37Cl", mass: 36.9659, abund: 0.2424 }
+        ],
+        Fe: [
+          { label: "54Fe", mass: 53.9396, abund: 0.0585 },
+          { label: "56Fe", mass: 55.9349, abund: 0.9175 },
+          { label: "57Fe", mass: 56.9354, abund: 0.0212 }
+        ],
+        Cu: [
+          { label: "63Cu", mass: 62.9296, abund: 0.6915 },
+          { label: "65Cu", mass: 64.9278, abund: 0.3085 }
+        ]
+      };
+
+
+      function whole(v, fallback) {
+        var n = Math.round(Number(v));
+        return Number.isFinite(n) && n >= 1 ? n : fallback;
+      }
+
+      function drawSpectrum(peaks, title) {
+        var cv = document.getElementById("cvMassSpec");
+        var ctx = cv.getContext("2d");
+        var w = cv.width;
+        var h = cv.height;
+        ctx.fillStyle = "#02060c";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#162640";
+        ctx.lineWidth = 1;
+        for (var g = 1; g <= 4; g++) {
+          var gy = 22 + ((h - 52) * g) / 4;
+          ctx.beginPath();
+          ctx.moveTo(46, gy);
+          ctx.lineTo(w - 18, gy);
+          ctx.stroke();
+        }
+
+        var maxMz = peaks.reduce(function (m, p) { return Math.max(m, p.mz); }, 10) * 1.12;
+        peaks.forEach(function (p) {
+          var x = 46 + ((w - 64) * p.mz) / maxMz;
+          var barH = ((h - 56) * Math.max(0, Math.min(100, p.rel))) / 100;
+          var yTop = h - 30 - barH;
+          ctx.strokeStyle = p.isParent ? "#22c55e" : "#38bdf8";
+          ctx.lineWidth = p.isParent ? 4 : 3;
+          ctx.beginPath();
+          ctx.moveTo(x, h - 30);
+          ctx.lineTo(x, yTop);
+          ctx.stroke();
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "11px monospace";
+          ctx.fillText(p.label + " (" + p.mz.toFixed(2) + ")", Math.max(48, x - 24), Math.max(14, yTop - 6));
+        });
+
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText(title, 48, h - 10);
+      }
+
+      function runScan() {
+        var zums = window.ZUMS || null;
+        var zuf = window.ZUF || null;
+        var formula = document.getElementById("inFormula").value.trim() || "CuFeS2";
+        var zCharge = whole(document.getElementById("inCharge").value, 1);
+        var sg = whole(document.getElementById("inSg").value, 4);
+        var pp = whole(document.getElementById("inPp").value, 96);
+        var v1 = Number(document.getElementById("inV1").value);
+        var v2 = Number(document.getElementById("inV2").value);
+        var fHz = Number(document.getElementById("inFreq").value);
+        var tK = Number(document.getElementById("inTemp").value);
+
+        var scan = zums && typeof zums.dnaScan === "function"
+          ? zums.dnaScan({ formula: formula, Sg: sg, PP_whole: pp, V1: v1, V2: v2 })
+          : null;
+        var wave = zuf && typeof zuf.solveFromTwo === "function"
+          ? zuf.solveFromTwo(fHz, tK, { formula: formula, Sg: sg, PP_whole: pp, V1: v1, V2: v2 })
+          : null;
+        var heal = zuf && typeof zuf.layeredSelfHeal === "function"
+          ? zuf.layeredSelfHeal(null)
+          : null;
+
+        var peaks = [];
+        if (importedPeaks && importedPeaks.length) {
+          var maxInt = importedPeaks.reduce(function (m, p) { return Math.max(m, p.intensity); }, 1e-9);
+          peaks = importedPeaks.map(function (p) {
+            return {
+              label: "OBS",
+              Z: "-",
+              mz: p.mz,
+              rel: (p.intensity / maxInt) * 100,
+              dOmega: "-",
+              isParent: false,
+              attr: "Imported peak"
+            };
+          });
+        } else if (scan) {
+          var maxFrac = scan.partials.reduce(function (m, p) { return Math.max(m, p.mass_fraction); }, 1e-9);
+          scan.partials.forEach(function (p) {
+            var isoList = ISOTOPES[p.symbol];
+            if (isoList && isoList.length) {
+              var topAbund = isoList.reduce(function (m, it) { return Math.max(m, it.abund); }, 1e-6);
+              isoList.forEach(function (it) {
+                peaks.push({
+                  label: it.label + " " + zCharge + "+",
+                  Z: p.Z,
+                  mz: it.mass / zCharge,
+                  rel: (p.mass_fraction / maxFrac) * 85 * (it.abund / topAbund),
+                  dOmega: (p.weighted_dOmegaDt * it.abund).toFixed(4),
+                  isParent: false,
+                  attr: "Isotope (" + (it.abund * 100).toFixed(2) + "%)"
+                });
+              });
+            } else {
+              var elMass = (zums.ELEMENT_DNA_MIRROR[p.symbol].atomic_weight * p.count) / zCharge;
+              peaks.push({
+                label: p.symbol + p.count + " " + zCharge + "+",
+                Z: p.Z,
+                mz: elMass,
+                rel: (p.mass_fraction / maxFrac) * 85,
+                dOmega: p.weighted_dOmegaDt,
+                isParent: false,
+                attr: "DNA Mirror (118 frozen)"
+              });
+            }
+          });
+          peaks.push({
+            label: formula + " " + zCharge + "+",
+            Z: "PARENT",
+            mz: scan.M_m / zCharge,
+            rel: 100,
+            dOmega: scan.bulk_dOmegaDt.toFixed(4),
+            isParent: true,
+            attr: scan.status === "KNOWN_VECTOR_MATCH"
+              ? "Registered vector match"
+              : "Zormelo Godwin (PROVISIONAL)"
+          });
+        }
+
+        drawSpectrum(peaks, "m/z (Da/e) · z=" + zCharge + "+ · Sg=" + sg + " · PP_whole=" + pp + "%");
+
+        var tbody = document.getElementById("peakRows");
+        tbody.innerHTML = "";
+        peaks.forEach(function (p) {
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><b>" + p.label + "</b></td>" +
+            "<td>" + p.Z + "</td>" +
+            "<td>" + p.mz.toFixed(4) + "</td>" +
+            "<td>" + p.rel.toFixed(2) + "</td>" +
+            "<td>" + p.dOmega + "</td>" +
+            '<td class="' + (p.attr.indexOf("PROVISIONAL") !== -1 ? "prov" : "") + '">' + p.attr + "</td>";
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("specSummary").textContent =
+          (scan ? ("SIGNATURE: " + scan.signature + " · M_m=" + scan.M_m + " g/mol · dω/dt=" + scan.bulk_dOmegaDt.toFixed(4)) : "ZUMS unavailable") +
+          (wave ? (" · E_ZUF=" + wave.E_J.toExponential(4) + " J [" + wave.E_low_J.toExponential(3) + " .. " + wave.E_high_J.toExponential(3) + "]") : "");
+
+        document.getElementById("healStatus").textContent =
+          heal ? ("SELF-HEAL: " + heal.cycle) : "SELF-HEAL: READY";
+      }
+
+      document.getElementById("btnScan").addEventListener("click", function () {
+        importedPeaks = null;
+        runScan();
+      });
+
+      document.getElementById("btnRegister").addEventListener("click", function () {
+        if (!window.ZUMS || typeof window.ZUMS.bindUniversalSpecies !== "function") return;
+        window.ZUMS.bindUniversalSpecies({
+          class: "compound",
+          formula: document.getElementById("inFormula").value.trim(),
+          Sg: whole(document.getElementById("inSg").value, 1),
+          PP_whole: whole(document.getElementById("inPp").value, 100),
+          V1: Number(document.getElementById("inV1").value),
+          V2: Number(document.getElementById("inV2").value)
+        });
+        runScan();
+      });
+
+      document.getElementById("inFile").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var text = String(reader.result || "").trim();
+          try {
+            var parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) {
+              importedPeaks = parsed
+                .map(function (r) { return { mz: Number(r.mz), intensity: Number(r.intensity) }; })
+                .filter(function (r) { return Number.isFinite(r.mz) && r.mz > 0 && Number.isFinite(r.intensity); });
+            }
+          } catch (e) {
+            importedPeaks = text.split(/\r?\n/).slice(1).map(function (line) {
+              var cols = line.split(",");
+              return { mz: Number(cols[0]), intensity: Number(cols[1]) };
+            }).filter(function (r) { return Number.isFinite(r.mz) && r.mz > 0 && Number.isFinite(r.intensity); });
+          }
+          runScan();
+        };
+        reader.readAsText(file);
+      });
+
+      runScan();
+    })();
+  </script>
+</body>
+</html>

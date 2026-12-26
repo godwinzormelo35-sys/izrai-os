@@ -1,0 +1,20 @@
+{
+  "version": "https://jsonfeed.org",
+  "title": "Core7 Public Telemetry Feed",
+  "items": [
+    {
+      "id": "usgs:us7000u890",
+      "date_published": "2026-12-24T02:40:37.297Z",
+      "title": "Automated calculation: M4.6 seismic record (254 km SSE of Amahai, Indonesia)",
+      "content_text": "Depth 187.454 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u890"
+    },
+    {
+      "id": "usgs:us7000u88z",
+      "date_published": "2026-12-24T02:40:37.297Z",
+      "title": "Automated calculation: M4.5 seismic record (9 km WNW of Ōzu, Japan)",
+      "content_text": "Depth 48.282 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u88z"
+    }
+  ]
+}

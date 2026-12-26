@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mission Control Center</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #040810;
+      color: #edf3ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel {
+      width: 100%;
+      flex: 0 0 auto;
+      background: #0a1220;
+      border-bottom: 1px solid #1d2f4d;
+      border-radius: 0;
+      padding: 6px 8px;
+      margin: 0;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #8ea4c8;
+      white-space: nowrap;
+      align-items: center;
+    }
+    .mid {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    main.panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 0;
+      overflow-y: auto;
+    }
+    .grid2 {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0;
+    }
+    select, input, textarea {
+      width: 100%;
+      min-height: 40px;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font: inherit;
+      min-width: 0;
+    }
+    textarea {
+      flex: 1 1 120px;
+      min-height: 96px;
+      resize: none;
+    }
+    .meta {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: #93c5fd;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .grid2, #ctlAltM, #ctlFreqHz, #ctlPressPa, #ctlTempK, #ctlLog {
+      display: none !important;
+    }
+
+    section.panel, #ctlMenu {
+      display: none !important;
+    }
+    .domain-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #edf3ff;
+    }
+    .domain-strip > div {
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .domain-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .domain-card {
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #edf3ff;
+    }
+    .domain-card strong {
+      display: block;
+      font-size: 12px;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .domain-card span {
+      display: block;
+      color: #93c5fd;
+      word-break: break-word;
+    }
+
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: 8px;
+    }
+    .mc-box {
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+    .mc-box strong {
+      display: block;
+      font-size: 11px;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .mc-box canvas {
+      width: 100%;
+      height: 88px;
+      display: block;
+    }
+
+    .mc-wide {
+      grid-column: 1 / -1;
+    }
+    .mc-box canvas.mc-tall {
+      height: 120px;
+    }
+
+    @keyframes zmlBluePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.72);
+        border-color: #38bdf8;
+        background: rgba(14, 116, 144, 0.34);
+      }
+      50% {
+        box-shadow: 0 0 12px 2px rgba(56, 189, 248, 0.95);
+        border-color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.24);
+      }
+    }
+    .aim-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .aim-box {
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      color: #edf3ff;
+    }
+    .aim-box strong {
+      display: block;
+      font-size: 12px;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: 6px;
+    }
+    .zone-card {
+      background: #040810;
+      border: 1px solid #1d2f4d;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .zone-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .zchip {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      font-size: 10px;
+      font-weight: 700;
+      color: #edf3ff;
+    }
+    .zchip-new {
+      color: #e0f2fe;
+      border-color: #38bdf8;
+      animation: zmlBluePulse 1.6s ease-in-out infinite;
+    }
+
+    .ptable-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(22px, 1fr));
+      gap: 2px;
+      overflow-x: auto;
+      padding: 4px 0;
+      margin-top: 6px;
+    }
+    .pt-cell {
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 2px 1px;
+      text-align: center;
+      font-size: 9px;
+      line-height: 1.1;
+      color: #edf3ff;
+      user-select: none;
+    }
+    .pt-cell b {
+      display: block;
+      font-size: 10px;
+    }
+    .pt-new {
+      color: #e0f2fe;
+      border-color: #38bdf8;
+      animation: zmlBluePulse 1.6s ease-in-out infinite;
+    }
+    .aim1-live-box {
+      margin-top: 8px;
+      background: #040810;
+      border: 1px solid #1d2f4d;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .aim1-live-box canvas {
+      width: 100%;
+      height: 112px;
+      display: block;
+    }
+    .aim1-bcast {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #7dd3fc;
+      word-break: break-word;
+    }
+
+    .mc-ball-dock {
+      position: fixed;
+      right: 10px;
+      bottom: 12px;
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .mc-ball {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      border: 1px solid #38bdf8;
+      background: #0a1220;
+      color: #e0f2fe;
+      font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .mc-ball[aria-pressed="true"] {
+      background: #0369a1;
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .aim-wrap, .aim-box, .zone-grid, .zone-card, .aim1-live-box {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    .ptable-grid {
+      display: grid !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mc-ball-dock {
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    main.panel > .mc-grid,
+    main.panel > .aim-wrap,
+    main.panel > .domain-strip {
+      width: 100%;
+    }
+    main.panel > [aria-label="Telemetry and radio monitor"] { order: 2; }
+    main.panel > #mcIsoCodataSuite { order: 3; }
+    main.panel > section.aim-wrap { order: 1; }
+    main.panel > .domain-strip { order: 7; }
+    main.panel > [aria-label="Mission graphs"] { order: 7; }
+    main.panel > [aria-label="Visitor TV display room and spectral analysis"] { order: 8; }
+    main.panel > #ctlNet,
+    main.panel > #ctlDomain,
+    main.panel > #ctlCalc { order: 9; }
+
+    html, body {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      overflow-x: hidden !important;
+    }
+    main.panel {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 10px 10px 88px 10px !important;
+      box-sizing: border-box !important;
+      gap: 10px !important;
+    }
+    .mc-box canvas,
+    .aim1-live-box canvas {
+      height: 148px !important;
+    }
+    .mc-box canvas.mc-tall {
+      height: 180px !important;
+    }
+
+    /* ZML_OPEN_HALL_START */
+    html, body {
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-x: visible !important;
+      overflow-y: visible !important;
+    }
+    main.panel {
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100vh !important;
+      border: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 14px 16px 96px 16px !important;
+      box-sizing: border-box !important;
+      gap: 14px !important;
+    }
+    .aim-wrap,
+    .aim-box,
+    .zone-grid,
+    .zone-card,
+    .aim1-live-box,
+    .mc-grid,
+    .domain-strip {
+      max-width: none !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .aim-wrap {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)) !important;
+      gap: 14px !important;
+      width: 100% !important;
+    }
+    .mc-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)) !important;
+      gap: 12px !important;
+      width: 100% !important;
+    }
+    .domain-strip {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)) !important;
+      gap: 12px !important;
+      width: 100% !important;
+    }
+    .ptable-grid {
+      width: 100% !important;
+      max-width: none !important;
+      overflow-x: auto !important;
+    }
+    .mc-box canvas,
+    .aim1-live-box canvas {
+      width: 100% !important;
+      height: 190px !important;
+    }
+    .mc-box canvas.mc-tall {
+      height: 240px !important;
+    }
+    /* ZML_OPEN_HALL_END */
+
+    .zml-tax-wrap {
+      margin-top: 8px;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #1d2f4d;
+      border-radius: 8px;
+      background: #040810;
+    }
+    .zml-tax-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-size: 10px;
+      color: #e2e8f0;
+    }
+    .zml-tax-table th,
+    .zml-tax-table td {
+      border-bottom: 1px solid #162640;
+      padding: 6px 7px;
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .zml-tax-table th {
+      color: #7dd3fc;
+      background: #060d18;
+      font-weight: 700;
+    }
+    .zml-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      font-weight: 700;
+      font-size: 9.5px;
+      color: #f8fafc;
+    }
+    .zml-pill-new {
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      animation: zmlBluePulse 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <header class="panel hud" role="status" aria-live="polite">
+    <span id="ctlTz"></span>
+    <span id="ctlSha" class="mid"></span>
+    <span id="ctlUtc"></span>
+  </header>
+  <section class="panel" aria-label="Mission domain menu">
+    <select id="ctlMenu" aria-label="Mission domain">
+      <option value="ALL">ALL</option>
+      <option value="SPACE">SPACE</option>
+      <option value="ATMOSPHERE">ATMOSPHERE</option>
+      <option value="EARTH">EARTH</option>
+      <option value="CLEAR">CLEAR</option>
+    </select>
+  </section>
+  <main class="panel">
+    <section class="aim-wrap" aria-label="Mission Aims">
+      <div class="aim-box">
+        <strong>AIM 1 · UNIVERSAL EARTH EXPLORATION</strong>
+        <div class="zone-grid">
+          <div class="zone-card">
+            <div class="zone-title">ELEMENT DISCOVERY ZONE</div>
+            <div id="zoneElements" class="chip-row"></div>
+          </div>
+          <div class="zone-card">
+            <div class="zone-title">MINERAL DETECTION ZONE</div>
+            <div id="zoneMinerals" class="chip-row"></div>
+          </div>
+          <div class="zone-card">
+            <div class="zone-title">HYDROCARBONS DETECTION ZONE</div>
+            <div id="zoneHydrocarbons" class="chip-row"></div>
+          </div>
+        </div>
+        <div id="aim1Ptable" class="ptable-grid" aria-label="Periodic table of elements with blue-pulsing new slots"></div>
+        <div class="aim1-live-box">
+          <div class="zone-title">LIVE SIMULATION &amp; TELEMETRY BROADCAST · AIM 1</div>
+          <canvas id="cvAim1Sim" width="420" height="112"></canvas>
+          <div id="aim1Broadcast" class="aim1-bcast" role="status" aria-live="polite"></div>
+          <div id="aim1DnaMirror" class="aim1-bcast"></div>
+          <div id="aim1TaxSlot"></div>
+        </div>
+      </div>
+      <div class="aim-box">
+        <strong>AIM 2 · ATMOSPHERIC EXPLORATION</strong>
+        <div class="zone-grid">
+          <div class="zone-card">
+            <div class="zone-title">GAS &amp; SPECIES ZONE</div>
+            <div id="zoneAtmoGases" class="chip-row"></div>
+          </div>
+          <div class="zone-card">
+            <div class="zone-title">AEROSOL &amp; CLOUD ZONE</div>
+            <div id="zoneAtmoAerosols" class="chip-row"></div>
+          </div>
+          <div class="zone-card">
+            <div class="zone-title">IONOSPHERE &amp; PLASMA ZONE</div>
+            <div id="zoneAtmoPlasma" class="chip-row"></div>
+          </div>
+        </div>
+        <div id="aim2Ptable" class="ptable-grid" aria-label="Atmospheric species and layers grid with blue-pulsing new slots"></div>
+        <div class="aim1-live-box">
+          <div class="zone-title">LIVE SIMULATION &amp; TELEMETRY BROADCAST · AIM 2</div>
+          <canvas id="cvAim2Sim" width="420" height="112"></canvas>
+          <div id="aim2Broadcast" class="aim1-bcast" role="status" aria-live="polite"></div>
+          <div id="aim2DnaMirror" class="aim1-bcast"></div>
+          <div id="aim2TaxSlot"></div>
+        </div>
+        <div id="aim2Slot" style="margin-top:6px;"></div>
+      </div>
+      <div class="aim-box">
+        <strong>AIM 3 · SPACE, PLANETARY &amp; COSMIC OBSERVATORY</strong>
+        <div class="zone-grid">
+          <div class="zone-card">
+            <div class="zone-title">ORBITAL &amp; SATELLITE ZONE</div>
+            <div id="zoneSpaceOrbital" class="chip-row"></div>
+          </div>
+          <div class="zone-card">
+            <div class="zone-title">PLANETARY &amp; SOLAR ZONE</div>
+            <div id="zoneSpacePlanetary" class="chip-row"></div>
+          </div>
+          <div class="zone-card">
+            <div class="zone-title">COSMIC &amp; DEEP-SPACE ZONE</div>
+            <div id="zoneSpaceCosmic" class="chip-row"></div>
+          </div>
+        </div>
+        <div id="aim3Ptable" class="ptable-grid" aria-label="Space, planetary, and cosmic catalog grid with blue-pulsing new slots"></div>
+        <div class="aim1-live-box">
+          <div class="zone-title">LIVE SIMULATION &amp; TELEMETRY BROADCAST · AIM 3</div>
+          <canvas id="cvAim3Sim" width="420" height="112"></canvas>
+          <div id="aim3Broadcast" class="aim1-bcast" role="status" aria-live="polite"></div>
+          <div id="aim3DnaMirror" class="aim1-bcast"></div>
+          <div id="aim3TaxSlot"></div>
+          <div id="aim3DeepSpaceSlot"></div>
+        </div>
+        <div id="aim3Slot" style="margin-top:6px;"></div>
+      </div>
+    </section>
+    <div class="domain-strip" aria-label="Active mission domains">
+      <div class="domain-card"><strong>SPACE</strong><span id="domSpace"></span></div>
+      <div class="domain-card"><strong>ATMOSPHERE</strong><span id="domAtmo"></span></div>
+      <div class="domain-card"><strong>EARTH</strong><span id="domEarth"></span></div>
+      <div class="domain-card"><strong>PLANETARY · SOLAR</strong><span id="domPlanetary"></span></div>
+      <div class="domain-card"><strong>COSMIC · OBSERVABLE</strong><span id="domCosmic"></span></div>
+    </div>
+    <div class="mc-grid" aria-label="Mission graphs">
+      <div class="mc-box"><strong>SPACE · v_orb(h)</strong><canvas id="cvSpace" width="260" height="88"></canvas></div>
+      <div class="mc-box"><strong>ATMOSPHERE · P(h)</strong><canvas id="cvAtmo" width="260" height="88"></canvas></div>
+      <div class="mc-box"><strong>EARTH · g(h)</strong><canvas id="cvEarth" width="260" height="88"></canvas></div>
+    </div>
+    <div class="mc-grid" aria-label="Telemetry and radio monitor">
+      <div class="mc-box"><strong>TELEMETRY</strong><div id="mcTelemetry"></div></div>
+      <div class="mc-box mc-wide"><strong>SATELLITES · GNSS · GPS · OSM MAP FEED</strong><div id="mcSatFeed"></div></div>
+      <div class="mc-box mc-wide"><strong>EARLY WARNINGS · 8 REAL-TIME CHANNELS</strong><div id="mcWarnFeed"></div></div>
+      <div class="mc-box mc-wide"><strong>AIR · WATER · GALAMSEY CN- FIELD MARKS · LAND</strong><div id="mcEnvFeed"></div></div>
+      <div class="mc-box"><strong>RADIOS · λ = c / f</strong><div id="mcRadios"></div></div>
+    </div>
+    <div class="mc-grid" aria-label="Visitor TV display room and spectral analysis">
+      <div class="mc-box mc-wide"><strong>VISITOR TV DISPLAY ROOM · LIVE MONITOR</strong><canvas id="mcTvDisplay" class="mc-tall" width="420" height="120"></canvas></div>
+      <div class="mc-box"><strong>RADIO CARRIER SWEEP</strong><canvas id="mcRadioLive" width="260" height="88"></canvas></div>
+      <div class="mc-box"><strong>EM SPECTRUM · c = λf</strong><canvas id="cvEmSpec" width="260" height="88"></canvas></div>
+      <div class="mc-box"><strong>PLANCK B(λ, T)</strong><canvas id="cvPlanck" width="260" height="88"></canvas></div>
+      <div class="mc-box"><strong>FFT POWER DENSITY</strong><canvas id="cvFft" width="260" height="88"></canvas></div>
+    </div>
+    <div id="mcIsoCodataSuite" class="mc-grid" aria-label="SI and CODATA 2022 compliance suite">
+      <div class="mc-box mc-wide"><strong>CALIBRATION RESIDUALS · r_i / U_i (GUM k = 2)</strong><canvas id="cvCalib" width="420" height="96"></canvas></div>
+      <div class="mc-box"><strong>DISTANCE &amp; COORDINATE FRAMES</strong><div id="mcFrames"></div></div>
+      <div class="mc-box"><strong>NAMING STANDARDS · IUPAC / IMA / IAU</strong><div id="mcNaming"></div></div>
+      <div class="mc-box"><strong>RADIO COMMENTARY · ISO 8601</strong><div id="mcCommentary"></div></div>
+      <div class="mc-box"><strong>SCIENTIFIC REPORT &amp; SHA-256</strong><div id="mcReport"></div></div>
+    </div>
+    <div id="ctlNet" class="meta" role="status" aria-live="polite"></div>
+    <div id="ctlDomain" class="meta" role="status" aria-live="polite"></div>
+    <div class="grid2">
+      <input id="ctlAltM" type="number" step="any" aria-label="Altitude or depth meters" placeholder="h (m)" />
+      <input id="ctlFreqHz" type="number" min="0" step="any" aria-label="Carrier frequency Hz" placeholder="f (Hz)" />
+      <input id="ctlPressPa" type="number" min="0" step="any" aria-label="Pressure Pascals" placeholder="P (Pa)" />
+      <input id="ctlTempK" type="number" min="0" step="any" aria-label="Temperature Kelvin" placeholder="T (K)" />
+    </div>
+    <div id="ctlCalc" class="meta" role="status" aria-live="polite"></div>
+    <textarea id="ctlLog" dir="auto" aria-label="Mission log"></textarea>
+  </main>
+    <nav class="mc-ball-dock" aria-label="Autonomous calibration ball controls">
+    <button id="ballCal" class="mc-ball" type="button" aria-pressed="true" aria-label="Toggle continuous autonomous calibration">CAL</button>
+    <button id="ballVox" class="mc-ball" type="button" aria-pressed="false" aria-label="Speak ISO 8601 radio commentary">VOX</button>
+    <button id="ballTop" class="mc-ball" type="button" aria-label="Scroll to top of Mission Control">TOP</button>
+  </nav>
+  <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf16"></script>
+  <script src="../sat_feed_bridge.js?v=sat6"></script>
+  <script src="../control_engine.js?v=hall5"></script>
+</body>
+</html>

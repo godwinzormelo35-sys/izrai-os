@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GlobalCultureShare</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: #040810;
+      color: #edf3ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .card {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hud-ts {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      color: #edf3ff;
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+    button {
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ok {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .danger {
+      background: #47131c;
+      border-color: #991b1b;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #8ea4c8;
+      word-break: break-all;
+    }
+    .media {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #1d2f4d;
+      margin-top: 6px;
+      display: block;
+    }
+    .file-btn {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  
+    .zml-menu-bar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .zml-menu-sel {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  
+    #cultureMenuBar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    #cultureMenuSelect {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="card hud" role="status" aria-live="polite">
+    <span id="hudCount">0</span>
+    <span id="hudClock" class="hud-ts"></span>
+  </div>
+
+  <div class="card" style="text-align:center;font-weight:700;letter-spacing:0.06em;">Unity</div>
+
+  <form id="entryForm" class="card">
+    <select id="selGenre" aria-label="Archive category" style="width:100%;margin-bottom:6px;">
+      <option value="HISTORY">HISTORY</option>
+      <option value="RIDDLE">RIDDLE</option>
+      <option value="IDIOM">IDIOM</option>
+      <option value="QUOTE">QUOTE</option>
+      <option value="POETRY">POETRY</option>
+      <option value="DRUMMING">DRUMMING</option>
+      <option value="STORYTELLING">STORYTELLING</option>
+      <option value="ADAGE">ADAGE</option>
+    </select>
+    <input dir="auto" id="entryAnswer" type="text" aria-label="Riddle answer or source attribution" placeholder="Answer / Source" style="width:100%;margin-bottom:6px;" />
+    <input id="entryTitle" type="text" aria-label="Entry title" placeholder="Title" style="width:100%;margin-bottom:6px;" />
+    <textarea id="entryBody" aria-label="Entry notes" placeholder="Notes"></textarea>
+    <div class="grid2" style="margin-top:6px;">
+      <select id="selTargetLang" aria-label="Target ISO 639-1"></select>
+      <button id="btnTranslate" type="button">TRANSLATE</button>
+    </div>
+    <textarea id="entryTranslation" aria-label="Translation text" placeholder="Translation"></textarea>
+    <div id="trStatus" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;"></div>
+    <select id="selContinent" aria-label="UN M49 region" style="width:100%;margin-bottom:6px;"></select>
+    <div class="grid2">
+      <select id="selRegion" aria-label="ISO 3166-1 alpha-2"></select>
+      <select id="selLang" aria-label="ISO 639-1"></select>
+    </div>
+    <div class="grid2" style="margin-bottom:0;">
+      <label class="file-btn">
+        MEDIA
+        <input id="entryMedia" type="file" accept="image/*,audio/*,video/*" hidden />
+      </label>
+      <button class="ok" type="submit">ADD</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <div id="genreFilters" role="group" aria-label="Category filter" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <button class="gbtn" type="button" data-genre="ALL" aria-pressed="true">ALL</button>
+      <button class="gbtn" type="button" data-genre="HISTORY" aria-pressed="false">HISTORY</button>
+      <button class="gbtn" type="button" data-genre="RIDDLE" aria-pressed="false">RIDDLE</button>
+      <button class="gbtn" type="button" data-genre="IDIOM" aria-pressed="false">IDIOM</button>
+      <button class="gbtn" type="button" data-genre="QUOTE" aria-pressed="false">QUOTE</button>
+      <button class="gbtn" type="button" data-genre="POETRY" aria-pressed="false">POETRY</button>
+      <button class="gbtn" type="button" data-genre="DRUMMING" aria-pressed="false">DRUMMING</button>
+      <button class="gbtn" type="button" data-genre="STORYTELLING" aria-pressed="false">STORYTELLING</button>
+      <button class="gbtn" type="button" data-genre="ADAGE" aria-pressed="false">ADAGE</button>
+    </div>
+    <select id="filterContinent" aria-label="Filter by UN M49 region" style="width:100%;margin-bottom:6px;"></select>
+    <select id="filterRegion" aria-label="Filter by ISO 3166-1 alpha-2" style="width:100%;margin-bottom:6px;"></select>
+    <div class="row">
+      <input id="qFilter" type="search" aria-label="Filter archive" placeholder="Filter" />
+      <button id="btnExport" type="button">.JSON</button>
+    </div>
+    <button id="btnPurge" class="danger" type="button" style="width:100%;">PURGE</button>
+  </div>
+
+  <section class="card" aria-label="Drumming showroom">
+    <div class="grid2">
+      <input id="drumHz" type="number" min="1" step="any" aria-label="Drum fundamental frequency Hz" placeholder="f (Hz)" />
+      <input id="drumMs" type="number" min="1" step="any" aria-label="Stroke decay milliseconds" placeholder="Decay (ms)" />
+    </div>
+    <div class="grid2" style="margin-bottom:6px;">
+      <button id="btnDrumHit" class="ok" type="button">STRIKE</button>
+      <button id="btnDrumRec" type="button" aria-pressed="false">REC TAKE</button>
+    </div>
+    <div id="drumLog" class="meta" role="status" aria-live="polite"></div>
+    <div class="grid2" style="margin-top:6px;margin-bottom:0;">
+      <button id="btnDrumPlay" type="button">PLAY TAKE</button>
+      <input id="roomHue" type="number" min="0" max="360" step="1" aria-label="Ambient hue degrees" placeholder="Hue (deg)" />
+    </div>
+  </section>
+
+  <main id="archiveList" aria-live="polite"></main>
+
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script>
+    (function () {
+      var entries = [];
+      var activeGenre = "ALL";
+      var pending = { url: "", type: "", name: "" };
+      var regSel = document.getElementById("selRegion");
+      var langSel = document.getElementById("selLang");
+      var listEl = document.getElementById("archiveList");
+      var countEl = document.getElementById("hudCount");
+      var clockEl = document.getElementById("hudClock");
+
+      var rBlank = document.createElement("option");
+      rBlank.value = "";
+      rBlank.textContent = "ISO 3166-1";
+      regSel.appendChild(rBlank);
+      if (typeof Intl.DisplayNames === "function") {
+        var rdn = new Intl.DisplayNames(undefined, { type: "region" });
+        var az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        for (var i = 0; i < az.length; i++) {
+          for (var j = 0; j < az.length; j++) {
+            var code = az[i] + az[j];
+            var label = rdn.of(code);
+            if (label && label !== code && label !== "Unknown Region") {
+              var opt = document.createElement("option");
+              opt.value = code;
+              opt.textContent = code + " · " + label;
+              regSel.appendChild(opt);
+            }
+          }
+        }
+      }
+
+      var lBlank = document.createElement("option");
+      lBlank.value = "";
+      lBlank.textContent = "ISO 639-1";
+      langSel.appendChild(lBlank);
+      if (typeof Intl.DisplayNames === "function") {
+        var ldn = new Intl.DisplayNames(undefined, { type: "language" });
+        var lo = "abcdefghijklmnopqrstuvwxyz";
+        for (var a = 0; a < lo.length; a++) {
+          for (var b = 0; b < lo.length; b++) {
+            var lc = lo[a] + lo[b];
+            var ln = ldn.of(lc);
+            if (ln && ln !== lc) {
+              var lopt = document.createElement("option");
+              lopt.value = lc;
+              lopt.textContent = lc + " · " + ln;
+              langSel.appendChild(lopt);
+            }
+          }
+        }
+      }
+
+      window.goHome = function () {
+        entries.forEach(function (e) { if (e.mediaUrl) URL.revokeObjectURL(e.mediaUrl); });
+        entries = [];
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      function tick() {
+        clockEl.textContent = new Date().toISOString();
+      }
+      tick();
+      setInterval(tick, Math.pow(10, 3));
+
+      function toHex(buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (x) {
+          return ("0" + x.toString(16)).slice(-2);
+        }).join("");
+      }
+
+      document.getElementById("entryMedia").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (pending.url) URL.revokeObjectURL(pending.url);
+        pending = f ? { url: URL.createObjectURL(f), type: f.type || "", name: f.name } : { url: "", type: "", name: "" };
+      });
+
+      function render() {
+        var q = document.getElementById("qFilter").value.trim().toLowerCase();
+        countEl.textContent = String(entries.length);
+        listEl.innerHTML = "";
+        entries.filter(function (item) {
+          if (activeGenre !== "ALL" && item.genre !== activeGenre) return false;
+          var fc = document.getElementById("filterContinent");
+          if (fc && fc.value && item.m49 !== fc.value) return false;
+          var fr = document.getElementById("filterRegion");
+          if (fr && fr.value && item.region !== fr.value) return false;
+          if (!q) return true;
+          var hay = [item.title, item.body, item.region, item.lang, item.ts, item.sha].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        }).forEach(function (item) {
+          var card = document.createElement("article");
+          card.className = "card";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = [item.genre, item.m49 && typeof Intl.DisplayNames === "function" ? item.m49 + " " + new Intl.DisplayNames(undefined, { type: "region" }).of(item.m49) : item.m49, item.ts, item.region && typeof Intl.DisplayNames === "function" ? item.region + " " + new Intl.DisplayNames(undefined, { type: "region" }).of(item.region) : item.region, item.lang, item.sha ? "SHA-256:" + item.sha : ""].filter(Boolean).join(" · ");
+          card.appendChild(meta);
+
+          if (item.title) {
+            var h = document.createElement("div");
+            h.style.fontWeight = "700";
+            h.style.marginTop = "4px";
+            h.textContent = item.title;
+            card.appendChild(h);
+          }
+          if (item.answer) {
+            var det = document.createElement("details");
+            det.style.marginTop = "4px";
+            var sm = document.createElement("summary");
+            sm.textContent = item.genre === "RIDDLE" ? "ANSWER" : "SOURCE";
+            var ans = document.createElement("div");
+            ans.className = "meta";
+            ans.textContent = item.answer;
+            det.appendChild(sm);
+            det.appendChild(ans);
+            card.appendChild(det);
+          }
+          if (item.body) {
+            var p = document.createElement("div");
+            p.style.marginTop = "4px";
+            p.style.whiteSpace = "pre-wrap";
+            p.textContent = item.body;
+            card.appendChild(p);
+          }
+          if (item.translation) {
+            var trBlock = document.createElement("div");
+            trBlock.className = "meta";
+            trBlock.style.marginTop = "4px";
+            trBlock.style.whiteSpace = "pre-wrap";
+            trBlock.textContent = (item.targetLang ? item.targetLang + " · " : "") + item.translation;
+            card.appendChild(trBlock);
+          }
+          if (item.mediaUrl) {
+            var tag = item.mediaType.indexOf("video") === 0 ? "video" : (item.mediaType.indexOf("audio") === 0 ? "audio" : "img");
+            var m = document.createElement(tag);
+            m.src = item.mediaUrl;
+            if (tag === "img") {
+              m.className = "media";
+              m.alt = item.title || item.region || "";
+            } else {
+              m.controls = true;
+              m.style.width = "100%";
+              m.style.marginTop = "6px";
+            }
+            card.appendChild(m);
+          }
+
+          var acts = document.createElement("div");
+          acts.className = "grid2";
+          acts.style.marginTop = "6px";
+          acts.style.marginBottom = "0";
+
+          var spk = document.createElement("button");
+          spk.type = "button";
+          spk.textContent = "SPEAK";
+          spk.addEventListener("click", function () {
+            if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance([item.title, item.body].filter(Boolean).join(". "));
+            if (item.lang) u.lang = item.lang;
+            window.speechSynthesis.speak(u);
+          });
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "danger";
+          del.textContent = "REMOVE";
+          del.addEventListener("click", function () {
+            if (item.mediaUrl) URL.revokeObjectURL(item.mediaUrl);
+            entries = entries.filter(function (x) { return x.id !== item.id; });
+            render();
+          });
+
+          acts.appendChild(spk);
+          acts.appendChild(del);
+          card.appendChild(acts);
+          listEl.appendChild(card);
+        });
+      }
+
+      document.getElementById("entryForm").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var title = document.getElementById("entryTitle").value.trim();
+        var body = document.getElementById("entryBody").value.trim();
+        if (!title && !body && !pending.url) return;
+        var ts = new Date().toISOString();
+        var sha = "";
+        if (window.crypto && crypto.subtle) {
+          sha = toHex(await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode([ts, regSel.value, langSel.value, title, body, pending.name].join("|"))
+          ));
+        }
+        entries.unshift({
+          genre: document.getElementById("selGenre").value,
+          answer: document.getElementById("entryAnswer").value.trim(),
+          id: ts + ":" + entries.length,
+          ts: ts,
+          m49: (document.getElementById("selContinent") || {}).value || "",
+          region: regSel.value,
+          lang: langSel.value,
+          title: title,
+          body: body,
+          targetLang: (document.getElementById("selTargetLang") || {}).value || "",
+          translation: (document.getElementById("entryTranslation") || {}).value.trim() || "",
+          mediaUrl: pending.url,
+          mediaType: pending.type,
+          sha: sha
+        });
+        document.getElementById("entryTitle").value = "";
+        document.getElementById("entryBody").value = "";
+        if (document.getElementById("entryTranslation")) document.getElementById("entryTranslation").value = "";
+        document.getElementById("entryAnswer").value = "";
+        document.getElementById("entryMedia").value = "";
+        pending = { url: "", type: "", name: "" };
+        render();
+      });
+
+      document.getElementById("qFilter").addEventListener("input", render);
+      document.getElementById("btnExport").addEventListener("click", function () {
+        var clean = entries.map(function (e) {
+          return { ts: e.ts, m49: e.m49, region: e.region, lang: e.lang, targetLang: e.targetLang, title: e.title, body: e.body, translation: e.translation, sha256: e.sha };
+        });
+        var url = URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: "application/json;charset=utf-8" }));
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "culture.json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, Math.pow(10, 3));
+      });
+      document.getElementById("btnPurge").addEventListener("click", function () {
+        entries.forEach(function (e) { if (e.mediaUrl) URL.revokeObjectURL(e.mediaUrl); });
+        entries = [];
+        render();
+      });
+
+
+      document.querySelectorAll(".gbtn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeGenre = btn.dataset.genre;
+          document.querySelectorAll(".gbtn").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
+  <script>
+      (function () {
+        var drumHz = document.getElementById("drumHz");
+        var drumMs = document.getElementById("drumMs");
+        var hitBtn = document.getElementById("btnDrumHit");
+        var recBtn = document.getElementById("btnDrumRec");
+        var drumLog = document.getElementById("drumLog");
+        if (!drumHz || !drumMs || !hitBtn || !recBtn || !drumLog) return;
+
+        var actx = null;
+        var recording = false;
+        var strokes = [];
+        var tStart = 0;
+
+        hitBtn.addEventListener("click", function () {
+          var f = parseFloat(drumHz.value);
+          var ms = parseFloat(drumMs.value);
+          if (!(f > 0) || !(ms > 0)) return;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!actx) actx = new AC();
+          if (actx.state === "suspended") actx.resume().catch(function () {});
+
+          var now = actx.currentTime;
+          var dur = ms / Math.pow(10, 3);
+          var osc = actx.createOscillator();
+          var gain = actx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(1, f * 0.5), now + dur);
+          gain.gain.setValueAtTime(1, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(actx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+
+          if (recording) {
+            strokes.push({ dtMs: Math.round(performance.now() - tStart), hz: f, ms: ms });
+          }
+          drumLog.textContent = new Date().toISOString() + " · " + f + " Hz · " + ms + " ms" + (recording ? " · " + strokes.length : "");
+        });
+
+        recBtn.addEventListener("click", function () {
+          recording = !recording;
+          recBtn.setAttribute("aria-pressed", String(recording));
+          if (recording) {
+            strokes = [];
+            tStart = performance.now();
+            drumLog.textContent = new Date().toISOString() + " · REC";
+          } else {
+            drumLog.textContent = JSON.stringify(strokes);
+          }
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var CODES = ["002", "009", "010", "019", "142", "150"];
+        var sel = document.getElementById("selContinent");
+        var flt = document.getElementById("filterContinent");
+        if (!sel || !flt) return;
+        var dn = typeof Intl.DisplayNames === "function"
+          ? new Intl.DisplayNames(undefined, { type: "region" })
+          : null;
+
+        function fill(target, blankLabel) {
+          target.innerHTML = "";
+          var b = document.createElement("option");
+          b.value = "";
+          b.textContent = blankLabel;
+          target.appendChild(b);
+          CODES.forEach(function (code) {
+            var opt = document.createElement("option");
+            opt.value = code;
+            var label = dn ? dn.of(code) : "";
+            opt.textContent = label && label !== code ? code + " · " + label : code;
+            target.appendChild(opt);
+          });
+        }
+
+        fill(sel, "UN M49");
+        fill(flt, "ALL · UN M49");
+        flt.addEventListener("change", function () {
+          var q = document.getElementById("qFilter");
+          if (q) q.dispatchEvent(new Event("input"));
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var src = document.getElementById("selRegion");
+        var flt = document.getElementById("filterRegion");
+        if (!src || !flt) return;
+        flt.innerHTML = src.innerHTML;
+        if (flt.options.length > 0) {
+          flt.options[0].textContent = "ALL · ISO 3166-1";
+        }
+        flt.addEventListener("change", function () {
+          var q = document.getElementById("qFilter");
+          if (q) q.dispatchEvent(new Event("input"));
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var playBtn = document.getElementById("btnDrumPlay");
+        var hueIn = document.getElementById("roomHue");
+        var logEl = document.getElementById("drumLog");
+        if (!playBtn || !hueIn || !logEl) return;
+
+        var ctx = null;
+
+        hueIn.addEventListener("input", function () {
+          var raw = hueIn.value.trim();
+          if (raw === "") {
+            document.body.style.background = "#040810";
+            return;
+          }
+          var h = ((Number(raw) % 360) + 360) % 360;
+          document.body.style.background = "hsl(" + h + ", 38%, 6%)";
+        });
+
+        playBtn.addEventListener("click", function () {
+          var seq = [];
+          try {
+            var parsed = JSON.parse(logEl.textContent || "[]");
+            if (Array.isArray(parsed)) seq = parsed;
+          } catch (e) {
+            return;
+          }
+          if (!seq.length) return;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === "suspended") ctx.resume().catch(function () {});
+          var base = ctx.currentTime;
+          seq.forEach(function (st) {
+            var f = Number(st.hz);
+            var ms = Number(st.ms);
+            var dt = Number(st.dtMs) || 0;
+            if (!(f > 0) || !(ms > 0)) return;
+            var start = base + Math.max(0, dt) / Math.pow(10, 3);
+            var dur = ms / Math.pow(10, 3);
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, start);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(1, f * 0.5), start + dur);
+            gain.gain.setValueAtTime(1, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur);
+          });
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var srcLang = document.getElementById("selLang");
+        var dstLang = document.getElementById("selTargetLang");
+        var btnTr = document.getElementById("btnTranslate");
+        var bodyIn = document.getElementById("entryBody");
+        var outIn = document.getElementById("entryTranslation");
+        var statusEl = document.getElementById("trStatus");
+        if (!srcLang || !dstLang || !btnTr || !bodyIn || !outIn || !statusEl) return;
+
+        dstLang.innerHTML = srcLang.innerHTML;
+        if (dstLang.options.length > 0) {
+          dstLang.options[0].textContent = "Target ISO 639-1";
+        }
+
+        btnTr.addEventListener("click", async function () {
+          var text = bodyIn.value.trim();
+          var from = srcLang.value;
+          var to = dstLang.value;
+          if (!text || !from || !to) {
+            statusEl.textContent = "SELECT ISO 639-1 PAIR";
+            return;
+          }
+          statusEl.textContent = new Date().toISOString() + " · " + from + " -> " + to;
+          try {
+            var params = new URLSearchParams({ q: text, langpair: from + "|" + to });
+            var res = await fetch("https://translated.net?" + params.toString());
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            var data = await res.json();
+            var translated = data && data.responseData && data.responseData.translatedText;
+            if (!translated) throw new Error("EMPTY");
+            outIn.value = translated;
+            statusEl.textContent = new Date().toISOString() + " · " + from + " -> " + to;
+          } catch (e) {
+            statusEl.textContent = new Date().toISOString() + " · " + String(e.message || e);
+          }
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        Array.prototype.slice.call(document.querySelectorAll(".zml-menu-bar, #cultureMenuBar")).forEach(function (n) {
+          n.remove();
+        });
+        Array.prototype.slice.call(document.querySelectorAll(".zml-folded")).forEach(function (n) {
+          n.classList.remove("zml-folded");
+        });
+
+        var keep = { ADD: 1, BACK: 1 };
+        var btns = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+          if (b.closest("article")) return false;
+          var lbl = (b.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!lbl || keep[lbl] || lbl.indexOf("BACK") !== -1) return false;
+          return true;
+        });
+
+        var mediaLabels = Array.prototype.slice.call(document.querySelectorAll("label")).filter(function (el) {
+          return Boolean(el.querySelector('input[type="file"]'));
+        });
+
+        var items = [];
+        btns.forEach(function (b) {
+          items.push({
+            label: (b.textContent || "").replace(/\s+/g, " ").trim(),
+            el: b
+          });
+        });
+        mediaLabels.forEach(function (lb) {
+          items.push({
+            label: (lb.textContent || "").replace(/\s+/g, " ").trim() || "MEDIA",
+            el: lb
+          });
+        });
+        if (!items.length) return;
+
+        var bar = document.createElement("div");
+        bar.id = "cultureMenuBar";
+        var sel = document.createElement("select");
+        sel.id = "cultureMenuSelect";
+        sel.setAttribute("aria-label", "GlobalCultureShare actions menu");
+
+        var head = document.createElement("option");
+        head.value = "";
+        head.textContent = "MENU";
+        sel.appendChild(head);
+
+        var parents = [];
+        items.forEach(function (it, idx) {
+          var opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = it.label;
+          sel.appendChild(opt);
+          it.el.classList.add("zml-folded");
+          if (it.el.parentElement && parents.indexOf(it.el.parentElement) === -1) {
+            parents.push(it.el.parentElement);
+          }
+        });
+
+        parents.forEach(function (p) {
+          var hasVisible = Array.prototype.some.call(p.children, function (c) {
+            return !c.classList.contains("zml-folded");
+          });
+          if (!hasVisible) p.classList.add("zml-folded");
+        });
+
+        sel.addEventListener("change", function () {
+          var i = parseInt(sel.value, 10);
+          if (!Number.isNaN(i) && items[i]) {
+            var target = items[i].el;
+            var fileIn = target.querySelector && target.querySelector('input[type="file"]');
+            if (fileIn) fileIn.click();
+            else target.click();
+          }
+          sel.value = "";
+        });
+
+        bar.appendChild(sel);
+        var form = document.getElementById("entryForm") || document.querySelector("form");
+        if (form && form.parentElement) {
+          form.parentElement.insertBefore(bar, form);
+        } else {
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      })();
+  </script>
+  <script>
+      (function () {
+        Array.prototype.slice.call(document.querySelectorAll(".zml-menu-bar, #cultureMenuBar")).forEach(function (n) {
+          n.remove();
+        });
+        Array.prototype.slice.call(document.querySelectorAll(".zml-folded")).forEach(function (n) {
+          n.classList.remove("zml-folded");
+        });
+
+        var keep = { ADD: 1, BACK: 1 };
+        var btns = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+          if (b.closest("article")) return false;
+          var lbl = (b.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!lbl || keep[lbl] || lbl.indexOf("BACK") !== -1) return false;
+          return true;
+        });
+
+        var mediaLabels = Array.prototype.slice.call(document.querySelectorAll("label")).filter(function (el) {
+          return Boolean(el.querySelector('input[type="file"]'));
+        });
+
+        var items = [];
+        btns.forEach(function (b) {
+          items.push({
+            label: (b.textContent || "").replace(/\s+/g, " ").trim(),
+            el: b
+          });
+        });
+        mediaLabels.forEach(function (lb) {
+          items.push({
+            label: (lb.textContent || "").replace(/\s+/g, " ").trim() || "MEDIA",
+            el: lb
+          });
+        });
+        if (!items.length) return;
+
+        var bar = document.createElement("div");
+        bar.id = "cultureMenuBar";
+        var sel = document.createElement("select");
+        sel.id = "cultureMenuSelect";
+        sel.setAttribute("aria-label", "GlobalCultureShare actions menu");
+
+        var head = document.createElement("option");
+        head.value = "";
+        head.textContent = "MENU";
+        sel.appendChild(head);
+
+        var parents = [];
+        items.forEach(function (it, idx) {
+          var opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = it.label;
+          sel.appendChild(opt);
+          it.el.classList.add("zml-folded");
+          if (it.el.parentElement && parents.indexOf(it.el.parentElement) === -1) {
+            parents.push(it.el.parentElement);
+          }
+        });
+
+        parents.forEach(function (p) {
+          var hasVisible = Array.prototype.some.call(p.children, function (c) {
+            return !c.classList.contains("zml-folded");
+          });
+          if (!hasVisible) p.classList.add("zml-folded");
+        });
+
+        sel.addEventListener("change", function () {
+          var i = parseInt(sel.value, 10);
+          if (!Number.isNaN(i) && items[i]) {
+            var target = items[i].el;
+            var fileIn = target.querySelector && target.querySelector('input[type="file"]');
+            if (fileIn) fileIn.click();
+            else target.click();
+          }
+          sel.value = "";
+        });
+
+        bar.appendChild(sel);
+        var form = document.getElementById("entryForm") || document.querySelector("form");
+        if (form && form.parentElement) {
+          form.parentElement.insertBefore(bar, form);
+        } else {
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      })();
+  </script>
+</body>
+</html>

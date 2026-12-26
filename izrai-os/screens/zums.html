@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZUMS</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: #040810;
+      color: #edf3ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 100vh;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+      padding: 10px 8px;
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      background: #02050a;
+      border: 1px solid #1d2f4d;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    button {
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1px solid #243b61;
+      background: #0e1a2e;
+      color: #edf3ff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      padding: 8px;
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #9ab0d4;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 40px;
+      background: #040810;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font: inherit;
+      font-size: 14px;
+    }
+    .channels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .ch {
+      padding: 8px 4px;
+      text-align: center;
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .cals {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .cal {
+      min-height: 44px;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #243b61;
+      background: #0a1220;
+      color: #9ab0d4;
+      cursor: pointer;
+    }
+    .cal[aria-pressed="true"] {
+      background: #14539a;
+      border-color: #4ea1ff;
+      color: #edf3ff;
+    }
+    #calReadout {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #1d2f4d;
+      background: #0a1220;
+      font-size: 12px;
+      text-align: center;
+      color: #edf3ff;
+    }
+
+    .comm-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #1d2f4d;
+      background: #0a1220;
+      font-size: 12px;
+      color: #b7c9e8;
+    }
+    .comm-btn {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #243b61;
+      background: #0e1a2e;
+      color: #edf3ff;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .comm-btn[aria-pressed="true"] {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+
+    #siCalWrap {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #1d2f4d;
+      background: #0a1220;
+    }
+    #siMetrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #b7c9e8;
+      margin-bottom: 6px;
+    }
+    #siCalCanvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+      background: #02050a;
+      border: 1px solid #162640;
+      border-radius: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" role="status" aria-live="polite">
+    <span id="hudPeak">m/z 18.0</span>
+    <span id="hudSg">SG 1.000</span>
+    <span id="hudHz">0/10</span>
+  </div>
+
+  <canvas id="spec" width="640" height="220"></canvas>
+
+  <div class="row">
+    <button id="btnScan" type="button" aria-pressed="true">● SCAN</button>
+    <button id="btnHold" type="button" aria-pressed="false">❚❚ HOLD</button>
+    <button id="btnZero" type="button">⌫ 0B</button>
+  </div>
+
+  <div class="inputs">
+    <label>MASS (g)
+      <input id="inMass" type="number" step="0.001" value="10.000" />
+    </label>
+    <label>VOL (mL)
+      <input id="inVol" type="number" step="0.001" value="10.000" />
+    </label>
+  </div>
+
+  <div id="channels" class="channels"></div>
+  <div id="calBar" class="cals" role="group" aria-label="7 calibration points"></div>
+  <div id="calReadout">C1 · AF · ACC · 18.015</div>
+  <div class="comm-bar">
+    <span id="commText" role="status" aria-live="polite">TX STANDBY</span>
+    <button id="btnCommAudio" class="comm-btn" type="button" aria-pressed="true">TX ON</button>
+    <button id="btnCommTour" class="comm-btn" type="button">SWEEP 7</button>
+  </div>
+
+
+    <section id="siCalWrap" aria-label="SI calibration curve">
+    <div id="siMetrics">
+      <span id="siSlope">m = --</span>
+      <span id="siR2">R² = --</span>
+      <span id="siRho">ρ = 1000.0 kg·m⁻³</span>
+    </div>
+    <canvas id="siCalCanvas" width="640" height="190"></canvas>
+  </section>
+
+  <div id="mount" hidden></div>
+
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script>
+    (function () {
+      var cv = document.getElementById("spec");
+      var ctx = cv.getContext("2d");
+      var chWrap = document.getElementById("channels");
+      var inMass = document.getElementById("inMass");
+      var inVol = document.getElementById("inVol");
+      var running = true;
+      var tick = 0;
+      var peaks = [18, 28, 32, 44, 58, 78, 96, 128, 164, 210];
+
+      window.goHome = function () {
+        running = false;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      for (var i = 1; i <= 10; i++) {
+        var d = document.createElement("div");
+        d.className = "ch";
+        d.textContent = "H" + (i < 10 ? "0" + i : i);
+        chWrap.appendChild(d);
+      }
+
+      function updateSg() {
+        var m = parseFloat(inMass.value) || 0;
+        var v = parseFloat(inVol.value) || 0;
+        var sg = v > 0 ? m / v : 0;
+        document.getElementById("hudSg").textContent = "SG " + sg.toFixed(3);
+      }
+      inMass.addEventListener("input", updateSg);
+      inVol.addEventListener("input", updateSg);
+
+      document.getElementById("btnScan").addEventListener("click", function (ev) {
+        running = true;
+        ev.currentTarget.setAttribute("aria-pressed", "true");
+        document.getElementById("btnHold").setAttribute("aria-pressed", "false");
+      });
+      document.getElementById("btnHold").addEventListener("click", function (ev) {
+        running = false;
+        ev.currentTarget.setAttribute("aria-pressed", "true");
+        document.getElementById("btnScan").setAttribute("aria-pressed", "false");
+      });
+      document.getElementById("btnZero").addEventListener("click", function () {
+        inMass.value = "0.000";
+        inVol.value = "1.000";
+        updateSg();
+      });
+
+      function render() {
+        if (running) tick += 0.05;
+        ctx.fillStyle = "#02050a";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.strokeStyle = "#162640";
+        for (var y = 44; y < cv.height; y += 44) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(cv.width, y);
+          ctx.stroke();
+        }
+        var maxH = 0;
+        var maxMz = 18;
+        peaks.forEach(function (mz, idx) {
+          var x = 28 + idx * 60;
+          var h = 34 + Math.abs(Math.sin(tick + idx * 0.9)) * 145;
+          if (h > maxH) { maxH = h; maxMz = mz; }
+          ctx.fillStyle = idx % 2 === 0 ? "#38bdf8" : "#22c58b";
+          ctx.fillRect(x, cv.height - 22 - h, 14, h);
+          ctx.fillStyle = "#8ea4c8";
+          ctx.font = "11px monospace";
+          ctx.fillText(String(mz), x - 2, cv.height - 6);
+        });
+        document.getElementById("hudPeak").textContent = "m/z " + maxMz.toFixed(1);
+        requestAnimationFrame(render);
+      }
+
+      updateSg();
+      render();
+    })();
+  </script>
+  <script>
+      (function () {
+        var CALS = [["C1", "AF \u00b7 ACC", 18.015, 1.0], ["C2", "EU \u00b7 GVA", 28.014, 1.251], ["C3", "AS \u00b7 TYO", 31.999, 1.429], ["C4", "NA \u00b7 NYC", 44.01, 1.977], ["C5", "SA \u00b7 GRU", 58.08, 0.784], ["C6", "OC \u00b7 SYD", 78.114, 0.876], ["C7", "AQ \u00b7 MCM", 96.06, 1.84]];
+        var bar = document.getElementById("calBar");
+        var out = document.getElementById("calReadout");
+        var hudHz = document.getElementById("hudHz");
+        var inMass = document.getElementById("inMass");
+        var inVol = document.getElementById("inVol");
+        var locked = {};
+        if (!bar) return;
+        function selectCal(idx) {
+          var c = CALS[idx];
+          locked[c[0]] = true;
+          Array.prototype.forEach.call(bar.children, function (el, i) {
+            el.setAttribute("aria-pressed", String(i === idx));
+          });
+          if (out) out.textContent = c[0] + " · " + c[1] + " · " + c[2].toFixed(3);
+          if (inMass && inVol) {
+            inMass.value = (c[3] * 10).toFixed(3);
+            inVol.value = "10.000";
+            inMass.dispatchEvent(new Event("input"));
+          }
+          if (hudHz) hudHz.textContent = Object.keys(locked).length + "/7";
+        }
+        CALS.forEach(function (c, idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "cal";
+          b.textContent = c[0];
+          b.setAttribute("aria-label", c[1]);
+          b.setAttribute("aria-pressed", String(idx === 0));
+          b.addEventListener("click", function () { selectCal(idx); });
+          bar.appendChild(b);
+        });
+        selectCal(0);
+      })();
+  </script>
+  <script>
+      (function () {
+        var bar = document.getElementById("calBar");
+        var out = document.getElementById("calReadout");
+        var commText = document.getElementById("commText");
+        var btnAudio = document.getElementById("btnCommAudio");
+        var btnTour = document.getElementById("btnCommTour");
+        if (!bar || !commText) return;
+
+        var audioOn = true;
+        var tourTimer = null;
+        var LINES = [
+          "C1 Accra GMT locked at m/z 18.015, specific gravity 1.000.",
+          "C2 Geneva reference locked at m/z 28.014, specific gravity 1.251.",
+          "C3 Tokyo reference locked at m/z 31.999, specific gravity 1.429.",
+          "C4 New York reference locked at m/z 44.010, specific gravity 1.977.",
+          "C5 Sao Paulo reference locked at m/z 58.080, specific gravity 0.784.",
+          "C6 Sydney reference locked at m/z 78.114, specific gravity 0.876.",
+          "C7 McMurdo reference locked at m/z 96.060, specific gravity 1.840."
+        ];
+
+        function broadcast(idx) {
+          var line = LINES[idx] || (out ? out.textContent : "");
+          var utc = new Date().toISOString().slice(11, 19) + "Z";
+          commText.textContent = utc + " · " + line;
+          if (audioOn && window.speechSynthesis && typeof SpeechSynthesisUtterance === "function") {
+            try {
+              window.speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(line);
+              u.rate = 1.0;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          }
+        }
+
+        Array.prototype.forEach.call(bar.children, function (btn, idx) {
+          btn.addEventListener("click", function () {
+            broadcast(idx);
+          });
+        });
+
+        btnAudio.addEventListener("click", function () {
+          audioOn = !audioOn;
+          btnAudio.setAttribute("aria-pressed", String(audioOn));
+          btnAudio.textContent = audioOn ? "TX ON" : "MUTE";
+          if (!audioOn && window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+        });
+
+        btnTour.addEventListener("click", function () {
+          if (tourTimer) {
+            clearInterval(tourTimer);
+            tourTimer = null;
+            btnTour.textContent = "SWEEP 7";
+            return;
+          }
+          var step = 0;
+          btnTour.textContent = "STOP";
+          if (bar.children[0]) bar.children[0].click();
+          tourTimer = setInterval(function () {
+            step += 1;
+            if (step >= bar.children.length) {
+              clearInterval(tourTimer);
+              tourTimer = null;
+              btnTour.textContent = "SWEEP 7";
+              return;
+            }
+            bar.children[step].click();
+          }, 3500);
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var cv = document.getElementById("siCalCanvas");
+        var bar = document.getElementById("calBar");
+        if (!cv || !cv.getContext) return;
+        var ctx = cv.getContext("2d");
+
+        var PTS = [
+          { code: "C1", cont: "AF", mz: 18.015, rho: 997.0, resp: 1.000 },
+          { code: "C2", cont: "EU", mz: 28.014, rho: 1.165, resp: 1.542 },
+          { code: "C3", cont: "AS", mz: 31.999, rho: 1.331, resp: 1.768 },
+          { code: "C4", cont: "NA", mz: 44.010, rho: 1.842, resp: 2.431 },
+          { code: "C5", cont: "SA", mz: 58.080, rho: 784.0, resp: 3.195 },
+          { code: "C6", cont: "OC", mz: 78.114, rho: 876.0, resp: 4.308 },
+          { code: "C7", cont: "AQ", mz: 96.060, rho: 1840.0, resp: 5.290 }
+        ];
+
+        var activeIdx = 0;
+
+        function ols(pts) {
+          var n = pts.length;
+          var sx = 0, sy = 0, sxy = 0, sxx = 0;
+          pts.forEach(function (p) {
+            sx += p.mz;
+            sy += p.resp;
+            sxy += p.mz * p.resp;
+            sxx += p.mz * p.mz;
+          });
+          var m = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+          var b = (sy - m * sx) / n;
+          var ym = sy / n;
+          var ssTot = 0, ssRes = 0;
+          pts.forEach(function (p) {
+            var yhat = m * p.mz + b;
+            ssTot += (p.resp - ym) * (p.resp - ym);
+            ssRes += (p.resp - yhat) * (p.resp - yhat);
+          });
+          var r2 = ssTot > 0 ? 1 - ssRes / ssTot : 1;
+          return { m: m, b: b, r2: r2 };
+        }
+
+        function draw() {
+          var fit = ols(PTS);
+          var W = cv.width;
+          var H = cv.height;
+          var padL = 48, padR = 18, padT = 18, padB = 30;
+          var xMin = 10, xMax = 105;
+          var yMin = 0, yMax = 6;
+
+          function tx(x) { return padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR); }
+          function ty(y) { return H - padB - ((y - yMin) / (yMax - yMin)) * (H - padT - padB); }
+
+          ctx.fillStyle = "#02050a";
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = "#162640";
+          ctx.lineWidth = 1;
+          for (var gy = 0; gy <= 6; gy += 1.5) {
+            ctx.beginPath();
+            ctx.moveTo(padL, ty(gy));
+            ctx.lineTo(W - padR, ty(gy));
+            ctx.stroke();
+            ctx.fillStyle = "#8ea4c8";
+            ctx.font = "10px monospace";
+            ctx.fillText(gy.toFixed(1), 10, ty(gy) + 3);
+          }
+
+          [20, 40, 60, 80, 100].forEach(function (gx) {
+            ctx.beginPath();
+            ctx.moveTo(tx(gx), padT);
+            ctx.lineTo(tx(gx), H - padB);
+            ctx.stroke();
+            ctx.fillStyle = "#8ea4c8";
+            ctx.font = "10px monospace";
+            ctx.fillText(gx + " Da", tx(gx) - 14, H - 10);
+          });
+
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tx(xMin), ty(fit.m * xMin + fit.b));
+          ctx.lineTo(tx(xMax), ty(fit.m * xMax + fit.b));
+          ctx.stroke();
+
+          PTS.forEach(function (p, i) {
+            var px = tx(p.mz);
+            var py = ty(p.resp);
+            ctx.beginPath();
+            ctx.arc(px, py, i === activeIdx ? 6.5 : 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = i === activeIdx ? "#fbbf24" : "#22c58b";
+            ctx.fill();
+            ctx.fillStyle = i === activeIdx ? "#edf3ff" : "#9ab0d4";
+            ctx.font = i === activeIdx ? "bold 11px monospace" : "10px monospace";
+            ctx.fillText(p.cont, px - 7, py - 10);
+          });
+
+          var sel = PTS[activeIdx];
+          document.getElementById("siSlope").textContent = "m = " + fit.m.toFixed(4) + " Da⁻¹";
+          document.getElementById("siR2").textContent = "R² = " + fit.r2.toFixed(5);
+          document.getElementById("siRho").textContent = "ρ = " + sel.rho.toFixed(1) + " kg·m⁻³";
+        }
+
+        if (bar) {
+          Array.prototype.forEach.call(bar.children, function (btn, idx) {
+            btn.addEventListener("click", function () {
+              activeIdx = idx;
+              draw();
+            });
+          });
+        }
+        draw();
+      })();
+  </script>
+</body>
+</html>
