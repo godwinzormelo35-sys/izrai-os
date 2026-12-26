@@ -259,7 +259,17 @@
           method: "POST",
           headers: {
             "Authorization": "Bearer " + activeToken,
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Device-Id": (function () {
+              var id = localStorage.getItem("zml_device_id");
+              if (!id) {
+                var arr = new Uint8Array(16);
+                crypto.getRandomValues(arr);
+                id = Array.from(arr, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+                localStorage.setItem("zml_device_id", id);
+              }
+              return id;
+            })()
           },
           body: JSON.stringify({
             formula: document.getElementById("zmlFormula").value.trim(),
