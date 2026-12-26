@@ -3,6 +3,13 @@
   "title": "Core7 Public Telemetry Feed",
   "items": [
     {
+      "id": "usgs:us7000u8pv",
+      "date_published": "2026-12-26T22:25:52.677Z",
+      "title": "Automated calculation: M5.3 seismic record (South Sandwich Islands region)",
+      "content_text": "Depth 116.606 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8pv"
+    },
+    {
       "id": "usgs:us7000u890",
       "date_published": "2026-12-24T02:40:37.297Z",
       "title": "Automated calculation: M4.6 seismic record (254 km SSE of Amahai, Indonesia)",

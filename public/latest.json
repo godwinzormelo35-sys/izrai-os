@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-26T18:38:31.922Z",
+  "fetchedAt": "2026-12-26T22:25:52.677Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,105 +9,105 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-26T18:38:31.922Z",
+      "fetchedAt": "2026-12-26T22:25:52.677Z",
       "data": {
         "count": 10,
         "events": [
           {
-            "id": "nc75484426",
-            "mag": 1.09,
-            "place": "5 km NW of The Geysers, CA",
-            "depthKm": 1.87999999523163,
-            "time": 1798310152240,
-            "latencySec": 160,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484426"
-          },
-          {
-            "id": "nc75484421",
-            "mag": 1.33,
-            "place": "8 km W of Cobb, CA",
-            "depthKm": 1.87999999523163,
-            "time": 1798310061180,
-            "latencySec": 251,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484421"
-          },
-          {
-            "id": "aka2026zomtav",
-            "mag": 2.2,
-            "place": "26 km N of Yakutat, Alaska",
-            "depthKm": 23.6,
-            "time": 1798309564104,
-            "latencySec": 748,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zomtav"
-          },
-          {
-            "id": "ci41380799",
-            "mag": 1.45,
-            "place": "10 km N of Simmler, CA",
-            "depthKm": 4.01,
-            "time": 1798309159780,
-            "latencySec": 1152,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41380799"
-          },
-          {
-            "id": "aka2026zomlmf",
+            "id": "aka2026zoumtr",
             "mag": 1.6,
-            "place": "81 km ESE of Denali Park, Alaska",
-            "depthKm": 15.2,
-            "time": 1798309039562,
-            "latencySec": 1272,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zomlmf"
+            "place": "103 km S of McCarthy, Alaska",
+            "depthKm": 2.2,
+            "time": 1798323523303,
+            "latencySec": 429,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zoumtr"
           },
           {
-            "id": "aka2026zomlet",
-            "mag": 0.6,
-            "place": "84 km NNW of Karluk, Alaska",
-            "depthKm": 5,
-            "time": 1798309019600,
-            "latencySec": 1292,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zomlet"
+            "id": "aka2026zouepv",
+            "mag": 0.9,
+            "place": "55 km SSW of Skwentna, Alaska",
+            "depthKm": 16.5,
+            "time": 1798322958188,
+            "latencySec": 994,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zouepv"
           },
           {
-            "id": "nc75484416",
-            "mag": 1.02,
-            "place": "8 km NW of The Geysers, CA",
-            "depthKm": 1.8400000333786,
-            "time": 1798308162330,
-            "latencySec": 2150,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484416"
+            "id": "aka2026zouawm",
+            "mag": 2.1,
+            "place": "66 km ESE of Ugashik, Alaska",
+            "depthKm": 83.3,
+            "time": 1798322723886,
+            "latencySec": 1229,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zouawm"
           },
           {
-            "id": "aka2026zolykg",
+            "id": "pr71542263",
+            "mag": 2.8,
+            "place": "43 km W of Pole Ojea, Puerto Rico",
+            "depthKm": 17.19,
+            "time": 1798322715180,
+            "latencySec": 1237,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542263"
+          },
+          {
+            "id": "aka2026zoubbi",
+            "mag": 1.9,
+            "place": "0 km ESE of Skwentna, Alaska",
+            "depthKm": 80.2,
+            "time": 1798322711588,
+            "latencySec": 1241,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zoubbi"
+          },
+          {
+            "id": "aka2026zotxhb",
             "mag": 1.7,
-            "place": "54 km SSE of King Salmon, Alaska",
-            "depthKm": 8.3,
-            "time": 1798308134236,
-            "latencySec": 2178,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zolykg"
+            "place": "10 km WSW of Skwentna, Alaska",
+            "depthKm": 84.9,
+            "time": 1798322488911,
+            "latencySec": 1464,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zotxhb"
           },
           {
-            "id": "aka2026zolkos",
-            "mag": 1.8,
-            "place": "29 km WNW of Kalifornsky, Alaska",
-            "depthKm": 78.5,
-            "time": 1798307264650,
-            "latencySec": 3047,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zolkos"
+            "id": "aka2026zotpbi",
+            "mag": 0.6,
+            "place": "69 km WNW of Tyonek, Alaska",
+            "depthKm": 1.6,
+            "time": 1798321881612,
+            "latencySec": 2071,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zotpbi"
           },
           {
-            "id": "aka2026zolllw",
-            "mag": 1.4,
-            "place": "49 km W of Salamatof, Alaska",
-            "depthKm": 82.5,
-            "time": 1798307239401,
-            "latencySec": 3073,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zolllw"
+            "id": "aka2026zotdnn",
+            "mag": 0.9,
+            "place": "86 km NNW of Karluk, Alaska",
+            "depthKm": 5,
+            "time": 1798321083696,
+            "latencySec": 2869,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zotdnn"
+          },
+          {
+            "id": "us7000u8pv",
+            "mag": 5.3,
+            "place": "South Sandwich Islands region",
+            "depthKm": 116.606,
+            "time": 1798320560884,
+            "latencySec": 3392,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8pv"
+          },
+          {
+            "id": "aka2026zosvrk",
+            "mag": 2.5,
+            "place": "90 km W of Akhiok, Alaska",
+            "depthKm": 0.2,
+            "time": 1798320542098,
+            "latencySec": 3411,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zosvrk"
           }
         ]
       }
     },
     "openMeteo": {
-      "status": "ok",
+      "status": "stale",
       "fetchedAt": "2026-12-26T18:38:31.922Z",
       "data": {
         "current": {
@@ -124,19 +124,20 @@
           "rhoMoist": 1.1466,
           "diffPct": 1.2
         }
-      }
+      },
+      "lastError": "HTTP 429 for https://api.open-meteo.com/v1/forecast?latitude=5.6037&longitude=-0.187&current=temperature_2m,relative_humidity_2m,surface_pressure"
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-26T18:38:31.922Z",
+      "fetchedAt": "2026-12-26T22:25:52.677Z",
       "data": {
-        "kp": 0,
+        "kp": 2,
         "gScale": "G0",
-        "timeTag": "2026-12-26T18:33:00"
+        "timeTag": "2026-12-26T22:19:00"
       }
     },
     "eonet": {
-      "status": "ok",
+      "status": "stale",
       "fetchedAt": "2026-12-26T18:38:31.922Z",
       "data": {
         "events": [
@@ -231,7 +232,8 @@
             "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27295"
           }
         ]
-      }
+      },
+      "lastError": "fetch failed"
     },
     "crossref": {
       "status": "cached",
