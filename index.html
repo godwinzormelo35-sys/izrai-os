@@ -174,5 +174,120 @@
   <script src="./zums_engine.js?v=zums1"></script>
   <script src="./zuf_engine.js?v=zuf5"></script>
   <a id="homeScannerLink" href="./screens/scanner.html" style="display:inline-block;margin:10px;padding:10px 14px;border:1px solid #38bdf8;border-radius:8px;background:#06182c;color:#e0f2fe;font:700 13px monospace;text-decoration:none;">Universal Mass Spectrometer</a>
+
+  <section id="zmlHomeLockScanner" style="margin:12px;padding:14px;border:1px solid #1d2f4d;border-radius:10px;background:#08111f;color:#e2e8f0;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <strong style="color:#38bdf8;font-size:13px;">UNIVERSAL MASS SPECTROMETER · $1,000 USD PLAN</strong>
+      <span id="zmlLockBadge" style="padding:3px 8px;border:1px solid #f59e0b;border-radius:999px;color:#fef3c7;font-size:11px;">AUTO-LOCKED</span>
+    </div>
+
+    <div id="zmlAuthGate" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px;">
+      <input id="zmlApiInput" placeholder="https://your-private-host/api/scan" style="padding:7px 9px;border:1px solid #334155;border-radius:6px;background:#030712;color:#e2e8f0;font:inherit;" />
+      <input id="zmlTokenInput" type="password" autocomplete="off" placeholder="Enter access token to unlock" style="padding:7px 9px;border:1px solid #334155;border-radius:6px;background:#030712;color:#e2e8f0;font:inherit;" />
+      <button id="zmlUnlockBtn" type="button" style="padding:7px 10px;border:1px solid #38bdf8;border-radius:6px;background:#06182c;color:#e0f2fe;font:inherit;font-weight:700;cursor:pointer;">Unlock Scanner</button>
+    </div>
+
+    <div id="zmlScanBody" hidden style="margin-top:10px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-bottom:8px;">
+        <input id="zmlFormula" value="CuFeS2" placeholder="Formula" style="padding:7px 9px;border:1px solid #334155;border-radius:6px;background:#030712;color:#e2e8f0;font:inherit;" />
+        <input id="zmlSg" type="number" min="1" step="1" value="4" placeholder="Sg (whole)" style="padding:7px 9px;border:1px solid #334155;border-radius:6px;background:#030712;color:#e2e8f0;font:inherit;" />
+        <input id="zmlPp" type="number" min="1" step="1" value="96" placeholder="PP_whole (%)" style="padding:7px 9px;border:1px solid #334155;border-radius:6px;background:#030712;color:#e2e8f0;font:inherit;" />
+        <input id="zmlTemp" type="number" min="0.01" step="any" value="298.15" placeholder="T (K)" style="padding:7px 9px;border:1px solid #334155;border-radius:6px;background:#030712;color:#e2e8f0;font:inherit;" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="zmlRunBtn" type="button" style="padding:7px 12px;border:1px solid #22c55e;border-radius:6px;background:#052e16;color:#dcfce7;font:inherit;font-weight:700;cursor:pointer;">Run Licensed Scan</button>
+        <button id="zmlRelockBtn" type="button" style="padding:7px 12px;border:1px solid #ef4444;border-radius:6px;background:#450a0a;color:#fee2e2;font:inherit;font-weight:700;cursor:pointer;">Lock Now</button>
+      </div>
+    </div>
+
+    <pre id="zmlScanOut" style="margin:10px 0 0;white-space:pre-wrap;word-break:break-word;font-size:11px;color:#cbd5e1;">Locked by default. Paste your private HTTPS API URL and access token to unlock.</pre>
+  </section>
+  <script>
+    (function () {
+      "use strict";
+      var activeToken = "";
+      var activeApi = localStorage.getItem("zml_api_url") || "";
+      var apiInput = document.getElementById("zmlApiInput");
+      var tokInput = document.getElementById("zmlTokenInput");
+      var badge = document.getElementById("zmlLockBadge");
+      var gate = document.getElementById("zmlAuthGate");
+      var body = document.getElementById("zmlScanBody");
+      var out = document.getElementById("zmlScanOut");
+      apiInput.value = activeApi;
+
+      function setLocked(msg) {
+        activeToken = "";
+        tokInput.value = "";
+        gate.hidden = false;
+        body.hidden = true;
+        badge.textContent = "AUTO-LOCKED";
+        badge.style.borderColor = "#f59e0b";
+        badge.style.color = "#fef3c7";
+        if (msg) out.textContent = msg;
+      }
+
+      document.getElementById("zmlUnlockBtn").addEventListener("click", function () {
+        var url = apiInput.value.trim();
+        var tok = tokInput.value.trim();
+        if (!url || !tok) {
+          setLocked("Enter both your API endpoint URL and an active access token.");
+          return;
+        }
+        activeApi = url;
+        activeToken = tok;
+        localStorage.setItem("zml_api_url", url);
+        tokInput.value = "";
+        gate.hidden = true;
+        body.hidden = false;
+        badge.textContent = "TOKEN LOADED";
+        badge.style.borderColor = "#22c55e";
+        badge.style.color = "#dcfce7";
+        out.textContent = "Ready. Server validates the token on every scan request.";
+      });
+
+      document.getElementById("zmlRelockBtn").addEventListener("click", function () {
+        setLocked("Locked. Token cleared from memory.");
+      });
+
+      document.getElementById("zmlRunBtn").addEventListener("click", function () {
+        if (!activeToken || !activeApi) {
+          setLocked("Locked. Re-enter your access token.");
+          return;
+        }
+        out.textContent = "Verifying token and running scan...";
+        fetch(activeApi, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + activeToken,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            formula: document.getElementById("zmlFormula").value.trim(),
+            Sg: Number(document.getElementById("zmlSg").value),
+            PP_whole: Number(document.getElementById("zmlPp").value),
+            V1: 1000,
+            V2: 1,
+            T_K: Number(document.getElementById("zmlTemp").value)
+          })
+        })
+          .then(function (r) {
+            return r.json().then(function (j) { return { status: r.status, body: j }; });
+          })
+          .then(function (res) {
+            if (res.status === 401 || res.status === 403) {
+              setLocked("HTTP " + res.status + ": token rejected or revoked. Auto-locked.");
+              return;
+            }
+            out.textContent = "HTTP " + res.status + "\n" + JSON.stringify(res.body, null, 2);
+          })
+          .catch(function (err) {
+            out.textContent = "API unreachable: " + err.message;
+          });
+      });
+
+      setLocked();
+    })();
+  </script>
+
 </body>
 </html>
