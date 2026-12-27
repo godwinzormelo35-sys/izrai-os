@@ -20,8 +20,6 @@
 </head>
 <body>
   <div id="mount"></div>
-    <script src="../zums_engine.js?v=zums1"></script>
-  <script src="../zuf_engine.js?v=zuf5"></script>
   <script src="../core7_legacy_engines.js"></script>
   <script src="../u10_helpers.js"></script>
   <script src="../core7_universal_bus.js"></script>
@@ -43,6 +41,13 @@
           try { window[fn](host); } catch (e) { console.error(fn, e); }
         }
       });
+      if (host && !host.innerHTML.trim()) {
+        host.innerHTML =
+          '<div style="padding:14px;border:1px solid #1d2f4d;border-radius:10px;background:#08111f;color:#e2e8f0;font:13px/1.5 ui-monospace,monospace;">' +
+          '<strong style="color:#38bdf8;">Z_M Studio · Public View</strong>' +
+          '<p style="margin:8px 0 0;color:#94a3b8;">Private computation engines stay on the licensed server. Use the home scanner gate with an active token for live scans.</p>' +
+          '</div>';
+      }
     })();
   </script>
 </body>
