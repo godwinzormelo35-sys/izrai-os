@@ -1,0 +1,21 @@
+name = "core7-telemetry-edge"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[vars]
+ORIGIN_BASE_URL = "https://raw.githubusercontent.com/godwinzormelo35-sys/izrai-os/main/public"
+
+[[kv_namespaces]]
+binding = "TELEMETRY_KV"
+id = "a97acf66583d84a7dfb92352226fb1e2"
+
+[[services]]
+binding = "PRIMARY"
+service = "core7-primary"
+
+[[services]]
+binding = "BACKUP"
+service = "core7-backup"
