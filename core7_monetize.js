@@ -112,7 +112,7 @@
         '<!-- Instant Checkout & WhatsApp Confirmation -->' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">' +
           '<a href="' + cfg.payLink + '" target="_blank" rel="noopener" style="text-align:center;padding:8px 4px;border-radius:6px;background:#0284c7;color:#fff;text-decoration:none;font-weight:900;font-size:10px;">🌐 Auto MoMo / Card Link</a>' +
-          '<a href="https://wa.me' + cleanWa + '?text=' + confirmMsg + '" target="_blank" rel="noopener" style="text-align:center;padding:8px 4px;border-radius:6px;background:#10b981;color:#020617;text-decoration:none;font-weight:900;font-size:10px;">✅ Confirm on WhatsApp</a>' +
+          '<a href="https://wa.me/' + cleanWa + '?text=' + confirmMsg + '" target="_blank" rel="noopener" style="text-align:center;padding:8px 4px;border-radius:6px;background:#10b981;color:#020617;text-decoration:none;font-weight:900;font-size:10px;">✅ Confirm on WhatsApp</a>' +
         '</div>' +
 
         '<!-- Owner Network Numbers Setup -->' +
