@@ -101,7 +101,7 @@
     } catch (e) {}
   };
 
-  setInterval(function () {
+  setInterval(function () { if (typeof document !== 'undefined' && document.hidden) return;
     healDomIntegrity();
     removeGh2GateLock();
     saveVaultSnapshot();

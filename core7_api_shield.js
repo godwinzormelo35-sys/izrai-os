@@ -151,3 +151,82 @@
     }
   };
 })();
+
+(function () {
+  var LOG_KEY = 'core7_shield_log';
+  function pushLog(kind, detail) {
+    try {
+      var list = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      list.unshift({ at: Date.now(), kind: kind, reason: String(detail || '').slice(0, 160) });
+      localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(0, 20)));
+    } catch (_) {}
+  }
+  if (typeof window !== 'undefined' && !window.__core7GlobalShieldBound) {
+    window.__core7GlobalShieldBound = true;
+    window.addEventListener('error', function (ev) {
+      pushLog('window_error', ev && ev.message);
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      pushLog('unhandled_rejection', (r && r.message) || r);
+    });
+  }
+  window.core7Search = function (query, opts) {
+    var o = opts || {};
+    var q = String(query || '').trim();
+    var key = o.tavilyKey || '';
+    var primary = key ? {
+      id: 'tavily',
+      url: 'https://api.tavily.com/search',
+      options: {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: key, query: q, max_results: o.maxResults || 5 })
+      }
+    } : null;
+    var secondary = {
+      id: 'duckduckgo',
+      url: 'https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1'
+    };
+    return window.core7TripleFetch({
+      cacheKey: 'search_' + q.toLowerCase().slice(0, 64),
+      ttlMs: typeof o.ttlMs === 'number' ? o.ttlMs : 600000,
+      forceRefresh: !!o.forceRefresh,
+      primary: primary || secondary,
+      secondary: primary ? secondary : null,
+      offlineFallback: { query: q, results: [], offline: true }
+    });
+  };
+  window.core7AskAI = function (prompt, opts) {
+    var o = opts || {};
+    var text = String(prompt || '').trim();
+    var groqKey = o.groqKey || '';
+    var geminiKey = o.geminiKey || '';
+    var primary = groqKey ? {
+      id: 'groq',
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      options: {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groqKey },
+        body: JSON.stringify({ model: o.groqModel || 'llama-3.1-8b-instant', messages: [{ role: 'user', content: text }] })
+      }
+    } : null;
+    var secondary = geminiKey ? {
+      id: 'gemini',
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(geminiKey),
+      options: {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: text }] }] })
+      }
+    } : null;
+    return window.core7TripleFetch({
+      cacheKey: 'ai_' + text.toLowerCase().slice(0, 64),
+      ttlMs: typeof o.ttlMs === 'number' ? o.ttlMs : 600000,
+      forceRefresh: !!o.forceRefresh,
+      primary: primary || secondary,
+      secondary: primary ? secondary : null,
+      offlineFallback: { prompt: text, reply: '', offline: true }
+    });
+  };
+})();
