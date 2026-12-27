@@ -653,3 +653,42 @@
   setTimeout(unify, 1100);
   setTimeout(unify, 1900);
 })();
+
+/* c7-perm-hide-v1 */
+(function () {
+  var HIDE_IDS = [
+    // Add any element ID to hide forever, e.g. "c7DrawerThermal", "c7DrawerIso", "c7FxBox", "c7LangStudio"
+  ];
+  var HIDE_BUTTON_TEXT = [
+    "Safe Sign Out",
+    "C1-7"
+  ];
+
+  function applyPermHide() {
+    if (!document.getElementById("c7PermHideCss")) {
+      var st = document.createElement("style");
+      st.id = "c7PermHideCss";
+      st.textContent = ".c7-perm-hide{display:none !important;}";
+      document.head.appendChild(st);
+    }
+    HIDE_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add("c7-perm-hide");
+    });
+    document.querySelectorAll("button, a").forEach(function (el) {
+      if (el.closest("#c7HomepageAccessCard")) return;
+      var t = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if (HIDE_BUTTON_TEXT.indexOf(t) >= 0) {
+        el.classList.add("c7-perm-hide");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(applyPermHide, 400); });
+  } else {
+    setTimeout(applyPermHide, 400);
+  }
+  setTimeout(applyPermHide, 1200);
+  setTimeout(applyPermHide, 2000);
+})();
