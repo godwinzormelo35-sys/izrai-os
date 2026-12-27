@@ -97,86 +97,18 @@
       src="about:blank"
     ></iframe>
   </section>
-
-  <script>
-    (function () {
-      var MODULES = [
-        ["zums", "ZUMS"],
-        ["pulse", "ZorMeLo Pulse"],
-        ["world", "ZorMeLo World"],
-        ["lens", "ZorMeLo Lens"],
-        ["streamtalk", "StreamTalk"],
-        ["direct", "ZorMeLo Direct"],
-        ["studio", "Z_M Studio"],
-        ["search", "ZorMeLo Search"],
-        ["tvradio", "ZorMeLo Universal TV Station"],
-        ["culture", "GlobalCultureShare"],
-        ["softwords", "Softwords"],
-        ["control", "Mission Control Center"],
-        ["talk", "ZorMeLo Talk"],
-        ["tube", "ZorMeLo Tube"],
-        ["zai", "Z-AI"],
-        ["monetize", "MoMo / Pro"],
-        ["telereader", "Telenographer"]
-      ];
-      var homeView = document.getElementById("homeView");
-      var grid = document.getElementById("launcherGrid");
-      var screenView = document.getElementById("screenView");
-      var headerTitle = document.getElementById("headerTitle");
-      var frame = document.getElementById("screenFrame");
-      var topBackBtn = document.getElementById("topBackBtn");
-
-      MODULES.forEach(function (item) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tile";
-        btn.textContent = item[1];
-        btn.addEventListener("click", function () {
-          window.openScreen(item[0], item[1]);
-        });
-        grid.appendChild(btn);
-      });
-
-      window.goHome = function () {
-        frame.src = "about:blank";
-        screenView.style.display = "none";
-        topBackBtn.hidden = true;
-        headerTitle.textContent = "ZorMeLo CoRe7.OS";
-        homeView.style.display = "block";
-        window.scrollTo(0, 0);
-      };
-
-      window.openScreen = function (key, label) {
-        var match = MODULES.find(function (m) { return m[0] === key; });
-        headerTitle.textContent = label || (match ? match[1] : key);
-        homeView.style.display = "none";
-        screenView.style.display = "block";
-        topBackBtn.hidden = false;
-        frame.src = "about:blank";
-        frame.src = "screens/" + key + ".html?v=" + Date.now();
-        window.scrollTo(0, 0);
-      };
-
-      topBackBtn.addEventListener("click", window.goHome);
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") window.goHome();
-      });
-      window.addEventListener("message", function (ev) {
-        if (ev.data && ev.data.type === "ZML_HOME") window.goHome();
-        if (ev.data && ev.data.type === "ZML_OPEN" && ev.data.key) window.openScreen(ev.data.key, ev.data.label);
-      });
-      var metaEl = document.getElementById("launcherMeta");
-      if (metaEl && typeof Intl.DateTimeFormat === "function") {
-        metaEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      }
-    })();
-  </script>
-  <script src="./zums_engine.js?v=zums1"></script>
-  <script src="./zuf_engine.js?v=zuf5"></script>
-
   <script>
     (function () {
       "use strict";
+      var apiEl = document.getElementById("zmlApiInput");
+      if (apiEl) {
+        apiEl.setAttribute("autocomplete", "off");
+        apiEl.setAttribute("type", "url");
+        if (apiEl.value && !/^https?:\/\//i.test(apiEl.value.trim())) {
+          apiEl.value = "";
+          localStorage.removeItem("zml_api_url");
+        }
+      }
       function syncHomeOnlyVisibility() {
         var link = document.getElementById("homeScannerLink");
         var panel = document.getElementById("zmlHomeLockScanner");
