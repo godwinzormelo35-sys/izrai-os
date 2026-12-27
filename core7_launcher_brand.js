@@ -214,3 +214,139 @@
   }
   setTimeout(attachGlobalIso, 800);
 })();
+
+/* c7-i18n-switcher-v1 */
+(function () {
+  var LANGS = [
+    ["en", "English", "ltr"],
+    ["fr", "Français", "ltr"],
+    ["es", "Español", "ltr"],
+    ["pt", "Português", "ltr"],
+    ["ar", "العربية", "rtl"],
+    ["sw", "Kiswahili", "ltr"],
+    ["ha", "Hausa", "ltr"],
+    ["ak", "Akan (Twi)", "ltr"],
+    ["de", "Deutsch", "ltr"],
+    ["it", "Italiano", "ltr"],
+    ["ru", "Русский", "ltr"],
+    ["tr", "Türkçe", "ltr"],
+    ["hi", "हिन्दी", "ltr"],
+    ["zh", "中文", "ltr"],
+    ["ja", "日本語", "ltr"],
+    ["ko", "한국어", "ltr"]
+  ];
+
+  var COPY = {
+    en: { sub: "Global Community • Direct launcher entry", home: "Open Homepage", zai: "ZAi Universal", zums: "ZUMS Assay", momo: "MoMo / Pro", studio: "Z_M Studio", tv: "TV & Radio", all: "All Screens", codata: "CODATA 2022 SI DEFINING CONSTANTS" },
+    fr: { sub: "Communauté mondiale • Accès direct", home: "Accueil", zai: "ZAi Universel", zums: "Analyse ZUMS", momo: "MoMo / Pro", studio: "Studio Z_M", tv: "TV et Radio", all: "Tous les écrans", codata: "CONSTANTES SI CODATA 2022" },
+    es: { sub: "Comunidad global • Acceso directo", home: "Inicio", zai: "ZAi Universal", zums: "Ensayo ZUMS", momo: "MoMo / Pro", studio: "Estudio Z_M", tv: "TV y Radio", all: "Todas las pantallas", codata: "CONSTANTES SI CODATA 2022" },
+    pt: { sub: "Comunidade global • Acesso direto", home: "Início", zai: "ZAi Universal", zums: "Ensaio ZUMS", momo: "MoMo / Pro", studio: "Estúdio Z_M", tv: "TV e Rádio", all: "Todas as telas", codata: "CONSTANTES SI CODATA 2022" },
+    ar: { sub: "المجتمع العالمي • وصول مباشر", home: "الصفحة الرئيسية", zai: "ZAi الشامل", zums: "تحليل ZUMS", momo: "الدفع / Pro", studio: "استوديو Z_M", tv: "التلفاز والراديو", all: "جميع الشاشات", codata: "ثوابت النظام الدولي CODATA 2022" },
+    sw: { sub: "Jumuiya ya Kimataifa • Ufikiaji wa moja kwa moja", home: "Ukurasa Mkuu", zai: "ZAi ya Kimataifa", zums: "Uchambuzi ZUMS", momo: "MoMo / Pro", studio: "Studio Z_M", tv: "TV na Redio", all: "Skrini Zote", codata: "THABITI ZA SI CODATA 2022" },
+    ha: { sub: "Al'ummar Duniya • Shiga kai tsaye", home: "Babban Shafi", zai: "ZAi na Duniya", zums: "Gwajin ZUMS", momo: "MoMo / Pro", studio: "Sitidiyo Z_M", tv: "TV da Rediyo", all: "Duk Alluna", codata: "MA'AUNAN SI CODATA 2022" },
+    ak: { sub: "Wiase Nyinaa • Kwan tee", home: "Fie Kratafa", zai: "ZAi Wiase", zums: "ZUMS Nhwehwɛmu", momo: "MoMo / Pro", studio: "Z_M Studio", tv: "TV ne Radio", all: "Akratafa Nyinaa", codata: "CODATA 2022 SI NHYEHYƐE" },
+    de: { sub: "Globale Gemeinschaft • Direkter Start", home: "Startseite", zai: "ZAi Universal", zums: "ZUMS Analyse", momo: "MoMo / Pro", studio: "Z_M Studio", tv: "TV & Radio", all: "Alle Ansichten", codata: "CODATA 2022 SI-KONSTANTEN" },
+    it: { sub: "Comunità globale • Accesso diretto", home: "Pagina iniziale", zai: "ZAi Universale", zums: "Analisi ZUMS", momo: "MoMo / Pro", studio: "Studio Z_M", tv: "TV e Radio", all: "Tutte le schermate", codata: "COSTANTI SI CODATA 2022" },
+    ru: { sub: "Мировое сообщество • Прямой запуск", home: "Главная", zai: "ZAi Универсал", zums: "Анализ ZUMS", momo: "MoMo / Pro", studio: "Студия Z_M", tv: "ТВ и Радио", all: "Все экраны", codata: "КОНСТАНТЫ СИ CODATA 2022" },
+    tr: { sub: "Küresel Topluluk • Doğrudan erişim", home: "Ana Sayfa", zai: "ZAi Evrensel", zums: "ZUMS Analiz", momo: "MoMo / Pro", studio: "Z_M Stüdyo", tv: "TV ve Radyo", all: "Tüm Ekranlar", codata: "CODATA 2022 SI SABİTLERİ" },
+    hi: { sub: "वैश्विक समुदाय • सीधा प्रवेश", home: "मुख्य पृष्ठ", zai: "ZAi यूनिवर्सल", zums: "ZUMS विश्लेषण", momo: "MoMo / Pro", studio: "Z_M स्टूडियो", tv: "टीवी और रेडियो", all: "सभी स्क्रीन", codata: "CODATA 2022 SI स्थिरांक" },
+    zh: { sub: "全球社区 • 快速入口", home: "打开主页", zai: "ZAi 通用版", zums: "ZUMS 检测", momo: "MoMo / Pro", studio: "Z_M 工作室", tv: "电视与广播", all: "全部界面", codata: "CODATA 2022 SI 基本常数" },
+    ja: { sub: "グローバルコミュニティ • 直接アクセス", home: "ホームを開く", zai: "ZAi ユニバーサル", zums: "ZUMS 分析", momo: "MoMo / Pro", studio: "Z_M スタジオ", tv: "TV・ラジオ", all: "全画面", codata: "CODATA 2022 SI 定義定数" },
+    ko: { sub: "글로벌 커뮤니티 • 바로가기", home: "홈 열기", zai: "ZAi 유니버설", zums: "ZUMS 분석", momo: "MoMo / Pro", studio: "Z_M 스튜디오", tv: "TV 및 라디오", all: "전체 화면", codata: "CODATA 2022 SI 정의 상수" }
+  };
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem("c7_iso_lang");
+      if (saved && COPY[saved]) return saved;
+      var nav = String(navigator.language || "en").split("-")[0].toLowerCase();
+      if (COPY[nav]) return nav;
+    } catch (e) {}
+    return "en";
+  }
+
+  function applyLang(code) {
+    var lang = COPY[code] ? code : "en";
+    var meta = LANGS.find(function (l) { return l[0] === lang; }) || LANGS[0];
+    var pack = COPY[lang];
+    document.documentElement.lang = lang;
+
+    var card = document.getElementById("c7HomepageAccessCard");
+    if (!card) return;
+    card.setAttribute("dir", meta[2]);
+
+    var sub = card.querySelector(".c7-ha-sub");
+    if (sub) sub.textContent = pack.sub;
+
+    var linkMap = {
+      "./index.html": pack.home,
+      "./screens/zai.html": pack.zai,
+      "./screens/zums.html": pack.zums,
+      "./screens/monetize.html": pack.momo,
+      "./screens/studio.html": pack.studio,
+      "./screens/tvradio.html": pack.tv
+    };
+    card.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (linkMap[h]) a.textContent = linkMap[h];
+    });
+
+    var moreBtn = card.querySelector("#c7ToggleMore");
+    if (moreBtn) {
+      var countMatch = moreBtn.textContent.match(/\(\d+\)/);
+      moreBtn.textContent = pack.all + (countMatch ? " " + countMatch[0] : "");
+    }
+
+    var countrySel = document.getElementById("c7IsoCountry");
+    if (countrySel && typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+      try {
+        var dn = new Intl.DisplayNames([lang], { type: "region" });
+        Array.from(countrySel.options).forEach(function (opt) {
+          opt.textContent = opt.value + " — " + (dn.of(opt.value) || opt.value);
+        });
+      } catch (e) {}
+    }
+
+    var sum = document.getElementById("c7IsoSummary");
+    if (sum && countrySel) {
+      sum.textContent = sum.textContent.replace(/•\s*[^•]+$/, "• " + lang);
+    }
+
+    var box = document.getElementById("c7IsoCodataBox");
+    if (box) {
+      Array.from(box.querySelectorAll("div")).forEach(function (d) {
+        if (d.children.length === 0 && d.textContent.indexOf("CODATA 2022") >= 0) {
+          d.textContent = pack.codata;
+        }
+      });
+    }
+
+    try { localStorage.setItem("c7_iso_lang", lang); } catch (e) {}
+  }
+
+  function mountLangSelector() {
+    var box = document.getElementById("c7IsoCodataBox");
+    if (!box || document.getElementById("c7IsoLang")) return;
+    var current = detectLang();
+    var sel = document.createElement("select");
+    sel.id = "c7IsoLang";
+    sel.setAttribute("aria-label", "ISO 639-1 language");
+    sel.style.cssText =
+      "width:100%;margin-bottom:6px;background:#0d1f3a;color:#f8fafc;" +
+      "border:1px solid #335584;border-radius:6px;padding:4px 6px;font-size:11px;";
+    sel.innerHTML = LANGS.map(function (l) {
+      return '<option value="' + l[0] + '"' + (l[0] === current ? " selected" : "") + ">" +
+        l[0].toUpperCase() + " — " + l[1] + "</option>";
+    }).join("");
+    box.insertBefore(sel, box.firstChild);
+    sel.addEventListener("change", function () { applyLang(sel.value); });
+    applyLang(current);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(mountLangSelector, 250); });
+  } else {
+    setTimeout(mountLangSelector, 250);
+  }
+  setTimeout(mountLangSelector, 950);
+})();
