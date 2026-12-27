@@ -193,3 +193,34 @@ window.core7ZaiLiveSummary = async function (q) {
   } catch (e) {}
   return "";
 };
+
+
+(function () {
+  if (window.__c7ZaiExploreHooked) return;
+  window.__c7ZaiExploreHooked = true;
+  document.addEventListener("click", async function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn || (btn.innerText || "").trim().toLowerCase() !== "explore") return;
+    var modal = btn.closest("div") && btn.closest("div").parentElement;
+    var inp = (modal && modal.querySelector("input")) || document.querySelector("input[type='text'], input:not([type])");
+    var q = inp ? String(inp.value || "").trim() : "";
+    if (!q || typeof window.core7ZaiLiveSummary !== "function") return;
+    var summary = await window.core7ZaiLiveSummary(q);
+    if (!summary) return;
+    setTimeout(function () {
+      var nodes = document.querySelectorAll("div, section, p");
+      for (var i = nodes.length - 1; i >= 0; i--) {
+        var el = nodes[i];
+        var t = (el.innerText || "");
+        if (t.indexOf("OFFLINE UNIVERSAL NODE") >= 0 && t.length < 260) {
+          el.innerHTML =
+            '<div style="font-size:12px;font-weight:800;color:#34d399;margin-bottom:4px;">' +
+            'LIVE ZAi RESULT (' + q.replace(/</g, "&lt;") + ')</div>' +
+            '<div style="font-size:12px;color:#e2e8f0;line-height:1.45;">' +
+            summary.replace(/</g, "&lt;") + '</div>';
+          break;
+        }
+      }
+    }, 350);
+  }, true);
+})();
