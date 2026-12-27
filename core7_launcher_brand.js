@@ -821,3 +821,11 @@
   window.addEventListener("load", function () { requestAnimationFrame(anchorToTopBar); });
   setTimeout(anchorToTopBar, 900);
 })();
+
+/* c7-hide-remaining-v1 */
+(function () {
+  var st = document.getElementById("c7HideRemainingCss") || document.createElement("style");
+  st.id = "c7HideRemainingCss";
+  st.textContent = "#c7LowerToggle,#c7LowerCollapsedBox{display:none !important;visibility:hidden !important;height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important;}";
+  (document.head || document.documentElement).appendChild(st);
+})();
