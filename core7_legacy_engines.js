@@ -388,7 +388,7 @@ window.izraiCryptoEngine = {
     }
   };
 
-window.izraiDirectPro = {
+window.core7DirectPro = {
   burnMode: true,
   activeTab: 'CHAT',
   profile: JSON.parse(localStorage.getItem('zml_direct_profile') || '{"name":"Verified Professional","role":"Core7 Engineer & Innovator","org":"Global Academic & Tech Network","skills":"Systems, AI, WebRTC, ISO Standards"}'),
@@ -408,13 +408,13 @@ window.izraiDirectPro = {
       + '<span style="font-size:10px;background:#064e3b;color:#10b981;padding:2px 7px;border-radius:999px;font-weight:700;">C3 DIRECT · 100% FREE</span>'
       + '</div>'
       + '<div style="display:flex;gap:5px;margin-bottom:8px;">'
-      + '<button type="button" data-dtab="CHAT" onclick="window.izraiDirectPro.switchTab(\'CHAT\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#065f46;border:1px solid #10b981;color:#fff;">🔒 P2P InMail</button>'
-      + '<button type="button" data-dtab="CV" onclick="window.izraiDirectPro.switchTab(\'CV\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">🪪 Digital CV & QR</button>'
-      + '<button type="button" data-dtab="JOBS" onclick="window.izraiDirectPro.switchTab(\'JOBS\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">📋 Jobs & Gigs</button>'
+      + '<button type="button" data-dtab="CHAT" onclick="window.core7DirectPro.switchTab(\'CHAT\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#065f46;border:1px solid #10b981;color:#fff;">🔒 P2P InMail</button>'
+      + '<button type="button" data-dtab="CV" onclick="window.core7DirectPro.switchTab(\'CV\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">🪪 Digital CV & QR</button>'
+      + '<button type="button" data-dtab="JOBS" onclick="window.core7DirectPro.switchTab(\'JOBS\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">📋 Jobs & Gigs</button>'
       + '</div>'
       + '<div id="directTabChatBar" style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;background:#050811;padding:6px 8px;border-radius:7px;border:1px solid #1e293b;">'
       + '<span id="directPrivacyLabel">Mode: <b style="color:#fbbf24;">15s Auto-Burn RAM</b></span>'
-      + '<button type="button" onclick="window.izraiDirectPro.toggleBurnMode()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Switch Vault / Burn</button>'
+      + '<button type="button" onclick="window.core7DirectPro.toggleBurnMode()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Switch Vault / Burn</button>'
       + '</div>'
       + '<div id="directTabCV" style="display:none;font-size:11px;">'
       + '<input id="dCvName" type="text" placeholder="Full Name" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
@@ -422,8 +422,8 @@ window.izraiDirectPro = {
       + '<input id="dCvOrg" type="text" placeholder="School / Institution / Organization Badge" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
       + '<input id="dCvSkills" type="text" placeholder="Core Skills (comma separated)" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
       + '<div style="display:flex;gap:6px;">'
-      + '<button type="button" onclick="window.izraiDirectPro.saveCV()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:6px;font-weight:700;cursor:pointer;">💾 Save Digital CV to Vault</button>'
-      + '<button type="button" onclick="window.izraiDirectPro.scanBadgeWithLens()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 9px;font-weight:700;cursor:pointer;">📷 Scan ISO 18004 QR</button>'
+      + '<button type="button" onclick="window.core7DirectPro.saveCV()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:6px;font-weight:700;cursor:pointer;">💾 Save Digital CV to Vault</button>'
+      + '<button type="button" onclick="window.core7DirectPro.scanBadgeWithLens()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 9px;font-weight:700;cursor:pointer;">📷 Scan ISO 18004 QR</button>'
       + '</div>'
       + '<div id="dCvCardPreview" style="margin-top:7px;padding:8px;background:#050811;border:1px solid #10b981;border-radius:8px;line-height:1.45;"></div>'
       + '</div>'
@@ -431,7 +431,7 @@ window.izraiDirectPro = {
       + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
       + '<input id="dJobTitle" type="text" placeholder="Job / Internship / Academic Role" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
       + '<input id="dJobOrg" type="text" placeholder="Organization / School" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
-      + '<button type="button" onclick="window.izraiDirectPro.postJob()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">+ Post</button>'
+      + '<button type="button" onclick="window.core7DirectPro.postJob()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">+ Post</button>'
       + '</div>'
       + '<div id="dJobsList"></div>'
       + '</div>';
@@ -530,7 +530,7 @@ window.izraiDirectPro = {
       '<div style="padding:7px;margin-bottom:5px;background:#050811;border:1px solid #1e293b;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;">'
       + '<div><div style="font-weight:700;color:#f8fafc;">' + j.title.replace(/</g, '&lt;') + '</div>'
       + '<div style="font-size:10px;color:#94a3b8;">' + j.org.replace(/</g, '&lt;') + ' · <span style="color:#10b981;">' + j.type + '</span></div></div>'
-      + '<button type="button" onclick="window.izraiDirectPro.applyJob(' + idx + ')" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Apply P2P</button>'
+      + '<button type="button" onclick="window.core7DirectPro.applyJob(' + idx + ')" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Apply P2P</button>'
       + '</div>'
     ).join('');
   },
@@ -966,10 +966,10 @@ window.izraiProfileMgr = {
           del.textContent = '🗑️';
           del.style.cssText = 'background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:4px 6px;font-size:10.5px;cursor:pointer;';
           del.onclick = function(){
-            if(window.izraiDirectPro){
-              window.izraiDirectPro.jobs.splice(idx, 1);
-              localStorage.setItem('zml_direct_jobs', JSON.stringify(window.izraiDirectPro.jobs));
-              window.izraiDirectPro.renderJobs();
+            if(window.core7DirectPro){
+              window.core7DirectPro.jobs.splice(idx, 1);
+              localStorage.setItem('zml_direct_jobs', JSON.stringify(window.core7DirectPro.jobs));
+              window.core7DirectPro.renderJobs();
             }
           };
           jobCard.appendChild(del);
@@ -1587,7 +1587,7 @@ window.izraiSecurityShield = {
         if (k === 'pulse' && window.izraiPulseCore1?.init) window.izraiPulseCore1.init();
         
         if (k === 'talk' && window.izraiStreamTalkCore4?.init) window.izraiStreamTalkCore4.init();
-        if (k === 'direct' && window.izraiDirectPro?.init) window.izraiDirectPro.init();
+        if (k === 'direct' && window.core7DirectPro?.init) window.core7DirectPro.init();
         if (k === 'tube' && window.izraiTubeCore6?.init) window.izraiTubeCore6.init();
         
         if (k === 'lens' && window.izraiLensCore3?.init) window.izraiLensCore3.init();
