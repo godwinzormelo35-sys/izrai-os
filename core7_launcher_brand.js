@@ -562,3 +562,94 @@
   setTimeout(repackLauncher, 900);
   setTimeout(repackLauncher, 1600);
 })();
+
+/* c7-unified-shell-v1 */
+(function () {
+  function injectShellCss() {
+    var prev = document.getElementById("c7UnifiedShellCss");
+    if (prev) prev.remove();
+    var st = document.createElement("style");
+    st.id = "c7UnifiedShellCss";
+    st.textContent =
+      "#c7HomepageAccessCard{width:calc(100% - 16px) !important;max-width:560px !important;margin:10px auto !important;padding:14px !important;border-radius:16px !important;background:#071426 !important;border:1px solid #26436e !important;box-shadow:0 8px 24px rgba(0,0,0,0.35) !important;}" +
+      "#c7DrawerBar{display:flex;flex-direction:column;gap:8px;margin-top:10px;}" +
+      ".c7-drawer-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid #26436e;background:#0b1d36;color:#e2e8f0;font:700 12px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left;}" +
+      ".c7-drawer-btn span.c7-chev{color:#7dd3fc;font-size:11px;}" +
+      ".c7-drawer-body{display:none;margin-top:4px;}" +
+      ".c7-drawer-body.c7-open{display:block !important;}" +
+      "#c7ThermalBox{width:100% !important;max-width:100% !important;margin:0 !important;border:1px solid #1e3a5f !important;background:#050f1e !important;}" +
+      "#c7IsoCodataBox{margin-top:0 !important;background:#050f1e !important;}" +
+      ".c7-dup-hidden{display:none !important;}";
+    document.head.appendChild(st);
+  }
+
+  function makeDrawer(id, label, contentEl) {
+    var wrap = document.createElement("div");
+    wrap.id = id;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "c7-drawer-btn";
+    btn.innerHTML = "<span>" + label + '</span><span class="c7-chev">Show +</span>';
+    var body = document.createElement("div");
+    body.className = "c7-drawer-body";
+    body.appendChild(contentEl);
+    btn.addEventListener("click", function () {
+      var open = body.classList.toggle("c7-open");
+      btn.querySelector(".c7-chev").textContent = open ? "Hide −" : "Show +";
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(body);
+    return wrap;
+  }
+
+  function deduplicateAuthButtons() {
+    var seen = {};
+    document.querySelectorAll("button").forEach(function (btn) {
+      if (btn.closest("#c7HomepageAccessCard")) return;
+      var t = (btn.innerText || "").replace(/\s+/g, " ").trim();
+      if (t === "Sign In" || t === "Sign Out" || t === "Safe Sign Out" || t === "Sign In / Sign Up") {
+        if (seen[t]) {
+          btn.classList.add("c7-dup-hidden");
+        } else {
+          seen[t] = true;
+        }
+      }
+    });
+  }
+
+  function unify() {
+    injectShellCss();
+    deduplicateAuthButtons();
+
+    var card = document.getElementById("c7HomepageAccessCard");
+    if (!card) return;
+    if (card.parentElement === document.body && document.body.firstChild !== card) {
+      document.body.insertBefore(card, document.body.firstChild);
+    }
+
+    var drawerBar = document.getElementById("c7DrawerBar");
+    if (!drawerBar) {
+      drawerBar = document.createElement("div");
+      drawerBar.id = "c7DrawerBar";
+      card.appendChild(drawerBar);
+    }
+
+    var thermal = document.getElementById("c7ThermalBox");
+    if (thermal && !document.getElementById("c7DrawerThermal")) {
+      drawerBar.appendChild(makeDrawer("c7DrawerThermal", "Thermal, Dynamics & Time (16)", thermal));
+    }
+
+    var iso = document.getElementById("c7IsoCodataBox");
+    if (iso && !document.getElementById("c7DrawerIso")) {
+      drawerBar.appendChild(makeDrawer("c7DrawerIso", "Global ISO • CODATA • FX • Voice", iso));
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(unify, 350); });
+  } else {
+    setTimeout(unify, 350);
+  }
+  setTimeout(unify, 1100);
+  setTimeout(unify, 1900);
+})();
