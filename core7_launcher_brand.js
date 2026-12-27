@@ -661,7 +661,7 @@
 
   function cleanLabel(el) {
     return String(el.innerText || el.textContent || "")
-      .replace(/^[^A-Za-z0-9]+/, "")
+      .replace(/[\u2010-\u2015]/g, "-").replace(/^[^A-Za-z0-9]+/, "")
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
@@ -707,4 +707,25 @@
       timer = setTimeout(sweepDuplicates, 120);
     }).observe(document.body, { childList: true, subtree: true });
   }
+})();
+
+/* c7-zai-span-fix */
+(function () {
+  function stretchZai() {
+    document.querySelectorAll("div, section, button, a").forEach(function (el) {
+      if (el.closest("#c7HomepageAccessCard")) return;
+      var t = (el.innerText || "").trim();
+      if (t.indexOf("ZAi UNIVERSAL") === 0 && t.indexOf("24 Pillars") >= 0 && t.length < 120) {
+        el.style.setProperty("grid-column", "1 / -1", "important");
+        el.style.setProperty("width", "100%", "important");
+        el.style.setProperty("max-width", "100%", "important");
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(stretchZai, 350); });
+  } else {
+    setTimeout(stretchZai, 350);
+  }
+  setTimeout(stretchZai, 1200);
 })();
