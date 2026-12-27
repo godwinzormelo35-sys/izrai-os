@@ -216,7 +216,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       qLoad += 4.2;
       if(qLoad >= 49.7) sha256AtomicWipe();
       const tag = document.getElementById('autoModeTag');
-      if(false && tag){ tag.textContent = adminOverrideBeta!==null?'[MANUAL]':(beta===1?'[AUTO:DIRECT]':(beta===0.5?'[AUTO:SAVER]':'[AUTO:OFFLINE]')); tag.style.color = beta===1?'#10b981':(beta===0.5?'#38bdf8':'#f59e0b'); }
+      if(tag){ tag.textContent = adminOverrideBeta!==null?'[MANUAL]':(beta===1?'[AUTO:DIRECT]':(beta===0.5?'[AUTO:SAVER]':'[AUTO:OFFLINE]')); tag.style.color = beta===1?'#10b981':(beta===0.5?'#38bdf8':'#f59e0b'); }
       const fl = document.getElementById('diagFaultList');
       if(fl){ const locked = ramApiVault.filter(function(k){return !k.active;}).map(function(k){return k.id;}); fl.innerHTML = ((window.FAULT_LOG || []).length || locked.length) ? ((window.FAULT_LOG || []).map(function(x){return '<div style="color:#fca5a5;">⚠️ '+x+'</div>';}).join('') + (locked.length?'<div style="color:#fcd34d;">🔒 Gated Keys: '+locked.join(', ')+'</div>':'')) : '<div style="color:#10b981;">✓ 0 FAULTS • All 7 Cores &amp; 10 Keys Nominal ('+gmtNow()+')</div>'; }
       const eOut=document.getElementById('eGrandOut'), tOut=document.getElementById('tempOut'), gOut=document.getElementById('gammaOut'), qOut=document.getElementById('qPct'), qBar=document.getElementById('qBar');
