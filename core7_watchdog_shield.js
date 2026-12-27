@@ -30,12 +30,13 @@
   // Auto-Remove any legacy Gh2 Gate Lock overlay or hidden screen lock
   function removeGh2GateLock() {
     document.querySelectorAll("div, section, dialog").forEach(function (el) {
+      if (!el || el.id === "activeScreen" || el.id === "homeView" || el.id === "screenFrame") return;
       var idCls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+      if (/(post|msg|message|chat|share|draft|studio|tvradio)/.test(idCls)) return;
       var txt = (el.innerText || "").toLowerCase();
-      if ((idCls.indexOf("gate") !== -1 || idCls.indexOf("gh2") !== -1 || idCls.indexOf("paywall") !== -1) ||
-          ((txt.indexOf("gh2") !== -1 || txt.indexOf("ghs 2") !== -1 || txt.indexOf("gh₵ 2") !== -1) &&
-           (txt.indexOf("lock") !== -1 || txt.indexOf("gate") !== -1 || txt.indexOf("unlock") !== -1) &&
-           txt.length < 450)) {
+      var isLegacyGh2 = idCls.indexOf("gh2") !== -1 || txt.indexOf("gh2") !== -1 || txt.indexOf("ghs 2") !== -1;
+      var isExplicitGate = idCls.indexOf("gate") !== -1 && txt.indexOf("lock") !== -1;
+      if ((isLegacyGh2 || isExplicitGate) && txt.length < 450) {
         el.style.display = "none";
         el.remove();
         recordHeal("GATE_UNLOCK", "Removed legacy Gh2 gate lock overlay");
