@@ -113,5 +113,21 @@
     }
   }, true);
 
+  
+  document.addEventListener("click", function (ev) {
+    if (isVerified()) return;
+    var el = ev.target && ev.target.closest ? ev.target.closest("a[href], [data-screen], button") : null;
+    if (!el || el.closest("#core7TokenInstallGate")) return;
+    var href = String(el.getAttribute("href") || el.getAttribute("data-screen") || "").toLowerCase();
+    var tx = String(el.innerText || "").toLowerCase();
+    var isCheckout = tx.indexOf("momo") >= 0 || tx.indexOf("pay") >= 0 || tx.indexOf("whatsapp") >= 0 || tx.indexOf("copy") >= 0 || tx.indexOf("close") >= 0 || el.textContent.trim() === "×";
+    if (isCheckout) return;
+    if (href.indexOf("screens/") >= 0 || href.endsWith(".html")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openGate();
+    }
+  }, true);
+
   window.core7OpenInstallTokenGate = openGate;
 })();
