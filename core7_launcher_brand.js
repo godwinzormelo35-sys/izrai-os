@@ -55,3 +55,31 @@
     setTimeout(removeDuplicates, 350);
   });
 })();
+
+/* c7-lock-strays-v1 */
+(function () {
+  function hideStrays() {
+    if (!document.body || !document.getElementById("c7Top3Bar")) return;
+    Array.from(document.body.children).forEach(function (ch) {
+      if (
+        ch.id === "c7Top3Bar" ||
+        ch.id === "c7ThermalBox" ||
+        ch.tagName === "SCRIPT" ||
+        ch.tagName === "STYLE"
+      ) {
+        return;
+      }
+      if (!ch.classList.contains("c7-t3-hidden")) {
+        ch.classList.add("c7-t3-hidden");
+      }
+    });
+  }
+
+  if (document.body && typeof MutationObserver === "function") {
+    new MutationObserver(hideStrays).observe(document.body, { childList: true });
+  }
+  window.addEventListener("load", function () {
+    setTimeout(hideStrays, 500);
+    setTimeout(hideStrays, 1500);
+  });
+})();
