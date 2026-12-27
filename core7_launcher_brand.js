@@ -11,25 +11,9 @@
       "#c7HomepageAccessCard .c7-ha-sub{font-size:11px;color:#94a3b8;margin:0 0 10px;}" +
       "#c7HomepageAccessCard .c7-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}" +
       "#c7HomepageAccessCard a,#c7HomepageAccessCard button{display:block;width:100%;box-sizing:border-box;padding:10px 8px;border-radius:10px;border:1px solid #335584;background:#0d1f3a;color:#f8fafc;font-size:12px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;}" +
-      "#c7HomepageAccessCard .c7-main{background:#10b981;color:#032117;border-color:#10b981;}";
+      "#c7HomepageAccessCard .c7-main{background:#10b981;color:#032117;border-color:#10b981;}" +
+      "#c7MoreScreens{display:none;margin-top:8px;}";
     document.head.appendChild(st);
-  }
-
-  function clickMatch(words) {
-    var all = document.querySelectorAll("button, a, [role='button'], div");
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el.closest("#c7HomepageAccessCard") || el.children.length > 3) continue;
-      var t = (el.innerText || "").trim().toLowerCase();
-      if (!t || t.length > 65) continue;
-      for (var w = 0; w < words.length; w++) {
-        if (t.indexOf(words[w]) >= 0) {
-          el.click();
-          return true;
-        }
-      }
-    }
-    return false;
   }
 
   function mountAccessCard() {
@@ -44,12 +28,14 @@
       '<div class="c7-ha-sub">Accra, Ghana • Direct launcher entry</div>' +
       '<div class="c7-home-grid">' +
       '<a class="c7-main" href="./index.html">Open Homepage</a>' +
-      '<button type="button" data-go="zai">ZAi Universal</button>' +
-      '<button type="button" data-go="zums">ZUMS Assay</button>' +
-      '<button type="button" data-go="momo">MoMo / Pro</button>' +
+      '<a href="./screens/zai.html">ZAi Universal</a>' +
+      '<a href="./screens/zums.html">ZUMS Assay</a>' +
+      '<a href="./screens/monetize.html">MoMo / Pro</a>' +
       '<a href="./screens/studio.html">Z_M Studio</a>' +
       '<a href="./screens/tvradio.html">TV &amp; Radio</a>' +
-      "</div>";
+      "</div>" +
+      '<button id="c7ToggleMore" type="button" style="margin-top:8px;">All Screens (19)</button>' +
+      '<div id="c7MoreScreens" class="c7-home-grid"><a href="./screens/control.html">Control</a><a href="./screens/culture.html">Culture</a><a href="./screens/direct.html">Direct</a><a href="./screens/lens.html">Lens</a><a href="./screens/pulse.html">Pulse</a><a href="./screens/scanner.html">Scanner</a><a href="./screens/search.html">Search</a><a href="./screens/softwords.html">Softwords</a><a href="./screens/streamtalk.html">Streamtalk</a><a href="./screens/talk.html">Talk</a><a href="./screens/telenographer.html">Telenographer</a><a href="./screens/telereader.html">Telereader</a><a href="./screens/tube.html">Tube</a><a href="./screens/world.html">World</a></div>';
 
     var anchor = Array.from(document.querySelectorAll("div, section")).find(function (el) {
       return el !== document.body && (el.innerText || "").indexOf("Sovereign Cloud") >= 0 && el.querySelectorAll("div").length <= 3;
@@ -60,13 +46,9 @@
       document.body.insertBefore(card, document.body.firstChild);
     }
 
-    card.addEventListener("click", function (ev) {
-      var b = ev.target && ev.target.closest ? ev.target.closest("button[data-go]") : null;
-      if (!b) return;
-      var go = b.getAttribute("data-go");
-      if (go === "zai") clickMatch(["zai universal", "24 pillars"]);
-      else if (go === "zums") clickMatch(["mass spectrometer", "zums"]);
-      else if (go === "momo") clickMatch(["momo / pro"]);
+    card.querySelector("#c7ToggleMore").addEventListener("click", function () {
+      var box = card.querySelector("#c7MoreScreens");
+      box.style.display = box.style.display === "grid" ? "none" : "grid";
     });
   }
 
