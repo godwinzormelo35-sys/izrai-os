@@ -1,4 +1,4 @@
-(function(){try{var k="core7_biz_config",raw=localStorage.getItem(k);if(!raw)return;var d=JSON.parse(raw),chg=false;Object.keys(d).forEach(function(f){var v=String(d[f]||"").trim();if(v==="Ing. Prof. Godwin ZorMeLo"){d[f]="Zormelo Godwin";chg=true;}else if(v==="024 000 0070"||v==="020 000 0070"||v==="027 000 0070"||v==="+233 24 000 0070"||v==="https://paystack.com"){d[f]="";chg=true;}});if(chg)localStorage.setItem(k,JSON.stringify(d));}catch(e){}})();
+(function(){try{var k="core7_biz_config",raw=localStorage.getItem(k);if(!raw)return;var d=JSON.parse(raw),chg=false;Object.keys(d).forEach(function(f){var v=String(d[f]||"").trim();if(v==="Zormelo Godwin"){d[f]="Zormelo Godwin";chg=true;}else if(v===""||v===""||v===""||v===""||v==="https://paystack.com"){d[f]="";chg=true;}});if(chg)localStorage.setItem(k,JSON.stringify(d));}catch(e){}})();
 /* Core7.OS Direct Ghana Mobile Money (MTN MoMo, Telecel/Vodafone Cash, AirtelTigo Money) & Paystack Module (0B Disk) */
 (function () {
   function escHtml(s) {
@@ -12,11 +12,11 @@
     } catch (e) {}
     return {
       accountName: "Zormelo Godwin",
-      mtnNum: "024 000 0070",
-      telecelNum: "020 000 0070",
-      atNum: "027 000 0070",
+      mtnNum: "",
+      telecelNum: "",
+      atNum: "",
       payLink: "",
-      waPhone: "+233 24 000 0070"
+      waPhone: ""
     };
   }
 
