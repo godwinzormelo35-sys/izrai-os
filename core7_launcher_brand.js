@@ -94,3 +94,123 @@
   }
   setTimeout(init, 600);
 })();
+
+/* c7-iso-global-panel-v2 */
+(function () {
+  var ALPHA2 = (
+    "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ " +
+    "CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR " +
+    "GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP " +
+    "KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ " +
+    "NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW " +
+    "SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ " +
+    "UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW"
+  ).split(" ");
+
+  var CURRENCY_BY_COUNTRY = {
+    GH: "GHS", NG: "NGN", KE: "KES", ZA: "ZAR", EG: "EGP", MA: "MAD",
+    US: "USD", CA: "CAD", MX: "MXN", BR: "BRL", AR: "ARS",
+    GB: "GBP", DE: "EUR", FR: "EUR", IT: "EUR", ES: "EUR", NL: "EUR", IE: "EUR", PT: "EUR",
+    CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN",
+    AE: "AED", SA: "SAR", IN: "INR", CN: "CNY", JP: "JPY", KR: "KRW", SG: "SGD", AU: "AUD", NZ: "NZD"
+  };
+
+  var CODATA = [
+    ["c", "299 792 458 m s^-1"],
+    ["h", "6.626 070 15e-34 J Hz^-1"],
+    ["e", "1.602 176 634e-19 C"],
+    ["k", "1.380 649e-23 J K^-1"],
+    ["NA", "6.022 140 76e23 mol^-1"],
+    ["dvCs", "9 192 631 770 Hz"],
+    ["Kcd", "683 lm W^-1"]
+  ];
+
+  function detectCountry() {
+    try {
+      var saved = localStorage.getItem("c7_iso_country");
+      if (saved && ALPHA2.indexOf(saved) >= 0) return saved;
+      var parts = String(navigator.language || "en-GH").split("-");
+      if (parts.length > 1) {
+        var cc = parts[1].toUpperCase();
+        if (ALPHA2.indexOf(cc) >= 0) return cc;
+      }
+    } catch (e) {}
+    return "GH";
+  }
+
+  function attachGlobalIso() {
+    var card = document.getElementById("c7HomepageAccessCard");
+    if (!card || document.getElementById("c7IsoCodataBox")) return;
+
+    var regionNames = null;
+    try {
+      if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+        regionNames = new Intl.DisplayNames([navigator.language || "en"], { type: "region" });
+      }
+    } catch (e) {}
+
+    var current = detectCountry();
+    var opts = ALPHA2.map(function (cc) {
+      var label = cc;
+      try {
+        if (regionNames) label = cc + " — " + (regionNames.of(cc) || cc);
+      } catch (e) {}
+      return '<option value="' + cc + '"' + (cc === current ? " selected" : "") + ">" + label + "</option>";
+    }).join("");
+
+    var lang = String(navigator.language || "en").slice(0, 8);
+    var tz = "UTC";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch (e) {}
+
+    var rows = CODATA.map(function (c) {
+      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid #0f223d;">' +
+        '<span style="color:#38bdf8;font-weight:700;">' + c[0] + "</span>" +
+        "<span>" + c[1] + "</span></div>";
+    }).join("");
+
+    var box = document.createElement("div");
+    box.id = "c7IsoCodataBox";
+    box.style.cssText =
+      "margin-top:10px;padding:10px;border-radius:10px;background:#071120;" +
+      "border:1px solid #1e3a5f;font-family:ui-monospace,monospace;color:#cbd5e1;font-size:11px;box-sizing:border-box;";
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">' +
+      '<strong id="c7IsoSummary" style="color:#34d399;"></strong>' +
+      '<select id="c7IsoCountry" aria-label="ISO 3166-1 country" style="max-width:100%;background:#0d1f3a;color:#f8fafc;border:1px solid #335584;border-radius:6px;padding:4px 6px;font-size:11px;">' +
+      opts + "</select></div>" +
+      '<div id="c7IsoClock" style="color:#94a3b8;font-size:10px;margin-bottom:6px;"></div>' +
+      '<div style="color:#94a3b8;font-size:10px;margin-bottom:3px;">CODATA 2022 SI DEFINING CONSTANTS</div>' +
+      rows;
+
+    card.appendChild(box);
+
+    var sel = box.querySelector("#c7IsoCountry");
+    var sum = box.querySelector("#c7IsoSummary");
+    var clk = box.querySelector("#c7IsoClock");
+
+    function updateMeta() {
+      var cc = sel.value || "GH";
+      var cur = CURRENCY_BY_COUNTRY[cc] || "USD";
+      sum.textContent = "ISO 3166-1: " + cc + " • " + cur + " • " + lang;
+      try { localStorage.setItem("c7_iso_country", cc); } catch (e) {}
+    }
+
+    function updateClock() {
+      clk.textContent = "ISO 8601: " + new Date().toISOString().slice(0, 19) + "Z • " + tz;
+    }
+
+    sel.addEventListener("change", updateMeta);
+    updateMeta();
+    updateClock();
+    setInterval(updateClock, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(attachGlobalIso, 150); });
+  } else {
+    setTimeout(attachGlobalIso, 150);
+  }
+  setTimeout(attachGlobalIso, 800);
+})();
