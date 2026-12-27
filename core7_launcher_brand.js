@@ -742,3 +742,38 @@
   setTimeout(stretchZai, 1000);
   setTimeout(stretchZai, 1800);
 })();
+
+/* c7-slim-top-strip-v1 */
+(function () {
+  function applySlimTop() {
+    var old = document.getElementById("c7SlimTopCss");
+    if (old) old.remove();
+    var st = document.createElement("style");
+    st.id = "c7SlimTopCss";
+    st.textContent =
+      "#c7HomepageAccessCard{width:calc(100% - 12px) !important;max-width:680px !important;margin:4px auto !important;padding:6px 8px !important;border-radius:10px !important;}" +
+      "#c7HomepageAccessCard img{width:24px !important;height:24px !important;border-radius:6px !important;}" +
+      "#c7HomepageAccessCard .c7-ha-title{font-size:11px !important;line-height:1.1 !important;}" +
+      "#c7HomepageAccessCard .c7-ha-sub{display:none !important;}" +
+      "#c7HomepageAccessCard .c7-home-grid{display:flex !important;flex-wrap:wrap !important;gap:4px !important;margin-top:5px !important;}" +
+      "#c7HomepageAccessCard a,#c7HomepageAccessCard button{width:auto !important;flex:0 1 auto !important;min-height:26px !important;padding:4px 8px !important;font-size:10px !important;border-radius:7px !important;line-height:1.1 !important;}" +
+      "#c7ToggleMore{margin-top:4px !important;display:inline-flex !important;}" +
+      "#c7DrawerBar{flex-direction:row !important;flex-wrap:wrap !important;gap:4px !important;margin-top:4px !important;}" +
+      "#c7DrawerBar > div{flex:1 1 48% !important;min-width:0 !important;}" +
+      ".c7-drawer-btn{padding:4px 7px !important;font-size:10px !important;border-radius:7px !important;}";
+    document.head.appendChild(st);
+
+    var card = document.getElementById("c7HomepageAccessCard");
+    if (card && document.body.firstChild !== card) {
+      document.body.insertBefore(card, document.body.firstChild);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(applySlimTop, 250); });
+  } else {
+    setTimeout(applySlimTop, 250);
+  }
+  setTimeout(applySlimTop, 1000);
+  setTimeout(applySlimTop, 1800);
+})();
