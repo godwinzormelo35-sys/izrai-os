@@ -1712,8 +1712,8 @@ async function runOmniSearch(){
       const outObj = {
         format: 'ZorMeLo-AES256-Snapshot',
         iso: new Date().toISOString(),
-        iv: btoa(String.fromCharCode.apply(null, iv)),
-        data: btoa(String.fromCharCode.apply(null, new Uint8Array(cipher)))
+        iv: (function(b){var u=new Uint8Array(b),r="";for(var i=0;i<u.length;i++)r+=String.fromCharCode(u[i]);return btoa(r);})(iv),
+        data: (function(b){var u=new Uint8Array(b),r="";for(var i=0;i<u.length;i++)r+=String.fromCharCode(u[i]);return btoa(r);})(cipher)
       };
       const blob = new Blob([JSON.stringify(outObj, null, 2)], { type:'application/json' });
       const a = document.createElement('a');
