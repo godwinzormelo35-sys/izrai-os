@@ -3554,3 +3554,10 @@ async function runOmniSearch(){
 
 window.renderSoftwords=window.renderSoftwords||function(){var s=document.getElementById("activeScreen");if(s){s.classList.add("active");s.style.display="block";}};
 window.openSoftwordsOnly = window.openSoftwordsOnly || function(){};
+
+/* __c7DynamicsExported */
+try {
+  if (typeof computeFlux === "function" && typeof window !== "undefined") window.computeFlux = computeFlux;
+  if (typeof dOmegaDt !== "undefined" && typeof window !== "undefined") window.dOmegaDt = dOmegaDt;
+  if (typeof dV2dt !== "undefined" && typeof window !== "undefined") window.dV2dt = dV2dt;
+} catch (e) {}
