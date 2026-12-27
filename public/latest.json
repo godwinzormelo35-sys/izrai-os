@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-27T07:50:36.634Z",
+  "fetchedAt": "2026-12-27T14:53:28.975Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,108 +9,144 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T07:50:36.634Z",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
       "data": {
-        "count": 7,
+        "count": 11,
         "events": [
           {
-            "id": "aka2026zpnfqm",
-            "mag": 1.7,
-            "place": "22 km NNW of Larsen Bay, Alaska",
-            "depthKm": 37.8,
-            "time": 1798357215383,
-            "latencySec": 621,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpnfqm"
+            "id": "ci41381127",
+            "mag": 1.64,
+            "place": "6 km WSW of Manhattan Beach, CA",
+            "depthKm": 13.08,
+            "time": 1798383008530,
+            "latencySec": 200,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381127"
           },
           {
-            "id": "aka2026zpnbpl",
+            "id": "ci41381119",
+            "mag": 1.34,
+            "place": "23 km N of Ridgecrest, CA",
+            "depthKm": 7.19,
+            "time": 1798381932180,
+            "latencySec": 1277,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381119"
+          },
+          {
+            "id": "pr71542308",
+            "mag": 2.17,
+            "place": "0 km NNW of Guánica, Puerto Rico",
+            "depthKm": 13.77,
+            "time": 1798381622400,
+            "latencySec": 1587,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542308"
+          },
+          {
+            "id": "pr71542303",
+            "mag": 1.86,
+            "place": "1 km WSW of Guánica, Puerto Rico",
+            "depthKm": 13.89,
+            "time": 1798381501610,
+            "latencySec": 1707,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542303"
+          },
+          {
+            "id": "aka2026zqaqtx",
             "mag": 1.3,
-            "place": "109 km SSW of McCarthy, Alaska",
-            "depthKm": 19.2,
-            "time": 1798356935108,
-            "latencySec": 902,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpnbpl"
+            "place": "28 km WSW of Susitna, Alaska",
+            "depthKm": 64.5,
+            "time": 1798381373080,
+            "latencySec": 1836,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqaqtx"
           },
           {
-            "id": "aka2026zpmubd",
-            "mag": 2.2,
-            "place": "13 km S of Susitna North, Alaska",
-            "depthKm": 50.2,
-            "time": 1798356419485,
-            "latencySec": 1417,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpmubd"
-          },
-          {
-            "id": "aka2026zpmqcc",
-            "mag": 1,
-            "place": "80 km W of Salamatof, Alaska",
+            "id": "aka2026zqanli",
+            "mag": 0.5,
+            "place": "59 km ENE of Pedro Bay, Alaska",
             "depthKm": 5,
-            "time": 1798356137251,
-            "latencySec": 1699,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpmqcc"
+            "time": 1798381142709,
+            "latencySec": 2066,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqanli"
           },
           {
-            "id": "aka2026zplzbd",
-            "mag": 1.5,
-            "place": "2 km SE of Big Lake, Alaska",
-            "depthKm": 48.1,
-            "time": 1798354958850,
-            "latencySec": 2878,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zplzbd"
+            "id": "nc75484731",
+            "mag": 0.72,
+            "place": "3 km NNW of The Geysers, CA",
+            "depthKm": 1.27999997138977,
+            "time": 1798381091700,
+            "latencySec": 2117,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484731"
           },
           {
-            "id": "nn00928610",
-            "mag": 1.81,
-            "place": "12 km SSW of Nixon, Nevada",
-            "depthKm": 10.0889,
-            "time": 1798354713636,
-            "latencySec": 3123,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928610"
+            "id": "ci41381111",
+            "mag": 0.64,
+            "place": "9 km N of Banning, CA",
+            "depthKm": 9.46,
+            "time": 1798380552900,
+            "latencySec": 2656,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381111"
           },
           {
-            "id": "nc75484611",
-            "mag": 0.76,
-            "place": "8 km WNW of Cobb, CA",
-            "depthKm": 1.87999999523163,
-            "time": 1798354321260,
-            "latencySec": 3515,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484611"
+            "id": "ci41381103",
+            "mag": 1.17,
+            "place": "9 km WNW of Anza, CA",
+            "depthKm": 11.73,
+            "time": 1798380308620,
+            "latencySec": 2900,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381103"
+          },
+          {
+            "id": "aka2026zqaalo",
+            "mag": 0.9,
+            "place": "29 km SE of Chickaloon, Alaska",
+            "depthKm": 12.3,
+            "time": 1798380244438,
+            "latencySec": 2965,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqaalo"
+          },
+          {
+            "id": "nc75484726",
+            "mag": 2.11,
+            "place": "3 km ENE of San Ramon, CA",
+            "depthKm": 7.61999988555908,
+            "time": 1798379931630,
+            "latencySec": 3277,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484726"
           }
         ]
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T07:50:36.634Z",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
       "data": {
         "current": {
-          "time": "2026-12-27T07:45",
+          "time": "2026-12-27T14:45",
           "interval": 900,
-          "temperature_2m": 27.8,
-          "relative_humidity_2m": 85,
-          "surface_pressure": 1004.7
+          "temperature_2m": 29.9,
+          "relative_humidity_2m": 71,
+          "surface_pressure": 1002.6
         },
         "derived": {
-          "esHpa": 37.37,
-          "tvK": 304.59,
-          "rhoDry": 1.163,
-          "rhoMoist": 1.1491,
-          "diffPct": 1.2
+          "esHpa": 42.21,
+          "tvK": 306.52,
+          "rhoDry": 1.1525,
+          "rhoMoist": 1.1395,
+          "diffPct": 1.13
         }
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T07:50:36.634Z",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
       "data": {
-        "kp": 2,
+        "kp": 0,
         "gScale": "G0",
-        "timeTag": "2026-12-27T07:48:00"
+        "timeTag": "2026-12-27T14:50:00"
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T07:50:36.634Z",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
       "data": {
         "events": [
           {
