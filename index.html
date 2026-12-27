@@ -11,7 +11,7 @@
   if (localStorage.getItem("core7_sw_ver") !== VER) {
     localStorage.setItem("core7_sw_ver", VER);
     if ("caches" in window) {
-      caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });
+      caches.keys().then(function(ks){ ks.forEach(function(k){ if (k.indexOf(VER) === -1) caches.delete(k); }); });
     }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(regs){
@@ -32,7 +32,7 @@
       navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
     }
     if ("caches" in window) {
-      caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => location.reload());
+      caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf(BUILD_ID) === -1).map(k => caches.delete(k)))).then(() => location.reload());
     }
   }
 })();
