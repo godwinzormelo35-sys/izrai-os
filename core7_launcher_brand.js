@@ -713,19 +713,32 @@
 (function () {
   function stretchZai() {
     document.querySelectorAll("div, section, button, a").forEach(function (el) {
-      if (el.closest("#c7HomepageAccessCard")) return;
-      var t = (el.innerText || "").trim();
-      if (t.indexOf("ZAi UNIVERSAL") === 0 && t.indexOf("24 Pillars") >= 0 && t.length < 120) {
+      if (el.closest("#c7HomepageAccessCard") || el === document.body) return;
+      var t = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if (t.indexOf("ZAi UNIVERSAL") >= 0 && t.indexOf("24 Pillars") >= 0 && t.length < 140) {
+        el.style.setProperty("display", "flex", "important");
+        el.style.setProperty("flex-direction", "column", "important");
+        el.style.setProperty("align-items", "center", "important");
+        el.style.setProperty("text-align", "center", "important");
         el.style.setProperty("grid-column", "1 / -1", "important");
         el.style.setProperty("width", "100%", "important");
         el.style.setProperty("max-width", "100%", "important");
+        el.style.setProperty("box-sizing", "border-box", "important");
+        var p = el.parentElement;
+        if (p && p !== document.body && (p.innerText || "").length < 220) {
+          p.style.setProperty("display", "block", "important");
+          p.style.setProperty("width", "calc(100% - 16px)", "important");
+          p.style.setProperty("max-width", "680px", "important");
+          p.style.setProperty("margin", "8px auto", "important");
+        }
       }
     });
   }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setTimeout(stretchZai, 350); });
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(stretchZai, 300); });
   } else {
-    setTimeout(stretchZai, 350);
+    setTimeout(stretchZai, 300);
   }
-  setTimeout(stretchZai, 1200);
+  setTimeout(stretchZai, 1000);
+  setTimeout(stretchZai, 1800);
 })();
