@@ -851,6 +851,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   });
 })();
 </script>
+<script>if("caches" in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("core7-shell-")===0)caches.delete(k);});});}</script>
 </head>
 <body>
   <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
