@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-26T22:25:52.677Z",
+  "fetchedAt": "2026-12-27T01:46:33.008Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,136 +9,108 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-26T22:25:52.677Z",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
-        "count": 10,
+        "count": 7,
         "events": [
           {
-            "id": "aka2026zoumtr",
-            "mag": 1.6,
-            "place": "103 km S of McCarthy, Alaska",
-            "depthKm": 2.2,
-            "time": 1798323523303,
-            "latencySec": 429,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zoumtr"
+            "id": "aka2026zpbfav",
+            "mag": 1.8,
+            "place": "60 km N of Karluk, Alaska",
+            "depthKm": 85.7,
+            "time": 1798335579822,
+            "latencySec": 413,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpbfav"
           },
           {
-            "id": "aka2026zouepv",
-            "mag": 0.9,
-            "place": "55 km SSW of Skwentna, Alaska",
-            "depthKm": 16.5,
-            "time": 1798322958188,
-            "latencySec": 994,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zouepv"
-          },
-          {
-            "id": "aka2026zouawm",
-            "mag": 2.1,
-            "place": "66 km ESE of Ugashik, Alaska",
-            "depthKm": 83.3,
-            "time": 1798322723886,
-            "latencySec": 1229,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zouawm"
-          },
-          {
-            "id": "pr71542263",
-            "mag": 2.8,
-            "place": "43 km W of Pole Ojea, Puerto Rico",
-            "depthKm": 17.19,
-            "time": 1798322715180,
-            "latencySec": 1237,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542263"
-          },
-          {
-            "id": "aka2026zoubbi",
-            "mag": 1.9,
-            "place": "0 km ESE of Skwentna, Alaska",
-            "depthKm": 80.2,
-            "time": 1798322711588,
-            "latencySec": 1241,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zoubbi"
-          },
-          {
-            "id": "aka2026zotxhb",
-            "mag": 1.7,
-            "place": "10 km WSW of Skwentna, Alaska",
-            "depthKm": 84.9,
-            "time": 1798322488911,
-            "latencySec": 1464,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zotxhb"
-          },
-          {
-            "id": "aka2026zotpbi",
-            "mag": 0.6,
-            "place": "69 km WNW of Tyonek, Alaska",
-            "depthKm": 1.6,
-            "time": 1798321881612,
-            "latencySec": 2071,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zotpbi"
-          },
-          {
-            "id": "aka2026zotdnn",
-            "mag": 0.9,
-            "place": "86 km NNW of Karluk, Alaska",
+            "id": "aka2026zpbcdo",
+            "mag": 1.1,
+            "place": "52 km NW of Tatitlek, Alaska",
             "depthKm": 5,
-            "time": 1798321083696,
-            "latencySec": 2869,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zotdnn"
+            "time": 1798335381387,
+            "latencySec": 612,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpbcdo"
           },
           {
-            "id": "us7000u8pv",
-            "mag": 5.3,
-            "place": "South Sandwich Islands region",
-            "depthKm": 116.606,
-            "time": 1798320560884,
-            "latencySec": 3392,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8pv"
+            "id": "nc75484491",
+            "mag": 1.89,
+            "place": "3 km ENE of San Ramon, CA",
+            "depthKm": 8.5600004196167,
+            "time": 1798335358950,
+            "latencySec": 634,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484491"
           },
           {
-            "id": "aka2026zosvrk",
-            "mag": 2.5,
-            "place": "90 km W of Akhiok, Alaska",
-            "depthKm": 0.2,
-            "time": 1798320542098,
-            "latencySec": 3411,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zosvrk"
+            "id": "aka2026zpahup",
+            "mag": 1.4,
+            "place": "19 km NW of Four Mile Road, Alaska",
+            "depthKm": 16.3,
+            "time": 1798333975623,
+            "latencySec": 2017,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpahup"
+          },
+          {
+            "id": "aka2026zpafhq",
+            "mag": 1.9,
+            "place": "1 km E of Big Lake, Alaska",
+            "depthKm": 30.9,
+            "time": 1798333804626,
+            "latencySec": 2188,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpafhq"
+          },
+          {
+            "id": "ci41380911",
+            "mag": 1.36,
+            "place": "26 km ENE of Pine Valley, CA",
+            "depthKm": 8.99,
+            "time": 1798333254750,
+            "latencySec": 2738,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41380911"
+          },
+          {
+            "id": "ci41380903",
+            "mag": 0.83,
+            "place": "9 km WNW of Anza, CA",
+            "depthKm": 11.72,
+            "time": 1798332937540,
+            "latencySec": 3055,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41380903"
           }
         ]
       }
     },
     "openMeteo": {
-      "status": "stale",
-      "fetchedAt": "2026-12-26T18:38:31.922Z",
+      "status": "ok",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
         "current": {
-          "time": "2026-12-26T18:30",
+          "time": "2026-12-27T01:45",
           "interval": 900,
-          "temperature_2m": 28.2,
-          "relative_humidity_2m": 83,
-          "surface_pressure": 1003.9
+          "temperature_2m": 27.9,
+          "relative_humidity_2m": 85,
+          "surface_pressure": 1003.6
         },
         "derived": {
-          "esHpa": 38.25,
-          "tvK": 305,
-          "rhoDry": 1.1605,
-          "rhoMoist": 1.1466,
+          "esHpa": 37.59,
+          "tvK": 304.72,
+          "rhoDry": 1.1613,
+          "rhoMoist": 1.1473,
           "diffPct": 1.2
         }
-      },
-      "lastError": "HTTP 429 for https://api.open-meteo.com/v1/forecast?latitude=5.6037&longitude=-0.187&current=temperature_2m,relative_humidity_2m,surface_pressure"
+      }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-26T22:25:52.677Z",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
-        "kp": 2,
+        "kp": 1,
         "gScale": "G0",
-        "timeTag": "2026-12-26T22:19:00"
+        "timeTag": "2026-12-27T01:40:00"
       }
     },
     "eonet": {
-      "status": "stale",
-      "fetchedAt": "2026-12-26T18:38:31.922Z",
+      "status": "ok",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
         "events": [
           {
@@ -232,12 +204,11 @@
             "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27295"
           }
         ]
-      },
-      "lastError": "fetch failed"
+      }
     },
     "crossref": {
-      "status": "cached",
-      "fetchedAt": "2026-12-26T00:53:24.583Z",
+      "status": "ok",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
         "works": [
           {
