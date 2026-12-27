@@ -3,8 +3,8 @@
   window.__c7ZaiTripleLoaded = true;
 
   var CACHE_KEY = "c7_zai_cache_v1";
-  var DEFAULT_EP = "https://workers.dev";
-  var WIKI_REST = "https://wikipedia.org";
+  var DEFAULT_EP = "https://zai-universal-proxya84b.godwinzormelo35.workers.dev";
+  var WIKI_REST = "https://en.wikipedia.org/api/rest_v1/page/summary/";
 
   function readCache(k) {
     try {
