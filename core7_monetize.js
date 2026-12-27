@@ -13,8 +13,8 @@
     } catch (e) {}
     return {
       accountName: "Zormelo Godwin",
-      mtnNum: "",
-      telecelNum: "",
+      mtnNum: "0543795845",
+      telecelNum: "0209879135",
       atNum: "",
       payLink: "",
       waPhone: ""
