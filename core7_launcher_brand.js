@@ -25,7 +25,7 @@
     card.id = "c7HomepageAccessCard";
     card.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">' +
-      '<img src="./assets/zormelocore7_os_logo.png" alt="ZorMeLoCoRe7.OS" ' +
+      '<img src="./assets/zormelocore7_os_logo.jpg" alt="ZorMeLoCoRe7.OS" ' +
       'style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #f59e0b;flex-shrink:0;" />' +
       '<div>' +
       '<div class="c7-ha-title">ZorMeLoCoRe7.OS — Homepage Access</div>' +
