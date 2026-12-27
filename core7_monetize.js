@@ -1,4 +1,4 @@
-(function(){try{if(localStorage.getItem("core7_biz_ver")!=="4"){localStorage.removeItem("core7_biz_config");localStorage.setItem("core7_biz_ver","4");}}catch(e){}})();
+(function(){try{if(localStorage.getItem("core7_biz_ver")!=="6"){localStorage.removeItem("core7_biz_config");localStorage.setItem("core7_biz_ver","6");}}catch(e){}})();
 (function(){try{var k="core7_biz_config",raw=localStorage.getItem(k);if(!raw)return;var d=JSON.parse(raw),chg=false;Object.keys(d).forEach(function(f){var v=String(d[f]||"").trim();if(v==="Zormelo Godwin"){d[f]="Zormelo Godwin";chg=true;}else if(v===""||v===""||v===""||v===""||v===""){d[f]="";chg=true;}});if(chg)localStorage.setItem(k,JSON.stringify(d));}catch(e){}})();
 /* Core7.OS Direct Ghana Mobile Money (MTN MoMo, Telecel/Vodafone Cash, AirtelTigo Money) & Paystack Module (0B Disk) */
 (function () {
