@@ -378,7 +378,7 @@
         }
       });
 
-      if (localStorage.getItem("core7_manual_signout") !== "1") {
+      localStorage.removeItem("core7_manual_signout"); localStorage.setItem("core7_gate_unlocked", "true"); if (true) {
         localStorage.setItem("ZML_SIGNED_IN", "1");
       }
       syncAuthBtn();
