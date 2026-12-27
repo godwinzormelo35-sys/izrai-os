@@ -1,3 +1,4 @@
+// cache-bust: 1798407123
 /* Core7 cache flush: 20261225T194435Z */
 self.addEventListener("install", function () {
   self.skipWaiting();
