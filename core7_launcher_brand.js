@@ -945,3 +945,83 @@
     "button,a{border-radius:10px !important;box-sizing:border-box !important;}";
   (document.head || document.documentElement).appendChild(st);
 })();
+
+/* c7-one-line-all-actions-v1 */
+(function () {
+  var TARGETS = [
+    { key: "sign in / sign up", label: "Auth" },
+    { key: "vault", label: "Vault" },
+    { key: "sign in", label: "Sign In" },
+    { key: "sign out", label: "Sign Out" },
+    { key: "install", label: "Install" },
+    { key: "universal mass spectrometer", label: "ZUMS Card" },
+    { key: "zai universal", label: "ZAi Card" },
+    { key: "poster", label: "Poster" },
+    { key: "momo / pro", label: "MoMo" },
+    { key: "free install", label: "Free App" }
+  ];
+
+  function collapseAllToOneLine() {
+    var grid = document.querySelector("#c7HomepageAccessCard .c7-home-grid");
+    if (!grid) return;
+
+    var st = document.getElementById("c7OneLineAllCss") || document.createElement("style");
+    st.id = "c7OneLineAllCss";
+    st.textContent =
+      "#c7HomepageAccessCard .c7-home-grid{display:inline-flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;gap:4px !important;white-space:nowrap !important;}" +
+      "#c7HomepageAccessCard .c7-home-grid > button.c7-mini-proxy{flex:0 0 auto !important;width:auto !important;min-height:24px !important;padding:3px 7px !important;font-size:10px !important;font-weight:700 !important;border-radius:6px !important;border:1px solid #2b4c7e !important;background:#0c213d !important;color:#e2e8f0 !important;white-space:nowrap !important;cursor:pointer !important;margin:0 !important;}" +
+      ".c7-collapsed-origin{display:none !important;}";
+    (document.head || document.documentElement).appendChild(st);
+
+    var found = {};
+    document.querySelectorAll("button, a, div, section").forEach(function (el) {
+      if (el.closest("#c7HomepageAccessCard") || el.closest("#c7ThermalBox") || el === document.body) return;
+      if (el.children.length > 5) return;
+      var t = (el.innerText || "").replace(/^[^A-Za-z0-9]+/, "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (!t || t.length > 220) return;
+
+      for (var i = 0; i < TARGETS.length; i++) {
+        var spec = TARGETS[i];
+        if (found[spec.key]) continue;
+        var exact = (spec.key.length <= 18 && t === spec.key);
+        var cardHit = (spec.key.length > 12 && t.indexOf(spec.key) >= 0);
+        if (exact || cardHit) {
+          found[spec.key] = el;
+          break;
+        }
+      }
+    });
+
+    TARGETS.forEach(function (spec) {
+      var origin = found[spec.key];
+      if (!origin) return;
+      var proxyId = "c7Proxy_" + spec.label.replace(/[^A-Za-z0-9]/g, "");
+      if (!document.getElementById(proxyId)) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.id = proxyId;
+        b.className = "c7-mini-proxy";
+        b.textContent = spec.label;
+        b.addEventListener("click", function () {
+          var clickTarget = origin.matches("button, a, [role='button']")
+            ? origin
+            : (origin.querySelector("button, a, [role='button']") || origin);
+          clickTarget.click();
+        });
+        grid.appendChild(b);
+      }
+      origin.classList.add("c7-collapsed-origin");
+    });
+
+    document.querySelectorAll("div, section").forEach(function (el) {
+      if (el.closest("#c7HomepageAccessCard") || el.closest("#c7ThermalBox") || el === document.body) return;
+      var t = (el.innerText || "").trim();
+      if (t.indexOf("ZorMeLo CoRe7 Sovereign Cloud") >= 0 && t.length < 180) {
+        el.classList.add("c7-collapsed-origin");
+      }
+    });
+  }
+
+  window.addEventListener("load", function () { setTimeout(collapseAllToOneLine, 450); });
+  setTimeout(collapseAllToOneLine, 1200);
+})();
