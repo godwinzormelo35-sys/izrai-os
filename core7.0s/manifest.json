@@ -1,0 +1,25 @@
+{
+  "name": "ZorMeLoCoRe7.OS",
+  "short_name": "ZorMeLoCoRe7.OS",
+  "description": "Zero-Disk 7-Core Sovereign Browser OS (0B Local Disk)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b111e",
+  "theme_color": "#0b111e",
+  "icons": [
+    {
+      "src": "./assets/zormelocore7_os_logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/zormelocore7_os_logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
