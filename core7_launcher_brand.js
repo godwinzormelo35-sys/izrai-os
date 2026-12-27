@@ -487,3 +487,78 @@
   setTimeout(fixAuthOverflow, 500);
   setTimeout(fixAuthOverflow, 1400);
 })();
+
+/* c7-repackage-home-v1 */
+(function () {
+  function injectRepackCss() {
+    var prev = document.getElementById("c7RepackHomeCss");
+    if (prev) prev.remove();
+    var st = document.createElement("style");
+    st.id = "c7RepackHomeCss";
+    st.textContent =
+      "html,body{width:100% !important;max-width:100vw !important;overflow-x:hidden !important;margin:0 !important;padding:0 !important;box-sizing:border-box !important;}" +
+      "*,*::before,*::after{box-sizing:border-box !important;}" +
+      "body > div,body > section,body > main,body > header{max-width:100% !important;min-width:0 !important;}" +
+      ".c7-repack-stack{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;width:calc(100% - 16px) !important;max-width:680px !important;margin:8px auto !important;padding:12px !important;overflow:hidden !important;}" +
+      ".c7-repack-auth-grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important;width:100% !important;margin:0 !important;padding:0 !important;}" +
+      ".c7-repack-auth-grid button{width:100% !important;min-width:0 !important;padding:9px 4px !important;font-size:11px !important;font-weight:700 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;margin:0 !important;}" +
+      ".c7-repack-card{width:calc(100% - 16px) !important;max-width:680px !important;margin:8px auto !important;padding:12px !important;height:auto !important;min-height:0 !important;max-height:none !important;overflow:hidden !important;word-break:break-word !important;}";
+    document.head.appendChild(st);
+  }
+
+  function repackLauncher() {
+    injectRepackCss();
+
+    var signInBtn = null;
+    var signOutBtn = null;
+    var vaultBtn = null;
+    document.querySelectorAll("button").forEach(function (b) {
+      var t = (b.innerText || "").trim();
+      if (!signInBtn && t.indexOf("Sign In") >= 0) signInBtn = b;
+      else if (!signOutBtn && t.indexOf("Sign Out") >= 0) signOutBtn = b;
+      else if (!vaultBtn && (t.indexOf("Vault") >= 0 || t === "Va" || t === "Vau")) vaultBtn = b;
+    });
+
+    if (signInBtn && signOutBtn) {
+      var btnRow = signInBtn.parentElement;
+      if (btnRow) {
+        btnRow.classList.add("c7-repack-auth-grid");
+        if (vaultBtn && vaultBtn.parentElement !== btnRow) {
+          btnRow.appendChild(vaultBtn);
+        }
+        var outerCard = btnRow.parentElement;
+        if (outerCard && outerCard !== document.body) {
+          outerCard.classList.add("c7-repack-stack");
+        }
+      }
+    }
+
+    document.querySelectorAll("div, section").forEach(function (el) {
+      if (el === document.body || el === document.documentElement) return;
+      if (el.id === "c7HomepageAccessCard" || el.id === "c7ThermalBox") return;
+      var t = (el.innerText || "").trim();
+      if (
+        (t.indexOf("Sovereign Cloud") >= 0 && t.length < 220) ||
+        (t.indexOf("Universal Mass Spectrometer") >= 0 && t.length < 260)
+      ) {
+        el.classList.add("c7-repack-card");
+      }
+    });
+
+    var homeCard = document.getElementById("c7HomepageAccessCard");
+    var thermalCard = document.getElementById("c7ThermalBox");
+    if (homeCard && thermalCard && homeCard.parentElement === document.body && thermalCard.parentElement === document.body) {
+      if (homeCard.compareDocumentPosition(thermalCard) & Node.DOCUMENT_POSITION_PRECEDING) {
+        document.body.insertBefore(homeCard, thermalCard);
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(repackLauncher, 200); });
+  } else {
+    setTimeout(repackLauncher, 200);
+  }
+  setTimeout(repackLauncher, 900);
+  setTimeout(repackLauncher, 1600);
+})();
