@@ -403,7 +403,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 (function(){
   try {
     const h = (window.location && window.location.hostname) || '';
-    const allowed = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io') || h.includes('izrai');
+    const allowed = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io') || h.includes('core7');
     const isBot = Boolean(navigator.webdriver) || /HeadlessChrome|PhantomJS|SlimerJS|HTTrack|wget|curl|python-requests|Scrapy/i.test(navigator.userAgent || '');
     if(!allowed || isBot){
       document.documentElement.innerHTML = '';
@@ -1238,7 +1238,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   },
   talk: {
     title:'🎬 StreamTalk',
-    html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by IZRAi-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div>'
+    html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by core7-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div>'
   },
   direct: {
     title:'💬 ZorMeLo Direct',
@@ -6384,7 +6384,7 @@ async function runOmniSearch(){
 </script>
 
 <script>
-window.izraiWorldHub = {
+window.core7WorldHub = {
   activeChannel: 'ALL',
   attachedWebP: '',
   channels: [
@@ -6411,7 +6411,7 @@ window.izraiWorldHub = {
     let tabs = '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:7px;">';
     this.channels.forEach(ch => {
       const active = ch === this.activeChannel;
-      tabs += '<button type="button" data-wch="' + ch + '" onclick="window.izraiWorldHub.setChannel(this.getAttribute(\'data-wch\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (active ? '#065f46' : '#0f172a') + ';border:1px solid ' + (active ? '#10b981' : '#334155') + ';color:' + (active ? '#ecfdf5' : '#94a3b8') + ';">' + ch + '</button>';
+      tabs += '<button type="button" data-wch="' + ch + '" onclick="window.core7WorldHub.setChannel(this.getAttribute(\'data-wch\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (active ? '#065f46' : '#0f172a') + ';border:1px solid ' + (active ? '#10b981' : '#334155') + ';color:' + (active ? '#ecfdf5' : '#94a3b8') + ';">' + ch + '</button>';
     });
     tabs += '</div>';
 
@@ -6429,7 +6429,7 @@ window.izraiWorldHub = {
       + '<option value="PROMOTED AD">📣 Cheap Promoted Ad (ISO 4217)</option>'
       + '</select>'
       + '<input id="worldPriceIn" type="text" placeholder="ISO 4217 Price / School Tag (opt)" style="flex:1;min-width:120px;background:#060a12;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;" />'
-      + '<button type="button" onclick="window.izraiWorldHub.snapFromK10()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;">📷 K=10 Snap</button>'
+      + '<button type="button" onclick="window.core7WorldHub.snapFromK10()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;">📷 K=10 Snap</button>'
       + '</div>'
       + '<div id="worldSnapBadge" style="display:none;margin-top:6px;font-size:10.5px;color:#34d399;">✅ WebP 10× Optical Frame Attached (0B Disk)</div>';
 
@@ -6451,8 +6451,8 @@ window.izraiWorldHub = {
   },
 
   snapFromK10(){
-    if(window.izraiOpticalK10){
-      const img = window.izraiOpticalK10.captureWebP10x();
+    if(window.core7OpticalK10){
+      const img = window.core7OpticalK10.captureWebP10x();
       if(img){
         this.attachedWebP = img;
         const b = document.getElementById('worldSnapBadge');
@@ -6493,14 +6493,14 @@ window.izraiWorldHub = {
       + '<div style="margin-top:5px;line-height:1.45;">' + data.text.replace(/</g, '&lt;') + '</div>'
       + imgHtml
       + '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;">'
-      + '<button type="button" onclick="window.izraiWorldHub.toggleP2PThread(this)" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">' + actionLabel + '</button>'
-      + '<button type="button" onclick="window.izraiWorldHub.speakPost(this)" style="background:#0f172a;border:1px solid #334155;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Listen</button>'
+      + '<button type="button" onclick="window.core7WorldHub.toggleP2PThread(this)" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">' + actionLabel + '</button>'
+      + '<button type="button" onclick="window.core7WorldHub.speakPost(this)" style="background:#0f172a;border:1px solid #334155;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Listen</button>'
       + '</div>'
       + '<div class="world-p2p-drawer" style="display:none;margin-top:7px;padding:7px;background:#050811;border:1px solid #1e293b;border-radius:8px;">'
       + '<div class="world-p2p-msgs" style="font-size:11px;color:#cbd5e1;margin-bottom:5px;"></div>'
       + '<div style="display:flex;gap:5px;">'
       + '<input type="text" placeholder="Write P2P reply inside World..." style="flex:1;background:#0b1220;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
-      + '<button type="button" onclick="window.izraiWorldHub.sendEmbeddedReply(this)" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+      + '<button type="button" onclick="window.core7WorldHub.sendEmbeddedReply(this)" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
       + '</div></div>';
 
     if(prepend) feed.prepend(item);
@@ -6511,7 +6511,7 @@ window.izraiWorldHub = {
     const drawer = btn.parentNode.nextElementSibling;
     if(drawer){
       drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
-      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+      if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([1, 2, 4], 25000);
     }
   },
 
@@ -6523,8 +6523,8 @@ window.izraiWorldHub = {
     line.style.cssText = 'padding:4px 6px;margin-bottom:4px;background:#0f172a;border-radius:5px;';
     line.textContent = '• [' + new Date().toISOString().slice(11, 19) + 'Z] ' + inp.value.trim();
     list.appendChild(line);
-    if(window.izraiPreserve) window.izraiPreserve('world_p2p_reply', 'thread', { reply: inp.value.trim() });
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+    if(window.core7Preserve) window.core7Preserve('world_p2p_reply', 'thread', { reply: inp.value.trim() });
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([1, 2, 4], 25000);
     inp.value = '';
   },
 
@@ -6545,7 +6545,7 @@ window.izraiWorldHub = {
 };
 
 window.publishWorldBroadcast = function() {
-  window.izraiWorldHub.init();
+  window.core7WorldHub.init();
   const inp = document.getElementById('worldPostIn');
   const feed = document.getElementById('worldFeedList');
   if (!inp || !feed || !inp.value.trim()) return;
@@ -6565,11 +6565,11 @@ window.publishWorldBroadcast = function() {
     cat: cat,
     meta: meta,
     text: inp.value.trim(),
-    img: window.izraiWorldHub.attachedWebP || '',
+    img: window.core7WorldHub.attachedWebP || '',
     isoTime: new Date().toISOString().slice(11, 19) + ' UTC'
   };
 
-  window.izraiWorldHub.renderPostCard(postObj, true);
+  window.core7WorldHub.renderPostCard(postObj, true);
 
   try {
     const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
@@ -6577,18 +6577,18 @@ window.publishWorldBroadcast = function() {
     localStorage.setItem('zml_world_posts', JSON.stringify(saved.slice(0, 50)));
   } catch(e){}
 
-  if(window.izraiPreserve) window.izraiPreserve('world_broadcast', cat, postObj);
-  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 4], 30000);
+  if(window.core7Preserve) window.core7Preserve('world_broadcast', cat, postObj);
+  if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([1, 4], 30000);
 
   inp.value = '';
   if(metaIn) metaIn.value = '';
-  window.izraiWorldHub.attachedWebP = '';
+  window.core7WorldHub.attachedWebP = '';
   const b = document.getElementById('worldSnapBadge');
   if(b) b.style.display = 'none';
 };
 
-setTimeout(function(){ window.izraiWorldHub.init(); }, 450);
-window.izraiOpticalK10 = {
+setTimeout(function(){ window.core7WorldHub.init(); }, 450);
+window.core7OpticalK10 = {
   K: 10,
   watermark: 0.497,
   stream: null,
@@ -6630,9 +6630,9 @@ window.izraiOpticalK10 = {
       bar.id = 'lensK10Controls';
       bar.style.cssText = 'margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;';
       bar.innerHTML =
-        '<button type="button" onclick="window.izraiOpticalK10.captureWebP10x()" style="flex:1;min-width:110px;background:#065f46;border:1px solid #10b981;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">📸 Snap WebP 10×</button>'
-        + '<button type="button" onclick="window.izraiOpticalK10.flipCamera()" style="flex:1;min-width:95px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">🔄 Flip Lens</button>'
-        + '<button type="button" onclick="window.izraiOpticalK10.stopStream()" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Stop</button>'
+        '<button type="button" onclick="window.core7OpticalK10.captureWebP10x()" style="flex:1;min-width:110px;background:#065f46;border:1px solid #10b981;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">📸 Snap WebP 10×</button>'
+        + '<button type="button" onclick="window.core7OpticalK10.flipCamera()" style="flex:1;min-width:95px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">🔄 Flip Lens</button>'
+        + '<button type="button" onclick="window.core7OpticalK10.stopStream()" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Stop</button>'
         + '<div id="lensK10Telemetry" style="width:100%;font-family:monospace;font-size:10.5px;color:#94a3b8;background:#050811;border:1px solid #1e293b;border-radius:8px;padding:6px 8px;line-height:1.45;">K=10 OPTICAL BUS: STANDBY · ISO 18004 QR READY</div>'
         + '<div id="lensQrReadout" style="width:100%;display:none;font-size:11px;color:#34d399;background:#064e3b;border:1px solid #10b981;border-radius:8px;padding:7px 9px;word-break:break-all;"></div>';
       st.parentNode.insertBefore(bar, st.nextSibling);
@@ -6643,7 +6643,7 @@ window.izraiOpticalK10 = {
     const v = customVideoEl || document.getElementById('lensVideo');
     const st = document.getElementById('lensStatus');
     this.ensureControls(st);
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 30000);
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0, 4], 30000);
 
     try {
       if(this.stream){
@@ -6699,7 +6699,7 @@ window.izraiOpticalK10 = {
               qrBox.style.display = 'block';
               qrBox.innerHTML = '<b>ISO 18004 QR VERIFIED:</b> ' + this.lastQR.replace(/</g, '&lt;');
             }
-            if(window.izraiPreserve) window.izraiPreserve('qr_scan', 'iso18004', { code: this.lastQR });
+            if(window.core7Preserve) window.core7Preserve('qr_scan', 'iso18004', { code: this.lastQR });
             this.speakBlind('ISO 18004 QR code verified: ' + this.lastQR);
             if(navigator.vibrate) navigator.vibrate([60, 40, 60]);
           }
@@ -6709,7 +6709,7 @@ window.izraiOpticalK10 = {
       const tel = document.getElementById('lensK10Telemetry');
       if(tel){
         const net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : '4G';
-        const qVal = window.izraiCacheDeck ? window.izraiCacheDeck.bufferRatio.toFixed(3) : '0.140';
+        const qVal = window.core7CacheDeck ? window.core7CacheDeck.bufferRatio.toFixed(3) : '0.140';
         tel.innerHTML = 'K-TICK: <b style="color:#38bdf8;">' + (tick + 1) + '/10</b> · RES: <b style="color:#10b981;">' + vw + 'x' + vh + '</b> (' + net + ') · LUMA: <b>' + luma + '</b><br/>'
           + 'TORCH: <b style="color:#fbbf24;">' + (this.torchOn ? 'ON' : 'OFF') + '</b> · Q(t): <b style="color:#f59e0b;">' + qVal + '</b>/' + this.watermark + ' · ISO 18004: <b style="color:#34d399;">SCANNING</b>';
       }
@@ -6757,11 +6757,11 @@ window.izraiOpticalK10 = {
     snapCanvas.getContext('2d').drawImage(v, 0, 0, snapCanvas.width, snapCanvas.height);
     const webpData = snapCanvas.toDataURL('image/webp', 0.78);
     const kb = Math.round((webpData.length * 3 / 4) / 1024);
-    if(window.izraiPreserve){
-      window.izraiPreserve('lens_webp', 'capture_' + Date.now(), { image: webpData, kb: kb });
+    if(window.core7Preserve){
+      window.core7Preserve('lens_webp', 'capture_' + Date.now(), { image: webpData, kb: kb });
     }
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 25000);
-    if(st) st.textContent = 'WebP 10× Captured (' + kb + ' KB) -> Saved to IzraiPreservationVault (ISO 8601).';
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0, 4], 25000);
+    if(st) st.textContent = 'WebP 10× Captured (' + kb + ' KB) -> Saved to Core7PreservationVault (ISO 8601).';
     this.speakBlind('WebP snapshot captured and saved to preservation vault.');
     if(navigator.vibrate) navigator.vibrate(50);
     return webpData;
@@ -6782,10 +6782,10 @@ window.izraiOpticalK10 = {
 };
 
 window.startLensVision = function() {
-  return window.izraiOpticalK10.startPipeline(null, 'API-03');
+  return window.core7OpticalK10.startPipeline(null, 'API-03');
 };
 window.toggleLensTorch = function() {
-  return window.izraiOpticalK10.toggleTorch();
+  return window.core7OpticalK10.toggleTorch();
 };
 window.core7DirectPro = {
   burnMode: true,
@@ -6888,15 +6888,15 @@ window.core7DirectPro = {
       isoTime: new Date().toISOString()
     };
     localStorage.setItem('zml_direct_profile', JSON.stringify(this.profile));
-    if(window.izraiPreserve) window.izraiPreserve('direct_cv', this.profile.name, this.profile);
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    if(window.core7Preserve) window.core7Preserve('direct_cv', this.profile.name, this.profile);
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([2, 4], 25000);
     this.renderCVPreview();
   },
 
   renderCVPreview(){
     const prev = document.getElementById('dCvCardPreview');
     if(!prev) return;
-    const qrPayload = 'IZRAI-PRO|' + this.profile.name + '|' + this.profile.org;
+    const qrPayload = 'CORE7-PRO|' + this.profile.name + '|' + this.profile.org;
     prev.innerHTML =
       '<div style="font-weight:800;color:#34d399;font-size:12px;">🪪 ' + this.profile.name.replace(/</g, '&lt;') + '</div>'
       + '<div style="color:#e2e8f0;">' + this.profile.role.replace(/</g, '&lt;') + ' · <b style="color:#38bdf8;">' + this.profile.org.replace(/</g, '&lt;') + '</b></div>'
@@ -6905,7 +6905,7 @@ window.core7DirectPro = {
   },
 
   scanBadgeWithLens(){
-    if(window.izraiOpticalK10) window.izraiOpticalK10.startPipeline(null, 'API-05-BADGE');
+    if(window.core7OpticalK10) window.core7OpticalK10.startPipeline(null, 'API-05-BADGE');
   },
 
   postJob(){
@@ -6915,8 +6915,8 @@ window.core7DirectPro = {
     const job = { title: t, org: o || this.profile.org, type: 'VERIFIED · ISO 4217 ZERO-FEE', iso: new Date().toISOString() };
     this.jobs.unshift(job);
     localStorage.setItem('zml_direct_jobs', JSON.stringify(this.jobs.slice(0, 30)));
-    if(window.izraiPreserve) window.izraiPreserve('direct_job', t, job);
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    if(window.core7Preserve) window.core7Preserve('direct_job', t, job);
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([2, 4], 25000);
     document.getElementById('dJobTitle').value = '';
     document.getElementById('dJobOrg').value = '';
     this.renderJobs();
@@ -6983,10 +6983,10 @@ window.sendDirectP2P = function() {
       saved.push({ iso: iso, text: txt });
       localStorage.setItem('zml_direct_vault_msgs', JSON.stringify(saved.slice(-40)));
     } catch(e){}
-    if(window.izraiPreserve) window.izraiPreserve('direct_p2p_msg', 'inmail', { text: txt, iso: iso });
+    if(window.core7Preserve) window.core7Preserve('direct_p2p_msg', 'inmail', { text: txt, iso: iso });
   }
 
-  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+  if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([2, 4], 25000);
   if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
     window.speechSynthesis.speak(new SpeechSynthesisUtterance('Direct message sent: ' + txt));
   }
@@ -6994,7 +6994,7 @@ window.sendDirectP2P = function() {
 };
 
 setTimeout(function(){ window.core7DirectPro.init(); }, 450);
-window.izraiSearchCore7 = {
+window.core7SearchCore7 = {
   history: JSON.parse(localStorage.getItem('zml_search_history') || '[]'),
 
   init(){
@@ -7006,7 +7006,7 @@ window.izraiSearchCore7 = {
     bar.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">'
       + '<span style="font-weight:800;color:#38bdf8;">🔎 U_10(M) STANDALONE SYNTHESIS · C7 OMNI BUS</span>'
-      + '<button type="button" onclick="window.izraiSearchCore7.speakResult()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Read U_10 Aloud</button>'
+      + '<button type="button" onclick="window.core7SearchCore7.speakResult()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Read U_10 Aloud</button>'
       + '</div>'
       + '<div id="searchHistoryChips" style="display:flex;gap:5px;flex-wrap:wrap;"></div>';
     out.parentNode.insertBefore(bar, out);
@@ -7021,7 +7021,7 @@ window.izraiSearchCore7 = {
       return;
     }
     box.innerHTML = this.history.slice(0, 8).map(item =>
-      '<button type="button" data-sq="' + item.q.replace(/"/g, '&quot;') + '" onclick="window.izraiSearchCore7.recall(this.getAttribute(\'data-sq\'))" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 8px;font-size:10px;cursor:pointer;">↺ ' + item.q.replace(/</g, '&lt;') + '</button>'
+      '<button type="button" data-sq="' + item.q.replace(/"/g, '&quot;') + '" onclick="window.core7SearchCore7.recall(this.getAttribute(\'data-sq\'))" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 8px;font-size:10px;cursor:pointer;">↺ ' + item.q.replace(/</g, '&lt;') + '</button>'
     ).join('');
   },
 
@@ -7049,19 +7049,19 @@ window.izraiSearchCore7 = {
 };
 
 window.runU10Search = async function() {
-  window.izraiSearchCore7.init();
+  window.core7SearchCore7.init();
   const q = (document.getElementById('searchIn')?.value || '').trim();
   const out = document.getElementById('searchRes');
   if (!q || !out) return;
 
   // Wake C7 Omni Cache for burst synthesis
-  if(window.izraiCacheDeck && window.izraiCacheDeck.caches[6]){
-    window.izraiCacheDeck.caches[6].active = true;
-    window.izraiCacheDeck.lastHighTs = Date.now();
+  if(window.core7CacheDeck && window.core7CacheDeck.caches[6]){
+    window.core7CacheDeck.caches[6].active = true;
+    window.core7CacheDeck.lastHighTs = Date.now();
   }
 
   const isoNow = new Date().toISOString();
-  const cachedMatch = window.izraiSearchCore7.history.find(h => h.q.toLowerCase() === q.toLowerCase());
+  const cachedMatch = window.core7SearchCore7.history.find(h => h.q.toLowerCase() === q.toLowerCase());
 
   let summaryText = cachedMatch ? cachedMatch.summary : '';
   let sourceMode = cachedMatch ? 'OFFLINE VAULT RECALL' : 'LOCAL U_10 CANONICAL BUS';
@@ -7100,24 +7100,24 @@ window.runU10Search = async function() {
     ['D₁₀ Synthesis', 'Query "' + q + '" verified across all 10 canonical slots.']
   ];
 
-  window.izraiSearchCore7.renderSlots(out, slots);
+  window.core7SearchCore7.renderSlots(out, slots);
 
   // Save in isolated Search history & IndexedDB vault
   const updated = [{ q: q, summary: summaryText, iso: isoNow }].concat(
-    window.izraiSearchCore7.history.filter(h => h.q.toLowerCase() !== q.toLowerCase())
+    window.core7SearchCore7.history.filter(h => h.q.toLowerCase() !== q.toLowerCase())
   ).slice(0, 20);
-  window.izraiSearchCore7.history = updated;
+  window.core7SearchCore7.history = updated;
   localStorage.setItem('zml_search_history', JSON.stringify(updated));
-  window.izraiSearchCore7.renderHistory();
+  window.core7SearchCore7.renderHistory();
 
-  if(window.izraiPreserve) window.izraiPreserve('search_u10', q, { q: q, summary: summaryText, iso: isoNow });
+  if(window.core7Preserve) window.core7Preserve('search_u10', q, { q: q, summary: summaryText, iso: isoNow });
   if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText));
   }
 };
 
-setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
+setTimeout(function(){ window.core7SearchCore7.init(); }, 450);
 </script>
 
 <script>
@@ -7132,7 +7132,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     'C7 Omni (Burst)'
   ];
 
-  const DB_NAME = 'IzraiPreservationVault';
+  const DB_NAME = 'Core7PreservationVault';
   let dbRef = null;
   let preservedCount = Number(localStorage.getItem('zml_preserved_count') || 0);
   let freeEventsProtected = Number(localStorage.getItem('zml_free_protected') || 0);
@@ -7158,7 +7158,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   }
   initVaultDB();
 
-  window.izraiPreserve = function(type, key, payload){
+  window.core7Preserve = function(type, key, payload){
     const isOnline = navigator.onLine !== false;
     const id = type + ':' + key + ':' + Date.now();
     const entry = { id, type, key, payload, synced: isOnline, ts: new Date().toISOString() };
@@ -7212,7 +7212,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     }
   };
 
-  const deck = window.izraiCacheDeck = {
+  const deck = window.core7CacheDeck = {
     coreEnginesLocked: 7,
     engineConstant: 10,
     autoMode: true,
@@ -7414,7 +7414,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         const bg = ce.active ? '#065f46' : '#1e293b';
         const bd = ce.active ? '#10b981' : '#334155';
         const dot = ce.active ? '🟢 ON' : '⚫ OFF';
-        btnsHtml += '<button type="button" onclick="window.izraiCacheDeck.toggleCacheEngine(' + idx + ')" style="background:' + bg + ';border:1px solid ' + bd + ';color:#f8fafc;border-radius:8px;padding:7px 8px;font-size:10.5px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;">'
+        btnsHtml += '<button type="button" onclick="window.core7CacheDeck.toggleCacheEngine(' + idx + ')" style="background:' + bg + ';border:1px solid ' + bd + ';color:#f8fafc;border-radius:8px;padding:7px 8px;font-size:10.5px;font-weight:700;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;">'
           + '<span>' + ce.name + '</span>'
           + '<span style="font-size:9.5px;">' + dot + '</span>'
           + '</button>';
@@ -7433,8 +7433,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         + '<canvas id="zml7LiveCanvas" width="340" height="92" style="width:100%;height:92px;background:#050811;border:1px solid #1e293b;border-radius:8px;display:block;margin-bottom:8px;"></canvas>'
         + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;">' + btnsHtml + '</div>'
         + '<div style="display:flex;gap:6px;">'
-        + '<button type="button" onclick="window.izraiCacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">↺ Auto GHS + Free Rules</button>'
-        + '<button type="button" onclick="window.izraiCacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
+        + '<button type="button" onclick="window.core7CacheDeck.setAutoMode()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">↺ Auto GHS + Free Rules</button>'
+        + '<button type="button" onclick="window.core7CacheDeck.triggerDensitySurge()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px;font-size:10.5px;font-weight:700;cursor:pointer;">' + (this.simBoost > 0 ? '⏹ Stop Density Test' : '📈 Test High Density') + '</button>'
         + '</div>';
     },
 
@@ -7552,7 +7552,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  window.izraiPulseCore1 = {
+  window.core7PulseCore1 = {
     muted: false,
     ccActive: false,
     recog: null,
@@ -7571,9 +7571,9 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         + '<span id="pulseQtBadge" style="font-family:monospace;font-size:10px;color:#f59e0b;">Q(t): 0.140 / 0.497</span>'
         + '</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">'
-        + '<button type="button" onclick="window.izraiPulseCore1.toggleMute()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎙️ Mute / Unmute</button>'
-        + '<button type="button" onclick="window.izraiPulseCore1.toggleDeafCC()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 Deaf CC (ISO 639)</button>'
-        + '<button type="button" onclick="window.izraiPulseCore1.endCall()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">⏹ End</button>'
+        + '<button type="button" onclick="window.core7PulseCore1.toggleMute()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎙️ Mute / Unmute</button>'
+        + '<button type="button" onclick="window.core7PulseCore1.toggleDeafCC()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 Deaf CC (ISO 639)</button>'
+        + '<button type="button" onclick="window.core7PulseCore1.endCall()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">⏹ End</button>'
         + '</div>'
         + '<canvas id="pulseWaveCanvas" width="320" height="32" style="width:100%;height:32px;background:#050811;border:1px solid #1e293b;border-radius:6px;display:block;margin-bottom:6px;"></canvas>'
         + '<div id="pulseDeafCaptions" style="display:none;margin-bottom:7px;padding:6px 8px;background:#050811;border-left:2px solid #fbbf24;border-radius:5px;color:#fef08a;font-size:11px;">👂 Deaf CC Ready (ISO 639)...</div>'
@@ -7581,7 +7581,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         + '<div style="font-weight:700;color:#94a3b8;margin-bottom:4px;">⚡ Live UTC Pulse Alert & Embedded Call P2P Chat:</div>'
         + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
         + '<input id="pulseAlertIn" type="text" placeholder="Broadcast UTC Pulse alert or call chat note..." style="flex:1;background:#050811;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
-        + '<button type="button" onclick="window.izraiPulseCore1.postPulseItem()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '<button type="button" onclick="window.core7PulseCore1.postPulseItem()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
         + '</div>'
         + '<div id="pulseLiveFeedBox" style="max-height:130px;overflow-y:auto;"></div>'
         + '</div>';
@@ -7652,8 +7652,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         localStorage.setItem('zml_pulse_alerts', JSON.stringify(saved.slice(0, 25)));
       } catch(e){}
 
-      if(window.izraiPreserve) window.izraiPreserve('pulse_alert', 'utc', { iso: iso, text: txt });
-      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0], 25000);
+      if(window.core7Preserve) window.core7Preserve('pulse_alert', 'utc', { iso: iso, text: txt });
+      if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0], 25000);
       if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
         window.speechSynthesis.speak(new SpeechSynthesisUtterance('Pulse alert: ' + txt));
       }
@@ -7678,8 +7678,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       if(this.waveTimer) clearInterval(this.waveTimer);
       this.waveTimer = setInterval(() => {
         const badge = document.getElementById('pulseQtBadge');
-        if(badge && window.izraiCacheDeck){
-          badge.textContent = 'Q(t): ' + window.izraiCacheDeck.bufferRatio.toFixed(3) + ' / 0.497';
+        if(badge && window.core7CacheDeck){
+          badge.textContent = 'Q(t): ' + window.core7CacheDeck.bufferRatio.toFixed(3) + ' / 0.497';
         }
         const cv = document.getElementById('pulseWaveCanvas');
         if(!cv) return;
@@ -7700,17 +7700,17 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     if(typeof window.startPulseCall === 'function' && !window.startPulseCall._k10Wrapped){
       const _origCall = window.startPulseCall;
       window.startPulseCall = async function(isVideo){
-        window.izraiPulseCore1.init();
-        if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0], 45000);
+        window.core7PulseCore1.init();
+        if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0], 45000);
         const res = await _origCall.apply(this, arguments);
         if(document.body.classList.contains('deaf-mode') || localStorage.getItem('zml_deaf') === '1'){
-          if(!window.izraiPulseCore1.ccActive) window.izraiPulseCore1.toggleDeafCC();
+          if(!window.core7PulseCore1.ccActive) window.core7PulseCore1.toggleDeafCC();
         }
         return res;
       };
       window.startPulseCall._k10Wrapped = true;
     }
-    window.izraiPulseCore1.init();
+    window.core7PulseCore1.init();
   }, 450);
 })();
 </script>
@@ -7718,7 +7718,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  window.izraiStreamTalkCore4 = {
+  window.core7StreamTalkCore4 = {
     arena: 'DANCING COMPETITION',
     applause: Number(localStorage.getItem('zml_st_applause') || 128),
     judgeVotes: Number(localStorage.getItem('zml_st_votes') || 42),
@@ -7740,24 +7740,24 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         + '</div>'
         + '<div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">'
         + ['DANCING COMPETITION', 'MUSIC FORUM', 'COMEDY FORUM', 'POETRY & STORY', 'INTERSCHOOL STAGE'].map(a =>
-            '<button type="button" data-starena="' + a + '" onclick="window.izraiStreamTalkCore4.setArena(this.getAttribute(\'data-starena\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (a === 'DANCING COMPETITION' ? '#065f46' : '#0f172a') + ';border:1px solid ' + (a === 'DANCING COMPETITION' ? '#10b981' : '#334155') + ';color:#fff;">' + a + '</button>'
+            '<button type="button" data-starena="' + a + '" onclick="window.core7StreamTalkCore4.setArena(this.getAttribute(\'data-starena\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (a === 'DANCING COMPETITION' ? '#065f46' : '#0f172a') + ';border:1px solid ' + (a === 'DANCING COMPETITION' ? '#10b981' : '#334155') + ';color:#fff;">' + a + '</button>'
           ).join('')
         + '</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">'
-        + '<button type="button" onclick="window.izraiStreamTalkCore4.sendApplause()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👏 Applause (<span id="stApplauseCnt">' + this.applause + '</span>)</button>'
-        + '<button type="button" onclick="window.izraiStreamTalkCore4.castJudgeVote()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">⭐ Judge Vote (<span id="stVoteCnt">' + this.judgeVotes + '</span>)</button>'
+        + '<button type="button" onclick="window.core7StreamTalkCore4.sendApplause()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👏 Applause (<span id="stApplauseCnt">' + this.applause + '</span>)</button>'
+        + '<button type="button" onclick="window.core7StreamTalkCore4.castJudgeVote()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">⭐ Judge Vote (<span id="stVoteCnt">' + this.judgeVotes + '</span>)</button>'
         + '</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">'
-        + '<button type="button" onclick="window.izraiStreamTalkCore4.goLiveK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🔴 Go Live (K=10 Cam)</button>'
-        + '<button type="button" onclick="window.izraiStreamTalkCore4.toggleAudioOnly()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎧 Audio-Only (&lt;15KB/s)</button>'
-        + '<button type="button" onclick="window.izraiStreamTalkCore4.toggleCC()" style="background:#0f172a;border:1px solid #a78bfa;color:#c4b5fd;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
+        + '<button type="button" onclick="window.core7StreamTalkCore4.goLiveK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🔴 Go Live (K=10 Cam)</button>'
+        + '<button type="button" onclick="window.core7StreamTalkCore4.toggleAudioOnly()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎧 Audio-Only (&lt;15KB/s)</button>'
+        + '<button type="button" onclick="window.core7StreamTalkCore4.toggleCC()" style="background:#0f172a;border:1px solid #a78bfa;color:#c4b5fd;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
         + '</div>'
         + '<video id="stLiveStageVid" playsinline muted style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid #ef4444;margin-bottom:6px;"></video>'
         + '<div id="stCcBox" style="display:none;margin-bottom:6px;padding:6px 8px;background:#050811;border-left:2px solid #a78bfa;border-radius:5px;color:#e9d5ff;font-size:11px;">👂 [ISO 639 CC]: Live stage captions active...</div>'
         + '<div style="padding:5px 8px;margin-bottom:6px;background:rgba(245,158,11,0.1);border:1px dashed #f59e0b;border-radius:6px;font-size:10px;color:#fcd34d;">📣 SPONSOR SLOT (ISO 4217): Promote Live Shows & Cultural Events · Auto-Metered</div>'
         + '<div style="display:flex;gap:5px;">'
         + '<input id="stChatIn" type="text" placeholder="Live stage audience P2P comment..." style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
-        + '<button type="button" onclick="window.izraiStreamTalkCore4.postStageChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '<button type="button" onclick="window.core7StreamTalkCore4.postStageChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
         + '</div>'
         + '<div id="stChatFeed" style="margin-top:5px;max-height:95px;overflow-y:auto;"></div>';
 
@@ -7788,19 +7788,19 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       localStorage.setItem('zml_st_votes', String(this.judgeVotes));
       const el = document.getElementById('stVoteCnt');
       if(el) el.textContent = this.judgeVotes;
-      if(window.izraiPreserve) window.izraiPreserve('streamtalk_vote', this.arena, { votes: this.judgeVotes, iso: new Date().toISOString() });
+      if(window.core7Preserve) window.core7Preserve('streamtalk_vote', this.arena, { votes: this.judgeVotes, iso: new Date().toISOString() });
     },
 
     async goLiveK10(){
       const vid = document.getElementById('stLiveStageVid');
       if(!vid) return;
       vid.style.display = 'block';
-      if(window.izraiCacheDeck && window.izraiCacheDeck.caches[3]){
-        window.izraiCacheDeck.caches[3].active = true;
-        window.izraiCacheDeck.lastHighTs = Date.now();
+      if(window.core7CacheDeck && window.core7CacheDeck.caches[3]){
+        window.core7CacheDeck.caches[3].active = true;
+        window.core7CacheDeck.lastHighTs = Date.now();
       }
-      if(window.izraiOpticalK10){
-        await window.izraiOpticalK10.startPipeline(vid, 'API-04-STAGE');
+      if(window.core7OpticalK10){
+        await window.core7OpticalK10.startPipeline(vid, 'API-04-STAGE');
       }
     },
 
@@ -7842,7 +7842,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       row.style.cssText = 'padding:4px 6px;margin-bottom:3px;background:#050811;border-radius:5px;font-size:10.5px;';
       row.textContent = '• [' + this.arena + '] ' + inp.value.trim();
       feed.prepend(row);
-      if(window.izraiPreserve) window.izraiPreserve('streamtalk_chat', this.arena, { msg: inp.value.trim(), iso: new Date().toISOString() });
+      if(window.core7Preserve) window.core7Preserve('streamtalk_chat', this.arena, { msg: inp.value.trim(), iso: new Date().toISOString() });
       inp.value = '';
     }
   };
@@ -7852,12 +7852,12 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       const _origShort = window.renderActiveShort;
       window.renderActiveShort = function(){
         const res = _origShort.apply(this, arguments);
-        window.izraiStreamTalkCore4.init();
+        window.core7StreamTalkCore4.init();
         return res;
       };
       window.renderActiveShort._c4Wrapped = true;
     }
-    window.izraiStreamTalkCore4.init();
+    window.core7StreamTalkCore4.init();
   }, 450);
 })();
 </script>
@@ -7865,7 +7865,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  window.izraiTubeCore6 = {
+  window.core7TubeCore6 = {
     channel: 'WORLD CULTURAL TV',
     quality: 'AUTO (3G/4G/5G)',
     ccOn: false,
@@ -7885,21 +7885,21 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         + '</div>'
         + '<div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">'
         + ['WORLD CULTURAL TV', 'AFRICA CULTURAL TV', 'ASIA CULTURAL TV', 'AMERICA CULTURAL TV', 'EUROPE CULTURAL TV', 'LIVE MUSIC STAGE', 'COMEDY & EXHIBITIONS'].map(ch =>
-            '<button type="button" data-tubech="' + ch + '" onclick="window.izraiTubeCore6.setChannel(this.getAttribute(\'data-tubech\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (ch === 'WORLD CULTURAL TV' ? '#78350f' : '#0f172a') + ';border:1px solid ' + (ch === 'WORLD CULTURAL TV' ? '#f59e0b' : '#334155') + ';color:#fff;">' + ch + '</button>'
+            '<button type="button" data-tubech="' + ch + '" onclick="window.core7TubeCore6.setChannel(this.getAttribute(\'data-tubech\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (ch === 'WORLD CULTURAL TV' ? '#78350f' : '#0f172a') + ';border:1px solid ' + (ch === 'WORLD CULTURAL TV' ? '#f59e0b' : '#334155') + ';color:#fff;">' + ch + '</button>'
           ).join('')
         + '</div>'
         + '<div id="tubeNowPlaying" style="padding:6px 8px;margin-bottom:6px;background:#050811;border:1px solid #1e293b;border-radius:7px;color:#38bdf8;font-family:monospace;font-size:10.5px;">ON AIR: WORLD CULTURAL TV · BITRATE: AUTO (3G/4G/5G) · ISO 8601</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">'
-        + '<button type="button" onclick="window.izraiTubeCore6.broadcastK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">📡 Broadcast K=10 Cam</button>'
-        + '<button type="button" onclick="window.izraiTubeCore6.cycleBitrate()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">📶 Adaptive Quality</button>'
-        + '<button type="button" onclick="window.izraiTubeCore6.toggleCC()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
+        + '<button type="button" onclick="window.core7TubeCore6.broadcastK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">📡 Broadcast K=10 Cam</button>'
+        + '<button type="button" onclick="window.core7TubeCore6.cycleBitrate()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">📶 Adaptive Quality</button>'
+        + '<button type="button" onclick="window.core7TubeCore6.toggleCC()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
         + '</div>'
         + '<video id="tubeBroadcastVid" playsinline muted style="display:none;width:100%;max-height:185px;object-fit:cover;border-radius:8px;border:1px solid #f59e0b;margin-bottom:6px;"></video>'
         + '<div id="tubeCcBox" style="display:none;margin-bottom:6px;padding:6px 8px;background:#050811;border-left:2px solid #10b981;border-radius:5px;color:#a7f3d0;font-size:11px;">👂 [ISO 639 CC]: Tube broadcast captions ready...</div>'
         + '<div style="padding:5px 8px;margin-bottom:6px;background:rgba(56,189,248,0.08);border:1px dashed #38bdf8;border-radius:6px;font-size:10px;color:#7dd3fc;">📣 BROADCAST SPONSOR SLOT (ISO 4217): Low-Cost Cultural & Event Ad Placement</div>'
         + '<div style="display:flex;gap:5px;">'
         + '<input id="tubeChatIn" type="text" placeholder="Broadcast viewer comment (isolated Tube P2P)..." style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
-        + '<button type="button" onclick="window.izraiTubeCore6.postTubeChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '<button type="button" onclick="window.core7TubeCore6.postTubeChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
         + '</div>'
         + '<div id="tubeChatList" style="margin-top:5px;max-height:95px;overflow-y:auto;"></div>';
 
@@ -7939,12 +7939,12 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       const vid = document.getElementById('tubeBroadcastVid');
       if(!vid) return;
       vid.style.display = 'block';
-      if(window.izraiCacheDeck && window.izraiCacheDeck.caches[5]){
-        window.izraiCacheDeck.caches[5].active = true;
-        window.izraiCacheDeck.lastHighTs = Date.now();
+      if(window.core7CacheDeck && window.core7CacheDeck.caches[5]){
+        window.core7CacheDeck.caches[5].active = true;
+        window.core7CacheDeck.lastHighTs = Date.now();
       }
-      if(window.izraiOpticalK10){
-        await window.izraiOpticalK10.startPipeline(vid, 'API-09-TUBE');
+      if(window.core7OpticalK10){
+        await window.core7OpticalK10.startPipeline(vid, 'API-09-TUBE');
       }
       this.updateBanner();
     },
@@ -7979,7 +7979,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       row.style.cssText = 'padding:4px 6px;margin-bottom:3px;background:#050811;border-radius:5px;font-size:10.5px;';
       row.textContent = '📺 [' + this.channel + '] ' + inp.value.trim();
       list.prepend(row);
-      if(window.izraiPreserve) window.izraiPreserve('tube_chat', this.channel, { msg: inp.value.trim(), iso: new Date().toISOString() });
+      if(window.core7Preserve) window.core7Preserve('tube_chat', this.channel, { msg: inp.value.trim(), iso: new Date().toISOString() });
       inp.value = '';
     }
   };
@@ -7989,12 +7989,12 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       const _origTube = window.syncTubeAvatar;
       window.syncTubeAvatar = function(){
         const res = _origTube.apply(this, arguments);
-        window.izraiTubeCore6.init();
+        window.core7TubeCore6.init();
         return res;
       };
       window.syncTubeAvatar._c6Wrapped = true;
     }
-    window.izraiTubeCore6.init();
+    window.core7TubeCore6.init();
   }, 450);
 })();
 </script>
@@ -8002,7 +8002,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  window.izraiProfileMgr = {
+  window.core7ProfileMgr = {
     data: JSON.parse(localStorage.getItem('zml_core_profile') || '{"name":"Core7 Member","handle":"@node_user","bio":"Creator & Innovator · Core7.0S"}'),
 
     save(){
@@ -8014,8 +8014,8 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       if(b) this.data.bio = b;
       this.data.iso = new Date().toISOString();
       localStorage.setItem('zml_core_profile', JSON.stringify(this.data));
-      if(window.izraiPreserve) window.izraiPreserve('user_profile', this.data.handle, this.data);
-      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 1, 4], 25000);
+      if(window.core7Preserve) window.core7Preserve('user_profile', this.data.handle, this.data);
+      if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0, 1, 4], 25000);
       this.refreshAllBadges();
       const ed = document.getElementById('zmlProfEditorModal');
       if(ed) ed.style.display = 'none';
@@ -8034,7 +8034,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
           + '<input id="zmlProfHandleIn" type="text" placeholder="@handle" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:12px;" />'
           + '<input id="zmlProfBioIn" type="text" placeholder="Short Bio / Cultural or Creator Tag" style="width:100%;margin-bottom:9px;background:#050811;color:#fff;border:1px solid #334155;border-radius:7px;padding:7px;font-size:12px;" />'
           + '<div style="display:flex;gap:6px;">'
-          + '<button type="button" onclick="window.izraiProfileMgr.save()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:7px;font-size:11.5px;font-weight:700;cursor:pointer;">💾 Save Profile</button>'
+          + '<button type="button" onclick="window.core7ProfileMgr.save()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:7px;font-size:11.5px;font-weight:700;cursor:pointer;">💾 Save Profile</button>'
           + '<button type="button" onclick="document.getElementById(\'zmlProfEditorModal\').style.display=\'none\'" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:7px;padding:7px 11px;font-size:11.5px;font-weight:700;cursor:pointer;">Cancel</button>'
           + '</div></div>';
         document.body.appendChild(ed);
@@ -8060,7 +8060,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       document.querySelectorAll('.zml-prof-strip').forEach(bar => {
         bar.innerHTML =
           '<div><b style="color:#34d399;">👤 ' + this.data.name.replace(/</g, '&lt;') + '</b> <span style="color:#38bdf8;">' + this.data.handle.replace(/</g, '&lt;') + '</span><div style="font-size:10px;color:#94a3b8;">' + this.data.bio.replace(/</g, '&lt;') + '</div></div>'
-          + '<button type="button" onclick="window.izraiProfileMgr.openEditor()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;">✏️ Profile</button>';
+          + '<button type="button" onclick="window.core7ProfileMgr.openEditor()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;">✏️ Profile</button>';
       });
     },
 
@@ -8175,10 +8175,10 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
           clr.textContent = '🗑️ Clear';
           clr.style.cssText = 'background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;cursor:pointer;';
           clr.onclick = function(){
-            if(window.izraiSearchCore7){
-              window.izraiSearchCore7.history = [];
+            if(window.core7SearchCore7){
+              window.core7SearchCore7.history = [];
               localStorage.removeItem('zml_search_history');
-              window.izraiSearchCore7.renderHistory();
+              window.core7SearchCore7.renderHistory();
             }
             const out = document.getElementById('searchRes');
             if(out) out.innerHTML = '';
@@ -8190,11 +8190,11 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   };
 
   setInterval(function(){
-    window.izraiProfileMgr.mountBadge('worldCore2Bar', 'profStripWorld');
-    window.izraiProfileMgr.mountBadge('pulseCore1Deck', 'profStripPulse');
-    window.izraiProfileMgr.mountBadge('streamTalkCore4Deck', 'profStripTalk');
-    window.izraiProfileMgr.mountBadge('tubeCore6Deck', 'profStripTube');
-    window.izraiProfileMgr.attachDeleteButtons();
+    window.core7ProfileMgr.mountBadge('worldCore2Bar', 'profStripWorld');
+    window.core7ProfileMgr.mountBadge('pulseCore1Deck', 'profStripPulse');
+    window.core7ProfileMgr.mountBadge('streamTalkCore4Deck', 'profStripTalk');
+    window.core7ProfileMgr.mountBadge('tubeCore6Deck', 'profStripTube');
+    window.core7ProfileMgr.attachDeleteButtons();
   }, 800);
 })();
 </script>
@@ -8204,7 +8204,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 (function(){
   const CORE_CONST = Object.freeze({ K: 10, Z_UC: 0.497, CORE_COUNT: 7 });
 
-  window.izraiSecurityShield = {
+  window.core7SecurityShield = {
     tamperAlerts: 0,
     lastAuditIso: new Date().toISOString(),
     adminUnlockedUntil: 0,
@@ -8220,19 +8220,19 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
     verifyEngineIntegrity(){
       let healed = false;
-      if(window.izraiCacheDeck){
-        if(window.izraiCacheDeck.coreEnginesLocked !== CORE_CONST.CORE_COUNT || window.izraiCacheDeck.engineConstant !== CORE_CONST.K){
-          window.izraiCacheDeck.coreEnginesLocked = CORE_CONST.CORE_COUNT;
-          window.izraiCacheDeck.engineConstant = CORE_CONST.K;
+      if(window.core7CacheDeck){
+        if(window.core7CacheDeck.coreEnginesLocked !== CORE_CONST.CORE_COUNT || window.core7CacheDeck.engineConstant !== CORE_CONST.K){
+          window.core7CacheDeck.coreEnginesLocked = CORE_CONST.CORE_COUNT;
+          window.core7CacheDeck.engineConstant = CORE_CONST.K;
           healed = true;
         }
-        if(window.izraiCacheDeck.watermark !== CORE_CONST.Z_UC){
-          window.izraiCacheDeck.watermark = CORE_CONST.Z_UC;
+        if(window.core7CacheDeck.watermark !== CORE_CONST.Z_UC){
+          window.core7CacheDeck.watermark = CORE_CONST.Z_UC;
           healed = true;
         }
       }
-      if(window.izraiOpticalK10 && window.izraiOpticalK10.K !== CORE_CONST.K){
-        window.izraiOpticalK10.K = CORE_CONST.K;
+      if(window.core7OpticalK10 && window.core7OpticalK10.K !== CORE_CONST.K){
+        window.core7OpticalK10.K = CORE_CONST.K;
         healed = true;
       }
       if(typeof window.walletGHS === 'number' && (isNaN(window.walletGHS) || window.walletGHS < 0)){
@@ -8279,7 +8279,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       }
       bar.innerHTML =
         '<div>🛡️ <b style="color:#10b981;">ENGINE & XSS SHIELD ACTIVE</b> · K=' + CORE_CONST.K + ' FROZEN · HEALS: <b style="color:#fbbf24;">' + this.tamperAlerts + '</b></div>'
-        + '<button type="button" onclick="window.izraiSecurityShield.exportVaultSnapshot()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">📦 Export ISO Backup</button>';
+        + '<button type="button" onclick="window.core7SecurityShield.exportVaultSnapshot()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">📦 Export ISO Backup</button>';
     }
   };
 
@@ -8289,13 +8289,13 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     if(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && typeof el.value === 'string'){
       if(/<script|javascript:|onerror\s*=|onload\s*=/i.test(el.value)){
         el.value = el.value.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '').replace(/javascript:|onerror\s*=|onload\s*=/gi, '');
-        window.izraiSecurityShield.tamperAlerts++;
+        window.core7SecurityShield.tamperAlerts++;
       }
     }
   }, true);
 
   setInterval(function(){
-    window.izraiSecurityShield.verifyEngineIntegrity();
+    window.core7SecurityShield.verifyEngineIntegrity();
   }, 2000);
 })();
 </script>
@@ -8303,7 +8303,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
 <script>
 (function(){
-  window.izraiPrivacyGuard = {
+  window.core7PrivacyGuard = {
     blockedBeacons: 0,
     exifStripped: true,
     zeroTracker: true,
@@ -8327,13 +8327,13 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 
     purgeVolatileAndTraces(){
       // 1. Flush all 7 Cache Engine RAM maps immediately
-      if(window.izraiCacheDeck && Array.isArray(window.izraiCacheDeck.caches)){
-        window.izraiCacheDeck.caches.forEach(c => { if(c.cache) c.cache.clear(); });
-        window.izraiCacheDeck.bufferRatio = 0.080;
+      if(window.core7CacheDeck && Array.isArray(window.core7CacheDeck.caches)){
+        window.core7CacheDeck.caches.forEach(c => { if(c.cache) c.cache.clear(); });
+        window.core7CacheDeck.bufferRatio = 0.080;
       }
       // 2. Stop active camera/mic tracks
-      if(window.izraiOpticalK10) window.izraiOpticalK10.stopStream();
-      if(window.izraiPulseCore1) window.izraiPulseCore1.endCall();
+      if(window.core7OpticalK10) window.core7OpticalK10.stopStream();
+      if(window.core7PulseCore1) window.core7PulseCore1.endCall();
       // 3. Clear sessionStorage & speech queue
       try { sessionStorage.clear(); } catch(e){}
       if(window.speechSynthesis){ try { window.speechSynthesis.cancel(); } catch(e){} }
@@ -8352,7 +8352,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       }
       bar.innerHTML =
         '<div>🔐 <b style="color:#38bdf8;">ISO 27701 PRIVACY GUARD</b> · EXIF STRIP: <b style="color:#10b981;">ON</b> · TRACKERS BLOCKED: <b style="color:#fbbf24;">' + this.blockedBeacons + '</b></div>'
-        + '<button type="button" onclick="window.izraiPrivacyGuard.purgeVolatileAndTraces()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">🧹 Purge RAM & Traces</button>';
+        + '<button type="button" onclick="window.core7PrivacyGuard.purgeVolatileAndTraces()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">🧹 Purge RAM & Traces</button>';
     }
   };
 
@@ -8363,7 +8363,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       try {
         const u = new URL(url, window.location.href);
         if(u.origin !== window.location.origin){
-          window.izraiPrivacyGuard.blockedBeacons++;
+          window.core7PrivacyGuard.blockedBeacons++;
           return true;
         }
       } catch(e){}
@@ -8372,7 +8372,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   }
 
   setInterval(function(){
-    window.izraiPrivacyGuard.renderPrivacyBadge();
+    window.core7PrivacyGuard.renderPrivacyBadge();
   }, 2500);
 })();
 </script>
@@ -8389,7 +8389,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     localStorage.setItem(DEVICE_KEY_STORAGE, deviceSecret);
   }
 
-  window.izraiCryptoEngine = {
+  window.core7CryptoEngine = {
     cipherStandard: 'AES-256-GCM / PBKDF2-SHA256',
     encryptedWrites: Number(localStorage.getItem('zml_enc_writes') || 0),
     integrityVerified: true,
@@ -8493,17 +8493,17 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       }
       bar.innerHTML =
         '<div>🔑 <b style="color:#a78bfa;">AES-256-GCM + SHA-256</b> · ENCRYPTED OPS: <b style="color:#10b981;">' + this.encryptedWrites + '</b></div>'
-        + '<button type="button" onclick="window.izraiCryptoEngine.exportEncryptedBackup()" style="background:#1e1b4b;border:1px solid #a78bfa;color:#ddd6fe;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">🔒 Export AES-256 Vault</button>';
+        + '<button type="button" onclick="window.core7CryptoEngine.exportEncryptedBackup()" style="background:#1e1b4b;border:1px solid #a78bfa;color:#ddd6fe;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;cursor:pointer;">🔒 Export AES-256 Vault</button>';
     }
   };
 
-  // Automatically encrypt every record passed to IzraiPreservationVault
+  // Automatically encrypt every record passed to Core7PreservationVault
   setTimeout(function(){
-    if(typeof window.izraiPreserve === 'function' && !window.izraiPreserve._aesWrapped){
-      const _origPreserve = window.izraiPreserve;
-      window.izraiPreserve = function(type, key, payload){
+    if(typeof window.core7Preserve === 'function' && !window.core7Preserve._aesWrapped){
+      const _origPreserve = window.core7Preserve;
+      window.core7Preserve = function(type, key, payload){
         const res = _origPreserve.apply(this, arguments);
-        window.izraiCryptoEngine.encryptPayload({ type, key, payload }).then(encPkg => {
+        window.core7CryptoEngine.encryptPayload({ type, key, payload }).then(encPkg => {
           try {
             const ring = JSON.parse(localStorage.getItem('zml_aes_ring') || '[]');
             ring.unshift({ type, key, sha256: encPkg.sha256, iv: encPkg.iv, isoTime: encPkg.isoTime });
@@ -8512,13 +8512,13 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         }).catch(() => {});
         return res;
       };
-      window.izraiPreserve._aesWrapped = true;
+      window.core7Preserve._aesWrapped = true;
     }
-    window.izraiCryptoEngine.renderCryptoBadge();
+    window.core7CryptoEngine.renderCryptoBadge();
   }, 600);
 
   setInterval(function(){
-    window.izraiCryptoEngine.renderCryptoBadge();
+    window.core7CryptoEngine.renderCryptoBadge();
   }, 2500);
 })();
 </script>
@@ -8542,10 +8542,10 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       ['D₁ Core Definition', 'Canonical identification & scope of "' + q + '" synthesized on the U₁₀(M) bus.'],
       ['D₂ Mechanism / First Principles', 'Underlying governing dynamics, causal structure, and physical/logical rules of ' + q + '.'],
       ['D₃ Real-World Deployment', 'Active implementation across edge nodes, field telemetry, and applied systems.'],
-      ['D₄ Operational Method', '1. Ingest query M -> 2. Gate via IZRAi-ZUF (γ_t) -> 3. Cross-index API-06/07/08 -> 4. Emit D₁..D₁₀.'],
+      ['D₄ Operational Method', '1. Ingest query M -> 2. Gate via core7-ZUF (γ_t) -> 3. Cross-index API-06/07/08 -> 4. Emit D₁..D₁₀.'],
       ['D₅ Signal Flow Diagram', '[Input: "' + q + '"] ──▶ [API-06 Turbo + API-07 Web] ──▶ [U₁₀(M) Hub] ──▶ [0B Disk Output]'],
       ['D₆ Primary Use Cases', 'Rapid technical synthesis, field diagnostics, decision support, and zero-disk verification.'],
-      ['D₇ Origin & Attribution', 'Synthesized via ZorMeLo CoRe7.OS • IZRAi-ZUF Canonical Architecture.'],
+      ['D₇ Origin & Attribution', 'Synthesized via ZorMeLo CoRe7.OS • core7-ZUF Canonical Architecture.'],
       ['D₈ Chronology / Epoch', 'Session Timestamp: ' + now + ' • Relay Mode: AUTO:DIRECT (β_t = 1.0).'],
       ['D₉ Systemic Impact', 'Eliminates fragmented answers by enforcing a deterministic 10-point structure in volatile RAM.'],
       ['D₁₀ Executive Synthesis', '"' + q + '" is fully resolved across all 10 canonical dimensions with zero disk footprint.']
@@ -8570,7 +8570,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   let _tubePillar = 0;
   const _pillars = [
     { name: 'PILLAR 1 • LIVE TELEMETRY & EDGE BROADCAST', desc: 'Real-time 0.5c/lane WebP video & audio stream synchronized across CoRe7 nodes.', bitrate: '1.4 Mbps WebP-Stream' },
-    { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING EXHIBITION', desc: 'Interactive hardware schematics, IZRAi-ZUF physics, and live field demonstrations.', bitrate: '980 kbps Adaptive' },
+    { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING EXHIBITION', desc: 'Interactive hardware schematics, core7-ZUF physics, and live field demonstrations.', bitrate: '980 kbps Adaptive' },
     { name: 'PILLAR 3 • SOVEREIGN CREATOR & GLOBAL STAGE', desc: 'Zero-disk creator broadcasts with instant Paystack/MoMo settlement rail (API-10).', bitrate: '1.2 Mbps Low-Latency' }
   ];
   window.syncTubeAvatar = function() {
@@ -8599,7 +8599,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   let _shortIdx = 0;
   const _shorts = [
     { tag: 'STREAM #01 • EDGE FIELD REPORT', title: 'Accra, Ghana -> Accra GMT Mesh Sync', body: 'Live optical motion sentry active. Zero-disk RAM frame buffer holding Q(t) < 15%.' },
-    { tag: 'STREAM #02 • CORE7 TELEMETRY', title: 'IZRAi-ZUF Auto-Gate Live Demo', body: 'Dynamic β_t switching between Full Cloud (1.0), Split-Horizon (0.5), and Air-Gap (0.0).' },
+    { tag: 'STREAM #02 • CORE7 TELEMETRY', title: 'core7-ZUF Auto-Gate Live Demo', body: 'Dynamic β_t switching between Full Cloud (1.0), Split-Horizon (0.5), and Air-Gap (0.0).' },
     { tag: 'STREAM #03 • DEAF CC & WAVEFORM', title: 'Real-Time Live Captions & Audio Matrix', body: 'Sub-100ms speech-to-text overlay active for accessible field communications.' }
   ];
   window.renderActiveShort = function() {
@@ -8637,13 +8637,13 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     if (_origOpen) _origOpen(k);
     setTimeout(() => {
       try {
-        if (k === 'pulse' && window.izraiPulseCore1?.init) window.izraiPulseCore1.init();
+        if (k === 'pulse' && window.core7PulseCore1?.init) window.core7PulseCore1.init();
         
-        if (k === 'talk' && window.izraiStreamTalkCore4?.init) window.izraiStreamTalkCore4.init();
+        if (k === 'talk' && window.core7StreamTalkCore4?.init) window.core7StreamTalkCore4.init();
         if (k === 'direct' && window.core7DirectPro?.init) window.core7DirectPro.init();
-        if (k === 'tube' && window.izraiTubeCore6?.init) window.izraiTubeCore6.init();
+        if (k === 'tube' && window.core7TubeCore6?.init) window.core7TubeCore6.init();
         
-        if (k === 'lens' && window.izraiLensCore3?.init) window.izraiLensCore3.init();
+        if (k === 'lens' && window.core7LensCore3?.init) window.core7LensCore3.init();
       } catch (e) { console.warn('Core init notice:', e); }
     }, 30);
   };

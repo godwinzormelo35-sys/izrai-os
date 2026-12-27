@@ -251,7 +251,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
   },
   talk: {
     title:'🎬 StreamTalk',
-    html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by IZRAi-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div>'
+    html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by core7-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div>'
   },
   direct: {
     title:'💬 ZorMeLo Direct',
@@ -3408,7 +3408,7 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
     const amountGhs = Number(opts.amountGhs || 50);
     const handler = PaystackPop.setup({
       key: window.PAYSTACK_PUBLIC_KEY,
-      email: opts.email || "customer@izrai.app",
+      email: opts.email || "customer@core7.app",
       amount: Math.round(amountGhs * 100),
       currency: "GHS",
       ref: "TEL-" + Date.now(),
@@ -3458,7 +3458,7 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
   })();
 
 (function () {
-    const STORE_KEY = "izrai_telenographer_dispatches_v1";
+    const STORE_KEY = "core7_telenographer_dispatches_v1";
 
     function loadDispatches() {
       try {
