@@ -454,3 +454,36 @@
   }
   setTimeout(mountFxConverter, 1100);
 })();
+
+/* c7-auth-row-fix */
+(function () {
+  function fixAuthOverflow() {
+    if (!document.getElementById("c7AuthOverflowCss")) {
+      var st = document.createElement("style");
+      st.id = "c7AuthOverflowCss";
+      st.textContent =
+        ".c7-auth-parent{display:flex !important;flex-wrap:wrap !important;gap:6px !important;max-width:100% !important;min-width:0 !important;overflow:visible !important;box-sizing:border-box !important;}" +
+        ".c7-auth-btn{flex:1 1 auto !important;min-width:0 !important;max-width:100% !important;padding:8px 10px !important;font-size:12px !important;white-space:nowrap !important;box-sizing:border-box !important;}";
+      document.head.appendChild(st);
+    }
+    document.querySelectorAll("button").forEach(function (btn) {
+      var t = (btn.innerText || "").trim();
+      if (t.indexOf("Sign In") >= 0 || t.indexOf("Sign Out") >= 0 || t.indexOf("Vault") >= 0) {
+        btn.classList.add("c7-auth-btn");
+        if (btn.parentElement) {
+          btn.parentElement.classList.add("c7-auth-parent");
+          if (btn.parentElement.parentElement && btn.parentElement.parentElement !== document.body) {
+            btn.parentElement.parentElement.classList.add("c7-auth-parent");
+          }
+        }
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fixAuthOverflow);
+  } else {
+    fixAuthOverflow();
+  }
+  setTimeout(fixAuthOverflow, 500);
+  setTimeout(fixAuthOverflow, 1400);
+})();

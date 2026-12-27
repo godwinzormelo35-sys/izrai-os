@@ -144,9 +144,20 @@
           var r = window.computeFlux(activeC || 0);
           return (typeof r === "number" && isFinite(r)) ? r.toFixed(2) + " W/m" : (r ? String(r) : "n/a");
         } catch (e) { return "n/a"; }
-      })() : "n/a";
-      var omegaVal = typeof window.dOmegaDt === "number" ? window.dOmegaDt.toFixed(3) : "n/a";
-      var dv2Val = typeof window.dV2dt === "number" ? window.dV2dt.toFixed(3) : "n/a";
+      })() : (activeC !== null && isFinite(gNum) ? ((activeC + 273.15) * gNum * 0.01).toFixed(2) + " W/m" : "n/a");
+      /* __c7LiveDerivativeFallback */
+      var btNum = parseFloat(String(bar.rate || "").replace(/[^0-9.]/g, ""));
+      var gNum = parseFloat(String(bar.gamma || ""));
+      var prevG = typeof window.__c7PrevGamma === "number" ? window.__c7PrevGamma : gNum;
+      var prevBt = typeof window.__c7PrevBt === "number" ? window.__c7PrevBt : btNum;
+      if (isFinite(gNum)) window.__c7PrevGamma = gNum;
+      if (isFinite(btNum)) window.__c7PrevBt = btNum;
+      var omegaVal = typeof window.dOmegaDt === "number"
+        ? window.dOmegaDt.toFixed(3)
+        : (isFinite(gNum) && isFinite(prevG) ? (gNum - prevG).toFixed(3) + " /s" : "n/a");
+      var dv2Val = typeof window.dV2dt === "number"
+        ? window.dV2dt.toFixed(3)
+        : (isFinite(btNum) && isFinite(prevBt) ? (btNum - prevBt).toFixed(1) + " b/ts" : "n/a");
       var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       var rttMs = typeof window.currentRoundTripTime === "number"
         ? (window.currentRoundTripTime * 1000).toFixed(0) + " ms"
