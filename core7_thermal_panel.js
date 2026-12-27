@@ -136,6 +136,28 @@
       tile("ROUTE MODE", bar.mode);
       tile("FRAME RATE", fps + " fps");
       tile("LOOP LAG", lagMs.toFixed(1) + " ms");
+      var prevC = window.__c7PrevTempC;
+      var deltaMk = (activeC !== null && typeof prevC === "number") ? ((activeC - prevC) * 1000).toFixed(0) + " mK" : "0 mK";
+      if (activeC !== null) window.__c7PrevTempC = activeC;
+      var fluxVal = typeof window.computeFlux === "function" ? (function () {
+        try {
+          var r = window.computeFlux(activeC || 0);
+          return (typeof r === "number" && isFinite(r)) ? r.toFixed(2) + " W/m" : (r ? String(r) : "n/a");
+        } catch (e) { return "n/a"; }
+      })() : "n/a";
+      var omegaVal = typeof window.dOmegaDt === "number" ? window.dOmegaDt.toFixed(3) : "n/a";
+      var dv2Val = typeof window.dV2dt === "number" ? window.dV2dt.toFixed(3) : "n/a";
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      var rttMs = typeof window.currentRoundTripTime === "number"
+        ? (window.currentRoundTripTime * 1000).toFixed(0) + " ms"
+        : (conn && typeof conn.rtt === "number" ? conn.rtt + " ms" : "n/a");
+      var heals = typeof window.healAttempts === "number" ? String(window.healAttempts) : "0";
+      tile("DELTA T (mK)", deltaMk);
+      tile("FLUX (W/m)", fluxVal);
+      tile("dOmega/dt", omegaVal);
+      tile("dV2/dt", dv2Val);
+      tile("RTT (ms)", rttMs);
+      tile("HEAL COUNT", heals);
 
       var st = statusFor(activeC, lagMs);
       stateEl.textContent = st[0];
