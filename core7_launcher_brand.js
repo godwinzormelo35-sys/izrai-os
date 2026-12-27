@@ -350,3 +350,107 @@
   }
   setTimeout(mountLangSelector, 950);
 })();
+
+/* c7-fx-autoconvert-v1 */
+(function () {
+  var CACHE_KEY = "c7_fx_ghs_rates_v1";
+  var FX_URL = "https://" + "open.er-api.com" + "/v6/latest/GHS";
+  var ATTR_URL = "https://" + "www.exchangerate-api.com";
+  var CC_TO_CUR = {
+    GH: "GHS", NG: "NGN", KE: "KES", ZA: "ZAR", EG: "EGP", MA: "MAD",
+    UG: "UGX", TZ: "TZS", RW: "RWF", CI: "XOF", SN: "XOF", CM: "XAF",
+    US: "USD", CA: "CAD", MX: "MXN", BR: "BRL", AR: "ARS",
+    GB: "GBP", DE: "EUR", FR: "EUR", IT: "EUR", ES: "EUR", NL: "EUR", IE: "EUR", PT: "EUR",
+    CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", TR: "TRY", RU: "RUB",
+    AE: "AED", SA: "SAR", IN: "INR", CN: "CNY", JP: "JPY", KR: "KRW", SG: "SGD", AU: "AUD", NZ: "NZD"
+  };
+
+  function readCachedRates() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (parsed && parsed.rates && typeof parsed.rates === "object") return parsed;
+    } catch (e) {}
+    return null;
+  }
+
+  async function loadRates() {
+    var cached = readCachedRates();
+    if (cached && Date.now() - (cached.ts || 0) < 21600000) return cached.rates;
+    try {
+      var res = await fetch(FX_URL);
+      if (res && res.ok) {
+        var data = await res.json();
+        if (data && data.result === "success" && data.rates) {
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), rates: data.rates }));
+          } catch (e) {}
+          return data.rates;
+        }
+      }
+    } catch (e) {}
+    return cached ? cached.rates : { GHS: 1 };
+  }
+
+  function formatMoney(amount, currency) {
+    var lang = document.documentElement.lang || navigator.language || "en";
+    try {
+      return new Intl.NumberFormat(lang, {
+        style: "currency",
+        currency: currency,
+        maximumFractionDigits: currency === "JPY" || currency === "KRW" ? 0 : 2
+      }).format(amount);
+    } catch (e) {
+      return amount.toFixed(2) + " " + currency;
+    }
+  }
+
+  async function mountFxConverter() {
+    var box = document.getElementById("c7IsoCodataBox");
+    if (!box || document.getElementById("c7FxBox")) return;
+
+    var fx = document.createElement("div");
+    fx.id = "c7FxBox";
+    fx.style.cssText =
+      "margin-top:8px;padding-top:8px;border-top:1px solid #1e3a5f;" +
+      "display:flex;flex-direction:column;gap:5px;";
+    fx.innerHTML =
+      '<div style="color:#94a3b8;font-size:10px;">AUTO FX CONVERTER (BASE: GHS)</div>' +
+      '<div style="display:flex;gap:6px;align-items:center;">' +
+      '<input id="c7FxAmount" type="number" min="0" step="any" value="100" aria-label="Amount in GHS" ' +
+      'style="width:92px;background:#0d1f3a;color:#f8fafc;border:1px solid #335584;border-radius:6px;padding:4px 6px;font-size:11px;" />' +
+      '<span id="c7FxOut" style="color:#34d399;font-weight:700;font-size:11px;flex:1;">Loading rate...</span>' +
+      "</div>" +
+      '<a href="' + ATTR_URL + '" target="_blank" rel="noopener noreferrer" ' +
+      'style="color:#64748b;font-size:9px;text-decoration:none;">Rates By Exchange Rate API</a>';
+
+    box.appendChild(fx);
+
+    var rates = await loadRates();
+    var inp = fx.querySelector("#c7FxAmount");
+    var out = fx.querySelector("#c7FxOut");
+    var countrySel = document.getElementById("c7IsoCountry");
+    var langSel = document.getElementById("c7IsoLang");
+
+    function renderFx() {
+      var cc = (countrySel && countrySel.value) || "GH";
+      var cur = CC_TO_CUR[cc] || "USD";
+      var amt = parseFloat(inp.value);
+      if (!isFinite(amt) || amt < 0) amt = 0;
+      var rate = typeof rates[cur] === "number" ? rates[cur] : (rates.USD || 1);
+      var targetCur = typeof rates[cur] === "number" ? cur : "USD";
+      out.textContent = formatMoney(amt * rate, targetCur) + " (1 GHS = " + rate.toFixed(4) + " " + targetCur + ")";
+    }
+
+    inp.addEventListener("input", renderFx);
+    if (countrySel) countrySel.addEventListener("change", renderFx);
+    if (langSel) langSel.addEventListener("change", renderFx);
+    renderFx();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(mountFxConverter, 350); });
+  } else {
+    setTimeout(mountFxConverter, 350);
+  }
+  setTimeout(mountFxConverter, 1100);
+})();
