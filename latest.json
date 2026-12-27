@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "notice": "Automated calculations from public feeds; not official hazard advisories.",
+  "fetchedAt": "2026-12-27T14:53:28.975Z",
+  "referencePoint": {
+    "lat": 5.6037,
+    "lon": -0.187
+  },
+  "sources": {
+    "usgs": {
+      "status": "ok",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
+      "data": {
+        "count": 11,
+        "events": [
+          {
+            "id": "ci41381127",
+            "mag": 1.64,
+            "place": "6 km WSW of Manhattan Beach, CA",
+            "depthKm": 13.08,
+            "time": 1798383008530,
+            "latencySec": 200,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381127"
+          },
+          {
+            "id": "ci41381119",
+            "mag": 1.34,
+            "place": "23 km N of Ridgecrest, CA",
+            "depthKm": 7.19,
+            "time": 1798381932180,
+            "latencySec": 1277,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381119"
+          },
+          {
+            "id": "pr71542308",
+            "mag": 2.17,
+            "place": "0 km NNW of Guánica, Puerto Rico",
+            "depthKm": 13.77,
+            "time": 1798381622400,
+            "latencySec": 1587,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542308"
+          },
+          {
+            "id": "pr71542303",
+            "mag": 1.86,
+            "place": "1 km WSW of Guánica, Puerto Rico",
+            "depthKm": 13.89,
+            "time": 1798381501610,
+            "latencySec": 1707,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542303"
+          },
+          {
+            "id": "aka2026zqaqtx",
+            "mag": 1.3,
+            "place": "28 km WSW of Susitna, Alaska",
+            "depthKm": 64.5,
+            "time": 1798381373080,
+            "latencySec": 1836,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqaqtx"
+          },
+          {
+            "id": "aka2026zqanli",
+            "mag": 0.5,
+            "place": "59 km ENE of Pedro Bay, Alaska",
+            "depthKm": 5,
+            "time": 1798381142709,
+            "latencySec": 2066,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqanli"
+          },
+          {
+            "id": "nc75484731",
+            "mag": 0.72,
+            "place": "3 km NNW of The Geysers, CA",
+            "depthKm": 1.27999997138977,
+            "time": 1798381091700,
+            "latencySec": 2117,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484731"
+          },
+          {
+            "id": "ci41381111",
+            "mag": 0.64,
+            "place": "9 km N of Banning, CA",
+            "depthKm": 9.46,
+            "time": 1798380552900,
+            "latencySec": 2656,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381111"
+          },
+          {
+            "id": "ci41381103",
+            "mag": 1.17,
+            "place": "9 km WNW of Anza, CA",
+            "depthKm": 11.73,
+            "time": 1798380308620,
+            "latencySec": 2900,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381103"
+          },
+          {
+            "id": "aka2026zqaalo",
+            "mag": 0.9,
+            "place": "29 km SE of Chickaloon, Alaska",
+            "depthKm": 12.3,
+            "time": 1798380244438,
+            "latencySec": 2965,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqaalo"
+          },
+          {
+            "id": "nc75484726",
+            "mag": 2.11,
+            "place": "3 km ENE of San Ramon, CA",
+            "depthKm": 7.61999988555908,
+            "time": 1798379931630,
+            "latencySec": 3277,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484726"
+          }
+        ]
+      }
+    },
+    "openMeteo": {
+      "status": "ok",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
+      "data": {
+        "current": {
+          "time": "2026-12-27T14:45",
+          "interval": 900,
+          "temperature_2m": 29.9,
+          "relative_humidity_2m": 71,
+          "surface_pressure": 1002.6
+        },
+        "derived": {
+          "esHpa": 42.21,
+          "tvK": 306.52,
+          "rhoDry": 1.1525,
+          "rhoMoist": 1.1395,
+          "diffPct": 1.13
+        }
+      }
+    },
+    "noaa": {
+      "status": "ok",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
+      "data": {
+        "kp": 0,
+        "gScale": "G0",
+        "timeTag": "2026-12-27T14:50:00"
+      }
+    },
+    "eonet": {
+      "status": "ok",
+      "fetchedAt": "2026-12-27T14:53:28.975Z",
+      "data": {
+        "events": [
+          {
+            "id": "EONET_27376",
+            "title": "Tropical Cyclone 08P",
+            "category": "Severe Storms",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27376"
+          },
+          {
+            "id": "EONET_27375",
+            "title": "Prescribed Fire Rx Newton 0510, Newton, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27375"
+          },
+          {
+            "id": "EONET_27297",
+            "title": "Prescribed Fire TPR Texas Point RX, Jefferson, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27297"
+          },
+          {
+            "id": "EONET_27298",
+            "title": "Prescribed Fire TXBRR-HFR-FY26-RX-Austin Bayou, Brazoria, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27298"
+          },
+          {
+            "id": "EONET_27299",
+            "title": "Prescribed Fire BRR Brood Pond RX, Matagorda, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27299"
+          },
+          {
+            "id": "EONET_27300",
+            "title": "Prescribed Fire BRR Middle Bayou RX, Brazoria, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27300"
+          },
+          {
+            "id": "EONET_27421",
+            "title": "Prescribed Fire RX - Spruce 2, Saguache, Colorado",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27421"
+          },
+          {
+            "id": "EONET_27422",
+            "title": "Prescribed Fire RX - Spruce Stewardship Sub 1, Saguache, Colorado",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27422"
+          },
+          {
+            "id": "EONET_27140",
+            "title": "Wildfire Marsh 2, Yuma, Arizona",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27140"
+          },
+          {
+            "id": "EONET_27141",
+            "title": "Prescribed Fire NP RX - KINGS LAKE TS, Pend Oreille, Washington",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27141"
+          },
+          {
+            "id": "EONET_27005",
+            "title": "Prescribed Fire SL RX - CEDAR SMACKOUT, Pend Oreille, Washington",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27005"
+          },
+          {
+            "id": "EONET_27142",
+            "title": "Prescribed Fire RX - Race Piles, Rio Grande, Colorado",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27142"
+          },
+          {
+            "id": "EONET_27010",
+            "title": "Karangtang Volcano, Indonesia",
+            "category": "Volcanoes",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27010"
+          },
+          {
+            "id": "EONET_27006",
+            "title": "Prescribed Fire BRR FY 27 Butterfly RX, Brazoria, Texas",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27006"
+          },
+          {
+            "id": "EONET_27295",
+            "title": "Prescribed Fire RX UPPER SHIRTS, Boise, Idaho",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27295"
+          }
+        ]
+      }
+    },
+    "crossref": {
+      "status": "cached",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
+      "data": {
+        "works": [
+          {
+            "doi": "10.1016/j.polar.2026.101470",
+            "title": "Ionospheric response to geomagnetic storms for different local times and polar regions reckoned using two decadal data of Global Ionospheric Maps",
+            "url": "https://doi.org/10.1016/j.polar.2026.101470"
+          },
+          {
+            "doi": "10.1016/j.ress.2026.113781",
+            "title": "How do hazard–exit–behavior interactions amplify risk in classroom earthquake evacuation?",
+            "url": "https://doi.org/10.1016/j.ress.2026.113781"
+          },
+          {
+            "doi": "10.1016/j.polar.2026.101465",
+            "title": "Why a minor storm can produce stronger anomalies than an extreme one: Comparison of effects of the 2022 February G2 and 2024 May G5 geomagnetic storms",
+            "url": "https://doi.org/10.1016/j.polar.2026.101465"
+          },
+          {
+            "doi": "10.1016/j.measurement.2026.124126",
+            "title": "An intelligent path planning algorithm incorporating multi-feature geomagnetic data from the ocean",
+            "url": "https://doi.org/10.1016/j.measurement.2026.124126"
+          },
+          {
+            "doi": "10.1016/j.measurement.2026.124157",
+            "title": "Optimization of autonomous vehicles geomagnetic perceiving navigation fusing long short-term memory network and artificial potential field method",
+            "url": "https://doi.org/10.1016/j.measurement.2026.124157"
+          }
+        ]
+      }
+    }
+  }
+}
