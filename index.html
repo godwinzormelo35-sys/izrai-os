@@ -1155,7 +1155,7 @@ div:has(> button#btn-install) {
     }, true);
     function toggleAdminMode(){ if(!isAdmin && !checkAdminPin()) return; isAdmin=!isAdmin; document.getElementById('viewModeBtn').textContent=isAdmin?'🛡️ Admin':'👤 Customer'; if(isAdmin) openScreen('admin'); else goHome(); }
     var deferredInstallPrompt = null;
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw_v8.js').catch(function(){});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
     window.addEventListener('beforeinstallprompt', function(e){
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -6026,7 +6026,7 @@ async function runOmniSearch(){
     };
 
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw_v8.js', { scope: './' }).catch(function(){});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function(){});
     }
 
     document.addEventListener('click', function(e){
