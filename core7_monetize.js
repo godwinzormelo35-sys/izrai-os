@@ -14,7 +14,7 @@
       mtnNum: "024 000 0070",
       telecelNum: "020 000 0070",
       atNum: "027 000 0070",
-      payLink: "https://paystack.com",
+      payLink: "",
       waPhone: "+233 24 000 0070"
     };
   }
