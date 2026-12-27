@@ -43,7 +43,7 @@
     }
     .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.2px; }
     .sub { font-size: 11px; color: var(--muted); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } header .row { flex-wrap: nowrap; flex-shrink: 0; gap: 6px; } header button { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
     button, select {
       font: inherit;
       color: var(--text);
@@ -257,7 +257,7 @@
   <script src="./core7_api_shield.js"></script>
   <script>
     (function () {
-      var CACHE = "core7-shell-v2";
+      var CACHE = "core7-shell-v3";
       var CORE_FILES = ["./", "./index.html", "./manifest.json", "./cache_engine_7.js", "./core7_api_shield.js"];
       if ("caches" in window) {
         caches.open(CACHE).then(function (c) { return c.addAll(CORE_FILES); }).catch(function () {});
