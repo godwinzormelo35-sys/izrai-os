@@ -155,7 +155,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
       } else {
-        alert('To install ZorMeLo CoRe7.OS on your phone:\n1. Tap Chrome menu (⋮) at the top right\n2. Tap "Add to Home screen" or "Install app"');
+        alert('To install ZorMeLoCore7AA.OS on your phone:\n1. Tap Chrome menu (⋮) at the top right\n2. Tap "Add to Home screen" or "Install app"');
       }
     }
     var crispAI=true, tubeForcedAudio=false, burnMode=false, mediaRecorder=null, voiceChunks=[], speechRec=null, mopCartTotal=0;
@@ -303,7 +303,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
                '<input id="profBiz" placeholder="Organization" value="Marketplace Organic Products" />' +
                '<input id="profHub" placeholder="Location (ISO 3166)" value="Global Network" />' +
                '<textarea id="profBio" rows="2" placeholder="Executive Bio...">Building zero-disk web operating systems and certified organic export supply chains from Global to global markets.</textarea>' +
-               '<textarea id="profWork" rows="2" placeholder="Professional Background...">Founder — ZorMeLo CoRe7.OS &amp; Marketplace Organic Products | Systems Architecture, Organic Processing &amp; International Trade.</textarea>' +
+               '<textarea id="profWork" rows="2" placeholder="Professional Background...">Founder — ZorMeLoCore7AA.OS &amp; Marketplace Organic Products | Systems Architecture, Organic Processing &amp; International Trade.</textarea>' +
                '<textarea id="profEdu" rows="2" placeholder="Education &amp; Standards...">Systems Engineering, Applied Sciences &amp; ISO Quality Management Standards.</textarea>' +
                '<div class="row" style="margin-bottom:8px;">' +
                  '<button type="button" class="pill active" onclick="setProfBadge(\'STANDARD\',0,this)">Standard</button>' +
@@ -377,7 +377,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
     function shareZorMeLoInvite(){
       const url = 'https://github.io';
       const msg = 'Join ZorMeLo.7OS — Zero-Disk 7-Core OS: ' + url + ' | Request your Install Token from ZorMeLo';
-      if(navigator.share) navigator.share({ title:'ZorMeLo CoRe7.OS', text:msg, url:url }).catch(function(){});
+      if(navigator.share) navigator.share({ title:'ZorMeLoCore7AA.OS', text:msg, url:url }).catch(function(){});
       else if(navigator.clipboard) navigator.clipboard.writeText(msg).then(function(){ alert('✓ Invite link copied! Share it with customers and creators.'); });
     }
 
@@ -519,7 +519,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       if(document.getElementById('profBiz')) document.getElementById('profBiz').value = userProfile.biz || 'Marketplace Organic Products';
       if(document.getElementById('profHub')) document.getElementById('profHub').value = userProfile.hub || 'Global Network';
       if(document.getElementById('profBio')) document.getElementById('profBio').value = userProfile.bio || 'Building zero-disk web operating systems and certified organic export supply chains from Global to global markets.';
-      if(document.getElementById('profWork')) document.getElementById('profWork').value = userProfile.work || 'Founder — ZorMeLo CoRe7.OS & Marketplace Organic Products | Systems Architecture, Organic Processing & International Trade.';
+      if(document.getElementById('profWork')) document.getElementById('profWork').value = userProfile.work || 'Founder — ZorMeLoCore7AA.OS & Marketplace Organic Products | Systems Architecture, Organic Processing & International Trade.';
       if(document.getElementById('profEdu')) document.getElementById('profEdu').value = userProfile.edu || 'Systems Engineering, Applied Sciences & ISO Quality Management Standards.';
       updateProfSha();
     }
@@ -3096,7 +3096,7 @@ async function runOmniSearch(){
       { cat:'CULTURE', title:'Adinkra Symbolic Heritage', curator:'ZorMeLo Heritage Archive', origin:'Global (ISO: GH)', price:0, desc:'Traditional visual symbols representing concepts, aphorisms, and historical wisdom in architecture and art.', img:'' },
       { cat:'PRODUCTS', title:'Marketplace Export Grade-A Shea & Moringa Pack', curator:'Marketplace Organic Products', origin:'Global • Global Export', price:120, desc:'Cold-processed unrefined Grade-A Shea Butter paired with organic Moringa leaf powder in export-grade sealed packaging.', img:'' },
       { cat:'PRODUCTS', title:'Zero-Disk Edge Solar Node Kit', curator:'ZorMeLo Systems Lab', origin:'Global • Global', price:450, desc:'Autonomous solar-powered edge communications node engineered for continuous off-grid connectivity.', img:'' },
-      { cat:'CREATORS', title:'Godwin ZorMeLo — Systems & Organic Trade', curator:'Founder & Systems Architect', origin:'Global Network', price:0, desc:'Architect of ZorMeLo CoRe7.OS zero-disk operating system and certified organic export supply chains.', img:'' }
+      { cat:'CREATORS', title:'Godwin ZorMeLo — Systems & Organic Trade', curator:'Founder & Systems Architect', origin:'Global Network', price:0, desc:'Architect of ZorMeLoCore7AA.OS zero-disk operating system and certified organic export supply chains.', img:'' }
     ];
 
     function switchExhibitSub(cat, btn){

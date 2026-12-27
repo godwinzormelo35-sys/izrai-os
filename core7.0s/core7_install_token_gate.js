@@ -43,7 +43,7 @@
       '<strong style="font-size:15px;">Install Pincode</strong>' +
       '<button id="c7GateClose" type="button" style="background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:4px 10px;">Close</button>' +
       "</div>" +
-      '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">Enter your ID label and 6-digit install pincode to unlock ZorMeLo CoRe7.OS.</p>' +
+      '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">Enter your ID label and 6-digit install pincode to unlock ZorMeLoCore7AA.OS.</p>' +
       '<input id="c7GateLabel" type="text" placeholder="Your ID / order label (e.g. order-1042)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:8px;" />' +
       '<input id="c7GateCode" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit pincode" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:10px;text-align:center;font-size:18px;letter-spacing:4px;" />' +
       '<button id="c7VerifyToken" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#10b981;color:#032117;font-weight:700;">Verify &amp; Unlock Install</button>' +
