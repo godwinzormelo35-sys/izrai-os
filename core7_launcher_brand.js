@@ -928,29 +928,3 @@
   window.addEventListener("load", function () { setTimeout(enforceCore7Only, 400); });
   setTimeout(enforceCore7Only, 1200);
 })();
-
-/* c7-dedup-exact-v1 */
-(function () {
-  var KEYS = ["poster", "momo / pro", "free install", "sovereign cloud", "universal mass spectrometer", "zai universal"];
-  function dedup() {
-    var seen = {};
-    document.querySelectorAll("button, a, div, section").forEach(function (el) {
-      if (el.closest("#c7HomepageAccessCard") || el === document.body || el.children.length > 5) return;
-      var t = (el.innerText || "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (!t || t.length > 220) return;
-      for (var i = 0; i < KEYS.length; i++) {
-        var k = KEYS[i];
-        if (t === k || (k.length > 12 && t.indexOf(k) >= 0)) {
-          if (seen[k]) {
-            el.style.setProperty("display", "none", "important");
-          } else {
-            seen[k] = el;
-          }
-          break;
-        }
-      }
-    });
-  }
-  window.addEventListener("load", function () { setTimeout(dedup, 300); });
-  setTimeout(dedup, 1100);
-})();
