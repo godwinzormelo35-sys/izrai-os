@@ -145,3 +145,4 @@
     }
   }, 1000);
 })();
+(function(){if(location.search.indexOf("owner=1")>=0)return;function hideSetup(){document.querySelectorAll("div,section,form").forEach(function(el){if(el===document.body||el===document.documentElement)return;var t=el.innerText||"";if(t.indexOf("OWNER MOMO NETWORK NUMBERS SETUP")>=0&&t.indexOf("Save All MoMo Network Numbers")>=0&&t.indexOf("DIRECT GHANA MOMO")<0&&t.length<450){el.style.setProperty("display","none","important");}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hideSetup);else hideSetup();setInterval(function(){if(document.hidden===false)hideSetup();},1200);})();
