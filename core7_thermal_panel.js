@@ -194,3 +194,43 @@
   }
   setTimeout(mount, 1000);
 })();
+
+/* c7-thermal-twoline-v2 */
+(function () {
+  function applyTopTwoLineThermal() {
+    var old = document.getElementById("c7ThermalTwoLineCss");
+    if (old) old.remove();
+    var st = document.createElement("style");
+    st.id = "c7ThermalTwoLineCss";
+    st.textContent =
+      "#c7ThermalBox{display:block !important;width:calc(100% - 8px) !important;max-width:100% !important;margin:2px auto 4px !important;padding:3px 5px !important;border-radius:8px !important;}" +
+      "#c7ThermalBox > div:first-child{display:none !important;}" +
+      "#c7ThermalBox > div:last-child{display:none !important;}" +
+      "#c7ThGrid{display:grid !important;grid-template-rows:repeat(2,auto) !important;grid-auto-flow:column !important;grid-auto-columns:max-content !important;gap:2px 4px !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch !important;scrollbar-width:none !important;}" +
+      "#c7ThGrid::-webkit-scrollbar{display:none !important;}" +
+      "#c7ThGrid > div{display:inline-flex !important;flex-direction:row !important;align-items:baseline !important;gap:3px !important;padding:1px 5px !important;border-radius:4px !important;margin:0 !important;}" +
+      "#c7ThGrid > div > div:first-child{font-size:8px !important;margin:0 !important;white-space:nowrap !important;}" +
+      "#c7ThGrid > div > div:last-child{font-size:9px !important;white-space:nowrap !important;overflow:visible !important;}" +
+      "#c7DrawerThermal{display:none !important;}";
+    document.head.appendChild(st);
+
+    var box = document.getElementById("c7ThermalBox");
+    var bar = document.getElementById("c7HomepageAccessCard");
+    if (!box) return;
+    if (bar && bar.parentElement === document.body) {
+      if (bar.nextSibling !== box) {
+        document.body.insertBefore(box, bar.nextSibling);
+      }
+    } else if (document.body.firstChild !== box) {
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(applyTopTwoLineThermal, 300); });
+  } else {
+    setTimeout(applyTopTwoLineThermal, 300);
+  }
+  setTimeout(applyTopTwoLineThermal, 1100);
+  setTimeout(applyTopTwoLineThermal, 2000);
+})();
