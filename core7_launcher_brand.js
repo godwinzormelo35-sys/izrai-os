@@ -886,3 +886,45 @@
   }
   setTimeout(orderSoftware, 1000);
 })();
+
+/* c7-strict-allowlist-v1 */
+(function () {
+  var ALLOWED = {
+    "./index.html": 1,
+    "./screens/zai.html": 1,
+    "./screens/zums.html": 1,
+    "./screens/scanner.html": 1,
+    "./screens/search.html": 1,
+    "./screens/lens.html": 1,
+    "./screens/world.html": 1,
+    "./screens/pulse.html": 1,
+    "./screens/culture.html": 1,
+    "./screens/talk.html": 1,
+    "./screens/streamtalk.html": 1,
+    "./screens/direct.html": 1,
+    "./screens/softwords.html": 1,
+    "./screens/telenographer.html": 1,
+    "./screens/telereader.html": 1,
+    "./screens/tube.html": 1,
+    "./screens/tvradio.html": 1,
+    "./screens/studio.html": 1,
+    "./screens/control.html": 1,
+    "./screens/monetize.html": 1
+  };
+
+  function enforceCore7Only() {
+    var card = document.getElementById("c7HomepageAccessCard");
+    if (!card) return;
+    card.querySelectorAll("a[href]").forEach(function (a) {
+      var h = (a.getAttribute("href") || "").split("?")[0].split("#")[0];
+      if (!ALLOWED[h]) a.remove();
+    });
+    var drawerBar = document.getElementById("c7DrawerBar");
+    if (drawerBar) drawerBar.style.setProperty("display", "none", "important");
+    var moreBtn = document.getElementById("c7ToggleMore");
+    if (moreBtn) moreBtn.style.setProperty("display", "none", "important");
+  }
+
+  window.addEventListener("load", function () { setTimeout(enforceCore7Only, 400); });
+  setTimeout(enforceCore7Only, 1200);
+})();
