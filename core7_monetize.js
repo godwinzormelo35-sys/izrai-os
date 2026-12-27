@@ -10,7 +10,7 @@
       if (c && (c.mtnNum || c.payLink)) return c;
     } catch (e) {}
     return {
-      accountName: "Ing. Prof. Godwin ZorMeLo",
+      accountName: "Zormelo Godwin",
       mtnNum: "024 000 0070",
       telecelNum: "020 000 0070",
       atNum: "027 000 0070",
