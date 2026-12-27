@@ -183,13 +183,13 @@ button,input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box;}
 
         if(i === 7 && hasExt){
           try {
-            const r = await fetch('https://googleapis.com' + encodeURIComponent(slot.extKey.trim()));
+            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(slot.extKey.trim()));
             if(r.ok){ state = '🟢 LIVE (NEURAL CORE OK)'; col = '#10b981'; liveCount++; }
             else { state = '🟡 KEY INVALID (' + r.status + ')'; col = '#f59e0b'; }
           } catch(e) { state = '🟡 NETWORK ERR'; col = '#f59e0b'; }
         } else if(i === 6 && hasExt){
           try {
-            const r = await fetch('https://tavily.com', {
+            const r = await fetch('https://api.tavily.com/search', {
               method:'POST', headers:{'Content-Type':'application/json'},
               body: JSON.stringify({ api_key: slot.extKey.trim(), query:'ping', max_results:1 })
             });
@@ -230,9 +230,9 @@ button,input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box;}
         const hasKey = !!(s.extKey && s.extKey.trim().length > 4);
         let st = '🔴 LOCKED', col = '#ef4444';
         if(i === 7 && hasKey){
-          try { const r = await fetch('https://googleapis.com' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(i === 6 && hasKey){
-          try { const r = await fetch('https://tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://api.tavily.com/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(s.active || hasKey){ st = hasKey ? '🟢 LIVE (EXT KEY)' : '🟢 LIVE (RAM)'; col = '#10b981'; live++; }
         rows.push('<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #233047;font-size:10.5px;"><span><strong>' + code + '</strong> • ' + ((window.ZML_KEY_POT_DEFS && window.ZML_KEY_POT_DEFS[i] && window.ZML_KEY_POT_DEFS[i].title) || s.name || 'ZorMeLo Core') + '</span><span style="color:' + col + ';font-weight:700;">' + st + '</span></div>');
       }
@@ -365,8 +365,8 @@ window.addEventListener('DOMContentLoaded', function(){
     }
 
   </script>
-  <link rel="preconnect" href="https://googleapis.com" crossorigin />
-  <link rel="preconnect" href="https://tavily.com" crossorigin />
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://api.tavily.com" crossorigin />
   <link rel="preconnect" href="https://paystack.co" crossorigin />
   <script>
 window.zmlAutoHeal = function() {
@@ -1606,7 +1606,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       reader.onload = async function(){
         const b64 = reader.result.split(',')[1];
         try {
-          const gRes = await fetch('https://googleapis.com' + encodeURIComponent(gemKey), {
+          const gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gemKey), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -2383,8 +2383,8 @@ async function runOmniSearch(){
           const activeSpokes = window.U_AI_MATH.computeWeights(q);
           const cleanTopic = encodeURIComponent(q.replace(/^(what is|who is|define|explain|tell me about)\s+/i, '').trim());
           const [wikiRes, ddgRes] = await Promise.allSettled([
-            fetch('https://wikipedia.org' + cleanTopic).then(r => r.ok ? r.json() : null),
-            fetch('https://duckduckgo.com' + encodeURIComponent(q) + '&format=json&no_html=1').then(r => r.ok ? r.json() : null)
+            fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + cleanTopic).then(r => r.ok ? r.json() : null),
+            fetch('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1').then(r => r.ok ? r.json() : null)
           ]);
           const wiki = wikiRes.status === 'fulfilled' ? wikiRes.value : null;
           const ddg = ddgRes.status === 'fulfilled' ? ddgRes.value : null;
@@ -2414,7 +2414,7 @@ async function runOmniSearch(){
       if(gemKey){
         box.innerHTML = '<div class="feed-item"><span class="tag">GEMINI LIVE [' + searchMode + '] • ' + gemAuth.sig + '</span>Synthesizing intelligence for <strong>' + q + '</strong>...</div>';
         try {
-          const gRes = await fetch('https://googleapis.com' + encodeURIComponent(gemKey), {
+          const gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gemKey), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: modePrompts[searchMode] }] }] })
@@ -2431,7 +2431,7 @@ async function runOmniSearch(){
       if(tavKey && tavAuth.ok){
         box.innerHTML = '<div class="feed-item"><span class="tag">TAVILY LIVE • ' + tavAuth.sig + '</span>Querying live web index for <strong>' + q + '</strong>...</div>';
         try {
-          const tRes = await fetch('https://tavily.com', {
+          const tRes = await fetch('https://api.tavily.com/search', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ api_key: tavKey, query: q, max_results: 1, include_answer: true })
@@ -2467,7 +2467,7 @@ async function runOmniSearch(){
         const cleanTopic = q.replace(/^(what(\s+is|\s+are)?|define|explain)\s+/i, '').trim();
         box.innerHTML = '<div class="feed-item" style="border-color:#10b981;"><span class="tag">⚡ ZORMELO RAM-CORE • LIVE KNOWLEDGE FETCH • 0B DISK</span>Synthesizing verified brief for "' + cleanTopic + '"...</div>';
         try {
-          const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanTopic));
+          const wRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(cleanTopic));
           if(wRes.ok){
             const wData = await wRes.json();
             if(wData && wData.extract){
@@ -4347,9 +4347,9 @@ async function runOmniSearch(){
         const hasKey = !!(s.extKey && s.extKey.trim().length > 4);
         let st = '🔴 LOCKED', col = '#ef4444';
         if(i === 7 && hasKey){
-          try { const r = await fetch('https://googleapis.com' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(i === 6 && hasKey){
-          try { const r = await fetch('https://tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://api.tavily.com/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(s.active || hasKey){ st = hasKey ? '🟢 LIVE (EXT KEY)' : '🟢 LIVE (RAM)'; col = '#10b981'; live++; }
         rows.push('<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #233047;font-size:10.5px;"><span><strong>' + code + '</strong> • ' + ((window.ZML_KEY_POT_DEFS && window.ZML_KEY_POT_DEFS[i] && window.ZML_KEY_POT_DEFS[i].title) || s.name || 'ZorMeLo Core') + '</span><span style="color:' + col + ';font-weight:700;">' + st + '</span></div>');
       }
@@ -4542,7 +4542,7 @@ async function runOmniSearch(){
 
       if(k8){
         try {
-          const r = await fetch('https://googleapis.com' + encodeURIComponent(k8), {
+          const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(k8), {
             method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ contents:[{ parts:[{ text: 'Provide a clear, structured expert answer for: ' + q }] }] })
           });
@@ -4554,7 +4554,7 @@ async function runOmniSearch(){
 
       if(!liveText && k6){
         try {
-          const r = await fetch('https://groq.com', {
+          const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + k6},
             body: JSON.stringify({ model:'llama-3.3-70b-versatile', messages:[{ role:'user', content: 'Provide a clear, structured expert answer for: ' + q }] })
           });
@@ -4567,10 +4567,10 @@ async function runOmniSearch(){
       // 2. Permanent Zero-Config Live Knowledge Waterfall (Works 100% automatically with NO API keys!)
       if(!liveText){
         try {
-          const sRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
+          const sRes = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
           const sData = await sRes.json();
           const bestTitle = (sData.query && sData.query.search && sData.query.search[0] && sData.query.search[0].title) || cleanQ;
-          const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(bestTitle.replace(/ /g, '_')));
+          const wRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(bestTitle.replace(/ /g, '_')));
           if(wRes.ok){
             const wData = await wRes.json();
             if(wData && wData.extract){
@@ -4963,7 +4963,7 @@ async function runOmniSearch(){
 
       if(tavilyKey){
         try {
-          const tr = await fetch('https://tavily.com', {
+          const tr = await fetch('https://api.tavily.com/search', {
             method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ api_key: tavilyKey, query: q, max_results: 3, include_answer: true })
           });
@@ -4981,7 +4981,7 @@ async function runOmniSearch(){
       // TIER 1: DIRECT KEYS (When mode is DIRECT or AUTO with Groq armed)
       if ((routeMode === 'DIRECT' || routeMode === 'AUTO') && groqKey) {
         try {
-          const gr = await fetch('https://groq.com', {
+          const gr = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + groqKey},
             body: JSON.stringify({ model:'llama-3.3-70b-versatile', messages:[{ role:'user', content: promptTxt }] })
           });
@@ -4993,7 +4993,7 @@ async function runOmniSearch(){
 
       if(!answer && gemKey){
         try {
-          const mr = await fetch('https://googleapis.com' + encodeURIComponent(gemKey), {
+          const mr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gemKey), {
             method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ contents:[{ parts:[{ text: promptTxt }] }] })
           });
@@ -5010,10 +5010,10 @@ async function runOmniSearch(){
 
       if(!answer){
         try {
-          const sr = await fetch('https://wikipedia.org' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
+          const sr = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
           const sd = await sr.json();
           const hit = (sd.query && sd.query.search && sd.query.search[0] && sd.query.search[0].title) || cleanQ;
-          const wr = await fetch('https://wikipedia.org' + encodeURIComponent(hit.replace(/ /g, '_')));
+          const wr = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(hit.replace(/ /g, '_')));
           if(wr.ok){
             const wd = await wr.json();
             if(wd && wd.extract){
@@ -5337,9 +5337,9 @@ async function runOmniSearch(){
       const tavilyKey = (vault[6] && vault[6].extKey || '').trim();
       const gemKey = (vault[7] && vault[7].extKey || '').trim();
 
-      const TAVILY_URL = 'https://tavily.com' + '/search';
-      const GROQ_URL = 'https://groq.com' + '/openai/v1/chat/completions';
-      const GEM_URL = 'https://googleapis.com' + '/v1beta/models/gemini-2.0-flash:generateContent?key=';
+      const TAVILY_URL = 'https://api.tavily.com' + '/search';
+      const GROQ_URL = 'https://api.groq.com' + '/openai/v1/chat/completions';
+      const GEM_URL = 'https://generativelanguage.googleapis.com' + '/v1beta/models/gemini-2.0-flash:generateContent?key=';
       const WIKI_SEARCH = 'https://' + 'en.wikipedia.org' + '/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=';
       const WIKI_SUM = 'https://' + 'en.wikipedia.org' + '/api/rest_v1/page/summary/';
 
@@ -5532,9 +5532,9 @@ async function runOmniSearch(){
       const tavilyKey = (v[4] && v[4].extKey || '').trim();
       const gemKey = (v[5] && v[5].extKey || '').trim();
 
-      const TAVILY_URL = 'https://tavily.com';
-      const GROQ_URL = 'https://groq.com';
-      const GEM_URL = 'https://googleapis.com';
+      const TAVILY_URL = 'https://api.tavily.com';
+      const GROQ_URL = 'https://api.groq.com';
+      const GEM_URL = 'https://generativelanguage.googleapis.com';
       const WIKI_SEARCH = 'https://en.' + 'wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=';
       const WIKI_SUM = 'https://en.' + 'wikipedia.org/api/rest_v1/page/summary/';
 
@@ -6064,14 +6064,14 @@ async function runOmniSearch(){
         try {
           if(i === 0 && key){ badge = '🟢 LIVE (CHATBOX ARMED)'; col = '#10b981'; }
           else if(i === 1 && key){
-            const r = await fetch('https://groq.com', { headers:{ 'Authorization':'Bearer ' + key } });
+            const r = await fetch('https://api.groq.com/openai/v1/models', { headers:{ 'Authorization':'Bearer ' + key } });
             if(r.ok){ badge = '🟢 LIVE (GROQ 200 OK)'; col = '#10b981'; }
             else { badge = '🔴 GROQ HTTP ' + r.status; col = '#ef4444'; }
           }
           else if(i === 2 && (url || key)){ badge = '🟢 LIVE (CLOUDINARY ARMED)'; col = '#10b981'; }
           else if(i === 3 && key){ badge = key.startsWith('rnd_') ? '🟢 LIVE (RENDER KEY OK)' : '🟢 LIVE (KEY ARMED)'; col = '#10b981'; }
           else if(i === 4 && key){
-            const r = await fetch('https://tavily.com', {
+            const r = await fetch('https://api.tavily.com/search', {
               method:'POST', headers:{ 'Content-Type':'application/json' },
               body: JSON.stringify({ api_key: key, query:'ping', max_results:1 })
             });
@@ -6079,7 +6079,7 @@ async function runOmniSearch(){
             else { badge = '🔴 TAVILY HTTP ' + r.status; col = '#ef4444'; }
           }
           else if(i === 5 && key){
-            const r = await fetch('https://googleapis.com' + encodeURIComponent(key));
+            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
             if(r.ok){ badge = '🟢 LIVE (GEMINI 200 OK)'; col = '#10b981'; }
             else { badge = '🔴 GEMINI HTTP ' + r.status; col = '#ef4444'; }
           }
@@ -6090,7 +6090,7 @@ async function runOmniSearch(){
             else { badge = '🔴 SUPABASE HTTP ' + r.status; col = '#ef4444'; }
           }
           else if(i === 7 && key){
-            const r = await fetch('https://huggingface.co', { headers:{ 'Authorization':'Bearer ' + key } });
+            const r = await fetch('https://huggingface.co/api/whoami-v2', { headers:{ 'Authorization':'Bearer ' + key } });
             if(r.ok){ badge = '🟢 LIVE (HF 200 OK)'; col = '#10b981'; }
             else { badge = '🔴 HF HTTP ' + r.status; col = '#ef4444'; }
           }
@@ -7067,7 +7067,7 @@ window.runU10Search = async function() {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 3500);
-      const res = await fetch('https://wikipedia.org' + encodeURIComponent(q), { signal: ctrl.signal });
+      const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q), { signal: ctrl.signal });
       clearTimeout(timer);
       if(res.ok){
         const data = await res.json();
