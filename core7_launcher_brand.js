@@ -778,3 +778,27 @@
   setTimeout(applyOneLineTop, 1000);
   setTimeout(applyOneLineTop, 1800);
 })();
+
+/* c7-top-only-pin-v1 */
+(function () {
+  function pinTop() {
+    var topBar = document.getElementById("c7HomepageAccessCard");
+    var thermal = document.getElementById("c7ThermalBox");
+    var toggle = document.getElementById("c7LowerToggle");
+    var box = document.getElementById("c7LowerCollapsedBox");
+    var anchor = thermal || topBar;
+    if (!anchor || anchor.parentElement !== document.body || !toggle) return;
+    if (anchor.nextSibling !== toggle) {
+      document.body.insertBefore(toggle, anchor.nextSibling);
+    }
+    if (box && toggle.nextSibling !== box) {
+      document.body.insertBefore(box, toggle.nextSibling);
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(pinTop, 500); });
+  } else {
+    setTimeout(pinTop, 500);
+  }
+  setTimeout(pinTop, 1300);
+})();
