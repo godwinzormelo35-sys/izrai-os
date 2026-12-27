@@ -173,23 +173,23 @@
 })();
 
 window.core7ZaiLiveSummary = async function (q) {
-  var clean = String(q || '').trim();
-  if (!clean) return '';
-  var ep = String(window.CORE7_OTP_ENDPOINT || 'https://workers.dev').replace(/\/+$/, '');
+  var clean = String(q || "").trim();
+  if (!clean) return "";
+  var ep = String(window.CORE7_OTP_ENDPOINT || 'https://zai-universal-proxya84b.godwinzormelo35.workers.dev').replace(/\/+$/, "");
   try {
-    var r1 = await fetch(ep + '/?q=' + encodeURIComponent(clean));
+    var r1 = await fetch(ep + "/?q=" + encodeURIComponent(clean));
     if (r1.ok) {
       var t1 = await r1.text();
-      if (t1 && t1.length > 20 && t1.indexOf('<html') < 0) return t1.slice(0, 600);
+      if (t1 && t1.length > 20 && t1.indexOf("<html") < 0) return t1.slice(0, 600);
     }
   } catch (e) {}
   try {
-    var slug = encodeURIComponent(clean.replace(/^what\s+is\s+/i, '').replace(/\s+/g, '_'));
-    var r2 = await fetch('https://wikipedia.org' + slug);
+    var slug = encodeURIComponent(clean.replace(/^what\s+is\s+/i, "").replace(/\s+/g, "_"));
+    var r2 = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + slug);
     if (r2.ok) {
       var d2 = await r2.json();
       if (d2 && d2.extract) return d2.extract;
     }
   } catch (e) {}
-  return '';
+  return "";
 };
