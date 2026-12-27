@@ -154,7 +154,7 @@
     var tx = String(el.innerText || "").toLowerCase();
     var isCheckout = tx.indexOf("momo") >= 0 || tx.indexOf("pay") >= 0 || tx.indexOf("whatsapp") >= 0 || tx.indexOf("copy") >= 0 || tx.indexOf("close") >= 0 || el.textContent.trim() === "×";
     if (isCheckout) return;
-    if (href.indexOf("screens/") >= 0 || href.endsWith(".html")) {
+    if (href.indexOf("screens/") >= 0 || href.endsWith(".html") || tx.indexOf("zai universal") >= 0) {
       ev.preventDefault();
       ev.stopPropagation();
       openGate();
