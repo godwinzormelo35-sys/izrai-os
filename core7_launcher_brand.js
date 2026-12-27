@@ -654,41 +654,57 @@
   setTimeout(unify, 1900);
 })();
 
-/* c7-perm-hide-v1 */
+/* c7-perm-hide-v2 */
 (function () {
-  var HIDE_IDS = [
-    // Add any element ID to hide forever, e.g. "c7DrawerThermal", "c7DrawerIso", "c7FxBox", "c7LangStudio"
-  ];
-  var HIDE_BUTTON_TEXT = [
-    "Safe Sign Out",
-    "C1-7"
-  ];
+  var ALWAYS_HIDE = ["safe sign out", "c1-7"];
+  var KEEP_ONE = ["sign in / sign up", "sign in", "sign out"];
 
-  function applyPermHide() {
+  function cleanLabel(el) {
+    return String(el.innerText || el.textContent || "")
+      .replace(/^[^A-Za-z0-9]+/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function sweepDuplicates() {
     if (!document.getElementById("c7PermHideCss")) {
       var st = document.createElement("style");
       st.id = "c7PermHideCss";
       st.textContent = ".c7-perm-hide{display:none !important;}";
       document.head.appendChild(st);
     }
-    HIDE_IDS.forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.classList.add("c7-perm-hide");
-    });
+    var seen = {};
     document.querySelectorAll("button, a").forEach(function (el) {
       if (el.closest("#c7HomepageAccessCard")) return;
-      var t = (el.innerText || "").replace(/\s+/g, " ").trim();
-      if (HIDE_BUTTON_TEXT.indexOf(t) >= 0) {
+      var label = cleanLabel(el);
+      if (!label) return;
+      if (ALWAYS_HIDE.indexOf(label) >= 0) {
         el.classList.add("c7-perm-hide");
+        return;
+      }
+      if (KEEP_ONE.indexOf(label) >= 0) {
+        if (seen[label]) {
+          el.classList.add("c7-perm-hide");
+        } else {
+          seen[label] = true;
+        }
       }
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setTimeout(applyPermHide, 400); });
+    document.addEventListener("DOMContentLoaded", sweepDuplicates);
   } else {
-    setTimeout(applyPermHide, 400);
+    sweepDuplicates();
   }
-  setTimeout(applyPermHide, 1200);
-  setTimeout(applyPermHide, 2000);
+  setTimeout(sweepDuplicates, 400);
+  setTimeout(sweepDuplicates, 1200);
+  if (typeof MutationObserver === "function" && document.body) {
+    var timer = null;
+    new MutationObserver(function () {
+      clearTimeout(timer);
+      timer = setTimeout(sweepDuplicates, 120);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
 })();
