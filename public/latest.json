@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-27T01:46:33.008Z",
+  "fetchedAt": "2026-12-27T07:50:36.634Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,108 +9,108 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T01:46:33.008Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
         "count": 7,
         "events": [
           {
-            "id": "aka2026zpbfav",
-            "mag": 1.8,
-            "place": "60 km N of Karluk, Alaska",
-            "depthKm": 85.7,
-            "time": 1798335579822,
-            "latencySec": 413,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpbfav"
+            "id": "aka2026zpnfqm",
+            "mag": 1.7,
+            "place": "22 km NNW of Larsen Bay, Alaska",
+            "depthKm": 37.8,
+            "time": 1798357215383,
+            "latencySec": 621,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpnfqm"
           },
           {
-            "id": "aka2026zpbcdo",
-            "mag": 1.1,
-            "place": "52 km NW of Tatitlek, Alaska",
+            "id": "aka2026zpnbpl",
+            "mag": 1.3,
+            "place": "109 km SSW of McCarthy, Alaska",
+            "depthKm": 19.2,
+            "time": 1798356935108,
+            "latencySec": 902,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpnbpl"
+          },
+          {
+            "id": "aka2026zpmubd",
+            "mag": 2.2,
+            "place": "13 km S of Susitna North, Alaska",
+            "depthKm": 50.2,
+            "time": 1798356419485,
+            "latencySec": 1417,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpmubd"
+          },
+          {
+            "id": "aka2026zpmqcc",
+            "mag": 1,
+            "place": "80 km W of Salamatof, Alaska",
             "depthKm": 5,
-            "time": 1798335381387,
-            "latencySec": 612,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpbcdo"
+            "time": 1798356137251,
+            "latencySec": 1699,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpmqcc"
           },
           {
-            "id": "nc75484491",
-            "mag": 1.89,
-            "place": "3 km ENE of San Ramon, CA",
-            "depthKm": 8.5600004196167,
-            "time": 1798335358950,
-            "latencySec": 634,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484491"
+            "id": "aka2026zplzbd",
+            "mag": 1.5,
+            "place": "2 km SE of Big Lake, Alaska",
+            "depthKm": 48.1,
+            "time": 1798354958850,
+            "latencySec": 2878,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zplzbd"
           },
           {
-            "id": "aka2026zpahup",
-            "mag": 1.4,
-            "place": "19 km NW of Four Mile Road, Alaska",
-            "depthKm": 16.3,
-            "time": 1798333975623,
-            "latencySec": 2017,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpahup"
+            "id": "nn00928610",
+            "mag": 1.81,
+            "place": "12 km SSW of Nixon, Nevada",
+            "depthKm": 10.0889,
+            "time": 1798354713636,
+            "latencySec": 3123,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928610"
           },
           {
-            "id": "aka2026zpafhq",
-            "mag": 1.9,
-            "place": "1 km E of Big Lake, Alaska",
-            "depthKm": 30.9,
-            "time": 1798333804626,
-            "latencySec": 2188,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpafhq"
-          },
-          {
-            "id": "ci41380911",
-            "mag": 1.36,
-            "place": "26 km ENE of Pine Valley, CA",
-            "depthKm": 8.99,
-            "time": 1798333254750,
-            "latencySec": 2738,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41380911"
-          },
-          {
-            "id": "ci41380903",
-            "mag": 0.83,
-            "place": "9 km WNW of Anza, CA",
-            "depthKm": 11.72,
-            "time": 1798332937540,
-            "latencySec": 3055,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41380903"
+            "id": "nc75484611",
+            "mag": 0.76,
+            "place": "8 km WNW of Cobb, CA",
+            "depthKm": 1.87999999523163,
+            "time": 1798354321260,
+            "latencySec": 3515,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484611"
           }
         ]
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T01:46:33.008Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
         "current": {
-          "time": "2026-12-27T01:45",
+          "time": "2026-12-27T07:45",
           "interval": 900,
-          "temperature_2m": 27.9,
+          "temperature_2m": 27.8,
           "relative_humidity_2m": 85,
-          "surface_pressure": 1003.6
+          "surface_pressure": 1004.7
         },
         "derived": {
-          "esHpa": 37.59,
-          "tvK": 304.72,
-          "rhoDry": 1.1613,
-          "rhoMoist": 1.1473,
+          "esHpa": 37.37,
+          "tvK": 304.59,
+          "rhoDry": 1.163,
+          "rhoMoist": 1.1491,
           "diffPct": 1.2
         }
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T01:46:33.008Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
-        "kp": 1,
+        "kp": 2,
         "gScale": "G0",
-        "timeTag": "2026-12-27T01:40:00"
+        "timeTag": "2026-12-27T07:48:00"
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T01:46:33.008Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
         "events": [
           {
@@ -207,7 +207,7 @@
       }
     },
     "crossref": {
-      "status": "ok",
+      "status": "cached",
       "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
         "works": [
