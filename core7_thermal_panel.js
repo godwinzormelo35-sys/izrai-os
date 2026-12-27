@@ -215,7 +215,6 @@
     document.head.appendChild(st);
 
     var box = document.getElementById("c7ThermalBox");
-    var bar = document.getElementById("c7HomepageAccessCard");
     if (!box) return;
     if (bar && bar.parentElement === document.body) {
       if (bar.nextSibling !== box) {

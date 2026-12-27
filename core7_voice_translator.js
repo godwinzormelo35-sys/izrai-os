@@ -88,7 +88,6 @@
   }
 
   function mount() {
-    var host = document.getElementById("c7IsoCodataBox") || document.getElementById("c7HomepageAccessCard");
     if (!host || document.getElementById("c7LangStudio")) return;
 
     var wrap = document.createElement("div");
