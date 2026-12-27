@@ -1,16 +1,17 @@
 (function () {
-  if (location.search.indexOf("owner_unlock=1") >= 0) { try { localStorage.setItem("core7_install_verified", "1"); localStorage.setItem("core7_install_session", "owner-local"); localStorage.setItem("ZML_SIGNED_IN", "1"); localStorage.setItem("core7_gate_unlocked", "true"); } catch (e) {} }
+  if (location.search.indexOf("owner_unlock=1") >= 0) {
+    try {
+      localStorage.setItem("core7_install_verified", "1");
+      localStorage.setItem("core7_install_session", "owner-local");
+      localStorage.setItem("ZML_SIGNED_IN", "1");
+      localStorage.setItem("core7_gate_unlocked", "true");
+    } catch (e) {}
+  }
+
   var VERIFIED_KEY = "core7_install_verified";
   var TOKEN_KEY = "core7_install_session";
-  var API_BASE = window.CORE7_OTP_ENDPOINT || "";
+  var API_BASE = String(window.CORE7_OTP_ENDPOINT || "").replace(/\/+$/, "");
   var deferredPrompt = null;
-
-  function normalizeGhPhone(raw) {
-    var d = String(raw || "").replace(/[^0-9]/g, "");
-    if (d.length === 10 && d[0] === "0") return "233" + d.slice(1);
-    if (d.length === 12 && d.slice(0, 3) === "233") return d;
-    return "";
-  }
 
   function isVerified() {
     try {
@@ -37,16 +38,15 @@
       "padding:16px;background:rgba(4,8,18,0.86);backdrop-filter:blur(8px);font-family:system-ui,sans-serif;";
 
     wrap.innerHTML =
-      '<div style="width:100%;max-width:390px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:16px;padding:18px;">' +
+      '<div style="width:100%;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:16px;padding:18px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-      '<strong style="font-size:15px;">Phone Token Sign-In</strong>' +
+      '<strong style="font-size:15px;">Install Pincode</strong>' +
       '<button id="c7GateClose" type="button" style="background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:4px 10px;">Close</button>' +
       "</div>" +
-      '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">Verify the 6-digit token sent to your phone before installing ZorMeLo CoRe7.OS.</p>' +
-      '<input id="c7GatePhone" type="tel" placeholder="054 XXX XXXX or +233..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:8px;" />' +
-      '<button id="c7SendToken" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#10b981;color:#032117;font-weight:700;margin-bottom:10px;">Send Token to Phone</button>' +
-      '<input id="c7GateCode" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit token" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:8px;" />' +
-      '<button id="c7VerifyToken" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#f59e0b;color:#1f1300;font-weight:700;">Verify &amp; Unlock Install</button>' +
+      '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">Enter your ID label and 6-digit install pincode to unlock ZorMeLo CoRe7.OS.</p>' +
+      '<input id="c7GateLabel" type="text" placeholder="Your ID / order label (e.g. test-001)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:8px;" />' +
+      '<input id="c7GateCode" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit pincode" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:10px;text-align:center;font-size:18px;letter-spacing:4px;" />' +
+      '<button id="c7VerifyToken" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#10b981;color:#032117;font-weight:700;">Verify &amp; Unlock Install</button>' +
       '<div id="c7GateMsg" style="margin-top:10px;font-size:12px;color:#cbd5e1;"></div>' +
       "</div>";
 
@@ -56,53 +56,28 @@
       wrap.style.display = "none";
     });
 
-    wrap.querySelector("#c7SendToken").addEventListener("click", async function () {
-      var msg = wrap.querySelector("#c7GateMsg");
-      var phone = normalizeGhPhone(wrap.querySelector("#c7GatePhone").value);
-      if (!phone) {
-        msg.textContent = "Enter a valid Ghana phone number (e.g. 054XXXXXXX or 233XXXXXXXXX).";
-        return;
-      }
-      if (!API_BASE) {
-        msg.textContent = "Set window.CORE7_OTP_ENDPOINT to your SMS/WhatsApp Worker URL to send live tokens.";
-        return;
-      }
-      msg.textContent = "Sending token...";
-      try {
-        var res = await fetch(API_BASE + "/send-token", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: "+" + phone })
-        });
-        var data = await res.json();
-        msg.textContent = res.ok ? "Token sent to +" + phone + ". Expires in 5 minutes." : (data.error || "Could not send token.");
-      } catch (e) {
-        msg.textContent = "Network error while sending token.";
-      }
-    });
-
     wrap.querySelector("#c7VerifyToken").addEventListener("click", async function () {
       var msg = wrap.querySelector("#c7GateMsg");
-      var phone = normalizeGhPhone(wrap.querySelector("#c7GatePhone").value);
+      var label = String(wrap.querySelector("#c7GateLabel").value || "").trim().toLowerCase();
       var code = String(wrap.querySelector("#c7GateCode").value || "").replace(/[^0-9]/g, "");
-      if (!phone || code.length !== 6) {
-        msg.textContent = "Enter your phone number and the 6-digit token.";
+      if (!label || code.length !== 6) {
+        msg.textContent = "Enter your ID label and 6-digit pincode.";
         return;
       }
       if (!API_BASE) {
-        msg.textContent = "Set window.CORE7_OTP_ENDPOINT to verify tokens on your server.";
+        msg.textContent = "Connect window.CORE7_OTP_ENDPOINT to verify pincodes server-side.";
         return;
       }
-      msg.textContent = "Verifying...";
+      msg.textContent = "Checking pincode...";
       try {
-        var res = await fetch(API_BASE + "/verify-token", {
+        var res = await fetch(API_BASE + "/verify-pin", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: "+" + phone, token: code })
+          body: JSON.stringify({ label: label, pin: code })
         });
         var data = await res.json();
-        if (!res.ok || !data.sessionToken) {
-          msg.textContent = data.error || "Invalid or expired token.";
+        if (!res.ok || !data.ok || !data.sessionToken) {
+          msg.textContent = data.error || "Invalid label or pincode.";
           return;
         }
         localStorage.setItem(VERIFIED_KEY, "1");
@@ -113,9 +88,9 @@
           deferredPrompt.prompt();
           deferredPrompt = null;
         }
-        setTimeout(function () { wrap.style.display = "none"; }, 600);
+        setTimeout(function () { wrap.style.display = "none"; }, 500);
       } catch (e) {
-        msg.textContent = "Network error while verifying token.";
+        msg.textContent = "Network error while checking pincode.";
       }
     });
 
