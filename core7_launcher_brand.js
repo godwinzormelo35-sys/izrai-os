@@ -928,3 +928,20 @@
   window.addEventListener("load", function () { setTimeout(enforceCore7Only, 400); });
   setTimeout(enforceCore7Only, 1200);
 })();
+
+/* c7-unified-tokens-v1 */
+(function () {
+  var st = document.getElementById("c7UnifiedTokensCss") || document.createElement("style");
+  st.id = "c7UnifiedTokensCss";
+  st.textContent =
+    ":root{--c7-w:calc(100% - 12px);--c7-max:600px;--c7-gap:6px;--c7-rad:12px;--c7-bd:#1e3a5f;--c7-bg:#071426;}" +
+    "body{background:#040b16 !important;padding:4px 0 18px !important;}" +
+    "#c7HomepageAccessCard,#c7ThermalBox,.top-bar,#zmlAuthGate,body > section,body > div{" +
+      "width:var(--c7-w) !important;max-width:var(--c7-max) !important;" +
+      "margin:var(--c7-gap) auto !important;border-radius:var(--c7-rad) !important;" +
+      "box-sizing:border-box !important;" +
+    "}" +
+    ".top-bar,#zmlAuthGate{border:1px solid var(--c7-bd) !important;background:var(--c7-bg) !important;padding:8px 10px !important;}" +
+    "button,a{border-radius:10px !important;box-sizing:border-box !important;}";
+  (document.head || document.documentElement).appendChild(st);
+})();
