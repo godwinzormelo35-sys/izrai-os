@@ -47,7 +47,7 @@
       '<input id="c7GateLabel" type="text" placeholder="Your ID / order label (e.g. test-001)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:8px;" />' +
       '<input id="c7GateCode" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit pincode" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;margin-bottom:10px;text-align:center;font-size:18px;letter-spacing:4px;" />' +
       '<button id="c7VerifyToken" type="button" style="width:100%;padding:10px;border-radius:10px;border:none;background:#10b981;color:#032117;font-weight:700;">Verify &amp; Unlock Install</button>' +
-      '<div id="c7GateMsg" style="margin-top:10px;font-size:12px;color:#cbd5e1;"></div>' +
+      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;"><input id="c7PayRef" type="text" placeholder="Paid on Paystack? Paste reference" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #334155;background:#020617;color:#f8fafc;margin-bottom:6px;font-size:12px;" /><button id="c7ClaimPaid" type="button" style="width:100%;padding:9px;border-radius:10px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:600;font-size:12px;">Claim Paid OTP</button></div><div id="c7GateMsg" style="margin-top:10px;font-size:12px;color:#cbd5e1;"></div>' +
       "</div>";
 
     document.body.appendChild(wrap);
@@ -91,6 +91,38 @@
         setTimeout(function () { wrap.style.display = "none"; }, 500);
       } catch (e) {
         msg.textContent = "Network error while checking pincode.";
+      }
+    });
+
+    
+    wrap.querySelector("#c7ClaimPaid").addEventListener("click", async function () {
+      var msg = wrap.querySelector("#c7GateMsg");
+      var ref = String(wrap.querySelector("#c7PayRef").value || "").trim();
+      if (ref.length < 4) {
+        msg.textContent = "Paste your Paystack payment reference first.";
+        return;
+      }
+      if (!API_BASE) {
+        msg.textContent = "Verification endpoint not configured.";
+        return;
+      }
+      msg.textContent = "Checking Paystack receipt...";
+      try {
+        var res = await fetch(API_BASE + "/issue-paid-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reference: ref })
+        });
+        var data = await res.json();
+        if (!res.ok || !data.ok || !data.pin) {
+          msg.textContent = data.error || "Payment not confirmed yet.";
+          return;
+        }
+        wrap.querySelector("#c7GateLabel").value = data.label;
+        wrap.querySelector("#c7GateCode").value = data.pin;
+        msg.textContent = "OTP issued (" + data.pin + "). Tap Verify & Unlock Install.";
+      } catch (e) {
+        msg.textContent = "Network error while checking payment.";
       }
     });
 
