@@ -829,3 +829,60 @@
   st.textContent = "#c7LowerToggle,#c7LowerCollapsedBox{display:none !important;visibility:hidden !important;height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important;}";
   (document.head || document.documentElement).appendChild(st);
 })();
+
+/* c7-ordered-software-v1 */
+(function () {
+  var ORDER = [
+    ["zai.html", "ZAi"],
+    ["zums.html", "ZUMS"],
+    ["scanner.html", "Scanner"],
+    ["search.html", "Search"],
+    ["lens.html", "Lens"],
+    ["world.html", "World"],
+    ["pulse.html", "Pulse"],
+    ["culture.html", "Culture"],
+    ["talk.html", "Talk"],
+    ["streamtalk.html", "StreamTalk"],
+    ["direct.html", "Direct"],
+    ["softwords.html", "Softwords"],
+    ["telenographer.html", "Telenographer"],
+    ["telereader.html", "Telereader"],
+    ["tube.html", "Tube"],
+    ["tvradio.html", "TV/Radio"],
+    ["studio.html", "Studio"],
+    ["control.html", "Control"],
+    ["monetize.html", "MoMo/Pro"]
+  ];
+
+  function orderSoftware() {
+    var grid = document.querySelector("#c7HomepageAccessCard .c7-home-grid");
+    if (!grid || grid.getAttribute("data-c7-ordered") === "1") return;
+    grid.setAttribute("data-c7-ordered", "1");
+    grid.textContent = "";
+
+    var home = document.createElement("a");
+    home.className = "c7-main";
+    home.href = "./index.html";
+    home.textContent = "Home";
+    grid.appendChild(home);
+
+    ORDER.forEach(function (item) {
+      var a = document.createElement("a");
+      a.href = "./screens/" + item[0];
+      a.textContent = item[1];
+      grid.appendChild(a);
+    });
+
+    var moreBtn = document.getElementById("c7ToggleMore");
+    var moreBox = document.getElementById("c7MoreScreens");
+    if (moreBtn) moreBtn.style.display = "none";
+    if (moreBox) moreBox.style.display = "none";
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(orderSoftware, 250); });
+  } else {
+    setTimeout(orderSoftware, 250);
+  }
+  setTimeout(orderSoftware, 1000);
+})();
