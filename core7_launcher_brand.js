@@ -802,3 +802,22 @@
   }
   setTimeout(pinTop, 1300);
 })();
+
+/* c7-core7os-lock-v2 */
+(function () {
+  function anchorToTopBar() {
+    var topBar = document.querySelector(".top-bar");
+    if (!topBar || !topBar.parentNode) return;
+    var items = [
+      document.getElementById("c7HomepageAccessCard"),
+      document.getElementById("c7ThermalBox"),
+      document.getElementById("c7LowerToggle"),
+      document.getElementById("c7LowerCollapsedBox")
+    ].filter(Boolean);
+    items.forEach(function (el) {
+      topBar.parentNode.insertBefore(el, topBar);
+    });
+  }
+  window.addEventListener("load", function () { requestAnimationFrame(anchorToTopBar); });
+  setTimeout(anchorToTopBar, 900);
+})();
