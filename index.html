@@ -299,5 +299,34 @@
     })();
   </script>
 
+
+  <script>
+    (function () {
+      "use strict";
+      function syncHomeOnlyVisibility() {
+        var link = document.getElementById("homeScannerLink");
+        var panel = document.getElementById("zmlHomeLockScanner");
+        if (!link && !panel) return;
+        var hasBack = Array.prototype.some.call(
+          document.querySelectorAll("button, a"),
+          function (el) {
+            if (el.id === "homeScannerLink") return false;
+            var txt = (el.textContent || "").trim();
+            var visible = el.offsetParent !== null && !el.hidden;
+            return visible && (txt === "← Back" || txt === "Back");
+          }
+        );
+        if (link) link.style.display = hasBack ? "none" : "inline-block";
+        if (panel) panel.style.display = hasBack ? "none" : "block";
+      }
+      var obs = new MutationObserver(syncHomeOnlyVisibility);
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+      window.addEventListener("hashchange", syncHomeOnlyVisibility);
+      window.addEventListener("popstate", syncHomeOnlyVisibility);
+      document.addEventListener("click", function () { setTimeout(syncHomeOnlyVisibility, 40); }, true);
+      syncHomeOnlyVisibility();
+    })();
+  </script>
+
 </body>
 </html>
