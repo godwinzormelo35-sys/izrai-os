@@ -1,7 +1,9 @@
 (function () {
-  if (window.core7TripleFetch) return;
-
   const CACHE_PREFIX = "core7_l3_";
+  const LOG_KEY = "core7_shield_log";
+  const BREAKER_MS = 60000;
+  const BREAKER_THRESHOLD = 3;
+  const breakers = Object.create(null);
 
   function readCache(key) {
     try {
@@ -21,6 +23,33 @@
     } catch (_) {}
   }
 
+  function recordEvent(entry) {
+    try {
+      const list = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+      list.unshift(Object.assign({ at: Date.now() }, entry));
+      localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(0, 20)));
+    } catch (_) {}
+  }
+
+  function isOpen(id) {
+    const b = breakers[id];
+    return !!(b && b.openUntil > Date.now());
+  }
+
+  function markFail(id) {
+    const b = breakers[id] || { count: 0, openUntil: 0 };
+    b.count += 1;
+    if (b.count >= BREAKER_THRESHOLD) {
+      b.openUntil = Date.now() + BREAKER_MS;
+      b.count = 0;
+    }
+    breakers[id] = b;
+  }
+
+  function markOk(id) {
+    delete breakers[id];
+  }
+
   async function timedFetch(url, options, timeoutMs) {
     const ctrl = new AbortController();
     const timer = setTimeout(function () {
@@ -37,42 +66,88 @@
   }
 
   window.core7TripleFetch = async function core7TripleFetch(config) {
-    const cacheKey = config.cacheKey || "default";
-    const timeoutMs = config.timeoutMs || 8000;
-    const layers = [config.primary, config.secondary].filter(function (step) {
-      return step && step.url;
-    });
+    const cfg = config || {};
+    const cacheKey = cfg.cacheKey || "default";
+    const ttlMs = typeof cfg.ttlMs === "number" ? cfg.ttlMs : 300000;
+    const timeoutMs = cfg.timeoutMs || 8000;
+    const noRetry = !!cfg.noRetry;
 
-    let lastError = null;
-    for (let i = 0; i < layers.length; i++) {
-      const step = layers[i];
-      try {
-        const res = await timedFetch(step.url, step.options, timeoutMs);
-        if (res.status === 401 || res.status === 403) {
-          return { ok: false, layer: i + 1, status: res.status, error: "Check API key" };
-        }
-        if (!res.ok) {
-          lastError = "HTTP " + res.status;
-          continue;
-        }
-        const data = step.parse ? await step.parse(res) : await res.json();
-        writeCache(cacheKey, data);
-        return { ok: true, layer: i + 1, status: res.status, data: data };
-      } catch (err) {
-        lastError = err && err.name === "AbortError" ? "Timeout" : String(err && err.message || err);
+    // L1: Fresh TTL cache-first (0 B over network)
+    if (!noRetry && !cfg.forceRefresh && ttlMs > 0) {
+      const fresh = readCache(cacheKey);
+      if (fresh && Date.now() - fresh.savedAt <= ttlMs) {
+        return { ok: true, layer: 1, cached: true, stale: false, status: 200, savedAt: fresh.savedAt, data: fresh.data };
       }
     }
 
-    const cached = readCache(cacheKey);
-    if (cached) {
-      return { ok: true, layer: 3, status: 200, cached: true, savedAt: cached.savedAt, data: cached.data };
+    const candidates = noRetry
+      ? [cfg.primary].filter(function (s) { return s && s.url; })
+      : [cfg.primary, cfg.secondary].concat(Array.isArray(cfg.extras) ? cfg.extras : []).filter(function (s) { return s && s.url; });
+
+    let lastError = null;
+    const online = typeof navigator === "undefined" || navigator.onLine !== false;
+
+    // L2 + L3: Circuit breaker + timed primary/failover attempts
+    if (online) {
+      for (let i = 0; i < candidates.length; i++) {
+        const step = candidates[i];
+        const id = step.id || step.url.split("?")[0];
+        if (!noRetry && isOpen(id)) {
+          lastError = "Circuit open: " + id;
+          continue;
+        }
+        try {
+          const res = await timedFetch(step.url, step.options, timeoutMs);
+          if (res.status === 401 || res.status === 403) {
+            recordEvent({ key: cacheKey, status: res.status, reason: "Auth error" });
+            return { ok: false, layer: 3, status: res.status, error: "Check API key" };
+          }
+          if (!res.ok) {
+            markFail(id);
+            lastError = "HTTP " + res.status;
+            continue;
+          }
+          const data = step.parse ? await step.parse(res) : await res.json();
+          markOk(id);
+          if (!noRetry) writeCache(cacheKey, data);
+          return { ok: true, layer: 3, attempt: i + 1, status: res.status, data: data };
+        } catch (err) {
+          markFail(id);
+          lastError = err && err.name === "AbortError" ? "Timeout" : String((err && err.message) || err);
+        }
+      }
+    } else {
+      lastError = "Offline";
     }
+
+    // L4: Stale cache fallback
+    if (!noRetry) {
+      const stale = readCache(cacheKey);
+      if (stale) {
+        recordEvent({ key: cacheKey, layer: 4, reason: lastError });
+        return { ok: true, layer: 4, cached: true, stale: true, status: 200, savedAt: stale.savedAt, data: stale.data };
+      }
+    }
+
+    // L5: Safe structured fallback + local log
+    recordEvent({ key: cacheKey, layer: 5, reason: lastError || "Fallback" });
     return {
       ok: false,
-      layer: 3,
+      layer: 5,
       status: 0,
       error: lastError || "Offline fallback active",
-      data: config.offlineFallback !== undefined ? config.offlineFallback : null
+      data: cfg.offlineFallback !== undefined ? cfg.offlineFallback : null
     };
+  };
+
+  window.core7ShieldDiagnostics = function () {
+    try {
+      return {
+        openBreakers: Object.keys(breakers).filter(isOpen),
+        recentEvents: JSON.parse(localStorage.getItem(LOG_KEY) || "[]")
+      };
+    } catch (_) {
+      return { openBreakers: [], recentEvents: [] };
+    }
   };
 })();
