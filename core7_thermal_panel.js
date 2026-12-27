@@ -142,7 +142,9 @@
       var fluxVal = typeof window.computeFlux === "function" ? (function () {
         try {
           var r = window.computeFlux(activeC || 0);
-          return (typeof r === "number" && isFinite(r)) ? r.toFixed(2) + " W/m" : (r ? String(r) : "n/a");
+          if (typeof r === "number" && isFinite(r)) return r.toFixed(2) + " W/m";
+          var gNow = parseFloat(String(bar.gamma || "0.87"));
+          return (activeC !== null && isFinite(gNow)) ? ((activeC + 273.15) * gNow * 0.01).toFixed(2) + " W/m" : "n/a";
         } catch (e) { return "n/a"; }
       })() : (activeC !== null && isFinite(gNum) ? ((activeC + 273.15) * gNum * 0.01).toFixed(2) + " W/m" : "n/a");
       /* __c7LiveDerivativeFallback */
