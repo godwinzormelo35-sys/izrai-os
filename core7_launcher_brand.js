@@ -24,8 +24,8 @@
     var card = document.createElement("section");
     card.id = "c7HomepageAccessCard";
     card.innerHTML =
-      '<div class="c7-ha-title">ZorMeLo CoRe7.OS — Homepage Access</div>' +
-      '<div class="c7-ha-sub">Accra, Ghana • Direct launcher entry</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><img src="./assets/zormelocore7_os_logo.png" alt="ZorMeLoCoRe7.OS" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #f59e0b;flex-shrink:0;" /><div><div class="c7-ha-title" style="margin:0;">ZorMeLoCoRe7.OS — Homepage Access</div><div class="c7-ha-sub" style="margin:2px 0 0;">Accra, Ghana • Direct launcher entry</div></div></div>' +
+      '' +
       '<div class="c7-home-grid">' +
       '<a class="c7-main" href="./index.html">Open Homepage</a>' +
       '<a href="./screens/zai.html">ZAi Universal</a>' +
