@@ -1,0 +1,73 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Single host expands naturally to whatever layout each software defines */
+#activeScreen,
+[data-c7-screen] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+/* Prevent horizontal blowouts without distorting any software's own aspect ratio or shape */
+img, video, canvas, iframe, svg {
+  max-width: 100%;
+}
+
+p, a, li, td, th, pre, code {
+  overflow-wrap: anywhere;
+}
+
+input, select, textarea, button {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Opt-in helpers only when a software explicitly requests a slot */
+[data-c7-slot="strip"] {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-c7-slot="banner"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+[data-c7-slot="stream"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+[data-c7-slot="actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+[data-c7-slot="composer"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+[data-c7-slot="composer"] > :is(input[type="text"], input[type="search"], textarea) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
