@@ -740,6 +740,9 @@ window.addEventListener('unhandledrejection', function(ev) {
     background: #0c4a6e;
   }
 </style>
+<style id="c7TrimTail">
+  .c7-drop-tail { display: none !important; }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -8840,5 +8843,33 @@ document.getElementById("c7NewBar").addEventListener("click", function (e) {
     window.openScreen(key);
   }
 });
+</script>
+<script id="c7TrimTailJs">
+(function () {
+  function dropTail() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if ((n.nodeValue || "").trim().startsWith("ZorMeLo CoRe7 Sovereign Cloud")) {
+        let el = n.parentElement;
+        while (el && el.parentElement && el.parentElement !== document.body && el.parentElement.id !== "launcherGrid" && !el.parentElement.classList.contains("container")) {
+          el = el.parentElement;
+        }
+        if (el && !el.closest("#activeScreen") && !el.closest("#c7NewBar")) {
+          el.classList.add("c7-drop-tail");
+        }
+      }
+    }
+    document.querySelectorAll("button, a").forEach(function (el) {
+      if (el.closest("#c7NewBar") || el.closest("#activeScreen")) return;
+      const t = (el.textContent || "").trim();
+      if (t === "Poster" || t.endsWith("Poster") || t === "MoMo / Pro" || t.endsWith("MoMo / Pro")) {
+        el.classList.add("c7-drop-tail");
+      }
+    });
+  }
+  dropTail();
+  setTimeout(dropTail, 200);
+})();
 </script>
 </body></html>
