@@ -19,10 +19,12 @@ window.FAULT_LOG = Array.isArray(window.FAULT_LOG) ? window.FAULT_LOG : [];
   ];
 
   const ACTIONS = [
-    ];
+    { icon: "📣", title: "Poster", match: "Poster" },
+    { icon: "📲", title: "Free Install", match: "Free Install" },
+  ];
 
   const isBanner = (t) =>
-    /__DISABLED_BANNER__/i.test(t);
+    /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
 
   function findOriginalCard(label) {
     let best = null;
@@ -58,6 +60,99 @@ window.FAULT_LOG = Array.isArray(window.FAULT_LOG) ? window.FAULT_LOG : [];
     var _lgTop = document.getElementById("launcherGrid");
     if (_mTop && _lgTop && _lgTop.parentNode && _mTop.nextElementSibling !== _lgTop) { _lgTop.parentNode.insertBefore(_mTop, _lgTop); }
 
+    // Hide all old stacked Poster / MoMo / Pro / Free Install buttons outside #c7CleanHomeMount
+    for (const btn of document.querySelectorAll("button, a, div[role='button']")) {
+      if (btn.closest("#c7CleanHomeMount")) continue;
+      const t = (btn.textContent || "").trim();
+      if (/^(📣\s*)?Poster$|^(💳\s*)?MoMo\s*\/\s*Pro$|^(📲\s*)?Free Install$/i.test(t)) {
+        btn.classList.add("c7-old-hidden");
+      }
+    }
+    // Keep only the first Sovereign Cloud and first ZUMS banner and slim their height
+    for (const pattern of [/Sovereign Cloud/i, /Universal Mass Spectrometer/i]) {
+      const seen = [];
+      for (const el of document.querySelectorAll("section, article, div")) {
+        if (el.closest("#c7CleanHomeMount")) continue;
+        const t = (el.textContent || "").trim();
+        if (!t || t.length > 260 || !pattern.test(t)) continue;
+        const childMatches = [...el.children].some((c) => pattern.test((c.textContent || "").trim()));
+        if (!childMatches) seen.push(el);
+      }
+      seen.forEach((el, idx) => {
+        if (idx === 0) el.classList.add("c7-slim-banner");
+        else el.classList.add("c7-old-hidden");
+      });
+    }
+
+    const targets = new Map();
+
+    for (const item of [...APPS, ...ACTIONS]) {
+      const orig = findOriginalCard(item.match);
+      if (orig) {
+        targets.set(item.title, orig);
+        orig.classList.add("c7-old-hidden");
+      }
+    }
+
+    // Hide any emptied row wrappers that only held hidden Home cards
+    for (const orig of targets.values()) {
+      const p = orig.parentElement;
+      if (!p || p.id === "c7CleanHomeMount" || p === document.body) continue;
+      const kids = [...p.children];
+      if (kids.length > 0 && kids.every((k) => k.classList.contains("c7-old-hidden"))) {
+        p.classList.add("c7-old-hidden");
+      }
+    }
+
+    let mount = document.getElementById("c7CleanHomeMount");
+    if (!mount) {
+      mount = document.createElement("section");
+      mount.id = "c7CleanHomeMount";
+      const grid = document.createElement("div");
+      grid.id = "c7CleanHomeGrid";
+      for (const app of APPS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "c7-clean-tile";
+        btn.innerHTML = `<span class="c7-clean-badge">${app.icon}</span><span class="c7-clean-title">${app.title}</span>`;
+        btn.addEventListener("click", () => {
+          const orig = targets.get(app.title);
+          if (orig) {
+            orig.click();
+          } else {
+            window.dispatchEvent(new CustomEvent("core7:open-module", { detail: app.title }));
+          }
+        });
+        grid.appendChild(btn);
+      }
+
+      const actions = document.createElement("div");
+      actions.id = "c7CleanActions";
+      for (const act of ACTIONS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "c7-clean-action";
+        btn.innerHTML = `<span class="c7-clean-action-icon">${act.icon}</span><span>${act.title}</span>`;
+        btn.addEventListener("click", () => {
+          const orig = targets.get(act.title);
+          if (orig) orig.click();
+        });
+        actions.appendChild(btn);
+      }
+
+      mount.append(grid, actions);
+      const anchor = pulseEl.closest("section, div")?.parentElement || document.body;
+      anchor.insertBefore(mount, pulseEl.closest("section, div") || null);
+    }
+  }
+
+  addEventListener("DOMContentLoaded", () => setTimeout(buildAndSync, 80));
+  addEventListener("hashchange", () => setTimeout(buildAndSync, 80));
+  addEventListener("click", (e) => {
+    if (!e.target.closest("#c7CleanHomeMount")) {
+      setTimeout(buildAndSync, 100);
+    }
+  });
 })();
 
 var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
