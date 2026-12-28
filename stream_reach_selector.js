@@ -108,7 +108,7 @@ window.C7_STATION_ENGINE = (function () {
   function fetchByCountry(iso2, limit) {
     var code = String(iso2 || "GH").trim().toUpperCase().slice(0, 2);
     var lim = Math.min(200, Math.max(10, Number(limit || 60)));
-    var url = "https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/" + encodeURIComponent(code)
+    var url = "https://all.api.radio-browser.info/json/stations/bycountrycodeexact/" + encodeURIComponent(code)
       + "?hidebroken=true&order=bitrate&reverse=true&limit=" + lim;
     return fetch(url)
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -137,7 +137,7 @@ window.C7_STATION_ENGINE = (function () {
 
 window.C7_STATION_MULTI = (function () {
   var eng = window.C7_TV_ENGINE || { K: 10, kernel: 70, Z_uc: 0.497 };
-  var RB_BASE = "https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/";
+  var RB_BASE = "https://all.api.radio-browser.info/json/stations/bycountrycodeexact/";
   var TV_BASE = "https://iptv-org.github.io/iptv/countries/";
   var CACHE_PREFIX = "c7_stations_iso2_v1_";
   function normStreamKey(u) {
@@ -214,7 +214,7 @@ window.C7_STATION_MULTI = (function () {
 
 window.C7_GLOBAL_TV_RADIO = (function () {
   var eng = window.C7_TV_ENGINE || { K: 10, kernel: 70, Z_uc: 0.497 };
-  var RB_TOP = "https://de1.api.radio-browser.info/json/stations/topvote/";
+  var RB_TOP = "https://all.api.radio-browser.info/json/stations/topvote/";
   var TV_WORLD = "https://iptv-org.github.io/iptv/index.m3u";
 
   function formatGlobalLabel(name, isoCountry, isoLang, kind) {
