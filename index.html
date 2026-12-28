@@ -1007,6 +1007,33 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 <script src="./core7_visibility_engine.js"></script>
+<style id="c7MediaFit">
+  /* Responsive media lock across all 16 screens (zero clipping or stretching) */
+  img, video, canvas, iframe, svg {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  img, video {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+    display: block !important;
+  }
+  video {
+    aspect-ratio: 16 / 9 !important;
+    background: #020617 !important;
+  }
+  /* Posts, message bubbles, and long text/URLs */
+  article, [class*="post"], [class*="message"], [class*="msg"], [class*="bubble"], [class*="feed"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    line-height: 1.4 !important;
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
