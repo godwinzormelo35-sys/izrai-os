@@ -850,48 +850,47 @@ window.addEventListener('unhandledrejection', function(ev) {
 </script>
 <script>if("caches" in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("core7-shell-")===0)caches.delete(k);});});}</script>
 <style>[id*="install" i][id*="modal" i], [id*="signup" i][id*="modal" i], [class*="install-modal" i], [class*="signup-modal" i] { display:none !important; visibility:hidden !important; pointer-events:none !important; }</style>
-<style id="c7LauncherOnly">
-  #c7TopDock {
+<style id="c7NewBarStyle">
+  #c7NewBar {
     display: flex;
     flex-direction: column;
     gap: 5px;
     width: 100%;
-    margin: 6px 0 8px;
+    margin: 6px 0 10px;
   }
-  .c7-dock-row {
+  .c7-new-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
     width: 100%;
   }
-  .c7-dock-row > button,
-  .c7-dock-btn {
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 6px !important;
-    margin: 0 !important;
-    border-radius: 9px !important;
-    border: 1px solid #334155 !important;
-    background: #0f172a !important;
-    color: #f8fafc !important;
-    font-size: 11.5px !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+  .c7-new-btn {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
   }
-  .c7-slim-note {
-    min-height: 0 !important;
-    height: auto !important;
-    padding: 5px 10px !important;
-    margin: 4px 0 !important;
-    font-size: 11px !important;
-    line-height: 1.25 !important;
+  .c7-new-btn:active {
+    background: #1e293b;
+    border-color: #38bdf8;
+  }
+  .c7-new-btn.warn {
+    border-color: #ef4444;
+    background: #7f1d1d;
+  }
+  .c7-new-btn.accent {
+    border-color: #0ea5e9;
+    background: #0c4a6e;
   }
 </style>
 </head>
@@ -1003,14 +1002,24 @@ window.addEventListener('unhandledrejection', function(ev) {
         <button type="button" class="btn-install" onclick="triggerInstall()">📲 Install</button><button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="safeZmlSignOut()">🚪 Sign Out</button>
       </div>
     </div>
-    <div id="launcherGrid" class="grid">
-<!-- ZUMS_CORE7_CARD_START -->
-<button type="button" class="core-card" onclick="openScreen('zums')" style="grid-column:1/-1;border:1.5px solid #eab308;background:linear-gradient(135deg,#090d16,#1e1b4b);">
-  <div class="core-icon">⚡</div>
-  <h2 style="color:#fbbf24;">ZorMeLo Universal Mass Spectrometer (ZUMS)</h2>
-  <p style="color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 17, 2026 • Autonomous Discovery, 10-Hazard Early Warning &amp; S.G. Assay</p>
-</button>
-<!-- ZUMS_CORE7_CARD_END -->
+    <nav id="c7NewBar" aria-label="Launcher bar">
+  <div class="c7-new-row">
+    <button type="button" class="c7-new-btn" data-c7-go="account">Sign In</button>
+    <button type="button" class="c7-new-btn warn" data-c7-go="signout">Sign Out</button>
+    <button type="button" class="c7-new-btn" data-c7-go="vault">Vault</button>
+  </div>
+  <div class="c7-new-row">
+    <button type="button" class="c7-new-btn accent" data-c7-go="install">Install</button>
+    <button type="button" class="c7-new-btn" data-c7-go="c1">C1-7</button>
+    <button type="button" class="c7-new-btn" data-c7-go="zums">ZUMS</button>
+  </div>
+  <div class="c7-new-row">
+    <button type="button" class="c7-new-btn" data-c7-go="poster">Poster</button>
+    <button type="button" class="c7-new-btn" data-c7-go="momo">MoMo / Pro</button>
+    <button type="button" class="c7-new-btn accent" data-c7-go="freeinstall">Free Install</button>
+  </div>
+</nav>
+<div id="launcherGrid" class="grid">
 
 
     </div>
@@ -8975,82 +8984,22 @@ if (typeof SCREENS === 'object' && SCREENS && !SCREENS.studio) {
 </script>
 <script src="./core7_api_shield.js"></script>
 <script src="./core7_autosign.js"></script>
-<script id="c7LauncherOnlyJs">
-(function () {
-  function inScreen(el) {
-    return !!(el && el.closest && el.closest("#activeScreen"));
+<script id="c7NewBarJs">
+document.getElementById("c7NewBar").addEventListener("click", function (e) {
+  const btn = e.target.closest("button[data-c7-go]");
+  if (!btn) return;
+  const key = btn.dataset.c7Go;
+  if (key === "signout" && typeof window.safeZmlSignOut === "function") {
+    window.safeZmlSignOut();
+    return;
   }
-  function findBtn(label, skip) {
-    return Array.from(document.querySelectorAll("button")).find(
-      b => !inScreen(b) && b !== skip && (b.textContent || "").trim().includes(label)
-    );
+  if (typeof window.openScreen === "function" && window.SCREENS && window.SCREENS[key]) {
+    window.openScreen(key);
+    return;
   }
-  function buildTopDock() {
-    if (document.getElementById("c7TopDock")) return;
-    const signOuts = Array.from(document.querySelectorAll("button"))
-      .filter(b => !inScreen(b) && (b.textContent || "").trim().includes("Sign Out"));
-    signOuts.slice(1).forEach(b => { b.style.display = "none"; });
-
-    const zumsCard = Array.from(document.querySelectorAll("#launcherGrid .core-card, button, div"))
-      .find(el => !inScreen(el) && el.children.length <= 5 && (el.textContent || "").includes("ZorMeLo Universal Mass Spectrometer (ZUMS)"));
-    let zumsBtn = null;
-    if (zumsCard) {
-      zumsBtn = document.createElement("button");
-      zumsBtn.type = "button";
-      zumsBtn.className = "c7-dock-btn";
-      zumsBtn.textContent = "ZUMS";
-      zumsBtn.addEventListener("click", () => zumsCard.click());
-      zumsCard.style.display = "none";
-    }
-
-    const freeInstall = findBtn("Free Install");
-    const installBtn = findBtn("Install", freeInstall);
-    const rows = [
-      [findBtn("Sign In"), signOuts[0], findBtn("Vault")],
-      [installBtn, findBtn("C1"), zumsBtn],
-      [findBtn("Poster"), findBtn("MoMo"), freeInstall]
-    ];
-
-    const dock = document.createElement("div");
-    dock.id = "c7TopDock";
-    rows.forEach(items => {
-      const row = document.createElement("div");
-      row.className = "c7-dock-row";
-      items.forEach(el => {
-        if (!el) return;
-        el.classList.add("c7-dock-btn");
-        row.appendChild(el);
-      });
-      if (row.children.length) dock.appendChild(row);
-    });
-
-    const anchor = document.getElementById("launcherGrid") || document.getElementById("activeScreen");
-    if (anchor && anchor.parentElement) {
-      anchor.parentElement.insertBefore(dock, anchor);
-    }
-
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if ((node.nodeValue || "").trim().startsWith("ZorMeLo CoRe7 Sovereign Cloud")) {
-        let box = node.parentElement;
-        while (box && box !== document.body && !inScreen(box) && box.id !== "launcherGrid") {
-          if (box.getBoundingClientRect().height > 46) {
-            box.classList.add("c7-slim-note");
-            box.style.setProperty("height", "auto", "important");
-            box.style.setProperty("min-height", "0", "important");
-          }
-          box = box.parentElement;
-        }
-      }
-    }
+  if (typeof window.openScreen === "function") {
+    window.openScreen(key);
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", buildTopDock);
-  } else {
-    buildTopDock();
-  }
-  setTimeout(buildTopDock, 250);
-})();
+});
 </script>
 </body></html>
