@@ -1173,6 +1173,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   <button type="button" class="c7-app-tile" data-c7-app="tube" data-iso="ISO 80000-7" data-codata="h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹"><span class="c7-app-name">ZormeLoTube</span><span class="c7-app-sub">ISO 80000-7 • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹</span></button>
   <button type="button" class="c7-app-tile" data-c7-app="streamtalk" data-iso="ISO 80000-8" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZorMeLoStreamTalk</span><span class="c7-app-sub">ISO 80000-8 • c = 299 792 458 m s⁻¹</span></button>
   <button type="button" class="c7-app-tile" data-c7-app="search" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormLoSearch</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="culture" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormeLoGlobalCuture</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
 </section>
 
 <div id="launcherGrid" class="grid">
@@ -10297,6 +10298,176 @@ if ("caches" in window) {
     runSearch();
     var note = document.getElementById("c7LaunchNote");
     if (note) { note.style.display = "block"; note.textContent = "ZormLoSearch"; }
+  }, true);
+})();
+</script>
+<script id="c7CultureApp">
+(function () {
+  var STORE = "c7_global_culture_v1";
+  var INLINE_LIMIT = 140000;
+  function loadItems() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (_) { return []; }
+  }
+  function saveItems(list) {
+    try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 50))); } catch (_) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var tile = e.target.closest('button[data-c7-app="culture"]');
+    if (!tile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    var anchor = document.getElementById("c7LaunchNote") || document.getElementById("c7NewBar") || document.body;
+    var grid = document.getElementById("c7SoftGrid");
+    if (grid) grid.style.setProperty("display", "none", "important");
+    [
+      "zmlPulseCallStage",
+      "zmlWorldStage",
+      "zmlTeleStage",
+      "zmlDirectStage",
+      "zmlTubeStage",
+      "zmlStreamTalkStage",
+      "zmlSearchStage"
+    ].forEach(function (id) {
+      var o = document.getElementById(id);
+      if (o) o.style.setProperty("display", "none", "important");
+    });
+
+    var stage = document.getElementById("zmlCultureStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "zmlCultureStage";
+    }
+    anchor.insertAdjacentElement("afterend", stage);
+    stage.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin:8px 0 !important;";
+
+    stage.innerHTML =
+      '<div style="padding:10px;border-radius:12px;border:1px solid #d97706;background:#1f1305;color:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+          '<strong style="font-size:14px;color:#fcd34d;white-space:nowrap;">ZormeLoGlobalCuture</strong>' +
+          '<button type="button" id="c7CultBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">◀ Back</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:4px;margin-bottom:6px;">' +
+          '<button type="button" data-ctab="Exhibits" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#92400e;color:#f8fafc;font-size:11px;">Exhibits</button>' +
+          '<button type="button" data-ctab="Heritage" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Heritage</button>' +
+          '<button type="button" data-ctab="Arts" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Arts</button>' +
+        '</div>' +
+        '<input id="c7CultTitle" type="text" placeholder="Exhibit or tradition title" style="width:100%;min-height:34px;margin-bottom:6px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+        '<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px;">' +
+          '<label style="min-height:34px;min-width:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">' +
+            '+<input id="c7CultFile" type="file" accept="image/*" style="display:none;" />' +
+          '</label>' +
+          '<input id="c7CultRegion" type="text" placeholder="Origin (e.g. Volta, Accra)" style="flex:1;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+          '<button type="button" id="c7CultPostBtn" style="min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid #d97706;background:#92400e;color:#f8fafc;font-weight:700;font-size:11px;">Publish</button>' +
+        '</div>' +
+        '<div id="c7CultFeed" style="max-height:175px;overflow-y:auto;padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1220;font-size:11px;"></div>' +
+        '<details style="margin-top:6px;font-size:10px;color:#cbd5e1;">' +
+          '<summary style="cursor:pointer;color:#94a3b8;list-style:none;">SI • ISO/IEC 80000 &amp; CODATA 2022 ▾</summary>' +
+          '<div style="margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;line-height:1.4;">' +
+            'ISO 80000-1, -3 (s), -4 (W), -5 (K), -6 (Hz), -7 (lm), -8 (Pa), -9 (mol), -13 (bit) • ' +
+            'ΔνCs = 9 192 631 770 Hz • c = 299 792 458 m s⁻¹ • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹ • ' +
+            'e = 1.602 176 634 × 10⁻¹⁹ C • k = 1.380 649 × 10⁻²³ J K⁻¹ • ' +
+            'NA = 6.022 140 76 × 10²³ mol⁻¹ • Kcd = 683 lm W⁻¹' +
+          '</div>' +
+        '</details>' +
+      '</div>';
+
+    var activeTab = "Exhibits";
+    var pendingImg = "";
+    var titleEl = document.getElementById("c7CultTitle");
+    var regionEl = document.getElementById("c7CultRegion");
+    var feedEl = document.getElementById("c7CultFeed");
+    var tabs = stage.querySelectorAll("button[data-ctab]");
+
+    function render() {
+      var rows = loadItems().filter(function (x) { return x.tab === activeTab; });
+      if (!rows.length) {
+        feedEl.innerHTML = '<div style="color:#94a3b8;">0 entries in ' + activeTab + '</div>';
+        return;
+      }
+      feedEl.innerHTML = "";
+      rows.forEach(function (x) {
+        var row = document.createElement("div");
+        row.style.cssText = "padding:5px 0;border-bottom:1px solid #1e293b;overflow-wrap:anywhere;";
+        var head = document.createElement("div");
+        head.style.cssText = "color:#f8fafc;font-weight:600;";
+        head.textContent = x.title + (x.region ? " • " + x.region : "");
+        row.appendChild(head);
+        function showImg(src) {
+          if (!src) return;
+          var im = document.createElement("img");
+          im.src = src;
+          im.alt = x.title;
+          im.style.cssText = "width:100%;max-height:130px;object-fit:cover;border-radius:6px;margin-top:4px;";
+          row.appendChild(im);
+        }
+        if (x.img) showImg(x.img);
+        else if (x.ovKey && window.ZML_CACHE_OVERFLOW) {
+          window.ZML_CACHE_OVERFLOW.get(x.ovKey).then(showImg).catch(function () {});
+        }
+        feedEl.appendChild(row);
+      });
+    }
+
+    tabs.forEach(function (tb) {
+      tb.onclick = function () {
+        activeTab = tb.getAttribute("data-ctab") || "Exhibits";
+        tabs.forEach(function (b) { b.style.background = (b === tb) ? "#92400e" : "#0f172a"; });
+        render();
+      };
+    });
+
+    document.getElementById("c7CultFile").onchange = function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { pendingImg = String(fr.result || ""); };
+      fr.readAsDataURL(f);
+    };
+
+    document.getElementById("c7CultPostBtn").onclick = function () {
+      var title = titleEl.value.trim();
+      if (!title) return;
+      var region = regionEl.value.trim() || "Global";
+      var id = "cult_" + Date.now();
+      var imgInline = "";
+      var ovKey = "";
+      if (pendingImg) {
+        if (pendingImg.length <= INLINE_LIMIT) {
+          imgInline = pendingImg;
+        } else if (window.ZML_CACHE_OVERFLOW) {
+          ovKey = id;
+          window.ZML_CACHE_OVERFLOW.put(ovKey, pendingImg, 0).catch(function () {});
+        }
+      }
+      var rows = loadItems();
+      rows.unshift({ id: id, tab: activeTab, title: title, region: region, img: imgInline, ovKey: ovKey, ts: Date.now() });
+      saveItems(rows);
+      if (typeof window.publishCultureExhibit === "function") {
+        try { window.publishCultureExhibit({ title: title, region: region, tab: activeTab }); } catch (_) {}
+      }
+      if (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.send) {
+        window.CORE7_SHARE_BUS.send({ kind: pendingImg ? "picture" : "post", from: "culture", to: "all", text: "[" + activeTab + "] " + title + " • " + region });
+      }
+      titleEl.value = "";
+      regionEl.value = "";
+      pendingImg = "";
+      render();
+    };
+
+    document.getElementById("c7CultBackBtn").onclick = function () {
+      stage.style.setProperty("display", "none", "important");
+      if (grid) grid.style.removeProperty("display");
+    };
+
+    if (typeof window.renderCultureExhibits === "function") {
+      try { window.renderCultureExhibits(); } catch (_) {}
+    }
+    render();
+    var note = document.getElementById("c7LaunchNote");
+    if (note) { note.style.display = "block"; note.textContent = "ZormeLoGlobalCuture"; }
   }, true);
 })();
 </script>
