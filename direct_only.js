@@ -1,5 +1,5 @@
 /* Self-contained bundle extracted from 24d9f03:index.html (6637..7370) */
-window.izraiWorldHub = {
+window.core7WorldHub = {
   activeChannel: 'ALL',
   attachedWebP: '',
   channels: [
@@ -26,7 +26,7 @@ window.izraiWorldHub = {
     let tabs = '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:7px;">';
     this.channels.forEach(ch => {
       const active = ch === this.activeChannel;
-      tabs += '<button type="button" data-wch="' + ch + '" onclick="window.izraiWorldHub.setChannel(this.getAttribute(\'data-wch\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (active ? '#065f46' : '#0f172a') + ';border:1px solid ' + (active ? '#10b981' : '#334155') + ';color:' + (active ? '#ecfdf5' : '#94a3b8') + ';">' + ch + '</button>';
+      tabs += '<button type="button" data-wch="' + ch + '" onclick="window.core7WorldHub.setChannel(this.getAttribute(\'data-wch\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (active ? '#065f46' : '#0f172a') + ';border:1px solid ' + (active ? '#10b981' : '#334155') + ';color:' + (active ? '#ecfdf5' : '#94a3b8') + ';">' + ch + '</button>';
     });
     tabs += '</div>';
 
@@ -44,7 +44,7 @@ window.izraiWorldHub = {
       + '<option value="PROMOTED AD">📣 Cheap Promoted Ad (ISO 4217)</option>'
       + '</select>'
       + '<input id="worldPriceIn" type="text" placeholder="ISO 4217 Price / School Tag (opt)" style="flex:1;min-width:120px;background:#060a12;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;" />'
-      + '<button type="button" onclick="window.izraiWorldHub.snapFromK10()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;">📷 K=10 Snap</button>'
+      + '<button type="button" onclick="window.core7WorldHub.snapFromK10()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;">📷 K=10 Snap</button>'
       + '</div>'
       + '<div id="worldSnapBadge" style="display:none;margin-top:6px;font-size:10.5px;color:#34d399;">✅ WebP 10× Optical Frame Attached (0B Disk)</div>';
 
@@ -66,8 +66,8 @@ window.izraiWorldHub = {
   },
 
   snapFromK10(){
-    if(window.izraiOpticalK10){
-      const img = window.izraiOpticalK10.captureWebP10x();
+    if(window.core7OpticalK10){
+      const img = window.core7OpticalK10.captureWebP10x();
       if(img){
         this.attachedWebP = img;
         const b = document.getElementById('worldSnapBadge');
@@ -108,14 +108,14 @@ window.izraiWorldHub = {
       + '<div style="margin-top:5px;line-height:1.45;">' + data.text.replace(/</g, '&lt;') + '</div>'
       + imgHtml
       + '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;">'
-      + '<button type="button" onclick="window.izraiWorldHub.toggleP2PThread(this)" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">' + actionLabel + '</button>'
-      + '<button type="button" onclick="window.izraiWorldHub.speakPost(this)" style="background:#0f172a;border:1px solid #334155;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Listen</button>'
+      + '<button type="button" onclick="window.core7WorldHub.toggleP2PThread(this)" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">' + actionLabel + '</button>'
+      + '<button type="button" onclick="window.core7WorldHub.speakPost(this)" style="background:#0f172a;border:1px solid #334155;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Listen</button>'
       + '</div>'
       + '<div class="world-p2p-drawer" style="display:none;margin-top:7px;padding:7px;background:#050811;border:1px solid #1e293b;border-radius:8px;">'
       + '<div class="world-p2p-msgs" style="font-size:11px;color:#cbd5e1;margin-bottom:5px;"></div>'
       + '<div style="display:flex;gap:5px;">'
       + '<input type="text" placeholder="Write P2P reply inside World..." style="flex:1;background:#0b1220;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
-      + '<button type="button" onclick="window.izraiWorldHub.sendEmbeddedReply(this)" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+      + '<button type="button" onclick="window.core7WorldHub.sendEmbeddedReply(this)" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
       + '</div></div>';
 
     if(prepend) feed.prepend(item);
@@ -126,7 +126,7 @@ window.izraiWorldHub = {
     const drawer = btn.parentNode.nextElementSibling;
     if(drawer){
       drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
-      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+      if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([1, 2, 4], 25000);
     }
   },
 
@@ -138,8 +138,8 @@ window.izraiWorldHub = {
     line.style.cssText = 'padding:4px 6px;margin-bottom:4px;background:#0f172a;border-radius:5px;';
     line.textContent = '• [' + new Date().toISOString().slice(11, 19) + 'Z] ' + inp.value.trim();
     list.appendChild(line);
-    if(window.izraiPreserve) window.izraiPreserve('world_p2p_reply', 'thread', { reply: inp.value.trim() });
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+    if(window.core7Preserve) window.core7Preserve('world_p2p_reply', 'thread', { reply: inp.value.trim() });
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([1, 2, 4], 25000);
     inp.value = '';
   },
 
@@ -160,7 +160,7 @@ window.izraiWorldHub = {
 };
 
 window.publishWorldBroadcast = function() {
-  window.izraiWorldHub.init();
+  window.core7WorldHub.init();
   const inp = document.getElementById('worldPostIn');
   const feed = document.getElementById('worldFeedList');
   if (!inp || !feed || !inp.value.trim()) return;
@@ -180,11 +180,11 @@ window.publishWorldBroadcast = function() {
     cat: cat,
     meta: meta,
     text: inp.value.trim(),
-    img: window.izraiWorldHub.attachedWebP || '',
+    img: window.core7WorldHub.attachedWebP || '',
     isoTime: new Date().toISOString().slice(11, 19) + ' UTC'
   };
 
-  window.izraiWorldHub.renderPostCard(postObj, true);
+  window.core7WorldHub.renderPostCard(postObj, true);
 
   try {
     const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
@@ -192,18 +192,18 @@ window.publishWorldBroadcast = function() {
     localStorage.setItem('zml_world_posts', JSON.stringify(saved.slice(0, 50)));
   } catch(e){}
 
-  if(window.izraiPreserve) window.izraiPreserve('world_broadcast', cat, postObj);
-  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 4], 30000);
+  if(window.core7Preserve) window.core7Preserve('world_broadcast', cat, postObj);
+  if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([1, 4], 30000);
 
   inp.value = '';
   if(metaIn) metaIn.value = '';
-  window.izraiWorldHub.attachedWebP = '';
+  window.core7WorldHub.attachedWebP = '';
   const b = document.getElementById('worldSnapBadge');
   if(b) b.style.display = 'none';
 };
 
-setTimeout(function(){ window.izraiWorldHub.init(); }, 450);
-window.izraiOpticalK10 = {
+setTimeout(function(){ window.core7WorldHub.init(); }, 450);
+window.core7OpticalK10 = {
   K: 10,
   watermark: 0.497,
   stream: null,
@@ -245,9 +245,9 @@ window.izraiOpticalK10 = {
       bar.id = 'lensK10Controls';
       bar.style.cssText = 'margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;';
       bar.innerHTML =
-        '<button type="button" onclick="window.izraiOpticalK10.captureWebP10x()" style="flex:1;min-width:110px;background:#065f46;border:1px solid #10b981;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">📸 Snap WebP 10×</button>'
-        + '<button type="button" onclick="window.izraiOpticalK10.flipCamera()" style="flex:1;min-width:95px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">🔄 Flip Lens</button>'
-        + '<button type="button" onclick="window.izraiOpticalK10.stopStream()" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Stop</button>'
+        '<button type="button" onclick="window.core7OpticalK10.captureWebP10x()" style="flex:1;min-width:110px;background:#065f46;border:1px solid #10b981;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">📸 Snap WebP 10×</button>'
+        + '<button type="button" onclick="window.core7OpticalK10.flipCamera()" style="flex:1;min-width:95px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">🔄 Flip Lens</button>'
+        + '<button type="button" onclick="window.core7OpticalK10.stopStream()" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Stop</button>'
         + '<div id="lensK10Telemetry" style="width:100%;font-family:monospace;font-size:10.5px;color:#94a3b8;background:#050811;border:1px solid #1e293b;border-radius:8px;padding:6px 8px;line-height:1.45;">K=10 OPTICAL BUS: STANDBY · ISO 18004 QR READY</div>'
         + '<div id="lensQrReadout" style="width:100%;display:none;font-size:11px;color:#34d399;background:#064e3b;border:1px solid #10b981;border-radius:8px;padding:7px 9px;word-break:break-all;"></div>';
       st.parentNode.insertBefore(bar, st.nextSibling);
@@ -258,7 +258,7 @@ window.izraiOpticalK10 = {
     const v = customVideoEl || document.getElementById('lensVideo');
     const st = document.getElementById('lensStatus');
     this.ensureControls(st);
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 30000);
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0, 4], 30000);
 
     try {
       if(this.stream){
@@ -314,7 +314,7 @@ window.izraiOpticalK10 = {
               qrBox.style.display = 'block';
               qrBox.innerHTML = '<b>ISO 18004 QR VERIFIED:</b> ' + this.lastQR.replace(/</g, '&lt;');
             }
-            if(window.izraiPreserve) window.izraiPreserve('qr_scan', 'iso18004', { code: this.lastQR });
+            if(window.core7Preserve) window.core7Preserve('qr_scan', 'iso18004', { code: this.lastQR });
             this.speakBlind('ISO 18004 QR code verified: ' + this.lastQR);
             if(navigator.vibrate) navigator.vibrate([60, 40, 60]);
           }
@@ -324,7 +324,7 @@ window.izraiOpticalK10 = {
       const tel = document.getElementById('lensK10Telemetry');
       if(tel){
         const net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : '4G';
-        const qVal = window.izraiCacheDeck ? window.izraiCacheDeck.bufferRatio.toFixed(3) : '0.140';
+        const qVal = window.core7CacheDeck ? window.core7CacheDeck.bufferRatio.toFixed(3) : '0.140';
         tel.innerHTML = 'K-TICK: <b style="color:#38bdf8;">' + (tick + 1) + '/10</b> · RES: <b style="color:#10b981;">' + vw + 'x' + vh + '</b> (' + net + ') · LUMA: <b>' + luma + '</b><br/>'
           + 'TORCH: <b style="color:#fbbf24;">' + (this.torchOn ? 'ON' : 'OFF') + '</b> · Q(t): <b style="color:#f59e0b;">' + qVal + '</b>/' + this.watermark + ' · ISO 18004: <b style="color:#34d399;">SCANNING</b>';
       }
@@ -372,11 +372,11 @@ window.izraiOpticalK10 = {
     snapCanvas.getContext('2d').drawImage(v, 0, 0, snapCanvas.width, snapCanvas.height);
     const webpData = snapCanvas.toDataURL('image/webp', 0.78);
     const kb = Math.round((webpData.length * 3 / 4) / 1024);
-    if(window.izraiPreserve){
-      window.izraiPreserve('lens_webp', 'capture_' + Date.now(), { image: webpData, kb: kb });
+    if(window.core7Preserve){
+      window.core7Preserve('lens_webp', 'capture_' + Date.now(), { image: webpData, kb: kb });
     }
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 25000);
-    if(st) st.textContent = 'WebP 10× Captured (' + kb + ' KB) -> Saved to IzraiPreservationVault (ISO 8601).';
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0, 4], 25000);
+    if(st) st.textContent = 'WebP 10× Captured (' + kb + ' KB) -> Saved to Core7PreservationVault (ISO 8601).';
     this.speakBlind('WebP snapshot captured and saved to preservation vault.');
     if(navigator.vibrate) navigator.vibrate(50);
     return webpData;
@@ -397,12 +397,12 @@ window.izraiOpticalK10 = {
 };
 
 window.startLensVision = function() {
-  return window.izraiOpticalK10.startPipeline(null, 'API-03');
+  return window.core7OpticalK10.startPipeline(null, 'API-03');
 };
 window.toggleLensTorch = function() {
-  return window.izraiOpticalK10.toggleTorch();
+  return window.core7OpticalK10.toggleTorch();
 };
-window.izraiDirectPro = {
+window.core7DirectPro = {
   burnMode: true,
   activeTab: 'CHAT',
   profile: JSON.parse(localStorage.getItem('zml_direct_profile') || '{"name":"Verified Professional","role":"Core7 Engineer & Innovator","org":"Global Academic & Tech Network","skills":"Systems, AI, WebRTC, ISO Standards"}'),
@@ -422,13 +422,13 @@ window.izraiDirectPro = {
       + '<span style="font-size:10px;background:#064e3b;color:#10b981;padding:2px 7px;border-radius:999px;font-weight:700;">C3 DIRECT · 100% FREE</span>'
       + '</div>'
       + '<div style="display:flex;gap:5px;margin-bottom:8px;">'
-      + '<button type="button" data-dtab="CHAT" onclick="window.izraiDirectPro.switchTab(\'CHAT\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#065f46;border:1px solid #10b981;color:#fff;">🔒 P2P InMail</button>'
-      + '<button type="button" data-dtab="CV" onclick="window.izraiDirectPro.switchTab(\'CV\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">🪪 Digital CV & QR</button>'
-      + '<button type="button" data-dtab="JOBS" onclick="window.izraiDirectPro.switchTab(\'JOBS\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">📋 Jobs & Gigs</button>'
+      + '<button type="button" data-dtab="CHAT" onclick="window.core7DirectPro.switchTab(\'CHAT\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#065f46;border:1px solid #10b981;color:#fff;">🔒 P2P InMail</button>'
+      + '<button type="button" data-dtab="CV" onclick="window.core7DirectPro.switchTab(\'CV\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">🪪 Digital CV & QR</button>'
+      + '<button type="button" data-dtab="JOBS" onclick="window.core7DirectPro.switchTab(\'JOBS\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">📋 Jobs & Gigs</button>'
       + '</div>'
       + '<div id="directTabChatBar" style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;background:#050811;padding:6px 8px;border-radius:7px;border:1px solid #1e293b;">'
       + '<span id="directPrivacyLabel">Mode: <b style="color:#fbbf24;">15s Auto-Burn RAM</b></span>'
-      + '<button type="button" onclick="window.izraiDirectPro.toggleBurnMode()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Switch Vault / Burn</button>'
+      + '<button type="button" onclick="window.core7DirectPro.toggleBurnMode()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Switch Vault / Burn</button>'
       + '</div>'
       + '<div id="directTabCV" style="display:none;font-size:11px;">'
       + '<input id="dCvName" type="text" placeholder="Full Name" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
@@ -436,8 +436,8 @@ window.izraiDirectPro = {
       + '<input id="dCvOrg" type="text" placeholder="School / Institution / Organization Badge" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
       + '<input id="dCvSkills" type="text" placeholder="Core Skills (comma separated)" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
       + '<div style="display:flex;gap:6px;">'
-      + '<button type="button" onclick="window.izraiDirectPro.saveCV()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:6px;font-weight:700;cursor:pointer;">💾 Save Digital CV to Vault</button>'
-      + '<button type="button" onclick="window.izraiDirectPro.scanBadgeWithLens()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 9px;font-weight:700;cursor:pointer;">📷 Scan ISO 18004 QR</button>'
+      + '<button type="button" onclick="window.core7DirectPro.saveCV()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:6px;font-weight:700;cursor:pointer;">💾 Save Digital CV to Vault</button>'
+      + '<button type="button" onclick="window.core7DirectPro.scanBadgeWithLens()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 9px;font-weight:700;cursor:pointer;">📷 Scan ISO 18004 QR</button>'
       + '</div>'
       + '<div id="dCvCardPreview" style="margin-top:7px;padding:8px;background:#050811;border:1px solid #10b981;border-radius:8px;line-height:1.45;"></div>'
       + '</div>'
@@ -445,7 +445,7 @@ window.izraiDirectPro = {
       + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
       + '<input id="dJobTitle" type="text" placeholder="Job / Internship / Academic Role" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
       + '<input id="dJobOrg" type="text" placeholder="Organization / School" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
-      + '<button type="button" onclick="window.izraiDirectPro.postJob()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">+ Post</button>'
+      + '<button type="button" onclick="window.core7DirectPro.postJob()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">+ Post</button>'
       + '</div>'
       + '<div id="dJobsList"></div>'
       + '</div>';
@@ -503,15 +503,15 @@ window.izraiDirectPro = {
       isoTime: new Date().toISOString()
     };
     localStorage.setItem('zml_direct_profile', JSON.stringify(this.profile));
-    if(window.izraiPreserve) window.izraiPreserve('direct_cv', this.profile.name, this.profile);
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    if(window.core7Preserve) window.core7Preserve('direct_cv', this.profile.name, this.profile);
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([2, 4], 25000);
     this.renderCVPreview();
   },
 
   renderCVPreview(){
     const prev = document.getElementById('dCvCardPreview');
     if(!prev) return;
-    const qrPayload = 'IZRAI-PRO|' + this.profile.name + '|' + this.profile.org;
+    const qrPayload = 'CORE7-PRO|' + this.profile.name + '|' + this.profile.org;
     prev.innerHTML =
       '<div style="font-weight:800;color:#34d399;font-size:12px;">🪪 ' + this.profile.name.replace(/</g, '&lt;') + '</div>'
       + '<div style="color:#e2e8f0;">' + this.profile.role.replace(/</g, '&lt;') + ' · <b style="color:#38bdf8;">' + this.profile.org.replace(/</g, '&lt;') + '</b></div>'
@@ -520,7 +520,7 @@ window.izraiDirectPro = {
   },
 
   scanBadgeWithLens(){
-    if(window.izraiOpticalK10) window.izraiOpticalK10.startPipeline(null, 'API-05-BADGE');
+    if(window.core7OpticalK10) window.core7OpticalK10.startPipeline(null, 'API-05-BADGE');
   },
 
   postJob(){
@@ -530,8 +530,8 @@ window.izraiDirectPro = {
     const job = { title: t, org: o || this.profile.org, type: 'VERIFIED · ISO 4217 ZERO-FEE', iso: new Date().toISOString() };
     this.jobs.unshift(job);
     localStorage.setItem('zml_direct_jobs', JSON.stringify(this.jobs.slice(0, 30)));
-    if(window.izraiPreserve) window.izraiPreserve('direct_job', t, job);
-    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    if(window.core7Preserve) window.core7Preserve('direct_job', t, job);
+    if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([2, 4], 25000);
     document.getElementById('dJobTitle').value = '';
     document.getElementById('dJobOrg').value = '';
     this.renderJobs();
@@ -544,7 +544,7 @@ window.izraiDirectPro = {
       '<div style="padding:7px;margin-bottom:5px;background:#050811;border:1px solid #1e293b;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;">'
       + '<div><div style="font-weight:700;color:#f8fafc;">' + j.title.replace(/</g, '&lt;') + '</div>'
       + '<div style="font-size:10px;color:#94a3b8;">' + j.org.replace(/</g, '&lt;') + ' · <span style="color:#10b981;">' + j.type + '</span></div></div>'
-      + '<button type="button" onclick="window.izraiDirectPro.applyJob(' + idx + ')" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Apply P2P</button>'
+      + '<button type="button" onclick="window.core7DirectPro.applyJob(' + idx + ')" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Apply P2P</button>'
       + '</div>'
     ).join('');
   },
@@ -576,7 +576,7 @@ window.izraiDirectPro = {
 };
 
 window.sendDirectP2P = function() {
-  window.izraiDirectPro.init();
+  window.core7DirectPro.init();
   const inp = document.getElementById('directMsgIn');
   const box = document.getElementById('directChatBox');
   if (!inp || !box || !inp.value.trim()) return;
@@ -584,7 +584,7 @@ window.sendDirectP2P = function() {
   const iso = new Date().toISOString().slice(11, 19) + 'Z';
   const msg = document.createElement('div');
 
-  if(window.izraiDirectPro.burnMode){
+  if(window.core7DirectPro.burnMode){
     msg.style.cssText = 'margin-top:6px;padding:6px 8px;background:#151e2e;border-left:2px solid #fbbf24;border-radius:6px;font-size:11.5px;';
     msg.textContent = '🔒 [' + iso + '] ' + txt + ' (burns in 15s)';
     box.appendChild(msg);
@@ -598,18 +598,18 @@ window.sendDirectP2P = function() {
       saved.push({ iso: iso, text: txt });
       localStorage.setItem('zml_direct_vault_msgs', JSON.stringify(saved.slice(-40)));
     } catch(e){}
-    if(window.izraiPreserve) window.izraiPreserve('direct_p2p_msg', 'inmail', { text: txt, iso: iso });
+    if(window.core7Preserve) window.core7Preserve('direct_p2p_msg', 'inmail', { text: txt, iso: iso });
   }
 
-  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+  if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([2, 4], 25000);
   if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
     window.speechSynthesis.speak(new SpeechSynthesisUtterance('Direct message sent: ' + txt));
   }
   inp.value = '';
 };
 
-setTimeout(function(){ window.izraiDirectPro.init(); }, 450);
-window.izraiSearchCore7 = {
+setTimeout(function(){ window.core7DirectPro.init(); }, 450);
+window.core7SearchCore7 = {
   history: JSON.parse(localStorage.getItem('zml_search_history') || '[]'),
 
   init(){
@@ -621,7 +621,7 @@ window.izraiSearchCore7 = {
     bar.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">'
       + '<span style="font-weight:800;color:#38bdf8;">🔎 U_10(M) STANDALONE SYNTHESIS · C7 OMNI BUS</span>'
-      + '<button type="button" onclick="window.izraiSearchCore7.speakResult()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Read U_10 Aloud</button>'
+      + '<button type="button" onclick="window.core7SearchCore7.speakResult()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Read U_10 Aloud</button>'
       + '</div>'
       + '<div id="searchHistoryChips" style="display:flex;gap:5px;flex-wrap:wrap;"></div>';
     out.parentNode.insertBefore(bar, out);
@@ -636,7 +636,7 @@ window.izraiSearchCore7 = {
       return;
     }
     box.innerHTML = this.history.slice(0, 8).map(item =>
-      '<button type="button" data-sq="' + item.q.replace(/"/g, '&quot;') + '" onclick="window.izraiSearchCore7.recall(this.getAttribute(\'data-sq\'))" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 8px;font-size:10px;cursor:pointer;">↺ ' + item.q.replace(/</g, '&lt;') + '</button>'
+      '<button type="button" data-sq="' + item.q.replace(/"/g, '&quot;') + '" onclick="window.core7SearchCore7.recall(this.getAttribute(\'data-sq\'))" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 8px;font-size:10px;cursor:pointer;">↺ ' + item.q.replace(/</g, '&lt;') + '</button>'
     ).join('');
   },
 
@@ -664,19 +664,19 @@ window.izraiSearchCore7 = {
 };
 
 window.runU10Search = async function() {
-  window.izraiSearchCore7.init();
+  window.core7SearchCore7.init();
   const q = (document.getElementById('searchIn')?.value || '').trim();
   const out = document.getElementById('searchRes');
   if (!q || !out) return;
 
   // Wake C7 Omni Cache for burst synthesis
-  if(window.izraiCacheDeck && window.izraiCacheDeck.caches[6]){
-    window.izraiCacheDeck.caches[6].active = true;
-    window.izraiCacheDeck.lastHighTs = Date.now();
+  if(window.core7CacheDeck && window.core7CacheDeck.caches[6]){
+    window.core7CacheDeck.caches[6].active = true;
+    window.core7CacheDeck.lastHighTs = Date.now();
   }
 
   const isoNow = new Date().toISOString();
-  const cachedMatch = window.izraiSearchCore7.history.find(h => h.q.toLowerCase() === q.toLowerCase());
+  const cachedMatch = window.core7SearchCore7.history.find(h => h.q.toLowerCase() === q.toLowerCase());
 
   let summaryText = cachedMatch ? cachedMatch.summary : '';
   let sourceMode = cachedMatch ? 'OFFLINE VAULT RECALL' : 'LOCAL U_10 CANONICAL BUS';
@@ -715,24 +715,24 @@ window.runU10Search = async function() {
     ['D₁₀ Synthesis', 'Query "' + q + '" verified across all 10 canonical slots.']
   ];
 
-  window.izraiSearchCore7.renderSlots(out, slots);
+  window.core7SearchCore7.renderSlots(out, slots);
 
   // Save in isolated Search history & IndexedDB vault
   const updated = [{ q: q, summary: summaryText, iso: isoNow }].concat(
-    window.izraiSearchCore7.history.filter(h => h.q.toLowerCase() !== q.toLowerCase())
+    window.core7SearchCore7.history.filter(h => h.q.toLowerCase() !== q.toLowerCase())
   ).slice(0, 20);
-  window.izraiSearchCore7.history = updated;
+  window.core7SearchCore7.history = updated;
   localStorage.setItem('zml_search_history', JSON.stringify(updated));
-  window.izraiSearchCore7.renderHistory();
+  window.core7SearchCore7.renderHistory();
 
-  if(window.izraiPreserve) window.izraiPreserve('search_u10', q, { q: q, summary: summaryText, iso: isoNow });
+  if(window.core7Preserve) window.core7Preserve('search_u10', q, { q: q, summary: summaryText, iso: isoNow });
   if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText));
   }
 };
 
-setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
+setTimeout(function(){ window.core7SearchCore7.init(); }, 450);
 
 /* Extracted from 24d9f03:index.html into direct_only.js */
 function openDirectOnly() {
@@ -781,8 +781,8 @@ function openDirectOnly() {
     host.style.visibility = "visible";
     host.style.opacity = "1";
   }
-  if (window.izraiDirectPro && typeof window.izraiDirectPro.init === "function" && host) {
-    try { window.izraiDirectPro.init(host); } catch (e) { console.error("izraiDirectPro init:", e); }
+  if (window.core7DirectPro && typeof window.core7DirectPro.init === "function" && host) {
+    try { window.core7DirectPro.init(host); } catch (e) { console.error("core7DirectPro init:", e); }
   }
 }
 window.openDirectOnly = openDirectOnly;

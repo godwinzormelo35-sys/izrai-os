@@ -1504,7 +1504,7 @@
   window.zmlScholarTourStep = function(dir, speak){
     stopIdx = (stopIdx + dir + TOUR_STOPS.length) % TOUR_STOPS.length;
     const [title, desc] = TOUR_STOPS[stopIdx];
-    const box = document.getElementById("zumsScholarTourOut");
+    const box = null;
     if(box) box.innerHTML = `<div style="color:#fbbf24;font-weight:900;margin-bottom:2px;">${title}</div><div style="color:#e2e8f0;line-height:1.4;">${desc}</div>`;
     if(speak && window.speechSynthesis){
       speechSynthesis.cancel();
@@ -1534,7 +1534,7 @@
         <span style="font-size:10.5px;font-weight:900;color:#34d399;">🏛️ INTERNATIONAL SCHOLARS TOUR & RESEARCH PAVILION</span>
         <span style="background:#064e3b;color:#6ee7b7;padding:2px 6px;border-radius:999px;font-size:8px;font-weight:900;">🔒 FORMULA LOCKED</span>
       </div>
-      <div id="zumsScholarTourOut" style="font-size:9.5px;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;"></div>
+      <div style="display:none;font-size:9.5px;background:#020617;border:1px solid #1e293b;border-radius:7px;padding:7px;margin-bottom:6px;"></div>
       <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:4px;margin-bottom:6px;">
         <button type="button" onclick="window.zmlScholarTourStep(-1,false)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;font-size:9px;font-weight:800;">◀ Prev Stop</button>
         <button type="button" onclick="window.zmlScholarTourStep(0,true)" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:6px;font-size:9px;font-weight:900;">🔊 Narrate Stop</button>
@@ -1558,7 +1558,7 @@
 (function(){
   window.zmlAccraLaunchCommentary = function(){
     const msg = "Live Mission Commentary from 🇬🇭 Accra, Republic of Ghana — Official Launch Center of the ZorMeLo Universal Mass Spectrometer and CoRe 7.OS. Engineered by Inventor: Engineer Godwin Zormelo. All 7 volatile memory cores are locked at 7 times 6.85 plus 3.15 equals 70, with Z_uc equal to 0.497 and zero bytes persisted to server disk. Planetary, atmospheric, and deep-cosmos telemetry is active across 61.4 orders of magnitude.";
-    const out = document.getElementById("zumsScholarTourOut");
+    const out = null;
     if(out) out.innerHTML = `<div style="color:#38bdf8;font-weight:900;margin-bottom:3px;">🎙️ ACCRA, GHANA LAUNCH CENTER — LIVE MISSION COMMENTARY</div><div style="color:#f8fafc;line-height:1.45;">${msg}</div>`;
     if(window.speechSynthesis){
       speechSynthesis.cancel();
@@ -1631,9 +1631,9 @@
 
   setInterval(()=>{
     const scr = document.getElementById("activeScreen");
-    if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || document.getElementById("zumsK100Box")) return;
+    if(!scr || !scr.textContent.includes("ZorMeLo Universal Mass Spectrometer") || null) return;
     const box = document.createElement("div");
-    box.id = "zumsK100Box";
+    box.id = ""; box.style.display = "none";
     box.style.cssText = "background:#090d16;border:1.5px solid #fcd116;border-radius:11px;padding:10px;margin-bottom:8px;color:#f8fafc;font-family:sans-serif;";
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -1707,7 +1707,7 @@
   };
 
   setInterval(()=>{
-    const box = document.getElementById("zumsK100Box");
+    const box = null;
     if(!box || document.getElementById("k100LabPresets")) return;
     const bar = document.createElement("div");
     bar.id = "k100LabPresets";
@@ -1723,4 +1723,11 @@
     if(grid && grid.parentNode) grid.parentNode.insertBefore(bar, grid);
     window.zmlSolveK100Field();
   }, 900);
+
+/* __c7DynamicsExported */
+try {
+  if (typeof computeFlux === "function" && typeof window !== "undefined") window.computeFlux = computeFlux;
+  if (typeof dOmegaDt !== "undefined" && typeof window !== "undefined") window.dOmegaDt = dOmegaDt;
+  if (typeof dV2dt !== "undefined" && typeof window !== "undefined") window.dV2dt = dV2dt;
+} catch (e) {}
 })();
