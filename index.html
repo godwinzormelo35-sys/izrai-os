@@ -9249,53 +9249,6 @@ if ("caches" in window) {
   });
 })();
 </script>
-<script id="c7SoftGridToggle">
-(function () {
-  var grid = document.getElementById("c7SoftGrid");
-  if (!grid) return;
-
-  function hasVisibleApp() {
-    var candidates = document.querySelectorAll('#activeScreen, [id$="Only"], [id$="Console"], [id$="Modal"]');
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (el.id === "c7SoftGrid" || el.id === "c7NewBar") continue;
-      var st = window.getComputedStyle(el);
-      if (st.display !== "none" && st.visibility !== "hidden" && (el.textContent || "").trim().length > 0 && el.getBoundingClientRect().height > 40) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  grid.addEventListener("click", function (e) {
-    var tile = e.target.closest("button[data-c7-app]");
-    if (!tile) return;
-    setTimeout(function () {
-      var active = document.getElementById("activeScreen");
-      if (active && (active.textContent || "").trim().length > 0) {
-        active.style.setProperty("display", "block", "important");
-        active.style.setProperty("visibility", "visible", "important");
-        active.style.setProperty("opacity", "1", "important");
-      }
-      if (hasVisibleApp()) {
-        grid.style.setProperty("display", "none", "important");
-        window.scrollTo({ top: 0, behavior: "instant" });
-      } else {
-        grid.style.removeProperty("display");
-      }
-    }, 60);
-  });
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("button, a");
-    if (!btn) return;
-    var txt = (btn.textContent || "").trim();
-    if (txt.indexOf("Back") !== -1 || txt.indexOf("Core7") !== -1) {
-      grid.style.removeProperty("display");
-    }
-  }, true);
-})();
-</script>
 <script id="c7TileDebug">
 (function () {
   var bar = document.getElementById("c7NewBar");
@@ -9313,6 +9266,70 @@ if ("caches" in window) {
     note.style.display = "block";
     note.textContent = "Opened: " + key + " (scroll down if rendered below grid)";
   });
+})();
+</script>
+<script id="c7SoftGridToggle">
+(function () {
+  var bar = document.getElementById("c7NewBar");
+  var grid = document.getElementById("c7SoftGrid");
+  if (!bar || !grid) return;
+
+  var docked = null;
+  var placeholder = null;
+
+  function restoreDocked() {
+    if (docked && placeholder && placeholder.parentNode) {
+      placeholder.parentNode.insertBefore(docked, placeholder);
+      placeholder.parentNode.removeChild(placeholder);
+    }
+    docked = null;
+    placeholder = null;
+    grid.style.removeProperty("display");
+    var note = document.getElementById("c7LaunchNote");
+    if (note) note.style.display = "none";
+  }
+
+  function findVisibleApp() {
+    var els = document.querySelectorAll('#activeScreen, [id$="Only"], [id$="Console"], [id$="Modal"]');
+    var best = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.id === "c7SoftGrid" || el.id === "c7NewBar" || el.id === "c7LaunchNote") continue;
+      var st = window.getComputedStyle(el);
+      if (st.display !== "none" && st.visibility !== "hidden" && (el.textContent || "").trim().length > 0 && el.getBoundingClientRect().height > 60) {
+        best = el;
+      }
+    }
+    return best;
+  }
+
+  grid.addEventListener("click", function (e) {
+    if (!e.target.closest("button[data-c7-app]")) return;
+    setTimeout(function () {
+      var app = findVisibleApp();
+      if (!app) return;
+      if (docked && docked !== app) restoreDocked();
+      if (!docked && app.parentNode && !app.contains(bar)) {
+        placeholder = document.createComment("c7-dock-slot");
+        app.parentNode.insertBefore(placeholder, app);
+        var anchor = document.getElementById("c7LaunchNote") || bar;
+        anchor.insertAdjacentElement("afterend", app);
+        docked = app;
+      }
+      app.style.setProperty("margin-top", "6px", "important");
+      grid.style.setProperty("display", "none", "important");
+      bar.scrollIntoView({ behavior: "instant", block: "start" });
+    }, 60);
+  });
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("button, a");
+    if (!btn || grid.contains(btn)) return;
+    var txt = (btn.textContent || "").trim();
+    if (txt.indexOf("Back") !== -1 || txt.indexOf("Core7") !== -1) {
+      setTimeout(restoreDocked, 30);
+    }
+  }, true);
 })();
 </script>
 </body></html>
