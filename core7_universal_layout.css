@@ -198,3 +198,14 @@
     min-inline-size: 0;
   }
 }
+
+/* Scoped outside @layer so all 6 message chips fit on one compact row */
+#c7PulseList button {
+  min-height: 24px !important;
+  height: auto !important;
+  padding: 2px 7px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+}
