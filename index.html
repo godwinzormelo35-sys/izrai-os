@@ -750,6 +750,65 @@ window.addEventListener('unhandledrejection', function(ev) {
     background: #0c4a6e;
   }
 </style>
+<style id="c7TopCompress">
+  /* Line 1: single-row node + language selects */
+  body > div:first-of-type {
+    padding: 4px 6px !important;
+    margin: 2px 0 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+  body > div:first-of-type select {
+    height: 24px !important;
+    padding: 0 4px !important;
+    font-size: 10.5px !important;
+    max-width: 96px !important;
+  }
+
+  /* Line 2: single horizontal pill strip (hide duplicate SYSTEM MENU select row) */
+  .top-bar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    padding: 3px 0 !important;
+    margin: 2px 0 !important;
+    scrollbar-width: none;
+  }
+  .top-bar .pill,
+  .top-bar > button {
+    flex: 0 0 auto !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  .top-bar select,
+  div:has(> select[aria-label*="Mode"]),
+  label:has(+ select) {
+    display: none !important;
+  }
+
+  /* Line 3: single-line compact telemetry strip */
+  #homeBanner,
+  .telemetry-bar,
+  [class*="telemetry"] {
+    padding: 4px 6px !important;
+    margin: 2px 0 4px !important;
+    min-height: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
