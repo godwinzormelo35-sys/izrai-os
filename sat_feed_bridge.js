@@ -415,10 +415,3 @@
     api.refresh();
   }
 })(typeof window !== "undefined" ? window : globalThis);
-
-/* __c7DynamicsExported */
-try {
-  if (typeof computeFlux === "function" && typeof window !== "undefined") window.computeFlux = computeFlux;
-  if (typeof dOmegaDt !== "undefined" && typeof window !== "undefined") window.dOmegaDt = dOmegaDt;
-  if (typeof dV2dt !== "undefined" && typeof window !== "undefined") window.dV2dt = dV2dt;
-} catch (e) {}

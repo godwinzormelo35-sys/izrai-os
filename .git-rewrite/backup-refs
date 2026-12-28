@@ -1,0 +1,16 @@
+d8d37afcf042fefff2647617808e22cb30049e04 commit	refs/heads/backup-before-clean-screens
+9e68ea204d68317f5c49fee9b11b66d90b2bc1af commit	refs/heads/backup-iframe-launcher
+264d7d2fa00d7e2074a746210ba4e0a57e952c95 commit	refs/heads/main
+0749f7e17d3492fca8ff0e2575f2073269ee10e6 commit	refs/heads/wip-before-restore
+264d7d2fa00d7e2074a746210ba4e0a57e952c95 commit	refs/remotes/origin/HEAD
+264d7d2fa00d7e2074a746210ba4e0a57e952c95 commit	refs/remotes/origin/main
+95261712a3f78398b94c0806198880385843a79f commit	refs/stash
+386d530554c0ce7c3efa19ada80b9204cea005ef tag	refs/tags/core7-os-sync-2026-12-25
+577edeace88d3324b61ddc28ceff2f08968ec395 commit	refs/tags/v1-stable
+bcde56516646ada77a163c7b08ffe7dee168bc6a tag	refs/tags/v1.0-mission-release
+02a4f7333345c0d3c0eda8d05b25b073e0ac994b tag	refs/tags/v1.1-pulse-3layer
+c1fd86c7bc877d6dd3bbd175552db92d232d7635 tag	refs/tags/v1.2-low-bandwidth-verified
+6cc279042f062acdc56b49b0c2865c8028f8ed1c tag	refs/tags/v1.3-system-bridge-verified
+45967e1298c7294a6a109d2cbef5bdf6be156239 tag	refs/tags/v1.5-isolated-modules-verified
+3eb9a911560bba3a35d7031cb0d8196ff67f0177 tag	refs/tags/v1.6-zero-openscreen-overrides
+ee5891d8929153d73a41b2b44c5d015de9ec4e9b commit	refs/tags/v7.0-SOVEREIGN-LOCK

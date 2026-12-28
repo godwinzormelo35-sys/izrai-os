@@ -215,7 +215,7 @@
       if (active && typeof window.MediaMetadata === "function") {
         navigator.mediaSession.metadata = new window.MediaMetadata({
           title: "Mission Control Radio Commentary",
-          artist: "ZorMeLoCore7AA.OS",
+          artist: "ZorMeLo CoRe7.OS",
           album: "Accra GMT Telemetry"
         });
       }

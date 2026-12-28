@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo Universal TV Station</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: #040810;
+      color: #edf3ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 100vh;
+    }
+    .card {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      background: #02050a;
+      border: 1px solid #1d2f4d;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    input, select, button {
+      font: inherit;
+      color: #edf3ff;
+      background: #060d18;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    button {
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ok {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .stop {
+      background: #47131c;
+      border-color: #991b1b;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .meta {
+      font-size: 11px;
+      color: #8ea4c8;
+      word-break: break-all;
+    }
+
+    video#player {
+      width: calc(100% + 16px);
+      margin: 0 -8px 10px;
+      min-height: 58vh;
+      max-height: 82vh;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      background: #02050a;
+    }
+    @media (min-width: 768px) {
+      video#player {
+        min-height: 68vh;
+      }
+    }
+    #btnExpandStage {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+  
+    .zml-menu-bar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .zml-menu-sel {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  
+  video#player {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: cover !important;
+    background: #040810 !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+</style>
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script src="../core7_iso_external_bridge.js"></script>
+</head>
+<body>
+  <div class="card hud" role="status" aria-live="polite">
+    <span id="outLambda">λ -- m</span>
+    <span id="outFspl">FSPL -- dB</span>
+    <span id="outHorizon">d_max -- m</span>
+  </div>
+
+  <video id="player" controls playsinline aria-label="Universal broadcast stream"></video>
+  <button id="btnExpandStage" class="ok" type="button" aria-label="Toggle fullscreen stage">FULLSCREEN</button>
+  <section class="card" aria-label="Spectrum and sleep timer">
+    <canvas id="fftCv" width="640" height="84" aria-label="Audio spectrum" style="width:100%;height:84px;display:block;background:#02050a;border:1px solid #1d2f4d;border-radius:8px;margin-bottom:6px;"></canvas>
+    <div class="row" style="margin-bottom:0;">
+      <input dir="auto" id="sleepMin" type="number" min="0" step="any" aria-label="Sleep timer minutes" placeholder="Sleep (min)" />
+      <button id="btnSleep" type="button" aria-pressed="false">TIMER</button>
+    </div>
+    <div id="sleepMeta" class="meta" role="status" aria-live="polite" style="margin-top:4px;"></div>
+  </section>
+
+  <form id="streamForm" class="card">
+    <div class="row">
+      <input id="streamUrl" type="url" aria-label="Stream URL" placeholder="https://" />
+      <button class="ok" type="submit">TUNE</button>
+    </div>
+    <div class="grid2">
+      <select id="langSel" aria-label="ISO 639-1"></select>
+      <button id="btnStop" class="stop" type="button">STOP</button>
+    </div>
+    <div id="streamStatus" class="meta" role="status" aria-live="polite"></div>
+  </form>
+
+  <section class="card" aria-label="SI wave propagation">
+    <div class="grid2">
+      <input id="inFreq" type="number" min="0" step="any" aria-label="Carrier frequency Hz" placeholder="f (Hz)" />
+      <input id="inDist" type="number" min="0" step="any" aria-label="Path distance m" placeholder="d (m)" />
+    </div>
+    <div class="grid2">
+      <input id="inHt" type="number" min="0" step="any" aria-label="Transmitter height m" placeholder="h_t (m)" />
+      <input id="inHr" type="number" min="0" step="any" aria-label="Receiver height m" placeholder="h_r (m)" />
+    </div>
+    <div class="grid2">
+      <input id="inGt" type="number" step="any" aria-label="Transmit antenna gain dBi" placeholder="G_t (dBi)" />
+      <input id="inGr" type="number" step="any" aria-label="Receive antenna gain dBi" placeholder="G_r (dBi)" />
+    </div>
+    <div id="outEta" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;">η -- %</div>
+    <input id="inBch" type="number" min="0" step="any" aria-label="Channel bandwidth Hz" placeholder="B_ch (Hz)" style="width:100%;margin-bottom:6px;" />
+    <div id="outCov" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;">η_globe -- % · N_ch --</div>
+    <div class="grid2">
+      <input id="inPt" type="number" min="0" step="any" aria-label="Transmit power W" placeholder="P_t (W)" />
+      <input id="inTemp" type="number" min="0" step="any" aria-label="Noise temperature K" placeholder="T (K)" />
+    </div>
+    <div id="outArch" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;">A_cap -- m² · S -- W/m² · N -- W</div>
+    <div class="grid2" style="margin-bottom:0;">
+      <input id="inK" type="number" min="0" step="any" aria-label="Model k factor" value="10" />
+      <button id="btnCalc" class="ok" type="button">COMPUTE</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Continents auto-scan">
+    <div id="contBar" role="group" aria-label="Continents" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;"></div>
+      <input id="tvLimit" type="number" min="1" step="1" aria-label="Max TV channels to display" placeholder="Limit" />
+      <button id="btnTvScan" class="ok" type="button" aria-pressed="false">TV LIVE</button>
+      <button id="btnFootballScan" class="ok" type="button" aria-pressed="false">FOOTBALL</button>
+    <div id="contMeta" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;"></div>
+    <div id="contList" style="display:grid;gap:6px;"></div>
+  </section>
+
+  <section class="card" aria-label="Station list and captions">
+    <div class="grid2">
+      <input id="stName" type="text" aria-label="Station label" placeholder="Label" />
+      <button id="btnAddSt" class="ok" type="button">+ ADD</button>
+    </div>
+    <div class="grid2">
+      <label style="display:grid;place-items:center;min-height:44px;border:1px solid #243b61;border-radius:10px;background:#0e1a2e;font-size:11px;font-weight:700;cursor:pointer;">
+        .M3U / .M3U8
+        <input id="m3uIn" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden />
+      </label>
+      <label style="display:grid;place-items:center;min-height:44px;border:1px solid #243b61;border-radius:10px;background:#0e1a2e;font-size:11px;font-weight:700;cursor:pointer;">
+        .VTT CC
+        <input id="vttIn" type="file" accept=".vtt,text/vtt" hidden />
+      </label>
+    </div>
+    <div class="grid2">
+      <select id="stCat" aria-label="Channel category">
+        <option value="TV">TV</option>
+        <option value="RADIO">RADIO</option>
+        <option value="CINEMA">CINEMA</option>
+      </select>
+      <label style="display:grid;place-items:center;min-height:44px;border:1px solid #243b61;border-radius:10px;background:#0e1a2e;font-size:11px;font-weight:700;cursor:pointer;">
+        LOCAL FILM
+        <input id="cinemaFileIn" type="file" accept="video/*,audio/*" hidden />
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px;">
+      <button class="cat-filter" type="button" data-cat="ALL" aria-pressed="true">ALL</button>
+      <button class="cat-filter" type="button" data-cat="TV" aria-pressed="false">TV</button>
+      <button class="cat-filter" type="button" data-cat="RADIO" aria-pressed="false">RADIO</button>
+      <button class="cat-filter" type="button" data-cat="CINEMA" aria-pressed="false">CINEMA</button>
+    </div>
+    <div class="row">
+      <input id="scanFeedUrl" type="url" aria-label="Playlist M3U URL to auto-scan" placeholder="https:// (.m3u / .m3u8)" />
+      <button id="btnAutoScan" class="ok" type="button" aria-pressed="false">SCAN</button>
+    </div>
+    <div id="scanStatus" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;"></div>
+    <div class="row">
+      <input id="radioQuery" type="search" aria-label="Radio search term" placeholder="Radio query" />
+      <button id="btnRadioScan" class="ok" type="button" aria-pressed="false">RADIO</button>
+    </div>
+    <div id="radioStatus" class="meta" role="status" aria-live="polite" style="margin-bottom:6px;"></div>
+    <div id="stList" style="display:grid;gap:6px;"></div>
+  </section>
+
+  <script>
+    (function () {
+      var C_M_S = 299792458;
+      var R_EARTH_M = 6371000;
+      var numFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
+      var player = document.getElementById("player");
+      var statusEl = document.getElementById("streamStatus");
+      var langSel = document.getElementById("langSel");
+
+      var blank = document.createElement("option");
+      blank.value = "";
+      blank.textContent = "ISO 639-1";
+      langSel.appendChild(blank);
+      if (typeof Intl.DisplayNames === "function") {
+        var dn = new Intl.DisplayNames(undefined, { type: "language" });
+        var az = "abcdefghijklmnopqrstuvwxyz";
+        for (var i = 0; i < az.length; i++) {
+          for (var j = 0; j < az.length; j++) {
+            var code = az[i] + az[j];
+            var lbl = dn.of(code);
+            if (lbl && lbl !== code) {
+              var o = document.createElement("option");
+              o.value = code;
+              o.textContent = code + " · " + lbl;
+              langSel.appendChild(o);
+            }
+          }
+        }
+      }
+
+      window.goHome = function () {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      function computePhysics() {
+        var f = parseFloat(document.getElementById("inFreq").value);
+        var d = parseFloat(document.getElementById("inDist").value);
+        var ht = parseFloat(document.getElementById("inHt").value);
+        var hr = parseFloat(document.getElementById("inHr").value);
+        var k = parseFloat(document.getElementById("inK").value);
+        var gtEl = document.getElementById("inGt");
+        var grEl = document.getElementById("inGr");
+        var bchEl = document.getElementById("inBch");
+
+        var outL = document.getElementById("outLambda");
+        var outF = document.getElementById("outFspl");
+        var outH = document.getElementById("outHorizon");
+        var etaEl = document.getElementById("outEta");
+        var covEl = document.getElementById("outCov");
+
+        var fEff = f > 0 && k > 0 ? f * k : 0;
+
+        if (f > 0) {
+          var lambda = C_M_S / f;
+          outL.textContent = fEff > 0
+            ? "λ " + numFmt.format(lambda) + " m · λ_k " + numFmt.format(C_M_S / fEff) + " m"
+            : "λ " + numFmt.format(lambda) + " m";
+        } else {
+          outL.textContent = "λ -- m";
+        }
+
+        if (f > 0 && d > 0) {
+          var fspl = 20 * Math.log10((4 * Math.PI * d * f) / C_M_S);
+          outF.textContent = fEff > 0
+            ? "FSPL " + numFmt.format(fspl) + " · FSPL_k " + numFmt.format(20 * Math.log10((4 * Math.PI * d * fEff) / C_M_S)) + " dB"
+            : "FSPL " + numFmt.format(fspl) + " dB";
+        } else {
+          outF.textContent = "FSPL -- dB";
+        }
+
+        if (ht >= 0 && hr >= 0 && k > 0) {
+          var rEff = k * R_EARTH_M;
+          var dMax = Math.sqrt(2 * rEff * ht) + Math.sqrt(2 * rEff * hr);
+          var hops = dMax > 0 ? Math.ceil((2 * Math.PI * R_EARTH_M) / dMax) : 0;
+          outH.textContent = hops > 0
+            ? "d_max " + numFmt.format(dMax) + " m · " + hops + " hops"
+            : "d_max " + numFmt.format(dMax) + " m";
+        } else {
+          outH.textContent = "d_max -- m";
+        }
+
+        if (etaEl) {
+          var gtRaw = gtEl ? gtEl.value.trim() : "";
+          var grRaw = grEl ? grEl.value.trim() : "";
+          if (f > 0 && d > 0 && gtRaw !== "" && grRaw !== "") {
+            var gtLin = Math.pow(10, Number(gtRaw) / 10);
+            var grLin = Math.pow(10, Number(grRaw) / 10);
+            var ratio = Math.pow(C_M_S / (4 * Math.PI * d * f), 2) * gtLin * grLin;
+            etaEl.textContent = "η " + (ratio * 100).toExponential(4) + " %";
+          } else {
+            etaEl.textContent = "η -- %";
+          }
+        }
+
+        if (covEl) {
+          var globeStr = "--";
+          if (ht >= 0 && hr >= 0 && k > 0) {
+            var dM = Math.sqrt(2 * k * R_EARTH_M * ht) + Math.sqrt(2 * k * R_EARTH_M * hr);
+            var theta = Math.min(Math.PI, dM / R_EARTH_M);
+            globeStr = (((1 - Math.cos(theta)) / 2) * 100).toFixed(4);
+          }
+          var bch = bchEl ? parseFloat(bchEl.value) : NaN;
+          var nCh = fEff > 0 && bch > 0 ? Math.floor(fEff / bch) : "--";
+          covEl.textContent = "η_globe " + globeStr + " % · N_ch " + nCh;
+        }
+
+        var archEl = document.getElementById("outArch");
+        if (archEl) {
+          var K_B = 1.380649e-23;
+          var capStr = "--";
+          if (ht >= 0 && hr >= 0 && k > 0) {
+            var dCap = Math.sqrt(2 * k * R_EARTH_M * ht) + Math.sqrt(2 * k * R_EARTH_M * hr);
+            var thCap = Math.min(Math.PI, dCap / R_EARTH_M);
+            var aCap = 2 * Math.PI * R_EARTH_M * R_EARTH_M * (1 - Math.cos(thCap));
+            capStr = aCap.toExponential(4);
+          }
+          var ptVal = parseFloat((document.getElementById("inPt") || {}).value);
+          var sStr = ptVal >= 0 && d > 0
+            ? (ptVal / (4 * Math.PI * d * d)).toExponential(4)
+            : "--";
+          var tempVal = parseFloat((document.getElementById("inTemp") || {}).value);
+          var bVal = bchEl ? parseFloat(bchEl.value) : NaN;
+          var nStr = tempVal >= 0 && bVal > 0
+            ? (K_B * tempVal * bVal).toExponential(4)
+            : "--";
+          archEl.textContent = "A_cap " + capStr + " m² · S " + sStr + " W/m² · N " + nStr + " W";
+        }
+      }
+
+      ["inFreq", "inDist", "inHt", "inHr", "inK", "inGt", "inGr", "inBch", "inPt", "inTemp"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", computePhysics);
+      });
+      document.getElementById("btnCalc").addEventListener("click", computePhysics);
+
+      document.getElementById("streamForm").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var url = document.getElementById("streamUrl").value.trim();
+        if (!url) return;
+        player.src = url;
+        var ts = new Date().toISOString();
+        var digest = "";
+        if (window.crypto && crypto.subtle) {
+          var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ts + "|" + url));
+          digest = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("").slice(0, 12);
+        }
+        statusEl.textContent = [ts, langSel.value, digest ? "SHA-256:" + digest : ""].filter(Boolean).join(" · ");
+        try { await player.play(); } catch (e) {}
+      });
+
+      document.getElementById("btnStop").addEventListener("click", function () {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        statusEl.textContent = "";
+      });
+    })();
+  </script>
+  <script>
+      (function () {
+        var player = document.getElementById("player");
+        var urlIn = document.getElementById("streamUrl");
+        var freqIn = document.getElementById("inFreq");
+        var nameIn = document.getElementById("stName");
+        var addBtn = document.getElementById("btnAddSt");
+        var m3uIn = document.getElementById("m3uIn");
+        var vttIn = document.getElementById("vttIn");
+        var listEl = document.getElementById("stList");
+        if (!player || !urlIn || !addBtn || !listEl) return;
+
+        var stations = [];
+        var ccUrl = "";
+        var activeCat = "ALL";
+
+        function renderStations() {
+          listEl.innerHTML = "";
+          stations.forEach(function (st, idx) {
+            if (activeCat !== "ALL" && (st.cat || "TV") !== activeCat) return;
+            var row = document.createElement("div");
+            row.style.display = "grid";
+            row.style.gridTemplateColumns = "minmax(0, 1fr) 52px";
+            row.style.gap = "6px";
+
+            var tune = document.createElement("button");
+            tune.type = "button";
+            tune.dataset.url = st.url;
+            tune.dataset.cat = st.cat || "TV";
+            tune.style.textAlign = "left";
+            tune.style.overflow = "hidden";
+            tune.style.textOverflow = "ellipsis";
+            tune.textContent = [st.cat || "TV", st.label || st.url, st.freq ? st.freq + " Hz" : ""].filter(Boolean).join(" · ");
+            tune.addEventListener("click", async function () {
+              urlIn.value = st.url;
+              if (st.freq && freqIn) {
+                freqIn.value = st.freq;
+                freqIn.dispatchEvent(new Event("input"));
+              }
+              player.src = st.url;
+              try { await player.play(); } catch (e) {}
+            });
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "stop";
+            del.setAttribute("aria-label", "Remove");
+            del.textContent = "×";
+            del.addEventListener("click", function () {
+              stations.splice(idx, 1);
+              renderStations();
+            });
+
+            row.appendChild(tune);
+            row.appendChild(del);
+            listEl.appendChild(row);
+          });
+        }
+
+        addBtn.addEventListener("click", function () {
+          var url = urlIn.value.trim();
+          if (!url) return;
+          var catEl = document.getElementById("stCat");
+          stations.unshift({
+            cat: catEl ? catEl.value : "TV",
+            label: nameIn.value.trim(),
+            url: url,
+            freq: freqIn ? freqIn.value.trim() : ""
+          });
+          nameIn.value = "";
+          renderStations();
+        });
+
+        m3uIn.addEventListener("change", async function (ev) {
+          var f = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
+          if (!f) return;
+          var lines = (await f.text()).split(/\r?\n/);
+          var pendingLabel = "";
+          lines.forEach(function (raw) {
+            var line = raw.trim();
+            if (!line) return;
+            if (line.indexOf("#EXTINF:") === 0) {
+              var comma = line.indexOf(",");
+              pendingLabel = comma !== -1 ? line.slice(comma + 1).trim() : "";
+            } else if (line[0] !== "#") {
+              stations.push({ label: pendingLabel, url: line, freq: "" });
+              pendingLabel = "";
+            }
+          });
+          renderStations();
+        });
+
+        vttIn.addEventListener("change", function (ev) {
+          var f = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
+          if (!f) return;
+          if (ccUrl) URL.revokeObjectURL(ccUrl);
+          ccUrl = URL.createObjectURL(f);
+          Array.prototype.slice.call(player.querySelectorAll("track")).forEach(function (t) {
+            t.remove();
+          });
+          var tr = document.createElement("track");
+          tr.kind = "captions";
+          tr.src = ccUrl;
+          tr.default = true;
+          var langEl = document.getElementById("langSel");
+          if (langEl && langEl.value) tr.srclang = langEl.value;
+          player.appendChild(tr);
+        });
+
+        document.querySelectorAll(".cat-filter").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeCat = btn.dataset.cat;
+            document.querySelectorAll(".cat-filter").forEach(function (b) {
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+            renderStations();
+          });
+        });
+
+        var filmIn = document.getElementById("cinemaFileIn");
+        if (filmIn) {
+          filmIn.addEventListener("change", async function (ev) {
+            var f = ev.target.files && ev.target.files[0];
+            ev.target.value = "";
+            if (!f) return;
+            var objUrl = URL.createObjectURL(f);
+            var cat = f.type && f.type.indexOf("audio/") === 0 ? "RADIO" : "CINEMA";
+            stations.unshift({ cat: cat, label: f.name, url: objUrl, freq: "" });
+            renderStations();
+            player.src = objUrl;
+            try { await player.play(); } catch (e) {}
+          });
+        }
+      })();
+  </script>
+  <script>
+      (function () {
+        var langEl = document.getElementById("langSel");
+        if (langEl) langEl.selectedIndex = 0;
+
+        var feedIn = document.getElementById("scanFeedUrl");
+        var scanBtn = document.getElementById("btnAutoScan");
+        var scanMeta = document.getElementById("scanStatus");
+        var listEl = document.getElementById("stList");
+        var urlIn = document.getElementById("streamUrl");
+        var player = document.getElementById("player");
+        if (!feedIn || !scanBtn || !scanMeta || !listEl || !player) return;
+
+        var scanning = false;
+
+        function parseM3u(text) {
+          var found = [];
+          var label = "";
+          var cat = "TV";
+          text.split(/\r?\n/).forEach(function (raw) {
+            var line = raw.trim();
+            if (!line) return;
+            if (line.indexOf("#EXTINF:") === 0) {
+              var gMatch = line.match(/group-title="([^"]*)"/i);
+              var grp = gMatch ? gMatch[1].toUpperCase() : "";
+              cat = grp.indexOf("RADIO") !== -1 ? "RADIO" : (grp.indexOf("MOVIE") !== -1 || grp.indexOf("CINEMA") !== -1 ? "CINEMA" : "TV");
+              var comma = line.indexOf(",");
+              label = comma !== -1 ? line.slice(comma + 1).trim() : "";
+            } else if (line[0] !== "#") {
+              found.push({ cat: cat, label: label || line, url: line });
+              label = "";
+              cat = "TV";
+            }
+          });
+          return found;
+        }
+
+        async function probeUrl(u) {
+          var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
+          try {
+            var res = await fetch(u, { method: "HEAD", signal: ctrl ? ctrl.signal : undefined });
+            if (timer) clearTimeout(timer);
+            return res.ok;
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+            return false;
+          }
+        }
+
+        async function runAutoScan() {
+          if (scanning) {
+            scanning = false;
+            scanBtn.setAttribute("aria-pressed", "false");
+            scanBtn.textContent = "SCAN";
+            return;
+          }
+          scanning = true;
+          scanBtn.setAttribute("aria-pressed", "true");
+          scanBtn.textContent = "STOP";
+
+          var candidates = [];
+          var feedUrl = feedIn.value.trim();
+          if (feedUrl) {
+            scanMeta.textContent = new Date().toISOString() + " · FETCH";
+            try {
+              var resp = await fetch(feedUrl);
+              if (resp.ok) {
+                candidates = parseM3u(await resp.text());
+              }
+            } catch (e) {
+              scanMeta.textContent = new Date().toISOString() + " · CORS/NET";
+            }
+          }
+
+          Array.prototype.forEach.call(listEl.querySelectorAll("button"), function (b) {
+            if (b.dataset && b.dataset.url) {
+              candidates.push({ cat: b.dataset.cat || "TV", label: b.textContent, url: b.dataset.url });
+            }
+          });
+
+          var liveCount = 0;
+          var firstLive = "";
+          for (var i = 0; i < candidates.length && scanning; i++) {
+            var item = candidates[i];
+            scanMeta.textContent = (i + 1) + "/" + candidates.length + " · " + liveCount + " LIVE";
+            var ok = await probeUrl(item.url);
+            if (!ok) continue;
+            liveCount += 1;
+            if (!firstLive) firstLive = item.url;
+
+            var row = document.createElement("div");
+            row.style.display = "grid";
+            row.style.gridTemplateColumns = "minmax(0, 1fr) 52px";
+            row.style.gap = "6px";
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.url = item.url;
+            btn.dataset.cat = item.cat;
+            btn.style.textAlign = "left";
+            btn.style.overflow = "hidden";
+            btn.style.textOverflow = "ellipsis";
+            btn.textContent = item.cat + " · LIVE · " + item.label;
+            btn.addEventListener("click", (function (targetUrl) {
+              return async function () {
+                if (urlIn) urlIn.value = targetUrl;
+                player.src = targetUrl;
+                try { await player.play(); } catch (e) {}
+              };
+            })(item.url));
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "stop";
+            del.setAttribute("aria-label", "Remove");
+            del.textContent = "×";
+            del.addEventListener("click", (function (r) {
+              return function () { r.remove(); };
+            })(row));
+
+            row.appendChild(btn);
+            row.appendChild(del);
+            listEl.appendChild(row);
+          }
+
+          if (firstLive && !player.currentSrc) {
+            if (urlIn) urlIn.value = firstLive;
+            player.src = firstLive;
+            try { await player.play(); } catch (e) {}
+          }
+
+          scanning = false;
+          scanBtn.setAttribute("aria-pressed", "false");
+          scanBtn.textContent = "SCAN";
+          scanMeta.textContent = new Date().toISOString() + " · " + liveCount + "/" + candidates.length + " LIVE";
+        }
+
+        scanBtn.addEventListener("click", runAutoScan);
+        feedIn.addEventListener("change", runAutoScan);
+      })();
+  </script>
+  <script>
+      (function () {
+        var qIn = document.getElementById("radioQuery");
+        var btn = document.getElementById("btnRadioScan");
+        var meta = document.getElementById("radioStatus");
+        var listEl = document.getElementById("stList");
+        var urlIn = document.getElementById("streamUrl");
+        var langEl = document.getElementById("langSel");
+        var player = document.getElementById("player");
+        if (!qIn || !btn || !meta || !listEl || !player) return;
+
+        var scanning = false;
+
+        async function scanRadio() {
+          if (scanning) {
+            scanning = false;
+            btn.setAttribute("aria-pressed", "false");
+            btn.textContent = "RADIO";
+            return;
+          }
+          scanning = true;
+          btn.setAttribute("aria-pressed", "true");
+          btn.textContent = "STOP";
+          meta.textContent = new Date().toISOString() + " · FETCH";
+
+          try {
+            var params = new URLSearchParams();
+            params.set("hidebroken", "true");
+            params.set("order", "clickcount");
+            params.set("reverse", "true");
+            params.set("limit", "25");
+            var q = qIn.value.trim();
+            if (q) params.set("name", q);
+            if (langEl && langEl.value && typeof Intl.DisplayNames === "function") {
+              var langName = new Intl.DisplayNames(["en"], { type: "language" }).of(langEl.value);
+              if (langName) params.set("language", langName.toLowerCase());
+            }
+
+            var hosts = [
+              "https://radio-browser.info",
+              "https://radio-browser.info",
+              "https://radio-browser.info",
+              "https://radio-browser.info"
+            ];
+            var rows = null;
+            var lastErr = null;
+            for (var h = 0; h < hosts.length; h++) {
+              try {
+                var rCtrl = typeof AbortController === "function" ? new AbortController() : null;
+                var rTimer = rCtrl ? setTimeout(function () { rCtrl.abort(); }, 5000) : null;
+                var res = await fetch(
+                  hosts[h] + "/json/stations/search?" + params.toString(),
+                  { headers: { Accept: "application/json" }, signal: rCtrl ? rCtrl.signal : undefined }
+                );
+                if (rTimer) clearTimeout(rTimer);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                rows = await res.json();
+                break;
+              } catch (err) {
+                lastErr = err;
+              }
+            }
+            if (!Array.isArray(rows)) throw (lastErr || new Error("UNREACHABLE"));
+            var added = 0;
+
+            rows.forEach(function (st) {
+              var stream = st.url_resolved || st.url;
+              if (!stream || stream.indexOf("https://") !== 0) return;
+              added += 1;
+
+              var row = document.createElement("div");
+              row.style.display = "grid";
+              row.style.gridTemplateColumns = "minmax(0, 1fr) 52px";
+              row.style.gap = "6px";
+
+              var playBtn = document.createElement("button");
+              playBtn.type = "button";
+              playBtn.dataset.url = stream;
+              playBtn.dataset.cat = "RADIO";
+              playBtn.style.textAlign = "left";
+              playBtn.style.overflow = "hidden";
+              playBtn.style.textOverflow = "ellipsis";
+              var parts = ["RADIO", st.name || stream];
+              if (st.bitrate) parts.push(st.bitrate + " kbps");
+              if (st.codec) parts.push(st.codec);
+              playBtn.textContent = parts.join(" · ");
+              playBtn.addEventListener("click", async function () {
+                if (urlIn) urlIn.value = stream;
+                player.src = stream;
+                try { await player.play(); } catch (e) {}
+              });
+
+              var del = document.createElement("button");
+              del.type = "button";
+              del.className = "stop";
+              del.setAttribute("aria-label", "Remove");
+              del.textContent = "×";
+              del.addEventListener("click", function () { row.remove(); });
+
+              row.appendChild(playBtn);
+              row.appendChild(del);
+              listEl.appendChild(row);
+            });
+
+            meta.textContent = new Date().toISOString() + " · " + added + " RADIO";
+          } catch (e) {
+            meta.textContent = new Date().toISOString() + " · " + String(e.message || e);
+          }
+
+          scanning = false;
+          btn.setAttribute("aria-pressed", "false");
+          btn.textContent = "RADIO";
+        }
+
+        btn.addEventListener("click", scanRadio);
+        qIn.addEventListener("search", scanRadio);
+      })();
+  </script>
+  <script>
+      (function () {
+        var player = document.getElementById("player");
+        var cv = document.getElementById("fftCv");
+        var minIn = document.getElementById("sleepMin");
+        var btnSleep = document.getElementById("btnSleep");
+        var meta = document.getElementById("sleepMeta");
+        if (!player || !cv || !minIn || !btnSleep || !meta) return;
+
+        var ctx2d = cv.getContext("2d");
+        var audioCtx = null;
+        var analyser = null;
+        var bins = null;
+        var deadline = 0;
+
+        function bindAudio() {
+          if (audioCtx) return;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          try {
+            audioCtx = new AC();
+            var src = null;
+            analyser = audioCtx.createAnalyser();
+            src.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            bins = new Uint8Array(analyser.frequencyBinCount);
+          } catch (e) {}
+        }
+
+        player.addEventListener("play", function () {
+          bindAudio();
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          if ("mediaSession" in navigator && typeof MediaMetadata === "function") {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: document.title,
+              artist: player.currentSrc || ""
+            });
+            navigator.mediaSession.setActionHandler("play", function () { player.play().catch(function () {}); });
+            navigator.mediaSession.setActionHandler("pause", function () { player.pause(); });
+            navigator.mediaSession.setActionHandler("stop", function () {
+              player.pause();
+              player.removeAttribute("src");
+              player.load();
+            });
+          }
+        });
+
+        btnSleep.addEventListener("click", function () {
+          if (deadline) {
+            deadline = 0;
+            btnSleep.setAttribute("aria-pressed", "false");
+            meta.textContent = "";
+            return;
+          }
+          var mins = parseFloat(minIn.value);
+          if (!(mins > 0)) return;
+          deadline = Date.now() + mins * 60 * Math.pow(10, 3);
+          btnSleep.setAttribute("aria-pressed", "true");
+        });
+
+        setInterval(function () {
+          if (!deadline) return;
+          var left = deadline - Date.now();
+          if (left <= 0) {
+            deadline = 0;
+            btnSleep.setAttribute("aria-pressed", "false");
+            meta.textContent = new Date().toISOString();
+            player.pause();
+            return;
+          }
+          meta.textContent = Math.ceil(left / Math.pow(10, 3)) + " s";
+        }, Math.pow(10, 3));
+
+        function drawFft() {
+          ctx2d.fillStyle = "#02050a";
+          ctx2d.fillRect(0, 0, cv.width, cv.height);
+          if (analyser && bins) {
+            analyser.getByteFrequencyData(bins);
+            var barW = cv.width / bins.length;
+            ctx2d.fillStyle = "#38bdf8";
+            for (var i = 0; i < bins.length; i++) {
+              var h = (bins[i] / 255) * cv.height;
+              ctx2d.fillRect(i * barW, cv.height - h, Math.max(1, barW - 1), h);
+            }
+          }
+          requestAnimationFrame(drawFft);
+        }
+        drawFft();
+      })();
+  </script>
+  <script>
+      (function () {
+        var bar = document.getElementById("contBar");
+        var meta = document.getElementById("contMeta");
+        var list = document.getElementById("contList");
+        var player = document.getElementById("player");
+        var urlIn = document.getElementById("streamUrl");
+        if (!bar || !meta || !list || !player) return;
+
+        var CONTINENTS = [
+          { m49: "002", rc: "africa" },
+          { m49: "010", rc: "antarctic" },
+          { m49: "142", rc: "asia" },
+          { m49: "150", rc: "europe" },
+          { m49: "021", rc: "americas", sub: "North America" },
+          { m49: "009", rc: "oceania" },
+          { m49: "005", rc: "americas", sub: "South America" }
+        ];
+
+        var MIRRORS = ["https://" + "all.api." + "radio-browser.info", "https://" + "de1.api." + "radio-browser.info", "https://" + "fr1.api." + "radio-browser.info", "https://" + "at1.api." + "radio-browser.info"];
+
+        var dn = typeof Intl.DisplayNames === "function"
+          ? new Intl.DisplayNames(undefined, { type: "region" })
+          : null;
+
+        var activeM49 = CONTINENTS[0].m49;
+        var scanToken = 0;
+
+        async function fetchJson(url, ms) {
+          var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+          try {
+            var res = await fetch(url, {
+              headers: { Accept: "application/json" },
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return await res.json();
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+            throw e;
+          }
+        }
+
+        async function resolveIsoCodes(entry) {
+          var rows = await fetchJson(
+            "https://" + "restcountries.com" + "/v3.1/region/" + entry.rc + "?fields=cca2,continents",
+            6000
+          );
+          if (!Array.isArray(rows)) return [];
+          return rows.filter(function (r) {
+            if (!r || !r.cca2) return false;
+            if (!entry.sub) return true;
+            return Array.isArray(r.continents) && r.continents.indexOf(entry.sub) !== -1;
+          }).map(function (r) {
+            return String(r.cca2).toUpperCase();
+          });
+        }
+
+        async function queryStationsByIso(iso) {
+          var q = new URLSearchParams({
+            countrycode: iso,
+            hidebroken: "true",
+            order: "clickcount",
+            reverse: "true",
+            limit: "5"
+          }).toString();
+          for (var i = 0; i < MIRRORS.length; i++) {
+            try {
+              var data = await fetchJson(MIRRORS[i] + "/json/stations/search?" + q, 5000);
+              if (Array.isArray(data)) return data;
+            } catch (e) {}
+          }
+          return [];
+        }
+
+        function appendChannelRow(label, iso, streamUrl, codec, bitrate) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.url = streamUrl;
+          btn.dataset.m49 = activeM49;
+          btn.style.width = "100%";
+          btn.style.textAlign = "left";
+          btn.style.overflow = "hidden";
+          btn.style.textOverflow = "ellipsis";
+          var parts = [activeM49, iso, label];
+          if (codec) parts.push(codec);
+          if (bitrate) parts.push(bitrate + " kbps");
+          btn.textContent = parts.filter(Boolean).join(" · ");
+          btn.addEventListener("click", async function () {
+            if (urlIn) urlIn.value = streamUrl;
+            player.src = streamUrl;
+            try { await player.play(); } catch (e) {}
+          });
+          list.appendChild(btn);
+        }
+
+        async function scanContinent(entry) {
+          activeM49 = entry.m49;
+          var myToken = ++scanToken;
+          Array.prototype.forEach.call(bar.querySelectorAll("button"), function (b) {
+            b.setAttribute("aria-pressed", String(b.dataset.m49 === entry.m49));
+          });
+          list.innerHTML = "";
+          var title = dn ? dn.of(entry.m49) : entry.m49;
+          meta.textContent = new Date().toISOString() + " · " + entry.m49 + " " + title + " · SCAN";
+
+          try {
+            var codes = await resolveIsoCodes(entry);
+            var seen = {};
+            var count = 0;
+            for (var i = 0; i < codes.length && myToken === scanToken && count < 25; i++) {
+              var stations = await queryStationsByIso(codes[i]);
+              for (var j = 0; j < stations.length && myToken === scanToken && count < 25; j++) {
+                var st = stations[j];
+                var stream = st && (st.url_resolved || st.url);
+                if (!stream || stream.indexOf("https://") !== 0 || seen[stream]) continue;
+                seen[stream] = true;
+                count += 1;
+                appendChannelRow(st.name || stream, codes[i], stream, st.codec || "", st.bitrate || 0);
+              }
+            }
+            if (myToken === scanToken) {
+              meta.textContent = new Date().toISOString() + " · " + entry.m49 + " " + title + " · " + count;
+            }
+          } catch (e) {
+            if (myToken === scanToken) {
+              meta.textContent = new Date().toISOString() + " · " + entry.m49 + " · " + String(e.message || e);
+            }
+          }
+        }
+
+        CONTINENTS.forEach(function (entry, idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.dataset.m49 = entry.m49;
+          b.setAttribute("aria-pressed", String(idx === 0));
+          var label = dn ? dn.of(entry.m49) : entry.m49;
+          b.textContent = label && label !== entry.m49 ? entry.m49 + " · " + label : entry.m49;
+          b.addEventListener("click", function () {
+            scanContinent(entry);
+          });
+          bar.appendChild(b);
+        });
+
+        scanContinent(CONTINENTS[0]);
+      })();
+  </script>
+  <script>
+      (function () {
+        var btn = document.getElementById("btnExpandStage");
+        var player = document.getElementById("player");
+        if (!btn || !player) return;
+        btn.addEventListener("click", function () {
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(function () {});
+            return;
+          }
+          if (typeof player.requestFullscreen === "function") {
+            player.requestFullscreen().catch(function () {});
+          } else if (typeof player.webkitEnterFullscreen === "function") {
+            try { player.webkitEnterFullscreen(); } catch (e) {}
+          }
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var btn = document.getElementById("btnFootballScan");
+        var list = document.getElementById("contList");
+        var meta = document.getElementById("contMeta");
+        var player = document.getElementById("player");
+        var urlIn = document.getElementById("streamUrl");
+        if (!btn || !list || !meta || !player) return;
+
+        var MIRRORS = [
+          "https://" + "all.api." + "radio-browser.info",
+          "https://" + "de1.api." + "radio-browser.info",
+          "https://" + "fr1.api." + "radio-browser.info",
+          "https://" + "at1.api." + "radio-browser.info"
+        ];
+
+        async function scanFootball() {
+          btn.setAttribute("aria-pressed", "true");
+          list.innerHTML = "";
+          meta.textContent = new Date().toISOString() + " · FOOTBALL · SCAN";
+          var seen = {};
+          var count = 0;
+          var tags = ["football", "soccer"];
+          for (var t = 0; t < tags.length; t++) {
+            var q = new URLSearchParams({
+              tag: tags[t],
+              hidebroken: "true",
+              order: "clickcount",
+              reverse: "true"
+            }).toString();
+            for (var m = 0; m < MIRRORS.length; m++) {
+              try {
+                var res = await fetch(MIRRORS[m] + "/json/stations/search?" + q, {
+                  headers: { Accept: "application/json" }
+                });
+                if (!res.ok) continue;
+                var rows = await res.json();
+                if (!Array.isArray(rows)) continue;
+                rows.forEach(function (st) {
+                  var stream = st && (st.url_resolved || st.url);
+                  if (!stream || stream.indexOf("https://") !== 0 || seen[stream]) return;
+                  seen[stream] = true;
+                  count += 1;
+                  var rowBtn = document.createElement("button");
+                  rowBtn.type = "button";
+                  rowBtn.dataset.url = stream;
+                  rowBtn.style.width = "100%";
+                  rowBtn.style.textAlign = "left";
+                  rowBtn.style.overflow = "hidden";
+                  rowBtn.style.textOverflow = "ellipsis";
+                  var parts = [st.countrycode || "", st.name || stream];
+                  if (st.codec) parts.push(st.codec);
+                  if (st.bitrate) parts.push(st.bitrate + " kbps");
+                  rowBtn.textContent = parts.filter(Boolean).join(" · ");
+                  rowBtn.addEventListener("click", async function () {
+                    if (urlIn) urlIn.value = stream;
+                    player.src = stream;
+                    try { await player.play(); } catch (e) {}
+                  });
+                  list.appendChild(rowBtn);
+                });
+                break;
+              } catch (e) {}
+            }
+          }
+          meta.textContent = new Date().toISOString() + " · FOOTBALL · " + count;
+          btn.setAttribute("aria-pressed", "false");
+        }
+
+        btn.addEventListener("click", scanFootball);
+      })();
+  </script>
+  <script>
+      (function () {
+        var btn = document.getElementById("btnTvScan");
+        var list = document.getElementById("contList");
+        var meta = document.getElementById("contMeta");
+        var player = document.getElementById("player");
+        var urlIn = document.getElementById("streamUrl");
+        if (!btn || !list || !meta || !player) return;
+
+        var hlsInst = null;
+        var hlsLoading = null;
+
+        function ensureHls() {
+          if (window.Hls) return Promise.resolve(window.Hls);
+          if (hlsLoading) return hlsLoading;
+          hlsLoading = new Promise(function (resolve) {
+            var s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+            s.onload = function () { resolve(window.Hls || null); };
+            s.onerror = function () { resolve(null); };
+            document.head.appendChild(s);
+          });
+          return hlsLoading;
+        }
+
+        async function playStream(streamUrl) {
+          if (urlIn) urlIn.value = streamUrl;
+          if (hlsInst) {
+            try { hlsInst.destroy(); } catch (e) {}
+            hlsInst = null;
+          }
+          var isHls = streamUrl.toLowerCase().indexOf(".m3u8") !== -1;
+          if (isHls && !player.canPlayType("application/vnd.apple.mpegurl")) {
+            var HlsCtor = await ensureHls();
+            if (HlsCtor && HlsCtor.isSupported()) {
+              hlsInst = new HlsCtor();
+              hlsInst.loadSource(streamUrl);
+              hlsInst.attachMedia(player);
+              hlsInst.on(HlsCtor.Events.MANIFEST_PARSED, function () {
+                player.play().catch(function () {});
+              });
+              return;
+            }
+          }
+          player.src = streamUrl;
+          try { await player.play(); } catch (e) {}
+        }
+
+        window.zmlPlayTv = playStream;
+
+        function parseIptvM3u(text) {
+          var out = [];
+          var label = "";
+          var cc = "";
+          text.split(/\r?\n/).forEach(function (raw) {
+            var line = raw.trim();
+            if (!line) return;
+            if (line.indexOf("#EXTINF:") === 0) {
+              var cMatch = line.match(/tvg-country="([^"]*)"/i);
+              cc = cMatch ? cMatch[1].toUpperCase() : "";
+              var comma = line.indexOf(",");
+              label = comma !== -1 ? line.slice(comma + 1).trim() : "";
+            } else if (line[0] !== "#") {
+              if (line.indexOf("https://") === 0 && line.toLowerCase().indexOf(".m3u8") !== -1) {
+                out.push({ cc: cc, label: label || line, url: line });
+              }
+              label = "";
+              cc = "";
+            }
+          });
+          return out;
+        }
+
+        async function scanTv() {
+          btn.setAttribute("aria-pressed", "true");
+          list.innerHTML = "";
+          meta.textContent = new Date().toISOString() + " · TV · SCAN";
+          try {
+            var locRegion = "";
+            try {
+              if (typeof Intl.Locale === "function" && navigator.language) {
+                locRegion = (new Intl.Locale(navigator.language).region || "").toLowerCase();
+              }
+            } catch (e) {}
+            var m3uPath = locRegion ? "/iptv/countries/" + locRegion + ".m3u" : "/iptv/index.m3u";
+            var res = await fetch("https://" + "iptv-org.github.io" + m3uPath);
+            if (!res.ok && m3uPath !== "/iptv/index.m3u") {
+              m3uPath = "/iptv/index.m3u";
+              res = await fetch("https://" + "iptv-org.github.io" + m3uPath);
+            }
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            var items = parseIptvM3u(await res.text());
+            var activeBar = document.querySelector('#contBar button[aria-pressed="true"]');
+            var activeM49 = activeBar ? activeBar.dataset.m49 : "";
+            var shown = 0;
+            var firstUrl = "";
+            var limEl = document.getElementById("tvLimit");
+            var maxShow = limEl && parseInt(limEl.value, 10) > 0 ? parseInt(limEl.value, 10) : items.length;
+            for (var i = 0; i < items.length && shown < maxShow; i++) {
+              var it = items[i];
+              shown += 1;
+              if (!firstUrl) firstUrl = it.url;
+              var rowBtn = document.createElement("button");
+              rowBtn.type = "button";
+              rowBtn.dataset.url = it.url;
+              rowBtn.style.width = "100%";
+              rowBtn.style.textAlign = "left";
+              rowBtn.style.overflow = "hidden";
+              rowBtn.style.textOverflow = "ellipsis";
+              rowBtn.textContent = ["TV", activeM49, it.cc, it.label].filter(Boolean).join(" · ");
+              rowBtn.addEventListener("click", (function (u) {
+                return function () { playStream(u); };
+              })(it.url));
+              list.appendChild(rowBtn);
+            }
+            meta.textContent = new Date().toISOString() + " · TV · " + shown + "/" + items.length;
+            if (firstUrl) playStream(firstUrl);
+          } catch (e) {
+            meta.textContent = new Date().toISOString() + " · TV · " + String(e.message || e);
+          }
+          btn.setAttribute("aria-pressed", "false");
+        }
+
+        var streamForm = document.getElementById("streamForm");
+        if (streamForm) {
+          streamForm.addEventListener("submit", function (ev) {
+            var u = urlIn ? urlIn.value.trim() : "";
+            if (u && u.toLowerCase().indexOf(".m3u8") !== -1) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              playStream(u);
+            }
+          }, true);
+        }
+
+        btn.addEventListener("click", scanTv);
+      })();
+  </script>
+  <script>
+(function () {
+  var p = document.getElementById("player");
+  if (!p) return;
+  function unmute() {
+    p.muted = false;
+    p.volume = 1;
+    p.removeAttribute("muted");
+    if (p.paused) p.play().catch(function () {});
+  }
+  document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest("button")) unmute();
+  }, true);
+  var b = document.createElement("button");
+  b.id = "btnTvSound";
+  b.type = "button";
+  b.textContent = "SOUND";
+  b.style.cssText = "width:100%;min-height:44px;margin:6px 0;";
+  b.addEventListener("click", unmute);
+  p.parentElement.insertBefore(b, p.nextSibling);
+})();
+  </script>
+<script>
+
+(function () {
+  var p = document.getElementById("player");
+  if (p && !p.getAttribute("poster")) {
+    p.setAttribute("poster", "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='1' height='1'/%3E");
+  }
+
+  var oldSel = document.getElementById("tvMenuSel");
+  if (oldSel) oldSel.remove();
+
+  Array.prototype.slice.call(document.querySelectorAll("button")).forEach(function (b) {
+    if (b.style.display === "none") b.style.display = "";
+  });
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section.card, form.card, div.card"));
+  var groups = { browse: [], add: [], rf: [], timer: [] };
+
+  cards.forEach(function (c) {
+    var txt = (c.textContent || "") + " " + Array.prototype.map.call(c.querySelectorAll("input"), function (i) {
+      return i.getAttribute("placeholder") || "";
+    }).join(" ");
+    if (/Sleep\s*\(min\)/i.test(txt)) {
+      groups.timer.push(c);
+    } else if (/G_t\s*\(dBi\)|B_ch\s*\(Hz\)|P_t\s*\(W\)/i.test(txt)) {
+      groups.rf.push(c);
+    } else if (/\.M3U|LOCAL FILM|Label/i.test(txt)) {
+      groups.add.push(c);
+    } else if (/TV LIVE|FOOTBALL|Limit|ISO 639-1/i.test(txt)) {
+      groups.browse.push(c);
+    }
+  });
+
+  var modeSel = document.createElement("select");
+  modeSel.id = "tvModeSel";
+  modeSel.setAttribute("aria-label", "Station panel mode");
+  modeSel.style.cssText = "width:100%;min-height:44px;margin:8px 0;background:#060d18;color:#edf3ff;border:1px solid #243b61;border-radius:10px;padding:8px 10px;font:700 12px sans-serif;";
+
+  [
+    ["player", "LIVE SCREEN"],
+    ["browse", "BROWSE & TUNE"],
+    ["add", "ADD STREAM & CC"],
+    ["rf", "RF LINK CALC"],
+    ["timer", "SLEEP TIMER"]
+  ].forEach(function (pair) {
+    var o = document.createElement("option");
+    o.value = pair[0];
+    o.textContent = pair[1];
+    modeSel.appendChild(o);
+  });
+
+  function applyMode(mode) {
+    Object.keys(groups).forEach(function (k) {
+      groups[k].forEach(function (el) {
+        el.style.display = (k === mode) ? "" : "none";
+      });
+    });
+  }
+
+  modeSel.addEventListener("change", function () {
+    applyMode(modeSel.value);
+  });
+
+  var soundBtn = document.getElementById("btnTvSound");
+  if (soundBtn && soundBtn.parentElement) {
+    soundBtn.parentElement.insertBefore(modeSel, soundBtn);
+  } else if (p && p.parentElement) {
+    p.parentElement.insertBefore(modeSel, p.nextSibling);
+  }
+
+  applyMode("player");
+})();
+
+</script>
+<script>
+
+(function () {
+  var p = document.getElementById("player");
+  var modeSel = document.getElementById("tvModeSel");
+  if (!p) return;
+
+  var nowBar = document.getElementById("tvNowPlaying");
+  if (!nowBar) {
+    nowBar = document.createElement("div");
+    nowBar.id = "tvNowPlaying";
+    nowBar.setAttribute("role", "status");
+    nowBar.setAttribute("aria-live", "polite");
+    nowBar.style.cssText = "width:100%;padding:8px 10px;margin:6px 0;background:#0a1220;color:#edf3ff;border:1px solid #243b61;border-radius:10px;font:700 12px/1.3 sans-serif;word-break:break-word;";
+    nowBar.textContent = "Ready";
+    p.parentElement.insertBefore(nowBar, p.nextSibling);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn) return;
+    var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    if (!/^(TV|RADIO|CINEMA)\s*·/i.test(label)) return;
+
+    nowBar.textContent = label;
+    if (modeSel) {
+      modeSel.value = "player";
+      modeSel.dispatchEvent(new Event("change"));
+    }
+    p.muted = false;
+    p.volume = 1;
+    p.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, true);
+})();
+
+</script>
+<script>
+
+(function () {
+  var sel = document.getElementById("tvModeSel");
+  if (!sel) return;
+
+  var first = sel.querySelector('option[value="player"]');
+  if (first) first.textContent = "LIVE SCREEN";
+
+  var continents = [
+    ["m49:002", "Africa"],
+    ["m49:010", "Antarctica"],
+    ["m49:142", "Asia"],
+    ["m49:150", "Europe"],
+    ["m49:021", "North America"],
+    ["m49:009", "Oceania"],
+    ["m49:005", "South America"]
+  ];
+
+  continents.forEach(function (pair) {
+    if (sel.querySelector('option[value="' + pair[0] + '"]')) return;
+    var opt = document.createElement("option");
+    opt.value = pair[0];
+    opt.textContent = pair[1];
+    sel.appendChild(opt);
+  });
+
+  sel.addEventListener("change", function () {
+    var val = sel.value || "";
+    if (val.indexOf("m49:") !== 0) return;
+    var code = val.slice(4);
+    sel.value = "browse";
+    sel.dispatchEvent(new Event("change"));
+    var btn = Array.prototype.find.call(
+      document.querySelectorAll("button"),
+      function (b) {
+        return (b.textContent || "").trim() === code;
+      }
+    );
+    if (btn) btn.click();
+  });
+})();
+
+</script>
+<script>
+
+(function () {
+  var p = document.getElementById("player");
+  if (!p) return;
+
+  function readDynamicConstant() {
+    var keys = ["K_CONSTANT", "CORE7_CONSTANT", "DYNAMIC_CONSTANT", "CONSTANT_10"];
+    for (var i = 0; i < keys.length; i++) {
+      var v = Number(window[keys[i]]);
+      if (Number.isFinite(v) && v > 0) return v;
+    }
+    return NaN;
+  }
+
+  function applyDynamicFrame() {
+    var w = p.clientWidth || (p.parentElement && p.parentElement.clientWidth) || window.innerWidth;
+    var k = readDynamicConstant();
+    if (!(w > 0) || !Number.isFinite(k)) return;
+    var ratio = k > 3 ? Math.log10(k) + 1 : k;
+    if (!(ratio > 0)) return;
+    p.style.aspectRatio = String(ratio);
+    p.style.height = (w / ratio).toFixed(2) + "px";
+    p.style.minHeight = "0";
+    p.style.maxHeight = "none";
+    p.style.objectFit = "cover";
+  }
+
+  window.zmlSyncDynamicScreen = applyDynamicFrame;
+  window.addEventListener("resize", applyDynamicFrame);
+  window.addEventListener("zml:constant", applyDynamicFrame);
+  p.addEventListener("loadedmetadata", applyDynamicFrame);
+  applyDynamicFrame();
+})();
+
+</script>
+  <script src="../core7_tv_constant10_lock.js"></script>
+</body>
+</html>

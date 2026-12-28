@@ -1,6 +1,6 @@
 /* Self-contained bundle extracted from 24d9f03:index.html (7970..8112) */
 (function(){
-  window.core7StreamTalkCore4 = {
+  window.izraiStreamTalkCore4 = {
     arena: 'DANCING COMPETITION',
     applause: Number(localStorage.getItem('zml_st_applause') || 128),
     judgeVotes: Number(localStorage.getItem('zml_st_votes') || 42),
@@ -22,24 +22,24 @@
         + '</div>'
         + '<div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">'
         + ['DANCING COMPETITION', 'MUSIC FORUM', 'COMEDY FORUM', 'POETRY & STORY', 'INTERSCHOOL STAGE'].map(a =>
-            '<button type="button" data-starena="' + a + '" onclick="window.core7StreamTalkCore4.setArena(this.getAttribute(\'data-starena\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (a === 'DANCING COMPETITION' ? '#065f46' : '#0f172a') + ';border:1px solid ' + (a === 'DANCING COMPETITION' ? '#10b981' : '#334155') + ';color:#fff;">' + a + '</button>'
+            '<button type="button" data-starena="' + a + '" onclick="window.izraiStreamTalkCore4.setArena(this.getAttribute(\'data-starena\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (a === 'DANCING COMPETITION' ? '#065f46' : '#0f172a') + ';border:1px solid ' + (a === 'DANCING COMPETITION' ? '#10b981' : '#334155') + ';color:#fff;">' + a + '</button>'
           ).join('')
         + '</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">'
-        + '<button type="button" onclick="window.core7StreamTalkCore4.sendApplause()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👏 Applause (<span id="stApplauseCnt">' + this.applause + '</span>)</button>'
-        + '<button type="button" onclick="window.core7StreamTalkCore4.castJudgeVote()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">⭐ Judge Vote (<span id="stVoteCnt">' + this.judgeVotes + '</span>)</button>'
+        + '<button type="button" onclick="window.izraiStreamTalkCore4.sendApplause()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👏 Applause (<span id="stApplauseCnt">' + this.applause + '</span>)</button>'
+        + '<button type="button" onclick="window.izraiStreamTalkCore4.castJudgeVote()" style="flex:1;background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">⭐ Judge Vote (<span id="stVoteCnt">' + this.judgeVotes + '</span>)</button>'
         + '</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">'
-        + '<button type="button" onclick="window.core7StreamTalkCore4.goLiveK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🔴 Go Live (K=10 Cam)</button>'
-        + '<button type="button" onclick="window.core7StreamTalkCore4.toggleAudioOnly()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎧 Audio-Only (&lt;15KB/s)</button>'
-        + '<button type="button" onclick="window.core7StreamTalkCore4.toggleCC()" style="background:#0f172a;border:1px solid #a78bfa;color:#c4b5fd;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
+        + '<button type="button" onclick="window.izraiStreamTalkCore4.goLiveK10()" style="flex:1;background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🔴 Go Live (K=10 Cam)</button>'
+        + '<button type="button" onclick="window.izraiStreamTalkCore4.toggleAudioOnly()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎧 Audio-Only (&lt;15KB/s)</button>'
+        + '<button type="button" onclick="window.izraiStreamTalkCore4.toggleCC()" style="background:#0f172a;border:1px solid #a78bfa;color:#c4b5fd;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 CC</button>'
         + '</div>'
         + '<video id="stLiveStageVid" playsinline muted style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:8px;border:1px solid #ef4444;margin-bottom:6px;"></video>'
         + '<div id="stCcBox" style="display:none;margin-bottom:6px;padding:6px 8px;background:#050811;border-left:2px solid #a78bfa;border-radius:5px;color:#e9d5ff;font-size:11px;">👂 [ISO 639 CC]: Live stage captions active...</div>'
         + '<div style="padding:5px 8px;margin-bottom:6px;background:rgba(245,158,11,0.1);border:1px dashed #f59e0b;border-radius:6px;font-size:10px;color:#fcd34d;">📣 SPONSOR SLOT (ISO 4217): Promote Live Shows & Cultural Events · Auto-Metered</div>'
         + '<div style="display:flex;gap:5px;">'
         + '<input id="stChatIn" type="text" placeholder="Live stage audience P2P comment..." style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
-        + '<button type="button" onclick="window.core7StreamTalkCore4.postStageChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '<button type="button" onclick="window.izraiStreamTalkCore4.postStageChat()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
         + '</div>'
         + '<div id="stChatFeed" style="margin-top:5px;max-height:95px;overflow-y:auto;"></div>';
 
@@ -70,19 +70,19 @@
       localStorage.setItem('zml_st_votes', String(this.judgeVotes));
       const el = document.getElementById('stVoteCnt');
       if(el) el.textContent = this.judgeVotes;
-      if(window.core7Preserve) window.core7Preserve('streamtalk_vote', this.arena, { votes: this.judgeVotes, iso: new Date().toISOString() });
+      if(window.izraiPreserve) window.izraiPreserve('streamtalk_vote', this.arena, { votes: this.judgeVotes, iso: new Date().toISOString() });
     },
 
     async goLiveK10(){
       const vid = document.getElementById('stLiveStageVid');
       if(!vid) return;
       vid.style.display = 'block';
-      if(window.core7CacheDeck && window.core7CacheDeck.caches[3]){
-        window.core7CacheDeck.caches[3].active = true;
-        window.core7CacheDeck.lastHighTs = Date.now();
+      if(window.izraiCacheDeck && window.izraiCacheDeck.caches[3]){
+        window.izraiCacheDeck.caches[3].active = true;
+        window.izraiCacheDeck.lastHighTs = Date.now();
       }
-      if(window.core7OpticalK10){
-        await window.core7OpticalK10.startPipeline(vid, 'API-04-STAGE');
+      if(window.izraiOpticalK10){
+        await window.izraiOpticalK10.startPipeline(vid, 'API-04-STAGE');
       }
     },
 
@@ -124,7 +124,7 @@
       row.style.cssText = 'padding:4px 6px;margin-bottom:3px;background:#050811;border-radius:5px;font-size:10.5px;';
       row.textContent = '• [' + this.arena + '] ' + inp.value.trim();
       feed.prepend(row);
-      if(window.core7Preserve) window.core7Preserve('streamtalk_chat', this.arena, { msg: inp.value.trim(), iso: new Date().toISOString() });
+      if(window.izraiPreserve) window.izraiPreserve('streamtalk_chat', this.arena, { msg: inp.value.trim(), iso: new Date().toISOString() });
       inp.value = '';
     }
   };
@@ -134,12 +134,12 @@
       const _origShort = window.renderActiveShort;
       window.renderActiveShort = function(){
         const res = _origShort.apply(this, arguments);
-        window.core7StreamTalkCore4.init();
+        window.izraiStreamTalkCore4.init();
         return res;
       };
       window.renderActiveShort._c4Wrapped = true;
     }
-    window.core7StreamTalkCore4.init();
+    window.izraiStreamTalkCore4.init();
   }, 450);
 })();
 
@@ -191,8 +191,8 @@ function openStreamtalkOnly() {
     host.style.visibility = "visible";
     host.style.opacity = "1";
   }
-  if (window.core7StreamTalkCore4 && typeof window.core7StreamTalkCore4.init === "function" && host) {
-    try { window.core7StreamTalkCore4.init(host); } catch (e) { console.error("core7StreamTalkCore4 init:", e); }
+  if (window.izraiStreamTalkCore4 && typeof window.izraiStreamTalkCore4.init === "function" && host) {
+    try { window.izraiStreamTalkCore4.init(host); } catch (e) { console.error("izraiStreamTalkCore4 init:", e); }
   }
 }
 window.openStreamtalkOnly = openStreamtalkOnly;

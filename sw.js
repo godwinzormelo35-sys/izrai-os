@@ -1,7 +1,3 @@
-// cache-bust: 1798415723
-// cache-bust: 1798413327
-// cache-bust: 1798411019
-// cache-bust: 1798407123
 /* Core7 cache flush: 20261225T194435Z */
 self.addEventListener("install", function () {
   self.skipWaiting();
@@ -19,4 +15,3 @@ self.addEventListener("activate", function (event) {
     })
   );
 });
-// cache-bump-1798409991

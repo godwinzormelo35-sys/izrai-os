@@ -28,7 +28,7 @@
     try {
       // Prune expired items automatically before saving
       const now = Date.now();
-      state.items = (state.items || []).filter(it => /^(post|msg|message|chat|share|draft)$/i.test(String(it.type || '')) || /(post|msg|message|chat|share|draft)/i.test(String(it.key || '')) || !it.expiresAt || it.expiresAt > now).slice(0, 140);
+      state.items = (state.items || []).filter(it => !it.expiresAt || it.expiresAt > now).slice(0, 140);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
@@ -226,10 +226,4 @@
     `;
     card.appendChild(box);
   };
-
-  if (typeof window !== 'undefined' && !window.__core7CachePruneTimer) {
-    window.__core7CachePruneTimer = setInterval(function () {
-      try { saveState(); } catch (_) {}
-    }, 300000);
-  }
 })();
