@@ -9072,4 +9072,24 @@ if ("caches" in window) {
   });
 })();
 </script>
+<script id="c7SoftGridToggle">
+(function () {
+  var grid = document.getElementById("c7SoftGrid");
+  if (!grid) return;
+  grid.addEventListener("click", function (e) {
+    if (e.target.closest("button[data-c7-app]")) {
+      grid.style.setProperty("display", "none", "important");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("button, a");
+    if (!btn) return;
+    var txt = (btn.textContent || "").trim();
+    if (txt.indexOf("Back") !== -1 || txt === "Core7" || txt.indexOf("Core7") !== -1) {
+      grid.style.removeProperty("display");
+    }
+  }, true);
+})();
+</script>
 </body></html>
