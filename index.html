@@ -740,9 +740,6 @@ window.addEventListener('unhandledrejection', function(ev) {
     background: #0c4a6e;
   }
 </style>
-<style id="c7TrimTail">
-  .c7-drop-tail { display: none !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
-</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -8843,32 +8840,6 @@ document.getElementById("c7NewBar").addEventListener("click", function (e) {
     window.openScreen(key);
   }
 });
-</script>
-<script id="c7TrimTailJs">
-(function () {
-  let timer = null;
-  function sweep() {
-    document.querySelectorAll("div, section, article, aside, button, a").forEach(function (el) {
-      if (el.classList.contains("c7-drop-tail")) return;
-      if (el.closest("#c7NewBar") || el.closest("#activeScreen")) return;
-      const t = (el.textContent || "").trim();
-      if ((t === "Poster" || t.endsWith("Poster") || t === "MoMo / Pro" || t.endsWith("MoMo / Pro")) && (el.tagName === "BUTTON" || el.tagName === "A")) {
-        el.classList.add("c7-drop-tail");
-        return;
-      }
-      if (t.includes("Built in Ghana") && el.getBoundingClientRect().height > 90 && !el.querySelector("#c7NewBar")) {
-        el.classList.add("c7-drop-tail");
-      }
-    });
-  }
-  sweep();
-  const obs = new MutationObserver(function () {
-    clearTimeout(timer);
-    timer = setTimeout(sweep, 60);
-  });
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(function () { obs.disconnect(); }, 5000);
-})();
 </script>
 <script id="c7UnregSw">
 if ("serviceWorker" in navigator) {
