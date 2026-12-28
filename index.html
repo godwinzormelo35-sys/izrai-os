@@ -8849,6 +8849,7 @@ document.getElementById("c7NewBar").addEventListener("click", function (e) {
   }
   if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
   if (k === "momo") return call("topupVaultGHS") || call("paystackTopupVault");
+  if (k === "zums") return call("openZumsOnly") || call("renderZumsStandalone") || call("mountZumsFlagshipCard");
   if (typeof window.openScreen === "function") window.openScreen(k);
 });
 </script>
