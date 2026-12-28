@@ -247,3 +247,29 @@ function openPulseOnly() {
 
 window.openPulseOnly = openPulseOnly;
 window.openPulse = openPulseOnly;
+
+/* core7-pulse-opener */
+(function () {
+  window.openZormeloPulse = function () {
+    var note = document.getElementById("c7LaunchNote");
+    var ran = null;
+    try {
+      if (!ran && typeof window.startPulseCall === "function") { window.startPulseCall(); ran = "startPulseCall"; }
+      if (!ran && typeof openPulseOnly === "function") { openPulseOnly(); ran = "openPulseOnly"; }
+      if (!ran && typeof window.openScreen === "function") { window.openScreen("pulse"); ran = "openScreen(pulse)"; }
+      var ids = ["zmlPulseCallStage", "zmlCallClock", "zmlPulseLocalVid", "zmlPulseCallPhone", "zmlCallStatus", "zmlMuteBtn", "zmlCamBtn", "pulseCore1Deck"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) {
+          el.style.setProperty("display", "block", "important");
+          el.style.setProperty("visibility", "visible", "important");
+          el.style.setProperty("opacity", "1", "important");
+          if (!ran) ran = "#" + ids[i];
+        }
+      }
+      if (note) { note.style.display = "block"; note.textContent = ran ? ("Opened: " + ran) : "Pulse: no opener or DOM id matched"; }
+    } catch (err) {
+      if (note) { note.style.display = "block"; note.textContent = "Pulse ERR: " + err.message; }
+    }
+  };
+})();
