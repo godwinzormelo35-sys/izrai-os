@@ -5,7 +5,7 @@ window.CORE7_ENDPOINTS = window.CORE7_ENDPOINTS || {
   supabaseAnonKey: "",
   paystackPublicKey: "",
   momoVerifyPath: "/api/paystack/verify",
-  gitPages: "https://github.io"
+  gitPages: "https://godwinzormelo35-sys.github.io/izrai-os/public"
 };
 
 window.CORE7_MASTER_SHA256 = "f541141be90c6bab5733e15702c27537d7c464a2356eab6888a992407131f33e";
