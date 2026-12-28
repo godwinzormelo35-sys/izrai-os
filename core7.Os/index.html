@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo CoRe7.OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #070d18;
+      color: #e6eefb;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #0d1628;
+      border-bottom: 1px solid #1e2f4f;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 700; font-size: 15px; }
+    .meta { font-size: 12px; color: #9ab0d4; }
+    .caption-bar {
+      padding: 7px 14px;
+      background: #0a1324;
+      border-bottom: 1px solid #1a2a47;
+      font-size: 12px;
+      color: #b7c9e8;
+    }
+    .btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 14px;
+      background: #172744;
+      color: #e6eefb;
+      border: 1px solid #2b4570;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:focus-visible, .tile:focus-visible {
+      outline: 3px solid #4ea1ff;
+      outline-offset: 2px;
+    }
+    #homeView {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    #launcherGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tile {
+      min-height: 76px;
+      padding: 12px 8px;
+      background: #101c33;
+      color: #e6eefb;
+      border: 1px solid #23385e;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    #screenView {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+    }
+    #screenBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    #screenFrame {
+      width: 100%;
+      min-height: 76vh;
+      border: 1px solid #1e2f4f;
+      border-radius: 12px;
+      background: #070d18;
+    }
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">ZorMeLo CoRe7.OS</div>
+      <div class="meta">Africa/Accra · GMT (+233) · GHS · Single Launcher</div>
+    </div>
+    <button id="topBackBtn" class="btn" type="button" hidden>← Back</button>
+  </header>
+
+  <div id="captionBar" class="caption-bar" role="status" aria-live="polite">
+    CC: Home launcher ready — 16 isolated modules available.
+  </div>
+
+  <main id="homeView">
+    <div id="launcherGrid" role="navigation" aria-label="Core7 modules"></div>
+  </main>
+
+  <section id="screenView" aria-label="Active module screen">
+    <div id="screenBar">
+      <strong id="screenTitle">Module</strong>
+      <button id="screenBackBtn" class="btn" type="button">← Back</button>
+    </div>
+    <iframe
+      id="screenFrame"
+      title="Active Core7 module"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
+      src="about:blank"
+    ></iframe>
+  </section>
+
+  <script>
+    (function () {
+      var MODULES = [
+        ["pulse", "ZorMeLo Pulse"],
+        ["world", "ZorMeLo World"],
+        ["lens", "ZorMeLo Lens"],
+        ["talk", "ZorMeLo Talk"],
+        ["direct", "ZorMeLo Direct"],
+        ["search", "ZorMeLo Search"],
+        ["softwords", "Softwords"],
+        ["studio", "Z_M Studio"],
+        ["tube", "ZorMeLo Tube"],
+        ["tvradio", "ZorMeLo TV & Radio"],
+        ["zums", "ZUMS"],
+        ["zai", "Z-AI"],
+        ["monetize", "MoMo / Pro"],
+        ["control", "Mission Control"],
+        ["streamtalk", "StreamTalk"],
+        ["telereader", "Telenographer"]
+      ];
+      var homeView = document.getElementById("homeView");
+      var grid = document.getElementById("launcherGrid");
+      var screenView = document.getElementById("screenView");
+      var screenTitle = document.getElementById("screenTitle");
+      var frame = document.getElementById("screenFrame");
+      var topBackBtn = document.getElementById("topBackBtn");
+      var screenBackBtn = document.getElementById("screenBackBtn");
+      var captionBar = document.getElementById("captionBar");
+
+      MODULES.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        btn.textContent = item[1];
+        btn.addEventListener("click", function () {
+          window.openScreen(item[0], item[1]);
+        });
+        grid.appendChild(btn);
+      });
+
+      window.goHome = function () {
+        frame.src = "about:blank";
+        screenView.style.display = "none";
+        topBackBtn.hidden = true;
+        homeView.style.display = "block";
+        captionBar.textContent = "CC: Home launcher ready — previous module unloaded.";
+        window.scrollTo(0, 0);
+      };
+
+      window.openScreen = function (key, label) {
+        var match = MODULES.find(function (m) { return m[0] === key; });
+        var title = label || (match ? match[1] : key);
+        screenTitle.textContent = title;
+        homeView.style.display = "none";
+        screenView.style.display = "block";
+        topBackBtn.hidden = false;
+        frame.src = "screens/" + key + ".html";
+        captionBar.textContent = "CC: Opened " + title + " in isolated frame.";
+        window.scrollTo(0, 0);
+      };
+
+      topBackBtn.addEventListener("click", window.goHome);
+      screenBackBtn.addEventListener("click", window.goHome);
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+      window.addEventListener("message", function (ev) {
+        if (ev.data && ev.data.type === "ZML_HOME") window.goHome();
+      });
+    })();
+  </script>
+<!-- id="core7-watchdog-mount" -->
+  <script src="core7_watchdog_shield.js"></script>
+  <script src="core7-runtime-scheduler.js"></script>
+
+  <script src="./pulse_only.js"></script>
+  <script src="./direct_only.js"></script>
+  <script src="./streamtalk_only.js"></script>
+  <script src="./tvradio_only.js"></script>
+  <script src="./studio_only.js"></script>
+  <script src="./control_only.js"></script>
+
+  <script src="./pulse_realtime_push.js"></script>
+  <script src="./search_only.js"></script>
+  <script src="./softwords_only.js"></script>
+  <script src="./telenographer_only.js"></script>
+  <script src="./tube_only.js"></script>
+  <script src="./world_only.js"></script>
+  <script src="./zai_only.js"></script>
+  <script src="./zums_only.js"></script>
+</body>
+</html>

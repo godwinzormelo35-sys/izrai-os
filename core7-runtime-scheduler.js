@@ -310,7 +310,7 @@ export async function openCore7Module(title) {
 
 function startLoop() {
   if (pollTimer) return;
-  pollTimer = setInterval(refreshSharedSnapshot, 60_000);
+  pollTimer = setInterval(() => { if (!document.hidden && navigator.onLine) refreshSharedSnapshot(); }, 60_000);
 }
 
 function stopLoop() {

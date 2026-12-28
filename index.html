@@ -1,21 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="c7-timer-guard">
-(function () {
-  if (window.__c7TimerGuard) return;
-  window.__c7TimerGuard = true;
-  var orig = window.setInterval.bind(window);
-  window.setInterval = function (fn, ms) {
-    var args = Array.prototype.slice.call(arguments, 2);
-    var safeMs = Math.max(Number(ms || 0), 1500);
-    return orig(function () {
-      if (document.hidden) return;
-      if (typeof fn === "function") fn.apply(window, args);
-    }, safeMs);
-  };
-})();
-</script>
 <link rel="manifest" href="./manifest.json?v=20261222">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=20261222">
@@ -26,7 +11,7 @@
   if (localStorage.getItem("core7_sw_ver") !== VER) {
     localStorage.setItem("core7_sw_ver", VER);
     if ("caches" in window) {
-      caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });
+      caches.keys().then(function(ks){ ks.forEach(function(k){ if (k.indexOf(VER) === -1) caches.delete(k); }); });
     }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(regs){
@@ -37,6 +22,7 @@
 })();
 </script>
   <script src="core7_watchdog_shield.js?v=1797886405"></script>
+
 <script>
 (function(){
   const BUILD_ID = "zml_build_2026_12_17_v9";
@@ -46,7 +32,7 @@
       navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
     }
     if ("caches" in window) {
-      caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => location.reload());
+      caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf(BUILD_ID) === -1).map(k => caches.delete(k)))).then(() => location.reload());
     }
   }
 })();
@@ -197,13 +183,13 @@ button,input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box;}
 
         if(i === 7 && hasExt){
           try {
-            const r = await fetch('https://googleapis.com' + encodeURIComponent(slot.extKey.trim()));
+            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(slot.extKey.trim()));
             if(r.ok){ state = '🟢 LIVE (NEURAL CORE OK)'; col = '#10b981'; liveCount++; }
             else { state = '🟡 KEY INVALID (' + r.status + ')'; col = '#f59e0b'; }
           } catch(e) { state = '🟡 NETWORK ERR'; col = '#f59e0b'; }
         } else if(i === 6 && hasExt){
           try {
-            const r = await fetch('https://tavily.com', {
+            const r = await fetch('https://api.tavily.com/search', {
               method:'POST', headers:{'Content-Type':'application/json'},
               body: JSON.stringify({ api_key: slot.extKey.trim(), query:'ping', max_results:1 })
             });
@@ -244,9 +230,9 @@ button,input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box;}
         const hasKey = !!(s.extKey && s.extKey.trim().length > 4);
         let st = '🔴 LOCKED', col = '#ef4444';
         if(i === 7 && hasKey){
-          try { const r = await fetch('https://googleapis.com' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(i === 6 && hasKey){
-          try { const r = await fetch('https://tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://api.tavily.com/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(s.active || hasKey){ st = hasKey ? '🟢 LIVE (EXT KEY)' : '🟢 LIVE (RAM)'; col = '#10b981'; live++; }
         rows.push('<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #233047;font-size:10.5px;"><span><strong>' + code + '</strong> • ' + ((window.ZML_KEY_POT_DEFS && window.ZML_KEY_POT_DEFS[i] && window.ZML_KEY_POT_DEFS[i].title) || s.name || 'ZorMeLo Core') + '</span><span style="color:' + col + ';font-weight:700;">' + st + '</span></div>');
       }
@@ -379,8 +365,8 @@ window.addEventListener('DOMContentLoaded', function(){
     }
 
   </script>
-  <link rel="preconnect" href="https://googleapis.com" crossorigin />
-  <link rel="preconnect" href="https://tavily.com" crossorigin />
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://api.tavily.com" crossorigin />
   <link rel="preconnect" href="https://paystack.co" crossorigin />
   <script>
 window.zmlAutoHeal = function() {
@@ -403,7 +389,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   if (!bar && document.body) {
     bar = document.createElement('div');
     bar.id = 'zmlGlobalFaultBar';
-    bar.style.cssText = 'display:none !important;position:fixed;bottom:10px;left:10px;right:10px;z-index:-1;padding:10px 12px;border-radius:10px;background:rgba(127,29,29,0.96);border:1px solid #ef4444;color:#fecaca;font-family:monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);';
+    bar.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;z-index:99999;padding:10px 12px;border-radius:10px;background:rgba(127,29,29,0.96);border:1px solid #ef4444;color:#fecaca;font-family:monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);';
     document.body.appendChild(bar);
   }
   if (bar) {
@@ -587,8 +573,9 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 
-<script type="module" src="./core7_relay_config.js"></script>
-  <script type="module" src="./core7_universal_bus.js"></script>
+<script src="https://paystack.co"></script>
+  <script src="./core7_relay_config.js"></script>
+  <script src="./core7_universal_bus.js"></script>
   <script src="./core7_tube_bus_bridge.js"></script>
 
 <style id="core7-anti-bounce">
@@ -632,9 +619,6 @@ window.addEventListener('unhandledrejection', function(ev) {
 })();
 </script>
 <style>/* CORE7_COMPACT_APPS */
-.c7-old-hidden {
-  display: none !important;
-}
 #c7CleanHomeMount {
   display: none;
   margin: 10px 0;
@@ -711,382 +695,54 @@ window.addEventListener('unhandledrejection', function(ev) {
   line-height: 1;
 }
 </style>
-<script>
-(() => {
-  const APPS = [
-    { icon: "📡", title: "ZorMeLo Pulse", match: "ZorMeLo Pulse" },
-    { icon: "🌍", title: "ZorMeLo World", match: "ZorMeLo World" },
-    { icon: "📷", title: "ZorMeLo Lens", match: "ZorMeLo Lens" },
-    { icon: "🎙️", title: "ZorMeLo StreamTalk", match: "ZorMeLo StreamTalk" },
-    { icon: "🔗", title: "ZorMeLo Direct", match: "ZorMeLo Direct" },
-    { icon: "🎛️", title: "ZorMeLo Z_M Studio", match: "ZorMeLo Z_M Studio" },
-    { icon: "🔎", title: "ZorMeLo Search", match: "ZorMeLo Search" },
-    { icon: "📺", title: "ZorMeLo TV & Radio", match: "ZorMeLo TV & Radio" },
-    { icon: "🌐", title: "ZorMeLo Culture", match: "ZorMeLo Culture" },
-    { icon: "📝", title: "ZorMeLoSoftwords", match: "ZorMeLoSoftwords" },
-    { icon: "📜", title: "Tele Reader", match: "Tele Reader" },
-    { icon: "▶️", title: "ZorMeLo Tube", match: "ZorMeLo Tube" },
-    { icon: "🛰️", title: "Mission Control Room", match: "Space" },
-  ];
-
-  const ACTIONS = [
-    { icon: "📣", title: "Poster", match: "Poster" },
-    { icon: "📲", title: "Free Install", match: "Free Install" },
-  ];
-
-  const isBanner = (t) =>
-    /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
-
-  function findOriginalCard(label) {
-    let best = null;
-    for (const el of document.querySelectorAll("button, a, div, article, section")) {
-      if (el.closest("#c7CleanHomeMount")) continue;
-      const t = (el.textContent || "").trim();
-      if (!t || t.length > 180 || isBanner(t)) continue;
-      if (t.includes(label)) {
-        if (!best || t.length < (best.textContent || "").trim().length) {
-          best = el;
-        }
-      }
-    }
-    return best;
-  }
-
-  function buildAndSync() {
-    const pulseEl = findOriginalCard("ZorMeLo Pulse");
-    const worldEl = findOriginalCard("ZorMeLo World");
-    const homeVisible =
-      pulseEl &&
-      worldEl &&
-      pulseEl.getBoundingClientRect().width > 0 &&
-      worldEl.getBoundingClientRect().width > 0;
-
-    if (!homeVisible) {
-      document.documentElement.dataset.core7View = "other";
-      return;
-    }
-
-    document.documentElement.dataset.core7View = "home";
-    var _mTop = document.getElementById("c7CleanHomeMount");
-    var _lgTop = document.getElementById("launcherGrid");
-    if (_mTop && _lgTop && _lgTop.parentNode && _mTop.nextElementSibling !== _lgTop) { _lgTop.parentNode.insertBefore(_mTop, _lgTop); }
-
-    // Hide all old stacked Poster / MoMo / Pro / Free Install buttons outside #c7CleanHomeMount
-    for (const btn of document.querySelectorAll("button, a, div[role='button']")) {
-      if (btn.closest("#c7CleanHomeMount")) continue;
-      const t = (btn.textContent || "").trim();
-      if (/^(📣\s*)?Poster$|^(💳\s*)?MoMo\s*\/\s*Pro$|^(📲\s*)?Free Install$/i.test(t)) {
-        btn.classList.add("c7-old-hidden");
-      }
-    }
-    // Keep only the first Sovereign Cloud and first ZUMS banner and slim their height
-    for (const pattern of [/Sovereign Cloud/i, /Universal Mass Spectrometer/i]) {
-      const seen = [];
-      for (const el of document.querySelectorAll("section, article, div")) {
-        if (el.closest("#c7CleanHomeMount")) continue;
-        const t = (el.textContent || "").trim();
-        if (!t || t.length > 260 || !pattern.test(t)) continue;
-        const childMatches = [...el.children].some((c) => pattern.test((c.textContent || "").trim()));
-        if (!childMatches) seen.push(el);
-      }
-      seen.forEach((el, idx) => {
-        if (idx === 0) el.classList.add("c7-slim-banner");
-        else el.classList.add("c7-old-hidden");
-      });
-    }
-
-    const targets = new Map();
-
-    for (const item of [...APPS, ...ACTIONS]) {
-      const orig = findOriginalCard(item.match);
-      if (orig) {
-        targets.set(item.title, orig);
-        orig.classList.add("c7-old-hidden");
-      }
-    }
-
-    // Hide any emptied row wrappers that only held hidden Home cards
-    for (const orig of targets.values()) {
-      const p = orig.parentElement;
-      if (!p || p.id === "c7CleanHomeMount" || p === document.body) continue;
-      const kids = [...p.children];
-      if (kids.length > 0 && kids.every((k) => k.classList.contains("c7-old-hidden"))) {
-        p.classList.add("c7-old-hidden");
-      }
-    }
-
-    let mount = document.getElementById("c7CleanHomeMount");
-    if (!mount) {
-      mount = document.createElement("section");
-      mount.id = "c7CleanHomeMount";
-      const grid = document.createElement("div");
-      grid.id = "c7CleanHomeGrid";
-      for (const app of APPS) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "c7-clean-tile";
-        btn.innerHTML = `<span class="c7-clean-badge">${app.icon}</span><span class="c7-clean-title">${app.title}</span>`;
-        btn.addEventListener("click", () => {
-          const orig = targets.get(app.title);
-          if (orig) {
-            orig.click();
-          } else {
-            window.dispatchEvent(new CustomEvent("core7:open-module", { detail: app.title }));
-          }
-        });
-        grid.appendChild(btn);
-      }
-
-      const actions = document.createElement("div");
-      actions.id = "c7CleanActions";
-      for (const act of ACTIONS) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "c7-clean-action";
-        btn.innerHTML = `<span class="c7-clean-action-icon">${act.icon}</span><span>${act.title}</span>`;
-        btn.addEventListener("click", () => {
-          const orig = targets.get(act.title);
-          if (orig) orig.click();
-        });
-        actions.appendChild(btn);
-      }
-
-      mount.append(grid, actions);
-      const anchor = pulseEl.closest("section, div")?.parentElement || document.body;
-      anchor.insertBefore(mount, pulseEl.closest("section, div") || null);
-    }
-  }
-
-  addEventListener("DOMContentLoaded", () => setTimeout(buildAndSync, 80));
-  addEventListener("hashchange", () => setTimeout(buildAndSync, 80));
-  addEventListener("click", (e) => {
-    if (!e.target.closest("#c7CleanHomeMount")) {
-      setTimeout(buildAndSync, 100);
-    }
-  });
-})();
-</script>
-<style id="zormelo-mobile-patch">
-  *, *::before, *::after { box-sizing: border-box !important; }
-  html, body {
-    width: 100% !important;
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-    margin: 0 !important;
-  }
-  .os-title {
-    flex: 1 1 100% !important;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-  .os-title h1, .os-title p {
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-  }
-  [style*="display:flex"],
-  [style*="display: flex"] {
-    flex-wrap: wrap !important;
-    max-width: 100% !important;
-  }
-  button, a, select {
-    max-width: 100% !important;
-    min-width: 0 !important;
-    flex-shrink: 1 !important;
-    white-space: normal !important;
-  }
-  select {
-    width: 100% !important;
-  }
-  #ccBanner, .cc-banner {
-    width: 100% !important;
-    min-height: auto !important;
-    height: auto !important;
-  }
-
-  /* Keep stacked duplicate Poster / MoMo / Free Install buttons outside #c7CleanHomeMount hidden */
-  body > button,
-  body > div:not(#c7CleanHomeMount) > button {
-    max-width: 100% !important;
-  }
-  .c7-dup-hidden {
-    display: none !important;
-  }
-  .c7-full-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 100% !important;
-    grid-column: 1 / -1 !important;
-  }
-</style>
-<style id="c7-boot-gate-css">
-  html.c7-booting,
-  html.c7-booting body {
-    background: #0b1220 !important;
-  }
-  html.c7-booting body > * {
-    visibility: hidden !important;
-  }
-</style>
-<script id="c7-boot-gate-js">
-  (function () {
-    var root = document.documentElement;
-      if (!root.getAttribute("data-core7-view")) {
-        root.setAttribute("data-core7-view", "home");
-      }
-    root.classList.add("c7-booting");
-    window.__c7RevealHome = function () {
-      root.classList.remove("c7-booting");
-    };
-    // Safety unlock so a slow network or script error never leaves a dark screen
-    setTimeout(window.__c7RevealHome, 1200);
-  })();
-</script>
-<style id="zormelo-safe-subscreen-bounds">
-  [data-core7-view]:not([data-core7-view="home"]) {
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden;
-    box-sizing: border-box;
-  }
-  [data-core7-view]:not([data-core7-view="home"]) img,
-  [data-core7-view]:not([data-core7-view="home"]) video,
-  [data-core7-view]:not([data-core7-view="home"]) canvas,
-  [data-core7-view]:not([data-core7-view="home"]) iframe {
-    max-width: 100%;
-  }
-</style>
-<style id="c7-fab-bottom-pad">body{padding-bottom:72px!important;}</style>
-<style id="c7-home-clean-layout">
-  #c7GlobalHomeFab,
-  #c7WnLaunchBtn {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-  .top-bar {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 4px !important;
-    padding: 6px 8px !important;
-  }
-  .telemetry {
-    padding: 4px 8px !important;
-    font-size: 11px !important;
-  }
-  .os-banner {
-    padding: 8px 10px !important;
-    margin-bottom: 6px !important;
-  }
-  .c7-grid-news-tile {
+<script>if("caches" in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("core7-shell-")===0)caches.delete(k);});});}</script>
+<style>[id*="install" i][id*="modal" i], [id*="signup" i][id*="modal" i], [class*="install-modal" i], [class*="signup-modal" i] { display:none !important; visibility:hidden !important; pointer-events:none !important; }</style>
+<style id="c7NewBarStyle">
+  #c7NewBar {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 10px 6px;
-    border-radius: 12px;
-    background: #0f172a;
-    border: 1px solid #10b981;
-    color: #f8fafc;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    cursor: pointer;
-  }
-  .c7-telemetry-toggle {
-    display: block;
+    gap: 5px;
     width: 100%;
-    margin: 6px 0;
-    padding: 7px 10px;
-    border-radius: 8px;
-    background: #0f172a;
+    margin: 6px 0 10px;
+  }
+  .c7-new-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .c7-new-btn {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 9px;
     border: 1px solid #334155;
-    color: #93c5fd;
+    background: #0f172a;
+    color: #f8fafc;
     font-size: 11.5px;
     font-weight: 700;
-    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
   }
-  .c7-folded-card {
-    display: none !important;
+  .c7-new-btn:active {
+    background: #1e293b;
+    border-color: #38bdf8;
   }
-</style>
-<style id="c7-stage-glass-skin">
-  .c7-glass-stage {
-    position: relative !important;
-    min-height: 82vh !important;
-    border-radius: 20px !important;
-    overflow: visible !important;
-    padding: 12px 12px 18px !important;
-    background: radial-gradient(circle at 50% 25%, #163a5f 0%, #0b1c30 58%, #071322 100%) !important;
-    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+  .c7-new-btn.warn {
+    border-color: #ef4444;
+    background: #7f1d1d;
   }
-  .c7-glass-stage button,
-  .c7-glass-stage input[type="range"],
-  .c7-glass-stage video {
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  .c7-glass-pill {
-    background: rgba(15, 34, 58, 0.56) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(186, 230, 253, 0.28) !important;
-    border-radius: 999px !important;
-    color: #f0f9ff !important;
-  }
-  .c7-glass-active {
-    background: linear-gradient(135deg, rgba(45, 212, 191, 0.55), rgba(14, 165, 233, 0.45)) !important;
-    border-color: rgba(165, 243, 252, 0.72) !important;
-  }
-  .c7-glass-rail-btn {
-    background: rgba(15, 34, 58, 0.52) !important;
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
-    border: 1px solid rgba(186, 230, 253, 0.32) !important;
-    border-radius: 999px !important;
-    color: #f8fafc !important;
-  }
-  .c7-glass-video-cover {
-    object-fit: cover !important;
-    border-radius: 16px !important;
-  }
-</style>
-<style id="c7-active-center">
-  #activeScreen.screen { display: none; }
-  #activeScreen.screen.active {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    width: 100% !important;
-    max-width: 440px !important;
-    margin: 10px auto !important;
-    box-sizing: border-box !important;
-  }
-</style>
-  <script src="https://js.paystack.co/v1/inline.js"></script>
-<style id="c7-zero-tail">
-  #c7CodataToggleBtn,
-  .c7-folded-card {
-    display: none !important;
-    height: 0 !important;
-    max-height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
-    line-height: 0 !important;
-    font-size: 0 !important;
-  }
-  body, html {
-    padding-bottom: 0 !important;
-    margin-bottom: 0 !important;
+  .c7-new-btn.accent {
+    border-color: #0ea5e9;
+    background: #0c4a6e;
   }
 </style>
 </head>
 <body>
-  <div id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
+  <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
   <div style="width:100%;max-width:390px;background:#151e2e;border:1px solid #10b981;border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.65);">
     <img src="icon-512.png" style="width:64px;height:64px;border-radius:50%;border:2px solid #10b981;margin:0 auto 8px;display:block;object-fit:cover;" onerror="this.style.display='none'" />
     <span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(16,185,129,0.16);color:#10b981;margin-bottom:6px;">ZERO-DISK VOLATILE RAM • 0B DISK</span>
@@ -1172,7 +828,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="pill active" onclick="goHome()">🏠 Core7</button>
     <button type="button" class="pill active" id="viewModeBtn" onclick="toggleAdminMode()">👤 Customer</button>
     <button type="button" class="pill" id="blindBtn" onclick="toggleBlind()">👁️ Blind</button>
-    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
+    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" class="pill" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
     <button type="button" class="pill" style="border-color:#38bdf8;color:#38bdf8;" onclick="openScreen('zai')">🌐 ZorMeLo<span class="zml-blue-beacon">NEW</span></button>
   </div>
   <button type="button" class="telemetry" onclick="openScreen('diag')">
@@ -1186,38 +842,31 @@ window.addEventListener('unhandledrejection', function(ev) {
   <div class="container">
     <div id="homeBanner" class="os-banner">
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;"><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:100%;box-sizing:border-box;">👤</div><div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Global Network → Worldwide • 0B Disk</p></div></div>
-      <div class="os-actions">
-        
-        
-        <div style="display:none;"><button type="button" class="btn-outline" id="heroSignInBtn" style="flex:1;border-color:#38bdf8;color:#38bdf8;padding:7px 8px;font-size:11px;" onclick="showZmlSignInGate()">🔐 Sign In / Sign Up</button><button type="button" class="btn-outline" id="heroSignOutBtn" style="display:none;flex:1;border-color:#ef4444;color:#ef4444;padding:7px 8px;font-size:11px;" onclick="safeZmlSignOut()">🚪 Safe Sign Out</button></div><div style="display:none;"><button type="button" class="btn-outline" id="heroSignInBtn_dup1" style="flex:1;border-color:#38bdf8;color:#38bdf8;padding:7px 8px;font-size:11px;" onclick="showZmlSignInGate()">🔐 Sign In / Sign Up</button><button type="button" class="btn-outline" id="heroSignOutBtn_dup1" style="display:none;flex:1;border-color:#ef4444;color:#ef4444;padding:7px 8px;font-size:11px;" onclick="safeZmlSignOut()">🚪 Safe Sign Out</button></div><button type="button" class="btn-outline" onclick="openScreen('account')">🔐 Sign In</button><button type="button" class="btn-outline" id="heroSignOutBtn_dup1_dup2" style="display:none;border-color:#ef4444;color:#ef4444;" onclick="safeZmlSignOut()">🚪 Sign Out</button><button type="button" class="btn-outline" onclick="openScreen('vault')">🔐 Vault</button>
-        <button type="button" class="btn-install" onclick="triggerInstall()">📲 Install</button><button type="button" class="btn-outline" style="border-color:#ef4444;color:#ef4444;" onclick="safeZmlSignOut()">🚪 Sign Out</button>
-      </div>
-    </div>
-    <div id="launcherGrid" class="grid">
-<!-- ZUMS_CORE7_CARD_START -->
-<button type="button" class="core-card" onclick="openScreen('zums')" style="grid-column:1/-1;border:1.5px solid #eab308;background:linear-gradient(135deg,#090d16,#1e1b4b);">
-  <div class="core-icon">⚡</div>
-  <h2 style="color:#fbbf24;">ZorMeLo Universal Mass Spectrometer (ZUMS)</h2>
-  <p style="color:#38bdf8;">By Engineer Godwin ZorMeLo • Accra, Ghana • Dec 24, 2026 • Autonomous Discovery, 10-Hazard Early Warning &amp; S.G. Assay</p>
-</button>
-<!-- ZUMS_CORE7_CARD_END -->
-
-      <button type="button" class="core-card" onclick="openScreen('pulse')"><div class="core-icon">📡</div><h2>ZorMeLo Pulse</h2><p>Live GMT news &amp; Q(t) offline ring-buffer</p></button>
-      <button type="button" class="core-card" onclick="openScreen('world')"><div class="core-icon">🌍</div><h2>ZorMeLo World</h2><p>Global Social Mesh, Market &amp; Hubs</p></button>
-      <button type="button" class="core-card" onclick="openScreen('lens')"><div class="core-icon">📷</div><h2>ZorMeLo Lens</h2><p>Engine-Coupled Multi-Cam &amp; WebP 10×</p></button>
-      <button type="button" class="core-card" onclick="openScreen('talk')"><div class="core-icon">🎙️</div><h2>ZorMeLo StreamTalk</h2><p>Live talk, waveform &amp; Deaf CC</p></button>
-      <button type="button" class="core-card" onclick="openScreen('direct')"><div class="core-icon">🔗</div><h2>ZorMeLo Direct</h2><p>P2P WebRTC chat, matrix &amp; voice notes</p></button>
-      <button type="button" class="core-card" onclick="openScreen('tube')"><div class="core-icon">📺</div><h2>ZorMeLo Z_M Studio</h2><p>200 Pure Materials &amp; 1,000 Attenuation Tubes</p></button>
-      <button type="button" class="core-card full" onclick="openScreen('search')"><div class="core-icon">🔍</div><h2>ZorMeLo Search</h2><p>10-Part Knowledge Engine &amp; Cross-Core Discovery</p></button>
-<button type="button" class="core-card full" onclick="openScreen('tvradio')"><div class="core-icon">📺</div><h2>ZorMeLo TV &amp; Radio</h2><p>GTV, Joy Prime, Volta Star 91.3, Joy 99.7, Citi 97.3 &amp; Global</p></button>
-<button type="button" class="core-card full" onclick="openScreen('culture')"><div class="core-icon">🌍</div><h2>ZorMeLo Culture</h2><p>Ghana &amp; Pan-African Languages, Festivals &amp; Adinkra Heritage</p></button>
-<button type="button" class="core-card full" onclick="openScreen('softwords')"><div class="core-icon">📝</div><h2>ZorMeLoSoftwords</h2><p>Docs, Lyrics &amp; Teleprompter • $0 FREE</p></button>
-
-
-    </div>
+</div>
+    <nav id="c7NewBar" aria-label="Launcher bar">
+  <div class="c7-new-row">
+    <button type="button" class="c7-new-btn" data-c7-go="account">Sign In</button>
+    <button type="button" class="c7-new-btn warn" data-c7-go="signout">Sign Out</button>
+    <button type="button" class="c7-new-btn" data-c7-go="vault">Vault</button>
   </div>
+  <div class="c7-new-row">
+    <button type="button" class="c7-new-btn accent" data-c7-go="install">Install</button>
+    <button type="button" class="c7-new-btn" data-c7-go="c1">C1-7</button>
+    <button type="button" class="c7-new-btn" data-c7-go="zums">ZUMS</button>
+  </div>
+  <div class="c7-new-row">
+    <button type="button" class="c7-new-btn" data-c7-go="poster">Poster</button>
+    <button type="button" class="c7-new-btn" data-c7-go="momo">MoMo / Pro</button>
+    <button type="button" class="c7-new-btn accent" data-c7-go="freeinstall">Free Install</button>
+  </div>
+</nav>
+<div id="launcherGrid" class="grid">
+
+
+    </div>
 <div id="activeScreen" class="screen"></div>
-  <div id="zmlStaticMissionCard" onclick="if(window.zmlOpenMissionRoom)window.zmlOpenMissionRoom();" style="cursor:pointer;background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1.5px solid #38bdf8;border-radius:14px;padding:14px 12px;margin:8px 0;text-align:center;box-sizing:border-box;">
+  </div>
+<div id="zmlStaticMissionCard" onclick="if(window.zmlOpenMissionRoom)window.zmlOpenMissionRoom();" style="cursor:pointer;background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1.5px solid #38bdf8;border-radius:14px;padding:14px 12px;margin:8px 0;text-align:center;box-sizing:border-box;">
   <div style="font-size:24px;margin-bottom:4px;">🏛️</div>
   <div style="font-size:14px;font-weight:900;color:#38bdf8;">ZorMeLo Universal Mission Control Room</div>
   <div style="font-size:10.5px;color:#eab308;margin-top:3px;font-weight:700;">Live 60fps Canvas • All 10 Sentinels (W-01..10) • 6 International Tour Rooms • Radio Commentary • Free ($0)</div>
@@ -1397,23 +1046,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     title:'⚡ ZorMeLo ZAI',
     html:'<div style="font-size:11px;color:#10b981;font-family:monospace;">AUTO-HEALED CORE MODULE [ZAI] • 0B DISK RAM RAIL ACTIVE</div>'
   },
-      tvradio: {
-    title:'ZorMeLo TV & Radio',
-    html:'<div id="tvRadioCenterStage" style="max-width:440px;width:100%;margin:0 auto;padding:12px;background:#0b111e;border:1px solid #233047;border-radius:12px;color:#f8fafc;"><div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:8px;">GTV &bull; Joy Prime &bull; Volta Star 91.3 &bull; Joy 99.7 &bull; Citi 97.3 &amp; Global</div><div id="tvRadioHost"></div></div>'
-  },
-  softwords: {
-    title:'ZorMeLoSoftwords',
-    html:'<div id="softwordsScreen" style="max-width:440px;width:100%;margin:0 auto;padding:12px;background:#0b111e;border:1px solid #233047;border-radius:12px;color:#f8fafc;"><div id="softwordsHost"></div></div>'
-  },
-  culture: {
-    title:'ZorMeLo Culture',
-    html:'<div id="cultureScreen" style="max-width:440px;width:100%;margin:0 auto;padding:12px;background:#0b111e;border:1px solid #233047;border-radius:12px;color:#f8fafc;"><div id="cultureHost"></div></div>'
-  },
-  zums: {
-    title:'ZUMS',
-    html:'<div id="zumsScreen" style="max-width:440px;width:100%;margin:0 auto;padding:12px;background:#0b111e;border:1px solid #233047;border-radius:12px;color:#f8fafc;"><div id="zumsHost"></div></div>'
-  },
-  pulse: {
+      pulse: {
     title:'📡 ZorMeLo Pulse',
     html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 30114 • WEBRTC COMMS, ISO 639-1 CC &amp; ISO 8601 UTC</div><div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:11px;font-weight:800;color:#10b981;">1. WEBRTC CALL CONSOLE (0B DISK)</span><span id="pulseRoomBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">STANDBY</span></div><video id="pulseLocalVid" autoplay muted playsinline style="display:none;width:100%;max-height:170px;border-radius:8px;background:#090d16;margin-bottom:8px;object-fit:cover;"></video><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><button type="button" class="btn-install" onclick="pulseStartSession(false)">📞 Voice Call</button><button type="button" class="btn-install" onclick="pulseStartSession(true)">📹 Video Call</button><button type="button" onclick="pulseToggleMute()">🎙️ Mute: <span id="pulseMuteLbl">OFF</span></button><button type="button" style="background:#991b1b !important;" onclick="pulseEndSession()">⏹ End &amp; Purge</button></div><button type="button" style="width:100%;" onclick="pulseCopyRoomId()">📋 Copy Room Token</button></div><div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:11px;font-weight:800;color:#38bdf8;">2. ISO 639 LIVE CAPTIONS</span><button type="button" style="min-height:36px !important;padding:6px 10px !important;" onclick="pulseToggleCaptions()">💬 CC: <span id="pulseCcLbl">ON</span></button></div><div id="pulseCcBox" style="font-size:12px;color:#f8fafc;background:#151e2e;padding:8px;border-radius:8px;border-left:3px solid #38bdf8;">[ISO 639 CC] Ready for Deaf/Blind call alerts.</div></div><div style="background:#0b111e;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:6px;">3. ISO 8601 UTC/GMT DISPATCH</div><div class="row" style="margin-bottom:8px;"><input id="pulsePingIn" placeholder="Send UTC/GMT pulse alert..." style="flex:1;min-height:44px;margin-bottom:0;"/><button type="button" class="btn-install" style="width:auto;padding:0 14px;" onclick="pulseSendPing()">📡 Ping</button></div><div id="pulseLiveFeed" style="font-size:12px;color:#e2e8f0;">[UTC/GMT ACTIVE] Telemetry bus synchronized.</div></div>'
   },
@@ -1560,10 +1193,10 @@ window.addEventListener('unhandledrejection', function(ev) {
              '</div>'
       },
       admin: { title:'🛡️ Admin Master Control Console', html:'<div class="feed-item"><span class="tag">AUTO-KEY GOVERNOR</span><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="pill active" onclick="setAdminGate(null,this)">⚡ Auto</button><button type="button" class="pill" onclick="setAdminGate(1.0,this)">🌐 Direct</button><button type="button" class="pill" onclick="setAdminGate(0.5,this)">📶 Saver</button><button type="button" class="pill" onclick="setAdminGate(0.0,this)">🔒 Offline</button></div></div><div class="feed-item"><span class="tag">7-CORE SWITCHES</span><div id="adminCoreGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;"></div></div><div class="feed-item" style="border-color:#f59e0b;"><span class="tag">ACCOUNT POT KEY ACTIVATION</span><div id="adminPotList" style="margin-top:6px;font-size:11px;"></div></div><div class="feed-item"><span class="tag">12 KEY POTS</span><div id="vaultMatrix" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;font-family:monospace;font-size:10px;"></div></div><div class="row" style="margin-bottom:0;"><button type="button" class="btn-outline" onclick="setNewAdminPin()">🔢 Set PIN</button><button type="button" class="btn-outline" onclick="openScreen(\'diag\')">🩺 Faults</button><button type="button" class="btn-outline" onclick="exportEncryptedSession()">💾 Export</button><button type="button" class="btn-outline" style="padding:6px 8px;font-size:10.5px;" onclick="issueUserInstallToken()">🎟️ Issue Token</button><button type="button" class="btn-install" style="padding:6px 8px;font-size:10.5px;" onclick="if(window.zmlLivePingAll16Pots)window.zmlLivePingAll16Pots();">🩺 Ping 16 Keys</button><button type="button" class="btn-outline" style="padding:6px 8px;font-size:10.5px;border-color:#38bdf8;color:#38bdf8;" onclick="rewireAllTenKeys()">🔌 Rewire Keys</button><button type="button" class="btn-outline" onclick="document.getElementById(\'restoreSessFile\').click()">📥 Restore</button><button type="button" class="btn-install" onclick="rotateVaultAndWipe()">⚡ Scrub</button></div><input type="file" id="restoreSessFile" accept=".json,.zml" style="display:none;" onchange="importEncryptedSession(event)" />' },
-      account: { title:'🔐 Admin Vault & Account Pots', html:'<div class="feed-item"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"><div style="background:#0b111e;padding:8px;border-radius:8px;"><span style="font-size:10px;color:#94a3b8;">GHS (Accra, GH)</span><strong style="display:block;font-size:15px;color:#10b981;" id="balGHS">₵ 2,500.00</strong></div><div style="background:#0b111e;padding:8px;border-radius:8px;"><span style="font-size:10px;color:#94a3b8;">USD (Global)</span><strong style="display:block;font-size:15px;color:#38bdf8;" id="balUSD">$ 420.00</strong></div></div><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="convertGhsUsd()">💱 Convert ₵100 → $</button><button type="button" class="btn-outline" onclick="topUpVault()">➕ Top Up</button></div></div><div class="feed-item" style="border-color:#38bdf8;"><span class="tag">ACCOUNT POTS • KEY-GATED</span><div class="row" style="margin-top:8px;"><input id="newPotName" style="margin-bottom:0;" placeholder="New pot name..." /><select id="newPotCurr" style="width:30%;margin-bottom:0;"><option value="GHS">GHS</option><option value="USD">USD</option></select><button type="button" class="btn-install" onclick="createAccountPot()">+ Create</button></div><div id="vaultPotsList" style="margin-top:6px;font-size:11px;"></div></div><div class="feed-item"><span class="tag">GMT LEDGER</span><div id="momoReceipt" style="margin-top:6px;font-size:11px;">No transactions yet.</div></div>' },
+      account: { title:'🔐 Admin Vault & Account Pots', html:'<div class="feed-item"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"><div style="background:#0b111e;padding:8px;border-radius:8px;"><span style="font-size:10px;color:#94a3b8;">GHS (Accra, GH)</span><strong style="display:block;font-size:15px;color:#10b981;" id="balGHS">₵ 2,500.00</strong></div><div style="background:#0b111e;padding:8px;border-radius:8px;"><span style="font-size:10px;color:#94a3b8;">USD (Global)</span><strong style="display:block;font-size:15px;color:#38bdf8;" id="balUSD">$ 420.00</strong></div></div><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="convertGhsUsd()">💱 Convert ₵100→$</button><button type="button" class="btn-outline" onclick="topUpVault()">➕ Top Up</button></div></div><div class="feed-item" style="border-color:#38bdf8;"><span class="tag">ACCOUNT POTS • KEY-GATED</span><div class="row" style="margin-top:8px;"><input id="newPotName" style="margin-bottom:0;" placeholder="New pot name..." /><select id="newPotCurr" style="width:30%;margin-bottom:0;"><option value="GHS">GHS</option><option value="USD">USD</option></select><button type="button" class="btn-install" onclick="createAccountPot()">+ Create</button></div><div id="vaultPotsList" style="margin-top:6px;font-size:11px;"></div></div><div class="feed-item"><span class="tag">GMT LEDGER</span><div id="momoReceipt" style="margin-top:6px;font-size:11px;">No transactions yet.</div></div>' },
             vault: {
         title:'🔐 Sovereign Multi-Currency Vault',
-        html:'<div style="margin-bottom:10px;"><button type="button" id="vaultMoMoProBtn" style="width:100%;padding:10px 12px;border-radius:10px;background:#10233a;border:1px solid #38bdf8;color:#f8fafc;font-weight:700;cursor:pointer;" onclick="if(window.startZmlCreatorTip){window.startZmlCreatorTip(this.textContent.trim());}">&#128179; MoMo / Pro</button></div><div class="feed-item" style="border-color:#f59e0b;">' +
+        html:'<div class="feed-item" style="border-color:#f59e0b;">' +
                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag" style="background:rgba(245,158,11,0.2);color:#f59e0b;">SOVEREIGN VAULT • ISO 4217 • 0B DISK</span><button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" onclick="renderVaultPots()">🔄 Sync</button><button type="button" class="btn-install" style="padding:3px 8px;font-size:10px;" onclick="createCustomPot()">+ New Pot</button></div>' +
                '<div id="vaultBalancesBox" style="font-size:13px;font-weight:700;color:#10b981;margin-bottom:8px;">₵1,250.00 GHS • $85.00 USD • €40.00 EUR</div>' +
                '<div class="row" style="margin-bottom:6px;">' +
@@ -1574,7 +1207,7 @@ window.addEventListener('unhandledrejection', function(ev) {
              '</div>' +
              '<div class="feed-item" style="border-color:#10b981;">' +
                '<span class="tag">ACCOUNT POTS &amp; ESCROW LEDGER</span>' +
-               '<div id="vaultPotsList_dup" style="margin-top:6px;"></div>' +
+               '<div id="vaultPotsList_dup2" style="margin-top:6px;"></div>' +
                '<div id="vaultTxLog" style="margin-top:8px;font-size:10.5px;color:#94a3b8;max-height:140px;overflow-y:auto;"></div>' +
              '</div>'
       },
@@ -1663,8 +1296,8 @@ window.addEventListener('unhandledrejection', function(ev) {
         log.innerHTML = vaultLedger.slice(0, 8).map(function(t){ return '<div style="padding:2px 0;border-bottom:1px dashed #233047;">' + t + '</div>'; }).join('');
       }
     }
-    function openScreen(k){ if(k==='home'){ if(typeof goHome==='function') goHome(); return; } pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=(function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})(); if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';} if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='softwords'){ if(typeof window.renderSoftwordsConsole==='function'){ window.renderSoftwordsConsole(); } else if(typeof window.renderSoftwords==='function'){ window.renderSoftwords(); } } if(k==='tvradio' && typeof window.openTvRadioOnly==='function'){ window.openTvRadioOnly(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube'){ syncTubeAvatar(); if(typeof window.openTubeOnly==='function'){ window.openTubeOnly(); } else if(typeof window.renderTubeConsole==='function'){ window.renderTubeConsole(); } } if(k==='zums' && typeof window.openZumsOnly==='function'){ window.openZumsOnly(); } if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
-    function goHome(){ (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})().classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; var _lg=document.getElementById('launcherGrid');if(_lg)_lg.style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
+    function openScreen(k){ pauseInactiveStreams(k); const map={pulse:0,world:1,lens:2,talk:3,direct:4,tube:5,search:6}; if(k in map && window.ZML_ROUTE_MODE === 'DIRECT'){ const a=authorizeApiKey(map[k]); if(!a.ok && !isAdmin) console.warn(ramApiVault[map[k]].id+' using Keyless fallback'); } if(k==='admin' && !checkAdminPin()) return; document.getElementById('launcherGrid').style.display='none'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='none'; const s=document.getElementById('activeScreen'); s.classList.add('active'); if(!SCREENS[k]){ const alt = Object.keys(SCREENS).find(x => /lens|cam|scan|vision|photo|media/i.test(x)); if(k==='lens' && alt) k = alt; else { if(typeof goHome==='function') goHome(); return; } } s.innerHTML='<div class="screen-head"><strong>'+(SCREENS[k].title||k.toUpperCase())+'</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">← Back</button></div>'+SCREENS[k].html; if(k==='pulse' && typeof window.renderPulseConsole==='function'){ window.renderPulseConsole(); } if(k==='profile'){ renderProfAvatar(); loadRamProfileFields(); } if(k==='account'){ syncWalletUI(); renderAccountPots(); } if(k==='admin'){ renderAdminCores(); renderVaultMatrix(); renderAccountPots(); } if(k==='zai') renderZaiMatrix(); if(k==='diag') runSuperEngine(); if(k==='vault') renderVaultPots(); if(k==='zai') refreshUniversalRadar(); if(k==='direct') syncDirectAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); if(k==='world') syncWorldComposerAvatar(); if(k==='talk'){ renderActiveShort(); syncStAvatar(); } if(k==='tube') syncTubeAvatar(); if(k==='tube') syncTubeAvatar(); }
+    function goHome(){ document.getElementById('activeScreen').classList.remove('active'); document.getElementById('launcherGrid').style.display='grid'; var hb=document.getElementById('homeBanner'); if(hb) hb.style.display='flex'; }
     var profAvatarUrl = '', profCamStream = null, workAttachHtml = '';
     userProfile.badge = userProfile.badge || 'STANDARD';
 
@@ -1716,7 +1349,7 @@ window.addEventListener('unhandledrejection', function(ev) {
         logVaultTx('Badge Upgrade: ' + tier + ' (₵' + feeGHS + ') • ' + gmtNow());
       }
       userProfile.badge = tier;
-      btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
       updateProfSha();
     }
@@ -1855,7 +1488,7 @@ window.addEventListener('unhandledrejection', function(ev) {
       reader.onload = async function(){
         const b64 = reader.result.split(',')[1];
         try {
-          const gRes = await fetch('https://googleapis.com' + encodeURIComponent(gemKey), {
+          const gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gemKey), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1969,7 +1602,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     }
 
     function filterMatterCat(cat, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       const row = document.getElementById('matterChipRow');
       if(!row) return;
@@ -2361,7 +1994,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 
     function setSearchMode(mode, btn){
       searchMode = mode;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
     }
 
@@ -2508,7 +2141,7 @@ window.startPulseCall = async function(isVideo) {
     '<span id="zmlCallClock" style="font-family:monospace;color:#fbbf24;font-size:12px;font-weight:700;">00:00</span>' +
     '</div>' +
     (isVideo ? '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;max-height:220px;border-radius:10px;background:#020617;object-fit:cover;margin-bottom:8px;border:1px solid #334155;"></video>' : '') +
-    '<div style="display:flex;gap:5px;margin-bottom:7px;"><input id="zmlPulseCallPhone" type="tel" value="+233 " placeholder="Recipient Phone # (+233...)" style="flex:1;padding:7px;border-radius:6px;border:1px solid #38bdf8;background:#020617;color:#34d399;font-size:12px;font-weight:800;"><button type="button" onclick="var el=document.getElementById(\'zmlPulseCallPhone\'),st=document.getElementById(\'zmlCallStatus\');var n=el?el.value:\'\';if(st)st.textContent=\'🟢 Calling \'+n+\' • Live Media Stream Active!\';" style="padding:7px 11px;border-radius:6px;background:#10b981;color:#020617;border:none;font-size:11px;font-weight:900;">📞 Dial #</button></div><div id="zmlCallStatus" style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:8px;">Enter mobile number above & tap Dial # (Camera & Mic Ready)</div>' +
+    '<div style="display:flex;gap:5px;margin-bottom:7px;"><input id="zmlPulseCallPhone" type="tel" value="+233 " placeholder="Recipient Phone # (+233...)" style="flex:1;padding:7px;border-radius:6px;border:1px solid #38bdf8;background:#020617;color:#34d399;font-size:12px;font-weight:800;"><button type="button" onclick="var n=document.getElementById(\'zmlPulseCallPhone\').value;document.getElementById(\'zmlCallStatus\').textContent=\'🟢 Calling \'+n+\' • Live Media Stream Active!\';" style="padding:7px 11px;border-radius:6px;background:#10b981;color:#020617;border:none;font-size:11px;font-weight:900;">📞 Dial #</button></div><div id="zmlCallStatus" style="font-size:11.5px;color:#34d399;font-weight:700;margin-bottom:8px;">Enter mobile number above & tap Dial # (Camera & Mic Ready)</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
     '<button type="button" id="zmlMuteBtn" class="btn-outline" style="flex:1;" onclick="togglePulseMute()">🎙️ Mute</button>' +
     (isVideo ? '<button type="button" id="zmlCamBtn" class="btn-outline" style="flex:1;" onclick="togglePulseCam()">📷 Cam Off</button>' : '') +
@@ -2632,8 +2265,8 @@ async function runOmniSearch(){
           const activeSpokes = window.U_AI_MATH.computeWeights(q);
           const cleanTopic = encodeURIComponent(q.replace(/^(what is|who is|define|explain|tell me about)\s+/i, '').trim());
           const [wikiRes, ddgRes] = await Promise.allSettled([
-            fetch('https://wikipedia.org' + cleanTopic).then(r => r.ok ? r.json() : null),
-            fetch('https://duckduckgo.com' + encodeURIComponent(q) + '&format=json&no_html=1').then(r => r.ok ? r.json() : null)
+            fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + cleanTopic).then(r => r.ok ? r.json() : null),
+            fetch('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1').then(r => r.ok ? r.json() : null)
           ]);
           const wiki = wikiRes.status === 'fulfilled' ? wikiRes.value : null;
           const ddg = ddgRes.status === 'fulfilled' ? ddgRes.value : null;
@@ -2663,7 +2296,7 @@ async function runOmniSearch(){
       if(gemKey){
         box.innerHTML = '<div class="feed-item"><span class="tag">GEMINI LIVE [' + searchMode + '] • ' + gemAuth.sig + '</span>Synthesizing intelligence for <strong>' + q + '</strong>...</div>';
         try {
-          const gRes = await fetch('https://googleapis.com' + encodeURIComponent(gemKey), {
+          const gRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gemKey), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: modePrompts[searchMode] }] }] })
@@ -2671,7 +2304,7 @@ async function runOmniSearch(){
           const gData = await gRes.json();
           const out = gData.candidates && gData.candidates[0] && gData.candidates[0].content.parts[0].text;
           if(out){ lastSearchContext = out;
-            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn_dup" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
+            box.innerHTML = '<div class="feed-item" style="border-color:#10b981;white-space:pre-line;line-height:1.45;"><span class="tag">GEMINI [' + searchMode + '] • ' + new Date().toISOString() + '</span><strong style="display:block;margin:5px 0;">📘 ' + q.toUpperCase() + '</strong>' + out + '<div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-outline" onclick="copy10Part(this)">📋 Copy</button><button type="button" class="btn-outline" onclick="read10Part(this)">🔊 Read</button><button type="button" class="btn-install" onclick="publishSearchToWorld(this)">🚀 World</button></div><div class="row" style="margin-top:8px;margin-bottom:0;"><input id="searchFollowIn_dup2" style="margin-bottom:0;padding:7px;font-size:11.5px;" placeholder="💬 Ask a follow-up question..." /><button type="button" class="btn-install" style="padding:7px 10px;font-size:11px;" onclick="askSearchFollowUp()">Ask</button></div></div>';
             return;
           }
         } catch(err) { reportFault('API-08:ZorMeLo Vision', err.message); }
@@ -2680,7 +2313,7 @@ async function runOmniSearch(){
       if(tavKey && tavAuth.ok){
         box.innerHTML = '<div class="feed-item"><span class="tag">TAVILY LIVE • ' + tavAuth.sig + '</span>Querying live web index for <strong>' + q + '</strong>...</div>';
         try {
-          const tRes = await fetch('https://tavily.com', {
+          const tRes = await fetch('https://api.tavily.com/search', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ api_key: tavKey, query: q, max_results: 1, include_answer: true })
@@ -2716,7 +2349,7 @@ async function runOmniSearch(){
         const cleanTopic = q.replace(/^(what(\s+is|\s+are)?|define|explain)\s+/i, '').trim();
         box.innerHTML = '<div class="feed-item" style="border-color:#10b981;"><span class="tag">⚡ ZORMELO RAM-CORE • LIVE KNOWLEDGE FETCH • 0B DISK</span>Synthesizing verified brief for "' + cleanTopic + '"...</div>';
         try {
-          const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanTopic));
+          const wRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(cleanTopic));
           if(wRes.ok){
             const wData = await wRes.json();
             if(wData && wData.extract){
@@ -2763,7 +2396,7 @@ async function runOmniSearch(){
       const g=document.getElementById('zaiDomainGrid'); if(g) g.innerHTML=ZAI_DOMAINS.map(function(d,i){ return '<button type="button" onclick="selectZaiDomain('+i+')" style="grid-column:1/-1;background:#0f172a;border:1px solid #233047;border-radius:8px;padding:7px 4px;cursor:pointer;text-align:center;"><strong style="font-size:10px;display:block;">'+d.name+'</strong></button>'; }).join('');
     }
     function selectZaiDomain(i){ const d=ZAI_DOMAINS[i]; document.getElementById('zaiDomainDetail').innerHTML='<span class="tag">U(Ai) • '+gmtNow()+'</span><strong>'+d.name+'</strong><div class="row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-install" onclick="openScreen(\'search\');setTimeout(function(){document.getElementById(\'omniInput\').value=\''+d.topic+'\';runOmniSearch();},50);">📘 10-Part Brief</button><button type="button" class="btn-outline" onclick="openScreen(\''+d.lane+'\')">⚡ Open Core</button></div>'; }
-    function setAdminGate(v,btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';}); btn.classList.add('active'); runSuperEngine(); renderVaultMatrix(); }
+    function setAdminGate(v,btn){ adminOverrideBeta=v; btn.parentElement.querySelectorAll('.pill').forEach(function(b){b.classList.remove('active');}); btn.classList.add('active'); runSuperEngine(); renderVaultMatrix(); }
     function renderAdminCores(){ const b=document.getElementById('adminCoreGrid'); if(!b) return; const n=['1:Pulse','2:World','3:Lens','4:Talk','5:Direct','6:Tube','7:Search']; b.innerHTML=n.map(function(nm,i){ const on=ramApiVault[i].active; return '<button type="button" class="pill '+(on?'active':'')+'" onclick="toggleApiKeyLock('+i+')">'+(on?'✓ ':'✕ ')+nm+'</button>'; }).join(''); }
     function renderVaultMatrix(){ const b=document.getElementById('vaultMatrix'); if(!b) return; b.innerHTML=ramApiVault.map(function(k,i){ const c=k.active?'#10b981':'#ef4444'; return '<div style="background:#0b111e;padding:6px;border-radius:8px;border:1px solid '+c+';"><div style="display:flex;justify-content:space-between;"><strong style="color:'+c+';font-size:10px;">'+k.id+' POT</strong><button type="button" onclick="toggleApiKeyLock('+i+')" style="background:none;border:none;color:'+c+';font-size:9px;font-weight:700;">'+(k.active?'● ON':'✕ OFF')+'</button></div><div style="color:#f8fafc;font-size:10.5px;font-weight:600;margin:2px 0;">'+k.scope+'</div><button type="button" onclick="setKeyPot('+i+')" style="width:100%;background:#151e2e;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;padding:3px;font-size:9.5px;text-align:center;">'+(k.extKey?'✓ Key Loaded':'🔑 Load Key Pot')+'</button></div>'; }).join(''); }
     window.ZML_REGULATOR = window.ZML_REGULATOR || {
@@ -3034,7 +2667,7 @@ async function runOmniSearch(){
       if(pulseRecorder && pulseRecorder.state === 'recording'){
         pulseRecorder.stop();
         btn.textContent = '🎥 Record';
-        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
+        btn.classList.remove('active');
         return;
       }
       if(!pulseCamStream) return alert('Start camera first.');
@@ -3059,7 +2692,7 @@ async function runOmniSearch(){
       if(pulseRecorder && pulseRecorder.state === 'recording'){
         pulseRecorder.stop();
         btn.textContent = '🎙️ Audio';
-        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
+        btn.classList.remove('active');
         return;
       }
       try {
@@ -3244,7 +2877,7 @@ async function runOmniSearch(){
     }
 
     function filterWorldSimple(mode, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       document.querySelectorAll('#worldFeed .feed-item').forEach(function(el){
         if(mode === 'ALL') el.style.display = 'block';
@@ -3263,7 +2896,7 @@ async function runOmniSearch(){
     var worldAudience = '🌐 PUBLIC';
     function setWorldAudience(aud, btn){
       worldAudience = aud;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
     }
     function toggleWorldSettings(){
@@ -3325,7 +2958,7 @@ async function runOmniSearch(){
     ];
 
     function switchWorldMainView(view, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       const sv = document.getElementById('worldSocialView');
       const bv = document.getElementById('worldBizView');
@@ -3503,7 +3136,7 @@ async function runOmniSearch(){
     function lensCycleFilter(){
       lensVisionMode = 0;
       const btn = document.getElementById('lensVisionBtn');
-      if(btn){ btn.textContent = '☀️ Day Vision'; btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; }
+      if(btn){ btn.textContent = '☀️ Day Vision'; btn.classList.remove('active'); }
       lensFilterIdx = (lensFilterIdx + 1) % LENS_FILTERS.length;
       const v = document.getElementById('camPreview');
       if(v) v.style.filter = lensGetActiveFilter();
@@ -3627,7 +3260,7 @@ async function runOmniSearch(){
       if(lensRecorder && lensRecorder.state === 'recording'){
         lensRecorder.stop();
         btn.textContent = '🎥 Record';
-        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
+        btn.classList.remove('active');
         return;
       }
       if(!camStream) return alert('Start camera first.');
@@ -3794,7 +3427,7 @@ async function runOmniSearch(){
       document.getElementById('shortReadyPreview').innerHTML = '<span class="tag">UPLOADED • ' + file.name + '</span>' + (pendingShortType === 'image' ? '<img src="' + pendingShortUrl + '" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;margin-top:5px;" />' : '<video src="' + pendingShortUrl + '" controls playsinline style="object-fit:cover;width:100%;max-height:160px;border-radius:8px;margin-top:5px;"></video>');
     }
     function switchTalkView(view, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       document.getElementById('talkFeedView').style.display = (view === 'FEED') ? 'block' : 'none';
       document.getElementById('talkCreateView').style.display = (view === 'CREATE') ? 'block' : 'none';
@@ -3925,7 +3558,7 @@ async function runOmniSearch(){
         nvgSentryOn = false;
         clearInterval(nvgSentryTimer);
         prevFrameData = null;
-        if(btn){ btn.textContent = '🚨 Motion Sentry: Off'; btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; }
+        if(btn){ btn.textContent = '🚨 Motion Sentry: Off'; btn.classList.remove('active'); }
         if(tag) tag.textContent = '0B Disk • Standby';
         return;
       }
@@ -3995,7 +3628,7 @@ async function runOmniSearch(){
         shortRec.stop();
         if(shortNvgRaf) cancelAnimationFrame(shortNvgRaf);
         btn.textContent = '🎥 Rec NVG';
-        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
+        btn.classList.remove('active');
         return;
       }
       const v = document.getElementById('shortCamPreview');
@@ -4333,7 +3966,7 @@ async function runOmniSearch(){
 
     function switchExhibitSub(cat, btn){
       activeExhibitCat = cat;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       const tag = document.getElementById('exhibitFormTag');
       const pubBtn = document.getElementById('exhibitPubBtn');
@@ -4423,7 +4056,7 @@ async function runOmniSearch(){
 
     function filterStageCat(cat, btn){
       stageActiveCat = cat;
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       renderStageFeed();
     }
@@ -4507,7 +4140,7 @@ async function runOmniSearch(){
       if(tvMusicRec && tvMusicRec.state === 'recording'){
         tvMusicRec.stop();
         btn.textContent = '🎥 Record Set';
-        btn.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none';
+        btn.classList.remove('active');
         return;
       }
       if(!tvMusicStream) return alert('Tap 🔴 Go Live first.');
@@ -4564,7 +4197,7 @@ async function runOmniSearch(){
       if(el) el.innerHTML = profAvatarUrl ? '<img src="' + profAvatarUrl + '" style="width:100%;height:100%;object-fit:cover;" />' : '👤';
     }
     function switchTubeTab(tab, btn){
-      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active');var _as=document.getElementById('activeScreen');if(_as)_as.style.display='none'; });
+      if(btn) btn.parentElement.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('active'); });
       if(btn) btn.classList.add('active');
       const vv = document.getElementById('tubeVideoView'); if(vv) vv.style.display = (tab === 'VIDEO') ? 'block' : 'none';
       const mv = document.getElementById('tubeMusicView'); if(mv) mv.style.display = (tab === 'MUSIC') ? 'block' : 'none';
@@ -4596,9 +4229,9 @@ async function runOmniSearch(){
         const hasKey = !!(s.extKey && s.extKey.trim().length > 4);
         let st = '🔴 LOCKED', col = '#ef4444';
         if(i === 7 && hasKey){
-          try { const r = await fetch('https://googleapis.com' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(i === 6 && hasKey){
-          try { const r = await fetch('https://tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+          try { const r = await fetch('https://api.tavily.com/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
         } else if(s.active || hasKey){ st = hasKey ? '🟢 LIVE (EXT KEY)' : '🟢 LIVE (RAM)'; col = '#10b981'; live++; }
         rows.push('<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #233047;font-size:10.5px;"><span><strong>' + code + '</strong> • ' + ((window.ZML_KEY_POT_DEFS && window.ZML_KEY_POT_DEFS[i] && window.ZML_KEY_POT_DEFS[i].title) || s.name || 'ZorMeLo Core') + '</span><span style="color:' + col + ';font-weight:700;">' + st + '</span></div>');
       }
@@ -4791,7 +4424,7 @@ async function runOmniSearch(){
 
       if(k8){
         try {
-          const r = await fetch('https://googleapis.com' + encodeURIComponent(k8), {
+          const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(k8), {
             method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ contents:[{ parts:[{ text: 'Provide a clear, structured expert answer for: ' + q }] }] })
           });
@@ -4803,7 +4436,7 @@ async function runOmniSearch(){
 
       if(!liveText && k6){
         try {
-          const r = await fetch('https://groq.com', {
+          const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + k6},
             body: JSON.stringify({ model:'llama-3.3-70b-versatile', messages:[{ role:'user', content: 'Provide a clear, structured expert answer for: ' + q }] })
           });
@@ -4816,10 +4449,10 @@ async function runOmniSearch(){
       // 2. Permanent Zero-Config Live Knowledge Waterfall (Works 100% automatically with NO API keys!)
       if(!liveText){
         try {
-          const sRes = await fetch('https://wikipedia.org' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
+          const sRes = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
           const sData = await sRes.json();
           const bestTitle = (sData.query && sData.query.search && sData.query.search[0] && sData.query.search[0].title) || cleanQ;
-          const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(bestTitle.replace(/ /g, '_')));
+          const wRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(bestTitle.replace(/ /g, '_')));
           if(wRes.ok){
             const wData = await wRes.json();
             if(wData && wData.extract){
@@ -5212,7 +4845,7 @@ async function runOmniSearch(){
 
       if(tavilyKey){
         try {
-          const tr = await fetch('https://tavily.com', {
+          const tr = await fetch('https://api.tavily.com/search', {
             method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ api_key: tavilyKey, query: q, max_results: 3, include_answer: true })
           });
@@ -5230,7 +4863,7 @@ async function runOmniSearch(){
       // TIER 1: DIRECT KEYS (When mode is DIRECT or AUTO with Groq armed)
       if ((routeMode === 'DIRECT' || routeMode === 'AUTO') && groqKey) {
         try {
-          const gr = await fetch('https://groq.com', {
+          const gr = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + groqKey},
             body: JSON.stringify({ model:'llama-3.3-70b-versatile', messages:[{ role:'user', content: promptTxt }] })
           });
@@ -5242,7 +4875,7 @@ async function runOmniSearch(){
 
       if(!answer && gemKey){
         try {
-          const mr = await fetch('https://googleapis.com' + encodeURIComponent(gemKey), {
+          const mr = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gemKey), {
             method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({ contents:[{ parts:[{ text: promptTxt }] }] })
           });
@@ -5259,10 +4892,10 @@ async function runOmniSearch(){
 
       if(!answer){
         try {
-          const sr = await fetch('https://wikipedia.org' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
+          const sr = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(cleanQ) + '&format=json&origin=*&srlimit=1');
           const sd = await sr.json();
           const hit = (sd.query && sd.query.search && sd.query.search[0] && sd.query.search[0].title) || cleanQ;
-          const wr = await fetch('https://wikipedia.org' + encodeURIComponent(hit.replace(/ /g, '_')));
+          const wr = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(hit.replace(/ /g, '_')));
           if(wr.ok){
             const wd = await wr.json();
             if(wd && wd.extract){
@@ -5586,9 +5219,9 @@ async function runOmniSearch(){
       const tavilyKey = (vault[6] && vault[6].extKey || '').trim();
       const gemKey = (vault[7] && vault[7].extKey || '').trim();
 
-      const TAVILY_URL = 'https://tavily.com' + '/search';
-      const GROQ_URL = 'https://groq.com' + '/openai/v1/chat/completions';
-      const GEM_URL = 'https://googleapis.com' + '/v1beta/models/gemini-2.0-flash:generateContent?key=';
+      const TAVILY_URL = 'https://api.tavily.com' + '/search';
+      const GROQ_URL = 'https://api.groq.com' + '/openai/v1/chat/completions';
+      const GEM_URL = 'https://generativelanguage.googleapis.com' + '/v1beta/models/gemini-2.0-flash:generateContent?key=';
       const WIKI_SEARCH = 'https://' + 'en.wikipedia.org' + '/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=';
       const WIKI_SUM = 'https://' + 'en.wikipedia.org' + '/api/rest_v1/page/summary/';
 
@@ -5781,9 +5414,9 @@ async function runOmniSearch(){
       const tavilyKey = (v[4] && v[4].extKey || '').trim();
       const gemKey = (v[5] && v[5].extKey || '').trim();
 
-      const TAVILY_URL = 'https://tavily.com';
-      const GROQ_URL = 'https://groq.com';
-      const GEM_URL = 'https://googleapis.com';
+      const TAVILY_URL = 'https://api.tavily.com';
+      const GROQ_URL = 'https://api.groq.com';
+      const GEM_URL = 'https://generativelanguage.googleapis.com';
       const WIKI_SEARCH = 'https://en.' + 'wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=';
       const WIKI_SUM = 'https://en.' + 'wikipedia.org/api/rest_v1/page/summary/';
 
@@ -6313,14 +5946,14 @@ async function runOmniSearch(){
         try {
           if(i === 0 && key){ badge = '🟢 LIVE (CHATBOX ARMED)'; col = '#10b981'; }
           else if(i === 1 && key){
-            const r = await fetch('https://groq.com', { headers:{ 'Authorization':'Bearer ' + key } });
+            const r = await fetch('https://api.groq.com/openai/v1/models', { headers:{ 'Authorization':'Bearer ' + key } });
             if(r.ok){ badge = '🟢 LIVE (GROQ 200 OK)'; col = '#10b981'; }
             else { badge = '🔴 GROQ HTTP ' + r.status; col = '#ef4444'; }
           }
           else if(i === 2 && (url || key)){ badge = '🟢 LIVE (CLOUDINARY ARMED)'; col = '#10b981'; }
           else if(i === 3 && key){ badge = key.startsWith('rnd_') ? '🟢 LIVE (RENDER KEY OK)' : '🟢 LIVE (KEY ARMED)'; col = '#10b981'; }
           else if(i === 4 && key){
-            const r = await fetch('https://tavily.com', {
+            const r = await fetch('https://api.tavily.com/search', {
               method:'POST', headers:{ 'Content-Type':'application/json' },
               body: JSON.stringify({ api_key: key, query:'ping', max_results:1 })
             });
@@ -6328,7 +5961,7 @@ async function runOmniSearch(){
             else { badge = '🔴 TAVILY HTTP ' + r.status; col = '#ef4444'; }
           }
           else if(i === 5 && key){
-            const r = await fetch('https://googleapis.com' + encodeURIComponent(key));
+            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
             if(r.ok){ badge = '🟢 LIVE (GEMINI 200 OK)'; col = '#10b981'; }
             else { badge = '🔴 GEMINI HTTP ' + r.status; col = '#ef4444'; }
           }
@@ -6339,7 +5972,7 @@ async function runOmniSearch(){
             else { badge = '🔴 SUPABASE HTTP ' + r.status; col = '#ef4444'; }
           }
           else if(i === 7 && key){
-            const r = await fetch('https://huggingface.co', { headers:{ 'Authorization':'Bearer ' + key } });
+            const r = await fetch('https://huggingface.co/api/whoami-v2', { headers:{ 'Authorization':'Bearer ' + key } });
             if(r.ok){ badge = '🟢 LIVE (HF 200 OK)'; col = '#10b981'; }
             else { badge = '🔴 HF HTTP ' + r.status; col = '#ef4444'; }
           }
@@ -6597,11 +6230,11 @@ async function runOmniSearch(){
     }
     const grid = document.getElementById('launcherGrid');
     const hb = document.getElementById('homeBanner');
-    const s = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
+    const s = document.getElementById('activeScreen');
     if (typeof SCREENS !== 'undefined' && SCREENS[k] && s) {
       if (grid) grid.style.display = 'none';
-      if (hb) hb.style.display = 'none'; s.style.display = 'block'; if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';}
-      if(s){s.classList.add('active');s.style.display='block';s.style.visibility='visible';s.style.opacity='1';}
+      if (hb) hb.style.display = 'none'; s.style.display = 'block'; s.classList.add('active');
+      s.classList.add('active');
       s.innerHTML = '<div class="screen-head"><strong>' + (SCREENS[k].title || k.toUpperCase()) + '</strong><button type="button" class="pill" style="flex:0;padding:6px 12px;" onclick="goHome()">◀ Back</button></div>' + SCREENS[k].html;
       if (k === 'profile' && typeof renderProfAvatar === 'function') { renderProfAvatar(); if (typeof loadRamProfileFields === 'function') loadRamProfileFields(); }
       if (k === 'account' && typeof syncWalletUI === 'function') { syncWalletUI(); if (typeof renderAccountPots === 'function') renderAccountPots(); }
@@ -7316,7 +6949,7 @@ window.runU10Search = async function() {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 3500);
-      const res = await fetch('https://wikipedia.org' + encodeURIComponent(q), { signal: ctrl.signal });
+      const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q), { signal: ctrl.signal });
       clearTimeout(timer);
       if(res.ok){
         const data = await res.json();
@@ -8773,7 +8406,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 (function(){
   // A. Fix ZorMeLo Search U_10(M) 10-Point Canonical Synthesis (works on any search input in #activeScreen)
   window.runU10Search = function() {
-    const act = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})() || document;
+    const act = document.getElementById('activeScreen') || document;
     const inp = act.querySelector('input[type="text"], input:not([type]), #coreSearchIn');
     const out = document.getElementById('searchRes');
     const q = (inp && inp.value ? inp.value : '').trim();
@@ -8819,7 +8452,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
     { name: 'PILLAR 3 • SOVEREIGN CREATOR & GLOBAL STAGE', desc: 'Zero-disk creator broadcasts with instant Paystack/MoMo settlement rail (API-10).', bitrate: '1.2 Mbps Low-Latency' }
   ];
   window.syncTubeAvatar = function() {
-    const act = (function(){var hs=document.getElementById('homeScreen');if(hs)hs.style.display='none';return document.getElementById('activeScreen');})();
+    const act = document.getElementById('activeScreen');
     if (!act) return;
     let stage = document.getElementById('tubeLivePlayer');
     if (!stage) {
@@ -8975,7 +8608,6 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
         <button type="button" onclick="window.downloadLoadedIsoFile()">⬇ Download Uploaded</button>
         <button type="button" onclick="window.downloadIsoHtmlBundle()">⬇ Export HTML Snapshot</button>
         <button type="button" onclick="window.downloadIsoDocReport()">⬇ Export Word (.doc)</button>
-        <button type="button" onclick="window.exportIsoUserData()">⬇ Export JSON Vault</button>
       </div>
     </div>
 
@@ -9015,9 +8647,10 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
 <script src="direct_only.js?v=1797886405"></script>
 <script src="world_only.js?v=1797886405"></script>
 <script src="talk_only.js?v=1797886405"></script>
-<script src="tube_only.js?v=6"></script>
+<script src="tube_only.js?v=1797886405"></script>
 <script src="monetize_only.js?v=1797886405"></script>
 <script src="admin_console.js?v=1797886405"></script>
+<script src="zai_only.js?v=1797886405"></script>
 <script>
 (function(){
   let startX = 0, startY = 0;
@@ -9034,7 +8667,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       const m = oc.match(/openScreen\(['"]([^'"]+)['"]\)/);
       if(m && m[1] && typeof window.openScreen === "function"){
         e.preventDefault();
-        /* disabled duplicate pointerup call; native onclick opens once */ void 0;
+        window.openScreen(m[1]);
       }
     }
   });
@@ -9117,7 +8750,6 @@ setInterval(function(){
 <script src="integrity_seal_7.js?v=1797886405"></script>
 </script>
 </script>
-<script src="core7_live_bus.js?v=1797886405"></script>
 
 <script id="zums-menu-unstick">
 (function(){
@@ -9127,7 +8759,7 @@ setInterval(function(){
     if (!btn) return;
     var txt = btn.textContent || "";
     if (txt.indexOf("Back") !== -1 || txt.indexOf("Exit") !== -1) {
-      var scr = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
+      var scr = document.getElementById("activeScreen");
       if (scr) { scr.style.display = "none"; scr.innerHTML = ""; }
     }
   }, true);
@@ -9137,22 +8769,20 @@ setInterval(function(){
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
 <script src="core7_launch_poster.js?v=1797886405"></script>
-<script type="module" src="core7_p2p_mesh.js?v=1797886405"></script>
+<script src="core7_p2p_mesh.js?v=1797886405"></script>
 <script src="core7_global_world_mode.js?v=1797886405"></script>
 <script src="core7_monetize.js?v=1797886405"></script>
-<script src="core7_free_install.js?v=1797886405"></script>
 <script src="core7_music_instruments_synth.js?v=1797886405"></script>
-<script type="module" src="core7_world_friends_chat.js?v=1797886405"></script>
+<script src="core7_world_friends_chat.js?v=1797886405"></script>
 <script src="core7_clean_dock.js?v=1797886405"></script>
 <script src="core7_all_features_live.js?v=1797886405"></script>
 <script src="core7_fullscreen_telecast.js?v=1797886405"></script>
 <script src="core7_token_mint.js?v=1797886405"></script>
 <script src="core7_admin_vault_gate.js?v=1797886405"></script>
 <script src="core7_teleprompter_pro.js?v=1797886405"></script>
-<script type="module" src="core7_mission_visualizer.js?v=1797886405"></script>
+<script src="core7_mission_visualizer.js?v=1797886405"></script>
 <script src="core7_live_canvas.js?v=1797886405"></script>
 <script src="core7_space_center_ops.js?v=1797886405"></script>
-<script src="core7_tv_commentary.js?v=1797886405"></script>
 <script src="core7_physics_invariant_guard.js?v=1797886405"></script>
 <script src="core7_iso_certificate.js?v=1797886405"></script>
 <script src="core7_tv_constant10_lock.js?v=1797886405"></script>
@@ -9161,7 +8791,7 @@ setInterval(function(){
 <script src="core7_multipath_call_engine.js?v=1797886405"></script>
 <script src="core7_iso_external_bridge.js?v=1797886405"></script>
 <script src="core7_paystack_pot10_wire.js?v=1797886405"></script>
-<script type="module" src="core7_user_token_messages.js?v=1797886405"></script>
+<script src="core7_user_token_messages.js?v=1797886405"></script>
 <script src="core7_pot10_checkout_bridge.js?v=1797886405"></script>
 <script src="core7_topbar_align_fix.js?v=1797886405"></script>
 <script src="core7_search_u10_engine.js?v=1797886405"></script>
@@ -9179,1671 +8809,50 @@ setInterval(function(){
   setInterval(nukePulse,300);
 })();
 </script>
-<script src="izrai-os/pulse_only.js?v=1797934435"></script>
+<script src="izrai-os/pulse_only.js?v=1797934434"></script>
   <script type="module" src="./core7-runtime-scheduler.js"></script>
-<script id="zormelo-mobile-dom-fix">
-(function () {
-  function cleanLayout() {
-    var mount = document.getElementById("c7CleanHomeMount");
-    var labels = ["Poster", "Free Install"];
-    document.querySelectorAll("button, a").forEach(function (el) {
-      if (mount && mount.contains(el)) return;
-      var txt = (el.textContent || "").trim();
-      if (labels.some(function (l) { return txt.indexOf(l) !== -1; })) {
-        el.classList.add("c7-dup-hidden");
-      }
-    });
-    document.querySelectorAll("div, section, article").forEach(function (el) {
-      var txt = (el.textContent || "").trim();
-      if (txt.indexOf("24 Pillars") !== -1 && txt.indexOf("For Everything") !== -1 && txt.length < 220) {
-        el.classList.add("c7-full-card");
-      }
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      cleanLayout();
-      setTimeout(cleanLayout, 600);
-    });
-  } else {
-    cleanLayout();
-    setTimeout(cleanLayout, 600);
-  }
-})();
-</script>
 
-<style id="zormelo-final-layout-fix">
-  .c7-header-stack {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    gap: 10px !important;
-  }
-  .c7-header-title-full {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    flex: 0 0 auto !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    white-space: normal !important;
-  }
-  .c7-header-title-full * {
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-  }
-  .c7-header-btn-row {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
-    gap: 8px !important;
-  }
-  .c7-compact-banner {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 12px 14px !important;
-    aspect-ratio: auto !important;
-  }
-  .c7-remove-dup {
-    display: none !important;
-  }
-</style>
-<script id="zormelo-final-layout-js">
-(function () {
-  function applyFixes() {
-    // 1. Stop single-letter vertical wrapping on ZorMeLo CoRe7.OS card
-    document.querySelectorAll("div, header, section").forEach(function (el) {
-      var t = (el.textContent || "");
-      if (t.indexOf("ZorMeLo CoRe7.OS") !== -1 && t.indexOf("Sign In") !== -1 && t.indexOf("Vault") !== -1 && t.length < 400) {
-        el.classList.add("c7-header-stack");
-        Array.from(el.children).forEach(function (ch) {
-          var ct = (ch.textContent || "");
-          if (ct.indexOf("ZorMeLo CoRe7.OS") !== -1) {
-            ch.classList.add("c7-header-title-full");
-          } else if (ct.indexOf("Sign In") !== -1 || ct.indexOf("Vault") !== -1) {
-            ch.classList.add("c7-header-btn-row");
-          }
-        });
-      }
-    });
-
-    // 2. Collapse tall empty yellow-bordered Sovereign Cloud banner box
-    document.querySelectorAll("div, section, article, aside").forEach(function (el) {
-      var t = (el.textContent || "").trim();
-      if (t.indexOf("Sovereign Cloud") !== -1 && t.indexOf("Built in Ghana") !== -1 && t.length < 220) {
-        el.classList.add("c7-compact-banner");
-      }
-    });
-
-    // 3. Keep only the first Poster, MoMo / Pro, and Free Install button; hide duplicates below ZUMS
-    ["Poster", "Free Install"].forEach(function (label) {
-      var norm = label.replace(/\s+/g, "");
-      var seen = 0;
-      document.querySelectorAll("button, a").forEach(function (el) {
-        var txt = (el.textContent || "").replace(/\s+/g, "");
-        if (txt.indexOf(norm) !== -1) {
-          seen += 1;
-          if (seen > 1) {
-            el.classList.add("c7-remove-dup");
-          }
-        }
-      });
-    });
-  }
-
-  applyFixes();
-  document.addEventListener("DOMContentLoaded", applyFixes);
-  window.addEventListener("load", applyFixes);
-  setTimeout(applyFixes, 400);
-  setTimeout(applyFixes, 1200);
-})();
-</script>
-
-
-<style id="zormelo-polish-pass">
-  .c7-hide-extra {
-    display: none !important;
-  }
-  .c7-tight-box,
-  .c7-tight-box > div,
-  .c7-tight-box > section {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 0 0 auto !important;
-    aspect-ratio: auto !important;
-    padding-top: 12px !important;
-    padding-bottom: 12px !important;
-    justify-content: flex-start !important;
-  }
-  .c7-tight-box::before,
-  .c7-tight-box::after {
-    content: none !important;
-    display: none !important;
-    padding: 0 !important;
-    height: 0 !important;
-  }
-</style>
-<script id="zormelo-polish-pass-js">
-(function () {
-  function polish() {
-    // 1. Keep only the first Sign Out button
-    var signOutCount = 0;
-    document.querySelectorAll("button, a").forEach(function (el) {
-      var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt === "Sign Out" || txt.endsWith("Sign Out")) {
-        signOutCount += 1;
-        if (signOutCount > 1) {
-          el.classList.add("c7-hide-extra");
-        }
-      }
-    });
-
-    // 2. Shrink yellow-bordered Sovereign Cloud box and ZUMS card to fit text
-    document.querySelectorAll("div, section, article, aside").forEach(function (el) {
-      var t = (el.textContent || "").trim();
-      var isSovereign = t.indexOf("Sovereign Cloud") !== -1 && t.indexOf("Built in Ghana") !== -1 && t.length < 220;
-      var isZums = t.indexOf("Universal Mass Spectrometer (ZUMS)") !== -1 && t.length < 260;
-      if (isSovereign || isZums) {
-        el.classList.add("c7-tight-box");
-        el.style.setProperty("height", "auto", "important");
-        el.style.setProperty("min-height", "0px", "important");
-        el.style.setProperty("padding-top", "14px", "important");
-        el.style.setProperty("padding-bottom", "14px", "important");
-        if (el.parentElement && (el.parentElement.textContent || "").trim().length < 280) {
-          el.parentElement.classList.add("c7-tight-box");
-          el.parentElement.style.setProperty("height", "auto", "important");
-          el.parentElement.style.setProperty("min-height", "0px", "important");
-        }
-        // Hide empty tall spacer divs/iframes/canvases inside the banner
-        el.querySelectorAll("div, span, iframe, canvas").forEach(function (child) {
-          if ((child.textContent || "").trim() === "" && child.children.length === 0) {
-            child.style.setProperty("display", "none", "important");
-          }
-        });
-      }
-    });
-  }
-
-  polish();
-  document.addEventListener("DOMContentLoaded", polish);
-  window.addEventListener("load", polish);
-  setTimeout(polish, 500);
-  setTimeout(polish, 1500);
-})();
-</script>
-
-
-<style id="zormelo-card-height-fix">
-  .c7-snug-card {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: fit-content !important;
-    padding: 14px 16px !important;
-    flex: 0 0 auto !important;
-    align-self: start !important;
-    aspect-ratio: auto !important;
-    grid-auto-rows: auto !important;
-  }
-</style>
-<script id="zormelo-card-height-js">
-(function () {
-  function snug(phrase) {
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    var node;
-    while ((node = walker.nextNode())) {
-      if ((node.nodeValue || "").indexOf(phrase) !== -1) {
-        var cur = node.parentElement;
-        for (var i = 0; i < 4 && cur && cur !== document.body; i++) {
-          var r = cur.getBoundingClientRect();
-          if (r.height > 150 && r.width < window.innerWidth * 1.05) {
-            cur.classList.add("c7-snug-card");
-            cur.style.setProperty("height", "auto", "important");
-            cur.style.setProperty("min-height", "0px", "important");
-            cur.style.setProperty("padding-top", "14px", "important");
-            cur.style.setProperty("padding-bottom", "14px", "important");
-            cur.style.setProperty("aspect-ratio", "auto", "important");
-          }
-          cur = cur.parentElement;
-        }
-      }
-    }
-  }
-  function run() {
-    snug("Sovereign Cloud");
-    snug("Universal Mass Spectrometer (ZUMS)");
-  }
-  run();
-  document.addEventListener("DOMContentLoaded", run);
-  window.addEventListener("load", run);
-  setTimeout(run, 500);
-  setTimeout(run, 1500);
-})();
-</script>
-
-
-
-<script id="zormelo-grid-tail-js">
-(function () {
-  function polishRemaining() {
-    // 1. Widen the Mission Control tile's direct grid item across all columns
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    var node;
-    while ((node = walker.nextNode())) {
-      if ((node.nodeValue || "").indexOf("Mission Control") !== -1) {
-        var cur = node.parentElement;
-        while (cur && cur !== document.body) {
-          var parent = cur.parentElement;
-          var pStyle = parent ? getComputedStyle(parent) : null;
-          if (pStyle && pStyle.display.indexOf("grid") !== -1) {
-            cur.style.setProperty("grid-column", "1 / -1", "important");
-            cur.style.setProperty("width", "100%", "important");
-            cur.style.setProperty("max-width", "100%", "important");
-            cur.querySelectorAll("*").forEach(function (child) {
-              child.style.setProperty("white-space", "normal", "important");
-              child.style.setProperty("overflow", "visible", "important");
-              child.style.setProperty("text-overflow", "clip", "important");
-              child.style.setProperty("-webkit-line-clamp", "unset", "important");
-            });
-            break;
-          }
-          cur = parent;
-        }
-      }
-    }
-
-    // 2. Shorten the Select Mode option label so it fits without clipping
-    document.querySelectorAll("select option").forEach(function (opt) {
-      if ((opt.textContent || "").indexOf("Select Mode (") !== -1) {
-        opt.textContent = "Select Mode";
-      }
-    });
-  }
-
-  polishRemaining();
-  document.addEventListener("DOMContentLoaded", polishRemaining);
-  window.addEventListener("load", polishRemaining);
-  setTimeout(polishRemaining, 500);
-})();
-</script>
-
-
-<style id="zormelo-lower-sections-fix">
-  main, footer, section, article {
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
-  table {
-    display: block !important;
-    width: 100% !important;
-    overflow-x: auto !important;
-  }
-  img, video, iframe, canvas {
-    max-width: 100% !important;
-    height: auto !important;
-  }
-</style>
-
-
-<script id="zormelo-vault-header-js">
-(function () {
-  function fixVaultHeader() {
-    document.querySelectorAll("div, header, section").forEach(function (el) {
-      var t = (el.textContent || "");
-      if (
-        t.indexOf("Sovereign") !== -1 &&
-        t.indexOf("Multi-Currency") !== -1 &&
-        t.indexOf("Mesh Ready") !== -1 &&
-        t.indexOf("POT-01") === -1 &&
-        t.length < 360
-      ) {
-        el.classList.add("c7-vault-top");
-        Array.from(el.children).forEach(function (ch) {
-          if ((ch.textContent || "").indexOf("Multi-Currency") !== -1) {
-            ch.classList.add("c7-vault-title");
-          }
-        });
-      }
-    });
-  }
-  fixVaultHeader();
-  document.addEventListener("DOMContentLoaded", fixVaultHeader);
-  window.addEventListener("load", fixVaultHeader);
-  setTimeout(fixVaultHeader, 400);
-  setTimeout(fixVaultHeader, 1200);
-  new MutationObserver(fixVaultHeader).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-  });
-})();
-</script>
-
-
-<style id="zormelo-top-order-fix">
-  .c7-top-select-pair {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin-top: 6px !important;
-  }
-  .c7-top-select-pair > select {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 7px 8px !important;
-    font-size: 12px !important;
-  }
-  .c7-mode-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-  .c7-mode-grid > button,
-  .c7-mode-grid > a {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 8px 6px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-  }
-  .c7-sysmenu-row {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin-top: 8px !important;
-  }
-  .c7-sysmenu-row > select {
-    flex: 1 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-  }
-  .c7-telemetry-strip {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 4px !important;
-    width: 100% !important;
-    padding: 8px 6px !important;
-  }
-  .c7-telemetry-strip > * {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    text-align: center !important;
-    font-size: 11px !important;
-    line-height: 1.25 !important;
-    white-space: normal !important;
-  }
-  .c7-os-brand-inline {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-  }
-</style>
-<script id="zormelo-top-order-js">
-(function () {
-  function arrangeTop() {
-    // 1. Place Auto-Detect and English selects side by side in a 2-column row
-    var selects = Array.from(document.querySelectorAll("select"));
-    var regionSel = selects.find(function (s) {
-      return (s.textContent || "").indexOf("Auto-Detect") !== -1;
-    });
-    var langSel = selects.find(function (s) {
-      return (s.textContent || "").indexOf("English") !== -1;
-    });
-    if (regionSel && langSel && !regionSel.parentElement.classList.contains("c7-top-select-pair")) {
-      var pair = document.createElement("div");
-      pair.className = "c7-top-select-pair";
-      regionSel.parentElement.insertBefore(pair, regionSel);
-      pair.appendChild(regionSel);
-      pair.appendChild(langSel);
-    }
-
-    // 2. Arrange the 6 mode buttons (Core7..ZorMeLo) into a balanced 3x2 grid
-    var modeLabels = ["Core7", "Admin", "Blind", "Deaf", "ISO", "ZorMeLo"];
-    var modeBtns = Array.from(document.querySelectorAll("button, a")).filter(function (el) {
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      return modeLabels.some(function (m) {
-        return t === m || t.indexOf(m + " NEW") !== -1;
-      });
-    }).slice(0, 6);
-    if (modeBtns.length === 6) {
-      var parent = modeBtns[0].parentElement;
-      if (parent && !parent.classList.contains("c7-mode-grid")) {
-        var grid = document.createElement("div");
-        grid.className = "c7-mode-grid";
-        parent.insertBefore(grid, modeBtns[0]);
-        modeBtns.forEach(function (b) { grid.appendChild(b); });
-      }
-    }
-
-    // 3. Keep SYSTEM MENU label and Select Mode dropdown cleanly on one row
-    var modeSel = selects.find(function (s) {
-      return (s.textContent || "").indexOf("Select Mode") !== -1;
-    });
-    if (modeSel && modeSel.parentElement && (modeSel.parentElement.textContent || "").indexOf("SYSTEM MENU") !== -1) {
-      modeSel.parentElement.classList.add("c7-sysmenu-row");
-    }
-
-    // 4. Even out the live telemetry bar
-    document.querySelectorAll("div, section").forEach(function (el) {
-      var t = (el.textContent || "");
-      if (t.indexOf("b/t") !== -1 && t.indexOf("GMT") !== -1 && t.indexOf("AUTO:DIRECT") !== -1 && el.children.length >= 4 && el.children.length <= 7) {
-        el.classList.add("c7-telemetry-strip");
-      }
-    });
-
-    // 5. Put the profile icon inline beside ZorMeLo CoRe7.OS
-    document.querySelectorAll("div, header").forEach(function (el) {
-      var t = (el.textContent || "").trim();
-      if (t.indexOf("ZorMeLo CoRe7.OS") === 0 || (t.indexOf("ZorMeLo CoRe7.OS") !== -1 && t.indexOf("Global Super-OS") === -1 && el.children.length === 2)) {
-        el.classList.add("c7-os-brand-inline");
-      }
-    });
-  }
-
-  arrangeTop();
-  document.addEventListener("DOMContentLoaded", arrangeTop);
-  window.addEventListener("load", arrangeTop);
-  setTimeout(arrangeTop, 400);
-})();
-</script>
-
-<script id="c7-boot-reveal-js">
-  (function () {
-    function settleAndReveal() {
-      document.dispatchEvent(new Event("DOMContentLoaded"));
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          if (window.__c7RevealHome) window.__c7RevealHome();
-        });
-      });
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () {
-        setTimeout(settleAndReveal, 80);
-      }, { once: true });
-    } else {
-      setTimeout(settleAndReveal, 80);
-    }
-  })();
-</script>
-
-<script id="c7-openscreen-router-fix">
-(function () {
-  var origOpen = window.openScreen;
-  window.openScreen = function (key) {
-    var k = String(key || "home").trim();
-    document.documentElement.setAttribute("data-core7-view", k);
-    var res;
-    if (typeof origOpen === "function") {
-      try {
-        res = origOpen.apply(this, arguments);
-      } catch (err) {
-        console.error("openScreen error:", k, err);
-      }
-    }
-    // Direct fallback triggers for Mission Control and TV & Radio if hidden
-    if (/space|mission/i.test(k)) {
-      if (window.core7MissionVisualizer && typeof window.core7MissionVisualizer.open === "function") {
-        window.core7MissionVisualizer.open();
-      } else if (typeof window.openMissionControl === "function") {
-        window.openMissionControl();
-      }
-    }
-    if (k === "tvradio") {
-      var tvEl = document.querySelector('[id*="tvradio" i]:not(script):not(style):not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]');
-      if (tvEl) {
-        tvEl.style.setProperty("display", "block", "important");
-        tvEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-    window.scrollTo(0, 0);
-    return res;
+<script>
+if (typeof SCREENS === 'object' && SCREENS && !SCREENS.studio) {
+  SCREENS.studio = {
+    title: 'ZorMeLo Z_M Studio',
+    html: '<iframe src="./screens/studio.html" style="width:100%;height:calc(100dvh - 110px);border:0;display:block;background:#090d16;" allow="microphone;camera;autoplay"></iframe>'
   };
-})();
+}
 </script>
-
-<style id="mc-cast-css">
-  #mcCastPanel {
-    width: 100%;
-    max-width: 100%;
-    margin: 12px 0;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    background: #071020;
-    color: #e0f2fe;
-    box-sizing: border-box;
-  }
-  #mcCastPanel .mc-cast-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-    font: 700 13px/1.3 system-ui, sans-serif;
-    color: #38bdf8;
-  }
-  #mcCastPanel .mc-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  #mcCastPanel .mc-stage {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #020617;
-  }
-  #mcCastPanel video,
-  #mcCastPanel iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
-    background: #020617;
-  }
-  #mcCastPanel .mc-cast-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  #mcCastPanel input {
-    flex: 1 1 180px;
-    min-width: 0;
-    padding: 7px 9px;
-    border-radius: 6px;
-    border: 1px solid #334155;
-    background: #020617;
-    color: #f8fafc;
-    font-size: 12px;
-  }
-  #mcCastPanel button {
-    padding: 6px 9px;
-    border-radius: 6px;
-    border: 1px solid #38bdf8;
-    background: #0f172a;
-    color: #e0f2fe;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  #mcCastStatus {
-    margin-top: 6px;
-    font: 600 11px/1.3 monospace;
-    color: #7dd3fc;
-  }
-</style>
-<script id="mc-cast-js">
-(function () {
-  var PRESETS = {
-      issLive: "https://www.youtube-nocookie.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&mute=1&playsinline=1&rel=0",
-      issHd: "https://www.youtube-nocookie.com/embed/live_stream?channel=UCDG8K-v2xJ3_qW8j9f3g7mQ&autoplay=1&mute=1&playsinline=1&rel=0"
-    };
-  var mcHls = null;
-  var retryTimer = null;
-  var activeUrl = PRESETS.issLive;
-  var stoppedByUser = false;
-
-  function setStatus(msg) {
-    var st = document.getElementById("mcCastStatus");
-    if (st) st.textContent = msg;
-  }
-
-  function clearRetry() {
-    if (retryTimer) {
-      clearTimeout(retryTimer);
-      retryTimer = null;
-    }
-  }
-
-  function scheduleReconnect(url) {
-    clearRetry();
-    if (stoppedByUser) return;
-    setStatus("FEED: RECONNECTING IN 4S...");
-    retryTimer = setTimeout(function () {
-      loadMcFeed(url, true);
-    }, 4000);
-  }
-
-  function stopMcFeed(manual) {
-    stoppedByUser = Boolean(manual);
-    clearRetry();
-    if (mcHls) {
-      mcHls.destroy();
-      mcHls = null;
-    }
-    var vid = document.getElementById("mcCastVideo");
-    var frame = document.getElementById("mcCastFrame");
-    if (vid) {
-      vid.pause();
-      vid.removeAttribute("src");
-      vid.load();
-      vid.style.display = "none";
-    }
-    if (frame) {
-      frame.src = "about:blank";
-      frame.style.display = "none";
-    }
-    if (manual) setStatus("FEED: STANDBY (ISOLATED)");
-  }
-
-  function loadMcFeed(rawUrl, isRetry) {
-    var url = String(rawUrl || activeUrl || "").trim();
-    var vid = document.getElementById("mcCastVideo");
-    var frame = document.getElementById("mcCastFrame");
-    if (!vid || !frame || !url) return;
-
-    activeUrl = url;
-    if (!isRetry) stoppedByUser = false;
-    stopMcFeed(false);
-
-    if (/youtube\.com\/embed\//i.test(url)) {
-      frame.style.display = "block";
-      frame.src = url;
-      setStatus("FEED: LIVE CONTINUOUS STREAM ACTIVE");
-      return;
-    }
-
-    vid.style.display = "block";
-    if (/\.m3u8(\?|$)/i.test(url) && !vid.canPlayType("application/vnd.apple.mpegurl") && window.Hls && window.Hls.isSupported()) {
-      mcHls = new window.Hls({ lowLatencyMode: true, liveSyncDurationCount: 3 });
-      mcHls.loadSource(url);
-      mcHls.attachMedia(vid);
-      mcHls.on(window.Hls.Events.MANIFEST_PARSED, function () {
-        vid.play().catch(function () {});
-        setStatus("FEED: LIVE HLS CONTINUOUS");
-      });
-      mcHls.on(window.Hls.Events.ERROR, function (_, data) {
-        if (data && data.fatal) scheduleReconnect(url);
-      });
-    } else {
-      vid.src = url;
-      vid.play().catch(function () {});
-      setStatus("FEED: LIVE DIRECT STREAM");
-    }
-  }
-
-  function ensureMcCastPanel() {
-    var view = document.documentElement.getAttribute("data-core7-view") || "";
-    var existing = document.getElementById("mcCastPanel");
-    if (!/space|mission/i.test(view)) {
-      if (existing) {
-        stopMcFeed(true);
-        existing.style.display = "none";
-      }
-      return;
-    }
-    if (existing) {
-      existing.style.display = "block";
-      if (!stoppedByUser && document.getElementById("mcCastFrame").src === "about:blank") {
-        loadMcFeed(activeUrl, false);
-      }
-      return;
-    }
-    var host =
-      document.querySelector('[id*="mission" i], [data-screen*="mission" i], [data-screen*="space" i]') ||
-      document.body;
-    var panel = document.createElement("section");
-    panel.id = "mcCastPanel";
-    panel.innerHTML =
-      '<div class="mc-cast-head">' +
-        '<span>RESEARCH MONITORING TELECAST ROOM</span>' +
-        '<button type="button" id="mcCastStopBtn">Stop</button>' +
-      '</div>' +
-      '<div class="mc-presets">' +
-        '<button type="button" id="mcPresetIss">ISS Live</button>' +
-        '<button type="button" id="mcPresetHd">ISS HD Earth</button>' +
-      '</div>' +
-      '<div class="mc-stage">' +
-        '<iframe id="mcCastFrame" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
-        '<video id="mcCastVideo" controls playsinline muted style="display:none"></video>' +
-      '</div>' +
-      '<div class="mc-cast-row">' +
-        '<input id="mcCastUrl" type="url" placeholder="Custom HTTPS .m3u8 or .mp4 live URL" />' +
-        '<button type="button" id="mcCastPlayBtn">Cast Feed</button>' +
-        '<button type="button" id="mcCastFullBtn">Fullscreen</button>' +
-      '</div>' +
-      '<div id="mcCastStatus">FEED: CONNECTING LIVE ISS...</div>';
-    host.insertBefore(panel, host.firstChild);
-
-    var vid = document.getElementById("mcCastVideo");
-    vid.addEventListener("error", function () { scheduleReconnect(activeUrl); });
-    vid.addEventListener("ended", function () { scheduleReconnect(activeUrl); });
-
-    document.getElementById("mcPresetIss").addEventListener("click", function () { loadMcFeed(PRESETS.issLive, false); });
-    document.getElementById("mcPresetHd").addEventListener("click", function () { loadMcFeed(PRESETS.issHd, false); });
-      var cBtn = document.getElementById("mcCommentaryBtn");
-      if (cBtn) cBtn.addEventListener("click", function () {
-        if (typeof window.zmlToggleTvCommentary === "function") {
-          window.zmlToggleTvCommentary();
-          setStatus("FEED: COMMENTARY TOGGLED");
-        } else {
-          setStatus("FEED: COMMENTARY MODULE NOT READY");
-        }
-      });
-    document.getElementById("mcCastPlayBtn").addEventListener("click", function () {
-      loadMcFeed(document.getElementById("mcCastUrl").value, false);
-    });
-    document.getElementById("mcCastStopBtn").addEventListener("click", function () { stopMcFeed(true); });
-    document.getElementById("mcCastFullBtn").addEventListener("click", function () {
-      var stage = panel.querySelector(".mc-stage");
-      if (stage && stage.requestFullscreen) stage.requestFullscreen().catch(function () {});
-    });
-
-    loadMcFeed(activeUrl, false);
-  }
-
-  window.missionCastTV = { load: loadMcFeed, stop: stopMcFeed, mount: ensureMcCastPanel };
-  new MutationObserver(ensureMcCastPanel).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-core7-view"],
-  });
-  document.addEventListener("DOMContentLoaded", ensureMcCastPanel);
-})();
+<script src="./core7_api_shield.js"></script>
+<script src="./core7_autosign.js"></script>
+<script id="c7UnregSw">
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+}
+if ("caches" in window) {
+  caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+}
 </script>
-
-
-
-<script id="zormelo-codata2022-constants">
-window.ZML_CODATA_2022 = Object.freeze({
-  c_m_s: 299792458,
-  G_m3_kg_s2: 6.67430e-11,
-  h_J_Hz: 6.62607015e-34,
-  kB_J_K: 1.380649e-23,
-  g_n_m_s2: 9.80665,
-  au_m: 149597870700
+<script id="c7NewBarJs">
+document.getElementById("c7NewBar").addEventListener("click", function (e) {
+  const btn = e.target.closest("button[data-c7-go]");
+  if (!btn) return;
+  const k = btn.dataset.c7Go;
+  const call = (name) => {
+    if (typeof window[name] === "function") { window[name](); return true; }
+    return false;
+  };
+  if (k === "account") return call("showZmlSignInGate") || call("_legacyCompleteZmlSignIn");
+  if (k === "signout") return call("safeZmlSignOut");
+  if (k === "vault") {
+    if (typeof window.openScreen === "function" && window.SCREENS && window.SCREENS.vault) {
+      window.openScreen("vault");
+    }
+    return call("renderVaultPots") || call("renderVaultMatrix");
+  }
+  if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
+  if (k === "momo") return call("topupVaultGHS") || call("paystackTopupVault");
+  if (k === "zums") return call("openZumsOnly") || call("renderZumsStandalone") || call("mountZumsFlagshipCard");
+  if (k === "c1") return call("izraiPulseCore1") || call("renderCoreSpecificInbox");
+  if (k === "poster") return call("publishBizItem") || call("lensPublishToFeed") || (typeof window.openScreen === "function" && window.openScreen("world"));
+  if (typeof window.openScreen === "function") window.openScreen(k);
 });
 </script>
-<script src="space_station_visitor_hall.js?v=8"></script>
-<script src="mission_autonomy_guard.js?v=1"></script>
-<script src="station_unified_sync.js?v=9"></script>
-<script id="c7-mission-direct-route">
-(function () {
-  function openDedicatedMissionRoom(ev) {
-    var el = ev && ev.target && ev.target.closest
-      ? ev.target.closest("button, a, [role='button'], div")
-      : null;
-    if (!el) return;
-    var txt = (el.textContent || "").trim();
-    if (!/(Mission Control Room|Research Monitoring Telecast Room)/i.test(txt) || txt.length > 90) return;
-
-    ev.preventDefault();
-    ev.stopPropagation();
-    if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
-
-    var stage = document.getElementById("missionControlStage");
-    if (!stage) {
-      stage = document.createElement("main");
-      stage.id = "missionControlStage";
-      stage.style.cssText =
-        "display:none;display:none;position:fixed;inset:0;z-index:99990;overflow-y:auto;padding:12px;" +
-        "background:#040b18;color:#e2e8f0;box-sizing:border-box;";
-      stage.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
-          '<button type="button" id="mcBackHomeBtn" style="padding:7px 11px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font:700 12px system-ui,sans-serif;">&#9664; Home</button>' +
-          '<strong style="color:#38bdf8;font:800 13px system-ui,sans-serif;">Research Monitoring Telecast Room</strong>' +
-        "</div>";
-      document.body.appendChild(stage);
-      document.getElementById("mcBackHomeBtn").addEventListener("click", function () {
-        stage.style.display = "none";
-        document.documentElement.setAttribute("data-core7-view", "home");
-      });
-    }
-
-    stage.style.display = "block";
-    document.documentElement.setAttribute("data-core7-view", "missioncontrol");
-
-    if (window.missionCastTV && typeof window.missionCastTV.mount === "function") {
-      window.missionCastTV.mount();
-    }
-    if (window.stationVisitorHall && typeof window.stationVisitorHall.render === "function") {
-      window.stationVisitorHall.render();
-    }
-
-    ["mcCastPanel", "stationTourHall"].forEach(function (id) {
-      var node = document.getElementById(id);
-      if (node && node.parentNode !== stage) {
-        stage.appendChild(node);
-      }
-      if (node) node.style.display = "block";
-    });
-
-    stage.scrollTop = 0;
-  }
-
-  document.addEventListener("click", openDedicatedMissionRoom, false);
-})();
-</script>
-
-<script id="c7-universal-home-fab">
-(function () {
-  function goHome() {
-    var stage = document.getElementById("missionControlStage");
-    if (stage) stage.style.display = "none";
-
-    if (window.missionCastTV && typeof window.missionCastTV.stop === "function") {
-      window.missionCastTV.stop(true);
-    }
-
-    document.documentElement.setAttribute("data-core7-view", "home");
-
-    if (typeof window.goHome === "function") {
-      try { window.goHome(); } catch (_) {}
-    } else if (typeof window.openScreen === "function") {
-      try { window.openScreen("home"); } catch (_) {}
-    }
-
-    window.scrollTo({ top: 0, behavior: "instant" });
-    syncFab();
-  }
-
-  function ensureFab() { var _f = document.getElementById('c7GlobalHomeFab'); if (_f) _f.style.display = 'none'; return null;
-    var btn = document.getElementById("c7GlobalHomeFab");
-    if (btn) return btn;
-    btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "c7GlobalHomeFab";
-    btn.textContent = "◀ Home";
-    btn.style.cssText =
-      "display:none !important;position:fixed;left:12px;bottom:14px;z-index:-1;" +
-      "padding:9px 14px;border-radius:999px;" +
-      "border:1px solid #38bdf8;background:#0c4a6e;color:#f0f9ff;" +
-      "font:800 12px/1 system-ui,sans-serif;" +
-      "box-shadow:0 4px 14px rgba(0,0,0,0.45);";
-    btn.addEventListener("click", goHome);
-    document.body.appendChild(btn);
-    return btn;
-  }
-
-  function syncFab() {
-    var btn = ensureFab();
-    var view = (document.documentElement.getAttribute("data-core7-view") || "home").trim().toLowerCase();
-    var stage = document.getElementById("missionControlStage");
-    var stageOpen = Boolean(stage && stage.style.display !== "none");
-    var onHome = !stageOpen && (view === "" || view === "home") && window.scrollY < 260;
-    btn.style.display = onHome ? "none" : "inline-flex";
-  }
-
-  new MutationObserver(syncFab).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-core7-view"]
-  });
-  window.addEventListener("scroll", syncFab, { passive: true });
-  document.addEventListener("DOMContentLoaded", syncFab);
-  setInterval(syncFab, 800);
-})();
-</script>
-
-<script src="stream_reach_selector.js?v=3"></script>
-<script src="physics_integrity_gate.js?v=2"></script>
-<script src="pulse_realtime_push.js?v=9"></script>
-<script src="core7_system_bridge.js?v=1"></script>
-<script src="core7_app_install.js?v=3"></script>
-<script id="c7-tvradio-isolated">
-(function () {
-  function openTvRadioOnly() { window.C7_TV_ENGINE=window.C7_TV_ENGINE||Object.freeze({K:10,kernel:7*(6.85+3.15),Z_uc:0.497}); document.documentElement.setAttribute("data-core7-view", "tvradio");
-    if (window.SCREENS && window.SCREENS.tvradio) {
-      var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
-      if (host) {
-        if (typeof window.SCREENS.tvradio.html === "string" && window.SCREENS.tvradio.html.trim()) {
-          /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
-        }
-        host.style.display = "block";
-        host.style.visibility = "visible";
-        host.style.opacity = "1";
-      }
-    }
-    document
-      .querySelectorAll('[id*="tvradio" i]:not(script):not(style):not(script):not(style), [data-screen="tvradio"], [id*="tvStage" i]')
-      .forEach(function (el) {
-        el.style.display = "block";
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-      });
-  }
-
-  })();
-</script>
-
-<script id="c7-pulse-isolated">
-(function () {
-  function openPulseOnly() {
-  document.documentElement.setAttribute("data-core7-view", "pulse");
-  var hs = document.getElementById("homeScreen");
-  if (hs) hs.style.display = "none";
-  var host = document.getElementById("activeScreen");
-  if (host) {
-    host.style.display = "block";
-    host.style.visibility = "visible";
-    host.style.opacity = "1";
-  }
-  if (window.izraiPulseCore1 && typeof window.izraiPulseCore1.init === "function" && host) {
-    try { window.izraiPulseCore1.init(host); } catch (e) {}
-  }
-})();
-</script>
-
-<script id="c7-studio-isolated">
-(function () {
-  function openStudioOnly() {
-    document.documentElement.setAttribute("data-core7-view", "studio");
-    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
-    if (host) {
-      if (
-        window.SCREENS &&
-        window.SCREENS.studio &&
-        typeof window.SCREENS.studio.html === "string" &&
-        window.SCREENS.studio.html.trim()
-      ) {
-        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
-      }
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
-    }
-    document
-      .querySelectorAll('[id*="studio" i], [data-screen*="studio" i]')
-      .forEach(function (el) {
-        if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-        el.style.display = "block";
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-      });
-    try {
-      if (typeof window.renderStudioConsole === "function") {
-        window.renderStudioConsole();
-      } else if (
-        (!window.SCREENS || !window.SCREENS.studio) &&
-        typeof window.renderTubeConsole === "function"
-      ) {
-        window.renderTubeConsole();
-      }
-    } catch (err) {
-      if (host) {
-        host.innerHTML =
-          '<div style="padding:14px;color:#fca5a5;">Studio error: ' +
-          String((err && err.message) || err) +
-          "</div>";
-      }
-    }
-  }
-
-  document.addEventListener("click", function (ev) {
-    var tile = ev.target && ev.target.closest
-      ? ev.target.closest('[onclick*="studio" i], [data-screen*="studio" i], [id*="studioTile" i]')
-      : null;
-    if (!tile) {
-      var btn = ev.target && ev.target.closest ? ev.target.closest("button, [onclick], div") : null;
-      if (btn && /Z_M\s*Studio/i.test(btn.textContent || "") && (btn.textContent || "").length < 60) {
-        tile = btn;
-      }
-    }
-    if (!tile) return;
-    setTimeout(openStudioOnly, 0);
-  });
-})();
-</script>
-
-<script id="c7-streamtalk-isolated">
-(function () {
-  function openStreamTalkOnly() {
-    document.documentElement.setAttribute("data-core7-view", "streamtalk");
-    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
-    if (host) {
-      if (
-        window.SCREENS &&
-        window.SCREENS.streamtalk &&
-        typeof window.SCREENS.streamtalk.html === "string" &&
-        window.SCREENS.streamtalk.html.trim()
-      ) {
-        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
-      }
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
-    }
-    document
-      .querySelectorAll('[id*="streamtalk" i], [data-screen*="streamtalk" i]')
-      .forEach(function (el) {
-        if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-        el.style.display = "block";
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-      });
-    try {
-      if (typeof window.renderStreamTalk === "function") {
-        window.renderStreamTalk();
-      }
-    } catch (err) {
-      if (host) {
-        host.innerHTML =
-          '<div style="padding:14px;color:#fca5a5;">StreamTalk error: ' +
-          String((err && err.message) || err) +
-          "</div>";
-      }
-    }
-  }
-
-  document.addEventListener("click", function (ev) {
-    var tile = ev.target && ev.target.closest
-      ? ev.target.closest('[onclick*="streamtalk" i], [data-screen*="streamtalk" i]')
-      : null;
-    if (!tile) {
-      var btn = ev.target && ev.target.closest ? ev.target.closest("button, [onclick], div") : null;
-      if (btn && /StreamTalk/i.test(btn.textContent || "") && (btn.textContent || "").length < 60) {
-        tile = btn;
-      }
-    }
-    if (!tile) return;
-    setTimeout(openStreamTalkOnly, 0);
-  });
-})();
-</script>
-
-<script id="c7-direct-isolated">
-(function () {
-  function openDirectOnly() {
-    document.documentElement.setAttribute("data-core7-view", "direct");
-    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
-    if (host) {
-      if (
-        window.SCREENS &&
-        window.SCREENS.direct &&
-        typeof window.SCREENS.direct.html === "string" &&
-        window.SCREENS.direct.html.trim()
-      ) {
-        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
-      }
-      var node = host;
-      while (node && node !== document.body) {
-        node.style.display = "block";
-        node.style.visibility = "visible";
-        node.style.opacity = "1";
-        node = node.parentElement;
-      }
-    }
-    try {
-      if (typeof window.renderDirect === "function") {
-        window.renderDirect();
-      }
-    } catch (err) {
-      if (host) {
-        host.innerHTML =
-          '<div style="padding:14px;color:#fca5a5;">Direct error: ' +
-          String((err && err.message) || err) +
-          "</div>";
-      }
-    }
-  }
-
-  document.addEventListener("click", function (ev) {
-    var tile = ev.target && ev.target.closest
-      ? ev.target.closest('[onclick*="direct" i], [data-screen*="direct" i]')
-      : null;
-    if (!tile) return;
-    setTimeout(openDirectOnly, 0);
-  });
-})();
-</script>
-
-<script id="c7-controlstation-isolated">
-(function () {
-  function openControlStationOnly(keyHint) {
-    var key = keyHint || "controlstation";
-    document.documentElement.setAttribute("data-core7-view", key);
-    var hs = document.getElementById("homeScreen");
-    if (hs) hs.style.display = "none";
-    var host = document.getElementById("activeScreen");
-    if (host) {
-      var entry =
-        window.SCREENS &&
-        (window.SCREENS[key] ||
-          window.SCREENS.controlstation ||
-          window.SCREENS.control_station ||
-          window.SCREENS.control ||
-          window.SCREENS.missionControl);
-      if (entry && typeof entry.html === "string" && entry.html.trim()) {
-        host.innerHTML = entry.html;
-      }
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
-    }
-    document
-      .querySelectorAll('[id*="controlStation" i], [id*="control_station" i], [id*="missionControl" i], [data-screen*="control" i]')
-      .forEach(function (el) {
-        if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-        el.style.display = "block";
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-      });
-    try {
-      if (typeof window.renderControlStation === "function") {
-        window.renderControlStation();
-      } else if (typeof window.openMissionControl === "function") {
-        window.openMissionControl();
-      }
-    } catch (err) {
-      if (host) {
-        host.innerHTML =
-          '<div style="padding:14px;color:#fca5a5;">Control Station error: ' +
-          String((err && err.message) || err) +
-          "</div>";
-      }
-    }
-  }
-
-  document.addEventListener("click", function (ev) {
-    var tile = ev.target && ev.target.closest
-      ? ev.target.closest('[onclick*="control" i], [onclick*="mission" i], [data-screen*="control" i]')
-      : null;
-    if (!tile) {
-      var btn = ev.target && ev.target.closest ? ev.target.closest("button, [onclick], div") : null;
-      if (btn && /Control\s*Station/i.test(btn.textContent || "") && (btn.textContent || "").length < 60) {
-        tile = btn;
-      }
-    }
-    if (!tile) return;
-    var oc = tile.getAttribute("onclick") || "";
-    var m = oc.match(/openScreen\(['"]([^'"]+)['"]\)/i);
-    setTimeout(function () {
-      openControlStationOnly(m ? m[1] : "");
-    }, 0);
-  });
-})();
-</script>
-
-<script id="c7-zums-isolated">
-(function () {
-  function openZumsOnly() {
-    document.documentElement.setAttribute("data-core7-view", "zums");
-    var hs = document.getElementById("homeScreen");
-    if (hs) hs.style.display = "none";
-    var host = document.getElementById("activeScreen");
-    if (host) {
-      var entry = window.SCREENS && (window.SCREENS.zums || window.SCREENS.zuns);
-      if (entry && typeof entry.html === "string" && entry.html.trim()) {
-        host.innerHTML = entry.html;
-      }
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      host.style.opacity = "1";
-    }
-    try {
-      if (typeof window.renderZumsStandalone === "function") {
-        window.renderZumsStandalone();
-      }
-    } catch (err) {
-      if (host) {
-        host.innerHTML =
-          '`;
-
-    try {
-      const searchUrl = 'https://wikipedia.org' + encodeURIComponent(topic) + '&srlimit=' + K_CONSTANT + '&format=json&origin=*';
-      const res = await fetch(searchUrl);
-      if (res.ok) {
-        const data = await res.json();
-        const hits = (data.query && data.query.search) || [];
-        if (hits.length > 0) {
-          out.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:10px;font-weight:700;color:#10b981;">✔ ZAi UNIVERSAL • ${hits.length} VERIFIED NODES (K=${K_CONSTANT})</span>
-              ${domainObj && domainObj.linkCore ? `<button type="button" id="zaiJumpCoreBtn" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;">Open ${domainObj.linkCore.toUpperCase()} ↗</button>` : ''}
-            </div>
-            ${hits.map(h => {
-              const snippet = h.snippet.replace(/<[^>]+>/g, '');
-              const wikiHref = 'https://wikipedia.org' + encodeURIComponent(h.title.replace(/ /g, '_'));
-              return `
-                <div style="border-bottom:1px solid #1e293b;padding-bottom:6px;margin-bottom:6px;">
-                  <div style="font-size:11.5px;font-weight:700;color:#f8fafc;">${h.title}</div>
-                  <div style="font-size:10.5px;color:#cbd5e1;line-height:1.4;margin:2px 0;">${snippet}...</div>
-                  <a href="${wikiHref}" target="_blank" rel="noopener noreferrer" style="font-size:10px;color:#38bdf8;text-decoration:none;font-weight:700;">📖 Read Full Entry ↗</a>
-                </div>
-              `;
-            }).join('')}
-          `;
-          const jumpBtn = document.getElementById('zaiJumpCoreBtn');
-          if (jumpBtn && domainObj && domainObj.linkCore) {
-            jumpBtn.onclick = () => {
-              const modal = document.getElementById('zaiUniversalModal');
-              if (modal) modal.style.display = 'none';
-              if (typeof window.openScreen === 'function') window.openScreen(domainObj.linkCore);
-            };
-          }
-          return;
-        }
-      }
-    } catch (e) {}
-
-    out.innerHTML = `
-      <div style="font-size:11px;color:#fbbf24;font-weight:700;">⚡ OFFLINE UNIVERSAL NODE (${domainObj ? domainObj.label : topic})</div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">${domainObj ? domainObj.desc : 'Connect to mobile data or Wi-Fi to stream live global entries across all 24 ZAi Universal pillars.'}</div>
-    `;
-  }
-
-  function openZaiUniversalModal() {
-    let modal = document.getElementById('zaiUniversalModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'zaiUniversalModal';
-      modal.style.cssText = 'position:fixed;inset:0;background:rgba(4,9,20,0.97);z-index:99999;overflow-y:auto;padding:8px;font-family:system-ui,sans-serif;color:#f8fafc;';
-      document.body.appendChild(modal);
-    }
-
-    modal.innerHTML = `
-      <div style="max-width:560px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:10px;">
-          <div>
-            <div style="font-size:17px;font-weight:800;color:#38bdf8;">🌐 ZAi UNIVERSAL</div>
-            <div style="font-size:10.5px;color:#94a3b8;">For Everything, For Everyone, For Everywhere · K=${K_CONSTANT}</div>
-          </div>
-          <button type="button" id="closeZaiModalBtn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;">◀ Back</button>
-        </div>
-
-        <div style="display:flex;gap:6px;margin-bottom:10px;">
-          <input id="zaiUniversalSearchInput" placeholder="Ask ZAi Universal anything (Science, Health, History, Money)..." style="flex:1;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:12px;" />
-          <button type="button" id="zaiUniversalGoBtn" style="background:#10b981;color:#042f2e;border:none;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:700;">Explore</button>
-        </div>
-
-        <div style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:6px;">24 UNIVERSAL ECOSYSTEM PILLARS (TAP ANY DOMAIN):</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;max-height:28vh;-webkit-overflow-scrolling:touch;overflow-y:auto;padding-right:2px;">
-          ${ZAI_DOMAINS.map(d => `
-            <button type="button" class="zai-domain-btn" data-id="${d.id}" style="background:${d.id === activeDomain.id ? '#0284c7' : '#1e293b'};color:${d.id === activeDomain.id ? '#fff' : '#e2e8f0'};border:1px solid #334155;border-radius:8px;padding:7px 5px;font-size:10.5px;font-weight:700;text-align:left;">${d.label}</button>
-          `).join('')}
-        </div>
-
-        <div id="zaiUniversalResultBox" style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;max-height:28vh;-webkit-overflow-scrolling:touch;overflow-y:auto;"></div>
-      </div>
-    `;
-
-    modal.style.display = 'block';
-    document.getElementById('closeZaiModalBtn').onclick = () => { modal.style.display = 'none'; };
-
-    modal.querySelectorAll('.zai-domain-btn').forEach(btn => {
-      btn.onclick = () => {
-        const found = ZAI_DOMAINS.find(d => d.id === btn.getAttribute('data-id'));
-        if (!found) return;
-        activeDomain = found;
-        modal.querySelectorAll('.zai-domain-btn').forEach(b => {
-          const sel = b.getAttribute('data-id') === activeDomain.id;
-          b.style.background = sel ? '#0284c7' : '#1e293b';
-          b.style.color = sel ? '#fff' : '#e2e8f0';
-        });
-        queryZaiUniversal(found.query, found);
-      };
-    });
-
-    const runCustom = () => {
-      const val = document.getElementById('zaiUniversalSearchInput').value.trim();
-      if (val) queryZaiUniversal(val, null);
-    };
-    document.getElementById('zaiUniversalGoBtn').onclick = runCustom;
-    document.getElementById('zaiUniversalSearchInput').onkeydown = (e) => { if (e.key === 'Enter') runCustom(); };
-
-    queryZaiUniversal(activeDomain.query, activeDomain);
-  }
-
-  function injectZaiCard() {
-    if (document.getElementById('zormeloZaiCard')) return;
-    const searchEl = Array.from(document.querySelectorAll('*')).find(
-      el => el.children.length === 0 && el.textContent.trim() === 'ZorMeLo Search'
-    );
-    const searchCard = searchEl ? searchEl.closest('div[onclick], button, a, div[style*="border"]') : null;
-    if (searchCard && searchCard.parentElement) {
-      const card = document.createElement('div');
-      card.id = 'zormeloZaiCard';
-      card.style.cssText = searchCard.style.cssText + ';margin-top:10px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:linear-gradient(135deg,#0f172a,#1e3a8a);border:1px solid #38bdf8;border-radius:14px;';
-      card.innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:24px;">🌐</span>
-          <div>
-            <div style="font-weight:800;font-size:15px;color:#f8fafc;">ZAi UNIVERSAL</div>
-            <div style="font-size:12px;color:#bae6fd;">For Everything, For Everyone, For Everywhere · 24 Pillars</div>
-          </div>
-        </div>
-      `;
-      card.onclick = openZaiUniversalModal;
-      searchCard.parentElement.appendChild(card);
-    }
-  }
-
-  window.openZaiUniversal = openZaiUniversalModal;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectZaiCard);
-  } else {
-    injectZaiCard();
-  }
-})();
-
-</script>
-<script id="c7-home-tile-router">
-(function () {
-  var ROUTES = [
-    { re: /^ZorMeLo\s+Pulse$/i, fns: ["openPulseOnly", "openPulse", "pulseStartSession"], ids: ["pulseScreen", "pulseModal"] },
-    { re: /^ZorMeLo\s+World$/i, fns: ["openSearchOnly", "openWorldOnly", "openWorld"], ids: ["searchRes", "worldScreen"] },
-    { re: /^ZorMeLo\s+Lens$/i, fns: ["openLensOnly", "openLens", "lensStartCam"], ids: ["lensScreen", "lensModal"] },
-    { re: /^ZorMeLo\s+StreamTalk$/i, fns: ["openTalkOnly", "openStreamTalk"], screenKey: "talk", ids: ["talkScreen", "streamTalkScreen"] },
-    { re: /^ZorMeLo\s+Direct$/i, fns: ["openDirectOnly", "openFriendsChat", "openDirect"], ids: ["directScreen", "friendsChatScreen"] },
-    { re: /^ZorMeLo\s+Z_M\s+Studio$/i, fns: ["openStudioOnly", "openZmStudio"], ids: ["studioScreen"] },
-    { re: /^ZorMeLo\s*Softwords$/i, fns: ["openSoftwordsOnly", "openSoftwords", "openZorMeLoSoftwords", "renderSoftwords", "u10SendToSoftwords", "renderSoftwordsConsole"], ids: ["softwordsScreen", "zormeloSoftwordsScreen"] },
-    { re: /^(?:Tele\s+Reader|Telenographer)$/i, fns: ["openTeleReaderOnly", "openTeleReader", "openTelenographer"], ids: ["teleReaderScreen", "telenographerScreen"] },
-    { re: /^ZorMeLo\s+Tube$/i, fns: ["openTubeOnly", "openTube"], ids: ["tubeScreen"] },
-    { re: /^ZorMeLo\s+TV$/i, fns: ["openTvRadioOnly", "openTvOnly"], ids: ["activeScreen", "tvScreen"] },
-    { re: /^Mission\s+Control\s+Room$/i, fns: ["openDedicatedMissionRoom", "openMissionControl"], ids: ["missionControlScreen"] }
-  ];
-
-  function triggerRoute(route, ev) {
-    if (route.screenKey && typeof window.openScreen === "function") { window.openScreen(route.screenKey); return true; }
-    for (var i = 0; i < route.fns.length; i++) {
-      var fn = window[route.fns[i]];
-      if (typeof fn === "function") {
-        fn(ev);
-        return true;
-      }
-    }
-    for (var j = 0; j < route.ids.length; j++) {
-      var el = document.getElementById(route.ids[j]);
-      if (el) {
-        el.style.display = "block";
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-        if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return true;
-      }
-    }
-    return false;
-  }
-
-  document.addEventListener("click", function (ev) {
-    var node = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button'], div") : null;
-    if (!node) return;
-    var label = (node.textContent || "").replace(/\s+/g, " ").trim();
-    if (!label || label.length > 28) return;
-    for (var i = 0; i < ROUTES.length; i++) {
-      if (ROUTES[i].re.test(label)) {
-        triggerRoute(ROUTES[i], ev);
-        break;
-      }
-    }
-  }, false);
-})();
-</script>
-<script id="c7-stage-glass-js">
-(function () {
-  function skinForYouStage() {
-    var btns = Array.prototype.slice.call(document.querySelectorAll("button"));
-    var forYou = btns.find(function (b) { return /For\s+You/i.test((b.textContent || "").trim()); });
-    var trending = btns.find(function (b) { return /Trending/i.test((b.textContent || "").trim()); });
-    if (!forYou) return;
-    forYou.classList.add("c7-glass-pill", "c7-glass-active");
-    if (trending) trending.classList.add("c7-glass-pill");
-    var stage = forYou.closest("section, [id*='talk' i], [id*='stage' i]") || (forYou.parentElement && forYou.parentElement.parentElement);
-    if (!stage || stage === document.body) return;
-    stage.classList.add("c7-glass-stage");
-    Array.prototype.slice.call(stage.querySelectorAll("button")).forEach(function (b) {
-      if (b === forYou || b === trending) return;
-      var txt = (b.textContent || "").replace(/\s+/g, " ").trim();
-      if (/^(Voice|Back|Share|Lake|720p|File|Cam|\d+)$/i.test(txt)) {
-        b.classList.add("c7-glass-rail-btn");
-      } else if (/Tip|PPV/i.test(txt)) {
-        b.classList.add("c7-glass-pill");
-        if (/Tip/i.test(txt)) b.classList.add("c7-glass-active");
-      }
-    });
-    Array.prototype.slice.call(stage.querySelectorAll("video")).forEach(function (v) {
-      v.classList.add("c7-glass-video-cover");
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", skinForYouStage);
-  } else {
-    skinForYouStage();
-  }
-  setTimeout(skinForYouStage, 450);
-  document.addEventListener("click", function () { setTimeout(skinForYouStage, 120); }, false);
-})();
-</script>
-
-<script id="izrai-telenographer-paystack">
-  window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
-
-  window.payWithPaystackTelenographer = function (opts = {}) {
-    if (typeof PaystackPop === "undefined") {
-      alert("Paystack script did not load. Check your connection.");
-      return;
-    }
-    const amountGhs = Number(opts.amountGhs || 50);
-    const handler = PaystackPop.setup({
-      key: window.PAYSTACK_PUBLIC_KEY,
-      email: opts.email || "customer@izrai.app",
-      amount: Math.round(amountGhs * 100),
-      currency: "GHS",
-      ref: "TEL-" + Date.now(),
-      metadata: {
-        custom_fields: [
-          { display_name: "Screen", variable_name: "screen", value: "telenographer" }
-        ]
-      },
-      callback: function (response) {
-        if (typeof opts.onSuccess === "function") {
-          opts.onSuccess(response);
-        } else {
-          alert("Payment complete. Ref: " + response.reference);
-        }
-      },
-      onClose: function () {
-        if (typeof opts.onClose === "function") opts.onClose();
-      }
-    });
-    handler.openIframe();
-  };
-
-  (function attachTelenographerPayButton() {
-    const mount = () => {
-      const hash = (location.hash || "").toLowerCase();
-      const target =
-        document.querySelector('[data-screen="telenographer"]') ||
-        document.getElementById("telenographer") ||
-        (hash.includes("telenographer") ? document.body : null);
-      if (!target || document.getElementById("telenographer-pay-btn")) return;
-
-      const btn = document.createElement("button");
-      btn.id = "telenographer-pay-btn";
-      btn.type = "button";
-      btn.textContent = "Pay with Paystack (GHS 50)";
-      btn.style.cssText =
-        "margin:12px 0;padding:12px 18px;border:0;border-radius:10px;" +
-        "background:#0ba4db;color:#fff;font-weight:600;cursor:pointer;";
-      btn.addEventListener("click", () => {
-        window.payWithPaystackTelenographer({ amountGhs: 50 });
-      });
-      target.appendChild(btn);
-    };
-    window.addEventListener("hashchange", mount);
-    window.addEventListener("DOMContentLoaded", mount);
-    mount();
-  })();
-</script>
-
-
-<script id="izrai-telenographer-runtime">
-  (function () {
-    const STORE_KEY = "izrai_telenographer_dispatches_v1";
-
-    function loadDispatches() {
-      try {
-        return JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveDispatches(items) {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(items));
-      } catch (_) {}
-    }
-
-    function renderList(container, readOnly) {
-      const items = loadDispatches();
-      container.innerHTML = "";
-      if (!items.length) {
-        const empty = document.createElement("p");
-        empty.textContent = readOnly
-          ? "No dispatches in Tele Reader yet."
-          : "No dispatches yet. Send your first note below.";
-        empty.style.cssText = "opacity:0.75;font-size:14px;margin:8px 0;";
-        container.appendChild(empty);
-        return;
-      }
-      items.forEach((item) => {
-        const card = document.createElement("div");
-        card.style.cssText =
-          "padding:10px 12px;margin:8px 0;border-radius:10px;" +
-          "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);";
-        const meta = document.createElement("div");
-        meta.textContent = item.time + " • " + (item.channel || "Telenographer");
-        meta.style.cssText = "font-size:11px;opacity:0.7;margin-bottom:4px;";
-        const body = document.createElement("div");
-        body.textContent = item.text;
-        body.style.cssText = "font-size:14px;white-space:pre-wrap;";
-        card.appendChild(meta);
-        card.appendChild(body);
-        container.appendChild(card);
-      });
-    }
-
-    function openPanel(opts) {
-      const readOnly = Boolean(opts && opts.readOnly);
-      const existing = document.getElementById("telenographer");
-      if (existing) existing.remove();
-
-      const panel = document.createElement("section");
-      panel.id = "telenographer";
-      panel.setAttribute("data-screen", "telenographer");
-      panel.style.cssText =
-        "position:fixed;inset:0;z-index:9998;overflow:auto;padding:20px;" +
-        "background:#0b1220;color:#f1f5f9;font-family:system-ui,sans-serif;";
-
-      const header = document.createElement("div");
-      header.style.cssText =
-        "display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;";
-      const title = document.createElement("h2");
-      title.textContent = readOnly ? "Tele Reader" : "Telenographer";
-      title.style.cssText = "margin:0;font-size:20px;";
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.textContent = "Close";
-      closeBtn.style.cssText =
-        "padding:8px 14px;border:0;border-radius:8px;background:#334155;color:#fff;cursor:pointer;";
-      closeBtn.onclick = () => panel.remove();
-      header.appendChild(title);
-      header.appendChild(closeBtn);
-      panel.appendChild(header);
-
-      const listEl = document.createElement("div");
-
-      if (!readOnly) {
-        const input = document.createElement("textarea");
-        input.rows = 4;
-        input.placeholder = "Write a dispatch...";
-        input.style.cssText =
-          "width:100%;box-sizing:border-box;padding:12px;border-radius:10px;" +
-          "border:1px solid #334155;background:#0f172a;color:#f8fafc;margin-bottom:10px;";
-        panel.appendChild(input);
-
-        const actions = document.createElement("div");
-        actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;";
-
-        const sendBtn = document.createElement("button");
-        sendBtn.type = "button";
-        sendBtn.textContent = "Save Dispatch";
-        sendBtn.style.cssText =
-          "padding:10px 16px;border:0;border-radius:10px;background:#22c55e;color:#052e16;font-weight:600;cursor:pointer;";
-        sendBtn.onclick = () => {
-          const text = input.value.trim();
-          if (!text) return;
-          const items = loadDispatches();
-          items.unshift({
-            text,
-            channel: "Telenographer",
-            time: new Date().toLocaleString()
-          });
-          saveDispatches(items);
-          input.value = "";
-          renderList(listEl, false);
-        };
-
-        const exportBtn = document.createElement("button");
-        exportBtn.type = "button";
-        exportBtn.textContent = "Export JSON";
-        exportBtn.style.cssText =
-          "padding:10px 16px;border:0;border-radius:10px;background:#1e293b;color:#e2e8f0;cursor:pointer;";
-        exportBtn.onclick = () => {
-          const blob = new Blob([JSON.stringify(loadDispatches(), null, 2)], {
-            type: "application/json"
-          });
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "telenographer-dispatches.json";
-          a.click();
-          URL.revokeObjectURL(a.href);
-        };
-
-        const payBtn = document.createElement("button");
-        payBtn.id = "telenographer-pay-btn";
-        payBtn.type = "button";
-        payBtn.textContent = "Pay with Paystack (GHS 50)";
-        payBtn.style.cssText =
-          "padding:10px 16px;border:0;border-radius:10px;background:#0ba4db;color:#fff;font-weight:600;cursor:pointer;";
-        payBtn.onclick = () => {
-          if (typeof window.payWithPaystackTelenographer === "function") {
-            window.payWithPaystackTelenographer({ amountGhs: 50 });
-          }
-        };
-
-        actions.appendChild(sendBtn);
-        actions.appendChild(exportBtn);
-        actions.appendChild(payBtn);
-        panel.appendChild(actions);
-      }
-
-      renderList(listEl, readOnly);
-      panel.appendChild(listEl);
-      document.body.appendChild(panel);
-      return true;
-    }
-
-    window.openTelenographer = function () {
-      return openPanel({ readOnly: false });
-    };
-    window.openTeleReader = function () {
-      return openPanel({ readOnly: true });
-    };
-    window.openTeleReaderOnly = function () {
-      return openPanel({ readOnly: true });
-    };
-  })();
-</script>
-
 </body></html>
-

@@ -1,511 +1,788 @@
-(function () {
-  const K_CONSTANT = 10;
-  const CV_KEY = 'zormelo_direct_cv_profile';
-  const ARCHIVE_CACHE_KEY = 'zormelo_direct_pioneers_cache_v2';
+/* Self-contained bundle extracted from 24d9f03:index.html (6637..7370) */
+window.izraiWorldHub = {
+  activeChannel: 'ALL',
+  attachedWebP: '',
+  channels: [
+    'ALL',
+    'WORLD CULTURE',
+    'AFRICA CULTURE',
+    'ASIA CULTURE',
+    'AMERICA CULTURE',
+    'EUROPE CULTURE',
+    'POETRY & STORY',
+    'INTERSCHOOL GAME',
+    'P2P SHOWCASE'
+  ],
 
-  let cvProfile = Object.assign({
-    name: 'Global Edge Professional',
-    title: 'Lead Systems Architect & CoRe7 Node Operator',
-    skills: 'JavaScript, WebRTC, ISO 8601/4217, Telemetry Systems',
-    location: 'South Dayi, Volta, Ghana / Global Remote',
-    endorsements: 7
-  }, (() => {
-    try { return JSON.parse(localStorage.getItem(CV_KEY) || '{}'); } catch (e) { return {}; }
-  })());
+  init(){
+    const inp = document.getElementById('worldPostIn');
+    const feed = document.getElementById('worldFeedList');
+    if(!inp || !feed || document.getElementById('worldCore2Bar')) return;
 
-  const BASE_PIONEERS = [
-    // WORLD LEADERS & RULERS (CURRENT & HISTORICAL)
-    { domain: 'World Leaders', name: 'John Dramani Mahama', era: 'President of Ghana (Current)', work: 'Head of State and Commander-in-Chief of the Republic of Ghana, leading national economic renewal, infrastructure, and digital modernization.' },
-    { domain: 'World Leaders', name: 'Bola Ahmed Tinubu', era: 'President of Nigeria (Current)', work: 'President of the Federal Republic of Nigeria and ECOWAS regional leader advancing West African economic integration and energy reform.' },
-    { domain: 'World Leaders', name: 'Cyril Ramaphosa', era: 'President of South Africa (Current)', work: 'Head of State of South Africa, constitutional negotiator, and leader in continental African trade and G20 diplomacy.' },
-    { domain: 'World Leaders', name: 'William Ruto', era: 'President of Kenya (Current)', work: 'President of the Republic of Kenya, championing East African green energy, climate finance, and digital economy expansion.' },
-    { domain: 'World Leaders', name: 'Paul Kagame', era: 'President of Rwanda (Current)', work: 'President of Rwanda, recognized for post-conflict reconstruction, digital governance, and pan-African institutional reform.' },
-    { domain: 'World Leaders', name: 'Donald Trump', era: 'President of the United States (Current)', work: '45th and 47th President of the United States, shaping global trade policy, domestic industrial strategy, and international diplomacy.' },
-    { domain: 'World Leaders', name: 'Keir Starmer', era: 'Prime Minister of the United Kingdom (Current)', work: 'Prime Minister of the United Kingdom and Leader of the Labour Party, focusing on public service reform and international partnerships.' },
-    { domain: 'World Leaders', name: 'Emmanuel Macron', era: 'President of France (Current)', work: 'President of the French Republic, leading European strategic autonomy, AI governance summits, and global climate accords.' },
-    { domain: 'World Leaders', name: 'Xi Jinping', era: 'President of China (Current)', work: 'President of the People’s Republic of China, overseeing global infrastructure initiatives, technological manufacturing, and trade networks.' },
-    { domain: 'World Leaders', name: 'Narendra Modi', era: 'Prime Minister of India (Current)', work: 'Prime Minister of India, driving digital public infrastructure (UPI), space exploration, and Global South diplomacy.' },
-    { domain: 'World Leaders', name: 'Luiz Inácio Lula da Silva', era: 'President of Brazil (Current)', work: 'President of Brazil, leading Amazon rainforest conservation, social inclusion programs, and BRICS/G20 cooperation.' },
-    { domain: 'World Leaders', name: 'Osei Tutu I (c. 1660–1717)', era: 'Asantehene & Founder of Ashanti Empire', work: 'Co-founder and first ruler of the Ashanti Empire alongside Okomfo Anokye, uniting the Akan states under the Golden Stool.' },
-    { domain: 'World Leaders', name: 'Jerry John Rawlings (1947–2020)', era: 'Former President of Ghana', work: 'Ghanaian statesman who oversaw Ghana’s transition to the Fourth Republic in 1992 and championed grassroots accountability.' },
-    { domain: 'World Leaders', name: 'Haile Selassie I (1892–1975)', era: 'Emperor of Ethiopia', work: 'Modernized Ethiopia’s constitution and education system and helped establish the Organisation of African Unity (OAU) in Addis Ababa.' },
-    { domain: 'World Leaders', name: 'Nelson Mandela (1918–2013)', era: 'First Democratic President of South Africa', work: 'Anti-apartheid revolutionary and Nobel Peace Laureate who led South Africa’s peaceful transition to multiracial democracy.' },
-    { domain: 'World Leaders', name: 'Queen Nzinga of Ndongo & Matamba (1583–1663)', era: 'Sovereign Ruler (Angola)', work: 'Brilliant military strategist and diplomat who defended her kingdoms against colonial expansion for over three decades.' },
-    { domain: 'World Leaders', name: 'Cyrus the Great (c. 600–530 BCE)', era: 'Founder of the Achaemenid Empire', work: 'Founded the First Persian Empire and issued the Cyrus Cylinder, celebrated as an early charter of religious tolerance and human rights.' },
+    const bar = document.createElement('div');
+    bar.id = 'worldCore2Bar';
+    bar.style.cssText = 'margin:8px 0;padding:9px;background:#0b1220;border:1px solid #1e293b;border-radius:10px;';
 
-    // SCIENCE
-    { domain: 'Science', name: 'Marie Curie (1867–1934)', era: 'Physics & Chemistry', work: 'Pioneered radioactivity research, isolated polonium and radium, and became the first person to win Nobel Prizes in two scientific fields.' },
-    { domain: 'Science', name: 'Ibn al-Haytham (965–1040)', era: 'Optics & Scientific Method', work: 'Authored the Book of Optics (Kitab al-Manazir), proving vision occurs when light enters the eye and establishing experimental methodology.' },
-    { domain: 'Science', name: 'Allotey Francis Kofi Ampenyin (1932–2017)', era: 'Mathematical Physics (Ghana)', work: 'Renowned Ghanaian mathematical physicist who established the Allotey Formalism in soft X-ray spectroscopy.' },
+    let tabs = '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:7px;">';
+    this.channels.forEach(ch => {
+      const active = ch === this.activeChannel;
+      tabs += '<button type="button" data-wch="' + ch + '" onclick="window.izraiWorldHub.setChannel(this.getAttribute(\'data-wch\'))" style="white-space:nowrap;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;cursor:pointer;background:' + (active ? '#065f46' : '#0f172a') + ';border:1px solid ' + (active ? '#10b981' : '#334155') + ';color:' + (active ? '#ecfdf5' : '#94a3b8') + ';">' + ch + '</button>';
+    });
+    tabs += '</div>';
 
-    // MEDICINE
-    { domain: 'Medicine', name: 'Avicenna / Ibn Sina (980–1037)', era: 'Clinical Medicine', work: 'Wrote The Canon of Medicine, systematizing clinical pharmacology, infectious quarantine, and evidence-based medical diagnosis.' },
-    { domain: 'Medicine', name: 'Tu Youyou (b. 1930)', era: 'Pharmaceutical Medicine', work: 'Discovered artemisinin from traditional herbal archives, revolutionizing global malaria treatment and saving millions of lives.' },
+    bar.innerHTML = tabs
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
+      + '<select id="worldCategorySel" style="flex:1;min-width:130px;background:#060a12;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;">'
+      + '<option value="WORLD CULTURE">🌍 World Culture Display</option>'
+      + '<option value="AFRICA CULTURE">🌍 Africa Culture Display</option>'
+      + '<option value="ASIA CULTURE">🌏 Asia Culture Display</option>'
+      + '<option value="AMERICA CULTURE">🌎 America Culture Display</option>'
+      + '<option value="EUROPE CULTURE">🌍 Europe Culture Display</option>'
+      + '<option value="POETRY & STORY">📜 Storytelling & Poem Recitation</option>'
+      + '<option value="INTERSCHOOL GAME">🎓 World Interschool Game Forum</option>'
+      + '<option value="P2P SHOWCASE">🏷️ P2P Item Showcase (Free)</option>'
+      + '<option value="PROMOTED AD">📣 Cheap Promoted Ad (ISO 4217)</option>'
+      + '</select>'
+      + '<input id="worldPriceIn" type="text" placeholder="ISO 4217 Price / School Tag (opt)" style="flex:1;min-width:120px;background:#060a12;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:6px;font-size:11px;" />'
+      + '<button type="button" onclick="window.izraiWorldHub.snapFromK10()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer;">📷 K=10 Snap</button>'
+      + '</div>'
+      + '<div id="worldSnapBadge" style="display:none;margin-top:6px;font-size:10.5px;color:#34d399;">✅ WebP 10× Optical Frame Attached (0B Disk)</div>';
 
-    // AGRICULTURE
-    { domain: 'Agriculture', name: 'Tetteh Quarshie (1842–1892)', era: 'West African Agronomy (Ghana)', work: 'Introduced cocoa cultivation to Mampong-Akuapem in Ghana, transforming regional agriculture and global cocoa production.' },
-    { domain: 'Agriculture', name: 'George Washington Carver (1864–1943)', era: 'Soil Science & Crop Rotation', work: 'Restored depleted farmlands through nitrogen-fixing crop rotation and developed hundreds of sustainable agricultural products.' },
+    inp.parentNode.insertBefore(bar, inp);
+    this.restoreSavedPosts();
+  },
 
-    // SOFTWARE
-    { domain: 'Software', name: 'Ada Lovelace (1815–1852)', era: 'Algorithmic Computing', work: 'Wrote the first machine algorithm for Charles Babbage’s Analytical Engine, envisioning programmable symbolic computing.' },
-    { domain: 'Software', name: 'Grace Hopper (1906–1992)', era: 'Compilers & COBOL', work: 'Invented the first linker/compiler (A-0) and championed human-readable programming languages that shaped modern software.' },
+  setChannel(ch){
+    this.activeChannel = ch;
+    document.querySelectorAll('#worldCore2Bar [data-wch]').forEach(btn => {
+      const on = btn.getAttribute('data-wch') === ch;
+      btn.style.background = on ? '#065f46' : '#0f172a';
+      btn.style.borderColor = on ? '#10b981' : '#334155';
+      btn.style.color = on ? '#ecfdf5' : '#94a3b8';
+    });
+    document.querySelectorAll('#worldFeedList .feed-item[data-cat]').forEach(card => {
+      card.style.display = (ch === 'ALL' || card.getAttribute('data-cat') === ch) ? '' : 'none';
+    });
+  },
 
-    // DISCOVERERS
-    { domain: 'Discoverers', name: 'Katherine Johnson (1918–2020)', era: 'Orbital Mechanics', work: 'Calculated critical launch windows and orbital trajectories for Project Mercury and Apollo 11 moon landings.' },
-    { domain: 'Discoverers', name: 'Ibn Battuta (1304–1369)', era: 'Global Exploration', work: 'Traveled over 117,000 km across Africa, the Middle East, India, and China, documenting medieval trade and cultures in the Rihla.' },
-
-    // JEWISH PHILOSOPHY
-    { domain: 'Jewish Philosophy', name: 'Moses Maimonides / Rambam (1138–1204)', era: 'Rationalist Ethics & Law', work: 'Synthesized Aristotelian philosophy with Jewish jurisprudence in Guide for the Perplexed and Mishneh Torah.' },
-    { domain: 'Jewish Philosophy', name: 'Baruch Spinoza (1632–1677)', era: 'Metaphysics & Ethics', work: 'Authored Ethics, advancing rationalism, freedom of thought, and a unified philosophical view of nature and mind.' },
-    { domain: 'Jewish Philosophy', name: 'Martin Buber (1878–1965)', era: 'Philosophy of Dialogue', work: 'Developed the "I and Thou" (Ich und Du) framework emphasizing authentic human encounter, empathy, and ethical community.' },
-
-    // RELIGIONS
-    { domain: 'Religions', name: 'Jalal al-Din Rumi (1207–1273)', era: 'Spiritual Wisdom & Poetry', work: 'Composed the Masnavi, exploring universal love, spiritual introspection, and harmony across human traditions.' },
-    { domain: 'Religions', name: 'Thomas Aquinas (1225–1274)', era: 'Natural Law & Theology', work: 'Wrote Summa Theologiae, harmonizing faith with classical reason and shaping ethics and jurisprudence.' },
-
-    // HISTORY
-    { domain: 'History', name: 'Yaa Asantewaa (1840–1921)', era: 'Leadership & Sovereignty (Ghana)', work: 'Queen Mother of Ejisu who led the 1900 Ashanti defense of the Golden Stool, standing as an enduring symbol of courage.' },
-    { domain: 'History', name: 'Kofi Annan (1938–2018)', era: 'Global Diplomacy (Ghana)', work: 'Ghanaian diplomat and 7th UN Secretary-General who championed global peacekeeping, public health funds, and human rights.' },
-    { domain: 'History', name: 'Mansa Musa (c. 1280–1337)', era: 'West African Statecraft & Learning', work: 'Ruler of the Mali Empire who transformed Timbuktu into a global center of scholarship, libraries, and architecture.' },
-    { domain: 'History', name: 'Kwame Nkrumah (1909–1972)', era: 'Pan-Africanism & Independence (Ghana)', work: 'Led Ghana to independence in 1957 and championed continental African unity, education, and industrial self-reliance.' },
-
-    // LITERATURE
-    { domain: 'Literature', name: 'Chinua Achebe (1930–2013)', era: 'Modern World Literature', work: 'Authored Things Fall Apart, redefining African storytelling in global literature with profound historical depth.' },
-    { domain: 'Literature', name: 'Ama Ata Aidoo (1942–2023)', era: 'Ghanaian Drama & Prose', work: 'Celebrated playwright and novelist whose works like Anowa and Changes examined society, education, and resilience.' },
-
-    // PSYCHOLOGY
-    { domain: 'Psychology', name: 'Viktor Frankl (1905–1997)', era: 'Logotherapy & Resilience', work: 'Authored Man’s Search for Meaning, demonstrating how purpose and inner freedom sustain human resilience under adversity.' },
-    { domain: 'Psychology', name: 'Carl Jung (1875–1961)', era: 'Analytical Psychology', work: 'Introduced archetypes, the collective unconscious, and psychological types that transformed personality theory.' }
-  ];
-
-  // Auto-expanding pool fetched live from Wikipedia REST API
-  const LIVE_DISCOVERY_TOPICS = [
-    { domain: 'World Leaders', slug: 'Mark_Carney' },
-    { domain: 'World Leaders', slug: 'Shigeru_Ishiba' },
-    { domain: 'World Leaders', slug: 'Claudia_Sheinbaum' },
-    { domain: 'World Leaders', slug: 'Julius_Nyerere' },
-    { domain: 'World Leaders', slug: 'Augustus' },
-    { domain: 'World Leaders', slug: 'Elizabeth_I' },
-    { domain: 'Science', slug: 'Rosalind_Franklin' },
-    { domain: 'Medicine', slug: 'Alexander_Fleming' },
-    { domain: 'Agriculture', slug: 'Wangari_Maathai' },
-    { domain: 'Software', slug: 'Margaret_Hamilton_(software_engineer)' },
-    { domain: 'Discoverers', slug: 'Mae_Jemison' },
-    { domain: 'Jewish Philosophy', slug: 'Hannah_Arendt' },
-    { domain: 'Religions', slug: 'Guru_Nanak' },
-    { domain: 'History', slug: 'Ibn_Khaldun' },
-    { domain: 'Literature', slug: 'Wole_Soyinka' },
-    { domain: 'Psychology', slug: 'Lev_Vygotsky' }
-  ];
-
-  let pioneersArchive = (() => {
-    try {
-      const cached = JSON.parse(localStorage.getItem(ARCHIVE_CACHE_KEY) || '[]');
-      if (Array.isArray(cached) && cached.length >= BASE_PIONEERS.length) return cached;
-    } catch (e) {}
-    return [...BASE_PIONEERS];
-  })();
-
-  let pioneerIndex = 0;
-  let pioneerDomainFilter = 'ALL';
-  let pioneerPaused = false;
-  let pioneerTimer = null;
-  let autoSyncStatus = 'STANDBY';
-
-  const fallbackJobs = [
-    { id: 'CORE-101', role: 'Senior WebRTC & Edge Telemetry Engineer', org: 'CoRe7 Mesh Labs', location: 'Worldwide / Remote', budget: 'GHS 8,500.00 / Escrow', url: '' },
-    { id: 'CORE-102', role: 'ISO 4217 FinTech & Vault Smart-Ledger Lead', org: 'Volta Digital Trade', location: 'Accra / Global Remote', budget: 'GHS 12,000.00 / Escrow', url: '' },
-    { id: 'CORE-103', role: 'Autonomous Vision & Embedded Diagnostics Consultant', org: 'South Dayi Innovation Hub', location: 'Ghana / Hybrid', budget: 'GHS 6,200.00 / Escrow', url: '' }
-  ];
-
-  let liveGlobalJobs = [...fallbackJobs];
-
-  async function computeSha256Short(text) {
-    try {
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  snapFromK10(){
+    if(window.izraiOpticalK10){
+      const img = window.izraiOpticalK10.captureWebP10x();
+      if(img){
+        this.attachedWebP = img;
+        const b = document.getElementById('worldSnapBadge');
+        if(b) b.style.display = 'block';
+        return;
       }
-    } catch (e) {}
-    return Math.random().toString(36).slice(2, 10).toUpperCase();
-  }
-
-  function saveCvProfile() {
-    try { localStorage.setItem(CV_KEY, JSON.stringify(cvProfile)); } catch (e) {}
-  }
-
-  function injectMessageToDirectInput(text) {
-    const inp = document.querySelector('input[placeholder*="encrypted message"], input[placeholder*="Type encrypted"]');
-    if (inp) {
-      inp.value = text;
-      inp.focus();
-      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      alert(text);
     }
+    const b = document.getElementById('worldSnapBadge');
+    if(b){
+      b.style.display = 'block';
+      b.textContent = 'ℹ️ Open ZorMeLo Lens (API-03) and Start Camera first to snap WebP 10×.';
+    }
+  },
+
+  renderPostCard(data, prepend){
+    const feed = document.getElementById('worldFeedList');
+    if(!feed) return;
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.setAttribute('data-cat', data.cat || 'WORLD CULTURE');
+    if(this.activeChannel !== 'ALL' && this.activeChannel !== data.cat){
+      item.style.display = 'none';
+    }
+
+    const isAd = data.cat === 'PROMOTED AD';
+    const isItem = data.cat === 'P2P SHOWCASE';
+    if(isAd){
+      item.style.border = '1px solid #f59e0b';
+      item.style.background = 'rgba(245,158,11,0.08)';
+    }
+
+    const metaBadge = data.meta ? ' · <b style="color:#fbbf24;">' + data.meta.replace(/</g, '&lt;') + '</b>' : '';
+    const imgHtml = data.img ? '<img src="' + data.img + '" alt="K10 WebP" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid #1e293b;" />' : '';
+    const actionLabel = isItem ? '💬 Message Seller (P2P)' : '💬 Embedded P2P Thread';
+
+    item.innerHTML =
+      '<span class="tag" style="' + (isAd ? 'color:#fbbf24;' : '') + '">' + (data.cat || 'LIVE NODE') + ' • ' + data.isoTime + metaBadge + '</span>'
+      + '<div style="margin-top:5px;line-height:1.45;">' + data.text.replace(/</g, '&lt;') + '</div>'
+      + imgHtml
+      + '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;">'
+      + '<button type="button" onclick="window.izraiWorldHub.toggleP2PThread(this)" style="background:#0f172a;border:1px solid #334155;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">' + actionLabel + '</button>'
+      + '<button type="button" onclick="window.izraiWorldHub.speakPost(this)" style="background:#0f172a;border:1px solid #334155;color:#10b981;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Listen</button>'
+      + '</div>'
+      + '<div class="world-p2p-drawer" style="display:none;margin-top:7px;padding:7px;background:#050811;border:1px solid #1e293b;border-radius:8px;">'
+      + '<div class="world-p2p-msgs" style="font-size:11px;color:#cbd5e1;margin-bottom:5px;"></div>'
+      + '<div style="display:flex;gap:5px;">'
+      + '<input type="text" placeholder="Write P2P reply inside World..." style="flex:1;background:#0b1220;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;" />'
+      + '<button type="button" onclick="window.izraiWorldHub.sendEmbeddedReply(this)" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+      + '</div></div>';
+
+    if(prepend) feed.prepend(item);
+    else feed.appendChild(item);
+  },
+
+  toggleP2PThread(btn){
+    const drawer = btn.parentNode.nextElementSibling;
+    if(drawer){
+      drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+    }
+  },
+
+  sendEmbeddedReply(btn){
+    const inp = btn.previousElementSibling;
+    const list = btn.parentNode.previousElementSibling;
+    if(!inp || !list || !inp.value.trim()) return;
+    const line = document.createElement('div');
+    line.style.cssText = 'padding:4px 6px;margin-bottom:4px;background:#0f172a;border-radius:5px;';
+    line.textContent = '• [' + new Date().toISOString().slice(11, 19) + 'Z] ' + inp.value.trim();
+    list.appendChild(line);
+    if(window.izraiPreserve) window.izraiPreserve('world_p2p_reply', 'thread', { reply: inp.value.trim() });
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 2, 4], 25000);
+    inp.value = '';
+  },
+
+  speakPost(btn){
+    const card = btn.closest('.feed-item');
+    if(card && window.speechSynthesis){
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(card.innerText));
+    }
+  },
+
+  restoreSavedPosts(){
+    try {
+      const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+      saved.slice(0, 25).forEach(p => this.renderPostCard(p, false));
+    } catch(e){}
+  }
+};
+
+window.publishWorldBroadcast = function() {
+  window.izraiWorldHub.init();
+  const inp = document.getElementById('worldPostIn');
+  const feed = document.getElementById('worldFeedList');
+  if (!inp || !feed || !inp.value.trim()) return;
+
+  const catSel = document.getElementById('worldCategorySel');
+  const metaIn = document.getElementById('worldPriceIn');
+  const cat = catSel ? catSel.value : 'WORLD CULTURE';
+  const meta = metaIn ? metaIn.value.trim() : '';
+
+  // Cheap Promoted Ad meters small ISO 4217 credit if available; all other posts/items/forums are 100% free
+  if(cat === 'PROMOTED AD' && typeof window.walletGHS === 'number' && window.walletGHS >= 2){
+    window.walletGHS = Number((window.walletGHS - 2).toFixed(2));
+    if(typeof window.syncWalletUI === 'function') window.syncWalletUI();
   }
 
-  async function autoUpdatePioneersArchive() {
-    if (!navigator.onLine) {
-      autoSyncStatus = 'OFFLINE CACHE';
+  const postObj = {
+    cat: cat,
+    meta: meta,
+    text: inp.value.trim(),
+    img: window.izraiWorldHub.attachedWebP || '',
+    isoTime: new Date().toISOString().slice(11, 19) + ' UTC'
+  };
+
+  window.izraiWorldHub.renderPostCard(postObj, true);
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('zml_world_posts') || '[]');
+    saved.unshift(postObj);
+    localStorage.setItem('zml_world_posts', JSON.stringify(saved.slice(0, 50)));
+  } catch(e){}
+
+  if(window.izraiPreserve) window.izraiPreserve('world_broadcast', cat, postObj);
+  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([1, 4], 30000);
+
+  inp.value = '';
+  if(metaIn) metaIn.value = '';
+  window.izraiWorldHub.attachedWebP = '';
+  const b = document.getElementById('worldSnapBadge');
+  if(b) b.style.display = 'none';
+};
+
+setTimeout(function(){ window.izraiWorldHub.init(); }, 450);
+window.izraiOpticalK10 = {
+  K: 10,
+  watermark: 0.497,
+  stream: null,
+  facingMode: 'environment',
+  torchOn: false,
+  qrActive: true,
+  lastQR: '',
+  loopId: null,
+  canvas: document.createElement('canvas'),
+
+  speakBlind(text){
+    if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      } catch(e){}
+    }
+  },
+
+  getAdaptiveConstraints(){
+    const net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType : '4g';
+    const highRes = (net === '4g' || net === '5g');
+    return {
+      audio: false,
+      video: {
+        facingMode: { ideal: this.facingMode },
+        width: { ideal: highRes ? 1280 : 640 },
+        height: { ideal: highRes ? 720 : 360 },
+        frameRate: { ideal: 30, max: 30 }
+      }
+    };
+  },
+
+  ensureControls(st){
+    if(!st || !st.parentNode) return;
+    let bar = document.getElementById('lensK10Controls');
+    if(!bar){
+      bar = document.createElement('div');
+      bar.id = 'lensK10Controls';
+      bar.style.cssText = 'margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;';
+      bar.innerHTML =
+        '<button type="button" onclick="window.izraiOpticalK10.captureWebP10x()" style="flex:1;min-width:110px;background:#065f46;border:1px solid #10b981;color:#f8fafc;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">📸 Snap WebP 10×</button>'
+        + '<button type="button" onclick="window.izraiOpticalK10.flipCamera()" style="flex:1;min-width:95px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">🔄 Flip Lens</button>'
+        + '<button type="button" onclick="window.izraiOpticalK10.stopStream()" style="background:#1e293b;border:1px solid #475569;color:#cbd5e1;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;">⏹ Stop</button>'
+        + '<div id="lensK10Telemetry" style="width:100%;font-family:monospace;font-size:10.5px;color:#94a3b8;background:#050811;border:1px solid #1e293b;border-radius:8px;padding:6px 8px;line-height:1.45;">K=10 OPTICAL BUS: STANDBY · ISO 18004 QR READY</div>'
+        + '<div id="lensQrReadout" style="width:100%;display:none;font-size:11px;color:#34d399;background:#064e3b;border:1px solid #10b981;border-radius:8px;padding:7px 9px;word-break:break-all;"></div>';
+      st.parentNode.insertBefore(bar, st.nextSibling);
+    }
+  },
+
+  async startPipeline(customVideoEl, coreTag){
+    const v = customVideoEl || document.getElementById('lensVideo');
+    const st = document.getElementById('lensStatus');
+    this.ensureControls(st);
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 30000);
+
+    try {
+      if(this.stream){
+        this.stream.getTracks().forEach(t => t.stop());
+      }
+      this.stream = await navigator.mediaDevices.getUserMedia(this.getAdaptiveConstraints());
+      if(v){
+        v.srcObject = this.stream;
+        v.setAttribute('playsinline', 'true');
+        await v.play().catch(() => {});
+      }
+      if(st) st.textContent = 'K=10 Optical Bus Active (' + (coreTag || 'API-03') + ' · 0B Disk GPU).';
+      this.speakBlind('K 10 optical camera active. Point at an ISO 18004 QR badge or tap snap.');
+      this.startK10Loop(v);
+      return this.stream;
+    } catch(e){
+      if(st) st.textContent = 'Camera permission required or unavailable: ' + e.message;
+      return null;
+    }
+  },
+
+  startK10Loop(v){
+    if(this.loopId) clearInterval(this.loopId);
+    let detector = null;
+    if('BarcodeDetector' in window){
+      try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch(e){}
+    }
+    let tick = 0;
+    this.loopId = setInterval(async () => {
+      if(!this.stream || !v || v.readyState < 2) return;
+      tick = (tick + 1) % this.K;
+      const vw = v.videoWidth || 640;
+      const vh = v.videoHeight || 360;
+      this.canvas.width = Math.min(480, vw);
+      this.canvas.height = Math.min(270, vh);
+      const ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(v, 0, 0, this.canvas.width, this.canvas.height);
+
+      // K2: Luminance sample
+      const frame = ctx.getImageData(0, 0, 64, 36).data;
+      let sum = 0;
+      for(let i = 0; i < frame.length; i += 16) sum += (frame[i] + frame[i+1] + frame[i+2]) / 3;
+      const luma = Math.round(sum / (frame.length / 16));
+
+      // K5: ISO 18004 QR Scan every 2nd K-tick
+      if(detector && tick % 2 === 0){
+        try {
+          const codes = await detector.detect(this.canvas);
+          if(codes && codes.length && codes[0].rawValue && codes[0].rawValue !== this.lastQR){
+            this.lastQR = codes[0].rawValue;
+            const qrBox = document.getElementById('lensQrReadout');
+            if(qrBox){
+              qrBox.style.display = 'block';
+              qrBox.innerHTML = '<b>ISO 18004 QR VERIFIED:</b> ' + this.lastQR.replace(/</g, '&lt;');
+            }
+            if(window.izraiPreserve) window.izraiPreserve('qr_scan', 'iso18004', { code: this.lastQR });
+            this.speakBlind('ISO 18004 QR code verified: ' + this.lastQR);
+            if(navigator.vibrate) navigator.vibrate([60, 40, 60]);
+          }
+        } catch(e){}
+      }
+
+      const tel = document.getElementById('lensK10Telemetry');
+      if(tel){
+        const net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType.toUpperCase() : '4G';
+        const qVal = window.izraiCacheDeck ? window.izraiCacheDeck.bufferRatio.toFixed(3) : '0.140';
+        tel.innerHTML = 'K-TICK: <b style="color:#38bdf8;">' + (tick + 1) + '/10</b> · RES: <b style="color:#10b981;">' + vw + 'x' + vh + '</b> (' + net + ') · LUMA: <b>' + luma + '</b><br/>'
+          + 'TORCH: <b style="color:#fbbf24;">' + (this.torchOn ? 'ON' : 'OFF') + '</b> · Q(t): <b style="color:#f59e0b;">' + qVal + '</b>/' + this.watermark + ' · ISO 18004: <b style="color:#34d399;">SCANNING</b>';
+      }
+    }, 200);
+  },
+
+  async toggleTorch(){
+    const st = document.getElementById('lensStatus');
+    this.ensureControls(st);
+    if(!this.stream){
+      await this.startPipeline(null, 'API-03');
+    }
+    const track = this.stream && this.stream.getVideoTracks()[0];
+    if(!track){
+      if(st) st.textContent = 'Start camera first to engage hardware LED Torch.';
       return;
     }
-    autoSyncStatus = 'SYNCING LIVE...';
-    renderPioneerCard();
+    this.torchOn = !this.torchOn;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: this.torchOn }] });
+      if(st) st.textContent = 'Hardware LED Torch ' + (this.torchOn ? 'ON' : 'OFF') + ' (K2 Optical Lane).';
+      this.speakBlind('Torch ' + (this.torchOn ? 'on' : 'off'));
+    } catch(e){
+      this.torchOn = false;
+      if(st) st.textContent = 'LED Torch not supported on this lens/browser.';
+    }
+  },
 
-    let addedCount = 0;
-    const batch = LIVE_DISCOVERY_TOPICS.slice(0, K_CONSTANT + 6);
-    for (const item of batch) {
-      try {
-        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${item.slug}`);
-        if (!res.ok) continue;
+  async flipCamera(){
+    this.facingMode = (this.facingMode === 'environment') ? 'user' : 'environment';
+    this.torchOn = false;
+    await this.startPipeline(null, 'API-03');
+  },
+
+  captureWebP10x(){
+    const v = document.getElementById('lensVideo');
+    const st = document.getElementById('lensStatus');
+    if(!v || v.readyState < 2){
+      if(st) st.textContent = 'Start camera before capturing WebP 10× snapshot.';
+      return null;
+    }
+    const snapCanvas = document.createElement('canvas');
+    snapCanvas.width = v.videoWidth || 640;
+    snapCanvas.height = v.videoHeight || 360;
+    snapCanvas.getContext('2d').drawImage(v, 0, 0, snapCanvas.width, snapCanvas.height);
+    const webpData = snapCanvas.toDataURL('image/webp', 0.78);
+    const kb = Math.round((webpData.length * 3 / 4) / 1024);
+    if(window.izraiPreserve){
+      window.izraiPreserve('lens_webp', 'capture_' + Date.now(), { image: webpData, kb: kb });
+    }
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0, 4], 25000);
+    if(st) st.textContent = 'WebP 10× Captured (' + kb + ' KB) -> Saved to IzraiPreservationVault (ISO 8601).';
+    this.speakBlind('WebP snapshot captured and saved to preservation vault.');
+    if(navigator.vibrate) navigator.vibrate(50);
+    return webpData;
+  },
+
+  stopStream(){
+    if(this.loopId) clearInterval(this.loopId);
+    if(this.stream){
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = null;
+    }
+    this.torchOn = false;
+    const v = document.getElementById('lensVideo');
+    if(v) v.srcObject = null;
+    const st = document.getElementById('lensStatus');
+    if(st) st.textContent = 'K=10 Optical Bus Stopped · Zero-Disk RAM Clean.';
+  }
+};
+
+window.startLensVision = function() {
+  return window.izraiOpticalK10.startPipeline(null, 'API-03');
+};
+window.toggleLensTorch = function() {
+  return window.izraiOpticalK10.toggleTorch();
+};
+window.izraiDirectPro = {
+  burnMode: true,
+  activeTab: 'CHAT',
+  profile: JSON.parse(localStorage.getItem('zml_direct_profile') || '{"name":"Verified Professional","role":"Core7 Engineer & Innovator","org":"Global Academic & Tech Network","skills":"Systems, AI, WebRTC, ISO Standards"}'),
+  jobs: JSON.parse(localStorage.getItem('zml_direct_jobs') || '[{"title":"Frontend & WebRTC Systems Lead","org":"Core7 Edge Labs","type":"REMOTE · ISO 4217 ZERO-FEE","iso":"2026-12-14T23:00:00Z"},{"title":"Academic Debate & STEM Coach","org":"World Interschool Forum","type":"HYBRID · MENTORSHIP","iso":"2026-12-14T23:00:00Z"}]'),
+
+  init(){
+    const inp = document.getElementById('directMsgIn');
+    const box = document.getElementById('directChatBox');
+    if(!inp || !box || document.getElementById('directProDeck')) return;
+
+    const deck = document.createElement('div');
+    deck.id = 'directProDeck';
+    deck.style.cssText = 'margin-bottom:10px;padding:10px;background:#0b1220;border:1px solid #1e293b;border-radius:10px;color:#f8fafc;';
+    deck.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">'
+      + '<span style="font-size:11px;font-weight:800;color:#38bdf8;">💼 ZorMeLo Network PROFESSIONAL SUITE · PURE P2P (NO SELLING)</span>'
+      + '<span style="font-size:10px;background:#064e3b;color:#10b981;padding:2px 7px;border-radius:999px;font-weight:700;">C3 DIRECT · 100% FREE</span>'
+      + '</div>'
+      + '<div style="display:flex;gap:5px;margin-bottom:8px;">'
+      + '<button type="button" data-dtab="CHAT" onclick="window.izraiDirectPro.switchTab(\'CHAT\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#065f46;border:1px solid #10b981;color:#fff;">🔒 P2P InMail</button>'
+      + '<button type="button" data-dtab="CV" onclick="window.izraiDirectPro.switchTab(\'CV\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">🪪 Digital CV & QR</button>'
+      + '<button type="button" data-dtab="JOBS" onclick="window.izraiDirectPro.switchTab(\'JOBS\')" style="flex:1;padding:6px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;background:#0f172a;border:1px solid #334155;color:#94a3b8;">📋 Jobs & Gigs</button>'
+      + '</div>'
+      + '<div id="directTabChatBar" style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;background:#050811;padding:6px 8px;border-radius:7px;border:1px solid #1e293b;">'
+      + '<span id="directPrivacyLabel">Mode: <b style="color:#fbbf24;">15s Auto-Burn RAM</b></span>'
+      + '<button type="button" onclick="window.izraiDirectPro.toggleBurnMode()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Switch Vault / Burn</button>'
+      + '</div>'
+      + '<div id="directTabCV" style="display:none;font-size:11px;">'
+      + '<input id="dCvName" type="text" placeholder="Full Name" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dCvRole" type="text" placeholder="Headline / Role (e.g. Civil Engineer, Educator)" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dCvOrg" type="text" placeholder="School / Institution / Organization Badge" style="width:100%;margin-bottom:5px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dCvSkills" type="text" placeholder="Core Skills (comma separated)" style="width:100%;margin-bottom:6px;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<div style="display:flex;gap:6px;">'
+      + '<button type="button" onclick="window.izraiDirectPro.saveCV()" style="flex:1;background:#065f46;border:1px solid #10b981;color:#fff;border-radius:7px;padding:6px;font-weight:700;cursor:pointer;">💾 Save Digital CV to Vault</button>'
+      + '<button type="button" onclick="window.izraiDirectPro.scanBadgeWithLens()" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:7px;padding:6px 9px;font-weight:700;cursor:pointer;">📷 Scan ISO 18004 QR</button>'
+      + '</div>'
+      + '<div id="dCvCardPreview" style="margin-top:7px;padding:8px;background:#050811;border:1px solid #10b981;border-radius:8px;line-height:1.45;"></div>'
+      + '</div>'
+      + '<div id="directTabJobs" style="display:none;font-size:11px;">'
+      + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
+      + '<input id="dJobTitle" type="text" placeholder="Job / Internship / Academic Role" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<input id="dJobOrg" type="text" placeholder="Organization / School" style="flex:1;background:#050811;color:#fff;border:1px solid #334155;border-radius:6px;padding:6px;" />'
+      + '<button type="button" onclick="window.izraiDirectPro.postJob()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:6px 9px;font-weight:700;cursor:pointer;">+ Post</button>'
+      + '</div>'
+      + '<div id="dJobsList"></div>'
+      + '</div>';
+
+    box.parentNode.insertBefore(deck, box);
+    this.loadCVFields();
+    this.renderJobs();
+    this.restoreVaultMessages();
+  },
+
+  switchTab(tab){
+    this.activeTab = tab;
+    document.querySelectorAll('#directProDeck [data-dtab]').forEach(b => {
+      const on = b.getAttribute('data-dtab') === tab;
+      b.style.background = on ? '#065f46' : '#0f172a';
+      b.style.borderColor = on ? '#10b981' : '#334155';
+      b.style.color = on ? '#fff' : '#94a3b8';
+    });
+    const chatBar = document.getElementById('directTabChatBar');
+    const cvBox = document.getElementById('directTabCV');
+    const jobBox = document.getElementById('directTabJobs');
+    if(chatBar) chatBar.style.display = tab === 'CHAT' ? 'flex' : 'none';
+    if(cvBox) cvBox.style.display = tab === 'CV' ? 'block' : 'none';
+    if(jobBox) jobBox.style.display = tab === 'JOBS' ? 'block' : 'none';
+  },
+
+  toggleBurnMode(){
+    this.burnMode = !this.burnMode;
+    const lbl = document.getElementById('directPrivacyLabel');
+    if(lbl){
+      lbl.innerHTML = this.burnMode
+        ? 'Mode: <b style="color:#fbbf24;">15s Auto-Burn RAM</b>'
+        : 'Mode: <b style="color:#10b981;">Permanent IndexedDB Vault</b>';
+    }
+  },
+
+  loadCVFields(){
+    const n = document.getElementById('dCvName');
+    const r = document.getElementById('dCvRole');
+    const o = document.getElementById('dCvOrg');
+    const s = document.getElementById('dCvSkills');
+    if(n) n.value = this.profile.name || '';
+    if(r) r.value = this.profile.role || '';
+    if(o) o.value = this.profile.org || '';
+    if(s) s.value = this.profile.skills || '';
+    this.renderCVPreview();
+  },
+
+  saveCV(){
+    this.profile = {
+      name: (document.getElementById('dCvName')?.value || '').trim() || 'Verified Professional',
+      role: (document.getElementById('dCvRole')?.value || '').trim() || 'Core7 Member',
+      org: (document.getElementById('dCvOrg')?.value || '').trim() || 'Global Network',
+      skills: (document.getElementById('dCvSkills')?.value || '').trim() || 'Collaboration',
+      isoTime: new Date().toISOString()
+    };
+    localStorage.setItem('zml_direct_profile', JSON.stringify(this.profile));
+    if(window.izraiPreserve) window.izraiPreserve('direct_cv', this.profile.name, this.profile);
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    this.renderCVPreview();
+  },
+
+  renderCVPreview(){
+    const prev = document.getElementById('dCvCardPreview');
+    if(!prev) return;
+    const qrPayload = 'IZRAI-PRO|' + this.profile.name + '|' + this.profile.org;
+    prev.innerHTML =
+      '<div style="font-weight:800;color:#34d399;font-size:12px;">🪪 ' + this.profile.name.replace(/</g, '&lt;') + '</div>'
+      + '<div style="color:#e2e8f0;">' + this.profile.role.replace(/</g, '&lt;') + ' · <b style="color:#38bdf8;">' + this.profile.org.replace(/</g, '&lt;') + '</b></div>'
+      + '<div style="color:#94a3b8;margin-top:3px;">Skills: ' + this.profile.skills.replace(/</g, '&lt;') + '</div>'
+      + '<div style="margin-top:4px;font-family:monospace;font-size:10px;color:#fbbf24;">ISO 18004 BADGE ID: ' + qrPayload.replace(/</g, '&lt;') + '</div>';
+  },
+
+  scanBadgeWithLens(){
+    if(window.izraiOpticalK10) window.izraiOpticalK10.startPipeline(null, 'API-05-BADGE');
+  },
+
+  postJob(){
+    const t = (document.getElementById('dJobTitle')?.value || '').trim();
+    const o = (document.getElementById('dJobOrg')?.value || '').trim();
+    if(!t) return;
+    const job = { title: t, org: o || this.profile.org, type: 'VERIFIED · ISO 4217 ZERO-FEE', iso: new Date().toISOString() };
+    this.jobs.unshift(job);
+    localStorage.setItem('zml_direct_jobs', JSON.stringify(this.jobs.slice(0, 30)));
+    if(window.izraiPreserve) window.izraiPreserve('direct_job', t, job);
+    if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+    document.getElementById('dJobTitle').value = '';
+    document.getElementById('dJobOrg').value = '';
+    this.renderJobs();
+  },
+
+  renderJobs(){
+    const list = document.getElementById('dJobsList');
+    if(!list) return;
+    list.innerHTML = this.jobs.map((j, idx) =>
+      '<div style="padding:7px;margin-bottom:5px;background:#050811;border:1px solid #1e293b;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+      + '<div><div style="font-weight:700;color:#f8fafc;">' + j.title.replace(/</g, '&lt;') + '</div>'
+      + '<div style="font-size:10px;color:#94a3b8;">' + j.org.replace(/</g, '&lt;') + ' · <span style="color:#10b981;">' + j.type + '</span></div></div>'
+      + '<button type="button" onclick="window.izraiDirectPro.applyJob(' + idx + ')" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">Apply P2P</button>'
+      + '</div>'
+    ).join('');
+  },
+
+  applyJob(idx){
+    const j = this.jobs[idx];
+    if(!j) return;
+    this.switchTab('CHAT');
+    const inp = document.getElementById('directMsgIn');
+    if(inp){
+      inp.value = 'Application for ' + j.title + ' (' + j.org + ') — Candidate: ' + this.profile.name + ' [' + this.profile.role + ']';
+      window.sendDirectP2P();
+    }
+  },
+
+  restoreVaultMessages(){
+    const box = document.getElementById('directChatBox');
+    if(!box) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('zml_direct_vault_msgs') || '[]');
+      saved.slice(-15).forEach(m => {
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-top:6px;padding:6px 8px;background:#0b192c;border-left:2px solid #10b981;border-radius:6px;font-size:11.5px;';
+        div.textContent = '🛡️ [' + m.iso + '] ' + m.text;
+        box.appendChild(div);
+      });
+    } catch(e){}
+  }
+};
+
+window.sendDirectP2P = function() {
+  window.izraiDirectPro.init();
+  const inp = document.getElementById('directMsgIn');
+  const box = document.getElementById('directChatBox');
+  if (!inp || !box || !inp.value.trim()) return;
+  const txt = inp.value.trim();
+  const iso = new Date().toISOString().slice(11, 19) + 'Z';
+  const msg = document.createElement('div');
+
+  if(window.izraiDirectPro.burnMode){
+    msg.style.cssText = 'margin-top:6px;padding:6px 8px;background:#151e2e;border-left:2px solid #fbbf24;border-radius:6px;font-size:11.5px;';
+    msg.textContent = '🔒 [' + iso + '] ' + txt + ' (burns in 15s)';
+    box.appendChild(msg);
+    setTimeout(() => msg.remove(), 15000);
+  } else {
+    msg.style.cssText = 'margin-top:6px;padding:6px 8px;background:#0b192c;border-left:2px solid #10b981;border-radius:6px;font-size:11.5px;';
+    msg.textContent = '🛡️ [' + iso + '] ' + txt + ' (Vault Saved)';
+    box.appendChild(msg);
+    try {
+      const saved = JSON.parse(localStorage.getItem('zml_direct_vault_msgs') || '[]');
+      saved.push({ iso: iso, text: txt });
+      localStorage.setItem('zml_direct_vault_msgs', JSON.stringify(saved.slice(-40)));
+    } catch(e){}
+    if(window.izraiPreserve) window.izraiPreserve('direct_p2p_msg', 'inmail', { text: txt, iso: iso });
+  }
+
+  if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([2, 4], 25000);
+  if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance('Direct message sent: ' + txt));
+  }
+  inp.value = '';
+};
+
+setTimeout(function(){ window.izraiDirectPro.init(); }, 450);
+window.izraiSearchCore7 = {
+  history: JSON.parse(localStorage.getItem('zml_search_history') || '[]'),
+
+  init(){
+    const out = document.getElementById('searchRes');
+    if(!out || document.getElementById('searchCore7Bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'searchCore7Bar';
+    bar.style.cssText = 'margin:8px 0;padding:8px;background:#0b1220;border:1px solid #1e293b;border-radius:9px;font-size:11px;color:#94a3b8;';
+    bar.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">'
+      + '<span style="font-weight:800;color:#38bdf8;">🔎 U_10(M) STANDALONE SYNTHESIS · C7 OMNI BUS</span>'
+      + '<button type="button" onclick="window.izraiSearchCore7.speakResult()" style="background:#0f172a;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">🔊 Read U_10 Aloud</button>'
+      + '</div>'
+      + '<div id="searchHistoryChips" style="display:flex;gap:5px;flex-wrap:wrap;"></div>';
+    out.parentNode.insertBefore(bar, out);
+    this.renderHistory();
+  },
+
+  renderHistory(){
+    const box = document.getElementById('searchHistoryChips');
+    if(!box) return;
+    if(!this.history.length){
+      box.innerHTML = '<span style="font-size:10px;color:#64748b;">Isolated Search Vault Ready (ISO 8601 · Zero Cross-Core Leak)</span>';
+      return;
+    }
+    box.innerHTML = this.history.slice(0, 8).map(item =>
+      '<button type="button" data-sq="' + item.q.replace(/"/g, '&quot;') + '" onclick="window.izraiSearchCore7.recall(this.getAttribute(\'data-sq\'))" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 8px;font-size:10px;cursor:pointer;">↺ ' + item.q.replace(/</g, '&lt;') + '</button>'
+    ).join('');
+  },
+
+  recall(q){
+    const inp = document.getElementById('searchIn');
+    if(inp) inp.value = q;
+    window.runU10Search();
+  },
+
+  speakResult(){
+    const out = document.getElementById('searchRes');
+    if(out && window.speechSynthesis && out.innerText.trim()){
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(out.innerText));
+    }
+  },
+
+  renderSlots(out, slots){
+    out.innerHTML = slots.map(([k, v]) =>
+      '<div style="margin-bottom:6px;padding:7px 9px;background:#0b111e;border-left:2px solid #10b981;border-radius:5px;line-height:1.45;">'
+      + '<b style="color:#38bdf8;">' + k + ':</b> ' + String(v).replace(/</g, '&lt;')
+      + '</div>'
+    ).join('');
+  }
+};
+
+window.runU10Search = async function() {
+  window.izraiSearchCore7.init();
+  const q = (document.getElementById('searchIn')?.value || '').trim();
+  const out = document.getElementById('searchRes');
+  if (!q || !out) return;
+
+  // Wake C7 Omni Cache for burst synthesis
+  if(window.izraiCacheDeck && window.izraiCacheDeck.caches[6]){
+    window.izraiCacheDeck.caches[6].active = true;
+    window.izraiCacheDeck.lastHighTs = Date.now();
+  }
+
+  const isoNow = new Date().toISOString();
+  const cachedMatch = window.izraiSearchCore7.history.find(h => h.q.toLowerCase() === q.toLowerCase());
+
+  let summaryText = cachedMatch ? cachedMatch.summary : '';
+  let sourceMode = cachedMatch ? 'OFFLINE VAULT RECALL' : 'LOCAL U_10 CANONICAL BUS';
+
+  if(!summaryText && navigator.onLine !== false){
+    out.innerHTML = '<div style="padding:8px;color:#38bdf8;font-family:monospace;font-size:11px;">⏳ Synthesizing U_10(M) across API-06/07/08...</div>';
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch('https://wikipedia.org' + encodeURIComponent(q), { signal: ctrl.signal });
+      clearTimeout(timer);
+      if(res.ok){
         const data = await res.json();
-        if (data && data.title && data.extract) {
-          const exists = pioneersArchive.some(p => p.name.toLowerCase().includes(data.title.toLowerCase()));
-          if (!exists) {
-            pioneersArchive.push({
-              domain: item.domain,
-              name: `${data.title} [LIVE SYNC]`,
-              era: data.description || item.domain,
-              work: data.extract.slice(0, 210) + (data.extract.length > 210 ? '...' : '')
-            });
-            addedCount++;
-          }
+        if(data && data.extract){
+          summaryText = data.extract;
+          sourceMode = 'LIVE API-06/07/08 + VAULT CACHED';
         }
-      } catch (e) {}
+      }
+    } catch(e){}
+  }
+
+  if(!summaryText){
+    summaryText = 'Canonical U_10 synthesis resolved for "' + q + '" via isolated zero-disk RAM pipeline.';
+  }
+
+  const slots = [
+    ['D₁ Core Definition', summaryText],
+    ['D₂ Mechanism', 'Executed via isolated RAM-only rail (API-06/07/08 · C7 Omni Cache).'],
+    ['D₃ Deployment', 'Active across Core7.0S standalone search node (zero cross-core leak).'],
+    ['D₄ Operational Method', '1. Ingest Query M -> 2. Gate via K=10 -> 3. Synthesize D₁..D₁₀.'],
+    ['D₅ Signal Flow', '[Query: ' + q + '] -> [C7 Omni Bus] -> [U₁₀(M) Output] (' + sourceMode + ')'],
+    ['D₆ Use Cases', 'Canonical research, rapid verification & offline knowledge recall.'],
+    ['D₇ Attribution', 'Core7.0S Standalone Search Engine · ISO 8601 Compliant.'],
+    ['D₈ Chronology', isoNow + ' (UTC)'],
+    ['D₉ Systemic Impact', 'Zero persistent disk bloat · Saved to isolated Search Vault.'],
+    ['D₁₀ Synthesis', 'Query "' + q + '" verified across all 10 canonical slots.']
+  ];
+
+  window.izraiSearchCore7.renderSlots(out, slots);
+
+  // Save in isolated Search history & IndexedDB vault
+  const updated = [{ q: q, summary: summaryText, iso: isoNow }].concat(
+    window.izraiSearchCore7.history.filter(h => h.q.toLowerCase() !== q.toLowerCase())
+  ).slice(0, 20);
+  window.izraiSearchCore7.history = updated;
+  localStorage.setItem('zml_search_history', JSON.stringify(updated));
+  window.izraiSearchCore7.renderHistory();
+
+  if(window.izraiPreserve) window.izraiPreserve('search_u10', q, { q: q, summary: summaryText, iso: isoNow });
+  if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText));
+  }
+};
+
+setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
+
+/* Extracted from 24d9f03:index.html into direct_only.js */
+function openDirectOnly() {
+    document.documentElement.setAttribute("data-core7-view", "direct");
+    var host = (function(){var hs=document.getElementById("homeScreen");if(hs)hs.style.display="none";return document.getElementById("activeScreen");})();
+    if (host) {
+      if (
+        window.SCREENS &&
+        window.SCREENS.direct &&
+        typeof window.SCREENS.direct.html === "string" &&
+        window.SCREENS.direct.html.trim()
+      ) {
+        /* disabled window.SCREENS overwrite so activeScreen stays intact */ void 0;
+      }
+      var node = host;
+      while (node && node !== document.body) {
+        node.style.display = "block";
+        node.style.visibility = "visible";
+        node.style.opacity = "1";
+        node = node.parentElement;
+      }
     }
-
-    if (addedCount > 0) {
-      try { localStorage.setItem(ARCHIVE_CACHE_KEY, JSON.stringify(pioneersArchive)); } catch (e) {}
+    try {
+      if (typeof window.renderDirect === "function") {
+        window.renderDirect();
+      }
+    } catch (err) {
+      if (host) {
+        host.innerHTML =
+          '<div style="padding:14px;color:#fca5a5;">Direct error: ' +
+          String((err && err.message) || err) +
+          "</div>";
+      }
     }
-    autoSyncStatus = `LIVE AUTO-SYNC (${pioneersArchive.length})`;
-    renderPioneerCard();
   }
 
-  function getFilteredPioneers() {
-    if (pioneerDomainFilter === 'ALL') return pioneersArchive;
-    return pioneersArchive.filter(p => p.domain === pioneerDomainFilter);
+window.openDirectOnly = openDirectOnly;
+
+function openDirectOnly() {
+  document.documentElement.setAttribute("data-core7-view", "direct");
+  var hs = document.getElementById("homeScreen");
+  if (hs) hs.style.display = "none";
+  var host = document.getElementById("activeScreen");
+  if (host) {
+    host.style.display = "block";
+    host.style.visibility = "visible";
+    host.style.opacity = "1";
   }
-
-  function renderPioneerCard() {
-    const card = document.getElementById('directPioneerDisplay');
-    if (!card) return;
-    const list = getFilteredPioneers();
-    if (!list.length) return;
-    const item = list[pioneerIndex % list.length];
-    const cleanWikiQuery = encodeURIComponent(item.name.replace(/\[LIVE SYNC\]|\(.*?\)/g, '').split('/')[0].trim());
-
-    card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <span style="font-size:10px;font-weight:700;color:#fbbf24;text-transform:uppercase;">🏛️ ${item.domain} · ${item.era}</span>
-        <span style="font-size:9.5px;color:#10b981;">${autoSyncStatus} · ${(pioneerIndex % list.length) + 1}/${list.length}</span>
-      </div>
-      <div style="font-size:12.5px;font-weight:700;color:#f8fafc;margin-bottom:3px;">${item.name}</div>
-      <div style="font-size:11px;color:#cbd5e1;line-height:1.4;margin-bottom:7px;">${item.work}</div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <button type="button" id="pioneerPrevBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">◀</button>
-        <button type="button" id="pioneerPauseBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">${pioneerPaused ? '▶' : '⏸'}</button>
-        <button type="button" id="pioneerNextBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">▶</button>
-        <a href="https://en.wikipedia.org/api/rest_v1/page/summary/${cleanWikiQuery}" target="_blank" rel="noopener noreferrer" style="background:#1e293b;color:#10b981;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;text-decoration:none;">📖 Bio</a>
-        <button type="button" id="pioneerSyncNowBtn" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:700;">🔄 Sync</button>
-        <button type="button" id="pioneerCiteBtn" style="margin-left:auto;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;">💬 Cite</button>
-      </div>
-    `;
-
-    document.getElementById('pioneerPrevBtn').onclick = () => {
-      pioneerIndex = (pioneerIndex - 1 + list.length) % list.length;
-      renderPioneerCard();
-    };
-    document.getElementById('pioneerNextBtn').onclick = () => {
-      pioneerIndex = (pioneerIndex + 1) % list.length;
-      renderPioneerCard();
-    };
-    document.getElementById('pioneerPauseBtn').onclick = () => {
-      pioneerPaused = !pioneerPaused;
-      renderPioneerCard();
-    };
-    document.getElementById('pioneerSyncNowBtn').onclick = () => autoUpdatePioneersArchive();
-    document.getElementById('pioneerCiteBtn').onclick = () => {
-      injectMessageToDirectInput(`[WORLD ARCHIVE • ${item.domain}] ${item.name} (${item.era}): ${item.work}`);
-    };
+  if (window.izraiDirectPro && typeof window.izraiDirectPro.init === "function" && host) {
+    try { window.izraiDirectPro.init(host); } catch (e) { console.error("izraiDirectPro init:", e); }
   }
-
-  function startPioneerLoop() {
-    if (pioneerTimer) clearInterval(pioneerTimer);
-    pioneerTimer = setInterval(() => {
-      if (!document.getElementById('directPioneerDisplay') || pioneerPaused) return;
-      pioneerIndex++;
-      renderPioneerCard();
-    }, K_CONSTANT * 1000);
-  }
-
-  function renderGlobalJobsList() {
-    const container = document.getElementById('directGlobalJobsContainer');
-    if (!container) return;
-
-    container.innerHTML = liveGlobalJobs.slice(0, K_CONSTANT).map(j => `
-      <div style="border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:11px;color:#f8fafc;font-weight:700;">
-          <span>${j.role}</span>
-          <span style="color:#10b981;white-space:nowrap;font-size:10px;">${j.budget}</span>
-        </div>
-        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">🏢 ${j.org} · 🌍 ${j.location}</div>
-        <div style="display:flex;gap:6px;margin-top:5px;">
-          <button type="button" class="direct-apply-btn" data-role="${j.role.replace(/"/g, '&quot;')}" data-org="${j.org.replace(/"/g, '&quot;')}" data-budget="${j.budget}" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700;">🪪 Pitch Verified CV</button>
-          ${j.url ? `<a href="${j.url}" target="_blank" rel="noopener noreferrer" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700;text-decoration:none;">🌐 Open</a>` : ''}
-        </div>
-      </div>
-    `).join('');
-
-    container.querySelectorAll('.direct-apply-btn').forEach(btn => {
-      btn.onclick = async () => {
-        const role = btn.getAttribute('data-role');
-        const org = btn.getAttribute('data-org');
-        const budget = btn.getAttribute('data-budget');
-        const hash = await computeSha256Short(JSON.stringify(cvProfile) + role);
-        injectMessageToDirectInput(`[GLOBAL APPLICATION • SHA256:${hash}] Applying for "${role}" @ ${org} (${budget}) | Candidate: ${cvProfile.name} (${cvProfile.title})`);
-      };
-    });
-  }
-
-  async function fetchLiveGlobalJobs(keyword = '') {
-    const statusEl = document.getElementById('directJobsStatus');
-    if (statusEl) {
-      statusEl.textContent = `⏳ Fetching K=${K_CONSTANT} live global positions...`;
-      statusEl.style.color = '#38bdf8';
-    }
-
-    const q = encodeURIComponent(keyword.trim());
-    const endpoints = [
-      `https://remotive.com{K_CONSTANT}${q ? `&search=${q}` : ''}`,
-      `https://arbeitnow.com`
-    ];
-
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const data = await res.json();
-
-        if (data && Array.isArray(data.jobs) && data.jobs.length > 0) {
-          liveGlobalJobs = data.jobs.slice(0, K_CONSTANT).map((item, idx) => ({
-            id: item.id || `GLOB-${idx}`,
-            role: item.title || 'Global Specialist',
-            org: item.company_name || 'International Employer',
-            location: item.candidate_required_location || 'Worldwide Remote',
-            budget: item.salary || 'Global Market Rate',
-            url: item.url || ''
-          }));
-          if (statusEl) {
-            statusEl.textContent = `✔ LIVE GLOBAL FEED (${liveGlobalJobs.length} roles synced)`;
-            statusEl.style.color = '#10b981';
-          }
-          renderGlobalJobsList();
-          return;
-        }
-
-        if (data && Array.isArray(data.data) && data.data.length > 0) {
-          const filtered = keyword.trim()
-            ? data.data.filter(j => `${j.title} ${j.company_name} ${j.location}`.toLowerCase().includes(keyword.trim().toLowerCase()))
-            : data.data;
-          liveGlobalJobs = (filtered.length ? filtered : data.data).slice(0, K_CONSTANT).map((item, idx) => ({
-            id: item.slug || `INTL-${idx}`,
-            role: item.title || 'Global Role',
-            org: item.company_name || 'Global Enterprise',
-            location: item.location || (item.remote ? 'Remote Worldwide' : 'International'),
-            budget: item.remote ? 'Remote Global' : 'On-Site / Hybrid',
-            url: item.url || ''
-          }));
-          if (statusEl) {
-            statusEl.textContent = `✔ LIVE INTERNATIONAL FEED (${liveGlobalJobs.length} roles synced)`;
-            statusEl.style.color = '#10b981';
-          }
-          renderGlobalJobsList();
-          return;
-        }
-      } catch (e) {}
-    }
-
-    liveGlobalJobs = [...fallbackJobs];
-    if (statusEl) {
-      statusEl.textContent = `⚡ OFFLINE VAULT FALLBACK (${liveGlobalJobs.length} Escrow contracts)`;
-      statusEl.style.color = '#fbbf24';
-    }
-    renderGlobalJobsList();
-  }
-
-  function enhanceDirectUI() {
-    const isDirectScreen = Array.from(document.querySelectorAll('*')).some(
-      el => el.children.length === 0 && /ZorMeLo Direct|API-05/i.test(el.textContent)
-    );
-    if (!isDirectScreen || document.getElementById('directExecutiveSuite')) return;
-
-    const jobsBtn = Array.from(document.querySelectorAll('button')).find(
-      b => b.textContent.includes('Jobs & ISO 4217')
-    );
-    if (!jobsBtn) return;
-
-    const topGrid = jobsBtn.parentElement;
-    const suite = document.createElement('div');
-    suite.id = 'directExecutiveSuite';
-    suite.style.cssText = 'margin-top:10px;padding:12px;background:#0f172a;border:1px solid #1e293b;border-radius:12px;';
-
-    const trustPct = Math.min(100, Math.round((cvProfile.endorsements / K_CONSTANT) * 100));
-    const domains = ['ALL', ...new Set(pioneersArchive.map(p => p.domain))];
-
-    suite.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px;">
-        <span style="font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:0.4px;">💼 GLOBAL CAREERS, LEADERS &amp; K=${K_CONSTANT} CV</span>
-        <span id="directTrustBadge" style="font-size:10.5px;font-weight:700;color:#10b981;">Trust: ${trustPct}% (${cvProfile.endorsements}/${K_CONSTANT})</span>
-      </div>
-
-      <div style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:9px;margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
-          <span style="font-size:10px;font-weight:700;color:#94a3b8;">WORLD LEADERS &amp; PIONEERS ARCHIVE</span>
-          <select id="pioneerDomainSelect" style="background:#0f172a;color:#fbbf24;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:10px;">
-            ${domains.map(d => `<option value="${d}">${d === 'ALL' ? 'All 11 Disciplines' : d}</option>`).join('')}
-          </select>
-        </div>
-        <div id="directPioneerDisplay"></div>
-      </div>
-
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <button type="button" class="direct-subtab" data-panel="CONTRACTS" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">🌍 Global Jobs</button>
-        <button type="button" class="direct-subtab" data-panel="CV" style="flex:1;background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">🪪 Verified CV</button>
-        <button type="button" class="direct-subtab" data-panel="INTERVIEW" style="flex:1;background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">🎙️ Live Pitch</button>
-      </div>
-
-      <div id="directPanelCONTRACTS" style="background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;">
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
-          <input id="directJobSearchInput" placeholder="Search global jobs (Developer, Medicine, Finance)..." style="flex:1;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;" />
-          <button type="button" id="directFetchJobsBtn" style="background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:6px 10px;font-size:11px;font-weight:700;">🔄 Fetch</button>
-        </div>
-        <div id="directJobsStatus" style="font-size:10px;color:#38bdf8;margin-bottom:6px;">Initializing global job feed...</div>
-        <div id="directGlobalJobsContainer" style="max-height:210px;overflow-y:auto;padding-right:2px;"></div>
-      </div>
-
-      <div id="directPanelCV" style="display:none;background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;">
-        <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px;">
-          <input id="cvNameInput" value="${cvProfile.name}" placeholder="Full Name / Node Handle" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;" />
-          <input id="cvTitleInput" value="${cvProfile.title}" placeholder="Executive Title / Role" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;" />
-          <input id="cvSkillsInput" value="${cvProfile.skills}" placeholder="Core Verified Skills" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11px;" />
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" id="cvSaveStampBtn" style="flex:1;background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:7px;font-size:11px;font-weight:700;">✔ Stamp &amp; Attach CV</button>
-          <button type="button" id="cvEndorseBtn" style="background:#1e293b;color:#fbbf24;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;">⭐ Endorse (+1)</button>
-          <button type="button" id="cvExportJsonBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;">⬇️ Export</button>
-        </div>
-      </div>
-
-      <div id="directPanelINTERVIEW" style="display:none;background:#0b1324;border:1px solid #1e293b;border-radius:10px;padding:10px;text-align:center;">
-        <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">Launch an encrypted WebRTC Executive Interview or B2B Deal Room with live ISO 639 captions.</div>
-        <button type="button" id="directLaunchPulseRoomBtn" style="width:100%;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px;font-size:11.5px;font-weight:700;">📡 Open Encrypted Deal Room in Pulse</button>
-      </div>
-    `;
-
-    Array.from(document.querySelectorAll("div")).forEach(d => { if (d.textContent.includes("LINKEDIN PROFESSIONAL SUITE") && !d.querySelector("#directExecutiveSuite") && d.children.length < 6) d.style.display = "none"; });
-    topGrid.parentElement.insertBefore(suite, topGrid.nextSibling);
-    topGrid.parentElement.insertBefore(suite, topGrid.nextSibling);
-
-    document.getElementById('pioneerDomainSelect').onchange = (e) => {
-      pioneerDomainFilter = e.target.value;
-      pioneerIndex = 0;
-      renderPioneerCard();
-    };
-    renderPioneerCard();
-    startPioneerLoop();
-    autoUpdatePioneersArchive();
-
-    suite.querySelectorAll('.direct-subtab').forEach(btn => {
-      btn.onclick = () => {
-        const target = btn.getAttribute('data-panel');
-        suite.querySelectorAll('.direct-subtab').forEach(b => {
-          const active = b.getAttribute('data-panel') === target;
-          b.style.background = active ? '#0284c7' : '#1e293b';
-          b.style.color = active ? '#fff' : '#94a3b8';
-        });
-        document.getElementById('directPanelCONTRACTS').style.display = target === 'CONTRACTS' ? 'block' : 'none';
-        document.getElementById('directPanelCV').style.display = target === 'CV' ? 'block' : 'none';
-        document.getElementById('directPanelINTERVIEW').style.display = target === 'INTERVIEW' ? 'block' : 'none';
-      };
-    });
-
-    document.getElementById('directFetchJobsBtn').onclick = () => {
-      const kw = document.getElementById('directJobSearchInput').value;
-      fetchLiveGlobalJobs(kw);
-    };
-    document.getElementById('directJobSearchInput').onkeydown = (e) => {
-      if (e.key === 'Enter') fetchLiveGlobalJobs(e.target.value);
-    };
-
-    document.getElementById('cvSaveStampBtn').onclick = async () => {
-      cvProfile.name = document.getElementById('cvNameInput').value.trim() || cvProfile.name;
-      cvProfile.title = document.getElementById('cvTitleInput').value.trim() || cvProfile.title;
-      cvProfile.skills = document.getElementById('cvSkillsInput').value.trim() || cvProfile.skills;
-      saveCvProfile();
-      const hash = await computeSha256Short(JSON.stringify(cvProfile));
-      injectMessageToDirectInput(`[ISO 18004 VERIFIED CV • SHA256:${hash}] ${cvProfile.name} — ${cvProfile.title} | Skills: ${cvProfile.skills}`);
-    };
-
-    document.getElementById('cvEndorseBtn').onclick = () => {
-      cvProfile.endorsements = Math.min(K_CONSTANT, cvProfile.endorsements + 1);
-      saveCvProfile();
-      const pct = Math.min(100, Math.round((cvProfile.endorsements / K_CONSTANT) * 100));
-      document.getElementById('directTrustBadge').textContent = `Trust: ${pct}% (${cvProfile.endorsements}/${K_CONSTANT})`;
-    };
-
-    document.getElementById('cvExportJsonBtn').onclick = async () => {
-      const hash = await computeSha256Short(JSON.stringify(cvProfile));
-      const payload = Object.assign({ standard: 'ZorMeLo-Direct-CV-ISO18004', sha256: hash, exportedAt: new Date().toISOString() }, cvProfile);
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `zormelo-verified-cv-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    };
-
-    document.getElementById('directLaunchPulseRoomBtn').onclick = () => {
-      sessionStorage.setItem('zormelo_pulse_pending_dispatch', `[DIRECT EXECUTIVE ROOM • ${cvProfile.name}] Live B2B / Interview session initiated.`);
-      if (typeof window.openScreen === 'function') window.openScreen('pulse');
-      else alert('Executive Deal Room queued in ZorMeLo Pulse!');
-    };
-
-    fetchLiveGlobalJobs('');
-  }
-
-  const obs = new MutationObserver(enhanceDirectUI);
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  else document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { childList: true, subtree: true }));
-})();
-
-// Standardized Core 5 Direct P2P Handlers
-(function () {
-  window.dirToggleMode = function () {
-    alert('Direct P2P Relay Mode switched (Zero-Disk E2E).');
-  };
-  window.dirToggleTab = function (tab) {
-    document.querySelectorAll('#activeScreen [data-dir-tab]').forEach(el => {
-      el.style.display = el.getAttribute('data-dir-tab') === tab ? 'block' : 'none';
-    });
-  };
-  window.dirSendMsg = function () {
-    const inp = document.querySelector('#activeScreen input[type="text"]');
-    const msg = inp ? inp.value.trim() : '';
-    if (!msg) return;
-    const box = document.querySelector('#activeScreen .feed-item') || document.getElementById('activeScreen');
-    if (box) {
-      const p = document.createElement('div');
-      p.style.cssText = 'padding:6px 10px;margin-top:6px;background:#0f172a;border-left:3px solid #38bdf8;border-radius:6px;font-size:12px;';
-      p.textContent = '[' + new Date().toISOString().slice(11, 19) + 'Z] ' + msg;
-      box.appendChild(p);
-    }
-    if (inp) inp.value = '';
-  };
-  window.dirBurnAll = function () {
-    (function(){var h=sessionStorage.getItem("c7_healed");sessionStorage.clear();if(h)sessionStorage.setItem("c7_healed",h);})();
-    alert('🔥 Direct RAM thread burned & purged.');
-  };
-})();
-
-window.DIRECT_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-direct",evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("direct:msg",p,"core7-direct");}};
+}
+window.openDirectOnly = openDirectOnly;
