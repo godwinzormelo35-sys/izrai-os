@@ -11416,4 +11416,14 @@ if ("caches" in window) {
   }, true);
 })();
 </script>
+<script id="c7StageSweeper">
+(function () {
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest('#c7SoftGrid button[data-c7-app]')) return;
+    document.querySelectorAll('[id^="zml"][id$="Stage"]').forEach(function (el) {
+      el.style.setProperty("display", "none", "important");
+    });
+  }, true);
+})();
+</script>
 </body></html>
