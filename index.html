@@ -9348,43 +9348,88 @@ if ("caches" in window) {
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">' +
           '<div>' +
             '<div style="font-size:14px;font-weight:700;color:#34d399;">Zormelo Pulse</div>' +
-            '<div style="font-size:10px;color:#cbd5e1;">ISO 80000-3 (Space &amp; Time) • ΔνCs = 9 192 631 770 Hz</div>' +
+            '<div style="font-size:10px;color:#cbd5e1;">ISO 80000-1 &amp; ISO 80000-3 • ΔνCs = 9 192 631 770 Hz</div>' +
           '</div>' +
-          '<button type="button" id="c7PulseBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">◀ Back</button>' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span id="zmlCallClock" style="font-family:monospace;font-size:11px;font-weight:700;color:#fbbf24;">t = 0 s</span>' +
+            '<button type="button" id="c7PulseBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">◀ Back</button>' +
+          '</div>' +
         '</div>' +
-        '<label for="zmlPulseCallPhone" style="display:block;font-size:10px;color:#cbd5e1;margin-bottom:4px;">Target Channel • ISO/IEC 80000-13 (Info Science) • e = 1.602 176 634 × 10⁻¹⁹ C</label>' +
+        '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;max-height:140px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#020617;display:none;"></video>' +
+        '<label for="zmlPulseCallPhone" style="display:block;font-size:10px;color:#cbd5e1;margin-bottom:4px;">Target Channel • ISO/IEC 80000-13 • e = 1.602 176 634 × 10⁻¹⁹ C</label>' +
         '<input id="zmlPulseCallPhone" type="tel" placeholder="Enter phone or room ID" style="width:100%;min-height:36px;margin-bottom:8px;padding:6px 10px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;" />' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
-          '<button type="button" id="c7PulseAudioBtn" style="flex:1;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+        '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
+          '<button type="button" id="c7PulseAudioBtn" style="flex:1;min-height:42px;padding:6px 8px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
             '<span style="font-size:12px;font-weight:700;">Audio Call</span>' +
             '<span style="font-size:9px;color:#cbd5e1;">ISO 80000-8 • ΔνCs = 9 192 631 770 Hz</span>' +
           '</button>' +
-          '<button type="button" id="c7PulseVideoBtn" style="flex:1;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+          '<button type="button" id="c7PulseVideoBtn" style="flex:1;min-height:42px;padding:6px 8px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
             '<span style="font-size:12px;font-weight:700;">Video Call</span>' +
             '<span style="font-size:9px;color:#cbd5e1;">ISO 80000-7 • c = 299 792 458 m s⁻¹</span>' +
           '</button>' +
         '</div>' +
-        '<div id="c7PulseTelemetry" style="padding:7px 9px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#cbd5e1;font-size:10px;line-height:1.35;">' +
-          'Standby • Duration t = 0 s (ISO 80000-3) • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
+          '<button type="button" id="zmlMuteBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">Mute: OFF</button>' +
+          '<button type="button" id="zmlCamBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">Cam: OFF</button>' +
+          '<button type="button" id="c7CopyRoomBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">Copy Room</button>' +
+        '</div>' +
+        '<div id="c7PulseTelemetry" style="padding:7px 9px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#cbd5e1;font-size:9.5px;line-height:1.4;">' +
+          'ISO 80000-4 (P = 0.25 W) • ISO 80000-5 (T = 308.15 K, k = 1.380 649 × 10⁻²³ J K⁻¹) • ' +
+          'ISO/IEC 80000-6 (f = 540 THz, h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹) • ' +
+          'ISO 80000-7 (Kcd = 683 lm W⁻¹) • ISO 80000-9 (NA = 6.022 140 76 × 10²³ mol⁻¹)' +
         '</div>' +
       '</div>';
 
+    var clock = document.getElementById("zmlCallClock");
     var tel = document.getElementById("c7PulseTelemetry");
     var inp = document.getElementById("zmlPulseCallPhone");
+    var vid = document.getElementById("zmlPulseLocalVid");
+    var muteBtn = document.getElementById("zmlMuteBtn");
+    var camBtn = document.getElementById("zmlCamBtn");
+    var copyBtn = document.getElementById("c7CopyRoomBtn");
+    var muted = false;
+    var camOn = false;
+
     function startMode(mode, spec) {
       if (timer) clearInterval(timer);
       var secs = 0;
       var target = (inp && inp.value.trim()) ? inp.value.trim() : "open-channel";
       function draw() {
-        if (tel) {
-          tel.textContent = mode + " • target=" + target + " • t = " + secs + " s • " + spec;
-        }
+        if (clock) clock.textContent = "t = " + secs + " s";
+        if (tel) tel.textContent = mode + " • target=" + target + " • " + spec;
       }
       draw();
       timer = setInterval(function () {
         secs += 1;
         draw();
       }, 1000);
+    }
+
+    if (muteBtn) {
+      muteBtn.onclick = function () {
+        muted = !muted;
+        muteBtn.textContent = muted ? "Mute: ON" : "Mute: OFF";
+        if (typeof window.togglePulseMute === "function") window.togglePulseMute();
+      };
+    }
+    if (camBtn) {
+      camBtn.onclick = function () {
+        camOn = !camOn;
+        camBtn.textContent = camOn ? "Cam: ON" : "Cam: OFF";
+        if (vid) vid.style.display = camOn ? "block" : "none";
+      };
+    }
+    if (copyBtn) {
+      copyBtn.onclick = function () {
+        var room = (inp && inp.value.trim()) ? inp.value.trim() : "open-channel";
+        if (typeof window.copyPulseRoom === "function") {
+          window.copyPulseRoom(room);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(room).catch(function () {});
+        }
+        copyBtn.textContent = "Copied";
+        setTimeout(function () { copyBtn.textContent = "Copy Room"; }, 1200);
+      };
     }
 
     var audioBtn = document.getElementById("c7PulseAudioBtn");
@@ -9396,6 +9441,9 @@ if ("caches" in window) {
     }
     if (videoBtn) {
       videoBtn.onclick = function () {
+        if (vid) vid.style.display = "block";
+        camOn = true;
+        if (camBtn) camBtn.textContent = "Cam: ON";
         startMode("Video Call", "ISO 80000-7 • c = 299 792 458 m s⁻¹");
       };
     }
