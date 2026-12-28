@@ -1174,6 +1174,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   <button type="button" class="c7-app-tile" data-c7-app="streamtalk" data-iso="ISO 80000-8" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZorMeLoStreamTalk</span><span class="c7-app-sub">ISO 80000-8 • c = 299 792 458 m s⁻¹</span></button>
   <button type="button" class="c7-app-tile" data-c7-app="search" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormLoSearch</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
   <button type="button" class="c7-app-tile" data-c7-app="culture" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormeLoGlobalCuture</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="tvradio" data-iso="ISO/IEC 80000-6" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeLo Universal Tv and Radio Station</span><span class="c7-app-sub">ISO/IEC 80000-6 • c = 299 792 458 m s⁻¹</span></button>
 </section>
 
 <div id="launcherGrid" class="grid">
@@ -10468,6 +10469,200 @@ if ("caches" in window) {
     render();
     var note = document.getElementById("c7LaunchNote");
     if (note) { note.style.display = "block"; note.textContent = "ZormeLoGlobalCuture"; }
+  }, true);
+})();
+</script>
+<script id="c7TvRadioApp">
+(function () {
+  var STORE = "c7_tvradio_saved_v1";
+  function loadSaved() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (_) { return []; }
+  }
+  function saveList(list) {
+    try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var tile = e.target.closest('button[data-c7-app="tvradio"]');
+    if (!tile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    var anchor = document.getElementById("c7LaunchNote") || document.getElementById("c7NewBar") || document.body;
+    var grid = document.getElementById("c7SoftGrid");
+    if (grid) grid.style.setProperty("display", "none", "important");
+    [
+      "zmlPulseCallStage",
+      "zmlWorldStage",
+      "zmlTeleStage",
+      "zmlDirectStage",
+      "zmlTubeStage",
+      "zmlStreamTalkStage",
+      "zmlSearchStage",
+      "zmlCultureStage"
+    ].forEach(function (id) {
+      var o = document.getElementById(id);
+      if (o) o.style.setProperty("display", "none", "important");
+    });
+
+    var stage = document.getElementById("zmlTvRadioStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "zmlTvRadioStage";
+    }
+    anchor.insertAdjacentElement("afterend", stage);
+    stage.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin:8px 0 !important;";
+
+    stage.innerHTML =
+      '<div style="padding:10px;border-radius:12px;border:1px solid #6366f1;background:#0d102b;color:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+          '<strong style="font-size:13px;color:#a5b4fc;">ZormeLo Universal Tv and Radio Station</strong>' +
+          '<button type="button" id="c7TvrBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">◀ Back</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:4px;margin-bottom:6px;">' +
+          '<button type="button" data-rtab="Radio" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#3730a3;color:#f8fafc;font-size:11px;">Radio</button>' +
+          '<button type="button" data-rtab="TV" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">TV</button>' +
+          '<button type="button" data-rtab="Saved" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Saved</button>' +
+        '</div>' +
+        '<video id="c7TvrVideo" controls playsinline style="width:100%;aspect-ratio:16/9;margin-bottom:6px;border-radius:8px;border:1px solid #475569;background:#020617;display:none;"></video>' +
+        '<audio id="c7TvrAudio" controls style="width:100%;height:34px;margin-bottom:6px;"></audio>' +
+        '<div id="c7TvrNow" style="font-size:10.5px;color:#a5b4fc;margin-bottom:6px;">Ready — pick a station or stream URL</div>' +
+        '<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px;">' +
+          '<label style="min-height:34px;min-width:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">' +
+            '+<input id="c7TvrFile" type="file" accept="audio/*,video/*" style="display:none;" />' +
+          '</label>' +
+          '<input id="c7TvrUrl" type="url" placeholder="Station or TV stream URL" style="flex:1;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+          '<button type="button" id="c7TvrTuneBtn" style="min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid #6366f1;background:#3730a3;color:#f8fafc;font-weight:700;font-size:11px;">Tune</button>' +
+        '</div>' +
+        '<div id="c7TvrList" style="max-height:165px;overflow-y:auto;padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1220;font-size:11px;"></div>' +
+        '<details style="margin-top:6px;font-size:10px;color:#cbd5e1;">' +
+          '<summary style="cursor:pointer;color:#94a3b8;list-style:none;">SI • ISO/IEC 80000 &amp; CODATA 2022 ▾</summary>' +
+          '<div style="margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;line-height:1.4;">' +
+            'ISO 80000-1, -3 (s), -4 (W), -5 (K), -6 (Hz), -7 (lm), -8 (Pa), -9 (mol), -13 (bit) • ' +
+            'ΔνCs = 9 192 631 770 Hz • c = 299 792 458 m s⁻¹ • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹ • ' +
+            'e = 1.602 176 634 × 10⁻¹⁹ C • k = 1.380 649 × 10⁻²³ J K⁻¹ • ' +
+            'NA = 6.022 140 76 × 10²³ mol⁻¹ • Kcd = 683 lm W⁻¹' +
+          '</div>' +
+        '</details>' +
+      '</div>';
+
+    var activeTab = "Radio";
+    var vid = document.getElementById("c7TvrVideo");
+    var aud = document.getElementById("c7TvrAudio");
+    var nowEl = document.getElementById("c7TvrNow");
+    var urlEl = document.getElementById("c7TvrUrl");
+    var listEl = document.getElementById("c7TvrList");
+    var tabs = stage.querySelectorAll("button[data-rtab]");
+
+    function playStream(name, url, isVideo) {
+      if (!url) return;
+      if (isVideo) {
+        aud.pause();
+        aud.style.display = "none";
+        vid.style.display = "block";
+        vid.src = url;
+        vid.play().catch(function () {});
+      } else {
+        vid.pause();
+        vid.style.display = "none";
+        aud.style.display = "block";
+        aud.src = url;
+        aud.play().catch(function () {});
+      }
+      nowEl.textContent = "On Air: " + name;
+      if (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.send) {
+        window.CORE7_SHARE_BUS.send({ kind: "video", from: "tvradio", to: "all", text: name, mediaUrl: url });
+      }
+    }
+
+    function renderStations(rows, isVideo, emptyText) {
+      if (!rows.length) {
+        listEl.innerHTML = '<div style="color:#94a3b8;">' + emptyText + '</div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      rows.forEach(function (st) {
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #1e293b;";
+        var lbl = document.createElement("span");
+        lbl.style.cssText = "flex:1;overflow-wrap:anywhere;";
+        lbl.textContent = st.name;
+        row.appendChild(lbl);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Play";
+        btn.style.cssText = "min-height:24px;padding:2px 8px;border-radius:6px;border:1px solid #6366f1;background:#3730a3;color:#f8fafc;font-size:10px;";
+        btn.onclick = function () { playStream(st.name, st.url, st.isVideo !== undefined ? st.isVideo : isVideo); };
+        row.appendChild(btn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function loadTab() {
+      if (activeTab === "Saved") {
+        renderStations(loadSaved(), false, "0 saved stations yet");
+        return;
+      }
+      if (activeTab === "TV") {
+        var tvRows = loadSaved().filter(function (x) { return x.isVideo; });
+        renderStations(tvRows, true, "Paste a TV stream URL (.mp4 / .m3u8) or pick a video with +");
+        return;
+      }
+      listEl.innerHTML = '<div style="color:#94a3b8;">Loading Ghana stations…</div>';
+      var api = "https://radio-browser.info";
+      var getter = (window.CORE7_RADIO_CACHE && window.CORE7_RADIO_CACHE.getJson)
+        ? window.CORE7_RADIO_CACHE.getJson(api)
+        : fetch(api).then(function (r) { return r.json(); });
+      getter.then(function (data) {
+        var mapped = (Array.isArray(data) ? data : [])
+          .filter(function (s) { return s && (s.url_resolved || s.url); })
+          .map(function (s) {
+            return { name: String(s.name || "GH Station").trim(), url: s.url_resolved || s.url, isVideo: false };
+          });
+        renderStations(mapped, false, "No live stations returned");
+      }).catch(function () {
+        renderStations(loadSaved(), false, "Offline — paste a stream URL above");
+      });
+    }
+
+    tabs.forEach(function (tb) {
+      tb.onclick = function () {
+        activeTab = tb.getAttribute("data-rtab") || "Radio";
+        tabs.forEach(function (b) { b.style.background = (b === tb) ? "#3730a3" : "#0f172a"; });
+        loadTab();
+      };
+    });
+
+    document.getElementById("c7TvrFile").onchange = function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var isVid = (f.type || "").indexOf("video/") === 0;
+      playStream(f.name, URL.createObjectURL(f), isVid);
+    };
+
+    document.getElementById("c7TvrTuneBtn").onclick = function () {
+      var u = urlEl.value.trim();
+      if (!u) return;
+      var isVid = activeTab === "TV" || /\.(mp4|webm|m3u8)(\?|$)/i.test(u);
+      var name = u.replace(/^https?:\/\//, "").slice(0, 36);
+      var saved = loadSaved();
+      saved.unshift({ name: name, url: u, isVideo: isVid });
+      saveList(saved);
+      urlEl.value = "";
+      playStream(name, u, isVid);
+    };
+
+    document.getElementById("c7TvrBackBtn").onclick = function () {
+      vid.pause();
+      aud.pause();
+      stage.style.setProperty("display", "none", "important");
+      if (grid) grid.style.removeProperty("display");
+    };
+
+    loadTab();
+    var note = document.getElementById("c7LaunchNote");
+    if (note) { note.style.display = "block"; note.textContent = "ZormeLo Universal Tv and Radio Station"; }
   }, true);
 })();
 </script>
