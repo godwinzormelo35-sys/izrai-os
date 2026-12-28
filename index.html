@@ -11577,20 +11577,83 @@ if ("caches" in window) {
 </script>
 <script id="c7ZaiEmbedded">
 (function () {
+  var SI_FACTS = {
+    "c": "c = 299 792 458 m s⁻¹ (speed of light in vacuum, ISO 80000-3 / -7)",
+    "h": "h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹ (Planck constant)",
+    "e": "e = 1.602 176 634 × 10⁻¹⁹ C (elementary charge, ISO/IEC 80000-6)",
+    "k": "k = 1.380 649 × 10⁻²³ J K⁻¹ (Boltzmann constant, ISO 80000-5)",
+    "na": "NA = 6.022 140 76 × 10²³ mol⁻¹ (Avogadro constant, ISO 80000-9)",
+    "kcd": "Kcd = 683 lm W⁻¹ (luminous efficacy at 540 THz, ISO 80000-7)",
+    "dvcs": "ΔνCs = 9 192 631 770 Hz (caesium hyperfine frequency, ISO 80000-3)"
+  };
+
+  function tryMath(q) {
+    var expr = q.replace(/^(what is|calculate|solve|eval)\s+/i, "").replace(/[?=]+$/g, "").trim();
+    if (!expr || !/^[0-9+\-*/().%\s^]+$/.test(expr) || !/[0-9]/.test(expr) || !/[+\-*/%^]/.test(expr)) {
+      return null;
+    }
+    try {
+      var val = Function('"use strict";return (' + expr.replace(/\^/g, "**") + ')')();
+      if (typeof val === "number" && isFinite(val)) return expr + " = " + val;
+    } catch (_) {}
+    return null;
+  }
+
   window.CORE7_ZAI = {
-    ask: function (appId, prompt) {
+    ask: async function (appId, prompt) {
       var q = String(prompt || "").trim();
       if (!q) return "";
-      var appName = appId.replace(/^zml/, "").replace(/Stage$/, "") || "Core7";
+      var appName = (appId || "").replace(/^zml/, "").replace(/Stage$/, "") || "Core7";
+      var ql = q.toLowerCase();
+
+      var mathAns = tryMath(q);
+      if (mathAns) return "Zai (" + appName + "): " + mathAns;
+
+      var siKey = ql.replace(/[^a-z]/g, "");
+      if (SI_FACTS[siKey]) return "Zai (" + appName + "): " + SI_FACTS[siKey];
+
+      var ep = window.CORE7_ENDPOINTS || {};
+      var remote = ep.cloudflareWorker || ep.renderApi || "";
+      if (remote && typeof fetch === "function") {
+        try {
+          var r = await fetch(remote.replace(/\/$/, "") + "/api/zai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ app: appName, question: q })
+          });
+          if (r.ok) {
+            var d = await r.json();
+            if (d && (d.answer || d.reply || d.text)) {
+              return "Zai (" + appName + "): " + (d.answer || d.reply || d.text);
+            }
+          }
+        } catch (_) {}
+      }
+
       var matches = (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.list)
         ? window.CORE7_SHARE_BUS.list().filter(function (x) {
-            return (x.text || "").toLowerCase().indexOf(q.toLowerCase()) !== -1;
+            return (x.text || "").toLowerCase().indexOf(ql) !== -1;
           })
         : [];
       if (matches.length) {
         return "Zai (" + appName + "): " + matches[0].text;
       }
-      return "Zai (" + appName + "): queued \"" + q + "\"";
+
+      if (typeof fetch === "function") {
+        try {
+          var cleanQ = q.replace(/^(what is|who is|where is|define|explain)\s+/i, "").replace(/\?+$/, "").trim();
+          var api = "https://wikipedia.org" + encodeURIComponent(cleanQ || q);
+          var wr = await fetch(api);
+          var wd = await wr.json();
+          var hit = wd && wd.query && wd.query.search && wd.query.search[0];
+          if (hit) {
+            var snip = String(hit.snippet || "").replace(/<[^>]+>/g, "");
+            return "Zai (" + appName + "): " + hit.title + " — " + snip;
+          }
+        } catch (_) {}
+      }
+
+      return "Zai (" + appName + "): Offline — no local match for \"" + q + "\"";
     }
   };
 
@@ -11603,20 +11666,21 @@ if ("caches" in window) {
     wrap.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px solid #334155;";
     wrap.innerHTML =
       '<div style="display:flex;gap:4px;align-items:center;">' +
-        '<input type="text" class="c7-zai-in" placeholder="Ask Zai inside this app" style="flex:1;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid #475569;background:#0b1220;color:#f8fafc;font-size:11px;" />' +
+        '<input type="text" class="c7-zai-in" placeholder="Ask Zai any question" style="flex:1;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid #475569;background:#0b1220;color:#f8fafc;font-size:11px;" />' +
         '<button type="button" class="c7-zai-go" style="min-height:30px;padding:3px 9px;border-radius:8px;border:1px solid #818cf8;background:#1e1b4b;color:#e0e7ff;font-size:10.5px;font-weight:700;">Zai</button>' +
       '</div>' +
-      '<div class="c7-zai-out" style="display:none;margin-top:4px;font-size:10.5px;color:#c7d2fe;overflow-wrap:anywhere;"></div>';
+      '<div class="c7-zai-out" style="display:none;margin-top:4px;font-size:10.5px;color:#c7d2fe;overflow-wrap:anywhere;line-height:1.35;"></div>';
 
     var inp = wrap.querySelector(".c7-zai-in");
     var btn = wrap.querySelector(".c7-zai-go");
     var out = wrap.querySelector(".c7-zai-out");
-    function run() {
-      var reply = window.CORE7_ZAI.ask(stage.id, inp.value);
-      if (!reply) return;
+    async function run() {
+      var q = inp.value.trim();
+      if (!q) return;
       out.style.display = "block";
-      out.textContent = reply;
+      out.textContent = "Zai thinking…";
       inp.value = "";
+      out.textContent = await window.CORE7_ZAI.ask(stage.id, q);
     }
     btn.onclick = run;
     inp.onkeydown = function (ev) { if (ev.key === "Enter") run(); };
