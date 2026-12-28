@@ -9025,39 +9025,45 @@ if ("caches" in window) {
   });
 })();
 </script>
+<script src="./telenographer_only.js"></script>
+<script src="./streamtalk_only.js"></script>
+<script src="./control_only.js"></script>
+<script src="./studio_only.js"></script>
+<script src="./tvradio_only.js"></script>
 <script id="c7SoftGridJs">
 (function () {
   var grid = document.getElementById("c7SoftGrid");
   if (!grid) return;
-  var STANDALONE = {
-    "control": ["openControlStationOnly", "renderControlStation", "openMissionControl"],
-    "direct": ["startLensVision", "openDirectOnly", "renderDirect"],
-    "lens": ["lensStartCam", "renderLensGallery", "renderLensConsole"],
-    "monetize": ["getRenderBackendUrl", "startZmlProCheckout", "startZmlCreatorTip", "openZmlMonetizeModal"],
-    "pulse": ["startPulseCall", "openPulseOnly", "openPulse"],
-    "search": ["mountZormeloDiscoveryControls", "forceMountEarthSpaceExplorer", "openInlineDiscoveryForm"],
-    "softwords": ["renderVaultPots", "openScreen", "renderPulseConsole", "renderSoftwordsConsole"],
-    "streamtalk": ["renderActiveShort", "openStreamTalkOnly", "renderStreamTalk", "openStreamtalkOnly"],
-    "studio": ["openStudioOnly", "renderStudioConsole", "renderTubeConsole", "openZmStudio"],
-    "talk": ["renderTalkConsole", "stRenderPinnedBadge", "openScreen", "startSceneCanvas"],
-    "telenographer": ["renderVaultPots", "openScreen", "renderPulseConsole", "renderSoftwordsConsole"],
-    "tube": ["startAudioVisualizer", "renderTubeConsole", "openTubeOnly"],
-    "tvradio": ["openTvRadioOnly", "openTvOnly"],
-    "world": ["renderWorldFeed", "renderWorldConsole"],
-    "zai": ["openScreen", "openZaiUniversalModal", "openZaiUniversal"],
-    "zums": ["openScreen", "renderSoftwordsConsole", "zmlStartUniverseTour", "renderZumsStandalone"]
+  var PINNED = {
+    telenographer: ["renderSoftwordsConsole", "renderSoftwords", "openSoftwordsOnly"],
+    softwords: ["openSoftwordsOnly", "renderSoftwordsConsole", "renderSoftwords"],
+    zums: ["openZumsOnly", "renderZumsStandalone"],
+    talk: ["renderTalkConsole"],
+    direct: ["openDirectOnly"],
+    tube: ["openTubeOnly", "renderTubeConsole"],
+    search: ["mountZormeloDiscoveryControls"],
+    monetize: ["openZmlMonetizeModal", "zmlOpenMonetizeModal"],
+    lens: ["renderLensGallery"],
+    world: ["renderWorldConsole"],
+    pulse: ["openPulseOnly"],
+    streamtalk: ["openStreamtalkOnly", "openStreamTalkOnly", "renderStreamTalk"],
+    zai: ["openScreen"],
+    control: ["openControlStationOnly"],
+    studio: ["openStudioOnly"],
+    tvradio: ["openTvRadioOnly"]
   };
   grid.addEventListener("click", function (e) {
     var tile = e.target.closest("button[data-c7-app]");
     if (!tile) return;
     var key = tile.getAttribute("data-c7-app");
-    if (window.SCREENS && window.SCREENS[key] && typeof window.openScreen === "function") {
-      return window.openScreen(key);
-    }
-    var list = STANDALONE[key] || [];
+    var list = PINNED[key] || [];
     for (var i = 0; i < list.length; i++) {
-      if (typeof window[list[i]] === "function") {
-        return window[list[i]]();
+      var fn = list[i];
+      if (fn === "openScreen" && typeof window.openScreen === "function") {
+        return window.openScreen(key);
+      }
+      if (typeof window[fn] === "function") {
+        return window[fn]();
       }
     }
     if (typeof window.openScreen === "function") {
@@ -9066,9 +9072,4 @@ if ("caches" in window) {
   });
 })();
 </script>
-<script src="./telenographer_only.js"></script>
-<script src="./streamtalk_only.js"></script>
-<script src="./control_only.js"></script>
-<script src="./studio_only.js"></script>
-<script src="./tvradio_only.js"></script>
 </body></html>
