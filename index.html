@@ -741,7 +741,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 <style id="c7TrimTail">
-  .c7-drop-tail { display: none !important; }
+  .c7-drop-tail { display: none !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
 </style>
 </head>
 <body>
@@ -8846,30 +8846,28 @@ document.getElementById("c7NewBar").addEventListener("click", function (e) {
 </script>
 <script id="c7TrimTailJs">
 (function () {
-  function dropTail() {
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = w.nextNode())) {
-      if ((n.nodeValue || "").trim().startsWith("ZorMeLo CoRe7 Sovereign Cloud")) {
-        let el = n.parentElement;
-        while (el && el.parentElement && el.parentElement !== document.body && el.parentElement.id !== "launcherGrid" && !el.parentElement.classList.contains("container")) {
-          el = el.parentElement;
-        }
-        if (el && !el.closest("#activeScreen") && !el.closest("#c7NewBar")) {
-          el.classList.add("c7-drop-tail");
-        }
-      }
-    }
-    document.querySelectorAll("button, a").forEach(function (el) {
+  let timer = null;
+  function sweep() {
+    document.querySelectorAll("div, section, article, aside, button, a").forEach(function (el) {
+      if (el.classList.contains("c7-drop-tail")) return;
       if (el.closest("#c7NewBar") || el.closest("#activeScreen")) return;
       const t = (el.textContent || "").trim();
-      if (t === "Poster" || t.endsWith("Poster") || t === "MoMo / Pro" || t.endsWith("MoMo / Pro")) {
+      if ((t === "Poster" || t.endsWith("Poster") || t === "MoMo / Pro" || t.endsWith("MoMo / Pro")) && (el.tagName === "BUTTON" || el.tagName === "A")) {
+        el.classList.add("c7-drop-tail");
+        return;
+      }
+      if (t.includes("Built in Ghana") && el.getBoundingClientRect().height > 90 && !el.querySelector("#c7NewBar")) {
         el.classList.add("c7-drop-tail");
       }
     });
   }
-  dropTail();
-  setTimeout(dropTail, 200);
+  sweep();
+  const obs = new MutationObserver(function () {
+    clearTimeout(timer);
+    timer = setTimeout(sweep, 60);
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(function () { obs.disconnect(); }, 5000);
 })();
 </script>
 </body></html>
