@@ -701,9 +701,9 @@ window.addEventListener('unhandledrejection', function(ev) {
   #c7NewBar {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     width: 100%;
-    margin: 6px 0 10px;
+    margin: 4px 0 6px;
   }
   .c7-new-row {
     display: grid;
@@ -714,9 +714,9 @@ window.addEventListener('unhandledrejection', function(ev) {
   .c7-new-btn {
     width: 100%;
     min-width: 0;
-    height: 36px;
+    height: 32px;
     padding: 0 6px;
-    border-radius: 9px;
+    border-radius: 8px;
     border: 1px solid #334155;
     background: #0f172a;
     color: #f8fafc;
@@ -727,9 +727,19 @@ window.addEventListener('unhandledrejection', function(ev) {
     text-overflow: ellipsis;
     cursor: pointer;
   }
-  .c7-new-btn:active {
-    background: #1e293b;
+  .c7-new-btn.active {
     border-color: #38bdf8;
+    background: #0c4a6e;
+    color: #e0f2fe;
+  }
+  .c7-sub-row {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .c7-sub-row.open {
+    display: grid;
   }
   .c7-new-btn.warn {
     border-color: #ef4444;
@@ -843,18 +853,23 @@ window.addEventListener('unhandledrejection', function(ev) {
     <div id="homeBanner" class="os-banner">
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;"><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:100%;box-sizing:border-box;">👤</div><div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Global Network → Worldwide • 0B Disk</p></div></div>
 </div>
-    <nav id="c7NewBar" aria-label="Launcher bar">
+<nav id="c7NewBar" aria-label="Launcher bar">
   <div class="c7-new-row">
+    <button type="button" class="c7-new-btn" data-c7-tab="acct">Account ▾</button>
+    <button type="button" class="c7-new-btn accent" data-c7-tab="tools">Tools ▾</button>
+    <button type="button" class="c7-new-btn" data-c7-tab="launch">Launch ▾</button>
+  </div>
+  <div class="c7-sub-row" data-c7-panel="acct">
     <button type="button" class="c7-new-btn" data-c7-go="account">Sign In</button>
     <button type="button" class="c7-new-btn warn" data-c7-go="signout">Sign Out</button>
     <button type="button" class="c7-new-btn" data-c7-go="vault">Vault</button>
   </div>
-  <div class="c7-new-row">
+  <div class="c7-sub-row" data-c7-panel="tools">
     <button type="button" class="c7-new-btn accent" data-c7-go="install">Install</button>
     <button type="button" class="c7-new-btn" data-c7-go="c1">C1-7</button>
     <button type="button" class="c7-new-btn" data-c7-go="zums">ZUMS</button>
   </div>
-  <div class="c7-new-row">
+  <div class="c7-sub-row" data-c7-panel="launch">
     <button type="button" class="c7-new-btn" data-c7-go="poster">Poster</button>
     <button type="button" class="c7-new-btn" data-c7-go="momo">MoMo / Pro</button>
     <button type="button" class="c7-new-btn accent" data-c7-go="freeinstall">Free Install</button>
@@ -8831,28 +8846,49 @@ if ("caches" in window) {
 }
 </script>
 <script id="c7NewBarJs">
-document.getElementById("c7NewBar").addEventListener("click", function (e) {
-  const btn = e.target.closest("button[data-c7-go]");
-  if (!btn) return;
-  const k = btn.dataset.c7Go;
-  const call = (name) => {
-    if (typeof window[name] === "function") { window[name](); return true; }
-    return false;
+(function () {
+  const bar = document.getElementById("c7NewBar");
+  if (!bar) return;
+  const closePanels = () => {
+    bar.querySelectorAll("[data-c7-panel]").forEach(p => p.classList.remove("open"));
+    bar.querySelectorAll("[data-c7-tab]").forEach(t => t.classList.remove("active"));
   };
-  if (k === "account") return call("showZmlSignInGate") || call("_legacyCompleteZmlSignIn");
-  if (k === "signout") return call("safeZmlSignOut");
-  if (k === "vault") {
-    if (typeof window.openScreen === "function" && window.SCREENS && window.SCREENS.vault) {
-      window.openScreen("vault");
+  bar.addEventListener("click", function (e) {
+    const tab = e.target.closest("button[data-c7-tab]");
+    if (tab) {
+      const name = tab.dataset.c7Tab;
+      const panel = bar.querySelector("[data-c7-panel="" + name + ""]");
+      const wasOpen = panel && panel.classList.contains("open");
+      closePanels();
+      if (panel && !wasOpen) {
+        panel.classList.add("open");
+        tab.classList.add("active");
+      }
+      return;
     }
-    return call("renderVaultPots") || call("renderVaultMatrix");
-  }
-  if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
-  if (k === "momo") return call("zmlOpenMonetizeModal") || call("topupVaultGHS") || call("paystackTopupVault");
-  if (k === "zums") return call("openZumsOnly") || call("renderZumsStandalone") || call("mountZumsFlagshipCard");
-  if (k === "c1") return call("izraiPulseCore1") || call("renderCoreSpecificInbox");
-  if (k === "poster") return call("publishBizItem") || call("lensPublishToFeed") || (typeof window.openScreen === "function" && window.openScreen("world"));
-  if (typeof window.openScreen === "function") window.openScreen(k);
-});
+    const btn = e.target.closest("button[data-c7-go]");
+    if (!btn) return;
+    const k = btn.dataset.c7Go;
+    closePanels();
+    const call = (fn) => {
+      if (typeof window[fn] === "function") { window[fn](); return true; }
+      return false;
+    };
+    if (k === "account") return call("showZmlSignInGate") || call("_legacyCompleteZmlSignIn");
+    if (k === "signout") return call("safeZmlSignOut");
+    if (k === "vault") {
+      if (typeof window.openScreen === "function" && window.SCREENS && window.SCREENS.vault) {
+        window.openScreen("vault");
+      }
+      return call("renderVaultPots") || call("renderVaultMatrix");
+    }
+    if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
+    if (k === "momo") return call("zmlOpenMonetizeModal") || call("topupVaultGHS") || call("paystackTopupVault");
+    if (k === "zums") return call("openZumsOnly") || call("renderZumsStandalone") || call("mountZumsFlagshipCard");
+    if (k === "c1") return call("izraiPulseCore1") || call("renderCoreSpecificInbox");
+    if (k === "poster") return call("publishBizItem") || call("lensPublishToFeed") || (typeof window.openScreen === "function" && window.openScreen("world"));
+    if (typeof window.openScreen === "function") window.openScreen(k);
+  });
+})();
 </script>
 </body></html>
