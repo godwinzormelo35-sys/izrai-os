@@ -937,6 +937,52 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 <script src="./core7_share_bus.js"></script>
+<style id="c7EyeVis">
+  #c7SoftGrid .c7-app-tile {
+    background: #0b1220 !important;
+    border: 1px solid #475569 !important;
+  }
+  #c7SoftGrid .c7-app-name {
+    color: #f8fafc !important;
+    font-size: 13px !important;
+    letter-spacing: 0.01em !important;
+  }
+  #c7SoftGrid .c7-app-sub {
+    color: #cbd5e1 !important;
+    font-size: 10px !important;
+    line-height: 1.28 !important;
+  }
+  #c7NewBar .c7-new-btn {
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+  #c7SoftGrid .c7-app-tile:focus-visible,
+  #c7NewBar .c7-new-btn:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (prefers-color-scheme: light) {
+    body {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    #c7SoftGrid .c7-app-tile {
+      background: #f8fafc !important;
+      border-color: #64748b !important;
+    }
+    #c7SoftGrid .c7-app-name {
+      color: #0f172a !important;
+    }
+    #c7SoftGrid .c7-app-sub {
+      color: #334155 !important;
+    }
+    #c7NewBar .c7-new-btn {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #64748b !important;
+    }
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
