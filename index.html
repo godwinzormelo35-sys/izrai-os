@@ -802,6 +802,61 @@ window.addEventListener('unhandledrejection', function(ev) {
     scrollbar-width: none;
   }
 </style>
+<style id="c7SoftGridStyle">
+  html, body {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  body * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #c7SoftGrid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 8px 0 18px !important;
+  }
+  .c7-app-tile {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    border: 1px solid #233047 !important;
+    background: linear-gradient(145deg, #0f172a, #090f1d) !important;
+    color: #f8fafc !important;
+    text-align: left !important;
+    cursor: pointer !important;
+  }
+  .c7-app-tile:active {
+    border-color: #38bdf8 !important;
+    background: #13223b !important;
+  }
+  .c7-app-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .c7-app-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -927,6 +982,25 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="c7-new-btn accent" data-c7-go="freeinstall">Free Install</button>
   </div>
 </nav>
+<section id="c7SoftGrid" aria-label="Main Software">
+  <button type="button" class="c7-app-tile" data-c7-app="telenographer"><span class="c7-app-name">Telenographer</span><span class="c7-app-sub">standalone • 3,624 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="softwords"><span class="c7-app-name">Softwords</span><span class="c7-app-sub">standalone • 3,557 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="zums"><span class="c7-app-name">ZUMS</span><span class="c7-app-sub">standalone • 1,727 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="talk"><span class="c7-app-name">Talk</span><span class="c7-app-sub">screen • 1,020 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="direct"><span class="c7-app-name">Direct</span><span class="c7-app-sub">screen • 789 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="tube"><span class="c7-app-name">Tube</span><span class="c7-app-sub">screen • 571 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="search"><span class="c7-app-name">Search</span><span class="c7-app-sub">screen • 546 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="monetize"><span class="c7-app-name">Monetize</span><span class="c7-app-sub">standalone • 444 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="lens"><span class="c7-app-name">Lens</span><span class="c7-app-sub">screen • 390 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="world"><span class="c7-app-name">World</span><span class="c7-app-sub">screen • 376 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="pulse"><span class="c7-app-name">Pulse</span><span class="c7-app-sub">screen • 250 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="streamtalk"><span class="c7-app-name">StreamTalk</span><span class="c7-app-sub">standalone • 199 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="zai"><span class="c7-app-name">Zai</span><span class="c7-app-sub">screen • 174 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="control"><span class="c7-app-name">Control</span><span class="c7-app-sub">standalone • 48 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="studio"><span class="c7-app-name">Z_M Studio</span><span class="c7-app-sub">screen • 47 lines</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="tvradio"><span class="c7-app-name">TV &amp; Radio</span><span class="c7-app-sub">standalone • 33 lines</span></button>
+</section>
+
 <div id="launcherGrid" class="grid">
 
 
@@ -8992,4 +9066,9 @@ if ("caches" in window) {
   });
 })();
 </script>
+<script src="./telenographer_only.js"></script>
+<script src="./streamtalk_only.js"></script>
+<script src="./control_only.js"></script>
+<script src="./studio_only.js"></script>
+<script src="./tvradio_only.js"></script>
 </body></html>
