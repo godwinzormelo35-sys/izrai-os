@@ -136,7 +136,7 @@
       var btn = document.createElement("button");
       btn.id = "zmlProSupportBtn";
       btn.type = "button";
-      btn.textContent = "💳 MoMo / Pro";
+
       btn.onclick = window.zmlOpenMonetizeModal;
       btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
       document.body.appendChild(btn);

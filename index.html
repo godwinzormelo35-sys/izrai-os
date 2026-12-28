@@ -8855,45 +8855,4 @@ document.getElementById("c7NewBar").addEventListener("click", function (e) {
   if (typeof window.openScreen === "function") window.openScreen(k);
 });
 </script>
-<script id="c7LinkLastTwo">
-(function () {
-  function findBottomBtn(label) {
-    return Array.from(document.querySelectorAll("button, a")).find(function (el) {
-      if (el.closest("#c7NewBar") || el.closest("#activeScreen")) return false;
-      const t = (el.textContent || "").trim();
-      return t.includes(label);
-    });
-  }
-  function syncLastTwo() {
-    const oldPoster = findBottomBtn("Poster");
-    const oldMomo = findBottomBtn("MoMo / Pro");
-    const bar = document.getElementById("c7NewBar");
-    if (bar) {
-      const newPoster = bar.querySelector("button[data-c7-go="poster"]");
-      const newMomo = bar.querySelector("button[data-c7-go="momo"]");
-      if (newPoster && oldPoster && !newPoster.dataset.c7Bound) {
-        newPoster.dataset.c7Bound = "1";
-        newPoster.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          oldPoster.click();
-        }, true);
-      }
-      if (newMomo && oldMomo && !newMomo.dataset.c7Bound) {
-        newMomo.dataset.c7Bound = "1";
-        newMomo.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          oldMomo.click();
-        }, true);
-      }
-    }
-    if (oldPoster) oldPoster.style.setProperty("display", "none", "important");
-    if (oldMomo) oldMomo.style.setProperty("display", "none", "important");
-  }
-  syncLastTwo();
-  setTimeout(syncLastTwo, 250);
-  setTimeout(syncLastTwo, 800);
-})();
-</script>
 </body></html>
