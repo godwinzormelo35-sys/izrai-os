@@ -995,6 +995,16 @@ window.addEventListener('unhandledrejection', function(ev) {
   html[data-c7-vis="high"] #c7SoftGrid .c7-app-tile { background: #000000 !important; border: 2px solid #ffffff !important; }
   html[data-c7-vis="high"] #c7SoftGrid .c7-app-name,
   html[data-c7-vis="high"] #c7SoftGrid .c7-app-sub { color: #ffffff !important; }
+
+  @media (prefers-color-scheme: light) {
+    h1, h2, .hero-title, [class*="hero"] h1, [class*="hero"] h2 {
+      color: #f8fafc !important;
+    }
+  }
+  html[data-c7-vis="light"] h1,
+  html[data-c7-vis="light"] h2 {
+    color: #f8fafc !important;
+  }
 </style>
 <script src="./core7_visibility_engine.js"></script>
 </head>
@@ -9216,17 +9226,44 @@ if ("caches" in window) {
 (function () {
   var grid = document.getElementById("c7SoftGrid");
   if (!grid) return;
-  grid.addEventListener("click", function (e) {
-    if (e.target.closest("button[data-c7-app]")) {
-      grid.style.setProperty("display", "none", "important");
-      window.scrollTo({ top: 0, behavior: "instant" });
+
+  function hasVisibleApp() {
+    var candidates = document.querySelectorAll('#activeScreen, [id$="Only"], [id$="Console"], [id$="Modal"]');
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el.id === "c7SoftGrid" || el.id === "c7NewBar") continue;
+      var st = window.getComputedStyle(el);
+      if (st.display !== "none" && st.visibility !== "hidden" && (el.textContent || "").trim().length > 0 && el.getBoundingClientRect().height > 40) {
+        return true;
+      }
     }
+    return false;
+  }
+
+  grid.addEventListener("click", function (e) {
+    var tile = e.target.closest("button[data-c7-app]");
+    if (!tile) return;
+    setTimeout(function () {
+      var active = document.getElementById("activeScreen");
+      if (active && (active.textContent || "").trim().length > 0) {
+        active.style.setProperty("display", "block", "important");
+        active.style.setProperty("visibility", "visible", "important");
+        active.style.setProperty("opacity", "1", "important");
+      }
+      if (hasVisibleApp()) {
+        grid.style.setProperty("display", "none", "important");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        grid.style.removeProperty("display");
+      }
+    }, 60);
   });
+
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("button, a");
     if (!btn) return;
     var txt = (btn.textContent || "").trim();
-    if (txt.indexOf("Back") !== -1 || txt === "Core7" || txt.indexOf("Core7") !== -1) {
+    if (txt.indexOf("Back") !== -1 || txt.indexOf("Core7") !== -1) {
       grid.style.removeProperty("display");
     }
   }, true);
