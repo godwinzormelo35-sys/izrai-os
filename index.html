@@ -858,6 +858,84 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 <script src="./core7_endpoints.js"></script>
+<style id="c7ScreenFit">
+  /* Shared alignment for all 16 opened independent screens */
+  #activeScreen,
+  [id$="Only"],
+  [id$="Console"],
+  [id$="Modal"],
+  [class*="only-shell"] {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    text-align: left !important;
+  }
+
+  /* Prevent text clipping and long token overflow (ISO/CODATA strings, URLs) */
+  #activeScreen h1, #activeScreen h2, #activeScreen h3,
+  #activeScreen p, #activeScreen span, #activeScreen label,
+  [id$="Only"] p, [id$="Only"] span,
+  [id$="Console"] p, [id$="Console"] span {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Consistent touch-ready button sizing and alignment */
+  #activeScreen button,
+  [id$="Only"] button,
+  [id$="Console"] button,
+  [id$="Modal"] button {
+    min-height: 36px !important;
+    max-width: 100% !important;
+    padding: 6px 10px !important;
+    border-radius: 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Full-width aligned form inputs and selects inside every screen */
+  #activeScreen input:not([type="checkbox"]):not([type="radio"]),
+  #activeScreen textarea,
+  #activeScreen select,
+  [id$="Only"] input:not([type="checkbox"]):not([type="radio"]),
+  [id$="Only"] textarea,
+  [id$="Only"] select,
+  [id$="Console"] input:not([type="checkbox"]):not([type="radio"]),
+  [id$="Console"] textarea,
+  [id$="Console"] select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Keep ISO/CODATA subtitles on #c7SoftGrid readable on 360px screens */
+  #c7SoftGrid .c7-app-tile {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+  #c7SoftGrid .c7-app-sub {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
