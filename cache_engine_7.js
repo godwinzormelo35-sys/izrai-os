@@ -233,3 +233,46 @@
     }, 300000);
   }
 })();
+
+/* core7-idb-overflow */
+(function () {
+  var DB_NAME = "core7_cache_overflow";
+  var STORE = "kv";
+  function openDb() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") return reject(new Error("no-idb"));
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  window.ZML_CACHE_OVERFLOW = {
+    put: async function (key, val, ttlMs) {
+      var db = await openDb();
+      var rec = { v: val, exp: ttlMs ? Date.now() + ttlMs : 0 };
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(rec, String(key));
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      });
+    },
+    get: async function (key) {
+      var db = await openDb();
+      return new Promise(function (resolve) {
+        var tx = db.transaction(STORE, "readonly");
+        var req = tx.objectStore(STORE).get(String(key));
+        req.onsuccess = function () {
+          db.close();
+          var r = req.result;
+          if (!r || (r.exp && Date.now() > r.exp)) return resolve(null);
+          resolve(r.v);
+        };
+        req.onerror = function () { db.close(); resolve(null); };
+      });
+    }
+  };
+})();
