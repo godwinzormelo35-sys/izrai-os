@@ -8899,6 +8899,13 @@ if ("caches" in window) {
 </script>
 <script id="c7NewBarJs">
 (function () {
+  window.openIsoSettingsPrivacy = window.openIsoSettingsPrivacy || function () {
+    if (typeof window.openScreen === "function") {
+      if (window.SCREENS && window.SCREENS.iso) return window.openScreen("iso");
+      if (window.SCREENS && window.SCREENS.settings) return window.openScreen("settings");
+    }
+    if (typeof window.showZmlSignInGate === "function") return window.showZmlSignInGate();
+  };
   var bar = document.getElementById("c7NewBar");
   if (!bar) return;
   function closePanels() {
@@ -8938,7 +8945,7 @@ if ("caches" in window) {
     if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
     if (k === "momo") return call("zmlOpenMonetizeModal") || call("topupVaultGHS") || call("paystackTopupVault");
     if (k === "zums") return call("openZumsOnly") || call("renderZumsStandalone") || call("mountZumsFlagshipCard");
-    if (k === "c1") return call("izraiPulseCore1") || call("renderCoreSpecificInbox");
+    if (k === "c1") return call("izraiPulseCore1");
     if (k === "poster") return call("publishBizItem") || call("lensPublishToFeed") || (typeof window.openScreen === "function" && window.openScreen("world"));
     if (typeof window.openScreen === "function") window.openScreen(k);
   });
