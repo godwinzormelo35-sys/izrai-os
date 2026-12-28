@@ -3625,30 +3625,26 @@ window.openTelenographer = window.openTelenographerOnly;
 /* core7-tele-opener */
 (function () {
   window.openTelenographerOnly = function () {
-    var ran = null;
+    var note = document.getElementById("c7LaunchNote");
     try {
-      if (typeof window.mountRouteModeButtons === "function") { window.mountRouteModeButtons(); ran = "mountRouteModeButtons"; }
-      if (typeof window.payWithPaystackTelenographer === "function") { window.payWithPaystackTelenographer(); ran = "payWithPaystackTelenographer"; }
-      if (typeof window.openTelenographer === "function") { window.openTelenographer(); ran = "openTelenographer"; }
-      if (typeof window.openTeleReader === "function") { window.openTeleReader(); ran = "openTeleReader"; }
-      var ids = ["tvRadioCenterStage", "tvRadioHost", "softwordsScreen", "softwordsHost", "cultureScreen", "cultureHost", "zumsScreen", "zumsHost"];
-      for (var i = 0; i < ids.length; i++) {
-        var el = document.getElementById(ids[i]);
-        if (el) {
-          el.style.setProperty("display", "block", "important");
-          el.style.setProperty("visibility", "visible", "important");
-          el.style.setProperty("opacity", "1", "important");
-          if (!ran) ran = "#" + ids[i];
-        }
+      if (typeof window.openTelenographer === "function") {
+        window.openTelenographer();
+        if (note) { note.style.display = "block"; note.textContent = "Opened: Telenographer"; }
+        return;
       }
-      var note = document.getElementById("c7LaunchNote");
-      if (note) {
-        note.style.display = "block";
-        note.textContent = ran ? ("Opened: telenographer -> " + ran) : "Telenographer: no root matched";
+      if (typeof window.openTeleReaderOnly === "function") {
+        window.openTeleReaderOnly();
+        if (note) { note.style.display = "block"; note.textContent = "Opened: TeleReader"; }
+        return;
       }
+      if (typeof window.openTeleReader === "function") {
+        window.openTeleReader();
+        if (note) { note.style.display = "block"; note.textContent = "Opened: TeleReader"; }
+        return;
+      }
+      if (note) { note.style.display = "block"; note.textContent = "Telenographer opener missing"; }
     } catch (err) {
-      var n2 = document.getElementById("c7LaunchNote");
-      if (n2) { n2.style.display = "block"; n2.textContent = "Telenographer ERR: " + err.message; }
+      if (note) { note.style.display = "block"; note.textContent = "Telenographer ERR: " + err.message; }
     }
   };
 })();
