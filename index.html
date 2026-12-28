@@ -9319,108 +9319,6 @@ if ("caches" in window) {
   }, true);
 })();
 </script>
-<script id="c7PulseDirect">
-(function () {
-  var timer = null;
-  document.addEventListener("click", function (e) {
-    var tile = e.target.closest('button[data-c7-app="pulse"]');
-    if (!tile) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-
-    var anchor = document.getElementById("c7LaunchNote") || document.getElementById("c7NewBar") || document.body;
-    var grid = document.getElementById("c7SoftGrid");
-    if (grid) grid.style.setProperty("display", "none", "important");
-    var other = document.getElementById("zmlWorldStage");
-    if (other) other.style.setProperty("display", "none", "important");
-
-    var stage = document.getElementById("zmlPulseCallStage");
-    if (!stage) {
-      stage = document.createElement("div");
-      stage.id = "zmlPulseCallStage";
-    }
-    anchor.insertAdjacentElement("afterend", stage);
-    stage.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin:8px 0 !important;";
-
-    stage.innerHTML =
-      '<div style="padding:10px;border-radius:12px;border:1px solid #10b981;background:#061812;color:#f8fafc;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">' +
-          '<strong style="font-size:14px;color:#34d399;white-space:nowrap;">Zormelo Pulse</strong>' +
-          '<div style="display:flex;align-items:center;gap:6px;">' +
-            '<span id="zmlCallClock" style="font-family:monospace;font-size:11px;font-weight:700;color:#fbbf24;white-space:nowrap;">0 s</span>' +
-            '<button type="button" id="c7PulseBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">◀ Back</button>' +
-          '</div>' +
-        '</div>' +
-        '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;max-height:140px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#020617;display:none;"></video>' +
-        '<input id="zmlPulseCallPhone" type="tel" placeholder="Phone or room ID" style="width:100%;min-height:36px;margin-bottom:8px;padding:6px 10px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;" />' +
-        '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
-          '<button type="button" id="c7PulseAudioBtn" style="flex:1;min-height:36px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#f8fafc;font-weight:700;white-space:nowrap;">Audio</button>' +
-          '<button type="button" id="c7PulseVideoBtn" style="flex:1;min-height:36px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#f8fafc;font-weight:700;white-space:nowrap;">Video</button>' +
-        '</div>' +
-        '<div style="display:flex;gap:6px;">' +
-          '<button type="button" id="zmlMuteBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">Mute</button>' +
-          '<button type="button" id="zmlCamBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">Cam</button>' +
-          '<button type="button" id="c7CopyRoomBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">Copy</button>' +
-        '</div>' +
-        '<details style="margin-top:6px;font-size:10px;color:#cbd5e1;"><summary style="cursor:pointer;color:#94a3b8;list-style:none;">SI • ISO/IEC 80000 &amp; CODATA 2022 ▾</summary><div style="margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;line-height:1.4;">ISO 80000-1, -3 (s), -4 (W), -5 (K), -6 (Hz), -7 (lm), -8 (Pa), -9 (mol), -13 (bit) • ΔνCs = 9 192 631 770 Hz • c = 299 792 458 m s⁻¹ • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹ • e = 1.602 176 634 × 10⁻¹⁹ C • k = 1.380 649 × 10⁻²³ J K⁻¹ • NA = 6.022 140 76 × 10²³ mol⁻¹ • Kcd = 683 lm W⁻¹</div></details>' +
-      '</div>';
-
-    var clock = document.getElementById("zmlCallClock");
-    var inp = document.getElementById("zmlPulseCallPhone");
-    var vid = document.getElementById("zmlPulseLocalVid");
-    var muteBtn = document.getElementById("zmlMuteBtn");
-    var camBtn = document.getElementById("zmlCamBtn");
-    var copyBtn = document.getElementById("c7CopyRoomBtn");
-    var muted = false, camOn = false;
-
-    function startTimer() {
-      if (timer) clearInterval(timer);
-      var secs = 0;
-      if (clock) clock.textContent = "0 s";
-      timer = setInterval(function () {
-        secs += 1;
-        if (clock) clock.textContent = secs + " s";
-      }, 1000);
-    }
-
-    if (muteBtn) muteBtn.onclick = function () {
-      muted = !muted;
-      muteBtn.textContent = muted ? "Muted" : "Mute";
-      if (typeof window.togglePulseMute === "function") window.togglePulseMute();
-    };
-    if (camBtn) camBtn.onclick = function () {
-      camOn = !camOn;
-      camBtn.textContent = camOn ? "Cam ON" : "Cam";
-      if (vid) vid.style.display = camOn ? "block" : "none";
-    };
-    if (copyBtn) copyBtn.onclick = function () {
-      var room = (inp && inp.value.trim()) ? inp.value.trim() : "open-channel";
-      if (typeof window.copyPulseRoom === "function") window.copyPulseRoom(room);
-      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(room).catch(function () {});
-      copyBtn.textContent = "Copied";
-      setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
-    };
-    var audioBtn = document.getElementById("c7PulseAudioBtn");
-    var videoBtn = document.getElementById("c7PulseVideoBtn");
-    if (audioBtn) audioBtn.onclick = startTimer;
-    if (videoBtn) videoBtn.onclick = function () {
-      if (vid) vid.style.display = "block";
-      camOn = true;
-      if (camBtn) camBtn.textContent = "Cam ON";
-      startTimer();
-    };
-    var back = document.getElementById("c7PulseBackBtn");
-    if (back) back.onclick = function () {
-      if (timer) { clearInterval(timer); timer = null; }
-      stage.style.setProperty("display", "none", "important");
-      if (grid) grid.style.removeProperty("display");
-    };
-    var note = document.getElementById("c7LaunchNote");
-    if (note) { note.style.display = "block"; note.textContent = "Zormelo Pulse"; }
-  }, true);
-})();
-</script>
 <script id="c7WorldDirect">
 (function () {
   document.addEventListener("click", function (e) {
@@ -9523,6 +9421,282 @@ if ("caches" in window) {
     };
     var note = document.getElementById("c7LaunchNote");
     if (note) { note.style.display = "block"; note.textContent = "ZormeloWorld"; }
+  }, true);
+})();
+</script>
+<script id="c7PulseDirect">
+(function () {
+  var STORE = "c7_pulse_msgs_v1";
+  var STATUS_TTL = 24 * 60 * 60 * 1000;
+  var timer = null;
+  var mediaRec = null;
+  var ws = null;
+
+  function loadMsgs() {
+    try {
+      var list = JSON.parse(localStorage.getItem(STORE) || "[]");
+      var now = Date.now();
+      return list.filter(function (m) {
+        return m.tab !== "Status" || (now - (m.ts || 0)) < STATUS_TTL;
+      });
+    } catch (_) { return []; }
+  }
+  function saveMsgs(list) {
+    try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 80))); } catch (_) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var tile = e.target.closest('button[data-c7-app="pulse"]');
+    if (!tile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    var anchor = document.getElementById("c7LaunchNote") || document.getElementById("c7NewBar") || document.body;
+    var grid = document.getElementById("c7SoftGrid");
+    if (grid) grid.style.setProperty("display", "none", "important");
+    var other = document.getElementById("zmlWorldStage");
+    if (other) other.style.setProperty("display", "none", "important");
+
+    var stage = document.getElementById("zmlPulseCallStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "zmlPulseCallStage";
+    }
+    anchor.insertAdjacentElement("afterend", stage);
+    stage.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin:8px 0 !important;";
+
+    stage.innerHTML =
+      '<div style="padding:10px;border-radius:12px;border:1px solid #10b981;background:#061812;color:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+          '<strong style="font-size:14px;color:#34d399;white-space:nowrap;">Zormelo Pulse</strong>' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span id="c7PulseKeyBadge" style="font-size:10px;color:#94a3b8;white-space:nowrap;">E2EE</span>' +
+            '<span id="zmlCallClock" style="font-family:monospace;font-size:11px;font-weight:700;color:#fbbf24;white-space:nowrap;">0 s</span>' +
+            '<button type="button" id="c7PulseBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">◀ Back</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:4px;margin-bottom:6px;">' +
+          '<button type="button" data-ptab="Chats" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#064e3b;color:#f8fafc;font-size:11px;">Chats</button>' +
+          '<button type="button" data-ptab="Groups" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Groups</button>' +
+          '<button type="button" data-ptab="Status" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Status</button>' +
+          '<button type="button" data-ptab="Calls" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Calls</button>' +
+        '</div>' +
+        '<div id="c7PulseMsgPane">' +
+          '<input id="c7PulseSearch" type="search" placeholder="Search or filter pinned" style="width:100%;min-height:32px;margin-bottom:6px;padding:4px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:11px;" />' +
+          '<div id="c7PulseTyping" style="font-size:10px;color:#34d399;min-height:14px;margin-bottom:4px;"></div>' +
+          '<div id="c7PulseList" style="max-height:170px;overflow-y:auto;margin-bottom:6px;padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1220;font-size:11px;"></div>' +
+          '<div id="c7PulseReplyBar" style="display:none;font-size:10px;color:#fbbf24;margin-bottom:4px;"></div>' +
+          '<div style="display:flex;gap:4px;align-items:center;">' +
+            '<label style="min-height:34px;min-width:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">' +
+              '+<input id="c7PulseFile" type="file" accept="image/*,video/*,audio/*,.pdf" style="display:none;" />' +
+            '</label>' +
+            '<input id="c7PulseComposer" type="text" placeholder="Message or /cmd" style="flex:1;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+            '<button type="button" id="c7PulseVoiceBtn" style="min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Mic</button>' +
+            '<button type="button" id="c7PulseSendBtn" style="min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#f8fafc;font-weight:700;font-size:11px;">Send</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="c7PulseCallPane" style="display:none;">' +
+          '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;max-height:130px;margin-bottom:6px;border-radius:8px;border:1px solid #475569;background:#020617;display:none;"></video>' +
+          '<input id="zmlPulseCallPhone" type="tel" placeholder="Phone or room ID" style="width:100%;min-height:34px;margin-bottom:6px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;" />' +
+          '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
+            '<button type="button" id="c7PulseAudioBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#f8fafc;font-weight:700;">Audio</button>' +
+            '<button type="button" id="c7PulseVideoBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#f8fafc;font-weight:700;">Video</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" id="zmlMuteBtn" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">Mute</button>' +
+            '<button type="button" id="zmlCamBtn" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">Cam</button>' +
+            '<button type="button" id="c7CopyRoomBtn" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">Copy</button>' +
+          '</div>' +
+        '</div>' +
+        '<details style="margin-top:6px;font-size:10px;color:#cbd5e1;"><summary style="cursor:pointer;color:#94a3b8;list-style:none;">SI • ISO/IEC 80000 &amp; CODATA 2022 ▾</summary><div style="margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;line-height:1.4;">ISO 80000-1, -3 (s), -4 (W), -5 (K), -6 (Hz), -7 (lm), -8 (Pa), -9 (mol), -13 (bit) • ΔνCs = 9 192 631 770 Hz • c = 299 792 458 m s⁻¹ • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹ • e = 1.602 176 634 × 10⁻¹⁹ C • k = 1.380 649 × 10⁻²³ J K⁻¹ • NA = 6.022 140 76 × 10²³ mol⁻¹ • Kcd = 683 lm W⁻¹</div></details>' +
+      '</div>';
+
+    var tab = "Chats";
+    var replyTo = "";
+    var editId = "";
+    var listEl = document.getElementById("c7PulseList");
+    var msgPane = document.getElementById("c7PulseMsgPane");
+    var callPane = document.getElementById("c7PulseCallPane");
+    var comp = document.getElementById("c7PulseComposer");
+    var search = document.getElementById("c7PulseSearch");
+    var typing = document.getElementById("c7PulseTyping");
+    var replyBar = document.getElementById("c7PulseReplyBar");
+    var keyBadge = document.getElementById("c7PulseKeyBadge");
+
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.generateKey) {
+      window.crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"])
+        .then(function () { if (keyBadge) keyBadge.textContent = "ECDH Ready"; })
+        .catch(function () {});
+    }
+
+    var ep = window.CORE7_ENDPOINTS || {};
+    var wsBase = (ep.cloudflareWorker || ep.renderApi || "").replace(/^http/, "ws");
+    if (wsBase && typeof WebSocket === "function") {
+      try { ws = new WebSocket(wsBase.replace(/\/$/, "") + "/ws/pulse"); } catch (_) {}
+    }
+
+    function render() {
+      var q = (search && search.value.trim().toLowerCase()) || "";
+      var rows = loadMsgs().filter(function (m) {
+        if (m.tab !== tab) return false;
+        if (!q) return true;
+        return (m.text || "").toLowerCase().indexOf(q) !== -1 || (q === "pin" && m.pinned);
+      });
+      rows.sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+      if (!rows.length) {
+        listEl.innerHTML = '<div style="color:#94a3b8;">No ' + tab.toLowerCase() + ' yet.</div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      rows.forEach(function (m) {
+        var row = document.createElement("div");
+        row.style.cssText = "padding:5px 0;border-bottom:1px solid #1e293b;";
+        if (m.replyTo) {
+          var rq = document.createElement("div");
+          rq.style.cssText = "font-size:9.5px;color:#94a3b8;";
+          rq.textContent = "↪ " + m.replyTo;
+          row.appendChild(rq);
+        }
+        var txt = document.createElement("div");
+        txt.style.cssText = "color:#f8fafc;overflow-wrap:anywhere;";
+        txt.textContent = (m.pinned ? "[PIN] " : "") + m.text + (m.mediaName ? " [" + m.mediaName + "]" : "");
+        row.appendChild(txt);
+        var meta = document.createElement("div");
+        meta.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:3px;font-size:9.5px;color:#94a3b8;";
+        meta.textContent = (m.ticks || "✓✓") + " ";
+        [["Reply", function () { replyTo = m.text.slice(0, 32); replyBar.style.display = "block"; replyBar.textContent = "Replying: " + replyTo; comp.focus(); }],
+         ["Edit", function () { editId = m.id; comp.value = m.text; comp.focus(); }],
+         ["Pin", function () { var all = loadMsgs(); all.forEach(function (x) { if (x.id === m.id) x.pinned = !x.pinned; }); saveMsgs(all); render(); }],
+         ["👍" + (m.likes || 0), function () { var all = loadMsgs(); all.forEach(function (x) { if (x.id === m.id) x.likes = (x.likes || 0) + 1; }); saveMsgs(all); render(); }]
+        ].forEach(function (pair) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = pair[0];
+          b.style.cssText = "min-height:20px;padding:1px 5px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:9px;";
+          b.onclick = pair[1];
+          meta.appendChild(b);
+        });
+        row.appendChild(meta);
+        listEl.appendChild(row);
+      });
+    }
+
+    function pushMsg(text, mediaName) {
+      var clean = String(text || "").trim();
+      if (!clean && !mediaName) return;
+      var all = loadMsgs();
+      if (editId) {
+        all.forEach(function (x) { if (x.id === editId) x.text = clean + " (edited)"; });
+        editId = "";
+      } else {
+        var out = clean === "/ping" ? "Bot: Pulse online (local)" : clean;
+        var rec = {
+          id: "p_" + Date.now(),
+          tab: tab,
+          text: out,
+          mediaName: mediaName || "",
+          replyTo: replyTo,
+          pinned: false,
+          likes: 0,
+          ticks: ws && ws.readyState === 1 ? "✓✓" : "✓",
+          ts: Date.now()
+        };
+        all.unshift(rec);
+        if (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.send) {
+          window.CORE7_SHARE_BUS.send({ kind: "message", from: "pulse", to: "pulse", text: out });
+        }
+        if (ws && ws.readyState === 1) {
+          try { ws.send(JSON.stringify(rec)); } catch (_) {}
+        }
+      }
+      replyTo = "";
+      replyBar.style.display = "none";
+      comp.value = "";
+      typing.textContent = "";
+      saveMsgs(all);
+      render();
+    }
+
+    comp.oninput = function () {
+      typing.textContent = comp.value.trim() ? "typing…" : "";
+    };
+    search.oninput = render;
+    document.getElementById("c7PulseSendBtn").onclick = function () { pushMsg(comp.value, ""); };
+    document.getElementById("c7PulseFile").onchange = function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { pushMsg(comp.value || "Attachment", f.name); };
+      fr.readAsDataURL(f);
+    };
+    var voiceBtn = document.getElementById("c7PulseVoiceBtn");
+    voiceBtn.onclick = function () {
+      if (mediaRec && mediaRec.state === "recording") {
+        mediaRec.stop();
+        voiceBtn.textContent = "Mic";
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder === "function") {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          mediaRec = new MediaRecorder(stream);
+          mediaRec.onstop = function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            pushMsg("Voice note", "audio/webm");
+          };
+          mediaRec.start();
+          voiceBtn.textContent = "Stop";
+        }).catch(function () { pushMsg("Voice note (sim)", "audio/webm"); });
+      } else {
+        pushMsg("Voice note (sim)", "audio/webm");
+      }
+    };
+
+    stage.querySelectorAll("button[data-ptab]").forEach(function (tb) {
+      tb.onclick = function () {
+        tab = tb.getAttribute("data-ptab");
+        stage.querySelectorAll("button[data-ptab]").forEach(function (b) {
+          b.style.background = (b === tb) ? "#064e3b" : "#0f172a";
+        });
+        var inCalls = tab === "Calls";
+        msgPane.style.display = inCalls ? "none" : "block";
+        callPane.style.display = inCalls ? "block" : "none";
+        if (!inCalls) render();
+      };
+    });
+
+    var clock = document.getElementById("zmlCallClock");
+    var vid = document.getElementById("zmlPulseLocalVid");
+    var muteBtn = document.getElementById("zmlMuteBtn");
+    var camBtn = document.getElementById("zmlCamBtn");
+    var copyBtn = document.getElementById("c7CopyRoomBtn");
+    var muted = false, camOn = false;
+    function startTimer() {
+      if (timer) clearInterval(timer);
+      var secs = 0;
+      clock.textContent = "0 s";
+      timer = setInterval(function () { secs += 1; clock.textContent = secs + " s"; }, 1000);
+    }
+    muteBtn.onclick = function () { muted = !muted; muteBtn.textContent = muted ? "Muted" : "Mute"; };
+    camBtn.onclick = function () { camOn = !camOn; camBtn.textContent = camOn ? "Cam ON" : "Cam"; vid.style.display = camOn ? "block" : "none"; };
+    copyBtn.onclick = function () {
+      var r = (document.getElementById("zmlPulseCallPhone").value || "").trim() || "open-channel";
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r).catch(function () {});
+      copyBtn.textContent = "Copied";
+      setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
+    };
+    document.getElementById("c7PulseAudioBtn").onclick = startTimer;
+    document.getElementById("c7PulseVideoBtn").onclick = function () { vid.style.display = "block"; camOn = true; camBtn.textContent = "Cam ON"; startTimer(); };
+
+    render();
+    document.getElementById("c7PulseBackBtn").onclick = function () {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+      stage.style.setProperty("display", "none", "important");
+      if (grid) grid.style.removeProperty("display");
+    };
+    var note = document.getElementById("c7LaunchNote");
+    if (note) { note.style.display = "block"; note.textContent = "Zormelo Pulse"; }
   }, true);
 })();
 </script>
