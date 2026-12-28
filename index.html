@@ -8850,6 +8850,8 @@ document.getElementById("c7NewBar").addEventListener("click", function (e) {
   if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
   if (k === "momo") return call("topupVaultGHS") || call("paystackTopupVault");
   if (k === "zums") return call("openZumsOnly") || call("renderZumsStandalone") || call("mountZumsFlagshipCard");
+  if (k === "c1") return call("izraiPulseCore1") || call("renderCoreSpecificInbox");
+  if (k === "poster") return call("publishBizItem") || call("lensPublishToFeed") || (typeof window.openScreen === "function" && window.openScreen("world"));
   if (typeof window.openScreen === "function") window.openScreen(k);
 });
 </script>
