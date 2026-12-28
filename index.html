@@ -8951,4 +8951,45 @@ if ("caches" in window) {
   });
 })();
 </script>
+<script id="c7SoftGridJs">
+(function () {
+  var grid = document.getElementById("c7SoftGrid");
+  if (!grid) return;
+  var STANDALONE = {
+    "control": ["openControlStationOnly", "renderControlStation", "openMissionControl"],
+    "direct": ["startLensVision", "openDirectOnly", "renderDirect"],
+    "lens": ["lensStartCam", "renderLensGallery", "renderLensConsole"],
+    "monetize": ["getRenderBackendUrl", "startZmlProCheckout", "startZmlCreatorTip", "openZmlMonetizeModal"],
+    "pulse": ["startPulseCall", "openPulseOnly", "openPulse"],
+    "search": ["mountZormeloDiscoveryControls", "forceMountEarthSpaceExplorer", "openInlineDiscoveryForm"],
+    "softwords": ["renderVaultPots", "openScreen", "renderPulseConsole", "renderSoftwordsConsole"],
+    "streamtalk": ["renderActiveShort", "openStreamTalkOnly", "renderStreamTalk", "openStreamtalkOnly"],
+    "studio": ["openStudioOnly", "renderStudioConsole", "renderTubeConsole", "openZmStudio"],
+    "talk": ["renderTalkConsole", "stRenderPinnedBadge", "openScreen", "startSceneCanvas"],
+    "telenographer": ["renderVaultPots", "openScreen", "renderPulseConsole", "renderSoftwordsConsole"],
+    "tube": ["startAudioVisualizer", "renderTubeConsole", "openTubeOnly"],
+    "tvradio": ["openTvRadioOnly", "openTvOnly"],
+    "world": ["renderWorldFeed", "renderWorldConsole"],
+    "zai": ["openScreen", "openZaiUniversalModal", "openZaiUniversal"],
+    "zums": ["openScreen", "renderSoftwordsConsole", "zmlStartUniverseTour", "renderZumsStandalone"]
+  };
+  grid.addEventListener("click", function (e) {
+    var tile = e.target.closest("button[data-c7-app]");
+    if (!tile) return;
+    var key = tile.getAttribute("data-c7-app");
+    if (window.SCREENS && window.SCREENS[key] && typeof window.openScreen === "function") {
+      return window.openScreen(key);
+    }
+    var list = STANDALONE[key] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (typeof window[list[i]] === "function") {
+        return window[list[i]]();
+      }
+    }
+    if (typeof window.openScreen === "function") {
+      window.openScreen(key);
+    }
+  });
+})();
+</script>
 </body></html>
