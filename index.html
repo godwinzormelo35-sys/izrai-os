@@ -11575,4 +11575,65 @@ if ("caches" in window) {
   }, true);
 })();
 </script>
+<script id="c7ZaiEmbedded">
+(function () {
+  window.CORE7_ZAI = {
+    ask: function (appId, prompt) {
+      var q = String(prompt || "").trim();
+      if (!q) return "";
+      var appName = appId.replace(/^zml/, "").replace(/Stage$/, "") || "Core7";
+      var matches = (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.list)
+        ? window.CORE7_SHARE_BUS.list().filter(function (x) {
+            return (x.text || "").toLowerCase().indexOf(q.toLowerCase()) !== -1;
+          })
+        : [];
+      if (matches.length) {
+        return "Zai (" + appName + "): " + matches[0].text;
+      }
+      return "Zai (" + appName + "): queued \"" + q + "\"";
+    }
+  };
+
+  function injectZaiBar(stage) {
+    if (!stage || stage.id === "zmlSearchStage") return;
+    if (stage.querySelector(".c7-zai-inline")) return;
+    var card = stage.firstElementChild || stage;
+    var wrap = document.createElement("div");
+    wrap.className = "c7-zai-inline";
+    wrap.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px solid #334155;";
+    wrap.innerHTML =
+      '<div style="display:flex;gap:4px;align-items:center;">' +
+        '<input type="text" class="c7-zai-in" placeholder="Ask Zai inside this app" style="flex:1;min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid #475569;background:#0b1220;color:#f8fafc;font-size:11px;" />' +
+        '<button type="button" class="c7-zai-go" style="min-height:30px;padding:3px 9px;border-radius:8px;border:1px solid #818cf8;background:#1e1b4b;color:#e0e7ff;font-size:10.5px;font-weight:700;">Zai</button>' +
+      '</div>' +
+      '<div class="c7-zai-out" style="display:none;margin-top:4px;font-size:10.5px;color:#c7d2fe;overflow-wrap:anywhere;"></div>';
+
+    var inp = wrap.querySelector(".c7-zai-in");
+    var btn = wrap.querySelector(".c7-zai-go");
+    var out = wrap.querySelector(".c7-zai-out");
+    function run() {
+      var reply = window.CORE7_ZAI.ask(stage.id, inp.value);
+      if (!reply) return;
+      out.style.display = "block";
+      out.textContent = reply;
+      inp.value = "";
+    }
+    btn.onclick = run;
+    inp.onkeydown = function (ev) { if (ev.key === "Enter") run(); };
+    card.appendChild(wrap);
+  }
+
+  document.addEventListener("click", function (e) {
+    var tile = e.target.closest('#c7SoftGrid button[data-c7-app]');
+    if (!tile || tile.getAttribute("data-c7-app") === "search") return;
+    setTimeout(function () {
+      document.querySelectorAll('[id^="zml"][id$="Stage"]').forEach(function (st) {
+        if (st.id !== "zmlSearchStage" && window.getComputedStyle(st).display !== "none") {
+          injectZaiBar(st);
+        }
+      });
+    }, 30);
+  });
+})();
+</script>
 </body></html>
