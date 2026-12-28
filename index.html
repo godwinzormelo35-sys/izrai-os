@@ -8979,4 +8979,33 @@ if (typeof SCREENS === 'object' && SCREENS && !SCREENS.studio) {
 </script>
 <script src="./core7_api_shield.js"></script>
 <script src="./core7_autosign.js"></script>
+<script id="c7BentoPolish">
+(function () {
+  function polish() {
+    const signOuts = Array.from(document.querySelectorAll("button"))
+      .filter(b => b.textContent.trim().includes("Sign Out"));
+    signOuts.slice(1).forEach(b => { b.style.display = "none"; });
+
+    document.querySelectorAll("div, section").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (t.startsWith("ZorMeLo CoRe7 Sovereign Cloud") && el.getBoundingClientRect().height > 120) {
+        el.style.setProperty("height", "auto", "important");
+        el.style.setProperty("min-height", "0", "important");
+        el.style.setProperty("padding", "12px 14px", "important");
+      }
+      if (t.includes("ZorMeLo Universal Mass Spectrometer (ZUMS)") && el.children.length <= 5 && el.getBoundingClientRect().height > 200) {
+        el.style.setProperty("height", "auto", "important");
+        el.style.setProperty("min-height", "0", "important");
+        el.style.setProperty("padding", "16px 14px", "important");
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", polish);
+  } else {
+    polish();
+  }
+  setTimeout(polish, 250);
+})();
+</script>
 </body></html>
