@@ -828,7 +828,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="pill active" onclick="goHome()">🏠 Core7</button>
     <button type="button" class="pill active" id="viewModeBtn" onclick="toggleAdminMode()">👤 Customer</button>
     <button type="button" class="pill" id="blindBtn" onclick="toggleBlind()">👁️ Blind</button>
-    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
+    <button type="button" class="pill" id="deafBtn" onclick="toggleDeaf()">👂 Deaf</button><button type="button" class="pill" onclick="openIsoSettingsPrivacy()" aria-label="ISO Settings and Privacy">🛡️ ISO</button>
     <button type="button" class="pill" style="border-color:#38bdf8;color:#38bdf8;" onclick="openScreen('zai')">🌐 ZorMeLo<span class="zml-blue-beacon">NEW</span></button>
   </div>
   <button type="button" class="telemetry" onclick="openScreen('diag')">
@@ -842,13 +842,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   <div class="container">
     <div id="homeBanner" class="os-banner">
       <div style="display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;"><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:100%;box-sizing:border-box;">👤</div><div class="os-title"><h1>ZorMeLo CoRe7.OS</h1><p id="modeSub">Global Super-OS • Global Network → Worldwide • 0B Disk</p></div></div>
-      <div class="os-actions">
-        
-        
-        <div style="display:none;"></div><div style="display:none;"></div>
-        <button type="button" class="btn-install" onclick="triggerInstall()">📲 Install</button>
-      </div>
-    </div>
+</div>
     <nav id="c7NewBar" aria-label="Launcher bar">
   <div class="c7-new-row">
     <button type="button" class="c7-new-btn" data-c7-go="account">Sign In</button>
