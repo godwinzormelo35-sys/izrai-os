@@ -96,4 +96,66 @@
       align-items: start;
     }
   }
+
+  /* Variable-height posts with off-screen render skipping */
+  [data-c7-content="post"] {
+    display: flow-root;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: auto;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 12rem;
+  }
+
+  /* Uncropped images & adaptive multi-photo galleries */
+  [data-c7-content="image"] {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+  }
+  [data-c7-content="gallery"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--c7-thumb, 9rem)), 1fr));
+    gap: var(--c7-gap, 0.4rem);
+    align-items: start;
+  }
+
+  /* Long-form content: readable measure + self-contained horizontal scroll for wide tables/code */
+  [data-c7-content="article"] {
+    inline-size: min(100%, var(--c7-measure, 68ch));
+    min-inline-size: 0;
+    line-height: var(--c7-leading, 1.55);
+    unicode-bidi: plaintext;
+  }
+  [data-c7-content="article"] :is(pre, table) {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  /* Logical-direction chat messages (LTR & RTL safe) */
+  [data-c7-content="message"] {
+    inline-size: fit-content;
+    max-inline-size: min(88%, 42rem);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    unicode-bidi: plaintext;
+  }
+  [data-c7-content="message"][data-dir="in"] {
+    margin-inline-end: auto;
+  }
+  [data-c7-content="message"][data-dir="out"] {
+    margin-inline-start: auto;
+  }
+
+  /* General fluid text preserving author line breaks and mixed scripts */
+  [data-c7-content="text"] {
+    font-size: var(--c7-text-size, clamp(0.875rem, 0.82rem + 0.35cqi, 1.05rem));
+    line-height: var(--c7-leading, 1.5);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+  }
 }
