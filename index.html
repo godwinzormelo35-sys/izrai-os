@@ -8899,18 +8899,21 @@ if ("caches" in window) {
 </script>
 <script id="c7NewBarJs">
 (function () {
-  const bar = document.getElementById("c7NewBar");
+  var bar = document.getElementById("c7NewBar");
   if (!bar) return;
-  const closePanels = () => {
-    bar.querySelectorAll("[data-c7-panel]").forEach(p => p.classList.remove("open"));
-    bar.querySelectorAll("[data-c7-tab]").forEach(t => t.classList.remove("active"));
-  };
+  function closePanels() {
+    var panels = bar.querySelectorAll("[data-c7-panel]");
+    for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
+    var tabs = bar.querySelectorAll("[data-c7-tab]");
+    for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove("active");
+  }
   bar.addEventListener("click", function (e) {
-    const tab = e.target.closest("button[data-c7-tab]");
+    var tab = e.target.closest("button[data-c7-tab]");
     if (tab) {
-      const name = tab.dataset.c7Tab;
-      const panel = bar.querySelector("[data-c7-panel="" + name + ""]");
-      const wasOpen = panel && panel.classList.contains("open");
+      e.preventDefault();
+      var name = tab.getAttribute("data-c7-tab");
+      var panel = bar.querySelector("[data-c7-panel='" + name + "']");
+      var wasOpen = panel && panel.classList.contains("open");
       closePanels();
       if (panel && !wasOpen) {
         panel.classList.add("open");
@@ -8918,20 +8921,18 @@ if ("caches" in window) {
       }
       return;
     }
-    const btn = e.target.closest("button[data-c7-go]");
+    var btn = e.target.closest("button[data-c7-go]");
     if (!btn) return;
-    const k = btn.dataset.c7Go;
+    var k = btn.getAttribute("data-c7-go");
     closePanels();
-    const call = (fn) => {
+    function call(fn) {
       if (typeof window[fn] === "function") { window[fn](); return true; }
       return false;
-    };
+    }
     if (k === "account") return call("showZmlSignInGate") || call("_legacyCompleteZmlSignIn");
     if (k === "signout") return call("safeZmlSignOut");
     if (k === "vault") {
-      if (typeof window.openScreen === "function" && window.SCREENS && window.SCREENS.vault) {
-        window.openScreen("vault");
-      }
+      if (typeof window.openScreen === "function") window.openScreen("vault");
       return call("renderVaultPots") || call("renderVaultMatrix");
     }
     if (k === "install" || k === "freeinstall") return call("triggerInstall") || call("issueUserInstallToken");
