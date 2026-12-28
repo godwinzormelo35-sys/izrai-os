@@ -9212,7 +9212,7 @@ if ("caches" in window) {
   var grid = document.getElementById("c7SoftGrid");
   if (!grid) return;
   var PINNED = {
-    telenographer: ["renderSoftwordsConsole", "renderSoftwords", "openSoftwordsOnly"],
+    telenographer: ["calcSpaceTelemetry", "payWithPaystackTelenographer", "attachTelenographerPayButton", "openTelenographer", "openTeleReader", "openTeleReaderOnly"],
     softwords: ["openSoftwordsOnly", "renderSoftwordsConsole", "renderSoftwords"],
     zums: ["openZumsOnly", "renderZumsStandalone"],
     talk: ["renderTalkConsole"],
@@ -9290,7 +9290,7 @@ if ("caches" in window) {
   }
 
   function findVisibleApp() {
-    var els = document.querySelectorAll('#activeScreen, [id$="Only"], [id$="Console"], [id$="Modal"]');
+    var els = document.querySelectorAll('#activeScreen, [id$="Only"], [id$="Console"], [id$="Modal"], #tvRadioCenterStage, #tvRadioHost, #softwordsScreen, #softwordsHost');
     var best = null;
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
