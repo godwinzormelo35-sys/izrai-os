@@ -9428,6 +9428,7 @@ if ("caches" in window) {
 (function () {
   var STORE = "c7_pulse_msgs_v1";
   var STATUS_TTL = 24 * 60 * 60 * 1000;
+  var INLINE_LIMIT = 140000;
   var timer = null;
   var mediaRec = null;
   var ws = null;
@@ -9483,9 +9484,16 @@ if ("caches" in window) {
           '<button type="button" data-ptab="Calls" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Calls</button>' +
         '</div>' +
         '<div id="c7PulseMsgPane">' +
-          '<input id="c7PulseSearch" type="search" placeholder="Search or filter pinned" style="width:100%;min-height:32px;margin-bottom:6px;padding:4px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:11px;" />' +
+          '<div style="display:flex;gap:4px;margin-bottom:6px;">' +
+            '<select id="c7PulseRoom" style="width:106px;min-height:32px;padding:2px 6px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:11px;">' +
+              '<option value="General">General</option>' +
+              '<option value="South Dayi">South Dayi</option>' +
+              '<option value="Accra">Accra</option>' +
+            '</select>' +
+            '<input id="c7PulseSearch" type="search" placeholder="Search or pin" style="flex:1;min-height:32px;padding:4px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:11px;" />' +
+          '</div>' +
           '<div id="c7PulseTyping" style="font-size:10px;color:#34d399;min-height:14px;margin-bottom:4px;"></div>' +
-          '<div id="c7PulseList" style="max-height:170px;overflow-y:auto;margin-bottom:6px;padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1220;font-size:11px;"></div>' +
+          '<div id="c7PulseList" style="max-height:200px;overflow-y:auto;margin-bottom:6px;padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1220;font-size:11px;"></div>' +
           '<div id="c7PulseReplyBar" style="display:none;font-size:10px;color:#fbbf24;margin-bottom:4px;"></div>' +
           '<div style="display:flex;gap:4px;align-items:center;">' +
             '<label style="min-height:34px;min-width:34px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">' +
@@ -9518,6 +9526,7 @@ if ("caches" in window) {
     var listEl = document.getElementById("c7PulseList");
     var msgPane = document.getElementById("c7PulseMsgPane");
     var callPane = document.getElementById("c7PulseCallPane");
+    var roomSel = document.getElementById("c7PulseRoom");
     var comp = document.getElementById("c7PulseComposer");
     var search = document.getElementById("c7PulseSearch");
     var typing = document.getElementById("c7PulseTyping");
@@ -9536,16 +9545,42 @@ if ("caches" in window) {
       try { ws = new WebSocket(wsBase.replace(/\/$/, "") + "/ws/pulse"); } catch (_) {}
     }
 
+    function attachPreview(parent, m) {
+      function mountUrl(url) {
+        if (!url) return;
+        if ((m.mediaType || "").indexOf("image/") === 0) {
+          var img = document.createElement("img");
+          img.src = url;
+          img.alt = m.mediaName || "Photo";
+          img.style.cssText = "width:100%;max-height:130px;object-fit:cover;border-radius:6px;margin-top:4px;";
+          parent.appendChild(img);
+        } else if ((m.mediaType || "").indexOf("audio/") === 0) {
+          var aud = document.createElement("audio");
+          aud.controls = true;
+          aud.src = url;
+          aud.style.cssText = "width:100%;height:30px;margin-top:4px;";
+          parent.appendChild(aud);
+        }
+      }
+      if (m.mediaData) {
+        mountUrl(m.mediaData);
+      } else if (m.overflowKey && window.ZML_CACHE_OVERFLOW) {
+        window.ZML_CACHE_OVERFLOW.get(m.overflowKey).then(mountUrl).catch(function () {});
+      }
+    }
+
     function render() {
       var q = (search && search.value.trim().toLowerCase()) || "";
+      var activeRoom = (roomSel && roomSel.value) || "General";
       var rows = loadMsgs().filter(function (m) {
         if (m.tab !== tab) return false;
+        if ((m.room || "General") !== activeRoom) return false;
         if (!q) return true;
         return (m.text || "").toLowerCase().indexOf(q) !== -1 || (q === "pin" && m.pinned);
       });
       rows.sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
       if (!rows.length) {
-        listEl.innerHTML = '<div style="color:#94a3b8;">No ' + tab.toLowerCase() + ' yet.</div>';
+        listEl.innerHTML = '<div style="color:#94a3b8;">No ' + tab.toLowerCase() + ' in ' + activeRoom + '.</div>';
         return;
       }
       listEl.innerHTML = "";
@@ -9562,12 +9597,21 @@ if ("caches" in window) {
         txt.style.cssText = "color:#f8fafc;overflow-wrap:anywhere;";
         txt.textContent = (m.pinned ? "[PIN] " : "") + m.text + (m.mediaName ? " [" + m.mediaName + "]" : "");
         row.appendChild(txt);
+        attachPreview(row, m);
         var meta = document.createElement("div");
-        meta.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:3px;font-size:9.5px;color:#94a3b8;";
-        meta.textContent = (m.ticks || "✓✓") + " ";
+        meta.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:9.5px;color:#94a3b8;";
+        meta.textContent = (m.ticks || "✓") + " ";
         [["Reply", function () { replyTo = m.text.slice(0, 32); replyBar.style.display = "block"; replyBar.textContent = "Replying: " + replyTo; comp.focus(); }],
          ["Edit", function () { editId = m.id; comp.value = m.text; comp.focus(); }],
          ["Pin", function () { var all = loadMsgs(); all.forEach(function (x) { if (x.id === m.id) x.pinned = !x.pinned; }); saveMsgs(all); render(); }],
+         ["Fwd", function () {
+           if (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.send) {
+             window.CORE7_SHARE_BUS.send({ kind: "post", from: "pulse", to: "world", text: "[Hubs] " + (m.room || "General") + " — " + m.text });
+           }
+           var note = document.getElementById("c7LaunchNote");
+           if (note) { note.style.display = "block"; note.textContent = "Forwarded to ZormeloWorld"; }
+         }],
+         ["Del", function () { saveMsgs(loadMsgs().filter(function (x) { return x.id !== m.id; })); render(); }],
          ["👍" + (m.likes || 0), function () { var all = loadMsgs(); all.forEach(function (x) { if (x.id === m.id) x.likes = (x.likes || 0) + 1; }); saveMsgs(all); render(); }]
         ].forEach(function (pair) {
           var b = document.createElement("button");
@@ -9582,20 +9626,36 @@ if ("caches" in window) {
       });
     }
 
-    function pushMsg(text, mediaName) {
+    function pushMsg(text, mediaName, mediaType, dataUrl) {
       var clean = String(text || "").trim();
       if (!clean && !mediaName) return;
+      var activeRoom = (roomSel && roomSel.value) || "General";
       var all = loadMsgs();
       if (editId) {
         all.forEach(function (x) { if (x.id === editId) x.text = clean + " (edited)"; });
         editId = "";
       } else {
+        var id = "p_" + Date.now();
+        var inlineData = "";
+        var overflowKey = "";
+        if (dataUrl) {
+          if (dataUrl.length <= INLINE_LIMIT) {
+            inlineData = dataUrl;
+          } else if (window.ZML_CACHE_OVERFLOW) {
+            overflowKey = "pulse_media_" + id;
+            window.ZML_CACHE_OVERFLOW.put(overflowKey, dataUrl, STATUS_TTL).catch(function () {});
+          }
+        }
         var out = clean === "/ping" ? "Bot: Pulse online (local)" : clean;
         var rec = {
-          id: "p_" + Date.now(),
+          id: id,
           tab: tab,
+          room: activeRoom,
           text: out,
           mediaName: mediaName || "",
+          mediaType: mediaType || "",
+          mediaData: inlineData,
+          overflowKey: overflowKey,
           replyTo: replyTo,
           pinned: false,
           likes: 0,
@@ -9618,19 +9678,19 @@ if ("caches" in window) {
       render();
     }
 
-    comp.oninput = function () {
-      typing.textContent = comp.value.trim() ? "typing…" : "";
-    };
+    roomSel.onchange = render;
+    comp.oninput = function () { typing.textContent = comp.value.trim() ? "typing…" : ""; };
     search.oninput = render;
-    document.getElementById("c7PulseSendBtn").onclick = function () { pushMsg(comp.value, ""); };
+    document.getElementById("c7PulseSendBtn").onclick = function () { pushMsg(comp.value, "", "", ""); };
     document.getElementById("c7PulseFile").onchange = function (ev) {
       var f = ev.target.files && ev.target.files[0];
       if (!f) return;
       var fr = new FileReader();
-      fr.onload = function () { pushMsg(comp.value || "Attachment", f.name); };
+      fr.onload = function () { pushMsg(comp.value || "Attachment", f.name, f.type || "", String(fr.result || "")); };
       fr.readAsDataURL(f);
     };
     var voiceBtn = document.getElementById("c7PulseVoiceBtn");
+    var chunks = [];
     voiceBtn.onclick = function () {
       if (mediaRec && mediaRec.state === "recording") {
         mediaRec.stop();
@@ -9639,16 +9699,21 @@ if ("caches" in window) {
       }
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder === "function") {
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          chunks = [];
           mediaRec = new MediaRecorder(stream);
+          mediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
           mediaRec.onstop = function () {
             stream.getTracks().forEach(function (t) { t.stop(); });
-            pushMsg("Voice note", "audio/webm");
+            var blob = new Blob(chunks, { type: "audio/webm" });
+            var fr = new FileReader();
+            fr.onload = function () { pushMsg("Voice note", "voice.webm", "audio/webm", String(fr.result || "")); };
+            fr.readAsDataURL(blob);
           };
           mediaRec.start();
           voiceBtn.textContent = "Stop";
-        }).catch(function () { pushMsg("Voice note (sim)", "audio/webm"); });
+        }).catch(function () { pushMsg("Voice note (sim)", "voice.webm", "audio/webm", ""); });
       } else {
-        pushMsg("Voice note (sim)", "audio/webm");
+        pushMsg("Voice note (sim)", "voice.webm", "audio/webm", "");
       }
     };
 
