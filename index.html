@@ -9269,4 +9269,23 @@ if ("caches" in window) {
   }, true);
 })();
 </script>
+<script id="c7TileDebug">
+(function () {
+  var bar = document.getElementById("c7NewBar");
+  var grid = document.getElementById("c7SoftGrid");
+  if (!bar || !grid) return;
+  var note = document.createElement("div");
+  note.id = "c7LaunchNote";
+  note.style.cssText = "display:none;margin:4px 0;padding:5px 8px;border-radius:8px;background:#0f172a;color:#f8fafc;font-size:11px;font-weight:600;";
+  bar.insertAdjacentElement("afterend", note);
+
+  grid.addEventListener("click", function (e) {
+    var tile = e.target.closest("button[data-c7-app]");
+    if (!tile) return;
+    var key = tile.getAttribute("data-c7-app");
+    note.style.display = "block";
+    note.textContent = "Opened: " + key + " (scroll down if rendered below grid)";
+  });
+})();
+</script>
 </body></html>
