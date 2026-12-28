@@ -20,3 +20,19 @@ document.addEventListener("error", function (ev) {
     sweep();
   }
 })();
+
+(function applyAutoImageSizes() {
+  function tagImages(root) {
+    (root || document).querySelectorAll("img").forEach(function (img) {
+      if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
+      if (!img.hasAttribute("loading")) img.setAttribute("loading", "lazy");
+      if (!img.hasAttribute("sizes")) img.setAttribute("sizes", "auto, 100vw");
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { tagImages(document); });
+  } else {
+    tagImages(document);
+  }
+  window.CORE7_AUTO_IMAGES = tagImages;
+})();
