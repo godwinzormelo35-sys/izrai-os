@@ -1177,6 +1177,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   <button type="button" class="c7-app-tile" data-c7-app="tvradio" data-iso="ISO/IEC 80000-6" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeLo Universal Tv and Radio Station</span><span class="c7-app-sub">ISO/IEC 80000-6 • c = 299 792 458 m s⁻¹</span></button>
   <button type="button" class="c7-app-tile" data-c7-app="softwords" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormeLoSoftword</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
   <button type="button" class="c7-app-tile" data-c7-app="telenographer" data-iso="ISO/IEC 80000-13" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeLoTelenogropher</span><span class="c7-app-sub">ISO/IEC 80000-13 • c = 299 792 458 m s⁻¹</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="zums" data-iso="ISO 80000-9" data-codata="NA = 6.022 140 76 × 10²³ mol⁻¹"><span class="c7-app-name">ZormeLo Universal Mass Spectrometer (ZUMS)</span><span class="c7-app-sub">ISO 80000-9 • NA = 6.022 140 76 × 10²³ mol⁻¹</span></button>
 </section>
 
 <div id="launcherGrid" class="grid">
@@ -10941,6 +10942,142 @@ if ("caches" in window) {
     render();
     var note = document.getElementById("c7LaunchNote");
     if (note) { note.style.display = "block"; note.textContent = "ZormeLoTelenogropher"; }
+  }, true);
+})();
+</script>
+<script id="c7ZumsApp">
+(function () {
+  var STORE = "c7_zums_assays_v1";
+  var E_CHARGE = 1.602176634e-19;
+  var NA = 6.02214076e23;
+  var FLIGHT_M = 1.0;
+
+  function loadRuns() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (_) { return []; }
+  }
+  function saveRuns(list) {
+    try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var tile = e.target.closest('button[data-c7-app="zums"]');
+    if (!tile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    var anchor = document.getElementById("c7LaunchNote") || document.getElementById("c7NewBar") || document.body;
+    var grid = document.getElementById("c7SoftGrid");
+    if (grid) grid.style.setProperty("display", "none", "important");
+    [
+      "zmlPulseCallStage",
+      "zmlWorldStage",
+      "zmlTeleStage",
+      "zmlDirectStage",
+      "zmlTubeStage",
+      "zmlStreamTalkStage",
+      "zmlSearchStage",
+      "zmlCultureStage",
+      "zmlTvRadioStage",
+      "zmlSoftwordStage"
+    ].forEach(function (id) {
+      var o = document.getElementById(id);
+      if (o) o.style.setProperty("display", "none", "important");
+    });
+
+    var stage = document.getElementById("zmlZumsStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "zmlZumsStage";
+    }
+    anchor.insertAdjacentElement("afterend", stage);
+    stage.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;margin:8px 0 !important;";
+
+    stage.innerHTML =
+      '<div style="padding:10px;border-radius:12px;border:1px solid #22c55e;background:#051a0f;color:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+          '<strong style="font-size:13px;color:#86efac;">ZormeLo Universal Mass Spectrometer (ZUMS)</strong>' +
+          '<button type="button" id="c7ZumsBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;white-space:nowrap;">◀ Back</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:4px;margin-bottom:6px;">' +
+          '<input id="c7ZumsSample" type="text" placeholder="Ion / sample (e.g. H2O+)" style="flex:1;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+          '<input id="c7ZumsMass" type="number" step="0.001" min="0.001" value="18.015" placeholder="Da" style="width:76px;min-height:34px;padding:4px 6px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+          '<input id="c7ZumsCharge" type="number" min="1" value="1" placeholder="z" style="width:44px;min-height:34px;padding:4px 6px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
+          '<input id="c7ZumsVolt" type="number" min="100" step="100" value="2000" placeholder="V" style="width:90px;min-height:34px;padding:4px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;font-size:12px;" />' +
+          '<button type="button" id="c7ZumsScanBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #22c55e;background:#14532d;color:#f8fafc;font-weight:700;font-size:11px;">Run Scan</button>' +
+          '<button type="button" id="c7ZumsExportBtn" style="flex:1;min-height:34px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#f8fafc;font-size:11px;">Export</button>' +
+        '</div>' +
+        '<div id="c7ZumsReadout" style="margin-bottom:6px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#86efac;font-family:monospace;font-size:11px;">Ready — 1.0 m TOF @ 2000 V</div>' +
+        '<div id="c7ZumsList" style="max-height:130px;overflow-y:auto;padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1220;font-size:11px;"></div>' +
+        '<details style="margin-top:6px;font-size:10px;color:#cbd5e1;">' +
+          '<summary style="cursor:pointer;color:#94a3b8;list-style:none;">SI • ISO/IEC 80000 &amp; CODATA 2022 ▾</summary>' +
+          '<div style="margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0b1220;line-height:1.4;">' +
+            'ISO 80000-1, -3 (s), -4 (W), -5 (K), -6 (Hz), -7 (lm), -8 (Pa), -9 (mol), -13 (bit) • ' +
+            'ΔνCs = 9 192 631 770 Hz • c = 299 792 458 m s⁻¹ • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹ • ' +
+            'e = 1.602 176 634 × 10⁻¹⁹ C • k = 1.380 649 × 10⁻²³ J K⁻¹ • ' +
+            'NA = 6.022 140 76 × 10²³ mol⁻¹ • Kcd = 683 lm W⁻¹' +
+          '</div>' +
+        '</details>' +
+      '</div>';
+
+    var sampleEl = document.getElementById("c7ZumsSample");
+    var massEl = document.getElementById("c7ZumsMass");
+    var zEl = document.getElementById("c7ZumsCharge");
+    var vEl = document.getElementById("c7ZumsVolt");
+    var outEl = document.getElementById("c7ZumsReadout");
+    var listEl = document.getElementById("c7ZumsList");
+    var lastLine = "";
+
+    function render() {
+      var rows = loadRuns();
+      if (!rows.length) {
+        listEl.innerHTML = '<div style="color:#94a3b8;">0 recorded spectra</div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      rows.forEach(function (r) {
+        var row = document.createElement("div");
+        row.style.cssText = "padding:4px 0;border-bottom:1px solid #1e293b;overflow-wrap:anywhere;";
+        row.textContent = r.line;
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("c7ZumsScanBtn").onclick = function () {
+      var sample = (sampleEl.value || "").trim() || "H2O+";
+      var da = Math.max(0.001, parseFloat(massEl.value) || 18.015);
+      var z = Math.max(1, parseInt(zEl.value, 10) || 1);
+      var volts = Math.max(100, parseFloat(vEl.value) || 2000);
+      var mz = da / z;
+      var massKg = (da * 1e-3) / NA;
+      var tofUs = FLIGHT_M * Math.sqrt(massKg / (2 * z * E_CHARGE * volts)) * 1e6;
+      lastLine = sample + " | m/z=" + mz.toFixed(3) + " | TOF=" + tofUs.toFixed(2) + " us @ " + volts + " V";
+      outEl.textContent = lastLine;
+      var rows = loadRuns();
+      rows.unshift({ line: lastLine, ts: Date.now() });
+      saveRuns(rows);
+      render();
+    };
+
+    document.getElementById("c7ZumsExportBtn").onclick = function () {
+      if (!lastLine) return;
+      if (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.send) {
+        window.CORE7_SHARE_BUS.send({ kind: "post", from: "zums", to: "softwords", text: "[ZUMS] " + lastLine });
+      }
+      var note = document.getElementById("c7LaunchNote");
+      if (note) { note.style.display = "block"; note.textContent = "Exported ZUMS assay"; }
+    };
+
+    document.getElementById("c7ZumsBackBtn").onclick = function () {
+      stage.style.setProperty("display", "none", "important");
+      if (grid) grid.style.removeProperty("display");
+    };
+
+    render();
+    var note = document.getElementById("c7LaunchNote");
+    if (note) { note.style.display = "block"; note.textContent = "ZormeLo Universal Mass Spectrometer (ZUMS)"; }
   }, true);
 })();
 </script>
