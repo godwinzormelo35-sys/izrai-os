@@ -3621,3 +3621,34 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
 if (typeof window !== "undefined") window.openTelenographer = openTelenographerOnly;
 window.openTelenographerOnly = window.openTelenographerOnly || function(){};
 window.openTelenographer = window.openTelenographerOnly;
+
+/* core7-tele-opener */
+(function () {
+  window.openTelenographerOnly = function () {
+    var ran = null;
+    try {
+      if (typeof window.mountRouteModeButtons === "function") { window.mountRouteModeButtons(); ran = "mountRouteModeButtons"; }
+      if (typeof window.payWithPaystackTelenographer === "function") { window.payWithPaystackTelenographer(); ran = "payWithPaystackTelenographer"; }
+      if (typeof window.openTelenographer === "function") { window.openTelenographer(); ran = "openTelenographer"; }
+      if (typeof window.openTeleReader === "function") { window.openTeleReader(); ran = "openTeleReader"; }
+      var ids = ["tvRadioCenterStage", "tvRadioHost", "softwordsScreen", "softwordsHost", "cultureScreen", "cultureHost", "zumsScreen", "zumsHost"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) {
+          el.style.setProperty("display", "block", "important");
+          el.style.setProperty("visibility", "visible", "important");
+          el.style.setProperty("opacity", "1", "important");
+          if (!ran) ran = "#" + ids[i];
+        }
+      }
+      var note = document.getElementById("c7LaunchNote");
+      if (note) {
+        note.style.display = "block";
+        note.textContent = ran ? ("Opened: telenographer -> " + ran) : "Telenographer: no root matched";
+      }
+    } catch (err) {
+      var n2 = document.getElementById("c7LaunchNote");
+      if (n2) { n2.style.display = "block"; n2.textContent = "Telenographer ERR: " + err.message; }
+    }
+  };
+})();
