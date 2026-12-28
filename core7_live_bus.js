@@ -2,7 +2,6 @@
   const BUS_URL="https://ntfy.sh";
   const SEEN=new Set();
   window.ZML_LIVE_ADS=[
-    {id:1,sponsor:"ZorMeLo CoRe7 Sovereign Cloud",offer:"Zero-Disk Edge Hosting, Music Studio & ZUMS • Built in Ghana",cta:"Open Studio",screen:"tube"},
     {id:2,sponsor:"Volta Solar & 4G Power Packs",offer:"12V LiFePO4 Continuous Router Backup • Accra, Ghana / Accra",cta:"View in World",screen:"world"}
   ];
 
