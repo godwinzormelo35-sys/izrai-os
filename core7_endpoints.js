@@ -25,3 +25,33 @@ window.verifyCore7MasterKey = async function (candidate) {
   });
   localStorage.setItem("c7_master_sha", window.CORE7_MASTER_SHA256);
 })();
+
+/* core7-radio-cache */
+(function () {
+  var TTL = 15 * 60 * 1000;
+  window.CORE7_RADIO_CACHE = {
+    getJson: async function (url) {
+      var key = "c7_rc_" + url;
+      try {
+        var hit = JSON.parse(localStorage.getItem(key) || "null");
+        if (hit && (Date.now() - hit.t) < TTL) return hit.d;
+      } catch (_) {}
+      if (window.ZML_CACHE_OVERFLOW) {
+        try {
+          var ov = await window.ZML_CACHE_OVERFLOW.get(key);
+          if (ov !== null) return ov;
+        } catch (_) {}
+      }
+      var res = await fetch(url);
+      var data = await res.json();
+      try {
+        localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data }));
+      } catch (_) {
+        if (window.ZML_CACHE_OVERFLOW) {
+          window.ZML_CACHE_OVERFLOW.put(key, data, TTL).catch(function () {});
+        }
+      }
+      return data;
+    }
+  };
+})();
