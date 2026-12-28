@@ -8992,7 +8992,7 @@ if (typeof SCREENS === 'object' && SCREENS && !SCREENS.studio) {
         let box = node.parentElement;
         while (box && box !== document.body && !inScreen(box) && box.id !== "launcherGrid") {
           const rect = box.getBoundingClientRect();
-          if (rect.height > 150) {
+          if (rect.height > 65) {
             box.classList.add("c7-compact-bar");
             box.style.setProperty("height", "auto", "important");
             box.style.setProperty("min-height", "0", "important");
