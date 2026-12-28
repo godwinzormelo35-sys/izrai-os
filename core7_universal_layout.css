@@ -1,73 +1,99 @@
-*, *::before, *::after {
-  box-sizing: border-box;
-}
+@layer c7base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: clip;
-}
+  html, body {
+    margin: 0;
+    padding: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    overflow-x: clip;
+  }
 
-/* Single host expands naturally to whatever layout each software defines */
-#activeScreen,
-[data-c7-screen] {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  height: auto;
-  max-height: none;
-  overflow: visible;
-}
+  /* Container-query host: each software adapts to its own box width and natural height */
+  #activeScreen,
+  [data-c7-screen] {
+    container-type: inline-size;
+    container-name: c7screen;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+  }
 
-/* Prevent horizontal blowouts without distorting any software's own aspect ratio or shape */
-img, video, canvas, iframe, svg {
-  max-width: 100%;
-}
+  /* Zero distortion: every software controls its own aspect ratio, radius, and display */
+  img, video, canvas, iframe, svg {
+    max-inline-size: 100%;
+  }
 
-p, a, li, td, th, pre, code {
-  overflow-wrap: anywhere;
-}
+  p, a, li, td, th, pre, code {
+    overflow-wrap: anywhere;
+  }
 
-input, select, textarea, button {
-  max-width: 100%;
-  min-width: 0;
-}
+  input, select, textarea, button {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
 
-/* Opt-in helpers only when a software explicitly requests a slot */
-[data-c7-slot="strip"] {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-[data-c7-slot="banner"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-[data-c7-slot="stream"] {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-[data-c7-slot="actions"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-[data-c7-slot="composer"] {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-[data-c7-slot="composer"] > :is(input[type="text"], input[type="search"], textarea) {
-  flex: 1 1 auto;
-  min-width: 0;
+  /* Fluid opt-in grid/slot primitives (never active unless a software sets the attribute) */
+  [data-c7-auto-grid] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--c7-min-col, 14rem)), 1fr));
+    gap: var(--c7-gap, clamp(0.4rem, 2cqi, 1rem));
+  }
+
+  [data-c7-slot="strip"] {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--c7-gap, clamp(0.3rem, 1.5cqi, 0.75rem));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  [data-c7-slot="banner"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--c7-gap, 0.5rem);
+    min-inline-size: 0;
+  }
+
+  [data-c7-slot="stream"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--c7-gap, 0.5rem);
+    min-inline-size: 0;
+  }
+
+  [data-c7-slot="actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--c7-gap, 0.4rem);
+  }
+
+  [data-c7-slot="composer"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--c7-gap, 0.4rem);
+    min-inline-size: 0;
+  }
+
+  [data-c7-slot="composer"] > :is(input[type="text"], input[type="search"], textarea) {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+  }
+
+  @container c7screen (min-width: 42rem) {
+    [data-c7-split] {
+      display: grid;
+      grid-template-columns: minmax(0, var(--c7-side, 18rem)) minmax(0, 1fr);
+      gap: var(--c7-gap, 1rem);
+      align-items: start;
+    }
+  }
 }
