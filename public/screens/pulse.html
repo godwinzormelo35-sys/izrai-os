@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZorMeLo Pulse</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #040810;
+      --surface: #0a1220;
+      --field: #060d18;
+      --border: #243b61;
+      --fg: #edf3ff;
+      --muted: #8ea4c8;
+      --fs: 14px;
+    }
+    html[data-contrast="high"] {
+      --bg: #000000;
+      --surface: #000000;
+      --field: #000000;
+      --border: #ffffff;
+      --fg: #ffffff;
+      --muted: #ffff00;
+    }
+    html, body {
+      margin: 0;
+      padding: 8px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: var(--fs);
+      min-height: 100vh;
+    }
+    .hud, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .caption-bar {
+      display: none;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 2px solid #facc15;
+      background: #1c1900;
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    html[data-deaf="true"] .caption-bar {
+      display: block;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--fg);
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 74px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    button {
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #14539a;
+      border-color: #4ea1ff;
+    }
+    .ok {
+      background: #0f7a53;
+      border-color: #22c58b;
+    }
+    .danger {
+      background: #47131c;
+      border-color: #991b1b;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .item {
+      padding: 9px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+    .panel[hidden] { display: none; }
+    video {
+      width: 100%;
+      max-height: 220px;
+      background: #02050a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    audio {
+      width: 100%;
+      margin-top: 6px;
+    }
+    .file-btn {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0e1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    #avatarImg {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      background: var(--field);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tabs .tab {
+      flex: 1 1 22%;
+      min-width: 78px;
+      text-align: center;
+      white-space: nowrap;
+      padding: 8px 6px;
+    }
+    fieldset.cfg-group {
+      margin: 0 0 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--field);
+    }
+    fieldset.cfg-group:last-child {
+      margin-bottom: 0;
+    }
+    fieldset.cfg-group legend {
+      padding: 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .avatar-wrap {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+    fieldset.cfg-group .grid2 {
+      margin-bottom: 0;
+    }
+  
+    #pulseMenuBar {
+      background: #0a1220;
+      border: 1px solid #1d2f4d;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    #pulseMenuSelect {
+      width: 100%;
+      min-height: 44px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #060d18;
+      color: #edf3ff;
+      border: 1px solid #243b61;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .zml-folded {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud" role="status" aria-live="polite">
+    <span id="hudState">IDLE</span>
+    <span id="hudNet"></span>
+    <span id="hudClock"></span>
+  </div>
+
+  <div id="deafBar" class="caption-bar" role="alert" aria-live="assertive"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Pulse">
+    <button class="tab" type="button" data-tab="chat" aria-pressed="true">CHAT</button>
+    <button class="tab" type="button" data-tab="status" aria-pressed="false">STATUS</button>
+    <button class="tab" type="button" data-tab="call" aria-pressed="false">CALL · SDP</button>
+    <button class="tab" type="button" data-tab="groups" aria-pressed="false">CHANNELS</button>
+    <button class="tab" type="button" data-tab="invite" aria-pressed="false">INVITE</button>
+    <button class="tab" type="button" data-tab="a11y" aria-pressed="false">BLIND / DEAF</button>
+    <button class="tab" type="button" data-tab="cfg" aria-pressed="false">SETTINGS</button>
+  </nav>
+
+  <section id="panel-chat" class="panel card">
+    <div class="grid2">
+      <select id="chatChannel" aria-label="Active channel"></select>
+      <input dir="auto" id="chatTtl" type="number" min="0" step="1" aria-label="TTL seconds" placeholder="TTL (s)" />
+    </div>
+    <form id="chatForm">
+      <div class="row">
+        <input id="chatInput" type="text" aria-label="Message" />
+        <button class="ok" type="submit">SEND</button>
+      </div>
+      <div class="grid2">
+        <button id="btnMic" type="button" aria-pressed="false">MIC IN</button>
+        <button id="btnVoiceNote" type="button" aria-pressed="false">VOICE NOTE</button>
+      </div>
+      <div class="grid2">
+        <label class="file-btn">
+          FILE
+          <input id="chatFile" type="file" hidden />
+        </label>
+        <button id="btnPurgeChat" class="danger" type="button">PURGE</button>
+      </div>
+    </form>
+    <div id="chatList" aria-live="polite"></div>
+  </section>
+
+  <section id="panel-call" class="panel card" hidden>
+    <div class="grid2">
+      <video id="localVid" autoplay playsinline muted aria-label="Local media"></video>
+      <video id="remoteVid" autoplay playsinline aria-label="Remote media"></video>
+    </div>
+    <div class="grid2">
+      <button id="btnAudioCall" class="ok" type="button">AUDIO</button>
+      <button id="btnVideoCall" class="ok" type="button">VIDEO</button>
+    </div>
+    <div class="grid2">
+      <button id="btnMute" type="button" aria-pressed="false">MUTE</button>
+      <button id="btnHangup" class="danger" type="button">END</button>
+    </div>
+    <input id="iceInput" type="url" aria-label="STUN or TURN URI" placeholder="stun: / turn:" style="width:100%;margin-bottom:6px;" />
+    <div class="grid2">
+      <button id="btnOffer" type="button">OFFER SDP</button>
+      <button id="btnAnswer" type="button">ANSWER SDP</button>
+    </div>
+    <textarea id="sdpBox" aria-label="Session Description Protocol JSON"></textarea>
+    <div class="grid2">
+      <button id="btnApplyRemote" class="ok" type="button">APPLY REMOTE</button>
+      <button id="btnCopySdp" type="button">COPY SDP</button>
+    </div>
+    <div id="callMeta" class="meta"></div>
+  </section>
+
+  <section id="panel-groups" class="panel card" hidden>
+    <form id="groupForm" class="row">
+      <input id="groupName" type="text" aria-label="Channel name" placeholder="Channel" />
+      <button class="ok" type="submit">CREATE</button>
+    </form>
+    <div id="groupList"></div>
+  </section>
+
+  <section id="panel-invite" class="panel card" hidden>
+    <div class="row">
+      <input id="invitePeer" type="text" aria-label="Recipient" placeholder="Recipient" />
+      <button id="btnInvite" class="ok" type="button">TOKEN</button>
+    </div>
+    <div class="grid2">
+      <button id="btnCopyInvite" type="button">COPY</button>
+      <button id="btnShareInvite" type="button">SHARE</button>
+    </div>
+    <div id="inviteList"></div>
+  </section>
+
+  <section id="panel-a11y" class="panel card" hidden>
+    <div class="grid2">
+      <button id="btnBlind" type="button" aria-pressed="false">BLIND AUDIO</button>
+      <button id="btnDeaf" type="button" aria-pressed="false">DEAF CAPTION</button>
+    </div>
+    <div class="grid2">
+      <button id="btnContrast" type="button" aria-pressed="false">CONTRAST</button>
+      <button id="btnSpeakLast" type="button">SPEAK LAST</button>
+    </div>
+  </section>
+
+  <section id="panel-cfg" class="panel card" hidden>
+    <fieldset class="cfg-group">
+      <legend>PROFILE</legend>
+      <div class="avatar-wrap">
+        <img id="avatarImg" alt="" />
+        <label class="file-btn">
+          PHOTO
+          <input id="avatarIn" type="file" accept="image/*" hidden />
+        </label>
+        <button id="btnAvatarClear" class="danger" type="button">CLEAR</button>
+      </div>
+    </fieldset>
+    <fieldset class="cfg-group">
+      <legend>LOCALE</legend>
+      <div class="grid2">
+        <select id="cfgLang" aria-label="ISO 639-1"></select>
+        <select id="cfgTz" aria-label="IANA time zone"></select>
+      </div>
+    </fieldset>
+    <fieldset class="cfg-group">
+      <legend>TYPOGRAPHY &amp; SPEECH</legend>
+      <div class="grid2">
+        <input id="cfgFont" type="number" min="10" step="1" aria-label="Font px" placeholder="Font (px)" />
+        <input id="cfgRate" type="number" min="0.1" step="0.1" aria-label="Speech rate" placeholder="Speech rate" />
+      </div>
+    </fieldset>
+    <fieldset class="cfg-group">
+      <legend>RAM</legend>
+      <button id="btnWipeAll" class="danger" type="button" style="width:100%;">WIPE RAM</button>
+    </fieldset>
+  </section>
+
+  <section id="panel-status" class="panel card" hidden>
+    <form id="statusForm">
+      <div class="row">
+        <input id="statusText" type="text" aria-label="Status text" />
+        <button class="ok" type="submit">POST</button>
+      </div>
+      <div class="grid2">
+        <select id="statusRegion" aria-label="ISO 3166-1 alpha-2"></select>
+        <input id="statusTtl" type="number" min="0" step="1" aria-label="Status TTL seconds" placeholder="TTL (s)" />
+      </div>
+      <div class="grid2">
+        <label class="file-btn">
+          MEDIA
+          <input id="statusMedia" type="file" accept="image/*,video/*,audio/*" hidden />
+        </label>
+        <button id="btnClearStatus" class="danger" type="button">PURGE</button>
+      </div>
+    </form>
+    <div id="statusList" aria-live="polite"></div>
+  </section>
+
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
+  <script>
+    (function () {
+      var aesKey = null;
+      var pc = null;
+      var dataChannel = null;
+      var localStream = null;
+      var recorder = null;
+      var recChunks = [];
+      var recognition = null;
+      var micOn = false;
+      var muted = false;
+      var blindOn = false;
+      var deafOn = false;
+      var contrastOn = false;
+      var avatarUrl = "";
+      var channels = [];
+      var messages = [];
+      var invites = [];
+
+      function stamp() {
+        var now = new Date();
+        var tz = document.getElementById("cfgTz").value;
+        if (!tz) return now.toISOString();
+        try {
+          return new Intl.DateTimeFormat(undefined, {
+            timeZone: tz,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+            timeZoneName: "shortOffset"
+          }).format(now);
+        } catch (e) {
+          return now.toISOString();
+        }
+      }
+
+      function populateLanguages() {
+        var sel = document.getElementById("cfgLang");
+        sel.innerHTML = "";
+        var blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "ISO 639-1";
+        sel.appendChild(blank);
+        if (typeof Intl.DisplayNames !== "function") return;
+        var dn = new Intl.DisplayNames(undefined, { type: "language" });
+        var az = "abcdefghijklmnopqrstuvwxyz";
+        for (var i = 0; i < az.length; i++) {
+          for (var j = 0; j < az.length; j++) {
+            var code = az[i] + az[j];
+            var label = dn.of(code);
+            if (label && label !== code) {
+              var opt = document.createElement("option");
+              opt.value = code;
+              opt.textContent = code + " · " + label;
+              sel.appendChild(opt);
+            }
+          }
+        }
+      }
+
+      function populateTimeZones() {
+        var sel = document.getElementById("cfgTz");
+        sel.innerHTML = "";
+        var utc = document.createElement("option");
+        utc.value = "";
+        utc.textContent = "UTC";
+        sel.appendChild(utc);
+        if (typeof Intl.supportedValuesOf !== "function") return;
+        Intl.supportedValuesOf("timeZone").forEach(function (tz) {
+          var opt = document.createElement("option");
+          opt.value = tz;
+          opt.textContent = tz;
+          sel.appendChild(opt);
+        });
+      }
+
+      populateLanguages();
+      populateTimeZones();
+
+      function speak(text) {
+        if (!text || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          var lang = document.getElementById("cfgLang").value;
+          if (lang) u.lang = lang;
+          var rate = parseFloat(document.getElementById("cfgRate").value);
+          if (rate > 0) u.rate = rate;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function notify(text) {
+        if (!text) return;
+        if (deafOn) {
+          document.getElementById("deafBar").textContent = stamp() + " · " + text;
+        }
+        if (blindOn) {
+          speak(text);
+        }
+      }
+
+      function toHex(buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      }
+
+      async function ensureKey() {
+        if (aesKey) return aesKey;
+        if (window.crypto && crypto.subtle) {
+          aesKey = await crypto.subtle.generateKey(
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"]
+          );
+        }
+        return aesKey;
+      }
+
+      function updateHud() {
+        document.getElementById("hudClock").textContent = stamp();
+        document.getElementById("hudNet").textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+      }
+      updateHud();
+      setInterval(updateHud, Math.pow(10, 3));
+
+      function stopMedia() {
+        if (localStream) {
+          localStream.getTracks().forEach(function (t) { t.stop(); });
+          localStream = null;
+        }
+        document.getElementById("localVid").srcObject = null;
+        document.getElementById("remoteVid").srcObject = null;
+        if (pc) {
+          try { pc.close(); } catch (e) {}
+          pc = null;
+          dataChannel = null;
+        }
+        document.getElementById("hudState").textContent = "IDLE";
+      }
+
+      window.goHome = function () {
+        stopMedia();
+        if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = ""; }
+        if (recognition) { try { recognition.stop(); } catch (e) {} }
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        messages = [];
+        invites = [];
+        aesKey = null;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "ZML_HOME" }, "*");
+        }
+      };
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") window.goHome();
+      });
+
+      document.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.dataset.tab;
+          document.querySelectorAll(".tab").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.hidden = p.id !== "panel-" + target;
+          });
+          notify(btn.textContent);
+        });
+      });
+
+      function renderChannelSelect() {
+        var sel = document.getElementById("chatChannel");
+        var prev = sel.value;
+        sel.innerHTML = "";
+        var rootOpt = document.createElement("option");
+        rootOpt.value = "";
+        rootOpt.textContent = "MAIN";
+        sel.appendChild(rootOpt);
+        channels.forEach(function (ch) {
+          var opt = document.createElement("option");
+          opt.value = ch;
+          opt.textContent = ch;
+          sel.appendChild(opt);
+        });
+        sel.value = prev;
+      }
+      renderChannelSelect();
+
+      function renderChat() {
+        var list = document.getElementById("chatList");
+        var activeCh = document.getElementById("chatChannel").value;
+        var now = Date.now();
+        messages = messages.filter(function (m) {
+          return !m.expiresAt || m.expiresAt > now;
+        });
+        list.innerHTML = "";
+        messages.filter(function (m) {
+          return m.channel === activeCh;
+        }).forEach(function (m) {
+          var d = document.createElement("div");
+          d.className = "item";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          var rem = m.expiresAt ? " · " + Math.max(0, Math.ceil((m.expiresAt - now) / Math.pow(10, 3))) + "s" : "";
+          meta.textContent = m.ts + " · IV:" + m.iv + rem;
+          d.appendChild(meta);
+          if (m.text) {
+            var body = document.createElement("div");
+            body.textContent = m.text;
+            d.appendChild(body);
+          }
+          if (m.audioUrl) {
+            var au = document.createElement("audio");
+            au.controls = true;
+            au.src = m.audioUrl;
+            d.appendChild(au);
+          }
+          if (m.fileLabel) {
+            var fl = document.createElement("div");
+            fl.className = "meta";
+            fl.textContent = m.fileLabel;
+            d.appendChild(fl);
+          }
+          list.appendChild(d);
+        });
+      }
+      setInterval(renderChat, Math.pow(10, 3));
+      document.getElementById("chatChannel").addEventListener("change", renderChat);
+
+      async function appendMessage(payload) {
+        var ttl = parseFloat(document.getElementById("chatTtl").value);
+        var ivHex = "RAM";
+        var key = await ensureKey();
+        if (key && payload.text) {
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: iv },
+            key,
+            new TextEncoder().encode(payload.text)
+          );
+          ivHex = toHex(iv);
+        }
+        var entry = {
+          ts: stamp(),
+          iv: ivHex,
+          channel: document.getElementById("chatChannel").value,
+          text: payload.text || "",
+          audioUrl: payload.audioUrl || "",
+          fileLabel: payload.fileLabel || "",
+          expiresAt: ttl > 0 ? Date.now() + ttl * Math.pow(10, 3) : 0
+        };
+        messages.unshift(entry);
+        if (dataChannel && dataChannel.readyState === "open" && entry.text) {
+          dataChannel.send(JSON.stringify({ ts: entry.ts, text: entry.text }));
+        }
+        notify(entry.text || entry.fileLabel);
+        renderChat();
+      }
+
+      document.getElementById("chatForm").addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var inp = document.getElementById("chatInput");
+        var val = inp.value.trim();
+        if (!val) return;
+        inp.value = "";
+        await appendMessage({ text: val });
+      });
+
+      document.getElementById("btnMic").addEventListener("click", function (ev) {
+        var btn = ev.currentTarget;
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          notify("NO SPEECH API");
+          return;
+        }
+        if (micOn && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SR();
+        recognition.interimResults = true;
+        var lang = document.getElementById("cfgLang").value;
+        if (lang) recognition.lang = lang;
+        recognition.onstart = function () {
+          micOn = true;
+          btn.setAttribute("aria-pressed", "true");
+        };
+        recognition.onresult = function (e) {
+          var out = "";
+          for (var i = 0; i < e.results.length; i++) {
+            out += e.results[i][0].transcript;
+          }
+          document.getElementById("chatInput").value = out;
+          if (deafOn) document.getElementById("deafBar").textContent = out;
+        };
+        recognition.onend = function () {
+          micOn = false;
+          btn.setAttribute("aria-pressed", "false");
+        };
+        recognition.start();
+      });
+
+      document.getElementById("btnVoiceNote").addEventListener("click", async function (ev) {
+        var btn = ev.currentTarget;
+        if (recorder && recorder.state === "recording") {
+          recorder.stop();
+          btn.setAttribute("aria-pressed", "false");
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder !== "function") {
+          return;
+        }
+        try {
+          var st = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          recorder = new MediaRecorder(st);
+          recorder.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) recChunks.push(e.data);
+          };
+          recorder.onstop = function () {
+            st.getTracks().forEach(function (t) { t.stop(); });
+            var blob = new Blob(recChunks, { type: recorder.mimeType || "audio/webm" });
+            appendMessage({ audioUrl: URL.createObjectURL(blob), fileLabel: blob.size + " B" });
+          };
+          recorder.start();
+          btn.setAttribute("aria-pressed", "true");
+        } catch (e) {}
+      });
+
+      document.getElementById("chatFile").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        appendMessage({ fileLabel: f.name + " · " + f.size + " B" });
+      });
+
+      document.getElementById("btnPurgeChat").addEventListener("click", function () {
+        messages = [];
+        renderChat();
+        notify("PURGED");
+      });
+
+      function ensurePeer() {
+        if (pc) return pc;
+        var iceUri = document.getElementById("iceInput").value.trim();
+        var cfg = iceUri ? { iceServers: [{ urls: [iceUri] }] } : { iceServers: [] };
+        pc = new RTCPeerConnection(cfg);
+        pc.ontrack = function (e) {
+          if (e.streams && e.streams[0]) {
+            document.getElementById("remoteVid").srcObject = e.streams[0];
+          }
+        };
+        pc.ondatachannel = function (e) {
+          dataChannel = e.channel;
+          dataChannel.onmessage = function (m) {
+            try {
+              var parsed = JSON.parse(m.data);
+              messages.unshift({
+                ts: parsed.ts || stamp(),
+                iv: "DC",
+                channel: document.getElementById("chatChannel").value,
+                text: parsed.text || "",
+                audioUrl: "",
+                fileLabel: "",
+                expiresAt: 0
+              });
+              notify(parsed.text || "");
+              renderChat();
+            } catch (err) {}
+          };
+        };
+        pc.onicecandidate = function () {
+          if (pc && pc.localDescription) {
+            document.getElementById("sdpBox").value = JSON.stringify(pc.localDescription);
+          }
+        };
+        pc.onconnectionstatechange = function () {
+          if (pc) {
+            document.getElementById("hudState").textContent = pc.connectionState.toUpperCase();
+          }
+        };
+        if (localStream) {
+          localStream.getTracks().forEach(function (t) { pc.addTrack(t, localStream); });
+        }
+        return pc;
+      }
+
+      async function startCall(withVideo) {
+        stopMedia();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+          document.getElementById("localVid").srcObject = localStream;
+          document.getElementById("hudState").textContent = withVideo ? "VIDEO" : "AUDIO";
+          ensurePeer();
+        } catch (e) {
+          document.getElementById("callMeta").textContent = String(e.message || e);
+        }
+      }
+
+      document.getElementById("btnAudioCall").addEventListener("click", function () { startCall(false); });
+      document.getElementById("btnVideoCall").addEventListener("click", function () { startCall(true); });
+      document.getElementById("btnMute").addEventListener("click", function (ev) {
+        if (!localStream) return;
+        muted = !muted;
+        localStream.getAudioTracks().forEach(function (t) { t.enabled = !muted; });
+        ev.currentTarget.setAttribute("aria-pressed", String(muted));
+      });
+      document.getElementById("btnHangup").addEventListener("click", stopMedia);
+
+      document.getElementById("btnOffer").addEventListener("click", async function () {
+        var peer = ensurePeer();
+        if (!dataChannel) {
+          dataChannel = peer.createDataChannel("pulse");
+        }
+        var offer = await peer.createOffer();
+        await peer.setLocalDescription(offer);
+        document.getElementById("sdpBox").value = JSON.stringify(peer.localDescription);
+      });
+
+      document.getElementById("btnAnswer").addEventListener("click", async function () {
+        var peer = ensurePeer();
+        var raw = document.getElementById("sdpBox").value.trim();
+        if (raw) {
+          await peer.setRemoteDescription(JSON.parse(raw));
+        }
+        var ans = await peer.createAnswer();
+        await peer.setLocalDescription(ans);
+        document.getElementById("sdpBox").value = JSON.stringify(peer.localDescription);
+      });
+
+      document.getElementById("btnApplyRemote").addEventListener("click", async function () {
+        var peer = ensurePeer();
+        var raw = document.getElementById("sdpBox").value.trim();
+        if (!raw) return;
+        await peer.setRemoteDescription(JSON.parse(raw));
+      });
+
+      document.getElementById("btnCopySdp").addEventListener("click", async function () {
+        var raw = document.getElementById("sdpBox").value.trim();
+        if (!raw || !navigator.clipboard) return;
+        try { await navigator.clipboard.writeText(raw); } catch (e) {}
+      });
+
+      function renderGroups() {
+        var list = document.getElementById("groupList");
+        list.innerHTML = "";
+        channels.forEach(function (ch, idx) {
+          var row = document.createElement("div");
+          row.className = "item";
+          row.style.display = "flex";
+          row.style.justifyContent = "space-between";
+          row.style.alignItems = "center";
+          var nm = document.createElement("span");
+          nm.textContent = ch;
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "danger";
+          del.textContent = "×";
+          del.addEventListener("click", function () {
+            channels.splice(idx, 1);
+            renderChannelSelect();
+            renderGroups();
+          });
+          row.appendChild(nm);
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById("groupForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nm = document.getElementById("groupName").value.trim();
+        if (!nm || channels.indexOf(nm) !== -1) return;
+        channels.push(nm);
+        document.getElementById("groupName").value = "";
+        renderChannelSelect();
+        renderGroups();
+      });
+
+      function renderInvites() {
+        var list = document.getElementById("inviteList");
+        list.innerHTML = "";
+        invites.forEach(function (inv) {
+          var d = document.createElement("div");
+          d.className = "item";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = inv.ts + (inv.peer ? " · " + inv.peer : "");
+          var tok = document.createElement("div");
+          tok.style.wordBreak = "break-all";
+          tok.textContent = inv.link;
+          d.appendChild(meta);
+          d.appendChild(tok);
+          list.appendChild(d);
+        });
+      }
+
+      document.getElementById("btnInvite").addEventListener("click", function () {
+        var token = toHex(crypto.getRandomValues(new Uint8Array(16)));
+        var u = new URL(location.href);
+        u.hash = "pulse=" + token;
+        invites.unshift({
+          ts: stamp(),
+          peer: document.getElementById("invitePeer").value.trim(),
+          link: u.toString()
+        });
+        document.getElementById("invitePeer").value = "";
+        renderInvites();
+      });
+
+      document.getElementById("btnCopyInvite").addEventListener("click", async function () {
+        if (!invites.length || !navigator.clipboard) return;
+        try { await navigator.clipboard.writeText(invites[0].link); } catch (e) {}
+      });
+
+      document.getElementById("btnShareInvite").addEventListener("click", async function () {
+        if (!invites.length || !navigator.share) return;
+        try { await navigator.share({ url: invites[0].link }); } catch (e) {}
+      });
+
+      document.getElementById("btnBlind").addEventListener("click", function (ev) {
+        blindOn = !blindOn;
+        ev.currentTarget.setAttribute("aria-pressed", String(blindOn));
+      });
+      document.getElementById("btnDeaf").addEventListener("click", function (ev) {
+        deafOn = !deafOn;
+        ev.currentTarget.setAttribute("aria-pressed", String(deafOn));
+        document.documentElement.setAttribute("data-deaf", String(deafOn));
+      });
+      document.getElementById("btnContrast").addEventListener("click", function (ev) {
+        contrastOn = !contrastOn;
+        ev.currentTarget.setAttribute("aria-pressed", String(contrastOn));
+        document.documentElement.setAttribute("data-contrast", contrastOn ? "high" : "");
+      });
+      document.getElementById("btnSpeakLast").addEventListener("click", function () {
+        if (messages.length && messages[0].text) speak(messages[0].text);
+      });
+
+      document.getElementById("avatarIn").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+        avatarUrl = URL.createObjectURL(f);
+        document.getElementById("avatarImg").src = avatarUrl;
+      });
+      document.getElementById("btnAvatarClear").addEventListener("click", function () {
+        if (avatarUrl) { URL.revokeObjectURL(avatarUrl); avatarUrl = ""; }
+        document.getElementById("avatarImg").removeAttribute("src");
+      });
+      document.getElementById("cfgFont").addEventListener("input", function (ev) {
+        var v = parseFloat(ev.target.value);
+        if (v > 0) document.documentElement.style.setProperty("--fs", v + "px");
+      });
+      document.getElementById("btnWipeAll").addEventListener("click", function () {
+        stopMedia();
+        messages = [];
+        channels = [];
+        invites = [];
+        aesKey = null;
+        renderChannelSelect();
+        renderGroups();
+        renderChat();
+        renderInvites();
+      });
+    })();
+  </script>
+  <script>
+      (function () {
+        var form = document.getElementById("statusForm");
+        var list = document.getElementById("statusList");
+        var regSel = document.getElementById("statusRegion");
+        var mediaIn = document.getElementById("statusMedia");
+        if (!form || !list || !regSel || !mediaIn) return;
+
+        var statuses = [];
+        var pending = { url: "", type: "", name: "" };
+
+        var blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "ISO 3166-1";
+        regSel.appendChild(blank);
+
+        if (typeof Intl.DisplayNames === "function") {
+          var dn = new Intl.DisplayNames(undefined, { type: "region" });
+          var az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+          for (var i = 0; i < az.length; i++) {
+            for (var j = 0; j < az.length; j++) {
+              var code = az[i] + az[j];
+              var label = dn.of(code);
+              if (label && label !== code && label !== "Unknown Region") {
+                var opt = document.createElement("option");
+                opt.value = code;
+                opt.textContent = code + " · " + label;
+                regSel.appendChild(opt);
+              }
+            }
+          }
+        }
+
+        function hex(buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+        }
+
+        function renderStatuses() {
+          var now = Date.now();
+          statuses = statuses.filter(function (s) {
+            if (s.expiresAt && s.expiresAt <= now) {
+              if (s.mediaUrl) URL.revokeObjectURL(s.mediaUrl);
+              return false;
+            }
+            return true;
+          });
+          list.innerHTML = "";
+          statuses.forEach(function (s) {
+            var card = document.createElement("div");
+            card.className = "item";
+
+            var meta = document.createElement("div");
+            meta.className = "meta";
+            var rem = s.expiresAt ? Math.max(0, Math.ceil((s.expiresAt - now) / Math.pow(10, 3))) + "s" : "";
+            var lang = (document.getElementById("cfgLang") && document.getElementById("cfgLang").value) || "";
+            meta.textContent = [s.ts, s.region, lang, rem, s.digest ? "SHA-256:" + s.digest : ""].filter(Boolean).join(" · ");
+            card.appendChild(meta);
+
+            if (s.text) {
+              var body = document.createElement("div");
+              body.textContent = s.text;
+              card.appendChild(body);
+            }
+
+            if (s.mediaUrl) {
+              var tag = s.mediaType.indexOf("video") === 0
+                ? "video"
+                : (s.mediaType.indexOf("audio") === 0 ? "audio" : "img");
+              var el = document.createElement(tag);
+              el.src = s.mediaUrl;
+              if (tag === "img") {
+                el.alt = s.region || "";
+                el.style.width = "100%";
+                el.style.borderRadius = "8px";
+                el.style.marginTop = "6px";
+              } else {
+                el.controls = true;
+                el.style.width = "100%";
+                el.style.marginTop = "6px";
+              }
+              card.appendChild(el);
+            }
+
+            var ack = document.createElement("button");
+            ack.type = "button";
+            ack.style.marginTop = "6px";
+            ack.setAttribute("aria-pressed", String(s.seen));
+            ack.textContent = s.seen ? "ACK ✓" : "ACK";
+            ack.addEventListener("click", function () {
+              s.seen = !s.seen;
+              renderStatuses();
+            });
+            card.appendChild(ack);
+
+            list.appendChild(card);
+          });
+        }
+
+        setInterval(renderStatuses, Math.pow(10, 3));
+
+        mediaIn.addEventListener("change", function (ev) {
+          var f = ev.target.files && ev.target.files[0];
+          if (pending.url) URL.revokeObjectURL(pending.url);
+          pending = f ? { url: URL.createObjectURL(f), type: f.type || "", name: f.name } : { url: "", type: "", name: "" };
+        });
+
+        form.addEventListener("submit", async function (ev) {
+          ev.preventDefault();
+          var text = document.getElementById("statusText").value.trim();
+          if (!text && !pending.url) return;
+          var ttl = parseFloat(document.getElementById("statusTtl").value);
+          var ts = new Date().toISOString();
+          var digest = "";
+          if (window.crypto && crypto.subtle) {
+            var raw = [ts, regSel.value, text, pending.name].join("|");
+            digest = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)));
+          }
+          statuses.unshift({
+            ts: ts,
+            region: regSel.value,
+            text: text,
+            mediaUrl: pending.url,
+            mediaType: pending.type,
+            digest: digest,
+            seen: false,
+            expiresAt: ttl > 0 ? Date.now() + ttl * Math.pow(10, 3) : 0
+          });
+          document.getElementById("statusText").value = "";
+          mediaIn.value = "";
+          pending = { url: "", type: "", name: "" };
+          renderStatuses();
+        });
+
+        document.getElementById("btnClearStatus").addEventListener("click", function () {
+          statuses.forEach(function (s) {
+            if (s.mediaUrl) URL.revokeObjectURL(s.mediaUrl);
+          });
+          statuses = [];
+          renderStatuses();
+        });
+      })();
+  </script>
+  <script>
+      (function () {
+        var skip = { SEND: 1, BACK: 1 };
+        var btns = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+          var label = (b.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
+          if (!label || skip[label] || label.indexOf("BACK") !== -1) return false;
+          return true;
+        });
+        if (!btns.length) return;
+
+        var bar = document.createElement("div");
+        bar.id = "pulseMenuBar";
+        var sel = document.createElement("select");
+        sel.id = "pulseMenuSelect";
+        sel.setAttribute("aria-label", "Pulse actions menu");
+
+        var head = document.createElement("option");
+        head.value = "";
+        head.textContent = "MENU";
+        sel.appendChild(head);
+
+        var parents = [];
+        btns.forEach(function (b, idx) {
+          var label = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = label;
+          sel.appendChild(opt);
+          b.classList.add("zml-folded");
+          if (b.parentElement && parents.indexOf(b.parentElement) === -1) {
+            parents.push(b.parentElement);
+          }
+        });
+
+        parents.forEach(function (p) {
+          var hasVisible = Array.prototype.some.call(p.children, function (c) {
+            return !c.classList.contains("zml-folded");
+          });
+          if (!hasVisible) p.classList.add("zml-folded");
+        });
+
+        sel.addEventListener("change", function () {
+          var i = parseInt(sel.value, 10);
+          if (!Number.isNaN(i) && btns[i]) {
+            btns[i].click();
+          }
+          sel.value = "";
+        });
+
+        bar.appendChild(sel);
+        var anchor = document.querySelector("main, form") || document.body.firstElementChild;
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(bar, anchor);
+        } else {
+          document.body.insertBefore(bar, document.body.firstChild);
+        }
+      })();
+  </script>
+</body>
+</html>

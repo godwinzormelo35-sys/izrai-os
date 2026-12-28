@@ -19,7 +19,7 @@
 
   const PILLARS = [
     { name: 'PILLAR 1 • LIVE VIDEO & ARTIST BROADCAST', desc: 'ISO/IEC 23008 adaptive video & live artist audio across CoRe7 nodes.' },
-    { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING STAGE', desc: 'core7-ZUF demonstrations, hardware telemetry, and field lectures.' },
+    { name: 'PILLAR 2 • SCIENTIFIC & ENGINEERING STAGE', desc: 'IZRAi-ZUF demonstrations, hardware telemetry, and field lectures.' },
     { name: 'PILLAR 3 • SOVEREIGN CREATOR & LIVE MUSIC HUB', desc: 'Direct artist streaming with zero-disk RAM delivery and GHS (₵) support.' }
   ];
 

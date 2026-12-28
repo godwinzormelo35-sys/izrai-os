@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-27T23:01:42.424Z",
+  "fetchedAt": "2026-12-27T07:50:36.634Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,126 +9,108 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
-        "count": 9,
+        "count": 7,
         "events": [
           {
-            "id": "aka2026zqrngp",
+            "id": "aka2026zpnfqm",
+            "mag": 1.7,
+            "place": "22 km NNW of Larsen Bay, Alaska",
+            "depthKm": 37.8,
+            "time": 1798357215383,
+            "latencySec": 621,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpnfqm"
+          },
+          {
+            "id": "aka2026zpnbpl",
+            "mag": 1.3,
+            "place": "109 km SSW of McCarthy, Alaska",
+            "depthKm": 19.2,
+            "time": 1798356935108,
+            "latencySec": 902,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpnbpl"
+          },
+          {
+            "id": "aka2026zpmubd",
             "mag": 2.2,
-            "place": "27 km SSW of Karluk, Alaska",
-            "depthKm": 16.6,
-            "time": 1798411716101,
-            "latencySec": 786,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqrngp"
+            "place": "13 km S of Susitna North, Alaska",
+            "depthKm": 50.2,
+            "time": 1798356419485,
+            "latencySec": 1417,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpmubd"
           },
           {
-            "id": "nn00928644",
-            "mag": 1.62,
-            "place": "31 km SE of Mina, Nevada",
-            "depthKm": 1.8973,
-            "time": 1798411283891,
-            "latencySec": 1219,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928644"
-          },
-          {
-            "id": "aka2026zqrdcx",
-            "mag": 1.1,
-            "place": "72 km WNW of Karluk, Alaska",
-            "depthKm": 13.4,
-            "time": 1798411014350,
-            "latencySec": 1488,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqrdcx"
-          },
-          {
-            "id": "aka2026zqqswv",
-            "mag": 0.7,
-            "place": "67 km WNW of Beluga, Alaska",
+            "id": "aka2026zpmqcc",
+            "mag": 1,
+            "place": "80 km W of Salamatof, Alaska",
             "depthKm": 5,
-            "time": 1798410306265,
-            "latencySec": 2196,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqqswv"
+            "time": 1798356137251,
+            "latencySec": 1699,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zpmqcc"
           },
           {
-            "id": "nc75484851",
-            "mag": 0.8,
+            "id": "aka2026zplzbd",
+            "mag": 1.5,
+            "place": "2 km SE of Big Lake, Alaska",
+            "depthKm": 48.1,
+            "time": 1798354958850,
+            "latencySec": 2878,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zplzbd"
+          },
+          {
+            "id": "nn00928610",
+            "mag": 1.81,
+            "place": "12 km SSW of Nixon, Nevada",
+            "depthKm": 10.0889,
+            "time": 1798354713636,
+            "latencySec": 3123,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928610"
+          },
+          {
+            "id": "nc75484611",
+            "mag": 0.76,
             "place": "8 km WNW of Cobb, CA",
-            "depthKm": 2.34999990463257,
-            "time": 1798410148110,
-            "latencySec": 2354,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484851"
-          },
-          {
-            "id": "nc75484846",
-            "mag": 0.73,
-            "place": "8 km WNW of Cobb, CA",
-            "depthKm": 2.13000011444092,
-            "time": 1798409962530,
-            "latencySec": 2540,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484846"
-          },
-          {
-            "id": "ci41381263",
-            "mag": 1.26,
-            "place": "3 km SE of Frazier Park, CA",
-            "depthKm": 11.9,
-            "time": 1798409502060,
-            "latencySec": 3000,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381263"
-          },
-          {
-            "id": "us7000u8wt",
-            "mag": 5,
-            "place": "30 km SW of Ashkāsham, Afghanistan",
-            "depthKm": 232.071,
-            "time": 1798409499725,
-            "latencySec": 3003,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wt"
-          },
-          {
-            "id": "us7000u8wr",
-            "mag": 5.3,
-            "place": "39 km NW of Fry, Greece",
-            "depthKm": 10,
-            "time": 1798409046753,
-            "latencySec": 3456,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wr"
+            "depthKm": 1.87999999523163,
+            "time": 1798354321260,
+            "latencySec": 3515,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484611"
           }
         ]
       }
     },
-    "noaa": {
-      "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
-      "data": {
-        "kp": 1,
-        "gScale": "G0",
-        "timeTag": "2026-12-27T22:58:00"
-      }
-    },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
         "current": {
-          "time": "2026-12-27T23:00",
+          "time": "2026-12-27T07:45",
           "interval": 900,
-          "temperature_2m": 27.1,
-          "relative_humidity_2m": 87,
-          "surface_pressure": 1005.9
+          "temperature_2m": 27.8,
+          "relative_humidity_2m": 85,
+          "surface_pressure": 1004.7
         },
         "derived": {
-          "esHpa": 35.87,
-          "tvK": 303.81,
-          "rhoDry": 1.1671,
-          "rhoMoist": 1.1534,
-          "diffPct": 1.17
+          "esHpa": 37.37,
+          "tvK": 304.59,
+          "rhoDry": 1.163,
+          "rhoMoist": 1.1491,
+          "diffPct": 1.2
         }
+      }
+    },
+    "noaa": {
+      "status": "ok",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
+      "data": {
+        "kp": 2,
+        "gScale": "G0",
+        "timeTag": "2026-12-27T07:48:00"
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-27T07:50:36.634Z",
       "data": {
         "events": [
           {
@@ -225,8 +207,8 @@
       }
     },
     "crossref": {
-      "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "status": "cached",
+      "fetchedAt": "2026-12-27T01:46:33.008Z",
       "data": {
         "works": [
           {

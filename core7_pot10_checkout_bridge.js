@@ -27,7 +27,7 @@
   }
 
   window.zmlLaunchVerifiedPaystackCheckout = function (amountGhs) {
-    var tier = PASS_TIERS[String(amountGhs)] || { title: "ZorMeLoCore7AA.OS Pass", amountGhs: Number(amountGhs) || 10, code: "PASS-K70" };
+    var tier = PASS_TIERS[String(amountGhs)] || { title: "ZorMeLo CoRe7 Pass", amountGhs: Number(amountGhs) || 10, code: "PASS-K70" };
     var pk = findVerifiedPot10Key();
     if (!pk) {
       if (window.zmlSetAdminPot10PaystackKey) window.zmlSetAdminPot10PaystackKey();

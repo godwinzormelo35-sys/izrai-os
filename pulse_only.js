@@ -55,7 +55,7 @@ window.startPulseCall = async function(isVideo) {
 };
 
 (function(){
-  window.core7PulseCore1 = {
+  window.izraiPulseCore1 = {
     muted: false,
     ccActive: false,
     recog: null,
@@ -74,9 +74,9 @@ window.startPulseCall = async function(isVideo) {
         + '<span id="pulseQtBadge" style="font-family:monospace;font-size:10px;color:#f59e0b;">Q(t): 0.140 / 0.497</span>'
         + '</div>'
         + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">'
-        + '<button type="button" onclick="window.core7PulseCore1.toggleMute()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎙️ Mute / Unmute</button>'
-        + '<button type="button" onclick="window.core7PulseCore1.toggleDeafCC()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 Deaf CC (ISO 639)</button>'
-        + '<button type="button" onclick="window.core7PulseCore1.endCall()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">⏹ End</button>'
+        + '<button type="button" onclick="window.izraiPulseCore1.toggleMute()" style="flex:1;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">🎙️ Mute / Unmute</button>'
+        + '<button type="button" onclick="window.izraiPulseCore1.toggleDeafCC()" style="flex:1;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:5px 7px;font-size:10.5px;font-weight:700;cursor:pointer;">👂 Deaf CC (ISO 639)</button>'
+        + '<button type="button" onclick="window.izraiPulseCore1.endCall()" style="background:#450a0a;border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">⏹ End</button>'
         + '</div>'
         + '<canvas id="pulseWaveCanvas" width="320" height="32" style="width:100%;height:32px;background:#050811;border:1px solid #1e293b;border-radius:6px;display:block;margin-bottom:6px;"></canvas>'
         + '<div id="pulseDeafCaptions" style="display:none;margin-bottom:7px;padding:6px 8px;background:#050811;border-left:2px solid #fbbf24;border-radius:5px;color:#fef08a;font-size:11px;">👂 Deaf CC Ready (ISO 639)...</div>'
@@ -84,7 +84,7 @@ window.startPulseCall = async function(isVideo) {
         + '<div style="font-weight:700;color:#94a3b8;margin-bottom:4px;">⚡ Live UTC Pulse Alert & Embedded Call P2P Chat:</div>'
         + '<div style="display:flex;gap:5px;margin-bottom:6px;">'
         + '<input id="pulseAlertIn" type="text" placeholder="Broadcast UTC Pulse alert or call chat note..." style="flex:1;background:#050811;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:8px 10px;font-size:14px;" />'
-        + '<button type="button" onclick="window.core7PulseCore1.postPulseItem()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
+        + '<button type="button" onclick="window.izraiPulseCore1.postPulseItem()" style="background:#065f46;border:1px solid #10b981;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Send</button>'
         + '</div>'
         + '<div id="pulseLiveFeedBox" style="max-height:240px;overflow-y:auto;"></div>'
         + '</div>';
@@ -155,8 +155,8 @@ window.startPulseCall = async function(isVideo) {
         localStorage.setItem('zml_pulse_alerts', JSON.stringify(saved.slice(0, 25)));
       } catch(e){}
 
-      if(window.core7Preserve) window.core7Preserve('pulse_alert', 'utc', { iso: iso, text: txt });
-      if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0], 25000);
+      if(window.izraiPreserve) window.izraiPreserve('pulse_alert', 'utc', { iso: iso, text: txt });
+      if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0], 25000);
       if(window.speechSynthesis && (document.body.classList.contains('blind-mode') || localStorage.getItem('zml_blind') === '1')){
         window.speechSynthesis.speak(new SpeechSynthesisUtterance('Pulse alert: ' + txt));
       }
@@ -181,8 +181,8 @@ window.startPulseCall = async function(isVideo) {
       if(this.waveTimer) clearInterval(this.waveTimer);
       this.waveTimer = setInterval(() => {
         const badge = document.getElementById('pulseQtBadge');
-        if(badge && window.core7CacheDeck){
-          badge.textContent = 'Q(t): ' + window.core7CacheDeck.bufferRatio.toFixed(3) + ' / 0.497';
+        if(badge && window.izraiCacheDeck){
+          badge.textContent = 'Q(t): ' + window.izraiCacheDeck.bufferRatio.toFixed(3) + ' / 0.497';
         }
         const cv = document.getElementById('pulseWaveCanvas');
         if(!cv) return;
@@ -203,17 +203,17 @@ window.startPulseCall = async function(isVideo) {
     if(typeof window.startPulseCall === 'function' && !window.startPulseCall._k10Wrapped){
       const _origCall = window.startPulseCall;
       window.startPulseCall = async function(isVideo){
-        window.core7PulseCore1.init();
-        if(window.core7CacheDeck) window.core7CacheDeck.grantFreeException([0], 45000);
+        window.izraiPulseCore1.init();
+        if(window.izraiCacheDeck) window.izraiCacheDeck.grantFreeException([0], 45000);
         const res = await _origCall.apply(this, arguments);
         if(document.body.classList.contains('deaf-mode') || localStorage.getItem('zml_deaf') === '1'){
-          if(!window.core7PulseCore1.ccActive) window.core7PulseCore1.toggleDeafCC();
+          if(!window.izraiPulseCore1.ccActive) window.izraiPulseCore1.toggleDeafCC();
         }
         return res;
       };
       window.startPulseCall._k10Wrapped = true;
     }
-    window.core7PulseCore1.init();
+    window.izraiPulseCore1.init();
   }, 450);
 })();
 
@@ -240,8 +240,8 @@ function openPulseOnly() {
     host.style.visibility = "visible";
     host.style.opacity = "1";
   }
-  if (window.core7PulseCore1 && typeof window.core7PulseCore1.init === "function" && host) {
-    try { window.core7PulseCore1.init(host); } catch (e) { console.error("Pulse init:", e); }
+  if (window.izraiPulseCore1 && typeof window.izraiPulseCore1.init === "function" && host) {
+    try { window.izraiPulseCore1.init(host); } catch (e) { console.error("Pulse init:", e); }
   }
 }
 

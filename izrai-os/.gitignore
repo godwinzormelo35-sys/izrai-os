@@ -1,0 +1,6 @@
+index.backup.html
+*.py
+*.bak
+*.tmp
+.env
+ZORMELO_CORE7_FULL_SOURCE.txt

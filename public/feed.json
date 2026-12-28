@@ -3,18 +3,25 @@
   "title": "Core7 Public Telemetry Feed",
   "items": [
     {
-      "id": "usgs:us7000u8wt",
-      "date_published": "2026-12-27T23:01:42.424Z",
-      "title": "Automated calculation: M5.0 seismic record (30 km SW of Ashkāsham, Afghanistan)",
-      "content_text": "Depth 232.071 km. Derived from public USGS GeoJSON feed.",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wt"
+      "id": "usgs:us7000u8pv",
+      "date_published": "2026-12-26T22:25:52.677Z",
+      "title": "Automated calculation: M5.3 seismic record (South Sandwich Islands region)",
+      "content_text": "Depth 116.606 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8pv"
     },
     {
-      "id": "usgs:us7000u8wr",
-      "date_published": "2026-12-27T23:01:42.424Z",
-      "title": "Automated calculation: M5.3 seismic record (39 km NW of Fry, Greece)",
-      "content_text": "Depth 10 km. Derived from public USGS GeoJSON feed.",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wr"
+      "id": "usgs:us7000u890",
+      "date_published": "2026-12-24T02:40:37.297Z",
+      "title": "Automated calculation: M4.6 seismic record (254 km SSE of Amahai, Indonesia)",
+      "content_text": "Depth 187.454 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u890"
+    },
+    {
+      "id": "usgs:us7000u88z",
+      "date_published": "2026-12-24T02:40:37.297Z",
+      "title": "Automated calculation: M4.5 seismic record (9 km WNW of Ōzu, Japan)",
+      "content_text": "Depth 48.282 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u88z"
     }
   ]
 }

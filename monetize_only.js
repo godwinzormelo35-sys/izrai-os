@@ -246,7 +246,7 @@
       <div style="max-width:520px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;">
           <div>
-            <div style="font-size:18px;font-weight:700;color:#10b981;">🚀 ZorMeLoCore7AA.OS Global Access</div>
+            <div style="font-size:18px;font-weight:700;color:#10b981;">🚀 ZorMeLo CoRe7 Global Access</div>
             <div style="font-size:11px;color:#94a3b8;">Strategy D • Ultra-Low Market Pricing • 95/5 Creator Split</div>
           </div>
           <button type="button" onclick="document.getElementById('zmlMonetizeModal').style.display='none'" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-weight:600;">Close</button>

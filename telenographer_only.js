@@ -62,7 +62,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       qLoad += 4.2;
       if(qLoad >= 49.7) sha256AtomicWipe();
       const tag = document.getElementById('autoModeTag');
-      if(false && tag){ tag.textContent = adminOverrideBeta!==null?'[MANUAL]':(beta===1?'[AUTO:DIRECT]':(beta===0.5?'[AUTO:SAVER]':'[AUTO:OFFLINE]')); tag.style.color = beta===1?'#10b981':(beta===0.5?'#38bdf8':'#f59e0b'); }
+      if(tag){ tag.textContent = adminOverrideBeta!==null?'[MANUAL]':(beta===1?'[AUTO:DIRECT]':(beta===0.5?'[AUTO:SAVER]':'[AUTO:OFFLINE]')); tag.style.color = beta===1?'#10b981':(beta===0.5?'#38bdf8':'#f59e0b'); }
       const fl = document.getElementById('diagFaultList');
       if(fl){ const locked = ramApiVault.filter(function(k){return !k.active;}).map(function(k){return k.id;}); fl.innerHTML = ((window.FAULT_LOG || []).length || locked.length) ? ((window.FAULT_LOG || []).map(function(x){return '<div style="color:#fca5a5;">⚠️ '+x+'</div>';}).join('') + (locked.length?'<div style="color:#fcd34d;">🔒 Gated Keys: '+locked.join(', ')+'</div>':'')) : '<div style="color:#10b981;">✓ 0 FAULTS • All 7 Cores &amp; 10 Keys Nominal ('+gmtNow()+')</div>'; }
       const eOut=document.getElementById('eGrandOut'), tOut=document.getElementById('tempOut'), gOut=document.getElementById('gammaOut'), qOut=document.getElementById('qPct'), qBar=document.getElementById('qBar');
@@ -155,6 +155,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
       } else {
+        alert('To install ZorMeLo CoRe7.OS on your phone:\n1. Tap Chrome menu (⋮) at the top right\n2. Tap "Add to Home screen" or "Install app"');
       }
     }
     var crispAI=true, tubeForcedAudio=false, burnMode=false, mediaRecorder=null, voiceChunks=[], speechRec=null, mopCartTotal=0;
@@ -250,7 +251,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
   },
   talk: {
     title:'🎬 StreamTalk',
-    html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by core7-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div>'
+    html:'<div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by IZRAi-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div>'
   },
   direct: {
     title:'💬 ZorMeLo Direct',
@@ -302,6 +303,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
                '<input id="profBiz" placeholder="Organization" value="Marketplace Organic Products" />' +
                '<input id="profHub" placeholder="Location (ISO 3166)" value="Global Network" />' +
                '<textarea id="profBio" rows="2" placeholder="Executive Bio...">Building zero-disk web operating systems and certified organic export supply chains from Global to global markets.</textarea>' +
+               '<textarea id="profWork" rows="2" placeholder="Professional Background...">Founder — ZorMeLo CoRe7.OS &amp; Marketplace Organic Products | Systems Architecture, Organic Processing &amp; International Trade.</textarea>' +
                '<textarea id="profEdu" rows="2" placeholder="Education &amp; Standards...">Systems Engineering, Applied Sciences &amp; ISO Quality Management Standards.</textarea>' +
                '<div class="row" style="margin-bottom:8px;">' +
                  '<button type="button" class="pill active" onclick="setProfBadge(\'STANDARD\',0,this)">Standard</button>' +
@@ -375,7 +377,8 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
     function shareZorMeLoInvite(){
       const url = 'https://github.io';
       const msg = 'Join ZorMeLo.7OS — Zero-Disk 7-Core OS: ' + url + ' | Request your Install Token from ZorMeLo';
-      if(navigator.clipboard) navigator.clipboard.writeText(msg).then(function(){ alert('✓ Invite link copied! Share it with customers and creators.'); });
+      if(navigator.share) navigator.share({ title:'ZorMeLo CoRe7.OS', text:msg, url:url }).catch(function(){});
+      else if(navigator.clipboard) navigator.clipboard.writeText(msg).then(function(){ alert('✓ Invite link copied! Share it with customers and creators.'); });
     }
 
     var zmlActiveBlobs = new Set();
@@ -516,6 +519,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       if(document.getElementById('profBiz')) document.getElementById('profBiz').value = userProfile.biz || 'Marketplace Organic Products';
       if(document.getElementById('profHub')) document.getElementById('profHub').value = userProfile.hub || 'Global Network';
       if(document.getElementById('profBio')) document.getElementById('profBio').value = userProfile.bio || 'Building zero-disk web operating systems and certified organic export supply chains from Global to global markets.';
+      if(document.getElementById('profWork')) document.getElementById('profWork').value = userProfile.work || 'Founder — ZorMeLo CoRe7.OS & Marketplace Organic Products | Systems Architecture, Organic Processing & International Trade.';
       if(document.getElementById('profEdu')) document.getElementById('profEdu').value = userProfile.edu || 'Systems Engineering, Applied Sciences & ISO Quality Management Standards.';
       updateProfSha();
     }
@@ -526,6 +530,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       userProfile.biz = document.getElementById('profBiz').value;
       userProfile.hub = document.getElementById('profHub').value;
       userProfile.bio = document.getElementById('profBio').value;
+      userProfile.work = document.getElementById('profWork').value;
       userProfile.edu = document.getElementById('profEdu').value;
       updateProfSha();
       alert('Profile saved in volatile RAM (0B Disk).');
@@ -3091,6 +3096,7 @@ async function runOmniSearch(){
       { cat:'CULTURE', title:'Adinkra Symbolic Heritage', curator:'ZorMeLo Heritage Archive', origin:'Global (ISO: GH)', price:0, desc:'Traditional visual symbols representing concepts, aphorisms, and historical wisdom in architecture and art.', img:'' },
       { cat:'PRODUCTS', title:'Marketplace Export Grade-A Shea & Moringa Pack', curator:'Marketplace Organic Products', origin:'Global • Global Export', price:120, desc:'Cold-processed unrefined Grade-A Shea Butter paired with organic Moringa leaf powder in export-grade sealed packaging.', img:'' },
       { cat:'PRODUCTS', title:'Zero-Disk Edge Solar Node Kit', curator:'ZorMeLo Systems Lab', origin:'Global • Global', price:450, desc:'Autonomous solar-powered edge communications node engineered for continuous off-grid connectivity.', img:'' },
+      { cat:'CREATORS', title:'Godwin ZorMeLo — Systems & Organic Trade', curator:'Founder & Systems Architect', origin:'Global Network', price:0, desc:'Architect of ZorMeLo CoRe7.OS zero-disk operating system and certified organic export supply chains.', img:'' }
     ];
 
     function switchExhibitSub(cat, btn){
@@ -3402,7 +3408,7 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
     const amountGhs = Number(opts.amountGhs || 50);
     const handler = PaystackPop.setup({
       key: window.PAYSTACK_PUBLIC_KEY,
-      email: opts.email || "customer@core7.app",
+      email: opts.email || "customer@izrai.app",
       amount: Math.round(amountGhs * 100),
       currency: "GHS",
       ref: "TEL-" + Date.now(),
@@ -3452,7 +3458,7 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
   })();
 
 (function () {
-    const STORE_KEY = "core7_telenographer_dispatches_v1";
+    const STORE_KEY = "izrai_telenographer_dispatches_v1";
 
     function loadDispatches() {
       try {
@@ -3615,10 +3621,3 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
 if (typeof window !== "undefined") window.openTelenographer = openTelenographerOnly;
 window.openTelenographerOnly = window.openTelenographerOnly || function(){};
 window.openTelenographer = window.openTelenographerOnly;
-
-/* __c7DynamicsExported */
-try {
-  if (typeof computeFlux === "function" && typeof window !== "undefined") window.computeFlux = computeFlux;
-  if (typeof dOmegaDt !== "undefined" && typeof window !== "undefined") window.dOmegaDt = dOmegaDt;
-  if (typeof dV2dt !== "undefined" && typeof window !== "undefined") window.dV2dt = dV2dt;
-} catch (e) {}

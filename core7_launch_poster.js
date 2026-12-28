@@ -96,7 +96,7 @@
     ctx.fillText("godwinzormelo35-sys.github.io/izrai-os", 360, 882);
     ctx.fillStyle = "#34d399";
     ctx.font = "bold 16px sans-serif";
-    ctx.fillText("Engineered by Zormelo Godwin • Accra, Ghana", 360, 918);
+    ctx.fillText("Engineered by Ing. Prof. Godwin ZorMeLo • Accra, Ghana", 360, 918);
   };
 
   window.zmlDownloadPosterPng = function () {

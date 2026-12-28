@@ -31,10 +31,10 @@
       ['D₁ Core Definition', 'Canonical scope and identification of "' + q + '" on the U₁₀(M) bus.'],
       ['D₂ Mechanism', 'Governing physical, logical, and structural principles underlying ' + q + '.'],
       ['D₃ Deployment', 'Active real-world application across field nodes and edge systems.'],
-      ['D₄ Operational Method', '1. Ingest M -> 2. Gate via core7-ZUF (β_t) -> 3. Synthesize D₁..D₁₀ in volatile RAM.'],
+      ['D₄ Operational Method', '1. Ingest M -> 2. Gate via IZRAi-ZUF (β_t) -> 3. Synthesize D₁..D₁₀ in volatile RAM.'],
       ['D₅ Signal Flow', '[Query: "' + q + '"] ──▶ [API-06/07/08 Bus] ──▶ [U₁₀(M) Output]'],
       ['D₆ Use Cases', 'Field intelligence, technical diagnostics, and zero-disk decision support.'],
-      ['D₇ Attribution', 'ZorMeLoCore7AA.OS • Canonical U₁₀(M) Synthesis Engine.'],
+      ['D₇ Attribution', 'ZorMeLo CoRe7.OS • Canonical U₁₀(M) Synthesis Engine.'],
       ['D₈ Chronology', 'ISO 8601 Timestamp: ' + ts],
       ['D₉ Systemic Impact', 'Deterministic 10-point clarity with zero persistent disk footprint (0B Disk).'],
       ['D₁₀ Executive Synthesis', '"' + q + '" resolved across all 10 canonical dimensions.']
