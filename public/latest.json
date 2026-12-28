@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-27T23:01:42.424Z",
+  "fetchedAt": "2026-12-28T02:46:14.066Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,126 +9,117 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-28T02:46:14.066Z",
       "data": {
-        "count": 9,
+        "count": 8,
         "events": [
           {
-            "id": "aka2026zqrngp",
-            "mag": 2.2,
-            "place": "27 km SSW of Karluk, Alaska",
-            "depthKm": 16.6,
-            "time": 1798411716101,
-            "latencySec": 786,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqrngp"
+            "id": "aka2026zqyxkt",
+            "mag": 2.3,
+            "place": "19 km NNE of Skwentna, Alaska",
+            "depthKm": 81.9,
+            "time": 1798425013461,
+            "latencySec": 961,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqyxkt"
           },
           {
-            "id": "nn00928644",
-            "mag": 1.62,
-            "place": "31 km SE of Mina, Nevada",
-            "depthKm": 1.8973,
-            "time": 1798411283891,
-            "latencySec": 1219,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928644"
+            "id": "nc75484956",
+            "mag": 2.11,
+            "place": "4 km W of Hollister, CA",
+            "depthKm": 11.8500003814697,
+            "time": 1798424430310,
+            "latencySec": 1544,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484956"
           },
           {
-            "id": "aka2026zqrdcx",
-            "mag": 1.1,
-            "place": "72 km WNW of Karluk, Alaska",
-            "depthKm": 13.4,
-            "time": 1798411014350,
-            "latencySec": 1488,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqrdcx"
+            "id": "aka2026zqyobx",
+            "mag": 1.8,
+            "place": "7 km WSW of Happy Valley, Alaska",
+            "depthKm": 61.4,
+            "time": 1798424369013,
+            "latencySec": 1605,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqyobx"
           },
           {
-            "id": "aka2026zqqswv",
-            "mag": 0.7,
-            "place": "67 km WNW of Beluga, Alaska",
-            "depthKm": 5,
-            "time": 1798410306265,
-            "latencySec": 2196,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqqswv"
+            "id": "nc75484951",
+            "mag": 1.88,
+            "place": "12 km NW of The Geysers, CA",
+            "depthKm": 2.17000007629395,
+            "time": 1798424320700,
+            "latencySec": 1653,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484951"
           },
           {
-            "id": "nc75484851",
-            "mag": 0.8,
-            "place": "8 km WNW of Cobb, CA",
-            "depthKm": 2.34999990463257,
-            "time": 1798410148110,
-            "latencySec": 2354,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484851"
+            "id": "us7000u8y8",
+            "mag": 4.6,
+            "place": "24 km WSW of Apongo, Peru",
+            "depthKm": 84.579,
+            "time": 1798423839402,
+            "latencySec": 2135,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8y8"
           },
           {
-            "id": "nc75484846",
-            "mag": 0.73,
-            "place": "8 km WNW of Cobb, CA",
-            "depthKm": 2.13000011444092,
-            "time": 1798409962530,
-            "latencySec": 2540,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484846"
+            "id": "nc75484946",
+            "mag": 1.5,
+            "place": "15 km NW of Pinnacles, CA",
+            "depthKm": 8.39000034332275,
+            "time": 1798423065410,
+            "latencySec": 2909,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75484946"
           },
           {
-            "id": "ci41381263",
-            "mag": 1.26,
-            "place": "3 km SE of Frazier Park, CA",
-            "depthKm": 11.9,
-            "time": 1798409502060,
-            "latencySec": 3000,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381263"
+            "id": "aka2026zqxojc",
+            "mag": 1.8,
+            "place": "45 km WNW of Valdez, Alaska",
+            "depthKm": 23.1,
+            "time": 1798422587509,
+            "latencySec": 3387,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zqxojc"
           },
           {
-            "id": "us7000u8wt",
-            "mag": 5,
-            "place": "30 km SW of Ashkāsham, Afghanistan",
-            "depthKm": 232.071,
-            "time": 1798409499725,
-            "latencySec": 3003,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wt"
-          },
-          {
-            "id": "us7000u8wr",
-            "mag": 5.3,
-            "place": "39 km NW of Fry, Greece",
-            "depthKm": 10,
-            "time": 1798409046753,
-            "latencySec": 3456,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wr"
+            "id": "nn00928648",
+            "mag": 1.9,
+            "place": "22 km NNE of Yerington, Nevada",
+            "depthKm": 13.553,
+            "time": 1798422480928,
+            "latencySec": 3493,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928648"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-28T02:46:14.066Z",
       "data": {
-        "kp": 1,
+        "kp": 0,
         "gScale": "G0",
-        "timeTag": "2026-12-27T22:58:00"
+        "timeTag": "2026-12-28T02:42:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-28T02:46:14.066Z",
       "data": {
         "current": {
-          "time": "2026-12-27T23:00",
+          "time": "2026-12-28T02:45",
           "interval": 900,
-          "temperature_2m": 27.1,
-          "relative_humidity_2m": 87,
-          "surface_pressure": 1005.9
+          "temperature_2m": 26.1,
+          "relative_humidity_2m": 93,
+          "surface_pressure": 1003.8
         },
         "derived": {
-          "esHpa": 35.87,
-          "tvK": 303.81,
-          "rhoDry": 1.1671,
-          "rhoMoist": 1.1534,
-          "diffPct": 1.17
+          "esHpa": 33.81,
+          "tvK": 302.84,
+          "rhoDry": 1.1685,
+          "rhoMoist": 1.1547,
+          "diffPct": 1.18
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-27T23:01:42.424Z",
+      "fetchedAt": "2026-12-28T02:46:14.066Z",
       "data": {
         "events": [
           {
@@ -225,7 +216,7 @@
       }
     },
     "crossref": {
-      "status": "ok",
+      "status": "cached",
       "fetchedAt": "2026-12-27T23:01:42.424Z",
       "data": {
         "works": [
