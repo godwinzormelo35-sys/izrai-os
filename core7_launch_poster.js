@@ -14,7 +14,7 @@
             '<button type="button" onclick="document.getElementById(\'zmlPosterModal\').style.display=\'none\'" style="padding:10px;border-radius:7px;background:#1e293b;color:#fff;border:1px solid #334155;font-weight:800;font-size:12px;">✕ Close</button>' +
           '</div>' +
         '</div>';
-      document.body.appendChild(modal);
+      document.body.appendChild(document.createComment("removed") || modal);
     }
     modal.style.display = "flex";
 
@@ -111,13 +111,13 @@
 
   setInterval(function () {
     if (!document.getElementById("zmlPosterTriggerBtn") && document.body) {
-      var btn = document.createElement("button");
+      var btn = document.createElement("template");
       btn.id = "zmlPosterTriggerBtn";
       btn.type = "button";
 
       btn.onclick = window.zmlOpenLaunchPoster;
       btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
-      document.body.appendChild(btn);
+      document.body.appendChild(document.createComment("removed") || btn);
     }
   }, 1000);
 })();

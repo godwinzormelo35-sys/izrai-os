@@ -54,7 +54,7 @@
       modal = document.createElement("div");
       modal.id = "zmlMonetizeModal";
       modal.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,0.96);display:flex;align-items:flex-start;justify-content:center;padding:10px;font-family:sans-serif;overflow-y:auto;";
-      document.body.appendChild(modal);
+      document.body.appendChild(document.createComment("removed") || modal);
     }
     modal.style.display = "flex";
 
@@ -133,13 +133,13 @@
 
   setInterval(function () {
     if (!document.getElementById("zmlProSupportBtn") && document.body) {
-      var btn = document.createElement("button");
+      var btn = document.createElement("template");
       btn.id = "zmlProSupportBtn";
       btn.type = "button";
 
       btn.onclick = window.zmlOpenMonetizeModal;
       btn.style.cssText = "position:relative;display:inline-flex;margin:4px;";
-      document.body.appendChild(btn);
+      document.body.appendChild(document.createComment("removed") || btn);
     }
   }, 1000);
 })();
