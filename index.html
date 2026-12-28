@@ -1161,6 +1161,7 @@ window.addEventListener('unhandledrejection', function(ev) {
 </nav>
 <section id="c7SoftGrid" aria-label="Main Software">
   <button type="button" class="c7-app-tile" data-c7-app="pulse" data-iso="ISO 80000-3" data-codata="ΔνCs = 9 192 631 770 Hz"><span class="c7-app-name">Zormelo Pulse</span><span class="c7-app-sub">ISO 80000-3 • ΔνCs = 9 192 631 770 Hz</span></button>
+  <button type="button" class="c7-app-tile" data-c7-app="world" data-iso="ISO 80000-3" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeloWorld</span><span class="c7-app-sub">ISO 80000-3 • c = 299 792 458 m s⁻¹</span></button>
 </section>
 
 <div id="launcherGrid" class="grid">
@@ -9461,6 +9462,140 @@ if ("caches" in window) {
     if (note) {
       note.style.display = "block";
       note.textContent = "Opened: Zormelo Pulse";
+    }
+  }, true);
+})();
+</script>
+<script id="c7WorldDirect">
+(function () {
+  document.addEventListener("click", function (e) {
+    var tile = e.target.closest('button[data-c7-app="world"]');
+    if (!tile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    var anchor = document.getElementById("c7LaunchNote") || document.getElementById("c7NewBar") || document.body;
+    var grid = document.getElementById("c7SoftGrid");
+    if (grid) grid.style.setProperty("display", "none", "important");
+
+    var other = document.getElementById("zmlPulseCallStage");
+    if (other) other.style.setProperty("display", "none", "important");
+
+    var stage = document.getElementById("zmlWorldStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "zmlWorldStage";
+    }
+    anchor.insertAdjacentElement("afterend", stage);
+    stage.style.setProperty("display", "block", "important");
+    stage.style.setProperty("visibility", "visible", "important");
+    stage.style.setProperty("opacity", "1", "important");
+    stage.style.setProperty("margin", "8px 0", "important");
+
+    stage.innerHTML =
+      '<div style="padding:12px;border-radius:12px;border:1px solid #38bdf8;background:#071526;color:#f8fafc;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">' +
+          '<div>' +
+            '<div style="font-size:14px;font-weight:700;color:#7dd3fc;">ZormeloWorld</div>' +
+            '<div style="font-size:10px;color:#cbd5e1;">ISO 80000-1 &amp; ISO 80000-3 • c = 299 792 458 m s⁻¹</div>' +
+          '</div>' +
+          '<button type="button" id="c7WorldBackBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;">◀ Back</button>' +
+        '</div>' +
+        '<label for="c7WorldInput" style="display:block;font-size:10px;color:#cbd5e1;margin-bottom:4px;">Regional Update • ISO/IEC 80000-13 • e = 1.602 176 634 × 10⁻¹⁹ C</label>' +
+        '<input id="c7WorldInput" type="text" placeholder="Share local update, market item, or hub note" style="width:100%;min-height:36px;margin-bottom:6px;padding:6px 10px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;" />' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
+          '<select id="c7WorldRegion" style="flex:1;min-height:36px;padding:6px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;">' +
+            '<option value="South Dayi">South Dayi</option>' +
+            '<option value="Accra">Accra</option>' +
+            '<option value="Global">Global</option>' +
+          '</select>' +
+          '<input id="c7WorldPrice" type="number" min="0" step="0.01" placeholder="Price ₵" style="width:100px;min-height:36px;padding:6px 8px;border-radius:8px;border:1px solid #64748b;background:#0b1220;color:#f8fafc;" />' +
+          '<button type="button" id="c7WorldPostBtn" style="min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0c4a6e;color:#f8fafc;font-weight:700;">Post</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:4px;margin-bottom:8px;">' +
+          '<button type="button" data-wtab="All" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0c4a6e;color:#f8fafc;font-size:11px;">All</button>' +
+          '<button type="button" data-wtab="Market" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Market</button>' +
+          '<button type="button" data-wtab="Hubs" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Hubs</button>' +
+          '<button type="button" data-wtab="Media" style="flex:1;min-height:32px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#f8fafc;font-size:11px;">Media</button>' +
+        '</div>' +
+        '<div id="c7WorldFeed" style="margin-bottom:8px;padding:7px 9px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:11px;line-height:1.4;">No updates posted in this tab yet.</div>' +
+        '<div style="padding:7px 9px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#cbd5e1;font-size:9.5px;line-height:1.4;">' +
+          'ISO 80000-4 (P = 0.25 W) • ISO 80000-5 (T = 308.15 K, k = 1.380 649 × 10⁻²³ J K⁻¹) • ' +
+          'ISO/IEC 80000-6 (f = 540 THz, h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹) • ' +
+          'ISO 80000-7 (Kcd = 683 lm W⁻¹) • ISO 80000-8 (ΔνCs = 9 192 631 770 Hz) • ' +
+          'ISO 80000-9 (NA = 6.022 140 76 × 10²³ mol⁻¹)' +
+        '</div>' +
+      '</div>';
+
+    var activeTab = "All";
+    var feed = document.getElementById("c7WorldFeed");
+    var inp = document.getElementById("c7WorldInput");
+    var reg = document.getElementById("c7WorldRegion");
+    var price = document.getElementById("c7WorldPrice");
+    var postBtn = document.getElementById("c7WorldPostBtn");
+    var tabs = stage.querySelectorAll("button[data-wtab]");
+
+    function renderFeed() {
+      if (!feed) return;
+      var items = (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.list)
+        ? window.CORE7_SHARE_BUS.list("post", "world")
+        : [];
+      var filtered = items.filter(function (x) {
+        return activeTab === "All" || (x.text || "").indexOf("[" + activeTab + "]") === 0;
+      });
+      if (!filtered.length) {
+        feed.textContent = "Showing " + activeTab + " • 0 posts yet.";
+        return;
+      }
+      feed.innerHTML = filtered.slice(0, 5).map(function (x) {
+        var div = document.createElement("div");
+        div.textContent = x.text;
+        return '<div style="padding:4px 0;border-bottom:1px solid #1e293b;">' + div.innerHTML + '</div>';
+      }).join("");
+    }
+
+    tabs.forEach(function (tb) {
+      tb.onclick = function () {
+        activeTab = tb.getAttribute("data-wtab") || "All";
+        tabs.forEach(function (b) {
+          b.style.background = (b === tb) ? "#0c4a6e" : "#0f172a";
+        });
+        renderFeed();
+      };
+    });
+
+    if (postBtn) {
+      postBtn.onclick = function () {
+        var txt = (inp && inp.value.trim()) ? inp.value.trim() : "";
+        if (!txt) return;
+        var tag = activeTab === "All" ? "Hubs" : activeTab;
+        var pVal = (price && price.value.trim()) ? (" • ₵" + price.value.trim()) : "";
+        var rVal = reg ? reg.value : "Accra";
+        var line = "[" + tag + "] " + rVal + pVal + " — " + txt;
+        if (window.CORE7_SHARE_BUS && window.CORE7_SHARE_BUS.send) {
+          window.CORE7_SHARE_BUS.send({ kind: "post", from: "world", to: "world", text: line });
+        }
+        inp.value = "";
+        if (price) price.value = "";
+        renderFeed();
+      };
+    }
+
+    renderFeed();
+
+    var back = document.getElementById("c7WorldBackBtn");
+    if (back) {
+      back.onclick = function () {
+        stage.style.setProperty("display", "none", "important");
+        if (grid) grid.style.removeProperty("display");
+      };
+    }
+
+    var note = document.getElementById("c7LaunchNote");
+    if (note) {
+      note.style.display = "block";
+      note.textContent = "Opened: ZormeloWorld";
     }
   }, true);
 })();
