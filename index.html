@@ -1015,36 +1015,25 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="c7-new-btn accent" data-c7-tab="tools">Tools ▾</button>
     <button type="button" class="c7-new-btn" data-c7-tab="launch">Launch ▾</button>
   <button type="button" id="c7OrigAppsBtn" aria-expanded="false">Apps</button></div>
-<div id="c7OrigAppsDrawer" style="display:none;">
-<div class="feed-item" style="border-color:#10b981;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag">🩺 10-KEY LIVE HEALTH: ' + liveCount + ' / ' + ramApiVault.length + ' LIVE</span><span style="font-size:9.5px;color:#38bdf8;">' + new Date().toISOString().slice(11,19) + 'Z</span></div>' +
-        rows.join('') +
-      '</div>';
-    }
-
-    async function pingAllTenKeys(){
-      let box = document.getElementById('tenKeyPingBox');
-      if(!box){
-        const sc = document.getElementById('screenBody') || document.body;
-        box = document.createElement('div');
-        box.id = 'tenKeyPingBox';
-        box.style.marginTop = '8px';
-        sc.appendChild(box);
-      }
-      box.innerHTML = '<div class="feed-item"><span class="tag">🩺 PINGING ALL 12 KEY POTS...</span></div>';
-      const rows = []; let live = 0;
-      for(let i = 0; i < ramApiVault.length; i++){
-        const s = ramApiVault[i], code = 'API-' + String(i+1).padStart(2,'0');
-        const hasKey = !!(s.extKey && s.extKey.trim().length > 4);
-        let st = '🔴 LOCKED', col = '#ef4444';
-        if(i === 7 && hasKey){
-          try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
-        } else if(i === 6 && hasKey){
-          try { const r = await fetch('https://api.tavily.com/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
-        } else if(s.active || hasKey){ st = hasKey ? '🟢 LIVE (EXT KEY)' : '🟢 LIVE (RAM)'; col = '#10b981'; live++; }
-        rows.push('<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #233047;font-size:10.5px;"><span><strong>' + code + '</strong> • ' + ((window.ZML_KEY_POT_DEFS && window.ZML_KEY_POT_DEFS[i] && window.ZML_KEY_POT_DEFS[i].title) || s.name || 'ZorMeLo Core') + '</span><span style="color:' + col + ';font-weight:700;">' + st + '</span></div>');
-      }
-      box.innerHTML = '<div class="feed-item" style="border-color:#10b981;"><span class="tag">🩺 ' + live + ' / ' + ramApiVault.length + ' KEY POTS LIVE</span>' + rows.join('') + '</div>';
+<div id="c7OrigAppsDrawer" style="display:none;padding:8px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#020617;">
+  <button type="button" data-c7-orig="control" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Control</button>
+  <button type="button" data-c7-orig="direct" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Direct</button>
+  <button type="button" data-c7-orig="lens" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Lens</button>
+  <button type="button" data-c7-orig="monetize" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Monetize</button>
+  <button type="button" data-c7-orig="pulse" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Pulse</button>
+  <button type="button" data-c7-orig="search" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Search</button>
+  <button type="button" data-c7-orig="softwords" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Softwords</button>
+  <button type="button" data-c7-orig="streamtalk" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Streamtalk</button>
+  <button type="button" data-c7-orig="studio" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Studio</button>
+  <button type="button" data-c7-orig="talk" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Talk</button>
+  <button type="button" data-c7-orig="telenographer" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Telenographer</button>
+  <button type="button" data-c7-orig="tube" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Tube</button>
+  <button type="button" data-c7-orig="tvradio" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Tvradio</button>
+  <button type="button" data-c7-orig="world" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">World</button>
+  <button type="button" data-c7-orig="zai" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Zai</button>
+  <button type="button" data-c7-orig="zums" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Zums</button>
+</div>
+';
     }
 
     async function issueUserInstallToken(){
@@ -9784,9 +9773,13 @@ if ("caches" in window) {
   });
 
   drawer.addEventListener("click", function (ev) {
-    if (ev.target.closest("button, a, [onclick]")) {
-      drawer.style.display = "none";
-      btn.setAttribute("aria-expanded", "false");
+    var b = ev.target.closest("button[data-c7-orig]");
+    if (!b) return;
+    var key = b.getAttribute("data-c7-orig");
+    drawer.style.display = "none";
+    btn.setAttribute("aria-expanded", "false");
+    if (typeof window.openScreen === "function") {
+      window.openScreen(key);
     }
   });
 })();
