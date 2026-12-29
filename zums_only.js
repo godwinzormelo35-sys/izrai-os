@@ -1851,3 +1851,100 @@
   });
 })();
 /* ZUMS_EXT_END */
+
+/* MINERAL_EXT_START */
+(function () {
+  var REF_RHO = 997.0;
+  var REF_MINERALS = [
+    { name: "Quartz", formula: "SiO2", sg: 2.65, mohs: 7.0, streak: "white" },
+    { name: "Calcite", formula: "CaCO3", sg: 2.71, mohs: 3.0, streak: "white" },
+    { name: "Feldspar (Orthoclase)", formula: "KAlSi3O8", sg: 2.56, mohs: 6.0, streak: "white" },
+    { name: "Bauxite (Gibbsite)", formula: "Al(OH)3", sg: 2.40, mohs: 2.5, streak: "white" },
+    { name: "Manganese Oxide (Pyrolusite)", formula: "MnO2", sg: 5.06, mohs: 6.0, streak: "black" },
+    { name: "Hematite", formula: "Fe2O3", sg: 5.26, mohs: 6.0, streak: "red-brown" },
+    { name: "Magnetite", formula: "Fe3O4", sg: 5.18, mohs: 6.0, streak: "black" },
+    { name: "Pyrite", formula: "FeS2", sg: 5.01, mohs: 6.5, streak: "greenish-black" },
+    { name: "Cassiterite", formula: "SnO2", sg: 6.99, mohs: 6.5, streak: "white" },
+    { name: "Galena", formula: "PbS", sg: 7.58, mohs: 2.5, streak: "lead-gray" },
+    { name: "Native Gold", formula: "Au", sg: 19.30, mohs: 2.5, streak: "gold-yellow" },
+    { name: "Diamond", formula: "C", sg: 3.52, mohs: 10.0, streak: "none" }
+  ];
+  var assays = [];
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function computeSg(dryMassG, displacedVolMl) {
+    var m = Number(dryMassG);
+    var v = Number(displacedVolMl);
+    if (!Number.isFinite(m) || !Number.isFinite(v) || m <= 0 || v <= 0) return null;
+    var rhoKgM3 = (m / v) * 1000.0;
+    return {
+      dryMassG: Number(m.toFixed(3)),
+      displacedVolMl: Number(v.toFixed(3)),
+      rhoKgM3: Number(rhoKgM3.toFixed(1)),
+      sg: Number((rhoKgM3 / REF_RHO).toFixed(3))
+    };
+  }
+
+  function matchBySg(sgValue, tolSg, streakFilter) {
+    var target = Number(sgValue);
+    var tol = Number.isFinite(Number(tolSg)) && Number(tolSg) > 0 ? Number(tolSg) : 0.25;
+    var st = String(streakFilter || "").trim().toLowerCase();
+    if (!Number.isFinite(target) || target <= 0) return [];
+    return REF_MINERALS
+      .filter(function (row) {
+        var okSg = Math.abs(row.sg - target) <= tol;
+        var okSt = !st || row.streak.toLowerCase().indexOf(st) !== -1;
+        return okSg && okSt;
+      })
+      .map(function (row) {
+        return Object.assign({}, row, { deltaSg: Number((target - row.sg).toFixed(3)) });
+      })
+      .sort(function (a, b) { return Math.abs(a.deltaSg) - Math.abs(b.deltaSg); });
+  }
+
+  async function logAssay(opts) {
+    var o = opts || {};
+    var sgRes = computeSg(o.dryMassG, o.displacedVolMl);
+    var rec = {
+      id: "min-" + (assays.length + 1) + "-" + Date.now(),
+      region: String(o.region || "Ghana").trim(),
+      streak: String(o.streak || "").trim(),
+      fileName: o.fileName ? String(o.fileName) : null,
+      density: sgRes,
+      matches: sgRes ? matchBySg(sgRes.sg, 0.35, o.streak) : [],
+      masterSgLoaded: Boolean(window.ZUMS_MASTER_SG_DB),
+      matterDbLoaded: Boolean(window.MATTER_DATABASE),
+      recordedAt: new Date().toISOString()
+    };
+    rec.sha256 = await sha256Hex(JSON.stringify(rec));
+    assays.push(rec);
+    return rec;
+  }
+
+  function exportAssayCsv() {
+    var lines = ["id,region,sg,rho_kg_m3,top_match,sha256"];
+    assays.forEach(function (a) {
+      var sg = a.density ? a.density.sg : "";
+      var rho = a.density ? a.density.rhoKgM3 : "";
+      var top = a.matches && a.matches[0] ? a.matches[0].name : "";
+      lines.push([a.id, a.region, sg, rho, top, a.sha256].join(","));
+    });
+    return lines.join("\n");
+  }
+
+  window.MINERAL_PRO = Object.freeze({
+    computeSg: computeSg,
+    matchBySg: matchBySg,
+    logAssay: logAssay,
+    exportAssayCsv: exportAssayCsv,
+    listAssays: function () { return assays.slice(); }
+  });
+})();
+/* MINERAL_EXT_END */
