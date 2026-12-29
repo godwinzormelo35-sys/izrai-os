@@ -20,9 +20,7 @@
 </head>
 <body>
   <div id="mount"></div>
-    <script src="../zums_engine.js?v=zums1"></script>
-  <script src="../zuf_engine.js?v=zuf5"></script>
-  <script src="../core7_legacy_engines.js"></script>
+        <script src="../core7_legacy_engines.js"></script>
   <script src="../u10_helpers.js"></script>
   <script src="../core7_universal_bus.js"></script>
   <script src="../cache_engine_7.js"></script>
@@ -38,7 +36,7 @@
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") window.goHome();
       });
-      ["openStudioOnly", "openZmStudio", "renderStudio", "initStudio"].forEach(function (fn) {
+      ["renderStudioConsole", "openStudioOnly", "openZmStudio", "renderStudio", "initStudio"].forEach(function (fn) {
         if (typeof window[fn] === "function") {
           try { window[fn](host); } catch (e) { console.error(fn, e); }
         }
