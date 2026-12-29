@@ -122,6 +122,28 @@
     }
   </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
+<style id="c7WorldIsoCss">
+  html, body, button, input, select, textarea, pre {
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html, body {
+    overflow-x: clip;
+  }
+  button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -347,5 +369,32 @@
     })();
   </script>
 <script id="c7ScreenScope">(function(){var k="world";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("world.html");};}}}})();</script>
+<script id="c7WorldIsoJs">
+  (function () {
+    function wireWorld() {
+      var eng = window.CORE7_ENGINE;
+      if (!eng) return;
+      if (typeof eng.unifyAll === "function") eng.unifyAll();
+      if (eng.modules && typeof eng.modules === "object") {
+        eng.modules.world = {
+          pro: window.WORLD_PRO || null,
+          gate: window.WORLD_GATE || null,
+          renderConsole: window.renderWorldConsole || null,
+          publish: window.worldPublish || null,
+          share: window.worldSharePost || null
+        };
+      }
+      var langSel = document.getElementById("langTarget");
+      if (langSel && typeof eng.rebuildLanguageSelect === "function") {
+        eng.rebuildLanguageSelect(langSel);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(wireWorld, 220); });
+    } else {
+      setTimeout(wireWorld, 220);
+    }
+  })();
+</script>
 </body>
 </html>

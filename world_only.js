@@ -103,14 +103,14 @@
     if (!file) return;
     pendingPhoto = URL.createObjectURL(file);
     pendingVideo = null;
-    updateAttachmentPreview(`📷 Photo attached: ${file.name}`);
+    updateAttachmentPreview(` Photo attached: ${file.name}`);
   };
 
   window.worldAttachVideo = function (file) {
     if (!file) return;
     pendingVideo = URL.createObjectURL(file);
     pendingPhoto = null;
-    updateAttachmentPreview(`🎬 Video attached: ${file.name}`);
+    updateAttachmentPreview(` Video attached: ${file.name}`);
   };
 
   function updateAttachmentPreview(label) {
@@ -257,16 +257,16 @@
 
         ${p.comments.length ? `
           <div style="background:#09101f;border-left:2px solid #38bdf8;padding:5px 8px;border-radius:6px;margin-bottom:7px;display:flex;flex-direction:column;gap:3px;">
-            ${p.comments.map(c => `<div style="font-size:10.5px;color:#cbd5e1;">💬 ${c}</div>`).join('')}
+            ${p.comments.map(c => `<div style="font-size:10.5px;color:#cbd5e1;"> ${c}</div>`).join('')}
           </div>
         ` : ''}
 
         <div style="display:flex;align-items:center;gap:5px;border-top:1px solid #1e293b;padding-top:6px;">
-          <button type="button" onclick="window.worldToggleLike(${p.id})" style="background:${p.liked ? '#4c0519' : '#162033'};color:${p.liked ? '#fda4af' : '#cbd5e1'};border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">❤️ ${p.likes}</button>
-          <button type="button" onclick="window.worldAddComment(${p.id})" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">💬 ${p.comments.length}</button>
-          <button type="button" onclick="window.worldSharePost(${p.id})" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🔗 Share</button>
-          ${p.price ? `<button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="margin-left:auto;background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:4px 9px;font-size:10.5px;font-weight:800;">💳 Buy ₵${p.price}</button>` : ''}
-          <button type="button" onclick="window.worldDeletePost(${p.id})" title="Delete Post" style="${p.price ? '' : 'margin-left:auto;'}background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️</button>
+          <button type="button" onclick="window.worldToggleLike(${p.id})" style="background:${p.liked ? '#4c0519' : '#162033'};color:${p.liked ? '#fda4af' : '#cbd5e1'};border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">❤ ${p.likes}</button>
+          <button type="button" onclick="window.worldAddComment(${p.id})" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;"> ${p.comments.length}</button>
+          <button type="button" onclick="window.worldSharePost(${p.id})" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;"> Share</button>
+          ${p.price ? `<button type="button" onclick="if(typeof openZmlMonetizeModal==='function')openZmlMonetizeModal()" style="margin-left:auto;background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:4px 9px;font-size:10.5px;font-weight:800;"> Buy ₵${p.price}</button>` : ''}
+          <button type="button" onclick="window.worldDeletePost(${p.id})" title="Delete Post" style="${p.price ? '' : 'margin-left:auto;'}background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;"></button>
         </div>
       </div>
     `).join('');
@@ -283,29 +283,29 @@
           <div id="worldAttachPreview" style="display:none;align-items:center;justify-content:space-between;background:#0f172a;padding:4px 8px;border-radius:6px;margin-bottom:6px;"></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
             <select id="worldPostHub" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 6px;font-size:10.5px;font-weight:700;">
-              <option value="South Dayi Hub">🏘️ South Dayi</option>
+              <option value="South Dayi Hub"> South Dayi</option>
               <option value="Volta Mesh">⚡ Volta Mesh</option>
-              <option value="Global Feed">🌍 Global</option>
+              <option value="Global Feed"> Global</option>
             </select>
             <input id="worldPostPrice" type="number" placeholder="Price ₵" style="width:68px;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:5px 6px;font-size:10.5px;">
             <label style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">
-              📷
+              
               <input type="file" accept="image/*" onchange="window.worldAttachPhoto(this.files[0])" style="display:none;">
             </label>
             <label style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer;">
-              🎬
+              
               <input type="file" accept="video/*" onchange="window.worldAttachVideo(this.files[0])" style="display:none;">
             </label>
-            <button type="button" onclick="window.worldPublish()" style="margin-left:auto;background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:5px 12px;font-size:11px;font-weight:800;">📢 Post</button>
+            <button type="button" onclick="window.worldPublish()" style="margin-left:auto;background:#10b981;color:#042f2e;border:none;border-radius:7px;padding:5px 12px;font-size:11px;font-weight:800;"> Post</button>
           </div>
         </div>
 
         <!-- Filter Tabs -->
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px;">
-          <button id="worldTab_ALL" type="button" onclick="window.worldSetFilter('ALL')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:800;">🌐 All</button>
-          <button id="worldTab_MARKET" type="button" onclick="window.worldSetFilter('MARKET')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:700;">🛒 Market</button>
-          <button id="worldTab_HUB" type="button" onclick="window.worldSetFilter('HUB')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:700;">🏘️ Hubs</button>
-          <button id="worldTab_MEDIA" type="button" onclick="window.worldSetFilter('MEDIA')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:700;">🎬 Media</button>
+          <button id="worldTab_ALL" type="button" onclick="window.worldSetFilter('ALL')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:800;"> All</button>
+          <button id="worldTab_MARKET" type="button" onclick="window.worldSetFilter('MARKET')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:700;"> Market</button>
+          <button id="worldTab_HUB" type="button" onclick="window.worldSetFilter('HUB')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:700;"> Hubs</button>
+          <button id="worldTab_MEDIA" type="button" onclick="window.worldSetFilter('MEDIA')" style="background:#162033;color:#cbd5e1;border:1px solid #2d3b55;border-radius:7px;padding:5px 2px;font-size:10.5px;font-weight:700;"> Media</button>
         </div>
 
         <!-- Live Feed -->
@@ -316,7 +316,7 @@
   };
 
   window.SCREENS = window.SCREENS || {};
-  window.SCREENS.world = { title: '🌐 ZorMeLo World', html: '' };
+  window.SCREENS.world = { title: ' ZorMeLo World', html: '' };
 
   const origOpenScreen = window.openScreen;
   document.addEventListener("click", function (ev) {
