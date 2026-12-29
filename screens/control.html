@@ -473,6 +473,7 @@
       animation: zmlBluePulse 1.6s ease-in-out infinite;
     }
   </style>
+<script id="c7ControlProLoader" src="../control_only.js" defer></script>
 </head>
 <body>
   <header class="panel hud" role="status" aria-live="polite">
@@ -623,5 +624,68 @@
   <script src="../zuf_engine.js?v=zuf16"></script>
   <script src="../sat_feed_bridge.js?v=sat7"></script>
   <script src="../control_engine.js?v=hall5"></script>
+
+<section id="c7ControlProPanel" aria-label="Mission Control Interlock and Audit" style="max-width:480px;margin:12px auto;padding:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;display:grid;gap:8px;font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums lining-nums;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <strong style="font-size:14px;color:#f8fafc;">Mission Control Interlock &amp; Audit</strong>
+    <button type="button" id="c7CtrlHome" style="min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #0f172a;background:#f8fafc;color:#0f172a;font-weight:700;cursor:pointer;">Home</button>
+  </div>
+  <p id="c7CtrlMeta" style="margin:0;font-size:12px;color:#cbd5e1;">35.0 &#x00b0;C &#x2022; 308.15 K &#x2022; qLoad 12.0</p>
+  <input type="text" id="c7CtrlCmd" placeholder="Command name (e.g. relay-reset)" style="min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+    <button type="button" id="c7CtrlArm" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">1. Arm Command</button>
+    <button type="button" id="c7CtrlExec" style="min-height:44px;border-radius:10px;border:1px solid #38bdf8;background:#0284c7;color:#f8fafc;font-weight:700;cursor:pointer;">2. Execute</button>
+    <button type="button" id="c7CtrlSnap" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Log SHA-256</button>
+    <button type="button" id="c7CtrlSave" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Save Offline</button>
+  </div>
+  <button type="button" id="c7CtrlExport" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Export Chain JSON</button>
+  <pre id="c7CtrlOut" style="margin:0;font-size:12px;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+</section>
+<script id="c7ControlProJs">
+  (function () {
+    var meta = document.getElementById("c7CtrlMeta");
+    var cmd = document.getElementById("c7CtrlCmd");
+    var out = document.getElementById("c7CtrlOut");
+    function tick() {
+      if (!window.CONTROL_PRO || !meta) return;
+      var t = window.CONTROL_PRO.readTelemetry();
+      meta.textContent =
+        t.utc.slice(11, 19) + " GMT • " +
+        t.tempC.toFixed(1) + " °C • " +
+        t.tempK.toFixed(2) + " K • qLoad " + t.qLoad.toFixed(1) +
+        " • " + t.relayMode +
+        (t.gamma !== null ? " • γ " + t.gamma.toFixed(3) : "");
+    }
+    tick();
+    setInterval(tick, 1000);
+    document.getElementById("c7CtrlHome").addEventListener("click", function () {
+      window.location.href = "../index.html";
+    });
+    document.getElementById("c7CtrlArm").addEventListener("click", function () {
+      if (window.CONTROL_PRO) out.textContent = JSON.stringify(window.CONTROL_PRO.armInterlock(cmd.value), null, 2);
+    });
+    document.getElementById("c7CtrlExec").addEventListener("click", function () {
+      if (!window.CONTROL_PRO) return;
+      window.CONTROL_PRO.executeInterlock(cmd.value).then(function (r) {
+        out.textContent = JSON.stringify(r, null, 2);
+      });
+    });
+    document.getElementById("c7CtrlSnap").addEventListener("click", function () {
+      if (!window.CONTROL_PRO) return;
+      window.CONTROL_PRO.recordSnapshot("manual").then(function (r) {
+        out.textContent = JSON.stringify(r, null, 2);
+      });
+    });
+    document.getElementById("c7CtrlSave").addEventListener("click", function () {
+      if (!window.CONTROL_PRO) return;
+      window.CONTROL_PRO.saveAuditOffline().then(function (r) {
+        out.textContent = JSON.stringify(r, null, 2);
+      });
+    });
+    document.getElementById("c7CtrlExport").addEventListener("click", function () {
+      if (window.CONTROL_PRO) out.textContent = window.CONTROL_PRO.exportAuditJson();
+    });
+  })();
+</script>
 </body>
 </html>
