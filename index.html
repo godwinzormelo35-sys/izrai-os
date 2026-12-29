@@ -517,52 +517,13 @@
 <script id="c7OrigScreenRouter">
   (function () {
     var list = document.getElementById("appList");
-    var screen = document.getElementById("activeScreen");
-    var status = document.getElementById("healthStatus");
-    var btnApps = document.getElementById("btnApps");
-    var btnSysMenu = document.getElementById("btnSysMenu");
-    var loadedScripts = Object.create(null);
-    if (!list || !screen) return;
-
-    function loadScript(src, done) {
-      if (loadedScripts[src]) {
-        if (done) done();
-        return;
-      }
-      var s = document.createElement("script");
-      s.src = src;
-      s.onload = function () {
-        loadedScripts[src] = true;
-        if (done) done();
-      };
-      s.onerror = function () {
-        if (done) done();
-      };
-      document.body.appendChild(s);
-    }
-
+    if (!list) return;
     list.addEventListener("click", function (ev) {
       var b = ev.target.closest("button[data-mod]");
       if (!b) return;
       var key = b.getAttribute("data-mod");
       ev.stopImmediatePropagation();
-
-      list.hidden = true;
-      if (btnApps) btnApps.setAttribute("aria-expanded", "false");
-      if (btnSysMenu) btnSysMenu.setAttribute("aria-expanded", "false");
-      screen.hidden = false;
-      screen.textContent = "";
-      if (status) status.textContent = key;
-
-      fetch("./screens/" + encodeURIComponent(key) + ".html")
-        .then(function (r) { return r.ok ? r.text() : ""; })
-        .then(function (markup) {
-          if (markup) screen.innerHTML = markup;
-          loadScript("./" + encodeURIComponent(key) + "_only.js");
-        })
-        .catch(function () {
-          loadScript("./" + encodeURIComponent(key) + "_only.js");
-        });
+      window.location.href = "./screens/" + encodeURIComponent(key) + ".html";
     }, true);
   })();
 </script>
