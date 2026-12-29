@@ -588,6 +588,25 @@
     var D_M = 0.050;
     var G_PER_TUBE = Math.pow(2.4, 1 / TOTAL_TUBES);
     var STEP_MS = 65;
+    var STORE_KEY = "c7_ring_1000_mask_v1";
+
+    var active = new Uint8Array(TOTAL_TUBES);
+    active.fill(1);
+    try {
+      var saved = localStorage.getItem(STORE_KEY);
+      if (saved && saved.length === TOTAL_TUBES) {
+        for (var k = 0; k < TOTAL_TUBES; k++) active[k] = saved[k] === "1" ? 1 : 0;
+      }
+    } catch (_) {}
+
+    function saveMask() {
+      try {
+        var out = "";
+        for (var k = 0; k < TOTAL_TUBES; k++) out += active[k] ? "1" : "0";
+        localStorage.setItem(STORE_KEY, out);
+      } catch (_) {}
+    }
+
     var timer = null;
     var tubeIdx = 0;
     var cycle = 1;
@@ -620,7 +639,6 @@
         layerPos: n * LAYERS_PER_TUBE,
         lead: lead,
         exit: exit,
-        L_cm: L_m * 100,
         f: f,
         transfer: transfer,
         gn: gn,
@@ -673,35 +691,82 @@
       btn.textContent = "Start 1000-Tube Calabash Ring";
       btn.style.cssText = "min-height:48px;width:100%;";
 
+      var bankSel = document.createElement("select");
+      bankSel.id = "c7BeatBankSel";
+      bankSel.setAttribute("aria-label", "Select beat bank 1 to 50");
+      bankSel.style.cssText = "min-height:44px;width:100%;padding:0 8px;";
+      for (var bIdx = 0; bIdx < 50; bIdx++) {
+        var opt = document.createElement("option");
+        opt.value = String(bIdx);
+        opt.textContent = "Bank " + (bIdx + 1) + "/50 (Buttons " + (bIdx * 20 + 1) + "-" + ((bIdx + 1) * 20) + ")";
+        bankSel.appendChild(opt);
+      }
+
+      var padGrid = document.createElement("div");
+      padGrid.id = "c7BeatPadGrid";
+      padGrid.style.cssText = "display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;";
+
+      function renderBank() {
+        padGrid.innerHTML = "";
+        var base = (Number(bankSel.value) || 0) * 20;
+        for (var i = 0; i < 20; i++) {
+          (function (idx) {
+            var pad = document.createElement("button");
+            pad.type = "button";
+            pad.textContent = String(idx + 1);
+            pad.style.cssText = "min-height:44px;font-size:12px;border-radius:8px;";
+            function paint() {
+              var on = active[idx] === 1;
+              pad.setAttribute("aria-pressed", on ? "true" : "false");
+              pad.style.background = on ? "#0284c7" : "#0f172a";
+              pad.style.color = on ? "#f8fafc" : "#64748b";
+              pad.style.border = on ? "1px solid #38bdf8" : "1px solid #334155";
+            }
+            paint();
+            pad.addEventListener("click", function () {
+              active[idx] = active[idx] ? 0 : 1;
+              paint();
+              saveMask();
+            });
+            padGrid.appendChild(pad);
+          })(base + i);
+        }
+      }
+
+      bankSel.addEventListener("change", renderBank);
+      renderBank();
+
       var status = document.createElement("div");
       status.id = "c7RingStatus";
       status.style.cssText = "font-size:12px;color:#cbd5e1;padding:4px 2px;";
-      status.textContent = "50x20=1000 tubes | 200,000 layers | 5,357.50m total path";
+      status.textContent = "1000 beat buttons ready | tap any button to mute/enable its key";
 
       function tick() {
         var b = getBus();
         if (!b) return;
         var st = tubeState(tubeIdx);
-        var now = b.ctx.currentTime;
-        var dur = 0.25 + 0.40 * st.lead.r;
-        var amp = Math.min(0.14, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
+        if (active[tubeIdx] === 1) {
+          var now = b.ctx.currentTime;
+          var dur = 0.25 + 0.40 * st.lead.r;
+          var amp = Math.min(0.14, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
 
-        b.calabash.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
+          b.calabash.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
 
-        var osc = b.ctx.createOscillator();
-        var g = b.ctx.createGain();
-        osc.type = st.lead.type;
-        osc.frequency.setValueAtTime(st.f, now);
-        g.gain.setValueAtTime(amp, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(g);
-        g.connect(b.input);
-        osc.start(now);
-        osc.stop(now + dur);
+          var osc = b.ctx.createOscillator();
+          var g = b.ctx.createGain();
+          osc.type = st.lead.type;
+          osc.frequency.setValueAtTime(st.f, now);
+          g.gain.setValueAtTime(amp, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(g);
+          g.connect(b.input);
+          osc.start(now);
+          osc.stop(now + dur);
+        }
 
         status.textContent =
-          "Cycle " + cycle + " | Bank " + st.bank + "/50 | Tube " + st.n + "/1000 | " +
-          "Lyr " + st.layerPos + "/200000 | G^n=" + st.gn.toFixed(4) + " | Z_M=" + st.zm.toExponential(2);
+          "Cycle " + cycle + " | Bank " + st.bank + "/50 | Key " + st.n + "/1000 " +
+          (active[tubeIdx] ? "ON" : "MUTED") + " | " + st.f.toFixed(1) + " Hz | Z_M=" + st.zm.toExponential(2);
 
         tubeIdx = (tubeIdx + 1) % TOTAL_TUBES;
         if (tubeIdx === 0) cycle += 1;
@@ -720,6 +785,8 @@
       });
 
       host.appendChild(btn);
+      host.appendChild(bankSel);
+      host.appendChild(padGrid);
       host.appendChild(status);
     }
 
