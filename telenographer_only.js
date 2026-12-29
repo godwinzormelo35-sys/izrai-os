@@ -3756,3 +3756,29 @@ window.openTelenographer = window.openTelenographerOnly;
   });
 })();
 /* TELENOGRAPHER_EXT_END */
+
+/* SOFTWORDS_MERGED_START */
+(function () {
+  function countStats(text) {
+    var clean = String(text || "");
+    var trimmed = clean.trim();
+    return {
+      words: trimmed ? trimmed.split(/\s+/).length : 0,
+      characters: clean.length,
+      lines: clean ? clean.split(/\r?\n/).length : 0
+    };
+  }
+
+  function toReaderParagraphs(text) {
+    return String(text || "")
+      .split(/\r?\n\s*\r?\n/)
+      .map(function (para) { return para.trim(); })
+      .filter(Boolean);
+  }
+
+  window.SOFTWORDS_MERGED = Object.freeze({
+    countStats: countStats,
+    toReaderParagraphs: toReaderParagraphs
+  });
+})();
+/* SOFTWORDS_MERGED_END */
