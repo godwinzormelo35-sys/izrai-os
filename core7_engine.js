@@ -97,7 +97,65 @@
     boot();
   }
 
+
+  var modules = {};
+
+  function syncModules() {
+    var known = {
+      direct: window.DIRECT_PRO || null,
+      streamtalk: window.STREAMTALK_PRO || null,
+      streamtalkStage: window.izraiStreamTalkCore4 || null,
+      i18n: window.CORE7_I18N || null,
+      zai: window.ZAI_PRO || null,
+      postPipe: window.CORE7_POST || null,
+      zums: window.ZML_CACHE_ENGINE || window.ZORMELO_SEALED_FORMULA || null
+    };
+    Object.keys(known).forEach(function (k) {
+      if (known[k]) modules[k] = known[k];
+    });
+    Object.keys(window).forEach(function (key) {
+      if (/_PRO$/.test(key) && window[key]) {
+        var slug = key.replace(/_PRO$/, "").toLowerCase();
+        if (!modules[slug]) modules[slug] = window[key];
+      }
+    });
+    return modules;
+  }
+
+  function bindLocaleSelects() {
+    document.querySelectorAll("select").forEach(function (sel) {
+      if (sel.getAttribute("data-c7-iso-bound") === "1") return;
+      if (!/lang|locale/i.test(sel.id + " " + (sel.getAttribute("aria-label") || ""))) return;
+      sel.setAttribute("data-c7-iso-bound", "1");
+      sel.addEventListener("change", function () {
+        if (typeof applyLocale === "function" && sel.value) {
+          applyLocale(sel.value);
+        }
+      });
+    });
+  }
+
+  function unifyAll() {
+    syncModules();
+    if (typeof enforceInputs === "function") enforceInputs();
+    bindLocaleSelects();
+    return syncModules();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      unifyAll();
+      setTimeout(unifyAll, 250);
+    });
+  } else {
+    unifyAll();
+    setTimeout(unifyAll, 250);
+  }
+
   window.CORE7_ENGINE = Object.freeze({
+    modules: modules,
+    syncModules: syncModules,
+    unifyAll: unifyAll,
     CODATA_2022: CODATA_2022,
     screenId: screenId,
     enforceInputs: enforceInputs,
