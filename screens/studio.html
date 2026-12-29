@@ -135,6 +135,7 @@
     opacity: 1 !important;
   }
 </style>
+  <script id="c7SynthLoader" src="../core7_music_instruments_synth.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -325,6 +326,53 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(openAllStudio, 150); });
     } else {
       setTimeout(openAllStudio, 150);
+    }
+  })();
+</script>
+<script id="c7SynthMountJs">
+  (function () {
+    function mountSynth() {
+      if (document.getElementById("c7SynthPanel")) return;
+      var box = document.createElement("section");
+      box.id = "c7SynthPanel";
+      box.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;";
+
+      var pitch = document.createElement("input");
+      pitch.id = "c7SynthPitch";
+      pitch.type = "number";
+      pitch.value = "440";
+      pitch.setAttribute("aria-label", "Frequency in Hz");
+      pitch.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 10px;";
+      box.appendChild(pitch);
+
+      [
+        ["Strike 1000 Array", function () {
+          if (typeof window.zmlStrike1000TubeArray === "function") window.zmlStrike1000TubeArray(Number(pitch.value) || 440);
+        }],
+        ["Play Ensemble Mix", function () {
+          if (typeof window.zmlPlayEnsembleMix === "function") window.zmlPlayEnsembleMix();
+        }],
+        ["Play At Pitch (Hz)", function () {
+          if (typeof window.zmlPlayEnsembleAtPitch === "function") window.zmlPlayEnsembleAtPitch(Number(pitch.value) || 440);
+        }],
+        ["Clear Ensemble Mix", function () {
+          if (typeof window.zmlClearEnsembleMix === "function") window.zmlClearEnsembleMix();
+        }]
+      ].forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = pair[0];
+        b.style.minHeight = "48px";
+        b.addEventListener("click", pair[1]);
+        box.appendChild(b);
+      });
+
+      document.body.appendChild(box);
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountSynth, 150); });
+    } else {
+      setTimeout(mountSynth, 150);
     }
   })();
 </script>
