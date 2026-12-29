@@ -248,6 +248,11 @@
     <section id="activeScreen" hidden aria-live="polite"></section>
 
     <div class="bottom-dock">
+      <section id="thermoPanel" class="bottom-panel" aria-label="Thermodynamics">
+        <strong>Thermo</strong>
+        <p id="thermoReadout">35.0 &#x00b0;C &#x2022; 308.15 K &#x2022; Q 12.0</p>
+      </section>
+
 <section id="accountPanel" class="bottom-panel" aria-label="Account and Auto-Access">
       <strong>Account &amp; Auto-Access</strong>
       <p>Installed App Mode</p>
@@ -427,6 +432,25 @@
     });
     document.getElementById("btnTools").addEventListener("click", function () {
       if (health) health.scrollIntoView({ behavior: "smooth" });
+    });
+  })();
+</script>
+<script id="c7ThermoJs">
+  (function () {
+    var out = document.getElementById("thermoReadout");
+    if (!out) return;
+    function render(tempC, qLoad) {
+      var tC = Number.isFinite(tempC) ? tempC : 35.0;
+      var tK = tC + 273.15;
+      var q = Number.isFinite(qLoad) ? qLoad : 12.0;
+      out.textContent = tC.toFixed(1) + " °C • " + tK.toFixed(2) + " K • Q " + q.toFixed(1);
+    }
+    render(window.tempC, window.qLoad);
+    document.addEventListener("input", function (ev) {
+      if (ev.target && ev.target.id === "ctlTempK") {
+        var k = parseFloat(ev.target.value);
+        if (Number.isFinite(k) && k >= 0) render(k - 273.15, window.qLoad);
+      }
     });
   })();
 </script>
