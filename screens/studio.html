@@ -580,14 +580,45 @@
       { name: "Bell Bronze & Calabash", sg: 8.80, type: "sine" }
     ];
 
-    var ALPHA_200 = 0.024963;
-    var CALABASH_GAIN = Math.exp(ALPHA_200);
     var STEP_MS = 65;
     var timer = null;
     var tubeIdx = 0;
     var cycle = 1;
     var energy = 1.0;
     var bus = null;
+
+    function tubeProfile(idx) {
+      var order = MATS.slice();
+      var seed = (idx + 1) * 2654435761 >>> 0;
+      for (var i = order.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        var j = seed % (i + 1);
+        var tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+      var prevZ = null;
+      var trans = 1.0;
+      for (var k = 0; k < 200; k++) {
+        var pos = (k / 199) * (order.length - 1);
+        var i0 = Math.min(Math.floor(pos), order.length - 2);
+        var frac = pos - i0;
+        var sg = order[i0].sg + (order[i0 + 1].sg - order[i0].sg) * frac;
+        var z = sg * (1 + 0.15 * (k / 199));
+        if (prevZ !== null) {
+          var r = (z - prevZ) / (prevZ + z);
+          trans *= (1 - r * r);
+        }
+        prevZ = z;
+      }
+      var alpha = -Math.log(Math.max(trans, 1e-6));
+      return {
+        lead: order[0],
+        exit: order[order.length - 1],
+        alpha: alpha,
+        calabashGain: Math.exp(alpha)
+      };
+    }
 
     function getBus() {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -637,23 +668,23 @@
       var status = document.createElement("div");
       status.id = "c7RingStatus";
       status.style.cssText = "font-size:12px;color:#cbd5e1;padding:4px 2px;";
-      status.textContent = "Ring standby | f0 = 479.50 Hz | K=70 / Z_uc=0.497";
+      status.textContent = "Ring standby | per-tube 200-layer layout | f0 = 479.50 Hz";
 
       function tick() {
         var b = getBus();
         if (!b) return;
         var si = Math.floor(tubeIdx / 50);
         var ti = tubeIdx % 50;
-        var mat = MATS[si % MATS.length];
+        var prof = tubeProfile(tubeIdx);
         var freq = 239.75 * Math.pow(2, si / 10) * Math.pow(2, ti / 600);
 
-        energy = energy * Math.exp(-ALPHA_200) * CALABASH_GAIN;
+        energy = energy * Math.exp(-prof.alpha) * prof.calabashGain;
         if (energy > 1.05) energy = Math.tanh(energy);
 
         var now = b.ctx.currentTime;
         var osc = b.ctx.createOscillator();
         var g = b.ctx.createGain();
-        osc.type = mat.type;
+        osc.type = prof.lead.type;
         osc.frequency.setValueAtTime(freq, now);
         g.gain.setValueAtTime(0.08 * energy, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
@@ -663,8 +694,9 @@
         osc.stop(now + 0.45);
 
         status.textContent =
-          "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 (200 layers) | " +
-          mat.name + " | " + freq.toFixed(2) + " Hz | E=" + energy.toFixed(4);
+          "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 | " +
+          prof.lead.name + " -> " + prof.exit.name + " | a=" +
+          prof.alpha.toFixed(3) + " Np | " + freq.toFixed(2) + " Hz";
 
         tubeIdx = (tubeIdx + 1) % 1000;
         if (tubeIdx === 0) cycle += 1;
