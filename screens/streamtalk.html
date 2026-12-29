@@ -451,38 +451,31 @@
     opacity: 0 !important;
     pointer-events: none !important;
   }
-  #c7ScnSwatchRail {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-block: 4px;
-    scroll-snap-type: x proximity;
-  }
-  .c7-scn-card {
-    flex: 0 0 132px;
-    min-height: 68px;
-    padding: 8px;
-    border-radius: 10px;
-    border: 1px solid #334155;
-    color: #f8fafc;
-    text-align: start;
+  #c7ScnThumbGrid {
     display: grid;
-    align-content: space-between;
-    gap: 4px;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.2;
-    scroll-snap-align: start;
-    text-shadow: 0 1px 3px rgba(2, 6, 23, 0.9);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
-  .c7-scn-card[aria-pressed="true"] {
+  .c7-scn-thumb {
+    position: relative;
+    min-width: 0;
+    min-height: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    overflow: hidden;
+    background: #020617;
+  }
+  .c7-scn-thumb[aria-pressed="true"] {
     border: 2px solid #38bdf8;
   }
-  .c7-scn-card small {
-    font-size: 10px;
-    font-weight: 600;
-    opacity: 0.9;
-    text-transform: uppercase;
+  .c7-scn-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
   }
   .c7-scn-pager {
     display: flex;
@@ -1309,7 +1302,109 @@
 </script>
 <script id="c7ScnClusterFixJs">
   (function () {
-    var PAGE_SIZE = 12;
+    var PAGE_SIZE = 8;
+    var thumbCache = Object.create(null);
+
+    function renderThumbUrl(scn) {
+      if (thumbCache[scn.id]) return thumbCache[scn.id];
+      var cv = document.createElement("canvas");
+      cv.width = 96;
+      cv.height = 68;
+      var ctx = cv.getContext("2d");
+
+      var g = ctx.createLinearGradient(0, 0, 96, 68);
+      if (scn.category === "sun") {
+        g.addColorStop(0, "#fde047");
+        g.addColorStop(0.55, "#38bdf8");
+        g.addColorStop(1, "#0f172a");
+      } else if (scn.category === "rain") {
+        g.addColorStop(0, "#475569");
+        g.addColorStop(0.65, "#1e293b");
+        g.addColorStop(1, "#020617");
+      } else if (scn.category === "sky") {
+        g.addColorStop(0, "#ef4444");
+        g.addColorStop(0.25, "#eab308");
+        g.addColorStop(0.5, "#22c55e");
+        g.addColorStop(0.75, "#3b82f6");
+        g.addColorStop(1, "#8b5cf6");
+      } else if (scn.category === "botanical") {
+        g.addColorStop(0, "#f472b6");
+        g.addColorStop(0.5, "#34d399");
+        g.addColorStop(1, "#064e3b");
+      } else if (scn.category === "thermal") {
+        g.addColorStop(0, "#f97316");
+        g.addColorStop(0.5, "#64748b");
+        g.addColorStop(1, "#0284c7");
+      } else if (scn.category === "vapor") {
+        g.addColorStop(0, "#e2e8f0");
+        g.addColorStop(0.55, "#38bdf8");
+        g.addColorStop(1, "#0f172a");
+      } else {
+        g.addColorStop(0, "#38bdf8");
+        g.addColorStop(0.6, "#0369a1");
+        g.addColorStop(1, "#0f172a");
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 96, 68);
+
+      // Draw crisp scene motif per category
+      if (scn.category === "sun") {
+        ctx.fillStyle = "rgba(254,249,195,0.95)";
+        ctx.beginPath();
+        ctx.arc(70, 18, 10, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (scn.category === "rain") {
+        ctx.strokeStyle = "rgba(186,230,253,0.75)";
+        ctx.lineWidth = 1.5;
+        for (var r = 8; r < 92; r += 12) {
+          ctx.beginPath();
+          ctx.moveTo(r, 10);
+          ctx.lineTo(r - 6, 30);
+          ctx.moveTo(r + 4, 34);
+          ctx.lineTo(r - 2, 56);
+          ctx.stroke();
+        }
+      } else if (scn.category === "mountain") {
+        ctx.fillStyle = "rgba(15,23,42,0.75)";
+        ctx.beginPath();
+        ctx.moveTo(0, 56);
+        ctx.lineTo(28, 22);
+        ctx.lineTo(54, 48);
+        ctx.lineTo(74, 18);
+        ctx.lineTo(96, 56);
+        ctx.closePath();
+        ctx.fill();
+      } else if (scn.category === "botanical") {
+        ctx.fillStyle = "rgba(255,228,230,0.9)";
+        [22, 48, 74].forEach(function (fx, idx) {
+          ctx.beginPath();
+          ctx.arc(fx, 38 + (idx % 2) * 8, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (scn.category === "vapor") {
+        ctx.strokeStyle = "rgba(248,250,252,0.75)";
+        ctx.lineWidth = 2;
+        [24, 48, 72].forEach(function (vx) {
+          ctx.beginPath();
+          ctx.moveTo(vx, 58);
+          ctx.quadraticCurveTo(vx - 6, 38, vx + 4, 16);
+          ctx.stroke();
+        });
+      }
+
+      // Flowing stream wave line along lower third
+      ctx.strokeStyle = "rgba(224,242,254,0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 54);
+      ctx.quadraticCurveTo(24, 46, 48, 54);
+      ctx.quadraticCurveTo(72, 62, 96, 52);
+      ctx.stroke();
+
+      var url = cv.toDataURL("image/png");
+      thumbCache[scn.id] = url;
+      return url;
+    }
 
     function boot() {
       var api = window.STREAMTALK_SCENERY;
@@ -1317,25 +1412,25 @@
       var sel = document.getElementById("c7ScnSelect");
       var searchIn = document.getElementById("c7ScnSearch");
       var meta = document.getElementById("c7ScnMeta");
-      if (!api || !panel || !sel || document.getElementById("c7ScnSwatchRail")) return;
+      if (!api || !panel || !sel || document.getElementById("c7ScnThumbGrid")) return;
 
       var page = 0;
-      var rail = document.createElement("div");
-      rail.id = "c7ScnSwatchRail";
-      rail.setAttribute("role", "region");
-      rail.setAttribute("aria-label", "Grouped scenery swatches");
+      var grid = document.createElement("div");
+      grid.id = "c7ScnThumbGrid";
+      grid.setAttribute("role", "group");
+      grid.setAttribute("aria-label", "Compact scenery image picker");
 
       var pager = document.createElement("div");
       pager.className = "c7-scn-pager";
       var prevBtn = document.createElement("button");
       prevBtn.type = "button";
       prevBtn.textContent = "\u2039";
-      prevBtn.setAttribute("aria-label", "Previous 12 scenes");
+      prevBtn.setAttribute("aria-label", "Previous 8 scenery images");
       var info = document.createElement("span");
       var nextBtn = document.createElement("button");
       nextBtn.type = "button";
       nextBtn.textContent = "\u203a";
-      nextBtn.setAttribute("aria-label", "Next 12 scenes");
+      nextBtn.setAttribute("aria-label", "Next 8 scenery images");
       pager.appendChild(prevBtn);
       pager.appendChild(info);
       pager.appendChild(nextBtn);
@@ -1362,24 +1457,22 @@
         var totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
         if (page >= totalPages) page = 0;
         var slice = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-        rail.innerHTML = "";
+        grid.innerHTML = "";
         slice.forEach(function (scn) {
-          var card = document.createElement("button");
-          card.type = "button";
-          card.className = "c7-scn-card";
-          card.style.backgroundImage = scn.gradient;
-          card.setAttribute("aria-pressed", sel.value === scn.id ? "true" : "false");
-          card.setAttribute("aria-label", scn.name + " (" + scn.category + ")");
-          var tag = document.createElement("small");
-          tag.textContent = scn.category;
-          var label = document.createElement("span");
-          label.textContent = scn.name;
-          card.appendChild(tag);
-          card.appendChild(label);
-          card.addEventListener("click", function () { pickScene(scn); });
-          rail.appendChild(card);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "c7-scn-thumb";
+          btn.setAttribute("aria-pressed", sel.value === scn.id ? "true" : "false");
+          btn.setAttribute("aria-label", scn.name + " (" + scn.category + ")");
+          btn.setAttribute("title", scn.name);
+          var img = document.createElement("img");
+          img.src = renderThumbUrl(scn);
+          img.alt = scn.name;
+          btn.appendChild(img);
+          btn.addEventListener("click", function () { pickScene(scn); });
+          grid.appendChild(btn);
         });
-        info.textContent = (page + 1) + " / " + totalPages + " (" + items.length + " scenes)";
+        info.textContent = (page + 1) + " / " + totalPages + " (" + items.length + ")";
       }
 
       prevBtn.addEventListener("click", function () {
@@ -1400,7 +1493,7 @@
       }
       sel.addEventListener("change", render);
 
-      panel.insertBefore(rail, meta || null);
+      panel.insertBefore(grid, meta || null);
       panel.insertBefore(pager, meta || null);
       render();
     }
