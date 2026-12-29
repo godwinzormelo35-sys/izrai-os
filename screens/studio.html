@@ -588,6 +588,7 @@
     var D_M = 0.050;
     var G_PER_TUBE = Math.pow(2.4, 1 / TOTAL_TUBES);
     var STEP_MS = 65;
+    window._c7StepMs = STEP_MS;
     var STORE_KEY = "c7_ring_1000_mask_v1";
 
     var active = new Uint8Array(TOTAL_TUBES);
@@ -799,7 +800,7 @@
           return;
         }
         tick();
-        timer = setInterval(tick, STEP_MS);
+        timer = setInterval(tick, window._c7StepMs || STEP_MS);
         btn.textContent = "Stop 1000-Tube Calabash Ring";
       });
 
@@ -909,7 +910,11 @@
             await preview.play();
 
             var micSrc = ctx.createMediaStreamSource(mediaStream);
-            micSrc.connect(mixDest);
+            var micGain = ctx.createGain();
+            micGain.gain.value = typeof window._c7MicGain === "number" ? window._c7MicGain : 1.0;
+            window._c7MicGainNode = micGain;
+            micSrc.connect(micGain);
+            micGain.connect(mixDest);
             mediaStream.getVideoTracks().forEach(function (vt) { tracks.push(vt); });
           }
 
@@ -1027,6 +1032,123 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(mountPhysics, 320); });
     } else {
       setTimeout(mountPhysics, 320);
+    }
+  })();
+</script>
+<script id="c7StudioFinishJs">
+  (function () {
+    function encodeWav(samples, sampleRate) {
+      var buf = new ArrayBuffer(44 + samples.length * 2);
+      var view = new DataView(buf);
+      function str(off, t) {
+        for (var i = 0; i < t.length; i++) view.setUint8(off + i, t.charCodeAt(i));
+      }
+      str(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      str(8, "WAVE");
+      str(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      str(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      for (var i = 0; i < samples.length; i++) {
+        var x = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    function mountFinish() {
+      var deck = document.getElementById("c7PhysicsDeck");
+      if (!deck || document.getElementById("c7Tempo")) return;
+
+      var bpmWrap = document.createElement("label");
+      bpmWrap.style.cssText = "grid-column:1 / -1;font-size:12px;display:grid;gap:4px;";
+      var bpmTxt = document.createElement("span");
+      bpmTxt.textContent = "Tempo: 115 BPM (65 ms/step)";
+      var bpm = document.createElement("input");
+      bpm.id = "c7Tempo";
+      bpm.type = "range";
+      bpm.min = "60";
+      bpm.max = "200";
+      bpm.value = "115";
+      bpm.addEventListener("input", function () {
+        var val = Number(bpm.value) || 115;
+        var ms = Math.round(7500 / val);
+        window._c7StepMs = ms;
+        bpmTxt.textContent = "Tempo: " + val + " BPM (" + ms + " ms/step)";
+      });
+      bpmWrap.appendChild(bpmTxt);
+      bpmWrap.appendChild(bpm);
+      deck.appendChild(bpmWrap);
+
+      var micWrap = document.createElement("label");
+      micWrap.style.cssText = "grid-column:1 / -1;font-size:12px;display:grid;gap:4px;";
+      var micTxt = document.createElement("span");
+      micTxt.textContent = "Mic Gain: 100%";
+      var mic = document.createElement("input");
+      mic.id = "c7MicGain";
+      mic.type = "range";
+      mic.min = "0";
+      mic.max = "2";
+      mic.step = "0.05";
+      mic.value = "1";
+      mic.addEventListener("input", function () {
+        var g = Number(mic.value);
+        window._c7MicGain = g;
+        micTxt.textContent = "Mic Gain: " + Math.round(g * 100) + "%";
+        if (window._c7MicGainNode && window._zmlEnsembleCtx) {
+          window._c7MicGainNode.gain.setValueAtTime(g, window._zmlEnsembleCtx.currentTime);
+        }
+      });
+      micWrap.appendChild(micTxt);
+      micWrap.appendChild(mic);
+      deck.appendChild(micWrap);
+
+      var wavBtn = document.createElement("button");
+      wavBtn.type = "button";
+      wavBtn.id = "c7ExportWavBtn";
+      wavBtn.textContent = "Export Loop (.wav)";
+      wavBtn.style.cssText = "grid-column:1 / -1;min-height:44px;";
+      wavBtn.addEventListener("click", function () {
+        var sr = 22050;
+        var stepSec = (window._c7StepMs || 65) / 1000;
+        var steps = 40;
+        var total = Math.floor(sr * steps * stepSec);
+        var out = new Float32Array(total);
+        var mask = "";
+        try { mask = localStorage.getItem("c7_ring_1000_mask_v1") || ""; } catch (_) {}
+        for (var n = 0; n < steps; n++) {
+          if (mask.length === 1000 && mask[n] !== "1") continue;
+          var si = Math.floor(n / 50);
+          var ti = n % 50;
+          var f = 261.63 * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+          var start = Math.floor(n * stepSec * sr);
+          var len = Math.min(total - start, Math.floor(0.22 * sr));
+          for (var j = 0; j < len; j++) {
+            var env = Math.exp(-j / (0.07 * sr));
+            out[start + j] += 0.25 * env * Math.sin((2 * Math.PI * f * j) / sr);
+          }
+        }
+        var url = URL.createObjectURL(encodeWav(out, sr));
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "zormelo-studio-loop.wav";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      });
+      deck.appendChild(wavBtn);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountFinish, 380); });
+    } else {
+      setTimeout(mountFinish, 380);
     }
   })();
 </script>
