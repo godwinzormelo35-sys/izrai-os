@@ -477,5 +477,73 @@
     }
   })();
 </script>
+<script id="c7WorldOrganizeJs">
+  (function () {
+    var HIDE_LABELS = [
+      "+ Topic",
+      "- Topic",
+      "Group Ask",
+      "Add Listing (GHS)",
+      "Export JSON",
+      "Translate"
+    ];
+
+    function rowOf(el, stopAt) {
+      var cur = el;
+      while (cur && cur.parentNode && cur.parentNode !== stopAt && cur.parentNode !== document.body) {
+        if (cur.parentNode.children.length > 2) return cur;
+        cur = cur.parentNode;
+      }
+      return cur;
+    }
+
+    function foldExtraControls() {
+      if (document.getElementById("c7WorldMore")) return;
+      var postBox = document.querySelector("textarea");
+      if (!postBox) return;
+
+      var details = document.createElement("details");
+      details.id = "c7WorldMore";
+      var sum = document.createElement("summary");
+      sum.textContent = "More \u25be";
+      var body = document.createElement("div");
+      body.id = "c7WorldMoreBody";
+      details.appendChild(sum);
+      details.appendChild(body);
+
+      var card = postBox.parentNode;
+      while (card && card.parentNode && card.parentNode !== document.body && card.children.length < 3) {
+        card = card.parentNode;
+      }
+
+      var toMove = [];
+      document.querySelectorAll("button, select, input").forEach(function (el) {
+        if (el.type === "file") return;
+        var txt = (el.textContent || "").trim();
+        var ph = (el.getAttribute("placeholder") || "").trim();
+        var isSecondaryBtn = HIDE_LABELS.indexOf(txt) !== -1;
+        var isSecondaryField = el.tagName === "SELECT" || /topic|nickname/i.test(ph);
+        if (isSecondaryBtn || isSecondaryField) {
+          var target = rowOf(el, card);
+          if (target && !target.contains(postBox) && toMove.indexOf(target) === -1) {
+            toMove.push(target);
+          }
+        }
+      });
+
+      if (!toMove.length) return;
+      toMove.forEach(function (node) {
+        body.appendChild(node);
+      });
+      card.appendChild(details);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", foldExtraControls);
+    } else {
+      foldExtraControls();
+    }
+  })();
+</script>
 </body>
 </html>
