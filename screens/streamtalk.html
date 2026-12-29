@@ -400,5 +400,54 @@
     })();
   </script>
 <script id="c7ScreenScope">(function(){var k="streamtalk";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("streamtalk.html");};}}}})();</script>
+<script id="c7StreamTalkEngineBridge">
+  (function () {
+    var ACTION_SYMS = {
+      btnLoad: ["\ud83d\udcc2", "Choose File"],
+      btnPlaylist: ["\ud83d\uddc2", "Add to Playlist"],
+      btnRemix: ["\ud83d\udd01", "Create Remix"],
+      btnPin: ["\ud83d\udccc", "Pin Card (15 s)"],
+      btnLive: ["\ud83d\udce1", "Live Event"],
+      btnAuction: ["\ud83c\udff7", "Auction"],
+      btnDraft: ["\ud83d\udcdd", "Save Draft"],
+      btnTranslate: ["\u21c4", "Translate Caption"]
+    };
+
+    Object.keys(ACTION_SYMS).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = ACTION_SYMS[id][0];
+      el.setAttribute("aria-label", ACTION_SYMS[id][1]);
+      el.setAttribute("title", ACTION_SYMS[id][1]);
+      el.style.minWidth = "48px";
+      el.style.minHeight = "48px";
+      el.style.fontSize = "24px";
+      el.style.lineHeight = "1";
+    });
+
+    function register() {
+      var st = window.STREAMTALK_PRO || null;
+      if (!st) return;
+      window.C7_STREAMTALK_API = Object.freeze({
+        createRemix: st.createRemix,
+        createCarouselCollage: st.createCarouselCollage,
+        createPlaylist: st.createPlaylist,
+        copyrightAudioCheck: st.copyrightAudioCheck,
+        createLiveEvent: st.createLiveEvent,
+        createPinBillboard: st.createPinBillboard,
+        createAuctionGroupDeal: st.createAuctionGroupDeal,
+        saveOfflineDraft: st.saveOfflineDraft
+      });
+      if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE === "object") {
+        try {
+          window.CORE7_ENGINE.streamtalk = window.C7_STREAMTALK_API;
+        } catch (_) {}
+      }
+    }
+
+    register();
+    setTimeout(register, 250);
+  })();
+</script>
 </body>
 </html>
