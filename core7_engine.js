@@ -703,7 +703,51 @@
   }
   /* c7UniversalPhysicsCam:end */
 
+
+  /* c7VoiceWave:start */
+  function planVoiceWave(opts) {
+    var o = opts || {};
+    var freqHz = Number(o.freqHz) > 0 ? Number(o.freqHz) : 900e6;
+    var distM = Number(o.distM) > 0 ? Number(o.distM) : 1200;
+    var txDbm = typeof o.txDbm === "number" ? o.txDbm : 23;
+    var envDbPerKm = typeof o.envDbPerKm === "number" ? o.envDbPerKm : 8;
+    var wallLossDb = typeof o.wallLossDb === "number" ? o.wallLossDb : 12;
+    var bwHz = Number(o.bwHz) > 0 ? Number(o.bwHz) : 180e3;
+    var noiseFigDb = typeof o.noiseFigDb === "number" ? o.noiseFigDb : 7;
+    var tempK = Number(o.tempK) > 0 ? Number(o.tempK) : 300;
+
+    var wavelengthM = CODATA_2022.c / freqHz;
+    var fsplDb = 20 * Math.log10((4 * Math.PI * distM) / wavelengthM);
+    var totalLossDb = fsplDb + (envDbPerKm * (distM / 1000)) + wallLossDb;
+    var rxDbm = txDbm - totalLossDb;
+    var noiseW = CODATA_2022.k_B * tempK * bwHz;
+    var noiseDbm = 10 * Math.log10(noiseW) + 30 + noiseFigDb;
+    var snrDb = rxDbm - noiseDbm;
+
+    var profile = snrDb >= 14
+      ? { tier: "CLEAR_VOICE", opusKbps: 24, ptimeMs: 20, fec: false }
+      : snrDb >= 5
+        ? { tier: "ATTEN_GUARD", opusKbps: 12, ptimeMs: 40, fec: true }
+        : { tier: "DEEP_COVERAGE", opusKbps: 6, ptimeMs: 60, fec: true };
+
+    return Object.freeze({
+      wavelengthM: Number(wavelengthM.toFixed(4)),
+      fsplDb: Number(fsplDb.toFixed(2)),
+      totalLossDb: Number(totalLossDb.toFixed(2)),
+      rxDbm: Number(rxDbm.toFixed(2)),
+      noiseDbm: Number(noiseDbm.toFixed(2)),
+      snrDb: Number(snrDb.toFixed(2)),
+      tier: profile.tier,
+      opusKbps: profile.opusKbps,
+      ptimeMs: profile.ptimeMs,
+      fec: profile.fec,
+      rttFloorMs: Number((((2 * distM) / CODATA_2022.c) * 1000).toFixed(3))
+    });
+  }
+  /* c7VoiceWave:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    planVoiceWave: planVoiceWave,
     openPhysicsCamera: openPhysicsCamera,
     planCallBudget: planCallBudget,
     createCameraFreeStream: createCameraFreeStream,

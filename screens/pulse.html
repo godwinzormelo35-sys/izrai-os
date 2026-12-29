@@ -2430,5 +2430,38 @@
     }
   })();
 </script>
+<script id="c7PulseVoiceWaveJs">
+  (function () {
+    function bindWaveVoice() {
+      var btn = document.getElementById("c7QuickAudioCall");
+      if (!btn || btn.dataset.c7Wave === "1") return;
+      btn.dataset.c7Wave = "1";
+      btn.addEventListener("click", function () {
+        if (!window.CORE7_ENGINE || typeof window.CORE7_ENGINE.planVoiceWave !== "function") return;
+        var wave = window.CORE7_ENGINE.planVoiceWave({
+          freqHz: 900e6,
+          distM: 1200,
+          wallLossDb: 12
+        });
+        window.C7_LAST_VOICE_WAVE = wave;
+        if (typeof window.CORE7_ENGINE.dispatchDual === "function") {
+          window.CORE7_ENGINE.dispatchDual("pulse-voice-wave", wave);
+        }
+        var out = document.getElementById("c7PulseHubOut");
+        if (out) {
+          out.textContent =
+            "Voice wave [" + wave.tier + "] • " + wave.opusKbps + " kbps Opus • ptime=" +
+            wave.ptimeMs + " ms • FEC=" + wave.fec + " • loss=" + wave.totalLossDb +
+            " dB • SNR=" + wave.snrDb + " dB";
+        }
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(bindWaveVoice, 560); });
+    } else {
+      setTimeout(bindWaveVoice, 560);
+    }
+  })();
+</script>
 </body>
 </html>
