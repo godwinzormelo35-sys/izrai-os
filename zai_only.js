@@ -171,3 +171,130 @@
     injectZaiCard();
   }
 })();
+
+/* ZAI_EXT_START */
+(function () {
+  var memory = [];
+  var SI_UNITS = new Set([
+    "m", "kg", "s", "A", "K", "mol", "cd",
+    "Hz", "Pa", "hPa", "J", "W", "V", "C",
+    "bit", "bit/s", "Mbit/s", "B", "m/s",
+    "g", "mL", "eV", "Da", "ppm"
+  ]);
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function engineGate() {
+    var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+      ? window.ZML_LIVE_FEED.gamma
+      : null;
+    if (g === null) return { gamma: null, beta: null, mode: "local" };
+    var beta = g >= 0.497 ? 1.0 : (g >= 0.275 ? 0.5 : 0.0);
+    return {
+      gamma: g,
+      beta: beta,
+      mode: beta === 1.0 ? "direct" : (beta === 0.5 ? "saver" : "minimal")
+    };
+  }
+
+  function activeModules() {
+    var registry = [
+      ["direct", window.DIRECT_PRO],
+      ["pulse", window.PULSE_PRO],
+      ["world", window.WORLD_PRO],
+      ["streamtalk", window.STREAMTALK_PRO],
+      ["tube", window.TUBE_PRO],
+      ["search", window.SEARCH_PRO],
+      ["culture", window.CULTURE_PRO],
+      ["tvradio", window.TVRADIO_PRO]
+    ];
+    return registry.filter(function (pair) { return Boolean(pair[1]); }).map(function (pair) { return pair[0]; });
+  }
+
+  function inspectUnits(text) {
+    var rx = /\b(\d+(?:\.\d+)?)\s+([A-Za-z/]+)\b/g;
+    var items = [];
+    var m;
+    while ((m = rx.exec(String(text || ""))) !== null) {
+      items.push({ value: Number(m[1]), unit: m[2], siRecognized: SI_UNITS.has(m[2]) });
+    }
+    return {
+      codataReady: Boolean(window.CORE7_CODATA_2022),
+      items: items
+    };
+  }
+
+  async function ask(promptText, opts) {
+    var o = opts || {};
+    var srcLang = String(o.sourceLang || "en");
+    var dstLang = String(o.targetLang || srcLang);
+    var raw = String(promptText || "").trim();
+    var translated = { text: raw, dir: "ltr", engine: "identity" };
+
+    if (window.CORE7_I18N && typeof window.CORE7_I18N.translateText === "function" && srcLang !== dstLang) {
+      translated = await window.CORE7_I18N.translateText(raw, srcLang, dstLang);
+    }
+
+    var entry = {
+      id: "zai-" + (memory.length + 1) + "-" + Date.now(),
+      prompt: raw,
+      output: translated.text,
+      lang: dstLang,
+      dir: translated.dir,
+      translationEngine: translated.engine,
+      gate: engineGate(),
+      modules: activeModules(),
+      units: inspectUnits(raw),
+      sha256: await sha256Hex(raw + "|" + dstLang + "|" + Date.now()),
+      createdAt: new Date().toISOString()
+    };
+    memory.push(entry);
+    return entry;
+  }
+
+  function saveHistory() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") {
+        resolve({ stored: false, reason: "no-indexedDB", count: memory.length });
+        return;
+      }
+      var req = indexedDB.open("c7_zai_history", 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains("entries")) {
+          req.result.createObjectStore("entries", { keyPath: "id" });
+        }
+      };
+      req.onerror = function () { reject(req.error); };
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction("entries", "readwrite");
+        var store = tx.objectStore("entries");
+        memory.forEach(function (item) { store.put(item); });
+        tx.oncomplete = function () { db.close(); resolve({ stored: true, count: memory.length }); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  function clearHistory() {
+    memory.length = 0;
+    return { cleared: true, count: 0 };
+  }
+
+  window.ZAI_PRO = Object.freeze({
+    engineGate: engineGate,
+    activeModules: activeModules,
+    inspectUnits: inspectUnits,
+    ask: ask,
+    listHistory: function () { return memory.slice(); },
+    saveHistory: saveHistory,
+    clearHistory: clearHistory
+  });
+})();
+/* ZAI_EXT_END */
