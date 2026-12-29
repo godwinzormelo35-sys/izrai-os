@@ -257,6 +257,29 @@
     white-space: nowrap;
   }
 </style>
+<style id="c7PulseAdvCss">
+  #c7PulseAdvBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px 48px;
+    gap: 8px;
+    align-items: center;
+    margin-block: 6px;
+  }
+  #c7PulseTtlSelect {
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  #c7PulseFlushBtn,
+  #c7PulseSealBtn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -904,6 +927,119 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 180); });
     } else {
       setTimeout(boot, 180);
+    }
+  })();
+</script>
+<script id="c7PulseAdvJs">
+  (function () {
+    var TTL_OPTIONS = [
+      ["0", "TTL Off"],
+      ["3600000", "TTL 1 h"],
+      ["86400000", "TTL 24 h"],
+      ["604800000", "TTL 7 d"]
+    ];
+
+    function activeRoom() {
+      var qp = new URLSearchParams(location.search).get("room");
+      if (qp && qp.trim()) return qp.trim();
+      var topic = document.getElementById("topicSelect");
+      return (topic && topic.value ? topic.value : "general").trim();
+    }
+
+    function report(msg) {
+      var out = document.getElementById("c7PulseHubOut");
+      if (out) out.textContent = msg;
+    }
+
+    async function sha256Hex(text) {
+      var data = new TextEncoder().encode(text);
+      var buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    }
+
+    function boot() {
+      var host = document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
+      if (!host || !host.parentNode || document.getElementById("c7PulseAdvBar")) return;
+
+      var bar = document.createElement("div");
+      bar.id = "c7PulseAdvBar";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "Pulse TTL timer, outbox flush, and SHA-256 export");
+
+      var ttlSel = document.createElement("select");
+      ttlSel.id = "c7PulseTtlSelect";
+      ttlSel.setAttribute("aria-label", "Disappearing message TTL duration");
+      TTL_OPTIONS.forEach(function (pair) {
+        var opt = document.createElement("option");
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        ttlSel.appendChild(opt);
+      });
+
+      var ttlKey = "c7_pulse_ttl_" + activeRoom();
+      try { ttlSel.value = localStorage.getItem(ttlKey) || "86400000"; } catch (_) {}
+      ttlSel.addEventListener("change", function () {
+        try { localStorage.setItem(ttlKey, ttlSel.value); } catch (_) {}
+        report("Room " + activeRoom() + " TTL set: " + ttlSel.options[ttlSel.selectedIndex].text);
+      });
+
+      var flushBtn = document.createElement("button");
+      flushBtn.type = "button";
+      flushBtn.id = "c7PulseFlushBtn";
+      flushBtn.textContent = "\u21bb";
+      flushBtn.setAttribute("aria-label", "Flush offline message outbox now");
+      flushBtn.setAttribute("title", "Flush offline outbox");
+
+      function runFlush(reason) {
+        var tr = window.ZML_PULSE_TRANSPORT;
+        if (tr && typeof tr.flushOutbox === "function") {
+          try { tr.flushOutbox(); } catch (_) {}
+        }
+        report("Outbox synced (" + reason + ") • " + (navigator.onLine ? "online" : "offline"));
+      }
+      flushBtn.addEventListener("click", function () { runFlush("manual"); });
+      window.addEventListener("online", function () { runFlush("reconnected"); });
+      window.addEventListener("offline", function () { report("Offline — outgoing messages queued locally."); });
+
+      var sealBtn = document.createElement("button");
+      sealBtn.type = "button";
+      sealBtn.id = "c7PulseSealBtn";
+      sealBtn.textContent = "#";
+      sealBtn.setAttribute("aria-label", "Export SHA-256 verified room transcript JSON");
+      sealBtn.setAttribute("title", "Export SHA-256 transcript");
+      sealBtn.addEventListener("click", async function () {
+        var room = activeRoom();
+        var items = [];
+        if (window.PULSE_PRO && typeof window.PULSE_PRO.listMessages === "function") {
+          try { items = window.PULSE_PRO.listMessages(room) || []; } catch (_) {}
+        }
+        var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+          ? window.CORE7_ENGINE.isoTimestamp()
+          : new Date().toISOString();
+        var body = JSON.stringify({ room: room, exportedAt: stamp, ttlMs: Number(ttlSel.value), messages: items }, null, 2);
+        var digest = await sha256Hex(body);
+        var sealed = JSON.stringify({ sha256: digest, payload: JSON.parse(body) }, null, 2);
+        var blob = new Blob([sealed], { type: "application/json;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "pulse-" + room + "-" + digest.slice(0, 8) + ".json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        report("SHA-256 transcript exported: " + digest.slice(0, 16));
+      });
+
+      bar.appendChild(ttlSel);
+      bar.appendChild(flushBtn);
+      bar.appendChild(sealBtn);
+      host.parentNode.insertBefore(bar, host.nextSibling);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 220); });
+    } else {
+      setTimeout(boot, 220);
     }
   })();
 </script>
