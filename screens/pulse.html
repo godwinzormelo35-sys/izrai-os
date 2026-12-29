@@ -417,6 +417,109 @@
     display: none !important;
   }
 </style>
+<style id="c7PulseBizToolsCss">
+  #c7PulseBizTools {
+    display: none;
+    gap: 10px;
+    margin-block: 8px;
+  }
+  #c7PulseBizTools.show {
+    display: grid;
+  }
+  .c7-biz-group {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 8px;
+    display: grid;
+    gap: 4px;
+  }
+  .c7-biz-group h3 {
+    margin: 4px 8px;
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+  .c7-biz-row {
+    width: 100%;
+    min-height: 52px;
+    padding-block: 8px;
+    padding-inline: 10px;
+    background: transparent;
+    color: #f8fafc;
+    border: 0;
+    border-radius: 10px;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    text-align: start;
+  }
+  .c7-biz-row strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .c7-biz-row small {
+    display: block;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.3;
+  }
+  .c7-biz-sym {
+    font-size: 18px;
+    text-align: center;
+    line-height: 1;
+  }
+  #c7BizEditor {
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 10px;
+  }
+  #c7BizEditor textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: 8px 10px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  #c7BizEditor button {
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .c7-howto-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+    scroll-snap-type: x proximity;
+  }
+  .c7-howto-card {
+    flex: 0 0 156px;
+    min-height: 84px;
+    padding: 10px;
+    background: #020617;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    display: grid;
+    align-content: space-between;
+    text-align: start;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    scroll-snap-align: start;
+  }
+  .c7-howto-card span {
+    font-size: 16px;
+    color: #38bdf8;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1568,6 +1671,160 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 360); });
     } else {
       setTimeout(boot, 360);
+    }
+  })();
+</script>
+<script id="c7PulseBizToolsJs">
+  (function () {
+    var STORE = "c7_pulse_biz_tools_v1";
+    var AUTOMATION = [
+      ["greeting", "\u2709", "Greeting message", "Welcome new customers automatically"],
+      ["away", "\u25d4", "Away message", "Reply automatically when you are away"],
+      ["quick", "\u26a1", "Quick replies", "Reuse frequent messages with /shortcuts"]
+    ];
+    var ACCOUNT = [
+      ["profile", "\u25a3", "Profile", "Manage address, hours, region (ISO 3166), and website"],
+      ["channels", "\u21c4", "Linked channels", "Connect DiReTLinK and StreamTalk updates"],
+      ["help", "?", "Help Center", "Get help, standards info, and support"]
+    ];
+    var HOWTO = [
+      ["Build trust with your profile", "Add verified handle, GH region, E.164 phone, and hours."],
+      ["Show off your products", "Add catalog entries priced in ISO 4217 currencies (GHS, USD, EUR)."],
+      ["Reach out with status", "Publish updates in the Updates tab with TTL auto-expiry."],
+      ["Automate messages", "Configure Greeting and Away replies stored offline."],
+      ["Create a listing", "Share formatted catalog cards into any Pulse room."],
+      ["Quick replies", "Store repeatable templates for instant insertion into chat."],
+      ["Add notes about your customers", "Keep private customer notes scoped to this device."]
+    ];
+
+    function loadData() {
+      try {
+        var d = JSON.parse(localStorage.getItem(STORE) || "{}");
+        return d && typeof d === "object" ? d : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveData(d) {
+      try { localStorage.setItem(STORE, JSON.stringify(d)); } catch (_) {}
+    }
+
+    function boot() {
+      var stats = document.getElementById("c7PulseToolsStats");
+      var nav = document.getElementById("c7PulseBottomNav");
+      if (!stats || !nav || document.getElementById("c7PulseBizTools")) return;
+
+      var wrap = document.createElement("section");
+      wrap.id = "c7PulseBizTools";
+      wrap.setAttribute("aria-label", "Pulse business automation, account, and guides");
+
+      var data = loadData();
+      var activeKey = "greeting";
+
+      var editor = document.createElement("div");
+      editor.id = "c7BizEditor";
+      var edLabel = document.createElement("strong");
+      edLabel.style.fontSize = "13px";
+      var edInput = document.createElement("textarea");
+      edInput.id = "c7BizToolText";
+      edInput.setAttribute("aria-label", "Edit selected business tool text");
+      var edSave = document.createElement("button");
+      edSave.type = "button";
+      edSave.id = "c7BizToolSave";
+      edSave.textContent = "Save setting";
+      editor.appendChild(edLabel);
+      editor.appendChild(edInput);
+      editor.appendChild(edSave);
+
+      function openKey(key, title) {
+        activeKey = key;
+        edLabel.textContent = title;
+        edInput.value = data[key] || "";
+      }
+
+      edSave.addEventListener("click", function () {
+        data[activeKey] = edInput.value.trim();
+        saveData(data);
+        var out = document.getElementById("c7PulseHubOut");
+        if (out) out.textContent = "Saved " + edLabel.textContent + ".";
+      });
+
+      function buildGroup(heading, rows) {
+        var box = document.createElement("div");
+        box.className = "c7-biz-group";
+        if (heading) {
+          var h = document.createElement("h3");
+          h.textContent = heading;
+          box.appendChild(h);
+        }
+        rows.forEach(function (spec) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "c7-biz-row";
+          btn.setAttribute("aria-label", spec[2] + " — " + spec[3]);
+          var sym = document.createElement("span");
+          sym.className = "c7-biz-sym";
+          sym.textContent = spec[1];
+          var copy = document.createElement("span");
+          var t = document.createElement("strong");
+          t.textContent = spec[2];
+          var sub = document.createElement("small");
+          sub.textContent = spec[3];
+          copy.appendChild(t);
+          copy.appendChild(sub);
+          btn.appendChild(sym);
+          btn.appendChild(copy);
+          btn.addEventListener("click", function () { openKey(spec[0], spec[2]); });
+          box.appendChild(btn);
+        });
+        return box;
+      }
+
+      var howtoBox = document.createElement("div");
+      howtoBox.className = "c7-biz-group";
+      var howtoH = document.createElement("h3");
+      howtoH.textContent = "How to";
+      var strip = document.createElement("div");
+      strip.className = "c7-howto-strip";
+      HOWTO.forEach(function (item) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "c7-howto-card";
+        card.setAttribute("aria-label", item[0] + " — " + item[1]);
+        var play = document.createElement("span");
+        play.textContent = "\u25b7";
+        var title = document.createElement("div");
+        title.textContent = item[0];
+        card.appendChild(play);
+        card.appendChild(title);
+        card.addEventListener("click", function () {
+          var out = document.getElementById("c7PulseHubOut");
+          if (out) out.textContent = item[0] + ": " + item[1];
+        });
+        strip.appendChild(card);
+      });
+      howtoBox.appendChild(howtoH);
+      howtoBox.appendChild(strip);
+
+      wrap.appendChild(buildGroup("", AUTOMATION));
+      wrap.appendChild(buildGroup("Manage your account", ACCOUNT));
+      wrap.appendChild(editor);
+      wrap.appendChild(howtoBox);
+      stats.parentNode.insertBefore(wrap, stats.nextSibling);
+      openKey("greeting", "Greeting message");
+
+      nav.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("button[data-view]") : null;
+        if (!b) return;
+        wrap.classList.toggle("show", b.dataset.view === "tools");
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 420); });
+    } else {
+      setTimeout(boot, 420);
     }
   })();
 </script>
