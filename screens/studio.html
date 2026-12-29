@@ -676,8 +676,10 @@
       calabash.connect(comp);
       comp.connect(out);
       out.connect(ctx.destination);
+      if (!window._c7MixDest) window._c7MixDest = ctx.createMediaStreamDestination();
+      out.connect(window._c7MixDest);
 
-      bus = { ctx: ctx, input: hp, calabash: calabash };
+      bus = { ctx: ctx, input: hp, calabash: calabash, out: out };
       return bus;
     }
 
@@ -879,7 +881,8 @@
           window._zmlEnsembleCtx = ctx;
           if (ctx.state === "suspended") await ctx.resume();
 
-          var mixDest = ctx.createMediaStreamDestination();
+          var mixDest = window._c7MixDest || ctx.createMediaStreamDestination();
+          window._c7MixDest = mixDest;
           var tracks = mixDest.stream.getAudioTracks().slice();
 
           if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -895,7 +898,10 @@
 
           var combined = new MediaStream(tracks);
           chunks = [];
-          recorder = new MediaRecorder(combined);
+          var mime = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(function (t) {
+            return window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);
+          }) || "";
+          recorder = mime ? new MediaRecorder(combined, { mimeType: mime }) : new MediaRecorder(combined);
           recorder.ondataavailable = function (ev) {
             if (ev.data && ev.data.size > 0) chunks.push(ev.data);
           };
@@ -922,7 +928,7 @@
         if (!lastBlobUrl) return;
         var a = document.createElement("a");
         a.href = lastBlobUrl;
-        a.download = "zormelo-studio-take.webm";
+        a.download = (recorder && (recorder.mimeType || "").indexOf("mp4") !== -1) ? "zormelo-studio-take.mp4" : "zormelo-studio-take.webm";
         a.click();
       });
 
