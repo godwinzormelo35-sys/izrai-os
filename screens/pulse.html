@@ -520,6 +520,74 @@
     color: #38bdf8;
   }
 </style>
+<style id="c7PulseContactsCss">
+  #c7PulseContactsCard {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    margin-block: 6px;
+    display: grid;
+    gap: 8px;
+  }
+  .c7-ct-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .c7-ct-actions button {
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+  .c7-ct-manual {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
+    gap: 6px;
+    align-items: center;
+  }
+  .c7-ct-manual input {
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: 14px;
+    border-radius: 10px;
+    min-width: 0;
+  }
+  #c7CtAddBtn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 20px;
+    border-radius: 10px;
+  }
+  #c7CtList {
+    display: grid;
+    gap: 6px;
+  }
+  .c7-ct-row {
+    width: 100%;
+    min-height: 48px;
+    padding-block: 6px;
+    padding-inline: 10px;
+    background: #020617;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+    font-size: 14px;
+  }
+  .c7-ct-row small {
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1825,6 +1893,199 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 420); });
     } else {
       setTimeout(boot, 420);
+    }
+  })();
+</script>
+<script id="c7PulseContactsJs">
+  (function () {
+    var STORE = "c7_pulse_mobile_contacts_v1";
+
+    function normPhone(raw) {
+      if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.normalizeE164 === "function") {
+        return window.CORE7_ENGINE.normalizeE164(raw, "233");
+      }
+      var d = String(raw || "").replace(/[^\d+]/g, "");
+      if (d.indexOf("0") === 0) d = "+233" + d.slice(1);
+      return /^\+[1-9]\d{6,14}$/.test(d) ? d : "";
+    }
+
+    function loadContacts() {
+      try {
+        var arr = JSON.parse(localStorage.getItem(STORE) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveContacts(list) {
+      try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function parseVcard(text) {
+      var out = [];
+      var blocks = String(text || "").split(/BEGIN:VCARD/i);
+      blocks.forEach(function (blk) {
+        var fn = (blk.match(/^FN[^:]*:(.+)$/im) || [])[1];
+        var tel = (blk.match(/^TEL[^:]*:(.+)$/im) || [])[1];
+        var e164 = normPhone(tel || "");
+        if (e164) {
+          out.push({ name: (fn || e164).trim(), phone: e164 });
+        }
+      });
+      return out;
+    }
+
+    function boot() {
+      var host = document.getElementById("c7PulseSearchBar") || document.querySelector("header");
+      if (!host || !host.parentNode || document.getElementById("c7PulseContactsCard")) return;
+
+      var card = document.createElement("section");
+      card.id = "c7PulseContactsCard";
+      card.setAttribute("aria-label", "Linked mobile contacts (ITU-T E.164)");
+
+      var acts = document.createElement("div");
+      acts.className = "c7-ct-actions";
+
+      var pickBtn = document.createElement("button");
+      pickBtn.type = "button";
+      pickBtn.id = "c7CtPickBtn";
+      pickBtn.textContent = "\u25ce Pick Contacts";
+      pickBtn.setAttribute("aria-label", "Pick contacts from device address book");
+
+      var vcfBtn = document.createElement("button");
+      vcfBtn.type = "button";
+      vcfBtn.id = "c7CtVcfBtn";
+      vcfBtn.textContent = "\u2295 Import .vcf";
+      vcfBtn.setAttribute("aria-label", "Import vCard (.vcf) contact file");
+
+      acts.appendChild(pickBtn);
+      acts.appendChild(vcfBtn);
+
+      var manual = document.createElement("div");
+      manual.className = "c7-ct-manual";
+      var nameIn = document.createElement("input");
+      nameIn.type = "text";
+      nameIn.id = "c7CtNameIn";
+      nameIn.placeholder = "Contact name";
+      nameIn.setAttribute("aria-label", "Contact display name");
+
+      var telIn = document.createElement("input");
+      telIn.type = "tel";
+      telIn.id = "c7CtTelIn";
+      telIn.placeholder = "+233240000000";
+      telIn.setAttribute("aria-label", "Mobile phone number (E.164)");
+
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.id = "c7CtAddBtn";
+      addBtn.textContent = "+";
+      addBtn.setAttribute("aria-label", "Save mobile contact");
+
+      manual.appendChild(nameIn);
+      manual.appendChild(telIn);
+      manual.appendChild(addBtn);
+
+      var listEl = document.createElement("div");
+      listEl.id = "c7CtList";
+
+      function mergeAndRender(incoming) {
+        var map = Object.create(null);
+        loadContacts().concat(incoming || []).forEach(function (c) {
+          if (c && c.phone) map[c.phone] = { name: c.name || c.phone, phone: c.phone };
+        });
+        var merged = Object.keys(map).sort().map(function (k) { return map[k]; });
+        saveContacts(merged);
+        render(merged);
+      }
+
+      function openDirectRoom(contact) {
+        var roomId = "dm-" + contact.phone.replace(/\D/g, "");
+        var u = new URL(location.href);
+        u.searchParams.set("room", roomId);
+        history.replaceState(null, "", u.toString());
+        var handle = document.getElementById("handleInput");
+        if (handle) handle.value = contact.phone;
+        var out = document.getElementById("c7PulseHubOut");
+        if (out) out.textContent = "Direct chat linked: " + contact.name + " (" + contact.phone + ") • room " + roomId;
+      }
+
+      function render(items) {
+        var q = ((document.getElementById("c7PulseSearchBar") || {}).value || "").trim().toLowerCase();
+        var filtered = (items || loadContacts()).filter(function (c) {
+          return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.phone.indexOf(q) !== -1;
+        });
+        listEl.innerHTML = "";
+        filtered.slice(0, 12).forEach(function (c) {
+          var row = document.createElement("button");
+          row.type = "button";
+          row.className = "c7-ct-row";
+          row.setAttribute("aria-label", "Open direct Pulse room with " + c.name + " " + c.phone);
+          var left = document.createElement("strong");
+          left.textContent = c.name;
+          var right = document.createElement("small");
+          right.textContent = c.phone;
+          row.appendChild(left);
+          row.appendChild(right);
+          row.addEventListener("click", function () { openDirectRoom(c); });
+          listEl.appendChild(row);
+        });
+      }
+
+      pickBtn.addEventListener("click", async function () {
+        if (navigator.contacts && typeof navigator.contacts.select === "function") {
+          try {
+            var picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+            var mapped = [];
+            (picked || []).forEach(function (entry) {
+              var nm = (entry.name && entry.name[0]) || "";
+              (entry.tel || []).forEach(function (rawTel) {
+                var e164 = normPhone(rawTel);
+                if (e164) mapped.push({ name: nm || e164, phone: e164 });
+              });
+            });
+            mergeAndRender(mapped);
+            return;
+          } catch (_) {}
+        }
+        var out = document.getElementById("c7PulseHubOut");
+        if (out) out.textContent = "Device Contact Picker unavailable in this browser — use Import .vcf or enter an E.164 number.";
+      });
+
+      vcfBtn.addEventListener("click", function () {
+        var mi = document.getElementById("mediaInput");
+        if (!mi) return;
+        mi.removeAttribute("capture");
+        mi.onchange = function () {
+          var f = mi.files && mi.files[0];
+          if (!f) return;
+          f.text().then(function (txt) { mergeAndRender(parseVcard(txt)); }).catch(function () {});
+        };
+        mi.click();
+      });
+
+      addBtn.addEventListener("click", function () {
+        var e164 = normPhone(telIn.value);
+        if (!e164) return;
+        mergeAndRender([{ name: nameIn.value.trim() || e164, phone: e164 }]);
+        nameIn.value = "";
+        telIn.value = "";
+      });
+
+      var sb = document.getElementById("c7PulseSearchBar");
+      if (sb) sb.addEventListener("input", function () { render(); });
+
+      card.appendChild(acts);
+      card.appendChild(manual);
+      card.appendChild(listEl);
+      host.parentNode.insertBefore(card, host.nextSibling);
+      render();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 460); });
+    } else {
+      setTimeout(boot, 460);
     }
   })();
 </script>
