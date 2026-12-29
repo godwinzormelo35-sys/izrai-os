@@ -240,7 +240,217 @@
   }
   /* c7LangCatalog:end */
 
+
+  /* c7GlobalHint:start */
+  var CONTROL_HELP = Object.freeze({
+    btnOpenInbox: "InMail — open direct messages and drafts",
+    btnQuickPost: "New post — start a post or attach files",
+    feedForYou: "For you — view recommended posts",
+    feedNetwork: "Network feed — view posts from your connections",
+    btnAttachAll: "Attach files — pick any file type without opening camera",
+    btnPost: "Publish post — post text and files to the feed",
+    btnDetectBd: "Hiring intent — scan post text for hiring signals",
+    btnCloseDrawer: "Close — dismiss open drawer",
+    btnCloseShare: "Close — dismiss share dialog",
+    btnCloseInboxMenu: "Close — dismiss inbox menu",
+    btnInboxMenu: "Options — open inbox actions",
+    btnClearNotif: "Clear alerts — remove current notifications",
+    btnShareNative: "Share via — send using device share sheet",
+    btnCopyPost: "Copy link — copy post reference to clipboard",
+    btnShareInmail: "Send via InMail — forward post in a direct message",
+    btnSendMail: "Send message — deliver InMail with TTL timer",
+    btnSaveDraft: "Save draft — keep message offline on this device",
+    btnTranslate: "Translate — translate text into selected ISO language",
+    btnAddSkill: "Add skill — save skill to your profile",
+    btnSignDossier: "Sign SHA-256 — seal record with SHA-256 digest",
+    btnSettings: "Settings — configure screen preferences",
+    btnMatchRole: "Match role — compare candidate skills and pay range",
+    btnBoost: "14-day featured — mark listing as featured for 14 days",
+    btnUpsertCand: "Save to pipeline — add or update candidate stage",
+    btnSavedPosts: "Saved posts — open bookmarked items",
+    btnPortalHome: "Launcher — return to main app screen",
+    tabFollowing: "Following — show clips from followed creators",
+    tabForYou: "Feed — show main clip stream",
+    btnBack: "Launcher — return to main app screen",
+    btnPrev: "Previous clip — step back one item",
+    btnNext: "Next clip — advance one item",
+    btnVote: "Vote — upvote current clip",
+    btnSave: "Save clip — bookmark clip offline",
+    btnRate: "Playback speed — cycle playback rate",
+    btnLoad: "Choose file — load local video, audio, or image",
+    btnPlaylist: "Add to playlist — append clip to active playlist",
+    btnRemix: "Create remix — build duet or remix metadata record",
+    btnPin: "Pin card (15 s) — pin caption banner for 15 seconds",
+    btnLive: "Live event — schedule ISO 8601 UTC live session",
+    btnAuction: "Auction — create group deal or auction entry",
+    btnDraft: "Save draft — store clip draft offline",
+    langTarget: "Language — switch ISO 639 language and LTR/RTL direction",
+    searchBox: "Search — filter items on this screen",
+    postInput: "Post text — write message or caption",
+    inmailInput: "InMail message — write private message",
+    captionBox: "Caption — edit clip caption or voice-comment text",
+    stChatIn: "Stage comment — post audience comment to active arena"
+  });
+
+  var SYMBOL_HELP = Object.freeze({
+    "\ud83d\udcec": "InMail — open direct messages",
+    "\uff0b": "New — create item",
+    "\u2728": "For you — main feed view",
+    "\ud83d\udc65": "Network — connections and following",
+    "\ud83d\udce4": "Publish — submit post to feed",
+    "\ud83d\udd0e": "Inspect — check text or intent",
+    "\ud83d\udd0d": "Search — filter items",
+    "\u2715": "Close — dismiss current panel",
+    "\u22ef": "Options — open more actions",
+    "\ud83d\uddd1": "Clear — remove alerts",
+    "\u2197": "Share — share item externally",
+    "\ud83d\udccb": "Copy — copy text or link",
+    "\u2709": "Message — send via InMail",
+    "\u27a4": "Send — submit message or comment",
+    "\ud83d\udcdd": "Save draft — store draft offline",
+    "\u21c4": "Translate — convert text to selected language",
+    "\u2795": "Add — add new entry",
+    "#": "SHA-256 — compute or sign digest",
+    "\u2699": "Settings — open preferences",
+    "\u2696": "Evaluate — match role or cast judge vote",
+    "\ud83d\ude80": "Boost — feature item for 14 days",
+    "\ud83d\udccc": "Pin — save to pipeline or pin card",
+    "\ud83d\udd16": "Bookmark — save or view saved items",
+    "\ud83d\udcce": "Attach — select any file type (*/*)",
+    "\ud83d\udcc2": "Open file — load local media file",
+    "\ud83d\uddc2": "Playlist — add item to playlist",
+    "\ud83d\udd01": "Remix — create remix from current clip",
+    "\ud83d\udce1": "Live event — create scheduled event",
+    "\ud83c\udff7": "Auction — open auction or deal action",
+    "\ud83c\udfe0": "Home — main feed tab",
+    "\ud83d\udcbc": "Jobs — roles and pipeline tab",
+    "\ud83c\udf10": "Network — connections tab",
+    "\ud83d\udd14": "Alerts — notifications tab",
+    "\u2630": "More — extra tools and hubs",
+    "\u2302": "Launcher — return to main launcher",
+    "\ud83d\udc4f": "Applause — send reaction to stage",
+    "\ud83c\udfa7": "Audio-only — toggle data-saver mode (<15 KB/s)",
+    "\ud83d\uddbc": "Scenery — switch carousel or collage layout",
+    "CC": "Captions — toggle live captions"
+  });
+
+  function baseDescribeControl(el) {
+    if (!el) return "";
+    if (el.id && CONTROL_HELP[el.id]) return CONTROL_HELP[el.id];
+    var aria = (el.getAttribute("aria-label") || el.getAttribute("title") || "").trim();
+    var raw = (el.textContent || el.value || el.getAttribute("placeholder") || "").trim();
+    var symKey = raw.replace(/\s+\d+$/, "");
+    if (SYMBOL_HELP[symKey]) {
+      return aria && aria.toLowerCase() !== symKey.toLowerCase()
+        ? aria + " — " + SYMBOL_HELP[symKey].split(" — ").slice(-1)[0]
+        : SYMBOL_HELP[symKey];
+    }
+    if (aria && raw && aria.toLowerCase() !== raw.toLowerCase()) {
+      return aria + " — runs " + raw;
+    }
+    if (aria) return aria + " — activates " + aria.toLowerCase();
+    if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
+      return (el.placeholder || "Input field") + " — type or pick value";
+    }
+    if (el.tagName === "SELECT") {
+      return "Selector — choose an option";
+    }
+    return raw ? raw + " — runs this control" : "";
+  }
+
+  function describeControl(el) {
+    if (!el) return "";
+    var base = baseDescribeControl(el);
+    var lang = (document.documentElement.lang || "en").split("-")[0].toLowerCase();
+    var zai = window.ZAI_PRO || (typeof modules === "object" && modules.zai) || null;
+    try {
+      if (zai && typeof zai.explainControl === "function") {
+        var custom = zai.explainControl({
+          id: el.id || "",
+          tag: (el.tagName || "").toLowerCase(),
+          label: (el.getAttribute("aria-label") || el.getAttribute("title") || "").trim(),
+          text: (el.textContent || el.value || el.getAttribute("placeholder") || "").trim(),
+          screen: typeof screenId === "function" ? screenId() : "",
+          lang: lang,
+          fallback: base
+        });
+        if (typeof custom === "string" && custom.trim()) return custom.trim();
+      }
+      if (lang !== "en" && zai && typeof zai.translate === "function" && base) {
+        var tr = zai.translate(base, lang);
+        if (typeof tr === "string" && tr.trim()) return tr.trim();
+      }
+      if (lang !== "en" && window.CORE7_I18N && typeof window.CORE7_I18N.t === "function" && base) {
+        var i18nHit = window.CORE7_I18N.t(base, lang);
+        if (typeof i18nHit === "string" && i18nHit.trim()) return i18nHit.trim();
+      }
+    } catch (_) {}
+    return base;
+  }
+
+  function attachZaiHintController() {
+    var zai = window.ZAI_PRO || null;
+    if (!zai || typeof zai !== "object") return;
+    try {
+      if (typeof zai.explainControl !== "function" && !Object.isFrozen(zai)) {
+        zai.explainControl = function (info) {
+          return info && info.fallback ? info.fallback : "";
+        };
+      }
+    } catch (_) {}
+  }
+
+  function bindGlobalHints() {
+    if (!document.getElementById("c7GlobalHintCss")) {
+      var st = document.createElement("style");
+      st.id = "c7GlobalHintCss";
+      st.textContent =
+        "#c7GlobalHintPill{position:fixed;inset-inline:12px;inset-block-end:74px;margin-inline:auto;width:fit-content;max-width:min(92vw,440px);z-index:9999;background:#020617;color:#f8fafc;border:1px solid #38bdf8;border-radius:12px;padding:8px 14px;font:700 13px/1.3 system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(2,6,23,.5);opacity:0;pointer-events:none;transition:opacity .12s ease}" +
+        "#c7GlobalHintPill.show{opacity:1}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var pill = document.getElementById("c7GlobalHintPill");
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "c7GlobalHintPill";
+      pill.setAttribute("role", "status");
+      pill.setAttribute("aria-live", "polite");
+      (document.body || document.documentElement).appendChild(pill);
+    }
+    var timer = null;
+    function showFromEvent(ev) {
+      var node = ev.target && ev.target.closest
+        ? ev.target.closest("button, [role='button'], a, input, textarea, select, [data-hub], [data-tab]")
+        : null;
+      if (!node) return;
+      var msg = describeControl(node);
+      if (!msg) return;
+      pill.textContent = msg;
+      pill.classList.add("show");
+      clearTimeout(timer);
+      timer = setTimeout(function () { pill.classList.remove("show"); }, 2400);
+    }
+    ["pointerdown", "pointerover", "focusin", "click"].forEach(function (evt) {
+      document.addEventListener(evt, showFromEvent, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      attachZaiHintController();
+      bindGlobalHints();
+      setTimeout(attachZaiHintController, 250);
+    });
+  } else {
+    attachZaiHintController();
+    bindGlobalHints();
+    setTimeout(attachZaiHintController, 250);
+  }
+  /* c7GlobalHint:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    describeControl: describeControl,
+    bindGlobalHints: bindGlobalHints,
     LANG_CATALOG: LANG_CATALOG,
     rebuildLanguageSelect: rebuildLanguageSelect,
     rebuildAllLanguageSelects: rebuildAllLanguageSelects,
