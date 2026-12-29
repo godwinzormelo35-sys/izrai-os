@@ -1,45 +1,279 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Z_M Studio</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZormeLo Universal Steodio</title>
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+  <script src="../studio_only.js" defer></script>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
-      padding: 8px;
-      background: #040810;
-      color: #edf3ff;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
+      padding: 0;
+      min-height: 100%;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums lining-nums;
+      overflow-x: clip;
     }
-    canvas, svg { max-width: 100%; display: block; }
-    button, a, input, select, textarea { min-height: 44px; }
+    .shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+    }
+    header, .card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .meta {
+      margin: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      overflow-wrap: anywhere;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 10px;
+    }
+    button, select, input, textarea {
+      font: inherit;
+      font-size: 13px;
+      min-height: 44px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid #64748b;
+    }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.light {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #0f172a;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: #020617;
+      color: #f8fafc;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+    pre {
+      margin: 0;
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
-  <div id="mount"></div>
-        <script src="../core7_legacy_engines.js"></script>
-  <script src="../u10_helpers.js"></script>
-  <script src="../core7_universal_bus.js"></script>
-  <script src="../cache_engine_7.js"></script>
-  <script src="../studio_engine.js"></script>
+  <main class="shell">
+    <header>
+      <div class="row">
+        <h1>ZormeLo Universal Steodio</h1>
+        <button type="button" id="btnBack" class="light">Home</button>
+      </div>
+      <p class="meta" id="studioMeta">0 clips &#x2022; 0 markers</p>
+    </header>
+
+    <section class="card" aria-label="Monitor and media picker">
+      <video id="monitor" controls playsinline></video>
+      <input type="file" id="mediaInput" accept="video/*,audio/*,image/*,.vtt">
+      <div class="grid-2">
+        <input type="text" id="projectTitle" placeholder="Project title">
+        <select id="laneSelect" aria-label="Track lane">
+          <option value="video">video</option>
+          <option value="audio">audio</option>
+          <option value="caption">caption</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <input type="number" id="startBox" placeholder="Start (s)" value="0" min="0" step="0.1">
+        <input type="number" id="endBox" placeholder="End (s)" value="10" min="0" step="0.1">
+      </div>
+      <textarea id="clipText" placeholder="Clip label, caption line, or prompt for Zai"></textarea>
+      <div class="grid-2">
+        <button type="button" id="btnAddClip" class="light">Add Clip</button>
+        <button type="button" id="btnSplit">Split Last</button>
+        <button type="button" id="btnMarker">Add Marker</button>
+        <button type="button" id="btnVtt">Export WebVTT</button>
+        <button type="button" id="btnSave">Save Offline</button>
+        <button type="button" id="btnManifest">Sign SHA-256</button>
+      </div>
+      <div class="grid-2">
+        <select id="langTarget" aria-label="Target language"></select>
+        <button type="button" id="btnAskZai">Ask Zai</button>
+      </div>
+      <pre id="out"></pre>
+    </section>
+  </main>
+
   <script>
     (function () {
-      var host = document.getElementById("mount");
-      window.goHome = function () {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "ZML_HOME" }, "*");
-        }
-      };
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") window.goHome();
+      var activeBlob = null;
+      var monitor = document.getElementById("monitor");
+      var mediaInput = document.getElementById("mediaInput");
+      var projectTitle = document.getElementById("projectTitle");
+      var laneSelect = document.getElementById("laneSelect");
+      var startBox = document.getElementById("startBox");
+      var endBox = document.getElementById("endBox");
+      var clipText = document.getElementById("clipText");
+      var langTarget = document.getElementById("langTarget");
+      var studioMeta = document.getElementById("studioMeta");
+      var out = document.getElementById("out");
+
+      mediaInput.removeAttribute("capture");
+
+      function fillLangs() {
+        var items = window.CORE7_I18N && typeof window.CORE7_I18N.listLanguages === "function"
+          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+          : [
+              ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
+              ["dag", "Dagbani"], ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"],
+              ["es", "Spanish"], ["pt", "Portuguese"], ["de", "German"], ["zh", "Chinese"]
+            ];
+        langTarget.textContent = "";
+        items.forEach(function (pair) {
+          var opt = document.createElement("option");
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          langTarget.appendChild(opt);
+        });
+      }
+      fillLangs();
+      setTimeout(fillLangs, 250);
+
+      function updateMeta() {
+        if (!window.STUDIO_PRO) return;
+        studioMeta.textContent =
+          window.STUDIO_PRO.listTracks().length + " clip(s) \u2022 " +
+          window.STUDIO_PRO.listMarkers().length + " marker(s)";
+      }
+
+      document.getElementById("btnBack").addEventListener("click", function () {
+        window.location.href = "../index.html";
       });
-      ["renderStudioConsole", "openStudioOnly", "openZmStudio", "renderStudio", "initStudio"].forEach(function (fn) {
-        if (typeof window[fn] === "function") {
-          try { window[fn](host); } catch (e) { console.error(fn, e); }
+
+      mediaInput.addEventListener("change", function () {
+        var f = mediaInput.files && mediaInput.files[0];
+        if (!f) return;
+        if (activeBlob) URL.revokeObjectURL(activeBlob);
+        activeBlob = URL.createObjectURL(f);
+        monitor.src = activeBlob;
+        clipText.value = f.name;
+        if (window.STUDIO_PRO) {
+          var added = window.STUDIO_PRO.addClip({
+            lane: laneSelect.value,
+            name: f.name,
+            startS: Number(startBox.value),
+            endS: Number(endBox.value),
+            sizeB: f.size
+          });
+          updateMeta();
+          out.textContent = JSON.stringify(added, null, 2);
         }
+      });
+
+      document.getElementById("btnAddClip").addEventListener("click", function () {
+        if (!window.STUDIO_PRO) return;
+        var added = window.STUDIO_PRO.addClip({
+          lane: laneSelect.value,
+          name: clipText.value.trim() || "Clip",
+          startS: Number(startBox.value),
+          endS: Number(endBox.value)
+        });
+        updateMeta();
+        out.textContent = JSON.stringify(added, null, 2);
+      });
+
+      document.getElementById("btnSplit").addEventListener("click", function () {
+        if (!window.STUDIO_PRO) return;
+        var list = window.STUDIO_PRO.listTracks();
+        if (!list.length) return;
+        var last = list[list.length - 1];
+        var mid = (last.startS + last.endS) / 2;
+        var res = window.STUDIO_PRO.splitClip(last.id, mid);
+        updateMeta();
+        out.textContent = JSON.stringify(res, null, 2);
+      });
+
+      document.getElementById("btnMarker").addEventListener("click", function () {
+        if (!window.STUDIO_PRO) return;
+        var m = window.STUDIO_PRO.addMarker(Number(monitor.currentTime || startBox.value), clipText.value || "Marker");
+        updateMeta();
+        out.textContent = JSON.stringify(m, null, 2);
+      });
+
+      document.getElementById("btnVtt").addEventListener("click", function () {
+        if (window.STUDIO_PRO) out.textContent = window.STUDIO_PRO.exportVtt();
+      });
+
+      document.getElementById("btnSave").addEventListener("click", function () {
+        if (!window.STUDIO_PRO) return;
+        window.STUDIO_PRO.saveProjectOffline(projectTitle.value).then(function (r) {
+          out.textContent = JSON.stringify(r, null, 2);
+        });
+      });
+
+      document.getElementById("btnManifest").addEventListener("click", function () {
+        if (!window.STUDIO_PRO) return;
+        window.STUDIO_PRO.buildProjectManifest(projectTitle.value).then(function (m) {
+          out.textContent = JSON.stringify(m, null, 2);
+        });
+      });
+
+      document.getElementById("btnAskZai").addEventListener("click", function () {
+        if (!window.ZAI_PRO) return;
+        window.ZAI_PRO.ask(clipText.value, {
+          sourceLang: "en",
+          targetLang: langTarget.value || "en"
+        }).then(function (r) {
+          clipText.dir = r.dir || "ltr";
+          out.textContent = JSON.stringify(r, null, 2);
+        });
       });
     })();
   </script>
