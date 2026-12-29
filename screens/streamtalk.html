@@ -203,6 +203,62 @@
     gap: 8px;
   }
 </style>
+<style id="c7StStageDeckCss">
+  #c7StStageDeck {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .c7-arena-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .c7-arena-strip button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .c7-stage-actions {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .c7-stage-actions button {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+    padding: 0;
+  }
+  .c7-stage-chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 8px;
+    align-items: center;
+  }
+  .c7-stage-chat input {
+    min-height: 48px;
+    font-size: 15px;
+    padding: 8px 12px;
+  }
+  #c7StageOut {
+    margin: 0;
+    font-size: 12px;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -504,6 +560,120 @@
     if (caption) {
       selects.parentNode.insertBefore(caption, selects.nextSibling);
     }
+  })();
+</script>
+<script id="c7StStageDeckJs">
+  (function () {
+    var ARENAS = [
+      "DANCING COMPETITION",
+      "MUSIC FORUM",
+      "COMEDY FORUM",
+      "POETRY & STORY",
+      "INTERSCHOOL STAGE"
+    ];
+    var anchor = document.getElementById("captionBox") || document.getElementById("stage");
+    if (!anchor || !anchor.parentNode) return;
+
+    var deck = document.createElement("section");
+    deck.id = "c7StStageDeck";
+    deck.setAttribute("aria-label", "Live entertainment stages and scenery");
+
+    var arenaRow = document.createElement("div");
+    arenaRow.className = "c7-arena-strip";
+    ARENAS.forEach(function (name) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = name;
+      b.setAttribute("aria-label", name);
+      b.addEventListener("click", function () {
+        if (window.izraiStreamTalkCore4 && typeof window.izraiStreamTalkCore4.setArena === "function") {
+          window.izraiStreamTalkCore4.setArena(name);
+        }
+        var cap = document.getElementById("clipCaption");
+        var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+          ? window.CORE7_ENGINE.isoTimestamp()
+          : new Date().toISOString();
+        if (cap) cap.textContent = "[" + name + "] " + stamp;
+      });
+      arenaRow.appendChild(b);
+    });
+
+    var layoutMode = "carousel";
+    var actRow = document.createElement("div");
+    actRow.className = "c7-stage-actions";
+    var out = document.createElement("pre");
+    out.id = "c7StageOut";
+
+    var ACTIONS = [
+      ["\ud83d\udc4f", "Send applause", function () {
+        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.sendApplause) {
+          window.izraiStreamTalkCore4.sendApplause();
+        }
+        out.textContent = "Applause sent";
+      }],
+      ["\u2696", "Cast judge vote", function () {
+        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.castJudgeVote) {
+          window.izraiStreamTalkCore4.castJudgeVote();
+        }
+        out.textContent = "Judge vote recorded";
+      }],
+      ["\ud83c\udfa7", "Audio-only data-saver (<15 KB/s)", function () {
+        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleAudioOnly) {
+          window.izraiStreamTalkCore4.toggleAudioOnly();
+        }
+      }],
+      ["CC", "Toggle captions", function () {
+        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleCC) {
+          window.izraiStreamTalkCore4.toggleCC();
+        }
+      }],
+      ["\ud83d\uddbc", "Toggle carousel / collage scenery", function () {
+        layoutMode = layoutMode === "carousel" ? "collage" : "carousel";
+        if (window.STREAMTALK_PRO && window.STREAMTALK_PRO.createCarouselCollage) {
+          var res = window.STREAMTALK_PRO.createCarouselCollage(["clip-1", "clip-2"], layoutMode);
+          out.textContent = JSON.stringify(res);
+        }
+      }]
+    ];
+
+    ACTIONS.forEach(function (spec) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = spec[0];
+      b.setAttribute("aria-label", spec[1]);
+      b.setAttribute("title", spec[1]);
+      if (spec[0] === "CC") b.style.fontSize = "14px";
+      b.addEventListener("click", spec[2]);
+      actRow.appendChild(b);
+    });
+
+    var chatRow = document.createElement("div");
+    chatRow.className = "c7-stage-chat";
+    var chatIn = document.createElement("input");
+    chatIn.type = "text";
+    chatIn.id = "stChatIn";
+    chatIn.placeholder = "Audience stage comment";
+    var chatSend = document.createElement("button");
+    chatSend.type = "button";
+    chatSend.textContent = "\u27a4";
+    chatSend.setAttribute("aria-label", "Send stage comment");
+    chatSend.addEventListener("click", function () {
+      var msg = chatIn.value.trim();
+      if (!msg) return;
+      if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.postStageChat) {
+        window.izraiStreamTalkCore4.postStageChat();
+      }
+      out.textContent = msg;
+      chatIn.value = "";
+    });
+    chatRow.appendChild(chatIn);
+    chatRow.appendChild(chatSend);
+
+    deck.appendChild(arenaRow);
+    deck.appendChild(actRow);
+    deck.appendChild(chatRow);
+    deck.appendChild(out);
+    anchor.parentNode.insertBefore(deck, anchor.nextSibling);
   })();
 </script>
 </body>
