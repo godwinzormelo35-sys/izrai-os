@@ -1542,34 +1542,6 @@
 <script id="c7CardSymJs">
 (function(){var f=document.getElementById("feedList");if(!f)return;function fix(){f.querySelectorAll("button").forEach(function(b){var t=(b.textContent||"").trim();if(t==="Save"){b.textContent="\ud83d\udd16";b.setAttribute("aria-label","Save post");b.setAttribute("title","Save post")}else if(t==="Share"){b.textContent="\u2197";b.setAttribute("aria-label","Share post");b.setAttribute("title","Share post")}})}fix();new MutationObserver(fix).observe(f,{childList:true,subtree:true})})();
 </script>
-<script id="c7LangNames">
-(function () {
-  var NAMES = {
-    ak: "Akan / Twi",
-    tw: "Twi",
-    ee: "Ewe",
-    gaa: "Ga",
-    dag: "Dagbani",
-    ha: "Hausa",
-    yo: "Yoruba",
-    ig: "Igbo",
-    wo: "Wolof"
-  };
-  var sel = document.getElementById("langTarget");
-  if (!sel) return;
-  function patch() {
-    Array.prototype.forEach.call(sel.options, function (opt) {
-      var k = (opt.value || opt.textContent || "").trim().toLowerCase();
-      if (NAMES[k] && opt.textContent.trim().toLowerCase() === k) {
-        opt.textContent = NAMES[k];
-      }
-    });
-  }
-  patch();
-  setTimeout(patch, 350);
-  new MutationObserver(patch).observe(sel, { childList: true });
-})();
-</script>
 <script id="c7ScreenScope">(function(){var k="direct";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("direct.html");};}}}})();</script>
 </body>
 </html>
