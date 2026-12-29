@@ -210,6 +210,83 @@
       outline-offset: 2px;
     }
   </style>
+<style id="c7DirectFluid">
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overscroll-behavior-y: contain;
+  }
+  .shell {
+    gap: 12px;
+    padding: 10px 12px 84px;
+  }
+  .topbar, .card, .sheet {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.22);
+  }
+  .item {
+    border: 0;
+    border-radius: 14px;
+    background: rgba(2, 6, 23, 0.65);
+  }
+  button, select, input, textarea {
+    border-color: rgba(148, 163, 184, 0.28);
+    border-radius: 12px;
+    transition: transform 0.14s ease, background-color 0.16s ease, opacity 0.16s ease;
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  .pills {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pills button {
+    scroll-snap-align: start;
+  }
+  section[role="tabpanel"]:not([hidden]) {
+    animation: c7FadeUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .backdrop:not([hidden]) {
+    animation: c7FadeIn 0.16s ease;
+  }
+  .backdrop.drawer:not([hidden]) .drawer-box {
+    animation: c7SlideRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .backdrop:not(.drawer):not([hidden]) .sheet-box {
+    animation: c7SlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bottom-nav {
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .bottom-nav button {
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+  }
+  @keyframes c7FadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes c7FadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes c7SlideRight {
+    from { transform: translateX(-28px); opacity: 0.6; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes c7SlideUp {
+    from { transform: translateY(28px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -751,5 +828,28 @@
       });
     })();
   </script>
+<script id="c7DirectFluidJs">
+  (function () {
+    document.querySelectorAll(".backdrop").forEach(function (bd) {
+      bd.addEventListener("click", function (ev) {
+        if (ev.target === bd) bd.hidden = true;
+      });
+    });
+    var startX = null;
+    document.addEventListener("touchstart", function (ev) {
+      if (ev.touches && ev.touches[0]) startX = ev.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener("touchend", function (ev) {
+      if (startX === null || !ev.changedTouches || !ev.changedTouches[0]) return;
+      var dx = ev.changedTouches[0].clientX - startX;
+      var drawer = document.getElementById("drawerBackdrop");
+      if (drawer) {
+        if (startX < 28 && dx > 64) drawer.hidden = false;
+        if (!drawer.hidden && dx < -64) drawer.hidden = true;
+      }
+      startX = null;
+    }, { passive: true });
+  })();
+</script>
 </body>
 </html>
