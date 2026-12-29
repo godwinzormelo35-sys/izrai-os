@@ -792,7 +792,41 @@
   }
   /* c7RelayHop:end */
 
+
+  /* c7TransportPaths:start */
+  var TRANSPORT_PATHS = Object.freeze({
+    subsea_fiber: Object.freeze({ label: "Accra -> London subsea fiber", oneWayM: 5100e3, index: 1.468, freqHz: 193.4e12, distM: 5100e3 }),
+    leo_550: Object.freeze({ label: "LEO sat up+down (550 km)", oneWayM: 2 * 550e3, index: 1, freqHz: 1.5e9, distM: 550e3 }),
+    meo_8000: Object.freeze({ label: "MEO sat up+down (8,000 km)", oneWayM: 2 * 8000e3, index: 1, freqHz: 12e9, distM: 8000e3 }),
+    geo_35786: Object.freeze({ label: "GEO sat up+down (35,786 km)", oneWayM: 2 * 35786e3, index: 1, freqHz: 12e9, distM: 35786e3 })
+  });
+
+  function planTransportPath(kind) {
+    var spec = TRANSPORT_PATHS[kind] || TRANSPORT_PATHS.subsea_fiber;
+    var speed = CODATA_2022.c / spec.index;
+    var oneWayMs = (spec.oneWayM / speed) * 1000;
+    var rttMs = oneWayMs * 2;
+    var iceTimeoutMs = Math.max(1500, Math.round(rttMs * 12));
+    var wave = spec.index === 1 && typeof planVoiceWave === "function"
+      ? planVoiceWave({ freqHz: spec.freqHz, distM: spec.distM, wallLossDb: 0, envDbPerKm: 0 })
+      : null;
+    if (window.SAT_FEED_BRIDGE && typeof modules === "object") {
+      modules.satBridge = window.SAT_FEED_BRIDGE;
+    }
+    return Object.freeze({
+      path: kind in TRANSPORT_PATHS ? kind : "subsea_fiber",
+      label: spec.label,
+      oneWayMs: Number(oneWayMs.toFixed(2)),
+      rttMs: Number(rttMs.toFixed(2)),
+      iceTimeoutMs: iceTimeoutMs,
+      fsplDb: wave ? wave.fsplDb : 0
+    });
+  }
+  /* c7TransportPaths:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    TRANSPORT_PATHS: TRANSPORT_PATHS,
+    planTransportPath: planTransportPath,
     queueRelayPacket: queueRelayPacket,
     forwardRelayQueue: forwardRelayQueue,
     planVoiceWave: planVoiceWave,
