@@ -108,6 +108,33 @@
       outline-offset: 2px;
     }
   </style>
+<style id="c7StudioUnboundCss">
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+  main, section, article, fieldset, details,
+  [id*="studio" i], [class*="studio" i],
+  [id*="instrument" i], [class*="instrument" i],
+  [id*="rack" i], [class*="rack" i],
+  [id*="pad" i], [class*="pad" i],
+  [id*="track" i], [class*="track" i],
+  [data-c7-screen] {
+    max-height: none !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  [hidden],
+  .hidden,
+  .c7-shell-hidden {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -277,5 +304,29 @@
       });
     })();
   </script>
+<script id="c7StudioUnboundJs">
+  (function () {
+    function openAllStudio() {
+      document.querySelectorAll("[hidden]").forEach(function (el) {
+        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+          el.removeAttribute("hidden");
+        }
+      });
+      document.querySelectorAll("details").forEach(function (d) {
+        d.open = true;
+      });
+      document.querySelectorAll("section, div, fieldset, article").forEach(function (el) {
+        if (el.style && el.style.display === "none") {
+          el.style.display = "";
+        }
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(openAllStudio, 150); });
+    } else {
+      setTimeout(openAllStudio, 150);
+    }
+  })();
+</script>
 </body>
 </html>
