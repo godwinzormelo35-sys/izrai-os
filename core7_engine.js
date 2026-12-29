@@ -592,7 +592,75 @@
   }
   /* c7DualWire:end */
 
+
+  /* c7CamFreeStream:start */
+  function planCallBudget(opts) {
+    var o = opts || {};
+    var distKm = Number(o.distKm) > 0 ? Number(o.distKm) : 400;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+    var defaultBw = conn && typeof conn.downlink === "number" ? Math.max(80e3, conn.downlink * 250e3) : 500e3;
+    var bwHz = Number(o.bwHz) > 0 ? Number(o.bwHz) : defaultBw;
+    var snrDb = typeof o.snrDb === "number" ? o.snrDb : 8;
+    var tempK = Number(o.tempK) > 0 ? Number(o.tempK) : 300;
+    var rttFloorMs = (2 * distKm * 1000 / CODATA_2022.c) * 1000;
+    var noiseW = CODATA_2022.k_B * tempK * bwHz;
+    var capKbps = (bwHz * Math.log2(1 + Math.pow(10, snrDb / 10))) / 1000;
+    var videoOk = capKbps >= 350;
+    return Object.freeze({
+      mode: videoOk ? "CANVAS_VIDEO" : "AUDIO_ONLY",
+      fps: videoOk ? (capKbps >= 1000 ? 15 : 10) : 0,
+      rttFloorMs: Number(rttFloorMs.toFixed(2)),
+      noiseW: noiseW,
+      capKbps: Math.round(capKbps),
+      iceTimeoutMs: Math.max(1500, Math.round(rttFloorMs * 80))
+    });
+  }
+
+  function createCameraFreeStream(opts) {
+    var o = opts || {};
+    var budget = planCallBudget(o);
+    var cv = document.createElement("canvas");
+    cv.width = 320;
+    cv.height = 240;
+    var ctx = cv.getContext("2d");
+    var label = String(o.label || screenId());
+    var timer = null;
+
+    function drawFrame() {
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      if (o.mediaEl && (o.mediaEl.readyState >= 2 || o.mediaEl.complete)) {
+        try { ctx.drawImage(o.mediaEl, 0, 0, cv.width, cv.height); } catch (_) {}
+      }
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = 'bold 16px "Times New Roman", serif';
+      ctx.fillText(label, 14, 30);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = '12px "Times New Roman", serif';
+      ctx.fillText(typeof isoTimestamp === "function" ? isoTimestamp() : new Date().toISOString(), 14, 212);
+      ctx.fillText(budget.mode + " | " + budget.capKbps + " kbps", 14, 228);
+    }
+
+    drawFrame();
+    if (budget.fps > 0) {
+      timer = setInterval(drawFrame, Math.round(1000 / budget.fps));
+    }
+    var stream = typeof cv.captureStream === "function" ? cv.captureStream(budget.fps || 1) : null;
+    return Object.freeze({
+      budget: budget,
+      canvas: cv,
+      stream: stream,
+      stop: function () {
+        if (timer) clearInterval(timer);
+        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      }
+    });
+  }
+  /* c7CamFreeStream:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    planCallBudget: planCallBudget,
+    createCameraFreeStream: createCameraFreeStream,
     dispatchDual: dispatchDual,
     replayDualQueue: replayDualQueue,
     isoCodataSnapshot: isoCodataSnapshot,
