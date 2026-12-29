@@ -438,6 +438,38 @@
     overflow-wrap: anywhere;
   }
 </style>
+<style id="c7CompactComposerCss">
+  .topbar {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  #statusBar {
+    font-size: 11px;
+  }
+  #c7ComposerSheet {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(2, 6, 23, 0.72);
+    display: grid;
+    align-items: end;
+    padding: 10px;
+  }
+  #c7ComposerSheet[hidden] {
+    display: none !important;
+  }
+  #c7ComposerBox {
+    width: min(480px, 100%);
+    margin: 0 auto;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.5);
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1458,6 +1490,66 @@
 
     var obs = new MutationObserver(hydrateFeedMedia);
     obs.observe(feedList, { childList: true, subtree: true });
+  })();
+</script>
+<script id="c7CompactComposerJs">
+  (function () {
+    var panelHome = document.getElementById("panelHome");
+    var postInput = document.getElementById("postInput");
+    var fileInput = document.getElementById("fileInput");
+    var pickBtn = document.getElementById("btnAttachAll");
+    var btnPost = document.getElementById("btnPost");
+    var btnDetect = document.getElementById("btnDetectBd");
+    var btnQuick = document.getElementById("btnQuickPost");
+    if (!panelHome || !postInput || !btnPost || !btnQuick) return;
+
+    var sheet = document.createElement("div");
+    sheet.id = "c7ComposerSheet";
+    sheet.hidden = true;
+
+    var box = document.createElement("div");
+    box.id = "c7ComposerBox";
+
+    var head = document.createElement("div");
+    head.className = "row";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.id = "c7CloseComposer";
+    closeBtn.textContent = "\u2715";
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.setAttribute("title", "Close");
+    head.appendChild(closeBtn);
+    box.appendChild(head);
+
+    var toggleRow = document.getElementById("feedForYou") && document.getElementById("feedForYou").parentNode;
+    var actionRow = btnPost.parentNode;
+    if (toggleRow) box.appendChild(toggleRow);
+    box.appendChild(postInput);
+    if (fileInput) box.appendChild(fileInput);
+    if (pickBtn) box.appendChild(pickBtn);
+    if (actionRow) box.appendChild(actionRow);
+
+    sheet.appendChild(box);
+    document.body.appendChild(sheet);
+
+    btnQuick.addEventListener("click", function () {
+      sheet.hidden = false;
+      postInput.focus();
+    });
+    closeBtn.addEventListener("click", function () {
+      sheet.hidden = true;
+    });
+    sheet.addEventListener("click", function (ev) {
+      if (ev.target === sheet) sheet.hidden = true;
+    });
+    btnPost.addEventListener("click", function () {
+      setTimeout(function () { sheet.hidden = true; }, 0);
+    });
+    if (btnDetect) {
+      btnDetect.addEventListener("click", function () {
+        setTimeout(function () { sheet.hidden = true; }, 0);
+      });
+    }
   })();
 </script>
 </body>
