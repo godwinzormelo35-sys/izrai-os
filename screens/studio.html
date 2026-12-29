@@ -446,5 +446,113 @@
     }
   })();
 </script>
+<script id="c7TubeMatrixJs">
+  (function () {
+    var MATS = [
+      { name: "Local Bamboo", sg: 0.72, type: "triangle" },
+      { name: "Odum/Mahogany", sg: 0.85, type: "sine" },
+      { name: "Extruded Aluminium", sg: 2.70, type: "sine" },
+      { name: "Galvanized Mild Steel", sg: 7.85, type: "sawtooth" },
+      { name: "Stainless Steel 304", sg: 8.00, type: "sine" },
+      { name: "Plumbing Brass", sg: 8.50, type: "sawtooth" },
+      { name: "Type K Copper", sg: 8.96, type: "triangle" },
+      { name: "Bell Bronze & Calabash", sg: 8.80, type: "sine" }
+    ];
+
+    function mountMatrix() {
+      var host = document.getElementById("c7SynthPanel");
+      if (!host || document.getElementById("c7TubeMatrix")) return;
+
+      var wrap = document.createElement("div");
+      wrap.id = "c7TubeMatrix";
+      wrap.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #1e293b;border-radius:10px;background:#0f172a;color:#f8fafc;";
+
+      var studioSel = document.createElement("select");
+      studioSel.id = "c7StudioNum";
+      studioSel.setAttribute("aria-label", "Studio 1 to 20");
+      studioSel.style.cssText = "min-height:44px;padding:0 8px;";
+      for (var st = 1; st <= 20; st++) {
+        var optS = document.createElement("option");
+        optS.value = String(st - 1);
+        optS.textContent = "Studio " + st + " - " + MATS[(st - 1) % MATS.length].name;
+        studioSel.appendChild(optS);
+      }
+
+      var tubeSel = document.createElement("select");
+      tubeSel.id = "c7TubeNum";
+      tubeSel.setAttribute("aria-label", "Tube 1 to 50");
+      tubeSel.style.cssText = "min-height:44px;padding:0 8px;";
+      for (var tb = 1; tb <= 50; tb++) {
+        var optT = document.createElement("option");
+        optT.value = String(tb - 1);
+        optT.textContent = "Tube " + tb;
+        tubeSel.appendChild(optT);
+      }
+
+      var readout = document.createElement("div");
+      readout.id = "c7TubeReadout";
+      readout.style.cssText = "grid-column:1 / -1;font-size:12px;color:#cbd5e1;";
+
+      var playBtn = document.createElement("button");
+      playBtn.type = "button";
+      playBtn.id = "c7PlayTubeBtn";
+      playBtn.textContent = "Strike Selected Tube";
+      playBtn.style.cssText = "grid-column:1 / -1;min-height:48px;";
+
+      function calc() {
+        var si = Number(studioSel.value) || 0;
+        var ti = Number(tubeSel.value) || 0;
+        var mat = MATS[si % MATS.length];
+        var index1000 = si * 50 + ti + 1;
+        var freq = 239.75 * Math.pow(2, si / 10) * Math.pow(2, ti / 600);
+        return { si: si, ti: ti, mat: mat, index1000: index1000, freq: freq };
+      }
+
+      function update() {
+        var info = calc();
+        readout.textContent =
+          "Tube #" + info.index1000 + " / 1000 | " +
+          info.mat.name + " (sg " + info.mat.sg.toFixed(2) + ", " + info.mat.type + ") | " +
+          info.freq.toFixed(2) + " Hz";
+      }
+
+      studioSel.addEventListener("change", update);
+      tubeSel.addEventListener("change", update);
+
+      playBtn.addEventListener("click", function () {
+        var info = calc();
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = window._zmlEnsembleCtx || new Ctx();
+        window._zmlEnsembleCtx = ctx;
+        if (ctx.state === "suspended") ctx.resume();
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        var now = ctx.currentTime;
+        osc.type = info.mat.type;
+        osc.frequency.setValueAtTime(info.freq, now);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      });
+
+      wrap.appendChild(studioSel);
+      wrap.appendChild(tubeSel);
+      wrap.appendChild(readout);
+      wrap.appendChild(playBtn);
+      host.appendChild(wrap);
+      update();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountMatrix, 200); });
+    } else {
+      setTimeout(mountMatrix, 200);
+    }
+  })();
+</script>
 </body>
 </html>
