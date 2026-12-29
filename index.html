@@ -906,6 +906,35 @@ window.addEventListener('unhandledrejection', function(ev) {
 </style>
 <link rel="icon" type="image/svg+xml" href="./icon.svg?v=zmlflame1">
 <link rel="apple-touch-icon" href="./icon.svg?v=zmlflame1">
+<style id="c7IsoCodataLayout">
+  /* ISO 80000-1:2022 & IEC 80000-13:2025 layout & numeral discipline (in-place only) */
+  #c7NewBar,
+  #c7OrigAppsDrawer {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  #c7OrigAppsDrawer button[data-c7-orig] {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  #c7OrigAppsDrawer button[data-c7-orig]::after {
+    content: attr(data-iso);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-style: normal;
+    opacity: 0.78;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
@@ -9107,6 +9136,32 @@ if ("caches" in window) {
     if (typeof window.openScreen === "function") {
       window.openScreen(key);
     }
+  });
+})();
+</script>
+<script id="c7IsoCodataMeta">
+(function () {
+  var SPEC = {
+    control:       ["ISO 80000-3",     "c = 299 792 458 m s⁻¹"],
+    direct:        ["IEC 80000-13",    "e = 1.602 176 634 × 10⁻¹⁹ C"],
+    lens:          ["ISO 80000-7",     "Kcd = 683 lm W⁻¹"],
+    pulse:         ["IEC 80000-13",    "ΔνCs = 9 192 631 770 Hz"],
+    search:        ["IEC 80000-13",    "k = 1.380 649 × 10⁻²³ J K⁻¹"],
+    softwords:     ["ISO 80000-1",     "h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹"],
+    streamtalk:    ["ISO 80000-8",     "c = 299 792 458 m s⁻¹"],
+    studio:        ["ISO 80000-7",     "h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹"],
+    telenographer: ["ISO 80000-3",     "ΔνCs = 9 192 631 770 Hz"],
+    tube:          ["ISO 80000-7",     "Kcd = 683 lm W⁻¹"],
+    tvradio:       ["IEC 80000-13",    "ΔνCs = 9 192 631 770 Hz"],
+    world:         ["ISO 80000-1",     "k = 1.380 649 × 10⁻²³ J K⁻¹"],
+    zums:          ["ISO 80000-9",     "NA = 6.022 140 76 × 10²³ mol⁻¹"]
+  };
+  document.querySelectorAll("#c7OrigAppsDrawer button[data-c7-orig]").forEach(function (btn) {
+    var row = SPEC[btn.getAttribute("data-c7-orig")];
+    if (!row) return;
+    btn.setAttribute("data-iso", row[0]);
+    btn.setAttribute("data-codata", row[1]);
+    btn.setAttribute("title", row[0] + " • " + row[1]);
   });
 })();
 </script>
