@@ -144,6 +144,132 @@
     outline-offset: 2px;
   }
 </style>
+<style id="c7WorldFbLayoutCss">
+  body {
+    padding-block-end: 74px !important;
+  }
+  header {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  #c7WorldDrawerBtn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 12px;
+  }
+  #c7WorldDrawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: min(290px, 84vw);
+    z-index: 960;
+    background: #0f172a;
+    color: #f8fafc;
+    border-inline-end: 1px solid #334155;
+    padding: 12px;
+    display: none;
+    align-content: start;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  #c7WorldDrawer.open {
+    display: grid;
+  }
+  #c7WorldDrawer h3 {
+    margin: 8px 6px 2px;
+    font-size: 12px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  #c7WorldDrawer a,
+  #c7WorldDrawer button {
+    width: 100%;
+    min-height: 48px;
+    padding-inline: 12px;
+    background: #020617;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-decoration: none;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+  #c7WorldStories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 6px;
+    margin-block: 6px;
+    scroll-snap-type: x proximity;
+  }
+  .c7-story-card {
+    flex: 0 0 104px;
+    min-height: 132px;
+    padding: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    display: grid;
+    align-content: space-between;
+    text-align: start;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    scroll-snap-align: start;
+  }
+  .c7-story-card span {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+  #c7WorldBottomNav {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 900;
+    background: #020617;
+    border-block-start: 1px solid #1e293b;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 4px;
+  }
+  #c7WorldBottomNav button {
+    min-height: 54px;
+    background: transparent;
+    color: #cbd5e1;
+    border: 0;
+    border-radius: 10px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    font-size: 12px;
+    padding: 4px;
+  }
+  #c7WorldBottomNav button[aria-selected="true"] {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+  section:empty,
+  div#feed:empty,
+  div#posts:empty {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -166,7 +292,7 @@
         <input type="text" id="topicInput" placeholder="Topic (e.g. chemistry)">
       </div>
       <div class="grid-2">
-        <input type="text" id="nickInput" placeholder="Group nickname (optional)">
+        <input type="text" id="nickInput" placeholder="Group nickname">
         <div class="grid-2">
           <button type="button" id="btnMore">+ Topic</button>
           <button type="button" id="btnLess">- Topic</button>
@@ -393,6 +519,148 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(wireWorld, 220); });
     } else {
       setTimeout(wireWorld, 220);
+    }
+  })();
+</script>
+<script id="c7WorldFbLayoutJs">
+  (function () {
+    var SHORTCUTS = [
+      ["Friends", "ALL"],
+      ["Marketplace (GHS)", "MARKET"],
+      ["Topic Hubs", "HUB"],
+      ["Saved & Media", "MEDIA"]
+    ];
+    var APPS = [
+      ["Pulse", "pulse.html"],
+      ["StreamTalk", "streamtalk.html"],
+      ["Lens", "lens.html"],
+      ["TV / Radio", "tvradio.html"],
+      ["Tube", "tube.html"],
+      ["Softwords", "softwords.html"]
+    ];
+    var NAV = [
+      ["ALL", "\u2302", "Feed"],
+      ["HUB", "\u25ce", "Hubs"],
+      ["MARKET", "\u25c7", "Market"],
+      ["MEDIA", "\u25a3", "Media"]
+    ];
+
+    function setFilter(tab) {
+      if (typeof window.worldSetFilter === "function") {
+        try { window.worldSetFilter(tab); } catch (_) {}
+      }
+      var nav = document.getElementById("c7WorldBottomNav");
+      if (nav) {
+        Array.prototype.forEach.call(nav.children, function (b) {
+          b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false");
+        });
+      }
+    }
+
+    function boot() {
+      var header = document.querySelector("header");
+      if (!header || document.getElementById("c7WorldDrawerBtn")) return;
+
+      var drawerBtn = document.createElement("button");
+      drawerBtn.type = "button";
+      drawerBtn.id = "c7WorldDrawerBtn";
+      drawerBtn.textContent = "\u2261";
+      drawerBtn.setAttribute("aria-label", "Open ZormeloWorld menu and linked screens");
+      drawerBtn.setAttribute("aria-expanded", "false");
+      header.insertBefore(drawerBtn, header.firstChild);
+
+      var drawer = document.createElement("aside");
+      drawer.id = "c7WorldDrawer";
+      drawer.setAttribute("aria-label", "ZormeloWorld navigation menu");
+
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.textContent = "\u2715 Close menu";
+      closeBtn.addEventListener("click", function () {
+        drawer.classList.remove("open");
+        drawerBtn.setAttribute("aria-expanded", "false");
+      });
+      drawer.appendChild(closeBtn);
+
+      var h1 = document.createElement("h3");
+      h1.textContent = "Shortcuts";
+      drawer.appendChild(h1);
+      SHORTCUTS.forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = pair[0];
+        b.addEventListener("click", function () {
+          setFilter(pair[1]);
+          drawer.classList.remove("open");
+          drawerBtn.setAttribute("aria-expanded", "false");
+        });
+        drawer.appendChild(b);
+      });
+
+      var h2 = document.createElement("h3");
+      h2.textContent = "Linked screens";
+      drawer.appendChild(h2);
+      APPS.forEach(function (pair) {
+        var a = document.createElement("a");
+        a.href = pair[1];
+        a.textContent = pair[0];
+        drawer.appendChild(a);
+      });
+      document.body.appendChild(drawer);
+
+      drawerBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var open = drawer.classList.toggle("open");
+        drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      var stories = document.createElement("section");
+      stories.id = "c7WorldStories";
+      stories.setAttribute("aria-label", "Stories and quick updates");
+      [
+        ["+", "Create story", function () {
+          var mi = document.getElementById("mediaInput");
+          if (mi) mi.click();
+        }],
+        ["\u25ce", "Friends", function () { setFilter("ALL"); }],
+        ["\u25c7", "Market GHS", function () { setFilter("MARKET"); }],
+        ["\u2726", "Topic Hub", function () { setFilter("HUB"); }]
+      ].forEach(function (spec) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "c7-story-card";
+        var badge = document.createElement("span");
+        badge.textContent = spec[0];
+        var label = document.createElement("div");
+        label.textContent = spec[1];
+        card.appendChild(badge);
+        card.appendChild(label);
+        card.addEventListener("click", spec[2]);
+        stories.appendChild(card);
+      });
+      header.parentNode.insertBefore(stories, header.nextSibling);
+
+      var nav = document.createElement("nav");
+      nav.id = "c7WorldBottomNav";
+      nav.setAttribute("role", "tablist");
+      nav.setAttribute("aria-label", "ZormeloWorld feed filters");
+      NAV.forEach(function (spec, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.dataset.tab = spec[0];
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+        b.textContent = spec[1] + " " + spec[2];
+        b.addEventListener("click", function () { setFilter(spec[0]); });
+        nav.appendChild(b);
+      });
+      document.body.appendChild(nav);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 240); });
+    } else {
+      setTimeout(boot, 240);
     }
   })();
 </script>
