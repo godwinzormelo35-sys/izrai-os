@@ -448,6 +448,17 @@
   }
   /* c7GlobalHint:end */
 
+
+  /* c7SerifFont:start */
+  (function () {
+    if (document.getElementById('c7TimesFontCss')) return;
+    var st = document.createElement('style');
+    st.id = 'c7TimesFontCss';
+    st.textContent = 'html,body,button,input,select,textarea,pre{font-family:"Times New Roman",Times,Georgia,serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  /* c7SerifFont:end */
+
   window.CORE7_ENGINE = Object.freeze({
     describeControl: describeControl,
     bindGlobalHints: bindGlobalHints,
