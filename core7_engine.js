@@ -56,7 +56,34 @@
     };
   }
 
+
+  var RTL_LANGS = Object.freeze(["ar", "he", "fa", "ur"]);
+
+  function applyLocale(langCode, regionCode) {
+    var lang = String(langCode || "en").trim().toLowerCase();
+    var region = regionCode ? "-" + String(regionCode).trim().toUpperCase() : "";
+    var tag = lang + region;
+    document.documentElement.setAttribute("lang", tag);
+    var base = lang.split("-")[0];
+    document.documentElement.setAttribute("dir", RTL_LANGS.indexOf(base) !== -1 ? "rtl" : "ltr");
+    return tag;
+  }
+
+  function isoTimestamp(dateInput) {
+    var d = dateInput ? new Date(dateInput) : new Date();
+    return Number.isNaN(d.getTime()) ? "" : d.toISOString();
+  }
+
+  function formatCurrency(amount, currencyCode, localeTag) {
+    var num = Number(amount);
+    if (!Number.isFinite(num)) return "";
+    var cur = String(currencyCode || "GHS").trim().toUpperCase();
+    var loc = String(localeTag || document.documentElement.lang || "en-GH");
+    return new Intl.NumberFormat(loc, { style: "currency", currency: cur }).format(num);
+  }
+
   function boot() {
+    applyLocale(document.documentElement.lang || navigator.language || 'en');
     var id = screenId();
     document.documentElement.setAttribute("data-c7-screen", id);
     window.C7_SCREEN_ID = id;
@@ -75,6 +102,9 @@
     screenId: screenId,
     enforceInputs: enforceInputs,
     publish: publish,
+    applyLocale: applyLocale,
+    isoTimestamp: isoTimestamp,
+    formatCurrency: formatCurrency,
     status: status
   });
 })();
