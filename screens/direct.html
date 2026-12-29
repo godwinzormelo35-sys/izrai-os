@@ -438,43 +438,29 @@
     overflow-wrap: anywhere;
   }
 </style>
+<style id=c7FullWrite>.c7-inline-composer{grid-template-columns:repeat(3,48px)!important;justify-content:end}#postInput,#inmailInput{grid-column:1/-1!important;width:100%!important;min-height:96px!important;max-height:240px!important;height:auto!important;font-size:15px!important;line-height:1.45!important}</style>
 <style id="c7InlineBarCss">
-  #panelHome {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-  .c7-inline-composer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px 48px 48px;
-    gap: 8px;
-    align-items: center;
-  }
-  .c7-inline-composer #postInput {
-    min-height: 48px;
-    height: 48px;
-    padding: 10px 12px;
-    resize: vertical;
-  }
-  .c7-inline-composer #btnAttachAll,
-  .c7-inline-composer #btnPost,
-  .c7-inline-composer #btnDetectBd {
-    width: 48px;
-    min-width: 48px;
-    height: 48px;
-    min-height: 48px;
-    padding: 0;
-    font-size: 24px !important;
-  }
-  .c7-media-grid img {
-    max-height: 280px;
-  }
-  .c7-media-grid:has(img:nth-of-type(2)) img {
-    max-height: 180px;
-  }
-</style>
-<style id=c7FullWrite>.c7-inline-composer{grid-template-columns:repeat(3,48px)!important;justify-content:end}#postInput,#inmailInput{grid-column:1/-1!important;width:100%!important;min-height:96px!important;max-height:240px!important;height:auto!important;font-size:15px!important;line-height:1.45!important}</style><style id="c7SpanFull">
-.c7-inline-composer{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:8px!important;width:100%!important}
-.c7-inline-composer #postInput{flex:1 0 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#panelHome { padding: 10px 12px; gap: 8px; }
+.c7-inline-composer { display: block; width: 100%; }
+#postInput, #inmailInput {
+  display: block;
+  width: 100%;
+  min-width: 100%;
+  min-height: 96px;
+  max-height: 240px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.c7-inline-composer > button,
+.c7-inline-composer > div > button {
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+  padding: 0;
+}
 </style>
 </head>
 <body>
