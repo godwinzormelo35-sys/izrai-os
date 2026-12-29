@@ -29,7 +29,7 @@
       display: grid;
       gap: 10px;
     }
-    .topbar, .card {
+    .topbar, .card, .sheet {
       background: #0f172a;
       color: #f8fafc;
       border: 1px solid #334155;
@@ -38,6 +38,12 @@
       display: grid;
       gap: 8px;
     }
+    .top-line {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      gap: 6px;
+      align-items: center;
+    }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -45,27 +51,39 @@
       justify-content: space-between;
       gap: 6px;
     }
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .pills button {
+      white-space: nowrap;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
-    .banner {
-      height: 52px;
-      border-radius: 8px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #e2e8f0;
+    .avatar {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      border-radius: 999px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: #0a66c2;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
     }
     h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: #f8fafc;
     }
@@ -100,15 +118,12 @@
       color: #0f172a;
       border-color: #0f172a;
     }
-    button.accent {
+    button.accent,
+    button[aria-selected="true"],
+    button[aria-pressed="true"] {
       background: #0a66c2;
       color: #f8fafc;
-      border-color: #38bdf8;
-    }
-    button[aria-selected="true"] {
       border: 2px solid #38bdf8;
-      background: #0a66c2;
-      color: #f8fafc;
     }
     select, input, textarea {
       width: 100%;
@@ -116,7 +131,7 @@
       color: #f8fafc;
     }
     textarea {
-      min-height: 76px;
+      min-height: 74px;
       resize: vertical;
     }
     [hidden] {
@@ -128,7 +143,7 @@
       border-radius: 10px;
       padding: 10px;
       display: grid;
-      gap: 4px;
+      gap: 6px;
     }
     .item strong {
       font-size: 13px;
@@ -138,6 +153,28 @@
       font-size: 12px;
       color: #cbd5e1;
       overflow-wrap: anywhere;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.72);
+      display: grid;
+      align-items: end;
+      padding: 10px;
+    }
+    .backdrop.drawer {
+      align-items: stretch;
+      justify-items: start;
+    }
+    .drawer-box {
+      width: min(320px, 88vw);
+      height: 100%;
+      overflow-y: auto;
+    }
+    .sheet-box {
+      width: min(480px, 100%);
+      margin: 0 auto;
     }
     .bottom-nav {
       position: fixed;
@@ -177,36 +214,32 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="row">
-        <h1>Direct</h1>
-        <button type="button" id="btnHome" class="light">Home</button>
+      <div class="top-line">
+        <button type="button" id="btnDrawer" class="avatar" aria-label="Open profile drawer">D</button>
+        <input type="search" id="searchBox" placeholder="Search">
+        <button type="button" id="btnQuickPost" aria-label="New post">+</button>
+        <button type="button" id="btnOpenInbox" aria-label="Open InMail">Mail</button>
       </div>
-      <input type="search" id="searchBox" placeholder="Search people, roles, or skills">
       <p class="meta" id="statusBar">AES-GCM TTL &#x2022; GMT</p>
     </header>
 
-    <section class="card" aria-label="Member summary">
-      <div class="banner">
-        <span id="profileName">Member Profile</span>
-        <span id="skillCount">0 / 100 skills</span>
+    <section id="panelHome" class="card" role="tabpanel" aria-label="Home feed">
+      <div class="grid-2">
+        <button type="button" id="feedForYou" aria-pressed="true">For you</button>
+        <button type="button" id="feedNetwork" aria-pressed="false">Network</button>
       </div>
-      <p class="meta" id="profileHeadline">Verified dossier, role tracker, and encrypted InMail</p>
-    </section>
-
-    <section id="panelFeed" class="card" role="tabpanel" aria-label="Feed">
-      <h2>Start a post</h2>
-      <textarea id="postInput" placeholder="Share a role update, technical note, or hiring post"></textarea>
+      <textarea id="postInput" placeholder="Write a post, role note, or technical update"></textarea>
       <input type="file" id="fileInput" accept=".pdf,.json,.vcf,.txt,image/*">
       <div class="grid-2">
         <button type="button" id="btnPost" class="accent">Post</button>
-        <button type="button" id="btnDetectBd">Check Hiring Intent</button>
+        <button type="button" id="btnDetectBd">Hiring Intent</button>
       </div>
       <div id="feedList"></div>
     </section>
 
     <section id="panelJobs" class="card" role="tabpanel" aria-label="Jobs" hidden>
-      <h2>Role match &amp; disclosure</h2>
-      <input type="text" id="roleSkillsInput" placeholder="Required role skills (comma-separated)">
+      <h2>Jobs &amp; disclosure check</h2>
+      <input type="text" id="roleSkillsInput" placeholder="Required skills (comma-separated)">
       <div class="grid-2">
         <input type="number" id="payMinInput" placeholder="Min pay (GHS)" min="0">
         <input type="number" id="payMaxInput" placeholder="Max pay (GHS)" min="0">
@@ -219,9 +252,9 @@
     </section>
 
     <section id="panelNetwork" class="card" role="tabpanel" aria-label="Network and pipeline" hidden>
-      <h2>Candidate pipeline</h2>
+      <h2>Network &amp; candidate pipeline</h2>
       <div class="grid-2">
-        <input type="text" id="candInput" placeholder="Candidate ID or name">
+        <input type="text" id="candInput" placeholder="Candidate name or ID">
         <select id="stageSelect" aria-label="Pipeline stage">
           <option value="sourced">sourced</option>
           <option value="shortlist">shortlist</option>
@@ -235,47 +268,115 @@
       <pre id="networkOut"></pre>
     </section>
 
-    <section id="panelInmail" class="card" role="tabpanel" aria-label="InMail" hidden>
-      <h2>InMail &amp; TTL message</h2>
+    <section id="panelNotifications" class="card" role="tabpanel" aria-label="Notifications" hidden>
+      <div class="row">
+        <h2>Notifications</h2>
+        <button type="button" id="btnClearNotif">Clear</button>
+      </div>
+      <div id="notifList"></div>
+    </section>
+
+    <section id="panelMore" class="card" role="tabpanel" aria-label="More sections" hidden>
+      <h2>More</h2>
+      <button type="button" data-hub="Dashboard">Dashboard</button>
+      <button type="button" data-hub="Groups">Groups</button>
+      <button type="button" data-hub="Events">Events</button>
+      <button type="button" data-hub="Newsletters">Newsletters</button>
+      <button type="button" id="btnPortalHome" class="light">Launcher Home</button>
+      <pre id="moreOut"></pre>
+    </section>
+
+    <section id="panelInbox" class="card" role="tabpanel" aria-label="InMail messages" hidden>
+      <div class="row">
+        <h2>InMail</h2>
+        <button type="button" id="btnInboxMenu" aria-label="Conversation options">Options</button>
+      </div>
+      <input type="search" id="msgSearch" placeholder="Search messages">
+      <div class="pills" id="msgFilters">
+        <button type="button" data-filter="Focused" aria-pressed="true">Focused</button>
+        <button type="button" data-filter="Jobs" aria-pressed="false">Jobs</button>
+        <button type="button" data-filter="Unread" aria-pressed="false">Unread</button>
+        <button type="button" data-filter="Drafts" aria-pressed="false">Drafts</button>
+        <button type="button" data-filter="InMail" aria-pressed="false">InMail</button>
+      </div>
       <div class="grid-2">
         <input type="text" id="recipientInput" placeholder="Recipient">
         <input type="number" id="ttlInput" placeholder="TTL (s)" value="3600" min="1">
       </div>
-      <textarea id="inmailInput" placeholder="Write encrypted InMail message"></textarea>
+      <textarea id="inmailInput" placeholder="Write message or draft"></textarea>
       <div class="grid-2">
-        <button type="button" id="btnSendMail" class="accent">Send InMail</button>
+        <button type="button" id="btnSendMail" class="accent">Send</button>
+        <button type="button" id="btnSaveDraft">Save Draft</button>
         <button type="button" id="btnAskZai">Ask Zai</button>
-      </div>
-      <div class="grid-2">
-        <select id="langTarget" aria-label="Target language"></select>
         <button type="button" id="btnTranslate">Translate</button>
       </div>
-      <pre id="inmailOut"></pre>
+      <select id="langTarget" aria-label="Target language"></select>
+      <div id="threadList"></div>
     </section>
+  </main>
 
-    <section id="panelProfile" class="card" role="tabpanel" aria-label="Profile and skills" hidden>
-      <h2>Skills (up to 100) &amp; SHA-256 dossier</h2>
+  <div id="drawerBackdrop" class="backdrop drawer" hidden>
+    <aside class="sheet drawer-box" aria-label="Profile drawer">
+      <div class="row">
+        <h1 id="drawerName">Member Profile</h1>
+        <button type="button" id="btnCloseDrawer">Close</button>
+      </div>
+      <p class="meta" id="drawerMeta">Accra, Ghana</p>
+      <div class="item">
+        <strong>Dashboard</strong>
+        <span id="statViewers">Profile viewers: 0</span>
+        <span id="statImpressions">Post impressions: 0</span>
+      </div>
       <input type="text" id="nameInput" placeholder="Display name">
-      <input type="text" id="headlineInput" placeholder="Headline">
+      <input type="text" id="locationInput" placeholder="Location">
       <div class="grid-2">
         <input type="text" id="skillInput" placeholder="Add skill">
         <button type="button" id="btnAddSkill" class="accent">+ Skill</button>
       </div>
-      <div class="grid-2">
-        <button type="button" id="btnSignDossier">Sign SHA-256</button>
-        <button type="button" id="btnExportJson">Export .JSON</button>
-      </div>
-      <pre id="profileOut"></pre>
-    </section>
-  </main>
+      <span class="meta" id="skillCount">0 / 100 skills</span>
+      <button type="button" id="btnSavedPosts">Saved posts (0)</button>
+      <button type="button" id="btnSignDossier">Sign SHA-256 Dossier</button>
+      <button type="button" id="btnSettings">Settings &amp; Privacy</button>
+      <pre id="drawerOut"></pre>
+    </aside>
+  </div>
 
-  <nav class="bottom-nav" aria-label="Direct sections">
+  <div id="shareBackdrop" class="backdrop" hidden>
+    <div class="sheet sheet-box" aria-label="Share post">
+      <div class="row">
+        <h2>Share post</h2>
+        <button type="button" id="btnCloseShare">Close</button>
+      </div>
+      <div class="grid-2">
+        <button type="button" id="btnShareNative" class="accent">Share via</button>
+        <button type="button" id="btnCopyPost">Copy link</button>
+      </div>
+      <button type="button" id="btnShareInmail">Send via InMail</button>
+      <pre id="shareOut"></pre>
+    </div>
+  </div>
+
+  <div id="inboxMenuBackdrop" class="backdrop" hidden>
+    <div class="sheet sheet-box" aria-label="Conversation options">
+      <div class="row">
+        <h2>Conversation options</h2>
+        <button type="button" id="btnCloseInboxMenu">Close</button>
+      </div>
+      <button type="button" id="btnManageConv">Manage conversations</button>
+      <input type="text" id="awayInput" placeholder="Away message text">
+      <button type="button" id="btnSaveAway" class="accent">Set away message</button>
+      <button type="button" id="btnManageSettings">Manage settings</button>
+      <pre id="inboxMenuOut"></pre>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Direct navigation">
     <div class="bottom-nav-inner" role="tablist">
-      <button type="button" data-tab="panelFeed" aria-selected="true">Feed</button>
+      <button type="button" data-tab="panelHome" aria-selected="true">Home</button>
       <button type="button" data-tab="panelJobs" aria-selected="false">Jobs</button>
       <button type="button" data-tab="panelNetwork" aria-selected="false">Network</button>
-      <button type="button" data-tab="panelInmail" aria-selected="false">InMail</button>
-      <button type="button" data-tab="panelProfile" aria-selected="false">Profile</button>
+      <button type="button" data-tab="panelNotifications" aria-selected="false">Notifications</button>
+      <button type="button" data-tab="panelMore" aria-selected="false">More</button>
     </div>
   </nav>
 
@@ -283,10 +384,16 @@
     (function () {
       var skills = [];
       var posts = [];
+      var savedPosts = [];
+      var notifications = [];
+      var threads = [];
+      var feedScope = "For you";
+      var msgFilter = "Focused";
+      var awayMessage = "";
+      var activeShareText = "";
       var pipeline = null;
 
       var statusBar = document.getElementById("statusBar");
-      var feedList = document.getElementById("feedList");
       var fileInput = document.getElementById("fileInput");
       var langTarget = document.getElementById("langTarget");
 
@@ -308,67 +415,229 @@
             ];
         langTarget.textContent = "";
         items.forEach(function (pair) {
-          var opt = document.createElement("option");
-          opt.value = pair[0];
-          opt.textContent = pair[1];
-          langTarget.appendChild(opt);
+          var o = document.createElement("option");
+          o.value = pair[0];
+          o.textContent = pair[1];
+          langTarget.appendChild(o);
         });
       }
       fillLangs();
       setTimeout(fillLangs, 250);
 
-      document.querySelectorAll(".bottom-nav button[data-tab]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var targetId = btn.getAttribute("data-tab");
-          document.querySelectorAll("section[role='tabpanel']").forEach(function (sec) {
-            sec.hidden = sec.id !== targetId;
-          });
-          document.querySelectorAll(".bottom-nav button[data-tab]").forEach(function (b) {
-            b.setAttribute("aria-selected", String(b === btn));
-          });
+      function showPanel(id) {
+        document.querySelectorAll("section[role='tabpanel']").forEach(function (sec) {
+          sec.hidden = sec.id !== id;
         });
-      });
-
-      document.getElementById("btnHome").addEventListener("click", function () {
-        window.location.href = "../index.html";
-      });
-
-      function renderPosts() {
-        feedList.textContent = "";
-        posts.slice().reverse().forEach(function (p) {
-          var el = document.createElement("div");
-          el.className = "item";
-          var title = document.createElement("strong");
-          title.textContent = p.author + " \u2022 " + p.time;
-          var body = document.createElement("span");
-          body.textContent = p.text;
-          el.appendChild(title);
-          el.appendChild(body);
-          feedList.appendChild(el);
+        document.querySelectorAll(".bottom-nav button[data-tab]").forEach(function (b) {
+          b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === id));
         });
       }
 
+      document.querySelectorAll(".bottom-nav button[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          showPanel(btn.getAttribute("data-tab"));
+        });
+      });
+
+      document.getElementById("btnQuickPost").addEventListener("click", function () {
+        showPanel("panelHome");
+        document.getElementById("postInput").focus();
+      });
+      document.getElementById("btnOpenInbox").addEventListener("click", function () {
+        showPanel("panelInbox");
+        renderThreads();
+      });
+      document.getElementById("btnPortalHome").addEventListener("click", function () {
+        window.location.href = "../index.html";
+      });
+
+      function renderFeed() {
+        var list = document.getElementById("feedList");
+        var q = document.getElementById("searchBox").value.trim().toLowerCase();
+        var filtered = posts.filter(function (p) {
+          var okScope = feedScope === "For you" || p.scope === "Network";
+          var okQ = !q || p.text.toLowerCase().indexOf(q) !== -1 || p.author.toLowerCase().indexOf(q) !== -1;
+          return okScope && okQ;
+        });
+        document.getElementById("statImpressions").textContent = "Post impressions: " + posts.length;
+        list.textContent = "";
+        filtered.slice().reverse().forEach(function (p) {
+          var card = document.createElement("div");
+          card.className = "item";
+          var head = document.createElement("strong");
+          head.textContent = p.author + " \u2022 " + p.time;
+          var body = document.createElement("span");
+          body.textContent = p.text;
+          var actions = document.createElement("div");
+          actions.className = "row";
+
+          var btnSave = document.createElement("button");
+          btnSave.type = "button";
+          btnSave.textContent = "Save";
+          btnSave.addEventListener("click", function () {
+            savedPosts.push(p);
+            document.getElementById("btnSavedPosts").textContent = "Saved posts (" + savedPosts.length + ")";
+          });
+
+          var btnShare = document.createElement("button");
+          btnShare.type = "button";
+          btnShare.textContent = "Share";
+          btnShare.addEventListener("click", function () {
+            activeShareText = p.text;
+            document.getElementById("shareOut").textContent = "";
+            document.getElementById("shareBackdrop").hidden = false;
+          });
+
+          actions.appendChild(btnSave);
+          actions.appendChild(btnShare);
+          card.appendChild(head);
+          card.appendChild(body);
+          card.appendChild(actions);
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById("feedForYou").addEventListener("click", function (ev) {
+        feedScope = "For you";
+        ev.currentTarget.setAttribute("aria-pressed", "true");
+        document.getElementById("feedNetwork").setAttribute("aria-pressed", "false");
+        renderFeed();
+      });
+      document.getElementById("feedNetwork").addEventListener("click", function (ev) {
+        feedScope = "Network";
+        ev.currentTarget.setAttribute("aria-pressed", "true");
+        document.getElementById("feedForYou").setAttribute("aria-pressed", "false");
+        renderFeed();
+      });
+      document.getElementById("searchBox").addEventListener("input", renderFeed);
+
       document.getElementById("btnPost").addEventListener("click", function () {
-        var text = document.getElementById("postInput").value.trim();
+        var box = document.getElementById("postInput");
+        var text = box.value.trim();
         if (!text) return;
-        posts.push({
-          author: document.getElementById("profileName").textContent,
+        var entry = {
+          author: document.getElementById("drawerName").textContent,
+          scope: feedScope,
           time: new Date().toISOString().slice(11, 19) + " GMT",
           text: text
-        });
-        document.getElementById("postInput").value = "";
-        renderPosts();
+        };
+        posts.push(entry);
+        notifications.unshift("Published post at " + entry.time);
+        box.value = "";
+        renderFeed();
+        renderNotifications();
       });
 
       document.getElementById("btnDetectBd").addEventListener("click", function () {
         if (!window.DIRECT_PRO) return;
         var res = window.DIRECT_PRO.detectBdHiringIntent(document.getElementById("postInput").value);
-        posts.unshift({
+        posts.push({
           author: "Hiring Intent",
+          scope: feedScope,
           time: new Date().toISOString().slice(11, 19) + " GMT",
           text: JSON.stringify(res)
         });
-        renderPosts();
+        renderFeed();
+      });
+
+      function renderNotifications() {
+        var box = document.getElementById("notifList");
+        box.textContent = "";
+        notifications.forEach(function (note) {
+          var row = document.createElement("div");
+          row.className = "item";
+          var sp = document.createElement("span");
+          sp.textContent = note;
+          row.appendChild(sp);
+          box.appendChild(row);
+        });
+      }
+      document.getElementById("btnClearNotif").addEventListener("click", function () {
+        notifications.length = 0;
+        renderNotifications();
+      });
+
+      document.querySelectorAll("#panelMore button[data-hub]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.getElementById("moreOut").textContent = JSON.stringify({
+            section: btn.getAttribute("data-hub"),
+            posts: posts.length,
+            saved: savedPosts.length,
+            skills: skills.length
+          }, null, 2);
+        });
+      });
+
+      function renderThreads() {
+        var box = document.getElementById("threadList");
+        var q = document.getElementById("msgSearch").value.trim().toLowerCase();
+        var filtered = threads.filter(function (t) {
+          var okF = msgFilter === "Focused" || t.category === msgFilter || (msgFilter === "Unread" && t.unread);
+          var okQ = !q || t.to.toLowerCase().indexOf(q) !== -1 || t.text.toLowerCase().indexOf(q) !== -1;
+          return okF && okQ;
+        });
+        box.textContent = "";
+        filtered.slice().reverse().forEach(function (t) {
+          var el = document.createElement("div");
+          el.className = "item";
+          var head = document.createElement("strong");
+          head.textContent = t.to + " [" + t.category + "] \u2022 TTL " + t.ttlS + " s";
+          var body = document.createElement("span");
+          body.textContent = t.text;
+          el.appendChild(head);
+          el.appendChild(body);
+          box.appendChild(el);
+        });
+      }
+
+      document.querySelectorAll("#msgFilters button[data-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          msgFilter = btn.getAttribute("data-filter");
+          document.querySelectorAll("#msgFilters button[data-filter]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          renderThreads();
+        });
+      });
+      document.getElementById("msgSearch").addEventListener("input", renderThreads);
+
+      document.getElementById("btnSendMail").addEventListener("click", function () {
+        var to = document.getElementById("recipientInput").value.trim() || "recipient";
+        var ttl = Math.max(1, parseInt(document.getElementById("ttlInput").value, 10) || 3600);
+        var text = document.getElementById("inmailInput").value.trim();
+        if (!text) return;
+        threads.push({ to: to, ttlS: ttl, category: "InMail", unread: true, text: text });
+        document.getElementById("inmailInput").value = "";
+        renderThreads();
+      });
+
+      document.getElementById("btnSaveDraft").addEventListener("click", function () {
+        var to = document.getElementById("recipientInput").value.trim() || "draft";
+        var ttl = Math.max(1, parseInt(document.getElementById("ttlInput").value, 10) || 3600);
+        var text = document.getElementById("inmailInput").value.trim();
+        if (!text) return;
+        threads.push({ to: to, ttlS: ttl, category: "Drafts", unread: false, text: text });
+        document.getElementById("inmailInput").value = "";
+        renderThreads();
+      });
+
+      document.getElementById("btnAskZai").addEventListener("click", function () {
+        if (!window.ZAI_PRO) return;
+        var box = document.getElementById("inmailInput");
+        window.ZAI_PRO.ask(box.value, { sourceLang: "en", targetLang: langTarget.value || "en" }).then(function (r) {
+          box.dir = r.dir || "ltr";
+          threads.push({ to: "Zai", ttlS: 3600, category: "InMail", unread: true, text: r.output });
+          renderThreads();
+        });
+      });
+
+      document.getElementById("btnTranslate").addEventListener("click", function () {
+        if (!window.CORE7_I18N) return;
+        var box = document.getElementById("inmailInput");
+        window.CORE7_I18N.translateText(box.value, "en", langTarget.value || "en").then(function (r) {
+          box.dir = r.dir || "ltr";
+          box.value = r.text;
+        });
       });
 
       document.getElementById("btnMatchRole").addEventListener("click", function () {
@@ -383,12 +652,11 @@
         });
         document.getElementById("jobsOut").textContent = JSON.stringify({ match: match, disclosure: disc }, null, 2);
       });
-
       document.getElementById("btnBoost").addEventListener("click", function () {
-        if (!window.DIRECT_PRO) return;
-        document.getElementById("jobsOut").textContent = JSON.stringify(window.DIRECT_PRO.featuredBoostWindow(), null, 2);
+        if (window.DIRECT_PRO) {
+          document.getElementById("jobsOut").textContent = JSON.stringify(window.DIRECT_PRO.featuredBoostWindow(), null, 2);
+        }
       });
-
       document.getElementById("btnUpsertCand").addEventListener("click", function () {
         if (!window.DIRECT_PRO) return;
         if (!pipeline) pipeline = window.DIRECT_PRO.createRecruiterPipeline("direct-role-1");
@@ -398,70 +666,87 @@
         document.getElementById("networkOut").textContent = JSON.stringify(pipeline.list(), null, 2);
       });
 
-      document.getElementById("btnSendMail").addEventListener("click", function () {
-        var to = document.getElementById("recipientInput").value.trim() || "recipient";
-        var ttl = Math.max(1, parseInt(document.getElementById("ttlInput").value, 10) || 3600);
-        var msg = document.getElementById("inmailInput").value.trim();
-        document.getElementById("inmailOut").textContent = JSON.stringify({
-          to: to,
-          ttlS: ttl,
-          text: msg,
-          sentAt: new Date().toISOString()
-        }, null, 2);
+      document.getElementById("btnDrawer").addEventListener("click", function () {
+        document.getElementById("drawerBackdrop").hidden = false;
       });
-
-      document.getElementById("btnAskZai").addEventListener("click", function () {
-        if (!window.ZAI_PRO) return;
-        var box = document.getElementById("inmailInput");
-        window.ZAI_PRO.ask(box.value, { sourceLang: "en", targetLang: langTarget.value || "en" }).then(function (res) {
-          box.dir = res.dir || "ltr";
-          document.getElementById("inmailOut").textContent = JSON.stringify(res, null, 2);
-        });
+      document.getElementById("btnCloseDrawer").addEventListener("click", function () {
+        document.getElementById("drawerBackdrop").hidden = true;
       });
-
-      document.getElementById("btnTranslate").addEventListener("click", function () {
-        if (!window.CORE7_I18N) return;
-        var box = document.getElementById("inmailInput");
-        window.CORE7_I18N.translateText(box.value, "en", langTarget.value || "en").then(function (res) {
-          box.dir = res.dir || "ltr";
-          document.getElementById("inmailOut").textContent = JSON.stringify(res, null, 2);
-        });
+      document.getElementById("nameInput").addEventListener("input", function (ev) {
+        var val = ev.target.value.trim() || "Member Profile";
+        document.getElementById("drawerName").textContent = val;
+        document.getElementById("btnDrawer").textContent = val.charAt(0).toUpperCase();
       });
-
+      document.getElementById("locationInput").addEventListener("input", function (ev) {
+        document.getElementById("drawerMeta").textContent = ev.target.value.trim() || "Accra, Ghana";
+      });
       document.getElementById("btnAddSkill").addEventListener("click", function () {
         var s = document.getElementById("skillInput").value.trim();
         if (!s || skills.length >= 100 || skills.indexOf(s) !== -1) return;
         skills.push(s);
         document.getElementById("skillInput").value = "";
         document.getElementById("skillCount").textContent = skills.length + " / 100 skills";
-        document.getElementById("profileOut").textContent = JSON.stringify(skills, null, 2);
       });
-
-      document.getElementById("nameInput").addEventListener("input", function (ev) {
-        document.getElementById("profileName").textContent = ev.target.value.trim() || "Member Profile";
+      document.getElementById("btnSavedPosts").addEventListener("click", function () {
+        document.getElementById("drawerOut").textContent = JSON.stringify(savedPosts, null, 2);
       });
-      document.getElementById("headlineInput").addEventListener("input", function (ev) {
-        document.getElementById("profileHeadline").textContent = ev.target.value.trim() || "Verified dossier, role tracker, and encrypted InMail";
-      });
-
       document.getElementById("btnSignDossier").addEventListener("click", function () {
         if (!window.DIRECT_PRO) return;
-        var payload = {
-          name: document.getElementById("profileName").textContent,
-          headline: document.getElementById("profileHeadline").textContent,
+        window.DIRECT_PRO.signDossierSha256({
+          name: document.getElementById("drawerName").textContent,
+          location: document.getElementById("drawerMeta").textContent,
           skills: skills
-        };
-        window.DIRECT_PRO.signDossierSha256(payload).then(function (sig) {
-          document.getElementById("profileOut").textContent = JSON.stringify(sig, null, 2);
+        }).then(function (sig) {
+          document.getElementById("drawerOut").textContent = JSON.stringify(sig, null, 2);
         });
       });
+      document.getElementById("btnSettings").addEventListener("click", function () {
+        document.getElementById("drawerOut").textContent = JSON.stringify({
+          awayMessage: awayMessage || null,
+          skillsCount: skills.length,
+          savedCount: savedPosts.length
+        }, null, 2);
+      });
 
-      document.getElementById("btnExportJson").addEventListener("click", function () {
-        document.getElementById("profileOut").textContent = JSON.stringify({
-          name: document.getElementById("profileName").textContent,
-          headline: document.getElementById("profileHeadline").textContent,
-          skills: skills,
-          posts: posts
+      document.getElementById("btnCloseShare").addEventListener("click", function () {
+        document.getElementById("shareBackdrop").hidden = true;
+      });
+      document.getElementById("btnShareNative").addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ text: activeShareText }).catch(function () {});
+        } else {
+          document.getElementById("shareOut").textContent = activeShareText;
+        }
+      });
+      document.getElementById("btnCopyPost").addEventListener("click", function () {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(activeShareText).catch(function () {});
+        }
+        document.getElementById("shareOut").textContent = "Copied";
+      });
+      document.getElementById("btnShareInmail").addEventListener("click", function () {
+        document.getElementById("shareBackdrop").hidden = true;
+        showPanel("panelInbox");
+        document.getElementById("inmailInput").value = activeShareText;
+      });
+
+      document.getElementById("btnInboxMenu").addEventListener("click", function () {
+        document.getElementById("inboxMenuBackdrop").hidden = false;
+      });
+      document.getElementById("btnCloseInboxMenu").addEventListener("click", function () {
+        document.getElementById("inboxMenuBackdrop").hidden = true;
+      });
+      document.getElementById("btnManageConv").addEventListener("click", function () {
+        document.getElementById("inboxMenuOut").textContent = "Conversations: " + threads.length;
+      });
+      document.getElementById("btnSaveAway").addEventListener("click", function () {
+        awayMessage = document.getElementById("awayInput").value.trim();
+        document.getElementById("inboxMenuOut").textContent = JSON.stringify({ awayMessage: awayMessage }, null, 2);
+      });
+      document.getElementById("btnManageSettings").addEventListener("click", function () {
+        document.getElementById("inboxMenuOut").textContent = JSON.stringify({
+          defaultTtlS: Number(document.getElementById("ttlInput").value) || 3600,
+          filter: msgFilter
         }, null, 2);
       });
     })();
