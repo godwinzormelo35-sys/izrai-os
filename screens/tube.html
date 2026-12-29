@@ -110,6 +110,38 @@
     }
   </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
+<style id="c7TubeTidyCss">
+  #c7TubeTools {
+    margin-block-start: 8px;
+    border-top: 1px solid #1e293b;
+    padding-top: 4px;
+  }
+  #c7TubeTools > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: #cbd5e1;
+    list-style: none;
+  }
+  #c7TubeTools > summary::-webkit-details-marker {
+    display: none;
+  }
+  #c7TubeToolsBody {
+    display: grid;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  video {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    background: #020617;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -254,5 +286,140 @@
     })();
   </script>
 <script id="c7ScreenScope">(function(){var k="tube";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("tube.html");};}}}})();</script>
+<script id="c7TubeTidyWire">
+  (function () {
+    var STUDIO_LABELS = [
+      "Custom Feed",
+      "Add Chapter",
+      "Export WebVTT",
+      "3-Way Compare",
+      "Series S1E1",
+      "Save Draft",
+      "Translate"
+    ];
+
+    function byLabel(selector, label) {
+      var want = label.toLowerCase();
+      var list = document.querySelectorAll(selector);
+      for (var i = 0; i < list.length; i++) {
+        if ((list[i].textContent || "").trim().toLowerCase() === want) {
+          return list[i];
+        }
+      }
+      return null;
+    }
+
+    function once(el, ev, fn) {
+      if (!el || el.dataset.c7TubeWired === "1") return;
+      el.dataset.c7TubeWired = "1";
+      el.addEventListener(ev, fn);
+    }
+
+    function rowOf(el, stopAt) {
+      var cur = el;
+      while (cur && cur.parentNode && cur.parentNode !== stopAt && cur.parentNode !== document.body) {
+        if (cur.parentNode.children.length > 2) return cur;
+        cur = cur.parentNode;
+      }
+      return cur;
+    }
+
+    function setupTube() {
+      var eng = window.CORE7_ENGINE || null;
+      if (eng && eng.modules && typeof eng.modules === "object") {
+        eng.modules.tube = window.TUBE_PRO || true;
+      }
+
+      var video = document.querySelector("video");
+      var fileIn = document.querySelector('input[type="file"]');
+      var promptBox = document.querySelector("textarea");
+      var langSel = document.getElementById("langTarget") || document.querySelector("select");
+
+      if (langSel && eng && typeof eng.rebuildLanguageSelect === "function") {
+        eng.rebuildLanguageSelect(langSel);
+      }
+
+      once(fileIn, "change", function () {
+        var f = fileIn.files && fileIn.files[0];
+        if (!f || !video) return;
+        video.src = URL.createObjectURL(f);
+        video.playsInline = true;
+      });
+
+      once(byLabel("button", "Choose File"), "click", function () {
+        if (fileIn) fileIn.click();
+      });
+
+      once(byLabel("button", "Practice Mode"), "click", function () {
+        if (video) video.playbackRate = video.playbackRate === 1 ? 0.75 : 1;
+      });
+
+      once(byLabel("button", "Export WebVTT"), "click", function () {
+        var line = (promptBox && promptBox.value.trim()) || "Chapter 1";
+        var vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:10.000\n" + line + "\n";
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+        a.download = "tube-chapters.vtt";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+
+      once(byLabel("button", "Save Draft"), "click", function () {
+        try {
+          localStorage.setItem("c7_tube_draft_v1", promptBox ? promptBox.value : "");
+        } catch (_) {}
+      });
+
+      once(langSel, "change", function () {
+        if (eng && typeof eng.applyLocale === "function") {
+          try { eng.applyLocale(langSel.value); } catch (_) {}
+        }
+      });
+
+      once(byLabel("button", "Translate"), "click", function () {
+        if (langSel && eng && typeof eng.applyLocale === "function") {
+          try { eng.applyLocale(langSel.value); } catch (_) {}
+        }
+      });
+
+      if (!promptBox || document.getElementById("c7TubeTools")) return;
+      var card = promptBox.parentNode;
+      while (card && card.parentNode && card.parentNode !== document.body && card.children.length < 3) {
+        card = card.parentNode;
+      }
+
+      var details = document.createElement("details");
+      details.id = "c7TubeTools";
+      var sum = document.createElement("summary");
+      sum.textContent = "Studio Tools \u25be";
+      var body = document.createElement("div");
+      body.id = "c7TubeToolsBody";
+      details.appendChild(sum);
+      details.appendChild(body);
+
+      var moveList = [];
+      document.querySelectorAll("button, select").forEach(function (el) {
+        var txt = (el.textContent || "").trim();
+        if (el.tagName === "SELECT" || STUDIO_LABELS.indexOf(txt) !== -1) {
+          var row = rowOf(el, card);
+          if (row && !row.contains(promptBox) && moveList.indexOf(row) === -1) {
+            moveList.push(row);
+          }
+        }
+      });
+
+      if (moveList.length) {
+        moveList.forEach(function (node) { body.appendChild(node); });
+        card.appendChild(details);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", setupTube);
+    } else {
+      setupTube();
+    }
+  })();
+</script>
 </body>
 </html>
