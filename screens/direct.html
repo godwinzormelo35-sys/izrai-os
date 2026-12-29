@@ -1522,5 +1522,11 @@
     }
   })();
 </script>
+<style id="c7CardSymCss">
+#feedList .item .row button{min-width:48px;min-height:48px;font-size:24px!important;line-height:1}
+</style>
+<script id="c7CardSymJs">
+(function(){var f=document.getElementById("feedList");if(!f)return;function fix(){f.querySelectorAll("button").forEach(function(b){var t=(b.textContent||"").trim();if(t==="Save"){b.textContent="\ud83d\udd16";b.setAttribute("aria-label","Save post");b.setAttribute("title","Save post")}else if(t==="Share"){b.textContent="\u2197";b.setAttribute("aria-label","Share post");b.setAttribute("title","Share post")}})}fix();new MutationObserver(fix).observe(f,{childList:true,subtree:true})})();
+</script>
 </body>
 </html>
