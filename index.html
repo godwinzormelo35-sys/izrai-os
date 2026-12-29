@@ -144,41 +144,62 @@
     }
   </style>
 <style id="c7BottomPanelsCss">
+  .bottom-dock {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   .bottom-panel {
+    flex: 1 1 0;
+    min-width: 0;
     background: #ffffff;
     color: #0f172a;
     border: 2px solid #0f172a;
-    border-radius: 12px;
-    padding: 12px;
-    display: grid;
-    gap: 8px;
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
   .bottom-panel strong {
-    font-size: 15px;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: nowrap;
     color: #0f172a;
   }
   .bottom-panel p {
     margin: 0;
-    font-size: 13px;
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: #334155;
   }
   .bottom-panel button {
-    min-height: 44px;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
+    min-height: 28px;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
     font-weight: 700;
+    white-space: nowrap;
+    flex: 0 0 auto;
     cursor: pointer;
   }
   #btnReloadMod {
     background: #020617;
     color: #f8fafc;
-    border: 2px solid #020617;
+    border: 1px solid #020617;
   }
   #btnViewDiag {
     background: #ffffff;
     color: #0f172a;
-    border: 2px solid #0f172a;
+    border: 1px solid #0f172a;
   }
 </style>
 </head>
@@ -229,7 +250,8 @@
 
     <section id="activeScreen" hidden aria-live="polite"></section>
 
-    <section id="accountPanel" class="bottom-panel" aria-label="Account and Auto-Access">
+    <div class="bottom-dock">
+<section id="accountPanel" class="bottom-panel" aria-label="Account and Auto-Access">
       <strong>Account &amp; Auto-Access</strong>
       <p>Installed App Mode</p>
     </section>
@@ -240,6 +262,7 @@
       <button type="button" id="btnReloadMod">Reload Module</button>
       <button type="button" id="btnViewDiag">View Diagnostics</button>
     </section>
+    </div>
 
   </div>
 
