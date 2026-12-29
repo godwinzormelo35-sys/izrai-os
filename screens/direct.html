@@ -201,6 +201,9 @@
     background: #f1f5f9 !important;
     color: #0f172a !important;
   }
+  header, .top, .bar, .status, .card, .panel, section {
+    color: #f8fafc;
+  }
 </style>
 </head>
 <body>
@@ -1128,5 +1131,40 @@
         }
       })();
   </script>
+<script id="c7DirectMenuOrder">
+  (function () {
+    var ORDER = [
+      "MENU",
+      "INMAIL", "PROFILE", "ROLES", "FILES", "INVITE", "DIR",
+      "+ SKILL", ".VCF", "SIGN", "VERIFY", ".JSON", "POST",
+      "MIC IN", "SPEAKER OUT",
+      "BLIND / DEAF", "BLIND AUDIO", "DEAF CAPTION", "CONTRAST", "READ ACTIVE",
+      "GENERATE INVITE", "COPY", "SHARE", "SYNC", "SETTINGS",
+      "CLEAR", "RESET", "PURGE", "WIPE RAM"
+    ];
+    function rank(label) {
+      var i = ORDER.indexOf(label.trim().toUpperCase());
+      return i === -1 ? ORDER.length : i;
+    }
+    function sortMenu() {
+      document.querySelectorAll("select").forEach(function (sel) {
+        var opts = Array.prototype.slice.call(sel.options);
+        if (opts.length < 10) return;
+        var current = sel.value;
+        opts.sort(function (a, b) {
+          var d = rank(a.textContent) - rank(b.textContent);
+          return d !== 0 ? d : a.textContent.localeCompare(b.textContent);
+        });
+        opts.forEach(function (o) { sel.appendChild(o); });
+        sel.value = current;
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(sortMenu, 0); });
+    } else {
+      setTimeout(sortMenu, 0);
+    }
+  })();
+</script>
 </body>
 </html>
