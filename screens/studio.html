@@ -330,53 +330,6 @@
     }
   })();
 </script>
-<script id="c7SynthMountJs">
-  (function () {
-    function mountSynth() {
-      if (document.getElementById("c7SynthPanel")) return;
-      var box = document.createElement("section");
-      box.id = "c7SynthPanel";
-      box.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;";
-
-      var pitch = document.createElement("input");
-      pitch.id = "c7SynthPitch";
-      pitch.type = "number";
-      pitch.value = "440";
-      pitch.setAttribute("aria-label", "Frequency in Hz");
-      pitch.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 10px;";
-      box.appendChild(pitch);
-
-      [
-        ["Strike 1000 Array", function () {
-          if (typeof window.zmlStrike1000TubeArray === "function") window.zmlStrike1000TubeArray(Number(pitch.value) || 440);
-        }],
-        ["Play Ensemble Mix", function () {
-          if (typeof window.zmlPlayEnsembleMix === "function") window.zmlPlayEnsembleMix();
-        }],
-        ["Play At Pitch (Hz)", function () {
-          if (typeof window.zmlPlayEnsembleAtPitch === "function") window.zmlPlayEnsembleAtPitch(Number(pitch.value) || 440);
-        }],
-        ["Clear Ensemble Mix", function () {
-          if (typeof window.zmlClearEnsembleMix === "function") window.zmlClearEnsembleMix();
-        }]
-      ].forEach(function (pair) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = pair[0];
-        b.style.minHeight = "48px";
-        b.addEventListener("click", pair[1]);
-        box.appendChild(b);
-      });
-
-      document.body.appendChild(box);
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountSynth, 150); });
-    } else {
-      setTimeout(mountSynth, 150);
-    }
-  })();
-</script>
 <script id="c7StudioOpenAllJs">
   (function () {
     function openFullStudio() {
@@ -396,6 +349,100 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(openFullStudio, 180); });
     } else {
       setTimeout(openFullStudio, 180);
+    }
+  })();
+</script>
+<script id="c7SynthMountJs">
+  (function () {
+    var INSTRUMENTS = [
+      "ORGAN", "TRUMPET", "GUITAR", "BRASS BAND", "KORA", "HARP",
+      "FLUTE", "SAX", "CHOIR", "VIOLIN", "GYIL", "DRUM", "GONG"
+    ];
+    var KEYS = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5"];
+    var MATERIALS = [
+      "Local Bamboo (sg 0.72)",
+      "Odum/Mahogany (sg 0.85)",
+      "Extruded Aluminium (sg 2.70)",
+      "Galvanized Mild Steel (sg 7.85)",
+      "Stainless Steel 304 (sg 8.00)",
+      "Plumbing Brass (sg 8.50)",
+      "Type K Copper (sg 8.96)",
+      "Bell Bronze & Calabash (sg 8.80)"
+    ];
+
+    function mountSynth() {
+      var old = document.getElementById("c7SynthPanel");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+
+      var box = document.createElement("section");
+      box.id = "c7SynthPanel";
+      box.style.cssText = "display:grid;gap:10px;margin:10px 0 84px;";
+
+      var instGrid = document.createElement("div");
+      instGrid.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;";
+      INSTRUMENTS.forEach(function (name) {
+        var lab = document.createElement("label");
+        lab.style.cssText = "display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;color:#f8fafc;font-size:13px;";
+        var inp = document.createElement("input");
+        inp.type = "radio";
+        inp.name = "c7ZmlInst";
+        inp.value = name;
+        lab.appendChild(inp);
+        lab.appendChild(document.createTextNode(name));
+        instGrid.appendChild(lab);
+      });
+      box.appendChild(instGrid);
+
+      var keyGrid = document.createElement("div");
+      keyGrid.style.cssText = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;";
+      KEYS.forEach(function (note) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = note;
+        b.style.minHeight = "48px";
+        keyGrid.appendChild(b);
+      });
+      box.appendChild(keyGrid);
+
+      var actions = document.createElement("div");
+      actions.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
+      [
+        ["Strike 20S / 1000 Tubes", function () {
+          if (typeof window.zmlStrike1000TubeArray === "function") window.zmlStrike1000TubeArray();
+        }],
+        ["Play Ensemble Mix", function () {
+          if (typeof window.zmlPlayEnsembleMix === "function") window.zmlPlayEnsembleMix();
+        }],
+        ["Clear Ensemble Mix", function () {
+          if (typeof window.zmlClearEnsembleMix === "function") window.zmlClearEnsembleMix();
+        }]
+      ].forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = pair[0];
+        b.style.minHeight = "48px";
+        b.addEventListener("click", pair[1]);
+        actions.appendChild(b);
+      });
+      box.appendChild(actions);
+
+      var matList = document.createElement("div");
+      matList.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:12px;color:#cbd5e1;";
+      MATERIALS.forEach(function (m) {
+        var d = document.createElement("div");
+        d.style.cssText = "padding:6px 8px;border:1px solid #1e293b;border-radius:6px;";
+        d.textContent = m;
+        matList.appendChild(d);
+      });
+      box.appendChild(matList);
+
+      document.body.appendChild(box);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountSynth, 120); });
+    } else {
+      setTimeout(mountSynth, 120);
     }
   })();
 </script>
