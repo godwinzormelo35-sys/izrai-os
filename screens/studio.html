@@ -1,7 +1,6 @@
 <!doctype html>
-<html dir="ltr" lang="en">
+<html lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Z_M Studio</title>
@@ -18,40 +17,11 @@
     canvas, svg { max-width: 100%; display: block; }
     button, a, input, select, textarea { min-height: 44px; }
   </style>
-<style id="c7SharedTheme">
-  html, body {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-</style>
-<style id="c7UiAlign">
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  header, main, section, form {
-    text-align: start;
-  }
-  button, [role="button"], select,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea {
-    min-height: 24px;
-    vertical-align: middle;
-  }
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-  }
-</style>
-<script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
 </head>
 <body>
   <div id="mount"></div>
+    <script src="../zums_engine.js?v=zums1"></script>
+  <script src="../zuf_engine.js?v=zuf5"></script>
   <script src="../core7_legacy_engines.js"></script>
   <script src="../u10_helpers.js"></script>
   <script src="../core7_universal_bus.js"></script>
@@ -73,15 +43,7 @@
           try { window[fn](host); } catch (e) { console.error(fn, e); }
         }
       });
-      if (host && !host.innerHTML.trim()) {
-        host.innerHTML =
-          '<div style="padding:14px;border:1px solid #1d2f4d;border-radius:10px;background:#08111f;color:#e2e8f0;font:13px/1.5 ui-monospace,monospace;">' +
-          '<strong style="color:#38bdf8;">Z_M Studio · Public View</strong>' +
-          '<p style="margin:8px 0 0;color:#94a3b8;">Private computation engines stay on the licensed server. Use the home scanner gate with an active token for live scans.</p>' +
-          '</div>';
-      }
     })();
   </script>
-<script id="c7ScreenScope">(function(){var k="studio";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("studio.html");};}}}})();</script>
 </body>
 </html>
