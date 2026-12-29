@@ -282,7 +282,7 @@
       <input id="cvRole" type="text" aria-label="Headline" placeholder="Headline" />
     </div>
     <div class="grid2">
-      <select id="cvRegion" aria-label="ISO 3166-1 alpha-2"></select>
+      <select id="cvRegion" aria-label=" alpha-2"></select>
       <input id="cvSkill" type="text" aria-label="Skill" placeholder="Skill" />
     </div>
     <div class="grid2">
@@ -310,12 +310,12 @@
     <form id="jobForm">
       <div class="grid2">
         <input id="jobTitle" type="text" aria-label="Role" placeholder="Role" />
-        <select id="jobRegion" aria-label="ISO 3166-1 alpha-2"></select>
+        <select id="jobRegion" aria-label=" alpha-2"></select>
       </div>
       <div class="row">
         <div class="grid2" style="margin:0;">
           <input id="jobPay" type="number" min="0" step="any" aria-label="Amount" placeholder="Amount" />
-          <select id="jobCur" aria-label="ISO 4217"></select>
+          <select id="jobCur" aria-label=""></select>
         </div>
         <button class="ok" type="submit">POST</button>
       </div>
@@ -436,7 +436,7 @@
         sel.innerHTML = "";
         var blank = document.createElement("option");
         blank.value = "";
-        blank.textContent = "ISO 3166-1";
+        blank.textContent = "";
         sel.appendChild(blank);
         if (typeof Intl.DisplayNames !== "function") return;
         var dn = new Intl.DisplayNames(undefined, { type: "region" });
@@ -459,7 +459,7 @@
         sel.innerHTML = "";
         var blank = document.createElement("option");
         blank.value = "";
-        blank.textContent = "ISO 4217";
+        blank.textContent = "";
         sel.appendChild(blank);
         if (typeof Intl.supportedValuesOf !== "function") return;
         Intl.supportedValuesOf("currency").forEach(function (c) {
