@@ -622,5 +622,57 @@
     });
   })();
 </script>
+
+<section id="c7MineralPanel" aria-label="Mineral Scanner" style="max-width:480px;margin:12px auto;padding:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;display:grid;gap:8px;font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums lining-nums;">
+  <strong style="font-size:14px;color:#f8fafc;">Mineral Scanner (SG, Mohs &amp; Streak)</strong>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+    <input type="number" id="c7MinMass" value="26.500" placeholder="Dry mass (g)" step="any" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+    <input type="number" id="c7MinVol" value="10.000" placeholder="Displaced vol (mL)" step="any" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+    <input type="text" id="c7MinStreak" placeholder="Streak (optional)" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+    <input type="text" id="c7MinRegion" value="Ghana" placeholder="Region" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+  </div>
+  <input type="file" id="c7MinFile" accept="image/*,.csv,.json" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+    <button type="button" id="c7MinMatch" style="min-height:44px;border-radius:10px;border:1px solid #38bdf8;background:#0284c7;color:#f8fafc;font-weight:700;cursor:pointer;">Match Mineral</button>
+    <button type="button" id="c7MinLog" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Log Assay SHA-256</button>
+  </div>
+  <button type="button" id="c7MinCsv" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Export Assay CSV</button>
+  <pre id="c7MinOut" style="margin:0;font-size:12px;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+</section>
+<script id="c7MineralJs">
+  (function () {
+    var mBox = document.getElementById("c7MinMass");
+    var vBox = document.getElementById("c7MinVol");
+    var sBox = document.getElementById("c7MinStreak");
+    var rBox = document.getElementById("c7MinRegion");
+    var fBox = document.getElementById("c7MinFile");
+    var out = document.getElementById("c7MinOut");
+    var pickedName = null;
+    fBox.removeAttribute("capture");
+    fBox.addEventListener("change", function () {
+      var f = fBox.files && fBox.files[0];
+      pickedName = f ? f.name : null;
+    });
+    document.getElementById("c7MinMatch").addEventListener("click", function () {
+      if (!window.MINERAL_PRO) return;
+      var sgRes = window.MINERAL_PRO.computeSg(mBox.value, vBox.value);
+      var hits = sgRes ? window.MINERAL_PRO.matchBySg(sgRes.sg, 0.35, sBox.value) : [];
+      out.textContent = JSON.stringify({ density: sgRes, matches: hits }, null, 2);
+    });
+    document.getElementById("c7MinLog").addEventListener("click", function () {
+      if (!window.MINERAL_PRO) return;
+      window.MINERAL_PRO.logAssay({
+        dryMassG: mBox.value,
+        displacedVolMl: vBox.value,
+        streak: sBox.value,
+        region: rBox.value,
+        fileName: pickedName
+      }).then(function (rec) { out.textContent = JSON.stringify(rec, null, 2); });
+    });
+    document.getElementById("c7MinCsv").addEventListener("click", function () {
+      if (window.MINERAL_PRO) out.textContent = window.MINERAL_PRO.exportAssayCsv();
+    });
+  })();
+</script>
 </body>
 </html>
