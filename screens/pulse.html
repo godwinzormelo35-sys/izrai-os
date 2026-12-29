@@ -238,6 +238,25 @@
     overflow-wrap: anywhere;
   }
 </style>
+<style id="c7PulseQuickFlowCss">
+  #c7PulseQuickRow {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+    margin-block: 4px;
+  }
+  #c7PulseQuickRow button {
+    flex: 1 0 auto;
+    min-width: 48px;
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -766,6 +785,125 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 140); });
     } else {
       setTimeout(boot, 140);
+    }
+  })();
+</script>
+<script id="c7PulseQuickFlowJs">
+  (function () {
+    function activeRoom() {
+      var qp = new URLSearchParams(location.search).get("room");
+      if (qp && qp.trim()) return qp.trim();
+      var topic = document.getElementById("topicSelect");
+      return (topic && topic.value ? topic.value : "general").trim();
+    }
+
+    function roomShareUrl(room) {
+      var u = new URL(location.href);
+      u.searchParams.set("room", room);
+      return u.toString();
+    }
+
+    function stamp() {
+      return window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+        ? window.CORE7_ENGINE.isoTimestamp()
+        : new Date().toISOString();
+    }
+
+    function boot() {
+      var msgBox = document.getElementById("msgInput");
+      if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseQuickRow")) return;
+
+      var row = document.createElement("div");
+      row.id = "c7PulseQuickRow";
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", "Quick audio call, video call, live send, and post share");
+
+      function report(text) {
+        var out = document.getElementById("c7PulseHubOut");
+        if (out) out.textContent = text;
+      }
+
+      function joinCall(mode) {
+        var room = activeRoom();
+        var tr = window.ZML_PULSE_TRANSPORT;
+        if (tr && typeof tr.createPeerCall === "function") {
+          try { tr.createPeerCall([]); } catch (_) {}
+        }
+        if (tr && typeof tr.sendSignal === "function") {
+          try { tr.sendSignal({ type: "call-invite", mode: mode, room: room, at: stamp() }); } catch (_) {}
+        }
+        if (mode === "audio" && typeof window.startPulseCall === "function") {
+          try { window.startPulseCall(room); } catch (_) {}
+        }
+        report(mode.toUpperCase() + " room ready: " + room + " • " + roomShareUrl(room));
+      }
+
+      var audioBtn = document.createElement("button");
+      audioBtn.type = "button";
+      audioBtn.id = "c7QuickAudioCall";
+      audioBtn.textContent = "\u25c9 Audio";
+      audioBtn.setAttribute("aria-label", "Start or join audio call in active room");
+      audioBtn.addEventListener("click", function () { joinCall("audio"); });
+
+      var videoBtn = document.createElement("button");
+      videoBtn.type = "button";
+      videoBtn.id = "c7QuickVideoCall";
+      videoBtn.textContent = "\u25a3 Video";
+      videoBtn.setAttribute("aria-label", "Start or join video call in active room");
+      videoBtn.addEventListener("click", function () { joinCall("video"); });
+
+      var liveBtn = document.createElement("button");
+      liveBtn.type = "button";
+      liveBtn.id = "c7QuickLiveSend";
+      liveBtn.textContent = "\u27a4 Live";
+      liveBtn.setAttribute("aria-label", "Send real-time message with offline outbox fallback");
+      liveBtn.addEventListener("click", function () {
+        var room = activeRoom();
+        var text = msgBox.value.trim();
+        if (!text) {
+          report("Write a message first to send live to " + room + ".");
+          return;
+        }
+        var payload = { type: "chat", room: room, text: text, at: stamp() };
+        var tr = window.ZML_PULSE_TRANSPORT;
+        if (tr && typeof tr.sendSignal === "function") {
+          try { tr.sendSignal(payload); } catch (_) {}
+        }
+        if (window.PULSE_PRO && typeof window.PULSE_PRO.sendMessage === "function") {
+          try { window.PULSE_PRO.sendMessage({ topic: room, text: text }); } catch (_) {}
+        }
+        msgBox.value = "";
+        report("Sent to " + room + " • " + payload.at);
+      });
+
+      var shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.id = "c7QuickSharePost";
+      shareBtn.textContent = "\u2197 Share";
+      shareBtn.setAttribute("aria-label", "Share post and room link in one tap");
+      shareBtn.addEventListener("click", function () {
+        var room = activeRoom();
+        var url = roomShareUrl(room);
+        var text = msgBox.value.trim() || ("Join Pulse room: " + room);
+        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
+          window.CORE7_ENGINE.publish({ text: text + " " + url }).catch(function () {});
+        }
+        if (navigator.share) {
+          navigator.share({ title: "Pulse • " + room, text: text, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text + "\n" + url).catch(function () {});
+        }
+        report("Shared room link: " + url);
+      });
+
+      [audioBtn, videoBtn, liveBtn, shareBtn].forEach(function (b) { row.appendChild(b); });
+      msgBox.parentNode.insertBefore(row, msgBox);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 180); });
+    } else {
+      setTimeout(boot, 180);
     }
   })();
 </script>
