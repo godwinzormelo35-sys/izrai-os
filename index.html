@@ -365,5 +365,50 @@
     }
   })();
 </script>
+<script id="c7TopWiring">
+  (function () {
+    var screen = document.getElementById("activeScreen");
+    var status = document.getElementById("healthStatus");
+    var account = document.getElementById("accountPanel");
+    var health = document.getElementById("healthPanel");
+    var apps = document.getElementById("appList");
+
+    function showInfo(text) {
+      if (status) status.textContent = text;
+      if (screen) {
+        screen.hidden = false;
+        screen.textContent = text;
+      }
+    }
+
+    document.getElementById("btnAdmin").addEventListener("click", function () {
+      showInfo("Admin");
+      if (health) health.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("btnBlind").addEventListener("click", function () {
+      var on = document.documentElement.getAttribute("data-blind") !== "1";
+      document.documentElement.setAttribute("data-blind", on ? "1" : "0");
+      document.body.style.fontSize = on ? "18px" : "14px";
+      showInfo(on ? "Blind: 18px" : "Blind: off");
+    });
+    document.getElementById("btnDeaf").addEventListener("click", function () {
+      var on = document.documentElement.getAttribute("data-deaf") !== "1";
+      document.documentElement.setAttribute("data-deaf", on ? "1" : "0");
+      showInfo(on ? "Deaf: visual status on" : "Deaf: off");
+    });
+    document.getElementById("btnIso").addEventListener("click", function () {
+      showInfo(new Date().toISOString());
+    });
+    document.getElementById("btnZorNew").addEventListener("click", function () {
+      if (apps) apps.hidden = false;
+    });
+    document.getElementById("btnAccount").addEventListener("click", function () {
+      if (account) account.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("btnTools").addEventListener("click", function () {
+      if (health) health.scrollIntoView({ behavior: "smooth" });
+    });
+  })();
+</script>
 </body>
 </html>
