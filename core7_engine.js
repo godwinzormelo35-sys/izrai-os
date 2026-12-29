@@ -155,6 +155,8 @@
 
 
 
+
+
   /* c7LangCatalog:start */
   var LANG_CATALOG = Object.freeze([
     ["en", "English"],
@@ -239,6 +241,9 @@
   /* c7LangCatalog:end */
 
   window.CORE7_ENGINE = Object.freeze({
+    LANG_CATALOG: LANG_CATALOG,
+    rebuildLanguageSelect: rebuildLanguageSelect,
+    rebuildAllLanguageSelects: rebuildAllLanguageSelects,
     LANG_CATALOG: LANG_CATALOG,
     rebuildLanguageSelect: rebuildLanguageSelect,
     rebuildAllLanguageSelects: rebuildAllLanguageSelects,
