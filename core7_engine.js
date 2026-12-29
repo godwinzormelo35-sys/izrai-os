@@ -658,7 +658,53 @@
   }
   /* c7CamFreeStream:end */
 
+
+  /* c7UniversalPhysicsCam:start */
+  async function openPhysicsCamera(opts) {
+    var o = opts || {};
+    var budget = planCallBudget(o);
+    var facing = o.facing === "environment" ? "environment" : "user";
+    var width = budget.capKbps >= 1000 ? 640 : 320;
+    var height = budget.capKbps >= 1000 ? 480 : 240;
+
+    if (o.useHardware && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+      try {
+        var constraints = budget.mode === "AUDIO_ONLY"
+          ? { audio: true, video: false }
+          : {
+              audio: true,
+              video: {
+                facingMode: facing,
+                width: { ideal: width },
+                height: { ideal: height },
+                frameRate: { ideal: budget.fps, max: budget.fps }
+              }
+            };
+        var hwStream = await navigator.mediaDevices.getUserMedia(constraints);
+        return Object.freeze({
+          source: budget.mode === "AUDIO_ONLY" ? "hardware-audio" : "hardware-camera",
+          budget: budget,
+          stream: hwStream,
+          stop: function () {
+            hwStream.getTracks().forEach(function (t) { t.stop(); });
+          }
+        });
+      } catch (_) {}
+    }
+
+    var fallback = createCameraFreeStream(o);
+    return Object.freeze({
+      source: "canvas-fallback",
+      budget: fallback.budget,
+      canvas: fallback.canvas,
+      stream: fallback.stream,
+      stop: fallback.stop
+    });
+  }
+  /* c7UniversalPhysicsCam:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    openPhysicsCamera: openPhysicsCamera,
     planCallBudget: planCallBudget,
     createCameraFreeStream: createCameraFreeStream,
     dispatchDual: dispatchDual,

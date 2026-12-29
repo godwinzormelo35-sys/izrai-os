@@ -2372,10 +2372,10 @@
           return;
         }
         try {
-          localStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: { facingMode: facing }
-          });
+          var camSession = (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.openPhysicsCamera === "function")
+            ? await window.CORE7_ENGINE.openPhysicsCamera({ useHardware: true, facing: facing, label: room })
+            : { stream: await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: facing } }), source: "hardware-camera", budget: { mode: "VIDEO", capKbps: 0, fps: 0 } };
+          localStream = camSession.stream;
           localVid.srcObject = localStream;
           pcPrimary = buildPeer(localStream, "primary");
           pcBackup = buildPeer(localStream, "backup");
@@ -2389,7 +2389,7 @@
             await pcBackup.setLocalDescription(bOffer);
             emitDualSignal({ type: "offer", lane: "backup", room: room, sdp: bOffer.sdp });
           }
-          statusEl.textContent = "Live (" + facing + ") • room " + room + " • Stage 1 media + Stage 2 dual peers active.";
+          statusEl.textContent = "Live (" + camSession.source + ", " + camSession.budget.mode + " " + camSession.budget.capKbps + " kbps) • room " + room;
         } catch (err) {
           statusEl.textContent = "Camera permission declined or busy (" + (err && err.name ? err.name : "error") + ").";
         }
