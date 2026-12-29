@@ -535,9 +535,9 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
       else if(navigator.clipboard) navigator.clipboard.writeText(msg).then(function(){ alert('✓ Invite link copied! Share it with customers and creators.'); });
     }
 
-    var zmlActiveBlobs = new Set();
-    var _origCreateObjUrl = URL.createObjectURL.bind(URL);
-    URL.createObjectURL = function(obj){
+    var zmlActiveBlobs = window.__c7ActiveBlobs || (window.__c7ActiveBlobs = new Set());
+    var _origCreateObjUrl = window.__c7NativeCreateObjUrl || (window.__c7NativeCreateObjUrl = URL.createObjectURL.bind(URL));
+    if (!URL.createObjectURL.__c7BlobWrapped) URL.createObjectURL = Object.assign(function(obj){
       const u = _origCreateObjUrl(obj);
       zmlActiveBlobs.add(u);
       if(zmlActiveBlobs.size > 18){
@@ -546,7 +546,7 @@ var _z=0.497, _c=0.90, _a=0.85, _l=0.05, _n=0.35, _r=0.04, _k=10.0;
         zmlActiveBlobs.delete(oldest);
       }
       return u;
-    };
+    }, { __c7BlobWrapped: true });
 
     function pauseInactiveStreams(targetScreen){
       if(targetScreen !== 'talk'){
