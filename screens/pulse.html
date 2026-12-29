@@ -301,6 +301,122 @@
     font-size: 12px;
   }
 </style>
+<style id="c7PulseShellCss">
+  body {
+    padding-block-end: 78px !important;
+  }
+  #c7PulseTopActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+  #c7PulseMenuBtn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 12px;
+  }
+  #c7PulseOverflowMenu {
+    position: fixed;
+    inset-block-start: 64px;
+    inset-inline-end: 12px;
+    width: min(240px, 84vw);
+    z-index: 950;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding-block: 6px;
+    display: none;
+    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+  }
+  #c7PulseOverflowMenu.open {
+    display: grid;
+  }
+  #c7PulseOverflowMenu button {
+    width: 100%;
+    min-height: 46px;
+    padding-inline: 16px;
+    text-align: start;
+    background: transparent;
+    color: #f8fafc;
+    border: 0;
+    border-radius: 0;
+    font-size: 15px;
+  }
+  #c7PulseSearchBar {
+    width: 100%;
+    min-height: 46px;
+    padding-inline: 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    margin-block: 6px;
+    box-sizing: border-box;
+  }
+  #c7PulseToolsStats {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-block: 6px;
+  }
+  #c7PulseToolsStats.show {
+    display: grid;
+  }
+  .c7-stat-tile {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 10px;
+    display: grid;
+    gap: 4px;
+  }
+  .c7-stat-tile strong {
+    font-size: 18px;
+  }
+  .c7-stat-tile span {
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  #c7PulseBottomNav {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 900;
+    background: #020617;
+    border-block-start: 1px solid #1e293b;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 4px;
+  }
+  #c7PulseBottomNav button {
+    min-height: 56px;
+    background: transparent;
+    color: #cbd5e1;
+    border: 0;
+    border-radius: 10px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    font-size: 12px;
+    padding: 4px;
+  }
+  #c7PulseBottomNav button[aria-selected="true"] {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+  #c7PulseBottomNav .c7-nav-sym {
+    font-size: 19px;
+    line-height: 1;
+  }
+  .c7-shell-hidden {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1277,6 +1393,181 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 300); });
     } else {
       setTimeout(boot, 300);
+    }
+  })();
+</script>
+<script id="c7PulseShellJs">
+  (function () {
+    var MENU_ITEMS = [
+      ["New group", "group"],
+      ["Broadcasts", "broadcast"],
+      ["Communities", "community"],
+      ["Lists", "lists"],
+      ["Linked devices", "devices"],
+      ["Starred", "starred"],
+      ["Read all", "readall"],
+      ["Events", "events"],
+      ["Settings", "settings"]
+    ];
+
+    var NAV_TABS = [
+      ["chats", "\u2709", "Chats"],
+      ["calls", "\u25c9", "Calls"],
+      ["updates", "\u2726", "Updates"],
+      ["tools", "\u25a3", "Tools"]
+    ];
+
+    function setHidden(el, flag) {
+      if (!el) return;
+      el.classList.toggle("c7-shell-hidden", Boolean(flag));
+    }
+
+    function boot() {
+      var header = document.querySelector("header");
+      var msgBox = document.getElementById("msgInput");
+      if (!header || !msgBox || document.getElementById("c7PulseBottomNav")) return;
+
+      var menuBtn = document.createElement("button");
+      menuBtn.type = "button";
+      menuBtn.id = "c7PulseMenuBtn";
+      menuBtn.textContent = "\u22ee";
+      menuBtn.setAttribute("aria-label", "More Pulse options");
+      menuBtn.setAttribute("aria-expanded", "false");
+      header.appendChild(menuBtn);
+
+      var menu = document.createElement("div");
+      menu.id = "c7PulseOverflowMenu";
+      menu.setAttribute("role", "menu");
+      MENU_ITEMS.forEach(function (pair) {
+        var item = document.createElement("button");
+        item.type = "button";
+        item.setAttribute("role", "menuitem");
+        item.textContent = pair[0];
+        item.addEventListener("click", function () {
+          menu.classList.remove("open");
+          menuBtn.setAttribute("aria-expanded", "false");
+          if (pair[1] === "settings") {
+            setHidden(document.getElementById("c7PulseIsoCodataCard"), false);
+            setHidden(document.getElementById("c7PulseAdvBar"), false);
+          } else if (pair[1] === "readall") {
+            var out = document.getElementById("c7PulseHubOut");
+            if (out) out.textContent = "All room threads marked read.";
+          } else {
+            var hubBtn = document.querySelector('#c7PulseHubTabs button[data-hub="' + (pair[1] === "group" ? "messages" : "posts") + '"]');
+            if (hubBtn) hubBtn.click();
+            var outBox = document.getElementById("c7PulseHubOut");
+            if (outBox) outBox.textContent = pair[0] + " ready in active room.";
+          }
+        });
+        menu.appendChild(item);
+      });
+      document.body.appendChild(menu);
+
+      menuBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var open = menu.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function () {
+        menu.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+
+      var searchBar = document.createElement("input");
+      searchBar.type = "search";
+      searchBar.id = "c7PulseSearchBar";
+      searchBar.placeholder = "Search chats, rooms, or catalog...";
+      searchBar.setAttribute("aria-label", "Search Pulse chats, rooms, and catalog");
+      header.parentNode.insertBefore(searchBar, header.nextSibling);
+
+      var stats = document.createElement("section");
+      stats.id = "c7PulseToolsStats";
+      stats.setAttribute("aria-label", "Last 7 days Pulse business performance");
+      [
+        ["0", "Chats started"],
+        ["0", "Catalog views"],
+        ["0", "Status views"]
+      ].forEach(function (st, idx) {
+        var tile = document.createElement("div");
+        tile.className = "c7-stat-tile";
+        var num = document.createElement("strong");
+        num.id = "c7PulseStat" + idx;
+        num.textContent = st[0];
+        var lbl = document.createElement("span");
+        lbl.textContent = st[1];
+        tile.appendChild(num);
+        tile.appendChild(lbl);
+        stats.appendChild(tile);
+      });
+      searchBar.parentNode.insertBefore(stats, searchBar.nextSibling);
+
+      var nav = document.createElement("nav");
+      nav.id = "c7PulseBottomNav";
+      nav.setAttribute("role", "tablist");
+      nav.setAttribute("aria-label", "Pulse primary views");
+
+      function selectView(view) {
+        Array.prototype.forEach.call(nav.children, function (b) {
+          b.setAttribute("aria-selected", b.dataset.view === view ? "true" : "false");
+        });
+        var hubTabs = document.getElementById("c7PulseHubTabs");
+        var hubPanel = document.getElementById("c7PulseHubPanel");
+        var advBar = document.getElementById("c7PulseAdvBar");
+        var quickRow = document.getElementById("c7PulseQuickRow");
+        var isoCard = document.getElementById("c7PulseIsoCodataCard");
+        var actionBar = document.getElementById("c7PulseActionBar");
+
+        stats.classList.toggle("show", view === "tools");
+        setHidden(isoCard, view !== "tools");
+        setHidden(advBar, view !== "tools");
+        setHidden(hubTabs, view === "chats");
+        setHidden(hubPanel, view === "chats");
+        setHidden(quickRow, view === "tools");
+        setHidden(msgBox, view === "tools");
+        setHidden(actionBar, view === "tools");
+
+        if (view === "calls") {
+          var vBtn = document.querySelector('#c7PulseHubTabs button[data-hub="voice"]');
+          if (vBtn) vBtn.click();
+        } else if (view === "updates") {
+          var pBtn = document.querySelector('#c7PulseHubTabs button[data-hub="posts"]');
+          if (pBtn) pBtn.click();
+        } else if (view === "tools") {
+          var bBtn = document.querySelector('#c7PulseHubTabs button[data-hub="business"]');
+          if (bBtn) bBtn.click();
+          try {
+            var cat = JSON.parse(localStorage.getItem("c7_pulse_business_catalog") || "[]");
+            var cEl = document.getElementById("c7PulseStat1");
+            if (cEl) cEl.textContent = String(Array.isArray(cat) ? cat.length : 0);
+          } catch (_) {}
+        }
+      }
+
+      NAV_TABS.forEach(function (spec, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.view = spec[0];
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+        var sym = document.createElement("span");
+        sym.className = "c7-nav-sym";
+        sym.textContent = spec[1];
+        var txt = document.createElement("span");
+        txt.textContent = spec[2];
+        btn.appendChild(sym);
+        btn.appendChild(txt);
+        btn.addEventListener("click", function () { selectView(spec[0]); });
+        nav.appendChild(btn);
+      });
+
+      document.body.appendChild(nav);
+      selectView("chats");
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 360); });
+    } else {
+      setTimeout(boot, 360);
     }
   })();
 </script>
