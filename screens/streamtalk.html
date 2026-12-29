@@ -174,6 +174,35 @@
     }
   </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
+<style id="c7StreamTalkLayoutCss">
+  .stage {
+    max-height: 52vh !important;
+  }
+  .c7-st-action-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .c7-st-action-strip > button {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    font-size: 24px !important;
+    line-height: 1;
+    scroll-snap-align: start;
+  }
+  .c7-st-select-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -447,6 +476,34 @@
 
     register();
     setTimeout(register, 250);
+  })();
+</script>
+<script id="c7StreamTalkLayoutJs">
+  (function () {
+    var stage = document.querySelector(".stage");
+    if (!stage || !stage.parentNode) return;
+
+    var strip = document.createElement("div");
+    strip.className = "c7-st-action-strip";
+    ["btnLoad", "btnPlaylist", "btnRemix", "btnPin", "btnLive", "btnAuction", "btnDraft", "btnTranslate"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) strip.appendChild(el);
+    });
+
+    var selects = document.createElement("div");
+    selects.className = "c7-st-select-row";
+    ["remixKind", "langTarget"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) selects.appendChild(el);
+    });
+
+    stage.parentNode.insertBefore(strip, stage.nextSibling);
+    strip.parentNode.insertBefore(selects, strip.nextSibling);
+
+    var caption = document.getElementById("captionBox");
+    if (caption) {
+      selects.parentNode.insertBefore(caption, selects.nextSibling);
+    }
   })();
 </script>
 </body>
