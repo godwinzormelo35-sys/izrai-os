@@ -3648,3 +3648,111 @@ window.openTelenographer = window.openTelenographerOnly;
     }
   };
 })();
+
+/* TELENOGRAPHER_EXT_START */
+(function () {
+  var dispatches = [];
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function readThermalState() {
+    var tC = typeof window.tempC === "number" && Number.isFinite(window.tempC) ? window.tempC : 35.0;
+    var qLoad = typeof window.qLoad === "number" && Number.isFinite(window.qLoad) ? window.qLoad : 12.0;
+    var pLoss = typeof window.pLoss === "number" && Number.isFinite(window.pLoss) ? window.pLoss : 0.35;
+    var tau = typeof window.tau === "number" && Number.isFinite(window.tau) ? window.tau : 0.25;
+    var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+      ? window.ZML_LIVE_FEED.gamma
+      : null;
+    var beta = g === null ? null : (g >= 0.497 ? 1.0 : (g >= 0.275 ? 0.5 : 0.0));
+    return {
+      tempC: tC,
+      tempK: Number((tC + 273.15).toFixed(2)),
+      qLoad: qLoad,
+      qStep: 4.2,
+      qWipeLimit: 49.7,
+      pLoss: pLoss,
+      tau: tau,
+      gamma: g,
+      beta: beta
+    };
+  }
+
+  async function addDispatch(text, channel, lang) {
+    var body = String(text || "").trim();
+    var ts = new Date().toISOString();
+    var thermal = readThermalState();
+    var entry = {
+      id: "tel-" + (dispatches.length + 1) + "-" + Date.now(),
+      channel: String(channel || "wire").trim(),
+      lang: String(lang || "en").trim(),
+      text: body,
+      thermal: thermal,
+      sha256: await sha256Hex(body + "|" + ts),
+      createdAt: ts
+    };
+    dispatches.push(entry);
+    return entry;
+  }
+
+  function exportVtt() {
+    var cues = dispatches.map(function (d, idx) {
+      var s = String(idx * 5).padStart(2, "0");
+      var e = String(idx * 5 + 5).padStart(2, "0");
+      return {
+        start: "00:00:" + s + ".000",
+        end: "00:00:" + e + ".000",
+        text: d.text
+      };
+    });
+    if (window.CORE7_I18N && typeof window.CORE7_I18N.buildWebVtt === "function") {
+      return window.CORE7_I18N.buildWebVtt(cues);
+    }
+    var lines = ["WEBVTT", ""];
+    cues.forEach(function (c, i) {
+      lines.push(String(i + 1));
+      lines.push(c.start + " --> " + c.end);
+      lines.push(c.text);
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  function saveSpoolOffline() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") {
+        resolve({ stored: false, reason: "no-indexedDB", count: dispatches.length });
+        return;
+      }
+      var req = indexedDB.open("c7_telenographer_spool", 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains("dispatches")) {
+          req.result.createObjectStore("dispatches", { keyPath: "id" });
+        }
+      };
+      req.onerror = function () { reject(req.error); };
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction("dispatches", "readwrite");
+        var store = tx.objectStore("dispatches");
+        dispatches.forEach(function (d) { store.put(d); });
+        tx.oncomplete = function () { db.close(); resolve({ stored: true, count: dispatches.length }); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  window.TELENOGRAPHER_PRO = Object.freeze({
+    readThermalState: readThermalState,
+    addDispatch: addDispatch,
+    exportVtt: exportVtt,
+    saveSpoolOffline: saveSpoolOffline,
+    listDispatches: function () { return dispatches.slice(); }
+  });
+})();
+/* TELENOGRAPHER_EXT_END */
