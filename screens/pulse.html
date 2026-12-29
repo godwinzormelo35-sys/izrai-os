@@ -633,6 +633,35 @@
     overflow-wrap: anywhere;
   }
 </style>
+<style id="c7PulseIsoFinalCss">
+  header {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  #c7PulseMenuBtn {
+    margin-inline-start: 0 !important;
+    align-self: center;
+  }
+  section:empty,
+  div#messages:empty,
+  div#feed:empty {
+    display: none !important;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px;
+  }
+  #c7PulseQuickRow,
+  #c7PulseActionBar,
+  #c7PulseHubTabs {
+    scroll-snap-type: x proximity;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -2460,6 +2489,45 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(bindWaveVoice, 560); });
     } else {
       setTimeout(bindWaveVoice, 560);
+    }
+  })();
+</script>
+<script id="c7PulseIsoFinalJs">
+  (function () {
+    function syncCamVisibility(view) {
+      var camDeck = document.getElementById("c7PulseCamDeck");
+      if (!camDeck) return;
+      var localVid = document.getElementById("c7CamLocal");
+      var live = Boolean(localVid && localVid.srcObject);
+      camDeck.classList.toggle("c7-shell-hidden", view !== "calls" && !live);
+    }
+
+    function boot() {
+      var header = document.querySelector("header");
+      var backBtn = document.getElementById("btnBack");
+      var menuBtn = document.getElementById("c7PulseMenuBtn");
+      if (header && backBtn && menuBtn && backBtn.parentNode === header) {
+        header.insertBefore(menuBtn, backBtn);
+      }
+
+      var nav = document.getElementById("c7PulseBottomNav");
+      if (nav) {
+        nav.addEventListener("click", function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest("button[data-view]") : null;
+          if (b) syncCamVisibility(b.dataset.view);
+        });
+      }
+      var quickVid = document.getElementById("c7QuickVideoCall");
+      if (quickVid) {
+        quickVid.addEventListener("click", function () { syncCamVisibility("calls"); });
+      }
+      syncCamVisibility("chats");
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 600); });
+    } else {
+      setTimeout(boot, 600);
     }
   })();
 </script>
