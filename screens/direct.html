@@ -368,6 +368,25 @@
     justify-content: center;
   }
 </style>
+<style id="c7MoreLabelsCss">
+  #panelMore button[data-hub],
+  #btnPortalHome {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    justify-content: flex-start !important;
+    gap: 12px;
+    font-size: 15px !important;
+    font-weight: 700;
+  }
+  #panelMore .c7-sym {
+    width: 24px;
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+    flex: 0 0 24px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1084,6 +1103,54 @@
       btn.setAttribute("aria-label", spec[1]);
       btn.setAttribute("title", spec[1]);
     });
+  })();
+</script>
+<script id="c7MoreLabelsJs">
+  (function () {
+    var ROWS = [
+      ["Dashboard", "▤", "Dashboard"],
+      ["Groups", "◎", "Groups"],
+      ["Events", "▣", "Events"],
+      ["Newsletters", "✉", "Newsletters"]
+    ];
+    ROWS.forEach(function (item) {
+      var btn = document.querySelector('#panelMore button[data-hub="' + item[0] + '"]');
+      if (!btn) return;
+      btn.textContent = "";
+      var icon = document.createElement("span");
+      icon.className = "c7-sym";
+      icon.textContent = item[1];
+      icon.setAttribute("aria-hidden", "true");
+      var label = document.createElement("span");
+      label.textContent = item[2];
+      btn.appendChild(icon);
+      btn.appendChild(label);
+      btn.addEventListener("click", function () {
+        var out = document.getElementById("moreOut");
+        if (!out) return;
+        setTimeout(function () {
+          try {
+            var d = JSON.parse(out.textContent);
+            out.textContent =
+              d.section + "\n" +
+              "Posts: " + d.posts + "  •  Saved: " + d.saved + "  •  Skills: " + d.skills;
+          } catch (_) {}
+        }, 0);
+      });
+    });
+
+    var home = document.getElementById("btnPortalHome");
+    if (home) {
+      home.textContent = "";
+      var hIcon = document.createElement("span");
+      hIcon.className = "c7-sym";
+      hIcon.textContent = "⌂";
+      hIcon.setAttribute("aria-hidden", "true");
+      var hLabel = document.createElement("span");
+      hLabel.textContent = "Launcher";
+      home.appendChild(hIcon);
+      home.appendChild(hLabel);
+    }
   })();
 </script>
 </body>
