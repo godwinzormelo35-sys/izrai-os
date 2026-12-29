@@ -546,8 +546,9 @@
 
 /* SEARCH_EXT_START */
 (function () {
-  var index = [];
+  var snapshots = [];
   var monitors = [];
+  var SI_UNITS = new Set(["m", "kg", "s", "A", "K", "mol", "cd", "Hz", "Pa", "hPa", "J", "W", "V", "C", "bit", "bit/s", "Mbit/s", "B", "m/s", "g", "mL", "eV", "Da", "ppm"]);
 
   async function sha256Hex(value) {
     var bytes = new TextEncoder().encode(String(value || ""));
@@ -569,53 +570,123 @@
   function decomposeQuery(query) {
     var q = String(query || "").trim();
     var depth = fanOutDepth();
-    var parts = q ? [q, q + " primary source", q + " unit value", q + " date", q + " conflict", q + " archive"] : [];
+    var parts = q ? [q, q + " primary source", q + " SI unit", q + " timestamp", q + " conflict", q + " firsthand"] : [];
     return { query: q, gate: depth, subQueries: parts.slice(0, depth.subQueries) };
   }
 
   async function addSnapshot(opts) {
     var o = opts || {};
     var excerpt = String(o.excerpt || "").trim();
-    var digest = await sha256Hex((o.url || "") + "|" + excerpt);
+    var url = String(o.url || "").trim();
+    var tier = o.tier === "primary" ? "primary" : (o.tier === "forum" ? "forum" : "secondary");
     var rec = {
-      url: String(o.url || "").trim(),
-      tier: o.tier === "primary" ? "primary" : "secondary",
+      url: url,
+      tier: tier,
       publishedAt: String(o.publishedAt || new Date().toISOString()),
       claim: String(o.claim || "").trim(),
       excerpt: excerpt,
-      verified: Boolean(excerpt && o.url),
-      sha256: digest
+      verified: Boolean(excerpt && url),
+      sha256: await sha256Hex(url + "|" + excerpt)
     };
-    index.push(rec);
+    snapshots.push(rec);
     return rec;
+  }
+
+  function citeSentences(text) {
+    var sents = String(text || "").split(/(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return sents.map(function (sentence) {
+      var low = sentence.toLowerCase();
+      var match = snapshots.find(function (sn) {
+        return sn.verified && sn.excerpt && (low.indexOf(sn.claim.toLowerCase()) !== -1 || sn.excerpt.toLowerCase().indexOf(low) !== -1);
+      });
+      return {
+        sentence: sentence,
+        verified: Boolean(match),
+        url: match ? match.url : null,
+        sha256: match ? match.sha256 : null
+      };
+    });
+  }
+
+  function sourceCarousels() {
+    return {
+      primary: snapshots.filter(function (s) { return s.tier === "primary"; }),
+      forum: snapshots.filter(function (s) { return s.tier === "forum"; }),
+      secondary: snapshots.filter(function (s) { return s.tier === "secondary"; })
+    };
   }
 
   function compareConflicts(claimKey) {
     var k = String(claimKey || "").toLowerCase();
-    return index
+    var rank = { primary: 0, secondary: 1, forum: 2 };
+    return snapshots
       .filter(function (r) { return !k || r.claim.toLowerCase().indexOf(k) !== -1; })
-      .sort(function (a, b) {
-        return (a.tier === "primary" ? 0 : 1) - (b.tier === "primary" ? 0 : 1);
-      });
+      .sort(function (a, b) { return rank[a.tier] - rank[b.tier]; });
+  }
+
+  function checkUnits(text) {
+    var rx = /\b(\d+(?:\.\d+)?)\s+([A-Za-z/]+)\b/g;
+    var found = [];
+    var m;
+    while ((m = rx.exec(String(text || ""))) !== null) {
+      found.push({ value: Number(m[1]), unit: m[2], siRecognized: SI_UNITS.has(m[2]) });
+    }
+    return {
+      codataLoaded: Boolean(window.CORE7_CODATA_2022),
+      tokens: found
+    };
   }
 
   function addMonitor(query, intervalS) {
-    var m = {
+    var mon = {
       id: "mon-" + (monitors.length + 1),
       query: String(query || "").trim(),
       intervalS: Math.max(60, parseInt(intervalS, 10) || 3600),
       createdAt: new Date().toISOString()
     };
-    monitors.push(m);
-    return m;
+    monitors.push(mon);
+    return mon;
+  }
+
+  function saveIndexOffline() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") {
+        resolve({ stored: false, reason: "no-indexedDB", count: snapshots.length });
+        return;
+      }
+      var req = indexedDB.open("c7_search_index", 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains("snapshots")) {
+          req.result.createObjectStore("snapshots", { keyPath: "sha256" });
+        }
+      };
+      req.onerror = function () { reject(req.error); };
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction("snapshots", "readwrite");
+        var store = tx.objectStore("snapshots");
+        snapshots.forEach(function (sn) { store.put(sn); });
+        tx.oncomplete = function () { db.close(); resolve({ stored: true, count: snapshots.length }); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  function exportIndex() {
+    return JSON.stringify({ exportedAt: new Date().toISOString(), snapshots: snapshots, monitors: monitors }, null, 2);
   }
 
   window.SEARCH_PRO = Object.freeze({
     fanOutDepth: fanOutDepth,
     decomposeQuery: decomposeQuery,
     addSnapshot: addSnapshot,
+    citeSentences: citeSentences,
+    sourceCarousels: sourceCarousels,
     compareConflicts: compareConflicts,
+    checkUnits: checkUnits,
     addMonitor: addMonitor,
+    saveIndexOffline: saveIndexOffline,
+    exportIndex: exportIndex,
     listMonitors: function () { return monitors.slice(); }
   });
 })();
