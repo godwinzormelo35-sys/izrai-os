@@ -353,6 +353,21 @@
     font-size: 20px;
   }
 </style>
+<style id="c7DirectSymbolsRestCss">
+  #btnMatchRole,
+  #btnBoost,
+  #btnUpsertCand,
+  #btnSavedPosts,
+  #panelMore button[data-hub] {
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 24px !important;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1038,6 +1053,37 @@
       fileInput.value = "";
       updateLabel();
     }, true);
+  })();
+</script>
+<script id="c7DirectSymbolsRest">
+  (function () {
+    var REST = {
+      btnMatchRole: ["⚖", "Match role"],
+      btnBoost: ["★", "14-day featured"],
+      btnUpsertCand: ["+", "Save to pipeline"],
+      btnSavedPosts: ["☆ 0", "Saved posts"]
+    };
+    Object.keys(REST).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = REST[id][0];
+      el.setAttribute("aria-label", REST[id][1]);
+      el.setAttribute("title", REST[id][1]);
+    });
+
+    var HUB = {
+      Dashboard: ["▤", "Dashboard"],
+      Groups: ["◎", "Groups"],
+      Events: ["▣", "Events"],
+      Newsletters: ["✉", "Newsletters"]
+    };
+    document.querySelectorAll("#panelMore button[data-hub]").forEach(function (btn) {
+      var spec = HUB[btn.getAttribute("data-hub")];
+      if (!spec) return;
+      btn.textContent = spec[0];
+      btn.setAttribute("aria-label", spec[1]);
+      btn.setAttribute("title", spec[1]);
+    });
   })();
 </script>
 </body>
