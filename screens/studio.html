@@ -978,6 +978,126 @@
       sceneDeck.appendChild(prevSceneBtn);
       sceneDeck.appendChild(nextSceneBtn);
       panel.appendChild(sceneDeck);
+      // c7StageCanvas:start
+      var stageCanvas = document.createElement("canvas");
+      stageCanvas.id = "c7StageCanvas";
+      stageCanvas.width = 360;
+      stageCanvas.height = 170;
+      stageCanvas.style.cssText = "grid-column:1 / -1;width:100%;height:170px;display:block;border-radius:8px;border:1px solid #334155;background:#020617;";
+
+      var stageTelemetry = document.createElement("div");
+      stageTelemetry.id = "c7StageTelemetry";
+      stageTelemetry.style.cssText = "grid-column:1 / -1;font-family:monospace;font-size:11px;line-height:1.4;color:#cbd5e1;padding:6px 8px;border-radius:6px;background:#020617;border:1px solid #1e293b;";
+      stageTelemetry.textContent = "Stage telemetry ready | Press Start Universal Stereo";
+
+      sceneDeck.appendChild(stageCanvas);
+      sceneDeck.appendChild(stageTelemetry);
+
+      var sCtx = stageCanvas.getContext("2d");
+
+      function drawStageFrame() {
+        if (sCtx) {
+          var idx1 = Math.max(1, Math.min(SCENERY_1000.length, Number(sceneNum.value) || 1));
+          var sc = SCENERY_1000[idx1 - 1];
+          var setupIdx = (idx1 - 1) % SCENERY_SETUPS.length;
+          var w = stageCanvas.width;
+          var h = stageCanvas.height;
+          var cx = w * 0.5;
+          var cy = h * 0.54;
+          var rx = Math.min(w * 0.40, 140);
+          var ry = Math.min(h * 0.36, 58);
+
+          sCtx.fillStyle = sc.bg || "#020617";
+          sCtx.fillRect(0, 0, w, h);
+
+          sCtx.strokeStyle = sc.accent || "#38bdf8";
+          sCtx.globalAlpha = 0.28;
+          sCtx.lineWidth = 1.5;
+
+          if (setupIdx === 0) {
+            sCtx.beginPath();
+            sCtx.ellipse(cx, cy, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2);
+            sCtx.stroke();
+          } else if (setupIdx === 1) {
+            sCtx.beginPath();
+            sCtx.ellipse(cx, cy + 16, rx, ry, 0, Math.PI, Math.PI * 2);
+            sCtx.stroke();
+          } else if (setupIdx === 2) {
+            sCtx.strokeRect(cx - 58, cy - 36, 116, 72);
+          } else if (setupIdx === 3) {
+            sCtx.beginPath();
+            sCtx.arc(cx - 58, cy, 34, 0, Math.PI * 2);
+            sCtx.moveTo(cx + 92, cy);
+            sCtx.arc(cx + 58, cy, 34, 0, Math.PI * 2);
+            sCtx.stroke();
+          } else {
+            sCtx.beginPath();
+            sCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            sCtx.stroke();
+          }
+
+          sCtx.globalAlpha = 0.85;
+          for (var c = 0; c < 50; c++) {
+            var frac = c / 50;
+            var px = cx;
+            var py = cy;
+            if (setupIdx === 0) {
+              var a0 = frac * Math.PI * 2;
+              px = cx + Math.cos(a0) * rx * 0.82;
+              py = cy + Math.sin(a0) * ry * 0.82;
+            } else if (setupIdx === 1) {
+              var a1 = Math.PI + frac * Math.PI;
+              px = cx + Math.cos(a1) * rx;
+              py = cy + 16 + Math.sin(a1) * ry;
+            } else if (setupIdx === 2) {
+              px = cx - 50 + (c % 10) * 11;
+              py = cy - 24 + Math.floor(c / 10) * 12;
+            } else if (setupIdx === 3) {
+              var sideCx = c < 25 ? cx - 58 : cx + 58;
+              var a3 = ((c % 25) / 25) * Math.PI * 2;
+              px = sideCx + Math.cos(a3) * 34;
+              py = cy + Math.sin(a3) * 34;
+            } else {
+              var a4 = frac * Math.PI * 2;
+              px = cx + Math.cos(a4) * rx;
+              py = cy + Math.sin(a4) * ry;
+            }
+            var isBankActive = Math.floor(tubeIdx / 20) === c;
+            sCtx.fillStyle = isBankActive ? "#f8fafc" : (sc.accent || "#38bdf8");
+            sCtx.beginPath();
+            sCtx.arc(px, py, isBankActive ? 4.5 : 2.1, 0, Math.PI * 2);
+            sCtx.fill();
+          }
+
+          var curAng = (tubeIdx / TOTAL_TUBES) * Math.PI * 2;
+          var tx = cx + Math.cos(curAng) * rx * 0.9;
+          var ty = cy + Math.sin(curAng) * ry * 0.9;
+          sCtx.globalAlpha = 1;
+          sCtx.fillStyle = running ? "#22d3ee" : "#94a3b8";
+          sCtx.beginPath();
+          sCtx.arc(tx, ty, running ? 6 : 4, 0, Math.PI * 2);
+          sCtx.fill();
+
+          sCtx.fillStyle = "#e2e8f0";
+          sCtx.font = "11px monospace";
+          sCtx.fillText(SCENERY_SETUPS[setupIdx] + " | #" + idx1, 10, 16);
+
+          var stNow = buildTube200(tubeIdx);
+          var panPct = Math.round(stNow.pan * stereoWidth * 100);
+          stageTelemetry.textContent =
+            (running ? "LIVE" : "IDLE") +
+            " | Cyc " + cycle +
+            " | T" + (tubeIdx + 1) + "/1000" +
+            " | " + stNow.f.toFixed(1) + "Hz" +
+            " | Pan " + (panPct >= 0 ? "R+" : "L") + panPct + "%" +
+            " | Cal " + calHz.toFixed(1) + "Hz" +
+            " | Z_M " + stNow.zm.toExponential(2);
+        }
+        requestAnimationFrame(drawStageFrame);
+      }
+      requestAnimationFrame(drawStageFrame);
+      // c7StageCanvas:end
+
       // c7Scenery1000:end
 
       panel.appendChild(gridFold);
