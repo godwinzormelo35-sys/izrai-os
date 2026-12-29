@@ -439,44 +439,6 @@
     })();
   </script>
 <script id="c7ScreenScope">(function(){var k="world";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("world.html");};}}}})();</script>
-<script id="c7WorldDirectWire">
-  (function () {
-    function bind() {
-      var eng = window.CORE7_ENGINE;
-      if (eng && eng.modules && typeof eng.modules === "object") {
-        eng.modules.world = window.WORLD_PRO || true;
-      }
-
-      var tabSel = document.getElementById("tabSelect");
-      if (tabSel && typeof window.worldSetFilter === "function") {
-        tabSel.addEventListener("change", function () {
-          try { window.worldSetFilter(tabSel.value); } catch (_) {}
-        });
-      }
-
-      var pubBtn = document.getElementById("btnPublish");
-      if (pubBtn && typeof window.worldPublish === "function") {
-        pubBtn.addEventListener("click", function () {
-          var txt = (document.getElementById("postInput") || {}).value || "";
-          if (txt.trim()) {
-            try { window.worldPublish({ text: txt.trim() }); } catch (_) {}
-          }
-        });
-      }
-
-      var langSel = document.getElementById("langTarget");
-      if (langSel && eng && typeof eng.rebuildLanguageSelect === "function") {
-        eng.rebuildLanguageSelect(langSel);
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bind);
-    } else {
-      bind();
-    }
-  })();
-</script>
 <script id="c7WorldOrganizeJs">
   (function () {
     var HIDE_LABELS = [
@@ -542,6 +504,140 @@
       document.addEventListener("DOMContentLoaded", foldExtraControls);
     } else {
       foldExtraControls();
+    }
+  })();
+</script>
+<script id="c7WorldDirectWire">
+  (function () {
+    function byLabel(selector, label) {
+      var target = label.toLowerCase();
+      var nodes = document.querySelectorAll(selector);
+      for (var i = 0; i < nodes.length; i++) {
+        if ((nodes[i].textContent || "").trim().toLowerCase() === target) {
+          return nodes[i];
+        }
+      }
+      return null;
+    }
+
+    function byPlaceholder(part) {
+      var rx = new RegExp(part, "i");
+      var nodes = document.querySelectorAll("input, textarea");
+      for (var i = 0; i < nodes.length; i++) {
+        if (rx.test(nodes[i].getAttribute("placeholder") || "")) {
+          return nodes[i];
+        }
+      }
+      return null;
+    }
+
+    function once(el, fn) {
+      if (!el || el.dataset.c7Wired === "1") return;
+      el.dataset.c7Wired = "1";
+      el.addEventListener(el.tagName === "SELECT" ? "change" : "click", fn);
+    }
+
+    function wireExisting() {
+      var eng = window.CORE7_ENGINE || null;
+      if (eng && eng.modules && typeof eng.modules === "object") {
+        eng.modules.world = window.WORLD_PRO || true;
+      }
+
+      var postBox = document.querySelector("textarea");
+      var topicIn = byPlaceholder("topic");
+      var nickIn = byPlaceholder("nickname");
+      var fileIn = document.querySelector('input[type="file"]');
+
+      var selects = document.querySelectorAll("select");
+      var audienceSel = selects[0] || null;
+      var langSel = document.getElementById("langTarget") || selects[1] || null;
+
+      if (langSel && eng && typeof eng.rebuildLanguageSelect === "function") {
+        eng.rebuildLanguageSelect(langSel);
+      }
+
+      once(audienceSel, function () {
+        if (typeof window.worldSetFilter === "function") {
+          try { window.worldSetFilter(audienceSel.value); } catch (_) {}
+        }
+      });
+
+      once(langSel, function () {
+        if (eng && typeof eng.applyLocale === "function") {
+          try { eng.applyLocale(langSel.value); } catch (_) {}
+        }
+      });
+
+      function payload(kind) {
+        return {
+          kind: kind,
+          text: postBox ? postBox.value.trim() : "",
+          topic: topicIn ? topicIn.value.trim() : "",
+          nickname: nickIn ? nickIn.value.trim() : "",
+          audience: audienceSel ? audienceSel.value : "Friends",
+          currency: "GHS",
+          files: fileIn && fileIn.files ? Array.prototype.map.call(fileIn.files, function (f) { return f.name; }) : [],
+          at: eng && typeof eng.isoTimestamp === "function" ? eng.isoTimestamp() : new Date().toISOString()
+        };
+      }
+
+      once(byLabel("button", "Publish"), function () {
+        var data = payload("post");
+        if (!data.text && !data.files.length) return;
+        if (typeof window.worldPublish === "function") {
+          try { window.worldPublish(data); } catch (_) {}
+        }
+      });
+
+      once(byLabel("button", "Group Ask"), function () {
+        var data = payload("ask");
+        if (!data.text) return;
+        if (typeof window.worldPublish === "function") {
+          try { window.worldPublish(data); } catch (_) {}
+        }
+      });
+
+      once(byLabel("button", "Add Listing (GHS)"), function () {
+        var data = payload("listing");
+        if (typeof window.worldPublish === "function") {
+          try { window.worldPublish(data); } catch (_) {}
+        }
+      });
+
+      once(byLabel("button", "+ Topic"), function () {
+        if (!topicIn || !topicIn.value.trim()) return;
+        if (typeof window.worldSetFilter === "function") {
+          try { window.worldSetFilter("HUB"); } catch (_) {}
+        }
+      });
+
+      once(byLabel("button", "- Topic"), function () {
+        if (topicIn) topicIn.value = "";
+        if (typeof window.worldSetFilter === "function") {
+          try { window.worldSetFilter("ALL"); } catch (_) {}
+        }
+      });
+
+      once(byLabel("button", "Export JSON"), function () {
+        var blob = new Blob([JSON.stringify(payload("export"), null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "zormelowold-export.json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+
+      once(byLabel("button", "Translate"), function () {
+        if (langSel && eng && typeof eng.applyLocale === "function") {
+          try { eng.applyLocale(langSel.value); } catch (_) {}
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", wireExisting);
+    } else {
+      wireExisting();
     }
   })();
 </script>
