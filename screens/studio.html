@@ -582,9 +582,11 @@
       { name: "Gold-Plated", sg: 19.30, pp: 0.995, r: 0.97, type: "sine" }
     ];
 
+    var TOTAL_TUBES = 1000;
+    var LAYERS_PER_TUBE = 200;
     var K_CONST = 1.0;
     var D_M = 0.050;
-    var G_STAGE = 1.0004;
+    var G_PER_TUBE = Math.pow(2.4, 1 / TOTAL_TUBES);
     var STEP_MS = 65;
     var timer = null;
     var tubeIdx = 0;
@@ -603,14 +605,19 @@
       }
       var lead = order[0];
       var exit = order[order.length - 1];
-      var L_m = Math.max(0.10, 5.40 - ((idx % 20) * 0.015));
+      var n = idx + 1;
+      var bank = Math.floor(idx / 20) + 1;
+      var L_m = 5.40 - ((idx % 20) * 0.015);
       var si = Math.floor(idx / 50);
       var ti = idx % 50;
       var f = 261.63 * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
       var transfer = lead.sg * lead.pp;
-      var gn = Math.min(2.4, Math.pow(G_STAGE, idx + 1));
+      var gn = Math.pow(G_PER_TUBE, n);
       var zm = K_CONST * (transfer * lead.r) * (D_M / (L_m * f)) * gn;
       return {
+        n: n,
+        bank: bank,
+        layerPos: n * LAYERS_PER_TUBE,
         lead: lead,
         exit: exit,
         L_cm: L_m * 100,
@@ -669,7 +676,7 @@
       var status = document.createElement("div");
       status.id = "c7RingStatus";
       status.style.cssText = "font-size:12px;color:#cbd5e1;padding:4px 2px;";
-      status.textContent = "Unified Z_M standby | D=50mm | Calabash L=10cm";
+      status.textContent = "50x20=1000 tubes | 200,000 layers | 5,357.50m total path";
 
       function tick() {
         var b = getBus();
@@ -677,7 +684,7 @@
         var st = tubeState(tubeIdx);
         var now = b.ctx.currentTime;
         var dur = 0.25 + 0.40 * st.lead.r;
-        var amp = Math.min(0.14, 0.04 + 0.004 * st.transfer);
+        var amp = Math.min(0.14, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
 
         b.calabash.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
 
@@ -693,11 +700,10 @@
         osc.stop(now + dur);
 
         status.textContent =
-          "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 | " +
-          st.lead.name + " -> " + st.exit.name + " | L=" + st.L_cm.toFixed(1) +
-          "cm | T=" + st.transfer.toFixed(2) + " | Z_M=" + st.zm.toExponential(2);
+          "Cycle " + cycle + " | Bank " + st.bank + "/50 | Tube " + st.n + "/1000 | " +
+          "Lyr " + st.layerPos + "/200000 | G^n=" + st.gn.toFixed(4) + " | Z_M=" + st.zm.toExponential(2);
 
-        tubeIdx = (tubeIdx + 1) % 1000;
+        tubeIdx = (tubeIdx + 1) % TOTAL_TUBES;
         if (tubeIdx === 0) cycle += 1;
       }
 
