@@ -1724,3 +1724,130 @@
     window.zmlSolveK100Field();
   }, 900);
 })();
+
+/* ZUMS_EXT_START */
+(function () {
+  var PROTON_U = 1.007276466621;
+  var SODIUM_ION_U = 22.989218;
+  var H_ATOM_U = 1.007825032;
+  var REF_RHO_KG_M3 = 997.0;
+  var CHANNEL_MZ = {
+    C1: 18.015,
+    C2: 28.013,
+    C3: 32.0,
+    C4: 44.01,
+    C5: 58.0,
+    C6: 78.11,
+    C7: 96.0
+  };
+  var runs = [];
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function densityFromMassVol(massG, volMl) {
+    var m = Number(massG);
+    var v = Number(volMl);
+    if (!Number.isFinite(m) || !Number.isFinite(v) || v <= 0) return null;
+    var rhoKgM3 = (m / v) * 1000.0;
+    return {
+      massG: Number(m.toFixed(3)),
+      volMl: Number(v.toFixed(3)),
+      rhoKgM3: Number(rhoKgM3.toFixed(1)),
+      sgRef997: Number((rhoKgM3 / REF_RHO_KG_M3).toFixed(3))
+    };
+  }
+
+  function massAccuracy(observedMz, theoreticalMz) {
+    var obs = Number(observedMz);
+    var theo = Number(theoreticalMz);
+    if (!Number.isFinite(obs) || !Number.isFinite(theo) || theo === 0) return null;
+    var diffDa = obs - theo;
+    return {
+      observedMz: obs,
+      theoreticalMz: theo,
+      defectDa: Number((obs - Math.round(obs)).toFixed(6)),
+      errorMda: Number((diffDa * 1000).toFixed(4)),
+      errorPpm: Number(((diffDa / theo) * 1e6).toFixed(3))
+    };
+  }
+
+  function assignAdducts(monoisotopicMassU) {
+    var m = Number(monoisotopicMassU);
+    if (!Number.isFinite(m) || m <= 0) return null;
+    return {
+      "[M+H]+": Number((m + PROTON_U).toFixed(6)),
+      "[M+Na]+": Number((m + SODIUM_ION_U).toFixed(6)),
+      "[M-H]-": Number((m - PROTON_U).toFixed(6)),
+      "[M+H-H2O]+": Number((m + PROTON_U - (2 * H_ATOM_U + 15.994915)).toFixed(6))
+    };
+  }
+
+  function subtractBlank(samplePeaks, blankPeaks, tolDa) {
+    var tol = Number.isFinite(Number(tolDa)) && Number(tolDa) > 0 ? Number(tolDa) : 0.01;
+    var blanks = Array.isArray(blankPeaks) ? blankPeaks : [];
+    return (Array.isArray(samplePeaks) ? samplePeaks : []).map(function (pk) {
+      var match = blanks.find(function (b) { return Math.abs(Number(b.mz) - Number(pk.mz)) <= tol; });
+      var net = match ? Math.max(0, Number(pk.intensity) - Number(match.intensity)) : Number(pk.intensity);
+      return { mz: Number(pk.mz), intensity: Number(net.toFixed(4)) };
+    }).filter(function (pk) { return pk.intensity > 0; });
+  }
+
+  function cosineSimilarity(peaksA, peaksB, tolDa) {
+    var tol = Number.isFinite(Number(tolDa)) && Number(tolDa) > 0 ? Number(tolDa) : 0.01;
+    var a = Array.isArray(peaksA) ? peaksA : [];
+    var b = Array.isArray(peaksB) ? peaksB : [];
+    var normA = Math.sqrt(a.reduce(function (s, p) { return s + p.intensity * p.intensity; }, 0));
+    var normB = Math.sqrt(b.reduce(function (s, p) { return s + p.intensity * p.intensity; }, 0));
+    if (!normA || !normB) return 0;
+    var dot = 0;
+    a.forEach(function (pa) {
+      var pb = b.find(function (x) { return Math.abs(x.mz - pa.mz) <= tol; });
+      if (pb) dot += pa.intensity * pb.intensity;
+    });
+    return Number((dot / (normA * normB)).toFixed(5));
+  }
+
+  async function logSweep(channel, massG, volMl, peaks) {
+    var ch = String(channel || "C1").toUpperCase();
+    var list = Array.isArray(peaks) && peaks.length
+      ? peaks
+      : [{ mz: CHANNEL_MZ[ch] || 18.015, intensity: 100 }];
+    var rec = {
+      id: "zums-" + (runs.length + 1) + "-" + Date.now(),
+      channel: ch,
+      density: densityFromMassVol(massG, volMl),
+      peaks: list,
+      recordedAt: new Date().toISOString()
+    };
+    rec.sha256 = await sha256Hex(JSON.stringify(rec));
+    runs.push(rec);
+    return rec;
+  }
+
+  function exportCsv(peaks) {
+    var rows = ["mz,intensity"];
+    (Array.isArray(peaks) ? peaks : []).forEach(function (p) {
+      rows.push(String(p.mz) + "," + String(p.intensity));
+    });
+    return rows.join("\n");
+  }
+
+  window.ZUMS_PRO = Object.freeze({
+    CHANNEL_MZ: Object.freeze(CHANNEL_MZ),
+    densityFromMassVol: densityFromMassVol,
+    massAccuracy: massAccuracy,
+    assignAdducts: assignAdducts,
+    subtractBlank: subtractBlank,
+    cosineSimilarity: cosineSimilarity,
+    logSweep: logSweep,
+    exportCsv: exportCsv,
+    listRuns: function () { return runs.slice(); }
+  });
+})();
+/* ZUMS_EXT_END */

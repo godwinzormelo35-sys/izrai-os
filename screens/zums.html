@@ -190,6 +190,7 @@
       margin: 0;
     }
   </style>
+<script id="c7ZumsProLoader" src="../zums_only.js" defer></script>
 </head>
 <body>
   <div class="hud" role="status" aria-live="polite">
@@ -545,5 +546,81 @@
         draw();
       })();
   </script>
+
+<section id="c7ZumsProPanel" aria-label="ZUMS Density, Accuracy, Adducts, and Sweep Log" style="max-width:480px;margin:12px auto;padding:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;display:grid;gap:8px;font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums lining-nums;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <strong style="font-size:14px;color:#f8fafc;">ZUMS Channel Analysis &amp; Sweep Log</strong>
+    <button type="button" id="c7ZumsHome" style="min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #0f172a;background:#f8fafc;color:#0f172a;font-weight:700;cursor:pointer;">Home</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+    <select id="c7ZumsChan" aria-label="Channel" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+      <option value="C1">C1 (18.015)</option>
+      <option value="C2">C2 (28.013)</option>
+      <option value="C3">C3 (32.000)</option>
+      <option value="C4">C4 (44.010)</option>
+      <option value="C5">C5 (58.000)</option>
+      <option value="C6">C6 (78.110)</option>
+      <option value="C7">C7 (96.000)</option>
+    </select>
+    <input type="number" id="c7ZumsObs" value="18.015" placeholder="Obs m/z" step="any" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+    <input type="number" id="c7ZumsTheo" value="18.015" placeholder="Exact u" step="any" style="min-height:44px;padding:8px;border-radius:10px;border:1px solid #64748b;background:#020617;color:#f8fafc;width:100%;">
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+    <button type="button" id="c7ZumsRho" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">&#x03c1; / SG Check</button>
+    <button type="button" id="c7ZumsAcc" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">ppm / mDa</button>
+    <button type="button" id="c7ZumsAdd" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Adducts</button>
+    <button type="button" id="c7ZumsSign" style="min-height:44px;border-radius:10px;border:1px solid #38bdf8;background:#0284c7;color:#f8fafc;font-weight:700;cursor:pointer;">Log Sweep SHA-256</button>
+  </div>
+  <button type="button" id="c7ZumsCsv" style="min-height:44px;border-radius:10px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Export Sweep CSV</button>
+  <pre id="c7ZumsOut" style="margin:0;font-size:12px;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+</section>
+<script id="c7ZumsProJs">
+  (function () {
+    var chan = document.getElementById("c7ZumsChan");
+    var obs = document.getElementById("c7ZumsObs");
+    var theo = document.getElementById("c7ZumsTheo");
+    var out = document.getElementById("c7ZumsOut");
+
+    function readMassVol() {
+      var nums = Array.prototype.slice.call(document.querySelectorAll('input[type="number"]'))
+        .filter(function (el) { return el.id !== "c7ZumsObs" && el.id !== "c7ZumsTheo"; });
+      var massG = nums[0] ? Number(nums[0].value) : 10.0;
+      var volMl = nums[1] ? Number(nums[1].value) : 10.0;
+      return { massG: massG, volMl: volMl };
+    }
+
+    chan.addEventListener("change", function () {
+      if (!window.ZUMS_PRO) return;
+      var mz = window.ZUMS_PRO.CHANNEL_MZ[chan.value] || 18.015;
+      obs.value = String(mz);
+      theo.value = String(mz);
+    });
+
+    document.getElementById("c7ZumsHome").addEventListener("click", function () {
+      window.location.href = "../index.html";
+    });
+    document.getElementById("c7ZumsRho").addEventListener("click", function () {
+      if (!window.ZUMS_PRO) return;
+      var mv = readMassVol();
+      out.textContent = JSON.stringify(window.ZUMS_PRO.densityFromMassVol(mv.massG, mv.volMl), null, 2);
+    });
+    document.getElementById("c7ZumsAcc").addEventListener("click", function () {
+      if (window.ZUMS_PRO) out.textContent = JSON.stringify(window.ZUMS_PRO.massAccuracy(obs.value, theo.value), null, 2);
+    });
+    document.getElementById("c7ZumsAdd").addEventListener("click", function () {
+      if (window.ZUMS_PRO) out.textContent = JSON.stringify(window.ZUMS_PRO.assignAdducts(theo.value || obs.value), null, 2);
+    });
+    document.getElementById("c7ZumsSign").addEventListener("click", function () {
+      if (!window.ZUMS_PRO) return;
+      var mv = readMassVol();
+      window.ZUMS_PRO.logSweep(chan.value, mv.massG, mv.volMl, [{ mz: Number(obs.value), intensity: 100 }])
+        .then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
+    });
+    document.getElementById("c7ZumsCsv").addEventListener("click", function () {
+      if (!window.ZUMS_PRO) return;
+      out.textContent = window.ZUMS_PRO.exportCsv([{ mz: Number(obs.value), intensity: 100 }]);
+    });
+  })();
+</script>
 </body>
 </html>
