@@ -588,6 +588,51 @@
     font-size: 12px;
   }
 </style>
+<style id="c7PulseDoubleCamCss">
+  #c7PulseCamDeck {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    margin-block: 6px;
+    display: grid;
+    gap: 8px;
+  }
+  .c7-cam-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .c7-cam-grid video {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+  .c7-cam-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .c7-cam-controls button {
+    min-width: 48px;
+    min-height: 48px;
+    padding-inline: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+  #c7CamStageStatus {
+    margin: 0;
+    font-size: 12px;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -2175,6 +2220,213 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 500); });
     } else {
       setTimeout(boot, 500);
+    }
+  })();
+</script>
+<script id="c7PulseDoubleCamJs">
+  (function () {
+    var DEFAULT_ICE = [
+      { urls: "stun:google.com" },
+      { urls: "stun:google.com" }
+    ];
+
+    function activeRoom() {
+      var qp = new URLSearchParams(location.search).get("room");
+      if (qp && qp.trim()) return qp.trim();
+      var topic = document.getElementById("topicSelect");
+      return (topic && topic.value ? topic.value : "general").trim();
+    }
+
+    function boot() {
+      var host = document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
+      if (!host || !host.parentNode || document.getElementById("c7PulseCamDeck")) return;
+
+      var deck = document.createElement("section");
+      deck.id = "c7PulseCamDeck";
+      deck.setAttribute("aria-label", "Double-stage opt-in camera and peer video call");
+
+      var grid = document.createElement("div");
+      grid.className = "c7-cam-grid";
+      var localVid = document.createElement("video");
+      localVid.id = "c7CamLocal";
+      localVid.autoplay = true;
+      localVid.muted = true;
+      localVid.playsInline = true;
+      localVid.setAttribute("aria-label", "Local camera preview");
+
+      var remoteVid = document.createElement("video");
+      remoteVid.id = "c7CamRemote";
+      remoteVid.autoplay = true;
+      remoteVid.playsInline = true;
+      remoteVid.setAttribute("aria-label", "Remote peer video stream");
+
+      grid.appendChild(localVid);
+      grid.appendChild(remoteVid);
+
+      var controls = document.createElement("div");
+      controls.className = "c7-cam-controls";
+
+      var startBtn = document.createElement("button");
+      startBtn.type = "button";
+      startBtn.id = "c7CamStartBtn";
+      startBtn.textContent = "\u25a3 Start";
+      startBtn.setAttribute("aria-label", "Start opt-in camera and double-stage signaling");
+
+      var flipBtn = document.createElement("button");
+      flipBtn.type = "button";
+      flipBtn.id = "c7CamFlipBtn";
+      flipBtn.textContent = "\u21bb Flip";
+      flipBtn.setAttribute("aria-label", "Switch front and rear phone camera");
+
+      var muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.id = "c7CamMuteBtn";
+      muteBtn.textContent = "\u266b Mute";
+      muteBtn.setAttribute("aria-label", "Mute or unmute microphone");
+
+      var endBtn = document.createElement("button");
+      endBtn.type = "button";
+      endBtn.id = "c7CamEndBtn";
+      endBtn.textContent = "\u2715 End";
+      endBtn.setAttribute("aria-label", "Stop camera tracks and close both call stages");
+
+      var statusEl = document.createElement("p");
+      statusEl.id = "c7CamStageStatus";
+      statusEl.textContent = "Camera idle — tap Start to run Stage 1 (media) and Stage 2 (dual signaling).";
+
+      var facing = "user";
+      var localStream = null;
+      var pcPrimary = null;
+      var pcBackup = null;
+      var micMuted = false;
+
+      function emitDualSignal(payload) {
+        var tr = window.ZML_PULSE_TRANSPORT;
+        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.dispatchDual === "function") {
+          return window.CORE7_ENGINE.dispatchDual(
+            "pulse-video",
+            payload,
+            function (env) {
+              if (tr && typeof tr.sendSignal === "function") tr.sendSignal(env.payload);
+            },
+            function (env) {
+              if (window.CORE7_ENGINE.publish) {
+                window.CORE7_ENGINE.publish({ text: "[video:" + payload.room + "] " + payload.type }).catch(function () {});
+              }
+            }
+          );
+        }
+        if (tr && typeof tr.sendSignal === "function") {
+          try { tr.sendSignal(payload); } catch (_) {}
+        }
+        return { primaryOk: true, secondaryOk: false };
+      }
+
+      function buildPeer(stream, lane) {
+        var tr = window.ZML_PULSE_TRANSPORT;
+        var ice = (window.C7_TURN_ICE && Array.isArray(window.C7_TURN_ICE)) ? DEFAULT_ICE.concat(window.C7_TURN_ICE) : DEFAULT_ICE;
+        var pc = (tr && typeof tr.createPeerCall === "function")
+          ? tr.createPeerCall(ice)
+          : (typeof RTCPeerConnection === "function" ? new RTCPeerConnection({ iceServers: ice }) : null);
+        if (!pc) return null;
+        if (stream && typeof pc.addTrack === "function") {
+          stream.getTracks().forEach(function (track) {
+            pc.addTrack(track, stream);
+          });
+        }
+        pc.ontrack = function (ev) {
+          if (ev.streams && ev.streams[0]) remoteVid.srcObject = ev.streams[0];
+        };
+        pc.onicecandidate = function (ev) {
+          if (ev.candidate) {
+            emitDualSignal({ type: "ice-candidate", lane: lane, room: activeRoom(), candidate: ev.candidate });
+          }
+        };
+        return pc;
+      }
+
+      function stopAll() {
+        if (localStream) {
+          localStream.getTracks().forEach(function (t) { t.stop(); });
+          localStream = null;
+        }
+        localVid.srcObject = null;
+        remoteVid.srcObject = null;
+        [pcPrimary, pcBackup].forEach(function (pc) {
+          if (pc && typeof pc.close === "function") {
+            try { pc.close(); } catch (_) {}
+          }
+        });
+        pcPrimary = null;
+        pcBackup = null;
+        micMuted = false;
+        muteBtn.textContent = "\u266b Mute";
+        statusEl.textContent = "Call ended — camera released and both stages closed.";
+      }
+
+      async function startDoubleStage() {
+        stopAll();
+        var room = activeRoom();
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+          statusEl.textContent = "Stage 1 unavailable — camera API requires HTTPS in this browser.";
+          return;
+        }
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+            video: { facingMode: facing }
+          });
+          localVid.srcObject = localStream;
+          pcPrimary = buildPeer(localStream, "primary");
+          pcBackup = buildPeer(localStream, "backup");
+          if (pcPrimary && typeof pcPrimary.createOffer === "function") {
+            var offer = await pcPrimary.createOffer();
+            await pcPrimary.setLocalDescription(offer);
+            emitDualSignal({ type: "offer", lane: "primary", room: room, sdp: offer.sdp });
+          }
+          if (pcBackup && typeof pcBackup.createOffer === "function") {
+            var bOffer = await pcBackup.createOffer();
+            await pcBackup.setLocalDescription(bOffer);
+            emitDualSignal({ type: "offer", lane: "backup", room: room, sdp: bOffer.sdp });
+          }
+          statusEl.textContent = "Live (" + facing + ") • room " + room + " • Stage 1 media + Stage 2 dual peers active.";
+        } catch (err) {
+          statusEl.textContent = "Camera permission declined or busy (" + (err && err.name ? err.name : "error") + ").";
+        }
+      }
+
+      startBtn.addEventListener("click", startDoubleStage);
+      flipBtn.addEventListener("click", function () {
+        facing = facing === "user" ? "environment" : "user";
+        if (localStream) {
+          startDoubleStage();
+        } else {
+          statusEl.textContent = "Next camera set to " + facing + ".";
+        }
+      });
+      muteBtn.addEventListener("click", function () {
+        micMuted = !micMuted;
+        if (localStream) {
+          localStream.getAudioTracks().forEach(function (t) { t.enabled = !micMuted; });
+        }
+        muteBtn.textContent = micMuted ? "\u266b Unmute" : "\u266b Mute";
+      });
+      endBtn.addEventListener("click", stopAll);
+
+      controls.appendChild(startBtn);
+      controls.appendChild(flipBtn);
+      controls.appendChild(muteBtn);
+      controls.appendChild(endBtn);
+      deck.appendChild(grid);
+      deck.appendChild(controls);
+      deck.appendChild(statusEl);
+      host.parentNode.insertBefore(deck, host.nextSibling);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 520); });
+    } else {
+      setTimeout(boot, 520);
     }
   })();
 </script>
