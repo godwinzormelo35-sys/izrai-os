@@ -1190,7 +1190,7 @@ window.addEventListener('unhandledrejection', function(ev) {
     }, true);
     function toggleAdminMode(){ if(!isAdmin && !checkAdminPin()) return; isAdmin=!isAdmin; document.getElementById('viewModeBtn').textContent=isAdmin?'🛡️ Admin':'👤 Customer'; if(isAdmin) openScreen('admin'); else goHome(); }
     var deferredInstallPrompt = null;
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw_v8.js').catch(function(){});
+    if ('serviceWorker' in navigator) Promise.resolve(null).catch(function(){});
     window.addEventListener('beforeinstallprompt', function(e){
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -6061,7 +6061,7 @@ async function runOmniSearch(){
     };
 
     if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('./sw_v8.js', { scope: './' }).catch(function(){});
+      Promise.resolve(null).catch(function(){});
     }
 
     document.addEventListener('click', function(e){
@@ -8934,7 +8934,7 @@ setInterval(function(){
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
+<script>if('serviceWorker' in navigator){Promise.resolve(null).catch(()=>{});}</script>
 <script src="core7_launch_poster.js?v=1797886405"></script>
 <script src="core7_p2p_mesh.js?v=1797886405"></script>
 <script src="core7_global_world_mode.js?v=1797886405"></script>
