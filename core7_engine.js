@@ -459,7 +459,46 @@
   })();
   /* c7SerifFont:end */
 
+
+  /* c7IsoMobileGap:start */
+  function normalizeCountry(code) {
+    var clean = String(code || "GH").trim().toUpperCase();
+    return /^[A-Z]{2}(?:-[A-Z0-9]{1,3})?$/.test(clean) ? clean : "";
+  }
+
+  function normalizeE164(rawPhone, defaultDialCode) {
+    var dial = String(defaultDialCode || "233").replace(/\D/g, "");
+    var s = String(rawPhone || "").trim().replace(/[^\d+]/g, "");
+    if (!s) return "";
+    if (s.indexOf("00") === 0) s = "+" + s.slice(2);
+    if (s.indexOf("+") !== 0) {
+      s = s.indexOf("0") === 0 ? "+" + dial + s.slice(1) : "+" + dial + s;
+    }
+    return /^\+[1-9]\d{6,14}$/.test(s) ? s : "";
+  }
+
+  function applyMobileIsoGuards() {
+    if (!document.getElementById("c7IsoMobileCss")) {
+      var st = document.createElement("style");
+      st.id = "c7IsoMobileCss";
+      st.textContent =
+        "button,a,input,select,textarea,[tabindex]{scroll-margin-block:96px}" +
+        "@media (prefers-reduced-motion:reduce){#c7ScnFxCanvas{display:none!important}*{transition-duration:.01ms!important;animation-duration:.01ms!important}}";
+      (document.head || document.documentElement).appendChild(st);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyMobileIsoGuards);
+  } else {
+    applyMobileIsoGuards();
+  }
+  /* c7IsoMobileGap:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    normalizeCountry: normalizeCountry,
+    normalizeE164: normalizeE164,
+    applyMobileIsoGuards: applyMobileIsoGuards,
     describeControl: describeControl,
     bindGlobalHints: bindGlobalHints,
     LANG_CATALOG: LANG_CATALOG,
