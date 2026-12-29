@@ -567,5 +567,131 @@
     }
   })();
 </script>
+<script id="c7Ring1000Js">
+  (function () {
+    var MATS = [
+      { name: "Local Bamboo", sg: 0.72, type: "triangle" },
+      { name: "Odum/Mahogany", sg: 0.85, type: "sine" },
+      { name: "Extruded Aluminium", sg: 2.70, type: "sine" },
+      { name: "Galvanized Mild Steel", sg: 7.85, type: "sawtooth" },
+      { name: "Stainless Steel 304", sg: 8.00, type: "sine" },
+      { name: "Plumbing Brass", sg: 8.50, type: "sawtooth" },
+      { name: "Type K Copper", sg: 8.96, type: "triangle" },
+      { name: "Bell Bronze & Calabash", sg: 8.80, type: "sine" }
+    ];
+
+    var ALPHA_200 = 0.024963;
+    var CALABASH_GAIN = Math.exp(ALPHA_200);
+    var STEP_MS = 65;
+    var timer = null;
+    var tubeIdx = 0;
+    var cycle = 1;
+    var energy = 1.0;
+    var bus = null;
+
+    function getBus() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      var ctx = window._zmlEnsembleCtx || new AC();
+      window._zmlEnsembleCtx = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      if (bus && bus.ctx === ctx) return bus;
+
+      var hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 120;
+
+      var peak = ctx.createBiquadFilter();
+      peak.type = "peaking";
+      peak.frequency.value = 479.50;
+      peak.Q.value = 1.4;
+      peak.gain.value = 8.5;
+
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -24;
+      comp.knee.value = 18;
+      comp.ratio.value = 6;
+
+      var out = ctx.createGain();
+      out.gain.value = 0.18;
+
+      hp.connect(peak);
+      peak.connect(comp);
+      comp.connect(out);
+      out.connect(ctx.destination);
+
+      bus = { ctx: ctx, input: hp };
+      return bus;
+    }
+
+    function mountRing() {
+      var host = document.getElementById("c7SynthPanel");
+      if (!host || document.getElementById("c7RingToggleBtn")) return;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "c7RingToggleBtn";
+      btn.textContent = "Start 1000-Tube Calabash Ring";
+      btn.style.cssText = "min-height:48px;width:100%;";
+
+      var status = document.createElement("div");
+      status.id = "c7RingStatus";
+      status.style.cssText = "font-size:12px;color:#cbd5e1;padding:4px 2px;";
+      status.textContent = "Ring standby | f0 = 479.50 Hz | K=70 / Z_uc=0.497";
+
+      function tick() {
+        var b = getBus();
+        if (!b) return;
+        var si = Math.floor(tubeIdx / 50);
+        var ti = tubeIdx % 50;
+        var mat = MATS[si % MATS.length];
+        var freq = 239.75 * Math.pow(2, si / 10) * Math.pow(2, ti / 600);
+
+        energy = energy * Math.exp(-ALPHA_200) * CALABASH_GAIN;
+        if (energy > 1.05) energy = Math.tanh(energy);
+
+        var now = b.ctx.currentTime;
+        var osc = b.ctx.createOscillator();
+        var g = b.ctx.createGain();
+        osc.type = mat.type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.08 * energy, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(g);
+        g.connect(b.input);
+        osc.start(now);
+        osc.stop(now + 0.45);
+
+        status.textContent =
+          "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 (200 layers) | " +
+          mat.name + " | " + freq.toFixed(2) + " Hz | E=" + energy.toFixed(4);
+
+        tubeIdx = (tubeIdx + 1) % 1000;
+        if (tubeIdx === 0) cycle += 1;
+      }
+
+      btn.addEventListener("click", function () {
+        if (timer !== null) {
+          clearInterval(timer);
+          timer = null;
+          btn.textContent = "Start 1000-Tube Calabash Ring";
+          return;
+        }
+        tick();
+        timer = setInterval(tick, STEP_MS);
+        btn.textContent = "Stop 1000-Tube Calabash Ring";
+      });
+
+      host.appendChild(btn);
+      host.appendChild(status);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountRing, 240); });
+    } else {
+      setTimeout(mountRing, 240);
+    }
+  })();
+</script>
 </body>
 </html>
