@@ -474,5 +474,24 @@
     }, true);
   })();
 </script>
+<script id="c7TelenographerLoader">
+  (function () {
+    var list = document.getElementById("appList");
+    var screen = document.getElementById("activeScreen");
+    var status = document.getElementById("healthStatus");
+    if (!list || !screen) return;
+    list.addEventListener("click", function (ev) {
+      var b = ev.target.closest('button[data-mod="telenographer"]');
+      if (!b) return;
+      ev.stopImmediatePropagation();
+      list.hidden = true;
+      screen.hidden = false;
+      if (status) status.textContent = "telenographer";
+      fetch("./screens/telenographer.html")
+        .then(function (r) { return r.text(); })
+        .then(function (markup) { screen.innerHTML = markup; });
+    }, true);
+  })();
+</script>
 </body>
 </html>
