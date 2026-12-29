@@ -627,7 +627,13 @@
       topRow.appendChild(recBtn);
       topRow.appendChild(dlBtn);
       topRow.appendChild(wavBtn);
+      var inKeyBtn = document.createElement("button");
+      inKeyBtn.type = "button";
+      inKeyBtn.id = "c7InKeyGrooveBtn";
+      inKeyBtn.textContent = "Load In-Key Highlife (51)";
+      inKeyBtn.style.cssText = "grid-column:1 / -1;min-height:44px;";
       topRow.appendChild(allOnBtn);
+      topRow.appendChild(inKeyBtn);
       panel.appendChild(topRow);
 
       var preview = document.createElement("video");
@@ -720,6 +726,28 @@
         var btns = grid.querySelectorAll("button");
         for (var i = 0; i < btns.length; i++) stylePad(btns[i], true);
         saveMask();
+      });
+
+      inKeyBtn.addEventListener("click", function () {
+        var pcs = { 0: 1, 2: 1, 4: 1, 7: 1, 9: 1 };
+        var slots = { 0: 1, 3: 1, 6: 1, 8: 1, 10: 1, 13: 1, 16: 1, 18: 1 };
+        var btns = grid.querySelectorAll("button");
+        for (var i = 0; i < TOTAL_TUBES; i++) {
+          var ok = false;
+          if (slots[i % 20]) {
+            var si = Math.floor(i / 50);
+            var ti = i % 50;
+            var f = 261.63 * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+            var midi = 69 + 12 * (Math.log(f / 440) / Math.LN2);
+            var near = Math.round(midi);
+            var cents = Math.abs(midi - near) * 100;
+            if (pcs[((near % 12) + 12) % 12] && cents <= 15) ok = true;
+          }
+          active[i] = ok ? 1 : 0;
+          if (btns[i]) stylePad(btns[i], ok);
+        }
+        saveMask();
+        status.textContent = "Loaded 51 / 1000 in-key Highlife buttons (10,200 active layers)";
       });
 
       panel.appendChild(grid);
