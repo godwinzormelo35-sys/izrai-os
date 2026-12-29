@@ -300,3 +300,151 @@
     createPeerCall: createPeerCall
   });
 })();
+
+/* PULSE_EXT_START */
+(function () {
+  var messages = [];
+  var topics = ["General", "Announcements", "Channels", "Stories"];
+  var privacy = {
+    advancedChatPrivacy: false,
+    secretCodeHash: null,
+    disappearingS: 0
+  };
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function createIdentity(username, bsuid) {
+    var clean = String(username || "").replace(/^@+/, "").trim();
+    return {
+      username: clean ? "@" + clean : null,
+      bsuid: String(bsuid || "").trim() || null
+    };
+  }
+
+  async function setChatLock(secretCode, advancedPrivacy) {
+    privacy.advancedChatPrivacy = Boolean(advancedPrivacy);
+    privacy.secretCodeHash = secretCode ? await sha256Hex(secretCode) : null;
+    return {
+      advancedChatPrivacy: privacy.advancedChatPrivacy,
+      locked: Boolean(privacy.secretCodeHash)
+    };
+  }
+
+  function sendMessage(opts) {
+    var o = opts || {};
+    var msg = {
+      id: "msg-" + (messages.length + 1) + "-" + Date.now(),
+      topic: String(o.topic || "General"),
+      text: String(o.text || ""),
+      replyTo: o.replyTo || null,
+      spoiler: Boolean(o.spoiler),
+      silent: Boolean(o.silent),
+      viewOnce: Boolean(o.viewOnce),
+      viewed: false,
+      scheduledFor: o.scheduledFor || null,
+      forwardedFrom: o.forwardedFrom || null,
+      editedAt: null,
+      deleted: false,
+      transcript: o.transcript || null,
+      reactions: {},
+      createdAt: new Date().toISOString()
+    };
+    messages.push(msg);
+    return msg;
+  }
+
+  function editMessage(id, nextText) {
+    var m = messages.find(function (x) { return x.id === id && !x.deleted; });
+    if (!m) return null;
+    m.text = String(nextText || "");
+    m.editedAt = new Date().toISOString();
+    return m;
+  }
+
+  function deleteMessage(id) {
+    var m = messages.find(function (x) { return x.id === id; });
+    if (!m) return false;
+    m.deleted = true;
+    m.text = "";
+    return true;
+  }
+
+  function forwardMessage(id, targetTopic) {
+    var m = messages.find(function (x) { return x.id === id && !x.deleted; });
+    if (!m || privacy.advancedChatPrivacy) return null;
+    return sendMessage({
+      topic: targetTopic || "General",
+      text: m.text,
+      forwardedFrom: m.id
+    });
+  }
+
+  function toggleReaction(id, token) {
+    var m = messages.find(function (x) { return x.id === id && !x.deleted; });
+    if (!m) return null;
+    var k = String(token || "+1");
+    m.reactions[k] = (m.reactions[k] || 0) + 1;
+    return m.reactions;
+  }
+
+  function createPoll(question, options, multiSelect, quizAnswerIndex) {
+    var list = (Array.isArray(options) ? options : [])
+      .map(function (s) { return String(s).trim(); })
+      .filter(Boolean)
+      .slice(0, 12);
+    return {
+      question: String(question || ""),
+      multiSelect: Boolean(multiSelect),
+      quizAnswerIndex: Number.isInteger(quizAnswerIndex) ? quizAnswerIndex : null,
+      options: list.map(function (label) { return { label: label, votes: 0 }; })
+    };
+  }
+
+  function createChecklist(title, items) {
+    return {
+      title: String(title || ""),
+      items: (Array.isArray(items) ? items : [])
+        .map(function (s) { return String(s).trim(); })
+        .filter(Boolean)
+        .map(function (label) { return { label: label, done: false }; })
+    };
+  }
+
+  function summonGuestBot(handle, promptText) {
+    var clean = String(handle || "").replace(/^@+/, "").trim();
+    return {
+      guestBot: clean ? "@" + clean : "@bot",
+      prompt: String(promptText || ""),
+      joinedChat: false,
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function listMessages(topic) {
+    return messages.filter(function (m) {
+      return !m.deleted && (!topic || m.topic === topic);
+    });
+  }
+
+  window.PULSE_PRO = Object.freeze({
+    topics: topics,
+    createIdentity: createIdentity,
+    setChatLock: setChatLock,
+    sendMessage: sendMessage,
+    editMessage: editMessage,
+    deleteMessage: deleteMessage,
+    forwardMessage: forwardMessage,
+    toggleReaction: toggleReaction,
+    createPoll: createPoll,
+    createChecklist: createChecklist,
+    summonGuestBot: summonGuestBot,
+    listMessages: listMessages
+  });
+})();
+/* PULSE_EXT_END */
