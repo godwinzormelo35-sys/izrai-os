@@ -495,7 +495,33 @@
   }
   /* c7IsoMobileGap:end */
 
+
+  /* c7IsoCodataSnap:start */
+  function isoCodataSnapshot(opts) {
+    var o = opts || {};
+    var lang = (document.documentElement.lang || "en").toLowerCase();
+    var dir = document.documentElement.dir || "ltr";
+    var region = typeof normalizeCountry === "function" ? normalizeCountry(o.region || "GH") : "GH";
+    var phone = typeof normalizeE164 === "function" ? normalizeE164(o.phone || "0240000000", o.dial || "233") : "+233240000000";
+    var utc = typeof isoTimestamp === "function" ? isoTimestamp() : new Date().toISOString();
+    var amount = typeof formatCurrency === "function"
+      ? formatCurrency(o.amount != null ? o.amount : 100, o.currency || "GHS", lang || "en-GH")
+      : "GHS 100.00";
+    return Object.freeze({
+      encoding: "UTF-8",
+      lang: lang,
+      dir: dir,
+      region: region,
+      e164: phone,
+      utc: utc,
+      currency: amount,
+      codata: CODATA_2022
+    });
+  }
+  /* c7IsoCodataSnap:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    isoCodataSnapshot: isoCodataSnapshot,
     normalizeCountry: normalizeCountry,
     normalizeE164: normalizeE164,
     applyMobileIsoGuards: applyMobileIsoGuards,
