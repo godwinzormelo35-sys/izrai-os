@@ -496,7 +496,6 @@
 <body>
   <main class="shell">
     <header>
-      <div id="c7StTopTitle">StreamTalk</div>
       <div class="top-row">
         <h1>StreamTalk</h1>
         <div class="tabs">
@@ -839,19 +838,19 @@
     out.id = "c7StageOut";
 
     var ACTIONS = [
-      ["\ud83d\udc4f", "Send applause", function () {
+      ["\u2727", "Send applause", function () {
         if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.sendApplause) {
           window.izraiStreamTalkCore4.sendApplause();
         }
         out.textContent = "Applause sent";
       }],
-      ["\u2696", "Cast judge vote", function () {
+      ["\u00b1", "Cast judge vote", function () {
         if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.castJudgeVote) {
           window.izraiStreamTalkCore4.castJudgeVote();
         }
         out.textContent = "Judge vote recorded";
       }],
-      ["\ud83c\udfa7", "Audio-only data-saver (<15 KB/s)", function () {
+      ["\u266b", "Audio-only data-saver (<15 KB/s)", function () {
         if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleAudioOnly) {
           window.izraiStreamTalkCore4.toggleAudioOnly();
         }
@@ -861,7 +860,7 @@
           window.izraiStreamTalkCore4.toggleCC();
         }
       }],
-      ["\ud83d\uddbc", "Toggle carousel / collage scenery", function () {
+      ["\u25a6", "Toggle carousel / collage scenery", function () {
         layoutMode = layoutMode === "carousel" ? "collage" : "carousel";
         if (window.STREAMTALK_PRO && window.STREAMTALK_PRO.createCarouselCollage) {
           var res = window.STREAMTALK_PRO.createCarouselCollage(["clip-1", "clip-2"], layoutMode);
@@ -934,7 +933,7 @@
       var randBtn = document.createElement("button");
       randBtn.type = "button";
       randBtn.id = "c7ScnRandom";
-      randBtn.textContent = "\ud83c\udf0d";
+      randBtn.textContent = "\u25cb";
       randBtn.setAttribute("aria-label", "Pick random global scenery");
       randBtn.style.width = "48px";
       randBtn.style.height = "48px";
