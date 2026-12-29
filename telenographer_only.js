@@ -3433,7 +3433,7 @@ window.PAYSTACK_PUBLIC_KEY = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
 
   (function attachTelenographerPayButton() {
     const mount = () => {
-      const hash = (location.hash || "").toLowerCase();
+try { const hash = (location.hash || "").toLowerCase(); } catch (_) { return; }
       const target =
         document.querySelector('[data-screen="telenographer"]') ||
         document.getElementById("telenographer") ||
