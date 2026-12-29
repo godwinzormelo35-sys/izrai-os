@@ -333,6 +333,75 @@
     white-space: nowrap;
   }
 </style>
+<style id="c7StIsoLayoutCss">
+  html, body {
+    overflow-x: clip;
+  }
+  header {
+    display: grid;
+    gap: 8px;
+    padding-block: 10px;
+    padding-inline: 12px;
+  }
+  #c7StTopTitle {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f8fafc;
+    margin: 0;
+  }
+  .stage {
+    position: relative;
+    max-height: 52vh !important;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #020617;
+  }
+  .stage img,
+  .stage video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    background: #020617 !important;
+  }
+  .c7-st-action-strip,
+  .c7-arena-strip,
+  .c7-stage-actions,
+  .c7-scn-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+    scroll-snap-type: x proximity;
+  }
+  .c7-st-action-strip > button,
+  .c7-stage-actions > button {
+    flex: 0 0 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    font-size: 20px !important;
+    line-height: 1;
+    scroll-snap-align: start;
+  }
+  .c7-st-select-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-block: 6px;
+  }
+  #captionBox {
+    display: block;
+    width: 100%;
+    min-height: 96px;
+    max-height: 240px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    box-sizing: border-box;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -953,6 +1022,50 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 160); });
     } else {
       setTimeout(boot, 160);
+    }
+  })();
+</script>
+<script id="c7StIsoLayoutJs">
+  (function () {
+    var MONO = {
+      tabFollowing: ["\u25ce", "Following"],
+      tabForYou: ["\u2726", "Feed"],
+      btnBack: ["\u2302", "Launcher"],
+      btnPrev: ["\u2191", "Previous clip"],
+      btnNext: ["\u2193", "Next clip"],
+      btnSave: ["\u2606", "Save clip"],
+      btnLoad: ["\u25a1", "Choose file"],
+      btnPlaylist: ["\u25a4", "Add to playlist"],
+      btnRemix: ["\u21bb", "Create remix"],
+      btnPin: ["\u25c8", "Pin card (15 s)"],
+      btnLive: ["\u25c9", "Live event"],
+      btnAuction: ["\u25c7", "Auction"],
+      btnDraft: ["\u270e", "Save draft"],
+      btnTranslate: ["\u21c4", "Translate caption"]
+    };
+
+    Object.keys(MONO).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = MONO[id][0];
+      el.setAttribute("aria-label", MONO[id][1]);
+      el.setAttribute("title", MONO[id][1]);
+    });
+
+    var langSel = document.getElementById("langTarget");
+    if (langSel && window.CORE7_ENGINE) {
+      if (typeof window.CORE7_ENGINE.rebuildLanguageSelect === "function") {
+        window.CORE7_ENGINE.rebuildLanguageSelect(langSel);
+      }
+      langSel.addEventListener("change", function () {
+        if (typeof window.CORE7_ENGINE.applyLocale === "function") {
+          window.CORE7_ENGINE.applyLocale(langSel.value);
+        }
+      });
+    }
+
+    if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.unifyAll === "function") {
+      window.CORE7_ENGINE.unifyAll();
     }
   })();
 </script>
