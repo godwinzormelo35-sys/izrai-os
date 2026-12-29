@@ -134,6 +134,7 @@
       outline-offset: 2px;
     }
   </style>
+<script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -162,7 +163,7 @@
         <label><input type="checkbox" id="chkAdvPrivacy">Chat Privacy</label>
       </div>
       <textarea id="msgInput" placeholder="Message, @bot prompt, or comma-separated poll options"></textarea>
-      <input type="file" id="mediaInput" accept="image/*,audio/*,video/*,.pdf,.txt">
+      <input type="file" id="mediaInput" accept="*/*" multiple>
       <div class="grid-2">
         <button type="button" id="btnSend" class="light">Send</button>
         <button type="button" id="btnPoll">Create Poll</button>

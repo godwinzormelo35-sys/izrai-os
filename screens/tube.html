@@ -108,6 +108,7 @@
       overflow-wrap: anywhere;
     }
   </style>
+<script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -121,7 +122,7 @@
 
     <section class="card" aria-label="Video player">
       <video id="player" controls playsinline></video>
-      <input type="file" id="mediaInput" accept="video/*,audio/*">
+      <input type="file" id="mediaInput" accept="*/*" multiple>
       <div class="grid-2">
         <button type="button" id="btnLoad" class="light">Choose File</button>
         <button type="button" id="btnPractice">Practice Mode</button>
