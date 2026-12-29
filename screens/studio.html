@@ -570,24 +570,28 @@
 <script id="c7Ring1000Js">
   (function () {
     var MATS = [
-      { name: "Local Bamboo", sg: 0.72, type: "triangle" },
-      { name: "Odum/Mahogany", sg: 0.85, type: "sine" },
-      { name: "Extruded Aluminium", sg: 2.70, type: "sine" },
-      { name: "Galvanized Mild Steel", sg: 7.85, type: "sawtooth" },
-      { name: "Stainless Steel 304", sg: 8.00, type: "sine" },
-      { name: "Plumbing Brass", sg: 8.50, type: "sawtooth" },
-      { name: "Type K Copper", sg: 8.96, type: "triangle" },
-      { name: "Bell Bronze & Calabash", sg: 8.80, type: "sine" }
+      { name: "Bamboo", sg: 0.72, pp: 0.86, r: 0.68, type: "triangle" },
+      { name: "Odum/Mahogany", sg: 0.85, pp: 0.90, r: 0.74, type: "sine" },
+      { name: "Aluminium", sg: 2.70, pp: 0.94, r: 0.82, type: "sine" },
+      { name: "Galvanized/Mild Steel", sg: 7.85, pp: 0.93, r: 0.86, type: "sawtooth" },
+      { name: "Stainless Steel 304", sg: 8.00, pp: 0.96, r: 0.89, type: "sine" },
+      { name: "Plumbing Brass", sg: 8.50, pp: 0.95, r: 0.91, type: "sawtooth" },
+      { name: "Type K Copper", sg: 8.96, pp: 0.98, r: 0.93, type: "triangle" },
+      { name: "Silver-Plated", sg: 10.49, pp: 0.99, r: 0.95, type: "sine" },
+      { name: "Bell Bronze", sg: 8.80, pp: 0.97, r: 0.96, type: "sine" },
+      { name: "Gold-Plated", sg: 19.30, pp: 0.995, r: 0.97, type: "sine" }
     ];
 
+    var K_CONST = 1.0;
+    var D_M = 0.050;
+    var G_STAGE = 1.0004;
     var STEP_MS = 65;
     var timer = null;
     var tubeIdx = 0;
     var cycle = 1;
-    var energy = 1.0;
     var bus = null;
 
-    function tubeProfile(idx) {
+    function tubeState(idx) {
       var order = MATS.slice();
       var seed = (idx + 1) * 2654435761 >>> 0;
       for (var i = order.length - 1; i > 0; i--) {
@@ -597,26 +601,23 @@
         order[i] = order[j];
         order[j] = tmp;
       }
-      var prevZ = null;
-      var trans = 1.0;
-      for (var k = 0; k < 200; k++) {
-        var pos = (k / 199) * (order.length - 1);
-        var i0 = Math.min(Math.floor(pos), order.length - 2);
-        var frac = pos - i0;
-        var sg = order[i0].sg + (order[i0 + 1].sg - order[i0].sg) * frac;
-        var z = sg * (1 + 0.15 * (k / 199));
-        if (prevZ !== null) {
-          var r = (z - prevZ) / (prevZ + z);
-          trans *= (1 - r * r);
-        }
-        prevZ = z;
-      }
-      var alpha = -Math.log(Math.max(trans, 1e-6));
+      var lead = order[0];
+      var exit = order[order.length - 1];
+      var L_m = Math.max(0.10, 5.40 - ((idx % 20) * 0.015));
+      var si = Math.floor(idx / 50);
+      var ti = idx % 50;
+      var f = 261.63 * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+      var transfer = lead.sg * lead.pp;
+      var gn = Math.min(2.4, Math.pow(G_STAGE, idx + 1));
+      var zm = K_CONST * (transfer * lead.r) * (D_M / (L_m * f)) * gn;
       return {
-        lead: order[0],
-        exit: order[order.length - 1],
-        alpha: alpha,
-        calabashGain: Math.exp(alpha)
+        lead: lead,
+        exit: exit,
+        L_cm: L_m * 100,
+        f: f,
+        transfer: transfer,
+        gn: gn,
+        zm: zm
       };
     }
 
@@ -632,11 +633,11 @@
       hp.type = "highpass";
       hp.frequency.value = 120;
 
-      var peak = ctx.createBiquadFilter();
-      peak.type = "peaking";
-      peak.frequency.value = 479.50;
-      peak.Q.value = 1.4;
-      peak.gain.value = 8.5;
+      var calabash = ctx.createBiquadFilter();
+      calabash.type = "peaking";
+      calabash.frequency.value = 479.50;
+      calabash.Q.value = 1.4;
+      calabash.gain.value = 8.5;
 
       var comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -24;
@@ -646,12 +647,12 @@
       var out = ctx.createGain();
       out.gain.value = 0.18;
 
-      hp.connect(peak);
-      peak.connect(comp);
+      hp.connect(calabash);
+      calabash.connect(comp);
       comp.connect(out);
       out.connect(ctx.destination);
 
-      bus = { ctx: ctx, input: hp };
+      bus = { ctx: ctx, input: hp, calabash: calabash };
       return bus;
     }
 
@@ -668,35 +669,33 @@
       var status = document.createElement("div");
       status.id = "c7RingStatus";
       status.style.cssText = "font-size:12px;color:#cbd5e1;padding:4px 2px;";
-      status.textContent = "Ring standby | per-tube 200-layer layout | f0 = 479.50 Hz";
+      status.textContent = "Unified Z_M standby | D=50mm | Calabash L=10cm";
 
       function tick() {
         var b = getBus();
         if (!b) return;
-        var si = Math.floor(tubeIdx / 50);
-        var ti = tubeIdx % 50;
-        var prof = tubeProfile(tubeIdx);
-        var freq = 239.75 * Math.pow(2, si / 10) * Math.pow(2, ti / 600);
-
-        energy = energy * Math.exp(-prof.alpha) * prof.calabashGain;
-        if (energy > 1.05) energy = Math.tanh(energy);
-
+        var st = tubeState(tubeIdx);
         var now = b.ctx.currentTime;
+        var dur = 0.25 + 0.40 * st.lead.r;
+        var amp = Math.min(0.14, 0.04 + 0.004 * st.transfer);
+
+        b.calabash.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
+
         var osc = b.ctx.createOscillator();
         var g = b.ctx.createGain();
-        osc.type = prof.lead.type;
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.08 * energy, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.type = st.lead.type;
+        osc.frequency.setValueAtTime(st.f, now);
+        g.gain.setValueAtTime(amp, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(g);
         g.connect(b.input);
         osc.start(now);
-        osc.stop(now + 0.45);
+        osc.stop(now + dur);
 
         status.textContent =
           "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 | " +
-          prof.lead.name + " -> " + prof.exit.name + " | a=" +
-          prof.alpha.toFixed(3) + " Np | " + freq.toFixed(2) + " Hz";
+          st.lead.name + " -> " + st.exit.name + " | L=" + st.L_cm.toFixed(1) +
+          "cm | T=" + st.transfer.toFixed(2) + " | Z_M=" + st.zm.toExponential(2);
 
         tubeIdx = (tubeIdx + 1) % 1000;
         if (tubeIdx === 0) cycle += 1;
