@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Telenographer</title>
+  <title>Telenographer &amp; ZorMeLoSoftwords</title>
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
   <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
   <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
@@ -30,7 +30,7 @@
   <main class="shell">
     <header>
       <div class="row">
-        <h1>Telenographer</h1>
+        <h1>Telenographer &amp; ZorMeLoSoftwords</h1>
         <button type="button" id="btnBack" class="light">Home</button>
       </div>
       <p class="meta" id="telMeta">35.0 &#x00b0;C &#x2022; 308.15 K &#x2022; GMT</p>
@@ -48,6 +48,8 @@
         <button type="button" id="btnVtt">Export WebVTT</button>
         <button type="button" id="btnSpool">Save Spool</button>
         <button type="button" id="btnList">Show Log</button>
+        <button type="button" id="btnStats">Word Count</button>
+        <button type="button" id="btnReader">Reader View</button>
       </div>
       <div class="grid-2">
         <select id="langTarget" aria-label="Target language"></select>
@@ -134,5 +136,52 @@
       });
     })();
   </script>
+<script id="c7TelSoftwordsUi">
+  (function () {
+    var langTarget = document.getElementById("langTarget");
+    var dispatchBox = document.getElementById("dispatchBox");
+    var out = document.getElementById("out");
+    var btnStats = document.getElementById("btnStats");
+    var btnReader = document.getElementById("btnReader");
+
+    function fillLangs() {
+      if (!langTarget) return;
+      var items = window.CORE7_I18N && typeof window.CORE7_I18N.listLanguages === "function"
+        ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+        : [
+            ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
+            ["dag", "Dagbani"], ["ha", "Hausa"], ["yo", "Yoruba"], ["ig", "Igbo"],
+            ["sw", "Swahili"], ["fr", "French"], ["ar", "Arabic"], ["pt", "Portuguese"],
+            ["es", "Spanish"], ["de", "German"], ["zh", "Chinese"]
+          ];
+      if (langTarget.options.length === items.length) return;
+      langTarget.textContent = "";
+      items.forEach(function (pair) {
+        var opt = document.createElement("option");
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        langTarget.appendChild(opt);
+      });
+    }
+
+    fillLangs();
+    setTimeout(fillLangs, 250);
+
+    if (btnStats) {
+      btnStats.addEventListener("click", function () {
+        if (window.SOFTWORDS_MERGED && dispatchBox && out) {
+          out.textContent = JSON.stringify(window.SOFTWORDS_MERGED.countStats(dispatchBox.value), null, 2);
+        }
+      });
+    }
+    if (btnReader) {
+      btnReader.addEventListener("click", function () {
+        if (window.SOFTWORDS_MERGED && dispatchBox && out) {
+          out.textContent = window.SOFTWORDS_MERGED.toReaderParagraphs(dispatchBox.value).join("\n\n");
+        }
+      });
+    }
+  })();
+</script>
 </body>
 </html>
