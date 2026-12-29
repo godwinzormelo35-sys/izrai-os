@@ -543,3 +543,80 @@
     }
   }, 400);
 })();
+
+/* SEARCH_EXT_START */
+(function () {
+  var index = [];
+  var monitors = [];
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function fanOutDepth() {
+    var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+      ? window.ZML_LIVE_FEED.gamma
+      : null;
+    if (g === null) return { gamma: null, beta: null, subQueries: 4 };
+    var beta = g >= 0.497 ? 1.0 : (g >= 0.275 ? 0.5 : 0.0);
+    return { gamma: g, beta: beta, subQueries: beta === 1.0 ? 6 : (beta === 0.5 ? 3 : 1) };
+  }
+
+  function decomposeQuery(query) {
+    var q = String(query || "").trim();
+    var depth = fanOutDepth();
+    var parts = q ? [q, q + " primary source", q + " unit value", q + " date", q + " conflict", q + " archive"] : [];
+    return { query: q, gate: depth, subQueries: parts.slice(0, depth.subQueries) };
+  }
+
+  async function addSnapshot(opts) {
+    var o = opts || {};
+    var excerpt = String(o.excerpt || "").trim();
+    var digest = await sha256Hex((o.url || "") + "|" + excerpt);
+    var rec = {
+      url: String(o.url || "").trim(),
+      tier: o.tier === "primary" ? "primary" : "secondary",
+      publishedAt: String(o.publishedAt || new Date().toISOString()),
+      claim: String(o.claim || "").trim(),
+      excerpt: excerpt,
+      verified: Boolean(excerpt && o.url),
+      sha256: digest
+    };
+    index.push(rec);
+    return rec;
+  }
+
+  function compareConflicts(claimKey) {
+    var k = String(claimKey || "").toLowerCase();
+    return index
+      .filter(function (r) { return !k || r.claim.toLowerCase().indexOf(k) !== -1; })
+      .sort(function (a, b) {
+        return (a.tier === "primary" ? 0 : 1) - (b.tier === "primary" ? 0 : 1);
+      });
+  }
+
+  function addMonitor(query, intervalS) {
+    var m = {
+      id: "mon-" + (monitors.length + 1),
+      query: String(query || "").trim(),
+      intervalS: Math.max(60, parseInt(intervalS, 10) || 3600),
+      createdAt: new Date().toISOString()
+    };
+    monitors.push(m);
+    return m;
+  }
+
+  window.SEARCH_PRO = Object.freeze({
+    fanOutDepth: fanOutDepth,
+    decomposeQuery: decomposeQuery,
+    addSnapshot: addSnapshot,
+    compareConflicts: compareConflicts,
+    addMonitor: addMonitor,
+    listMonitors: function () { return monitors.slice(); }
+  });
+})();
+/* SEARCH_EXT_END */
