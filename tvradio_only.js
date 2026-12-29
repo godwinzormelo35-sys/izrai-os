@@ -30,3 +30,54 @@
 window.publishLiveSetToHub = publishLiveSetToHub;
 window.openTvRadioOnly = openTvRadioOnly;
 window.openTvOnly = openTvRadioOnly;
+
+/* TVRADIO_EXT_START */
+(function () {
+  var stations = [];
+  var schedule = [];
+
+  function selectStreamTier() {
+    var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+      ? window.ZML_LIVE_FEED.gamma
+      : null;
+    if (g === null) return { gamma: null, beta: null, mode: "video+audio", rateMbitPerS: 2.5 };
+    var beta = g >= 0.497 ? 1.0 : (g >= 0.275 ? 0.5 : 0.0);
+    var mode = beta === 1.0 ? "video+audio" : (beta === 0.5 ? "audio-only" : "low-bitrate");
+    var rate = beta === 1.0 ? 2.5 : (beta === 0.5 ? 0.128 : 0.048);
+    return { gamma: g, beta: beta, mode: mode, rateMbitPerS: rate };
+  }
+
+  function addStation(opts) {
+    var o = opts || {};
+    var st = {
+      id: "st-" + (stations.length + 1),
+      name: String(o.name || "").trim(),
+      kind: o.kind === "tv" ? "tv" : "radio",
+      region: String(o.region || "Ghana").trim(),
+      language: String(o.language || "en").trim(),
+      streamUrl: String(o.streamUrl || "").trim()
+    };
+    stations.push(st);
+    return st;
+  }
+
+  function addProgram(stationId, title, startIso, endIso) {
+    var ev = {
+      stationId: String(stationId || ""),
+      title: String(title || "").trim(),
+      startUtc: String(startIso || new Date().toISOString()),
+      endUtc: String(endIso || new Date(Date.now() + 3600000).toISOString())
+    };
+    schedule.push(ev);
+    return ev;
+  }
+
+  window.TVRADIO_PRO = Object.freeze({
+    selectStreamTier: selectStreamTier,
+    addStation: addStation,
+    addProgram: addProgram,
+    listStations: function () { return stations.slice(); },
+    listSchedule: function () { return schedule.slice(); }
+  });
+})();
+/* TVRADIO_EXT_END */
