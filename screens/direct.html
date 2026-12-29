@@ -388,32 +388,6 @@
     flex: 0 0 24px;
   }
 </style>
-<style id="c7SymbolToastCss">
-  #c7SymbolToast {
-    position: fixed;
-    left: 50%;
-    bottom: 72px;
-    transform: translate(-50%, 8px);
-    z-index: 60;
-    background: #020617;
-    color: #f8fafc;
-    border: 1px solid #38bdf8;
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.14s ease, transform 0.14s ease;
-  }
-  #c7SymbolToast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-</style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 <style id="c7ImagePostCss">
   .c7-media-grid {
@@ -1250,61 +1224,6 @@
       home.appendChild(hIcon);
       home.appendChild(hLabel);
     }
-  })();
-</script>
-<script id="c7SymbolToastJs">
-  (function () {
-    var FIELD_LABELS = {
-      searchBox: "Search",
-      postInput: "Post text",
-      msgSearch: "Search messages",
-      recipientInput: "Recipient",
-      ttlInput: "TTL (s)",
-      inmailInput: "InMail message",
-      roleSkillsInput: "Required skills",
-      payMinInput: "Min pay (GHS)",
-      payMaxInput: "Max pay (GHS)",
-      candInput: "Candidate",
-      nameInput: "Display name",
-      locationInput: "Location",
-      skillInput: "Skill",
-      awayInput: "Away message",
-      stageSelect: "Pipeline stage",
-      langTarget: "Target language"
-    };
-
-    var pill = document.createElement("div");
-    pill.id = "c7SymbolToast";
-    pill.setAttribute("role", "status");
-    pill.setAttribute("aria-live", "polite");
-    document.body.appendChild(pill);
-
-    var timer = null;
-
-    function labelFor(el) {
-      if (!el) return "";
-      var direct = el.getAttribute("aria-label") || el.getAttribute("title") || el.getAttribute("data-hub");
-      if (direct && direct.trim()) return direct.trim();
-      if (el.id && FIELD_LABELS[el.id]) return FIELD_LABELS[el.id];
-      var txt = (el.textContent || "").trim();
-      return txt;
-    }
-
-    function show(text) {
-      if (!text) return;
-      pill.textContent = text;
-      pill.classList.add("show");
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        pill.classList.remove("show");
-      }, 1800);
-    }
-
-    document.addEventListener("click", function (ev) {
-      var target = ev.target && ev.target.closest("button, input, textarea, select");
-      if (!target) return;
-      show(labelFor(target));
-    }, true);
   })();
 </script>
 <script id="c7DirectUniqueSymbols">
