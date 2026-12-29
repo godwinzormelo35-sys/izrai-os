@@ -243,6 +243,7 @@
       <button type="button" data-mod="studio">ZormeLo Universal Steodio</button>
       <button type="button" data-mod="tvradio">ZorMeLo TV &amp; Radio</button>
       <button type="button" data-mod="control">ZormeLo MissionControlStion(MCSFEAS)</button>
+      <button type="button" data-mod="culture">ZorMeLo Culture</button>
     </section>
 
     <section id="activeScreen" hidden aria-live="polite"></section>
@@ -452,6 +453,25 @@
         if (Number.isFinite(k) && k >= 0) render(k - 273.15, window.qLoad);
       }
     });
+  })();
+</script>
+<script id="c7CultureLoader">
+  (function () {
+    var list = document.getElementById("appList");
+    var screen = document.getElementById("activeScreen");
+    var status = document.getElementById("healthStatus");
+    if (!list || !screen) return;
+    list.addEventListener("click", function (ev) {
+      var b = ev.target.closest('button[data-mod="culture"]');
+      if (!b) return;
+      ev.stopImmediatePropagation();
+      list.hidden = true;
+      screen.hidden = false;
+      if (status) status.textContent = "culture";
+      fetch("./screens/culture.html")
+        .then(function (r) { return r.text(); })
+        .then(function (markup) { screen.innerHTML = markup; });
+    }, true);
   })();
 </script>
 </body>
