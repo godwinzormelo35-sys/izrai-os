@@ -590,8 +590,8 @@
     }
 
     chan.addEventListener("change", function () {
-      if (!window.ZUMS_PRO) return;
-      var mz = window.ZUMS_PRO.CHANNEL_MZ[chan.value] || 18.015;
+      if (!windRO) return;
+      var mz = windRO.CHANNEL_MZ[chan.value] || 18.015;
       obs.value = String(mz);
       theo.value = String(mz);
     });
@@ -600,25 +600,25 @@
       window.location.href = "../index.html";
     });
     document.getElementById("c7ZumsRho").addEventListener("click", function () {
-      if (!window.ZUMS_PRO) return;
+      if (!windRO) return;
       var mv = readMassVol();
-      out.textContent = JSON.stringify(window.ZUMS_PRO.densityFromMassVol(mv.massG, mv.volMl), null, 2);
+      out.textContent = JSON.stringify(windRO.densityFromMassVol(mv.massG, mv.volMl), null, 2);
     });
     document.getElementById("c7ZumsAcc").addEventListener("click", function () {
-      if (window.ZUMS_PRO) out.textContent = JSON.stringify(window.ZUMS_PRO.massAccuracy(obs.value, theo.value), null, 2);
+      if (windRO) out.textContent = JSON.stringify(windRO.massAccuracy(obs.value, theo.value), null, 2);
     });
     document.getElementById("c7ZumsAdd").addEventListener("click", function () {
-      if (window.ZUMS_PRO) out.textContent = JSON.stringify(window.ZUMS_PRO.assignAdducts(theo.value || obs.value), null, 2);
+      if (windRO) out.textContent = JSON.stringify(windRO.assignAdducts(theo.value || obs.value), null, 2);
     });
     document.getElementById("c7ZumsSign").addEventListener("click", function () {
-      if (!window.ZUMS_PRO) return;
+      if (!windRO) return;
       var mv = readMassVol();
-      window.ZUMS_PRO.logSweep(chan.value, mv.massG, mv.volMl, [{ mz: Number(obs.value), intensity: 100 }])
+      windRO.logSweep(chan.value, mv.massG, mv.volMl, [{ mz: Number(obs.value), intensity: 100 }])
         .then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
     });
     document.getElementById("c7ZumsCsv").addEventListener("click", function () {
-      if (!window.ZUMS_PRO) return;
-      out.textContent = window.ZUMS_PRO.exportCsv([{ mz: Number(obs.value), intensity: 100 }]);
+      if (!windRO) return;
+      out.textContent = windRO.exportCsv([{ mz: Number(obs.value), intensity: 100 }]);
     });
   })();
 </script>
