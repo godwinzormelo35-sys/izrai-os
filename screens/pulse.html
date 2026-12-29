@@ -662,6 +662,39 @@
     scroll-snap-type: x proximity;
   }
 </style>
+<style id="c7PulseTopTidyCss">
+  #c7PulseTopTidy {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-block: 6px;
+  }
+  #c7PulseTopTidy > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    list-style: none;
+  }
+  #c7PulseTopTidy > summary::-webkit-details-marker {
+    display: none;
+  }
+  #c7PulseTopTidyBody {
+    display: grid;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  section:empty,
+  div#messages:empty,
+  div#feed:empty {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -2528,6 +2561,46 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 600); });
     } else {
       setTimeout(boot, 600);
+    }
+  })();
+</script>
+<script id="c7PulseTopTidyJs">
+  (function () {
+    function organizeTop() {
+      var msgBox = document.getElementById("msgInput");
+      if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseTopTidy")) return;
+
+      var wrap = document.createElement("details");
+      wrap.id = "c7PulseTopTidy";
+      var sum = document.createElement("summary");
+      sum.textContent = "Controls \u25be";
+      var body = document.createElement("div");
+      body.id = "c7PulseTopTidyBody";
+      wrap.appendChild(sum);
+      wrap.appendChild(body);
+
+      var card = msgBox.parentNode;
+      card.parentNode.insertBefore(wrap, card);
+
+      [
+        document.getElementById("c7PulseContactsCard"),
+        document.getElementById("c7PulseQuickRow")
+      ].forEach(function (el) {
+        if (el) body.appendChild(el);
+      });
+
+      var child = card.firstElementChild;
+      while (child && child !== msgBox) {
+        var next = child.nextElementSibling;
+        body.appendChild(child);
+        child = next;
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(organizeTop, 620); });
+    } else {
+      setTimeout(organizeTop, 620);
     }
   })();
 </script>
