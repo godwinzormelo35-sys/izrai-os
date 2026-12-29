@@ -373,3 +373,142 @@
 })();
 
 window.WORLD_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-world",continents:["Africa","Asia","Europe","America","Oceania"],evalGate:function(g){return g>=0.497?1.0:(g>=0.275?0.5:0.0);},publish:function(p){if(window.CORE7_BUS)window.CORE7_BUS.send("world:post",p,"core7-world");}};
+
+/* WORLD_EXT_START */
+(function () {
+  var posts = [];
+  var topicWeights = Object.create(null);
+  var listings = [];
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function tuneTopic(topic, delta) {
+    var k = String(topic || "").trim().toLowerCase();
+    if (!k) return 0;
+    var next = Math.max(-1, Math.min(1, (topicWeights[k] || 0) + (Number(delta) || 0)));
+    topicWeights[k] = Number(next.toFixed(3));
+    return topicWeights[k];
+  }
+
+  async function publishPost(opts) {
+    var o = opts || {};
+    var text = String(o.text || "").trim();
+    var hash = await sha256Hex(text + "|" + (o.mediaName || ""));
+    var post = {
+      id: "post-" + (posts.length + 1) + "-" + Date.now(),
+      tab: String(o.tab || "Friends"),
+      topic: String(o.topic || "general").trim().toLowerCase(),
+      nickname: String(o.nickname || "").trim() || null,
+      groupAsk: Boolean(o.groupAsk),
+      text: text,
+      mediaName: o.mediaName || null,
+      sha256: hash,
+      parentHash: o.parentHash || null,
+      revisions: [{ text: text, at: new Date().toISOString() }],
+      notes: [],
+      pinnedComments: [],
+      flaggedComments: 0,
+      likes: 0,
+      createdAt: new Date().toISOString()
+    };
+    posts.push(post);
+    return post;
+  }
+
+  function editPost(id, nextText) {
+    var p = posts.find(function (x) { return x.id === id; });
+    if (!p) return null;
+    p.text = String(nextText || "").trim();
+    p.revisions.push({ text: p.text, at: new Date().toISOString() });
+    return p;
+  }
+
+  function addCommunityNote(id, noteText) {
+    var p = posts.find(function (x) { return x.id === id; });
+    if (!p) return null;
+    var entry = { text: String(noteText || "").trim(), at: new Date().toISOString() };
+    p.notes.push(entry);
+    return entry;
+  }
+
+  function pinComment(id, commentText) {
+    var p = posts.find(function (x) { return x.id === id; });
+    if (!p) return null;
+    var entry = { text: String(commentText || "").trim(), at: new Date().toISOString() };
+    p.pinnedComments.push(entry);
+    return entry;
+  }
+
+  function createListing(opts) {
+    var o = opts || {};
+    var item = {
+      id: "item-" + (listings.length + 1) + "-" + Date.now(),
+      title: String(o.title || "").trim(),
+      price: Number.isFinite(o.price) ? o.price : 0,
+      currency: String(o.currency || "GHS").trim(),
+      quantityValue: Number.isFinite(o.quantityValue) ? o.quantityValue : 1,
+      quantityUnit: String(o.quantityUnit || "1").trim(),
+      lotId: String(o.lotId || "").trim() || null,
+      views: 0,
+      clicks: 0,
+      messages: 0,
+      sales: 0,
+      createdAt: new Date().toISOString()
+    };
+    listings.push(item);
+    return item;
+  }
+
+  function rankInspect(post) {
+    var liveGamma = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+      ? window.ZML_LIVE_FEED.gamma
+      : null;
+    var beta = liveGamma === null ? null : (liveGamma >= 0.497 ? 1.0 : (liveGamma >= 0.275 ? 0.5 : 0.0));
+    var tWeight = topicWeights[post.topic] || 0;
+    var friendBoost = post.tab === "Friends" ? 1.0 : 0.5;
+    var baseScore = Number((friendBoost + tWeight).toFixed(3));
+    return {
+      baseScore: baseScore,
+      topicWeight: tWeight,
+      gamma: liveGamma,
+      beta: beta,
+      effectiveScore: beta === null ? baseScore : Number((baseScore * beta).toFixed(3))
+    };
+  }
+
+  function listPosts(tab) {
+    return posts
+      .filter(function (p) { return !tab || p.tab === tab; })
+      .slice()
+      .sort(function (a, b) { return rankInspect(b).effectiveScore - rankInspect(a).effectiveScore; });
+  }
+
+  function exportArchive() {
+    return JSON.stringify({
+      exportedAt: new Date().toISOString(),
+      topicWeights: topicWeights,
+      posts: posts,
+      listings: listings
+    }, null, 2);
+  }
+
+  window.WORLD_PRO = Object.freeze({
+    tuneTopic: tuneTopic,
+    publishPost: publishPost,
+    editPost: editPost,
+    addCommunityNote: addCommunityNote,
+    pinComment: pinComment,
+    createListing: createListing,
+    rankInspect: rankInspect,
+    listPosts: listPosts,
+    listListings: function () { return listings.slice(); },
+    exportArchive: exportArchive
+  });
+})();
+/* WORLD_EXT_END */
