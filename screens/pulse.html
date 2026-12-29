@@ -136,6 +136,56 @@
     }
   </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
+  <script id="c7PulseCoreLoader" src="../pulse_only.js" defer></script>
+<style id="c7PulseIsoCss">
+  html, body, button, input, select, textarea, pre {
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html, body {
+    overflow-x: clip;
+  }
+  #mediaInput {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #msgInput {
+    display: block;
+    width: 100%;
+    min-height: 96px;
+    max-height: 240px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    box-sizing: border-box;
+  }
+  .c7-pulse-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+  }
+  .c7-pulse-bar > button {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    font-size: 20px !important;
+    line-height: 1;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -339,5 +389,98 @@
     })();
   </script>
 <script id="c7ScreenScope">(function(){var k="pulse";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("pulse.html");};}}}})();</script>
+<script id="c7PulseIsoJs">
+  (function () {
+    var MONO = {
+      btnBack: ["\u2302", "Launcher — return to main launcher"],
+      btnPoll: ["\u25a4", "Poll — create single, multi-select, or quiz poll"],
+      btnChecklist: ["\u2611", "Checklist — create shared group checklist"],
+      btnBot: ["\u2726", "Guest bot — summon bot command in active topic"],
+      btnTranslate: ["\u21c4", "Translate — convert message to selected ISO language"],
+      btnSend: ["\u27a4", "Send message — deliver message with receipts and outbox sync"]
+    };
+
+    Object.keys(MONO).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = MONO[id][0];
+      el.setAttribute("aria-label", MONO[id][1]);
+      el.setAttribute("title", MONO[id][1]);
+      el.style.minWidth = "48px";
+      el.style.minHeight = "48px";
+      el.style.fontSize = "20px";
+    });
+
+    var msgBox = document.getElementById("msgInput");
+    var mediaIn = document.getElementById("mediaInput");
+    if (mediaIn) {
+      mediaIn.setAttribute("accept", "*/*");
+      mediaIn.setAttribute("multiple", "multiple");
+      mediaIn.removeAttribute("capture");
+    }
+
+    if (msgBox && msgBox.parentNode && !document.getElementById("c7PulseActionBar")) {
+      var bar = document.createElement("div");
+      bar.id = "c7PulseActionBar";
+      bar.className = "c7-pulse-bar";
+
+      var attachBtn = document.createElement("button");
+      attachBtn.type = "button";
+      attachBtn.id = "c7PulseAttachBtn";
+      attachBtn.textContent = "\u2295";
+      attachBtn.setAttribute("aria-label", "Attach files — pick any file type (*/*) without camera");
+      attachBtn.setAttribute("title", "Attach files");
+      attachBtn.addEventListener("click", function () {
+        if (!mediaIn) return;
+        mediaIn.removeAttribute("capture");
+        mediaIn.click();
+      });
+      bar.appendChild(attachBtn);
+
+      ["btnPoll", "btnChecklist", "btnBot", "btnTranslate", "btnSend"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) bar.appendChild(b);
+      });
+      msgBox.parentNode.insertBefore(bar, msgBox.nextSibling);
+    }
+
+    var langSel = document.getElementById("langTarget");
+    if (langSel && window.CORE7_ENGINE) {
+      if (typeof window.CORE7_ENGINE.rebuildLanguageSelect === "function") {
+        window.CORE7_ENGINE.rebuildLanguageSelect(langSel);
+      }
+      langSel.addEventListener("change", function () {
+        if (typeof window.CORE7_ENGINE.applyLocale === "function") {
+          window.CORE7_ENGINE.applyLocale(langSel.value);
+        }
+      });
+    }
+
+    function wireEngine() {
+      var eng = window.CORE7_ENGINE;
+      if (!eng) return;
+      if (typeof eng.unifyAll === "function") eng.unifyAll();
+      if (eng.modules && typeof eng.modules === "object") {
+        if (window.PULSE_PRO) eng.modules.pulse = window.PULSE_PRO;
+        if (window.ZML_PULSE_EXTRAS) eng.modules.pulseExtras = window.ZML_PULSE_EXTRAS;
+        if (window.ZML_PULSE_TRANSPORT) eng.modules.pulseTransport = window.ZML_PULSE_TRANSPORT;
+        if (window.izraiPulseCore1) eng.modules.pulseCore = window.izraiPulseCore1;
+      }
+      window.C7_PULSE_WIRED = Object.freeze({
+        engine: Boolean(window.CORE7_ENGINE),
+        pulsePro: Boolean(window.PULSE_PRO),
+        extras: Boolean(window.ZML_PULSE_EXTRAS),
+        transport: Boolean(window.ZML_PULSE_TRANSPORT),
+        core1: Boolean(window.izraiPulseCore1),
+        i18n: Boolean(window.CORE7_I18N),
+        zai: Boolean(window.ZAI_PRO),
+        postPipe: Boolean(window.CORE7_POST)
+      });
+    }
+
+    wireEngine();
+    setTimeout(wireEngine, 250);
+  })();
+</script>
 </body>
 </html>
