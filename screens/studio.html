@@ -457,6 +457,7 @@
       var gn = Math.pow(G_PER_TUBE, idx + 1);
       var zm = (sgAvg * ppAvg * rAvg) * (D_M / (L_m * f)) * gn;
       var alpha = -Math.log(Math.max(trans, 1e-6));
+      var pan = Math.sin((2 * Math.PI * idx) / TOTAL_TUBES);
       return {
         f: f,
         L_m: L_m,
@@ -465,7 +466,8 @@
         transfer: sgAvg * ppAvg,
         alpha: alpha,
         gn: gn,
-        zm: zm
+        zm: zm,
+        pan: pan
       };
     }
 
@@ -478,6 +480,7 @@
     var cycle = 1;
     var voiceKey = "TRUMPET";
     var calHz = 479.5;
+    var stereoWidth = 0.85;
     var micGainVal = 1.0;
     var micGainNode = null;
     var recorder = null;
@@ -515,9 +518,11 @@
       var delay = ctx.createDelay ? ctx.createDelay(0.05) : null;
       var panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       var out = ctx.createGain();
-      out.gain.value = 0.20;
+      out.gain.value = 0.22;
 
       mixDest = ctx.createMediaStreamDestination();
+      mixDest.channelCount = 2;
+
       hp.connect(cal);
       cal.connect(lp);
       lp.connect(comp);
@@ -531,28 +536,31 @@
       return bus;
     }
 
-    function encodeWav(samples, sr) {
-      var buf = new ArrayBuffer(44 + samples.length * 2);
+    function encodeStereoWav(left, right, sr) {
+      var frames = left.length;
+      var buf = new ArrayBuffer(44 + frames * 4);
       var view = new DataView(buf);
       function wr(off, txt) {
         for (var i = 0; i < txt.length; i++) view.setUint8(off + i, txt.charCodeAt(i));
       }
       wr(0, "RIFF");
-      view.setUint32(4, 36 + samples.length * 2, true);
+      view.setUint32(4, 36 + frames * 4, true);
       wr(8, "WAVE");
       wr(12, "fmt ");
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
+      view.setUint16(22, 2, true);
       view.setUint32(24, sr, true);
-      view.setUint32(28, sr * 2, true);
-      view.setUint16(32, 2, true);
+      view.setUint32(28, sr * 4, true);
+      view.setUint16(32, 4, true);
       view.setUint16(34, 16, true);
       wr(36, "data");
-      view.setUint32(40, samples.length * 2, true);
-      for (var i = 0; i < samples.length; i++) {
-        var x = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+      view.setUint32(40, frames * 4, true);
+      for (var i = 0; i < frames; i++) {
+        var l = Math.max(-1, Math.min(1, left[i]));
+        var r = Math.max(-1, Math.min(1, right[i]));
+        view.setInt16(44 + i * 4, l < 0 ? l * 0x8000 : l * 0x7fff, true);
+        view.setInt16(46 + i * 4, r < 0 ? r * 0x8000 : r * 0x7fff, true);
       }
       return new Blob([buf], { type: "audio/wav" });
     }
@@ -565,13 +573,18 @@
       panel.id = "c7SynthPanel";
       panel.style.cssText = "display:grid;gap:10px;margin:12px 0 32px;padding:12px;border-radius:12px;background:#020617;color:#f8fafc;border:1px solid #1e293b;";
 
+      var heading = document.createElement("div");
+      heading.style.cssText = "font-size:15px;font-weight:700;letter-spacing:0.01em;";
+      heading.textContent = "Universal Music Stereo (1000 Tubes x 200 Layers)";
+      panel.appendChild(heading);
+
       var topRow = document.createElement("div");
       topRow.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
 
       var runBtn = document.createElement("button");
       runBtn.type = "button";
       runBtn.id = "c7RingToggleBtn";
-      runBtn.textContent = "Start 1000-Tube Ring";
+      runBtn.textContent = "Start Universal Stereo";
       runBtn.style.cssText = "grid-column:1 / -1;min-height:48px;";
 
       var voiceSel = document.createElement("select");
@@ -580,7 +593,7 @@
       Object.keys(VOICES).forEach(function (name) {
         var opt = document.createElement("option");
         opt.value = name;
-        opt.textContent = "Voice: " + name + " (200 layers/tube)";
+        opt.textContent = "Stereo Voice: " + name + " (200 layers/tube)";
         voiceSel.appendChild(opt);
       });
       voiceSel.addEventListener("change", function () { voiceKey = voiceSel.value; });
@@ -601,7 +614,7 @@
       var wavBtn = document.createElement("button");
       wavBtn.type = "button";
       wavBtn.id = "c7ExportWavBtn";
-      wavBtn.textContent = "Export Loop (.wav)";
+      wavBtn.textContent = "Export Stereo (.wav)";
       wavBtn.style.minHeight = "44px";
 
       var allOnBtn = document.createElement("button");
@@ -617,69 +630,57 @@
       topRow.appendChild(allOnBtn);
       panel.appendChild(topRow);
 
-      var bpmLab = document.createElement("label");
-      bpmLab.style.cssText = "display:grid;gap:4px;font-size:12px;";
-      var bpmTxt = document.createElement("span");
-      bpmTxt.textContent = "Tempo: 115 BPM (65 ms/tube)";
-      var bpm = document.createElement("input");
-      bpm.id = "c7Tempo";
-      bpm.type = "range";
-      bpm.min = "60";
-      bpm.max = "200";
-      bpm.value = "115";
-      bpm.addEventListener("input", function () {
-        var v = Number(bpm.value) || 115;
-        stepMs = Math.round(7500 / v);
-        bpmTxt.textContent = "Tempo: " + v + " BPM (" + stepMs + " ms/tube)";
-      });
-      bpmLab.appendChild(bpmTxt);
-      bpmLab.appendChild(bpm);
-      panel.appendChild(bpmLab);
+      var preview = document.createElement("video");
+      preview.id = "c7StereoPreview";
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.style.cssText = "width:100%;max-height:200px;border-radius:8px;background:#000;display:none;";
+      panel.appendChild(preview);
 
-      var calLab = document.createElement("label");
-      calLab.style.cssText = "display:grid;gap:4px;font-size:12px;";
-      var calTxt = document.createElement("span");
-      calTxt.textContent = "Calabash Resonator: 479.5 Hz";
-      var cal = document.createElement("input");
-      cal.id = "c7CalabashHz";
-      cal.type = "range";
-      cal.min = "240";
-      cal.max = "960";
-      cal.step = "0.5";
-      cal.value = "479.5";
-      cal.addEventListener("input", function () {
-        calHz = Number(cal.value) || 479.5;
-        calTxt.textContent = "Calabash Resonator: " + calHz.toFixed(1) + " Hz";
+      function addSlider(id, labelText, min, max, step, val, onInput) {
+        var lab = document.createElement("label");
+        lab.style.cssText = "display:grid;gap:4px;font-size:12px;";
+        var txt = document.createElement("span");
+        txt.textContent = labelText;
+        var inp = document.createElement("input");
+        inp.id = id;
+        inp.type = "range";
+        inp.min = String(min);
+        inp.max = String(max);
+        inp.step = String(step);
+        inp.value = String(val);
+        inp.addEventListener("input", function () { onInput(Number(inp.value), txt); });
+        lab.appendChild(txt);
+        lab.appendChild(inp);
+        panel.appendChild(lab);
+      }
+
+      addSlider("c7Tempo", "Tempo: 115 BPM (65 ms/tube)", 60, 200, 1, 115, function (v, txt) {
+        stepMs = Math.round(7500 / (v || 115));
+        txt.textContent = "Tempo: " + v + " BPM (" + stepMs + " ms/tube)";
+      });
+
+      addSlider("c7StereoWidth", "Stereo Field Width: 85%", 0, 1, 0.05, 0.85, function (v, txt) {
+        stereoWidth = v;
+        txt.textContent = "Stereo Field Width: " + Math.round(v * 100) + "%";
+      });
+
+      addSlider("c7CalabashHz", "Calabash Resonator: 479.5 Hz", 240, 960, 0.5, 479.5, function (v, txt) {
+        calHz = v || 479.5;
+        txt.textContent = "Calabash Resonator: " + calHz.toFixed(1) + " Hz";
         if (bus && bus.cal) bus.cal.frequency.setValueAtTime(calHz, bus.ctx.currentTime);
       });
-      calLab.appendChild(calTxt);
-      calLab.appendChild(cal);
-      panel.appendChild(calLab);
 
-      var micLab = document.createElement("label");
-      micLab.style.cssText = "display:grid;gap:4px;font-size:12px;";
-      var micTxt = document.createElement("span");
-      micTxt.textContent = "Mic Gain: 100%";
-      var mic = document.createElement("input");
-      mic.id = "c7MicGain";
-      mic.type = "range";
-      mic.min = "0";
-      mic.max = "2";
-      mic.step = "0.05";
-      mic.value = "1";
-      mic.addEventListener("input", function () {
-        micGainVal = Number(mic.value);
-        micTxt.textContent = "Mic Gain: " + Math.round(micGainVal * 100) + "%";
+      addSlider("c7MicGain", "Mic Gain: 100%", 0, 2, 0.05, 1, function (v, txt) {
+        micGainVal = v;
+        txt.textContent = "Mic Gain: " + Math.round(v * 100) + "%";
         if (micGainNode && bus) micGainNode.gain.setValueAtTime(micGainVal, bus.ctx.currentTime);
       });
-      micLab.appendChild(micTxt);
-      micLab.appendChild(mic);
-      panel.appendChild(micLab);
 
       var status = document.createElement("div");
       status.id = "c7RingStatus";
       status.style.cssText = "font-size:12px;color:#cbd5e1;";
-      status.textContent = "1000 tubes x 200 layers = 200,000 stages ready";
+      status.textContent = "2-channel stereo ready | 1000 tubes x 200 layers = 200,000 stages";
       panel.appendChild(status);
 
       var grid = document.createElement("div");
@@ -729,6 +730,7 @@
         var b = getBus();
         if (b) {
           var st = buildTube200(tubeIdx);
+          var panNow = st.pan * stereoWidth;
           if (active[tubeIdx] === 1) {
             var now = b.ctx.currentTime;
             var dur = 0.22 + 0.35 * st.rAvg;
@@ -737,7 +739,7 @@
             b.cal.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
             b.lp.frequency.setValueAtTime(1400 + st.ppAvg * 9200, now);
             if (b.delay) b.delay.delayTime.setValueAtTime(Math.min(0.04, st.L_m / C_AIR), now);
-            if (b.panner) b.panner.pan.setValueAtTime(Math.sin((2 * Math.PI * tubeIdx) / TOTAL_TUBES) * 0.8, now);
+            if (b.panner) b.panner.pan.setValueAtTime(panNow, now);
             v.mult.forEach(function (m) {
               var osc = b.ctx.createOscillator();
               var g = b.ctx.createGain();
@@ -752,7 +754,8 @@
             });
           }
           status.textContent =
-            "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 (200 layers) | " +
+            "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 | Pan " +
+            (panNow >= 0 ? "R+" : "L") + Math.round(panNow * 100) + "% | " +
             (active[tubeIdx] ? "ON" : "MUTED") + " | " + st.f.toFixed(1) + " Hz | Z_M=" + st.zm.toExponential(2);
           tubeIdx = (tubeIdx + 1) % TOTAL_TUBES;
           if (tubeIdx === 0) cycle += 1;
@@ -764,11 +767,11 @@
         if (running) {
           running = false;
           if (timer) clearTimeout(timer);
-          runBtn.textContent = "Start 1000-Tube Ring";
+          runBtn.textContent = "Start Universal Stereo";
           return;
         }
         running = true;
-        runBtn.textContent = "Stop 1000-Tube Ring";
+        runBtn.textContent = "Stop Universal Stereo";
         stepLoop();
       });
 
@@ -783,6 +786,9 @@
           var tracks = mixDest.stream.getAudioTracks().slice();
           if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
             mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+            preview.srcObject = mediaStream;
+            preview.style.display = "block";
+            await preview.play();
             var micSrc = b.ctx.createMediaStreamSource(mediaStream);
             micGainNode = b.ctx.createGain();
             micGainNode.gain.value = micGainVal;
@@ -804,6 +810,7 @@
             var blob = new Blob(recChunks, { type: recorder.mimeType || "video/webm" });
             lastUrl = URL.createObjectURL(blob);
             dlBtn.disabled = false;
+            status.textContent = "Stereo take ready (" + Math.round(blob.size / 1024) + " KB)";
             if (mediaStream) {
               mediaStream.getTracks().forEach(function (t) { t.stop(); });
               mediaStream = null;
@@ -820,7 +827,7 @@
         if (!lastUrl) return;
         var a = document.createElement("a");
         a.href = lastUrl;
-        a.download = (recorder && (recorder.mimeType || "").indexOf("mp4") !== -1) ? "zormelo-studio-take.mp4" : "zormelo-studio-take.webm";
+        a.download = (recorder && (recorder.mimeType || "").indexOf("mp4") !== -1) ? "zormelo-universal-stereo.mp4" : "zormelo-universal-stereo.webm";
         a.click();
       });
 
@@ -828,20 +835,32 @@
         var sr = 22050;
         var stepSec = stepMs / 1000;
         var total = Math.floor(sr * TOTAL_TUBES * stepSec);
-        var pcm = new Float32Array(total);
+        var left = new Float32Array(total);
+        var right = new Float32Array(total);
+        var v = VOICES[voiceKey] || VOICES["TRUMPET"];
         for (var idx = 0; idx < TOTAL_TUBES; idx++) {
           if (active[idx] !== 1) continue;
           var st = buildTube200(idx);
+          var pan = st.pan * stereoWidth;
+          var gL = Math.cos(((pan + 1) * Math.PI) / 4);
+          var gR = Math.sin(((pan + 1) * Math.PI) / 4);
           var start = Math.floor(idx * stepSec * sr);
           var len = Math.min(total - start, Math.floor(0.20 * sr));
           for (var j = 0; j < len; j++) {
-            pcm[start + j] += 0.20 * Math.exp(-j / (0.06 * sr)) * Math.sin((2 * Math.PI * st.f * j) / sr);
+            var env = Math.exp(-j / (0.06 * sr));
+            var sample = 0;
+            for (var m = 0; m < v.mult.length; m++) {
+              sample += Math.sin((2 * Math.PI * st.f * v.mult[m] * j) / sr);
+            }
+            sample = (0.18 * env * sample) / v.mult.length;
+            left[start + j] += sample * gL;
+            right[start + j] += sample * gR;
           }
         }
-        var url = URL.createObjectURL(encodeWav(pcm, sr));
+        var url = URL.createObjectURL(encodeStereoWav(left, right, sr));
         var a = document.createElement("a");
         a.href = url;
-        a.download = "zormelo-1000-tube-200-layer.wav";
+        a.download = "zormelo-universal-stereo-1000x200.wav";
         a.click();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
       });
