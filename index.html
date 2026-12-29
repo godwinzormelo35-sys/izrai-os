@@ -1019,7 +1019,6 @@ window.addEventListener('unhandledrejection', function(ev) {
   <button type="button" data-c7-orig="control" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Control</button>
   <button type="button" data-c7-orig="direct" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Direct</button>
   <button type="button" data-c7-orig="lens" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Lens</button>
-  <button type="button" data-c7-orig="monetize" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Monetize</button>
   <button type="button" data-c7-orig="pulse" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Pulse</button>
   <button type="button" data-c7-orig="search" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Search</button>
   <button type="button" data-c7-orig="softwords" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Softwords</button>
@@ -1032,136 +1031,7 @@ window.addEventListener('unhandledrejection', function(ev) {
   <button type="button" data-c7-orig="world" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">World</button>
   <button type="button" data-c7-orig="zai" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Zai</button>
   <button type="button" data-c7-orig="zums" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">Zums</button>
-</div>
-';
-    }
-
-    async function issueUserInstallToken(){
-      const raw = 'ZML-INSTALL-' + Date.now() + '-' + Math.random();
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-      const hex = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('').toUpperCase().slice(0, 8);
-      const token = 'ZML-TK-' + hex;
-      zmlIssuedTokens.push(token);
-      const inviteMsg = 'Join ZorMeLo.7OS (Zero-Disk 7-Core OS): https://github.io | Your Official Install Token: ' + token;
-      if(navigator.clipboard) navigator.clipboard.writeText(inviteMsg).catch(function(){});
-      alert('🎟️ New User Install Token Issued & Copied!\n\nToken: ' + token + '\n\nShare this token with the user to unlock app installation (Admin keys remain 100% hidden).');
-    }
-
-    var zmlUserSignedIn = (localStorage.getItem('ZML_SIGNED_IN') === '1'); try { localStorage.removeItem('ZML_SIGNED_IN'); } catch(e) {}
-
-    function showZmlSignInGate(msg){
-      const gate = document.getElementById('zmlAuthGate');
-      const st = document.getElementById('authGateStatus');
-      if(st && msg) st.textContent = msg;
-      if(gate) gate.style.display = 'flex';
-    }
-
-    async function _legacyCompleteZmlSignIn(upperTok, nameVal) {
-    if (false) {} else if(zmlIssuedTokens.indexOf(upperTok) !== -1 || upperTok.indexOf('ZML-TK-') === 0){
-        const idx = zmlIssuedTokens.indexOf(upperTok);
-        if(idx > 0) zmlIssuedTokens.splice(idx, 1);
-        zmlInstallAuthorized = true;
-      } else {
-        return alert('✕ Invalid Install Token. Request an official ZML-TK-* token from ZorMeLo.');
-      }
-      userProfile.name = nameVal;
-      zmlUserSignedIn = true; try { localStorage.setItem('ZML_SIGNED_IN', '1'); } catch(e) {}
-      document.getElementById('authTokenIn').value = '';
-      document.getElementById('zmlAuthGate').style.display = 'none';
-      if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
-      if(typeof syncProfileUI === 'function') syncProfileUI();
-    }
-
-    async function safeZmlSignOut(){
-      if(!confirm('🚪 Safe Sign Out?\nThis will scrub your active RAM session (SHA-256), lock Admin/Vault, and leave 0 bytes on disk.')) return;
-      try {
-        if(typeof userProfile !== 'undefined') localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(userProfile));
-        const pl = document.getElementById('pulseList');
-        const pHtml = (pl && pl.innerHTML.trim()) ? pl.innerHTML : (window.zmlPulseCache || '');
-        if(pHtml) localStorage.setItem('ZML_POSTS_CACHE', pHtml);
-      } catch(e) {}
-      if(typeof sha256AtomicWipe === 'function') sha256AtomicWipe();
-      window.name = '';
-      zmlUserSignedIn = false; try { localStorage.removeItem('ZML_SIGNED_IN'); } catch(e) {}
-      zmlInstallAuthorized = false;
-      isAdmin = false;
-      userProfile.name = 'Guest Operator';
-      showZmlSignInGate('✓ Safely Signed Out • Volatile RAM Scrubbed (' + new Date().toISOString().slice(11,19) + 'Z • 0B Disk)');
-    }
-
-    // 3-Layer Anti-Deletion Shield for Profile Picture & Published Posts
-(function() {
-  const origClear = Storage.prototype.clear;
-  Storage.prototype.clear = function() {
-    const keepProf = localStorage.getItem('ZML_PROFILE_CACHE');
-    const keepPosts = localStorage.getItem('ZML_POSTS_CACHE');
-    origClear.apply(this, arguments);
-    try {
-      if (keepProf) localStorage.setItem('ZML_PROFILE_CACHE', keepProf);
-      if (keepPosts) localStorage.setItem('ZML_POSTS_CACHE', keepPosts);
-    } catch(e) {}
-  };
-  window.zmlCheckpointShield = function() {
-    try {
-      if (typeof userProfile !== 'undefined' && userProfile && (userProfile.photo || userProfile.avatar || userProfile.pic || (userProfile.name && userProfile.name !== 'Guest Operator'))) {
-        const prev = JSON.parse(localStorage.getItem('ZML_PROFILE_CACHE') || '{}');
-        const merged = Object.assign({}, prev, userProfile);
-        if (!merged.photo && prev.photo) merged.photo = prev.photo;
-        if (!merged.avatar && prev.avatar) merged.avatar = prev.avatar;
-        if (!merged.pic && prev.pic) merged.pic = prev.pic;
-        localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(merged));
-      }
-      const pl = document.getElementById('pulseList');
-      const liveHtml = (pl && pl.innerHTML.trim()) ? pl.innerHTML.trim() : (window.zmlPulseCache || '').trim();
-      if (liveHtml && liveHtml.length > 20) {
-        localStorage.setItem('ZML_POSTS_CACHE', liveHtml);
-        window.zmlPulseCache = liveHtml;
-      }
-    } catch(e) {}
-  };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) window.zmlCheckpointShield(); });
-  window.addEventListener('pagehide', () => window.zmlCheckpointShield());
-  window.addEventListener('beforeunload', () => window.zmlCheckpointShield());
-})();
-
-window.addEventListener('DOMContentLoaded', function(){
-      if(window.matchMedia('(display-mode: standalone)').matches && !zmlUserSignedIn){
-        showZmlSignInGate('Installed App Mode • Sign in with your Name & Install Token');
-      }
-    });
-
-    function triggerInstall(){
-      if(!zmlInstallAuthorized && !isAdmin){
-        const entered = prompt('🎟️ Enter your ZorMeLo User Install Token to install app:\n(Request an Install Token from ZorMeLo)');
-        if(!entered) return;
-        const cleanTok = entered.trim().toUpperCase();
-        const tIdx = zmlIssuedTokens.indexOf(cleanTok);
-        if(tIdx === -1 && cleanTok.indexOf('ZML-TK-') !== 0){
-          alert('✕ Invalid or Expired Install Token. Request an official token from ZorMeLo.');
-          return;
-        }
-        if(tIdx > 0) zmlIssuedTokens.splice(tIdx, 1);
-        zmlInstallAuthorized = true;
-        alert('✓ Install Token Verified (' + cleanTok + ')! Launching installer...');
-      }
-      if(window.matchMedia('(display-mode: standalone)').matches){
-        alert('✓ ZorMeLo CoRe7.OS is already running in Standalone App Mode (0B Disk).');
-        return;
-      }
-      if(zmlInstallPrompt){
-        zmlInstallPrompt.prompt();
-        zmlInstallPrompt.userChoice.then(function(choice){
-          if(choice.outcome === 'accepted') zmlInstallPrompt = null;
-        });
-        return;
-      }
-      if(document.documentElement.requestFullscreen && !document.fullscreenElement){
-        document.documentElement.requestFullscreen().catch(function(){});
-      }
-      alert('📲 Install ZorMeLo CoRe7.OS:\n1. Tap your browser menu (⋮ in Chrome or Share ⬆️ in Safari).\n2. Select "Add to Home Screen" or "Install App".\n3. Launches full-screen with 0B Disk storage!');
-    }
-
-  </script>
+<</script>
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://api.tavily.com" crossorigin />
   <link rel="preconnect" href="https://paystack.co" crossorigin />
