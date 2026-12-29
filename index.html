@@ -3,94 +3,187 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZorMeLo CoRe7.OS</title>
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1798515423">
-  <link rel="apple-touch-icon" href="./icon.svg?v=1798515423">
-  <link rel="manifest" href="./manifest.json?v=1798515423">
+  <title>ZorMeLo</title>
+  <link rel="canonical" href="https://github.io">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: #020617;
-      color: #f8fafc;
+      background: #ffffff;
+      color: #0f172a;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
       line-height: 1.4;
       font-variant-numeric: tabular-nums lining-nums;
     }
+    .shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
     header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 12px;
-      background: #0f172a;
-      border-bottom: 1px solid #334155;
     }
     h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 800;
-      color: #f8fafc;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      color: #0f172a;
     }
     button {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #64748b;
-      border-radius: 8px;
-      padding: 6px 12px;
-      min-height: 32px;
-      font-size: 13px;
-      line-height: 1.25;
-      text-align: left;
+      font: inherit;
+      color: #0f172a;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 8px 12px;
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid #38bdf8;
+      outline: 3px solid #1d4ed8;
       outline-offset: 2px;
     }
-    main {
+    .section-label {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #334155;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .quick-grid button {
+      min-height: 68px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .bento-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .card-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      text-align: left;
+      padding: 14px;
+      min-height: 88px;
+    }
+    .card-btn strong {
+      font-size: 16px;
+      display: block;
+    }
+    .card-btn span {
+      font-size: 12px;
+      color: #334155;
+    }
+    .launch-card {
+      background: #0b4fd6;
+      color: #ffffff;
+      border-color: #0f172a;
+      min-height: 186px;
+      justify-content: flex-start;
+    }
+    .launch-card span {
+      color: #e2e8f0;
+    }
+    .panel {
+      border: 2px solid #0f172a;
+      border-radius: 12px;
       padding: 12px;
-      max-width: 100%;
+      display: grid;
+      gap: 8px;
+    }
+    .panel p {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+    }
+    .btn-primary {
+      background: #020617;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
     }
     #appList {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 8px;
+    }
+    #appList button {
+      text-align: left;
+      font-weight: 600;
     }
     #appList[hidden],
     #activeScreen[hidden] {
       display: none;
     }
     #activeScreen {
-      min-height: 60vh;
+      border: 2px solid #0f172a;
+      border-radius: 12px;
       padding: 12px;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      background: #0f172a;
+      min-height: 55vh;
       overflow-x: auto;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>ZorMeLo CoRe7.OS</h1>
-    <nav aria-label="Primary">
-      <button type="button" id="btnApps" aria-expanded="true" aria-controls="appList">Apps</button>
-      <button type="button" id="btnHome">Home</button>
-    </nav>
-  </header>
+  <div class="shell">
+    <header>
+      <h1>ZorMeLo</h1>
+      <button type="button" id="btnMenu" aria-expanded="false" aria-controls="appList">Menu</button>
+    </header>
 
-  <main>
-    <section id="appList" aria-label="Applications">
+    <section aria-labelledby="quickHeading">
+      <p class="section-label" id="quickHeading">Accessibility &amp; Quick Modes</p>
+      <div class="quick-grid">
+        <button type="button" id="btnBlind">Blind Mode</button>
+        <button type="button" id="btnDeaf">Deaf Mode</button>
+        <button type="button" id="btnCore7">Core7</button>
+        <button type="button" id="btnAdmin">Admin</button>
+      </div>
+    </section>
+
+    <section class="bento" aria-label="Workspace">
+      <button type="button" id="btnLaunch" class="card-btn launch-card">
+        <strong>Launch</strong>
+        <span>Start active workspace</span>
+      </button>
+      <div class="bento-stack">
+        <button type="button" id="btnTools" class="card-btn">
+          <strong>Tools</strong>
+          <span>Utilities &amp; config</span>
+        </button>
+        <button type="button" id="btnApps" class="card-btn" aria-expanded="false" aria-controls="appList">
+          <strong>Apps</strong>
+          <span>All modules</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="appList" hidden aria-label="Applications">
       <button type="button" data-mod="direct">Direct</button>
       <button type="button" data-mod="streamtalk">ZorMeLo StreamTalk</button>
       <button type="button" data-mod="pulse">Zormelo Pulse</button>
@@ -107,72 +200,100 @@
     </section>
 
     <section id="activeScreen" hidden aria-live="polite"></section>
-  </main>
+
+    <section class="panel" aria-label="Account">
+      <strong>Account &amp; Auto-Access</strong>
+      <p>Installed App Mode</p>
+    </section>
+
+    <section class="panel" aria-label="System Health">
+      <strong>System Health</strong>
+      <p id="statusLine">Ready</p>
+      <button type="button" id="btnReload" class="btn-primary">Reload Module</button>
+      <button type="button" id="btnDiag">View Diagnostics</button>
+    </section>
+  </div>
 
   <script>
     (function () {
       var list = document.getElementById("appList");
       var screen = document.getElementById("activeScreen");
       var btnApps = document.getElementById("btnApps");
-      var btnHome = document.getElementById("btnHome");
-      var loaded = Object.create(null);
+      var btnMenu = document.getElementById("btnMenu");
+      var statusLine = document.getElementById("statusLine");
+      var currentMod = null;
+      var entries = Object.create(null);
 
-      function showHome() {
-        screen.hidden = true;
-        screen.textContent = "";
-        list.hidden = false;
-        btnApps.setAttribute("aria-expanded", "true");
+      function toggleApps() {
+        var open = list.hidden;
+        list.hidden = !open;
+        btnApps.setAttribute("aria-expanded", String(open));
+        btnMenu.setAttribute("aria-expanded", String(open));
       }
 
-      function launchModule(key) {
-        list.hidden = true;
-        btnApps.setAttribute("aria-expanded", "false");
-        screen.hidden = false;
-        screen.textContent = "";
-
-        if (typeof window.openScreen === "function") {
-          window.openScreen(key);
+      function invoke(key, added) {
+        if (typeof entries[key] === "function") {
+          entries[key](screen);
           return;
         }
-        if (loaded[key]) return;
-        loaded[key] = true;
+        if (typeof window.openScreen === "function") {
+          entries[key] = function () { window.openScreen(key); };
+          entries[key](screen);
+          return;
+        }
+        var fn = added.find(function (k) {
+          return typeof window[k] === "function" && /open|launch|render|init|show|start/i.test(k);
+        }) || added.find(function (k) {
+          return typeof window[k] === "function";
+        });
+        if (fn) {
+          entries[key] = window[fn];
+          entries[key](screen);
+        }
+      }
+
+      function launch(key) {
+        currentMod = key;
+        list.hidden = true;
+        btnApps.setAttribute("aria-expanded", "false");
+        btnMenu.setAttribute("aria-expanded", "false");
+        screen.hidden = false;
+        screen.textContent = "";
+        statusLine.textContent = key;
+
+        if (entries[key]) {
+          invoke(key, []);
+          return;
+        }
+        var before = new Set(Object.keys(window));
         var s = document.createElement("script");
-        s.src = "./" + encodeURIComponent(key) + "_only.js?v=1798515423";
+        s.src = "./" + encodeURIComponent(key) + "_only.js";
         s.onload = function () {
-          if (typeof window.openScreen === "function") {
-            window.openScreen(key);
-          }
+          invoke(key, Object.keys(window).filter(function (k) { return !before.has(k); }));
+        };
+        s.onerror = function () {
+          statusLine.textContent = "Failed: " + key;
         };
         document.body.appendChild(s);
       }
 
-      btnApps.addEventListener("click", function () {
-        var nextHidden = !list.hidden;
-        list.hidden = nextHidden;
-        btnApps.setAttribute("aria-expanded", String(!nextHidden));
+      btnApps.addEventListener("click", toggleApps);
+      btnMenu.addEventListener("click", toggleApps);
+      document.getElementById("btnLaunch").addEventListener("click", function () {
+        launch(currentMod || "control");
       });
-
-      btnHome.addEventListener("click", showHome);
-
+      document.getElementById("btnReload").addEventListener("click", function () {
+        if (currentMod) launch(currentMod);
+      });
+      document.getElementById("btnDiag").addEventListener("click", function () {
+        screen.hidden = false;
+        screen.textContent = "Loaded: " + Object.keys(entries).join(", ");
+      });
       list.addEventListener("click", function (ev) {
         var b = ev.target.closest("button[data-mod]");
-        if (b) launchModule(b.getAttribute("data-mod"));
+        if (b) launch(b.getAttribute("data-mod"));
       });
     })();
   </script>
-<script id="c7CacheFlush">
-  (function () {
-    if ("caches" in window) {
-      caches.keys().then(function (keys) {
-        keys.forEach(function (k) { caches.delete(k); });
-      });
-    }
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (regs) {
-        regs.forEach(function (r) { r.unregister(); });
-      });
-    }
-  })();
-</script>
 </body>
 </html>
