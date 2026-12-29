@@ -152,7 +152,94 @@
     setTimeout(unifyAll, 250);
   }
 
+
+  /* c7LangCatalog:start */
+  var LANG_CATALOG = Object.freeze([
+    ["en", "English"],
+    ["ak", "Akan / Twi"],
+    ["ee", "Ewe"],
+    ["gaa", "Ga"],
+    ["dag", "Dagbani"],
+    ["ha", "Hausa"],
+    ["yo", "Yoruba"],
+    ["ig", "Igbo"],
+    ["sw", "Swahili"],
+    ["am", "Amharic"],
+    ["zu", "Zulu"],
+    ["wo", "Wolof"],
+    ["fr", "French"],
+    ["ar", "Arabic"],
+    ["pt", "Portuguese"],
+    ["es", "Spanish"],
+    ["de", "German"],
+    ["it", "Italian"],
+    ["nl", "Dutch"],
+    ["ru", "Russian"],
+    ["zh", "Chinese"],
+    ["ja", "Japanese"],
+    ["ko", "Korean"],
+    ["hi", "Hindi"],
+    ["bn", "Bangla"],
+    ["ur", "Urdu"],
+    ["fa", "Persian"],
+    ["tr", "Turkish"],
+    ["vi", "Vietnamese"],
+    ["th", "Thai"],
+    ["id", "Indonesian"],
+    ["ms", "Malay"],
+    ["fil", "Filipino"],
+    ["uk", "Ukrainian"],
+    ["pl", "Polish"],
+    ["ro", "Romanian"],
+    ["el", "Greek"],
+    ["he", "Hebrew"],
+    ["sv", "Swedish"],
+    ["nb", "Norwegian"],
+    ["da", "Danish"],
+    ["fi", "Finnish"],
+    ["cs", "Czech"],
+    ["hu", "Hungarian"]
+  ]);
+
+  function rebuildLanguageSelect(sel) {
+    if (!sel) return;
+    var current = (sel.value || document.documentElement.lang || "en").split("-")[0].toLowerCase();
+    sel.innerHTML = "";
+    LANG_CATALOG.forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      sel.appendChild(opt);
+    });
+    var hasCurrent = LANG_CATALOG.some(function (pair) { return pair[0] === current; });
+    sel.value = hasCurrent ? current : "en";
+    if (sel.getAttribute("data-c7-iso-bound") !== "1") {
+      sel.setAttribute("data-c7-iso-bound", "1");
+      sel.addEventListener("change", function () {
+        if (typeof applyLocale === "function") applyLocale(sel.value);
+      });
+    }
+  }
+
+  function rebuildAllLanguageSelects() {
+    document.querySelectorAll('#langTarget, select[data-c7-lang]').forEach(rebuildLanguageSelect);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      rebuildAllLanguageSelects();
+      setTimeout(rebuildAllLanguageSelects, 400);
+    });
+  } else {
+    rebuildAllLanguageSelects();
+    setTimeout(rebuildAllLanguageSelects, 400);
+  }
+  /* c7LangCatalog:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    LANG_CATALOG: LANG_CATALOG,
+    rebuildLanguageSelect: rebuildLanguageSelect,
+    rebuildAllLanguageSelects: rebuildAllLanguageSelects,
     modules: modules,
     syncModules: syncModules,
     unifyAll: unifyAll,
