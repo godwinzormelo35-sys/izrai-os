@@ -136,6 +136,7 @@
   }
 </style>
   <script id="c7SynthLoader" src="../core7_music_instruments_synth.js" defer></script>
+  <script id="c7StudioEngineLoader" src="../studio_engine.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -373,6 +374,28 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(mountSynth, 150); });
     } else {
       setTimeout(mountSynth, 150);
+    }
+  })();
+</script>
+<script id="c7StudioOpenAllJs">
+  (function () {
+    function openFullStudio() {
+      ["openStudioOnly", "renderStudioConsole"].forEach(function (fn) {
+        if (typeof window[fn] === "function") {
+          try { window[fn](); } catch (_) {}
+        }
+      });
+      document.querySelectorAll("[hidden]").forEach(function (el) {
+        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") el.removeAttribute("hidden");
+      });
+      document.querySelectorAll("details").forEach(function (d) {
+        d.open = true;
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(openFullStudio, 180); });
+    } else {
+      setTimeout(openFullStudio, 180);
     }
   })();
 </script>
