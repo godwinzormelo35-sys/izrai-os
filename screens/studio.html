@@ -859,7 +859,15 @@
           if (btns[i]) stylePad(btns[i], active[i] === 1);
         }
         saveMask();
-        status.textContent = "Mapped " + syllables.length + " syllables -> " + mapped + " active tubes (200 layers each)";
+        var firstIdx = active.indexOf(1);
+        tubeIdx = firstIdx >= 0 ? firstIdx : 0;
+        cycle = 1;
+        status.textContent = "Playing " + syllables.length + " translated syllables -> " + mapped + " tubes (starting Tube " + (tubeIdx + 1) + ")";
+        if (!running) {
+          running = true;
+          runBtn.textContent = "Stop Universal Stereo";
+          stepLoop();
+        }
       });
       lyrBox.appendChild(lyrInput);
       lyrBox.appendChild(lyrBtn);
