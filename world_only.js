@@ -277,49 +277,7 @@
     if (!scr) return;
     scr.innerHTML = `
       <div style="font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;">
-        <!-- Header with Avatar, Profile & Settings Toggle -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            ${avatarBadge(worldProfile.avatar, worldProfile.handle, 34)}
-            <div style="min-width:0;">
-              <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🌐 ZorMeLo World • ${worldProfile.handle}</div>
-              <div style="font-size:10px;color:#34d399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${worldProfile.bio}</div>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-            <button type="button" onclick="window.worldToggleProfilePanel()" style="background:${showProfileSettings ? '#0284c7' : '#162033'};color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:700;">👤⚙️</button>
-            <button type="button" onclick="if(typeof openScreen==='function')goHome()" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
-          </div>
-        </div>
-
-        <!-- Collapsible Profile Picture & World Settings Drawer -->
-        ${showProfileSettings ? `
-          <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:8px;">
-            <div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:8px;">👤 PROFILE PICTURE &amp; WORLD SETTINGS</div>
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-              ${avatarBadge(worldProfile.avatar, worldProfile.handle, 46)}
-              <div style="display:flex;flex-direction:column;gap:5px;flex:1;">
-                <label style="background:#0284c7;color:#fff;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;text-align:center;cursor:pointer;">
-                  📷 Upload Profile Picture
-                  <input type="file" accept="image/*" onchange="window.worldUploadAvatar(this.files[0])" style="display:none;">
-                </label>
-                ${worldProfile.avatar ? `<button type="button" onclick="worldProfile.avatar='';saveWorldProfile();window.renderWorldConsole();" style="background:#1e293b;color:#fca5a5;border:1px solid #334155;border-radius:7px;padding:4px 8px;font-size:10px;">Remove Picture</button>` : ''}
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
-              <input id="worldSetHandle" value="${worldProfile.handle}" placeholder="@handle" style="background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11.5px;">
-              <input id="worldSetBio" value="${worldProfile.bio}" placeholder="Bio & Hub Location" style="background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:6px 8px;font-size:11.5px;">
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
-              <button type="button" onclick="window.worldToggleSetting('showMarket')" style="background:#162033;color:${worldProfile.showMarket ? '#34d399' : '#94a3b8'};border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🛒 Market: ${worldProfile.showMarket ? 'ON' : 'OFF'}</button>
-              <button type="button" onclick="window.worldToggleSetting('autoPlayVideo')" style="background:#162033;color:${worldProfile.autoPlayVideo ? '#34d399' : '#94a3b8'};border:1px solid #2d3b55;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🎬 Auto-Play: ${worldProfile.autoPlayVideo ? 'ON' : 'OFF'}</button>
-              <button type="button" onclick="window.worldPurgeAllPosts()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:7px;padding:4px 8px;font-size:10.5px;font-weight:700;">🗑️ Purge Feed</button>
-            </div>
-            <button type="button" onclick="window.worldSaveSettings()" style="width:100%;background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px;font-size:11.5px;font-weight:800;">✓ Save Profile &amp; Settings</button>
-          </div>
-        ` : ''}
-
-        <!-- Composer Card -->
+        
         <div style="background:#0b1324;border:1px solid #1e293b;border-radius:12px;padding:9px;margin-bottom:8px;">
           <textarea id="worldPostText" rows="2" placeholder="Share an update, picture, video, or GHS listing..." style="width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;margin-bottom:6px;"></textarea>
           <div id="worldAttachPreview" style="display:none;align-items:center;justify-content:space-between;background:#0f172a;padding:4px 8px;border-radius:6px;margin-bottom:6px;"></div>

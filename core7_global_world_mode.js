@@ -35,7 +35,6 @@
     window.ZUMS_WORLD_CONFIG.region = rKey;
     window.ZUMS_WORLD_CONFIG.info = REGIONS[rKey];
 
-    // Sync default country dialing code in PULSE-70 if user still has placeholder
     try {
       var p = JSON.parse(localStorage.getItem("core7_user_profile") || "null");
       if (p && (!p.phone || p.phone.indexOf("000 0070") !== -1)) {
