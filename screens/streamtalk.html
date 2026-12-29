@@ -40,15 +40,6 @@
       display: none !important;
     }
   </style>
-<style id="c7SharedTheme">
-  html, body {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-  button.primary, button.dark, #loadVideoBtn, [data-action="load-video"] {
-    color: #f8fafc !important;
-  }
-</style>
 <style id="c7UiAlign">
   *, *::before, *::after {
     box-sizing: border-box;
@@ -73,6 +64,24 @@
   }
 </style>
 <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+<style id="c7SharedTheme">
+  html, body {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  .top, .bar, .status, header {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  button {
+    min-height: 44px;
+  }
+  button:last-of-type {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid #38bdf8 !important;
+  }
+</style>
 </head>
 <body>
   <div id="isoStatusBar" dir="auto" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border:1px solid #1d2f4d;border-radius:8px;background:#0a1220;color:#8ea4c8;font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;"><span id="isoTzLbl"></span><span id="isoShaLbl"></span><span id="isoUtcLbl"></span></div>
