@@ -113,6 +113,29 @@
     color: #0f172a !important;
   }
 </style>
+<style id="c7UiAlign">
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  header, main, section, form {
+    text-align: start;
+  }
+  button, [role="button"], select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea {
+    min-height: 24px;
+    vertical-align: middle;
+  }
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+</style>
 </head>
 <body>
   <div class="card hud" role="status" aria-live="polite">
