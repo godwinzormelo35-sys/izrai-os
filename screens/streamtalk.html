@@ -402,6 +402,45 @@
     box-sizing: border-box;
   }
 </style>
+<style id="c7StGlobalProCss">
+  #c7StGlobalBar {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    display: grid;
+    gap: 8px;
+    margin-block-start: 8px;
+  }
+  .c7-st-pro-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px 48px;
+    gap: 8px;
+    align-items: center;
+  }
+  #c7StBidAmount,
+  #c7StCurrency {
+    min-height: 48px;
+    padding-block: 8px;
+    padding-inline: 10px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  #c7StVttBtn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  #c7StNetReadout {
+    margin: 0;
+    font-size: 12px;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1066,6 +1105,115 @@
 
     if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.unifyAll === "function") {
       window.CORE7_ENGINE.unifyAll();
+    }
+  })();
+</script>
+<script id="c7StGlobalProJs">
+  (function () {
+    var CURRENCIES = ["GHS", "USD", "EUR", "NGN", "KES", "GBP", "JPY"];
+
+    function boot() {
+      var host = document.getElementById("c7StSceneryPanel") || document.getElementById("c7StStageDeck") || document.getElementById("captionBox");
+      if (!host || !host.parentNode || document.getElementById("c7StGlobalBar")) return;
+
+      var bar = document.createElement("section");
+      bar.id = "c7StGlobalBar";
+      bar.setAttribute("aria-label", "StreamTalk global network, currency, and WebVTT controls");
+
+      var row = document.createElement("div");
+      row.className = "c7-st-pro-row";
+
+      var amt = document.createElement("input");
+      amt.type = "number";
+      amt.id = "c7StBidAmount";
+      amt.min = "0";
+      amt.step = "any";
+      amt.value = "50";
+      amt.setAttribute("aria-label", "ISO 4217 auction or tip amount");
+
+      var cur = document.createElement("select");
+      cur.id = "c7StCurrency";
+      cur.setAttribute("aria-label", "ISO 4217 currency code");
+      CURRENCIES.forEach(function (code) {
+        var o = document.createElement("option");
+        o.value = code;
+        o.textContent = code;
+        cur.appendChild(o);
+      });
+
+      var vttBtn = document.createElement("button");
+      vttBtn.type = "button";
+      vttBtn.id = "c7StVttBtn";
+      vttBtn.textContent = "VTT";
+      vttBtn.setAttribute("aria-label", "Export WebVTT subtitle file");
+      vttBtn.setAttribute("title", "Export WebVTT subtitle file");
+
+      row.appendChild(amt);
+      row.appendChild(cur);
+      row.appendChild(vttBtn);
+
+      var readout = document.createElement("p");
+      readout.id = "c7StNetReadout";
+
+      function updateStatus() {
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+        var netType = conn && conn.effectiveType ? conn.effectiveType : "auto";
+        var down = conn && typeof conn.downlink === "number" ? conn.downlink + " Mbit/s" : "adaptive";
+        if (conn && (conn.saveData || netType === "slow-2g" || netType === "2g")) {
+          if (window.izraiStreamTalkCore4 && !window.izraiStreamTalkCore4.audioOnly && window.izraiStreamTalkCore4.toggleAudioOnly) {
+            window.izraiStreamTalkCore4.toggleAudioOnly();
+          }
+        }
+        var formatted = amt.value + " " + cur.value;
+        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.formatCurrency === "function") {
+          formatted = window.CORE7_ENGINE.formatCurrency(Number(amt.value || 0), cur.value, document.documentElement.lang || "en-GH") || formatted;
+        }
+        var scnEl = document.getElementById("c7ScnSelect");
+        var scnId = scnEl && scnEl.value ? scnEl.value : "scn-0001";
+        readout.textContent = "NET " + netType + " (" + down + ") | " + formatted + " | " + scnId + " | " + (document.documentElement.lang || "en") + " (" + (document.documentElement.dir || "ltr") + ")";
+      }
+
+      vttBtn.addEventListener("click", function () {
+        var capBox = document.getElementById("captionBox");
+        var scnEl = document.getElementById("c7ScnSelect");
+        var text = (capBox && capBox.value.trim()) || (scnEl ? scnEl.value : "StreamTalk clip");
+        var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+          ? window.CORE7_ENGINE.isoTimestamp()
+          : new Date().toISOString();
+        var vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:15.000\n[" + stamp + "] " + text + "\n";
+        var blob = new Blob([vtt], { type: "text/vtt;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "streamtalk-" + (scnEl && scnEl.value ? scnEl.value : "clip") + ".vtt";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+
+      var draftBtn = document.getElementById("btnDraft");
+      if (draftBtn) {
+        draftBtn.addEventListener("click", function () {
+          var capBox = document.getElementById("captionBox");
+          var scnEl = document.getElementById("c7ScnSelect");
+          if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
+            window.CORE7_ENGINE.publish({
+              text: "[" + (scnEl && scnEl.value ? scnEl.value : "scn-0001") + "|" + cur.value + ":" + amt.value + "] " + ((capBox && capBox.value) || "")
+            }).catch(function () {});
+          }
+        });
+      }
+
+      amt.addEventListener("input", updateStatus);
+      cur.addEventListener("change", updateStatus);
+      bar.appendChild(row);
+      bar.appendChild(readout);
+      host.parentNode.insertBefore(bar, host.nextSibling);
+      updateStatus();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 220); });
+    } else {
+      setTimeout(boot, 220);
     }
   })();
 </script>
