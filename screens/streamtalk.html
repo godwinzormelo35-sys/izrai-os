@@ -1217,5 +1217,37 @@
     }
   })();
 </script>
+<script id="c7StFullWire">
+  (function () {
+    function linkAll() {
+      var eng = window.CORE7_ENGINE;
+      if (!eng) return;
+      if (typeof eng.unifyAll === "function") eng.unifyAll();
+      if (eng.modules && typeof eng.modules === "object") {
+        if (window.STREAMTALK_PRO) eng.modules.streamtalk = window.STREAMTALK_PRO;
+        if (window.izraiStreamTalkCore4) eng.modules.streamtalkStage = window.izraiStreamTalkCore4;
+        if (window.STREAMTALK_SCENERY) eng.modules.scenery = window.STREAMTALK_SCENERY;
+      }
+      window.C7_STREAMTALK_WIRED = Object.freeze({
+        engine: Boolean(window.CORE7_ENGINE),
+        i18n: Boolean(window.CORE7_I18N),
+        zai: Boolean(window.ZAI_PRO),
+        postPipe: Boolean(window.CORE7_POST),
+        streamtalk: Boolean(window.STREAMTALK_PRO),
+        stage: Boolean(window.izraiStreamTalkCore4),
+        sceneryCount: window.STREAMTALK_SCENERY ? window.STREAMTALK_SCENERY.count : 0
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        linkAll();
+        setTimeout(linkAll, 250);
+      });
+    } else {
+      linkAll();
+      setTimeout(linkAll, 250);
+    }
+  })();
+</script>
 </body>
 </html>
