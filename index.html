@@ -8920,7 +8920,7 @@ setInterval(function(){
     var btn = e.target.closest("button");
     if (!btn) return;
     var txt = btn.textContent || "";
-    var lbl = txt.replace(/[◀←×\s]+/g, " ").trim(); if (lbl === "Back" || lbl === "Exit") {
+    if (txt.indexOf("Back") !== -1 || txt.indexOf("Exit") !== -1) {
       var scr = document.getElementById("activeScreen");
       if (scr) { scr.style.display = "none"; scr.innerHTML = ""; }
     }
