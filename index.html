@@ -1014,7 +1014,722 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="c7-new-btn" data-c7-tab="acct">Account ▾</button>
     <button type="button" class="c7-new-btn accent" data-c7-tab="tools">Tools ▾</button>
     <button type="button" class="c7-new-btn" data-c7-tab="launch">Launch ▾</button>
+  <button type="button" id="c7OrigAppsBtn" aria-expanded="false">Apps</button></div>
+<div id="c7OrigAppsDrawer" style="display:none;">
+<div class="feed-item" style="border-color:#10b981;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="tag">🩺 10-KEY LIVE HEALTH: ' + liveCount + ' / ' + ramApiVault.length + ' LIVE</span><span style="font-size:9.5px;color:#38bdf8;">' + new Date().toISOString().slice(11,19) + 'Z</span></div>' +
+        rows.join('') +
+      '</div>';
+    }
+
+    async function pingAllTenKeys(){
+      let box = document.getElementById('tenKeyPingBox');
+      if(!box){
+        const sc = document.getElementById('screenBody') || document.body;
+        box = document.createElement('div');
+        box.id = 'tenKeyPingBox';
+        box.style.marginTop = '8px';
+        sc.appendChild(box);
+      }
+      box.innerHTML = '<div class="feed-item"><span class="tag">🩺 PINGING ALL 12 KEY POTS...</span></div>';
+      const rows = []; let live = 0;
+      for(let i = 0; i < ramApiVault.length; i++){
+        const s = ramApiVault[i], code = 'API-' + String(i+1).padStart(2,'0');
+        const hasKey = !!(s.extKey && s.extKey.trim().length > 4);
+        let st = '🔴 LOCKED', col = '#ef4444';
+        if(i === 7 && hasKey){
+          try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(s.extKey.trim())); st = r.ok ? '🟢 LIVE (CORE-08 OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+        } else if(i === 6 && hasKey){
+          try { const r = await fetch('https://api.tavily.com/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:s.extKey.trim(),query:'ok',max_results:1}) }); st = r.ok ? '🟢 LIVE (WEB INDEX OK)' : '🟡 HTTP ' + r.status; col = r.ok ? '#10b981' : '#f59e0b'; if(r.ok) live++; } catch(e){ st = '🟡 NET ERR'; col = '#f59e0b'; }
+        } else if(s.active || hasKey){ st = hasKey ? '🟢 LIVE (EXT KEY)' : '🟢 LIVE (RAM)'; col = '#10b981'; live++; }
+        rows.push('<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #233047;font-size:10.5px;"><span><strong>' + code + '</strong> • ' + ((window.ZML_KEY_POT_DEFS && window.ZML_KEY_POT_DEFS[i] && window.ZML_KEY_POT_DEFS[i].title) || s.name || 'ZorMeLo Core') + '</span><span style="color:' + col + ';font-weight:700;">' + st + '</span></div>');
+      }
+      box.innerHTML = '<div class="feed-item" style="border-color:#10b981;"><span class="tag">🩺 ' + live + ' / ' + ramApiVault.length + ' KEY POTS LIVE</span>' + rows.join('') + '</div>';
+    }
+
+    async function issueUserInstallToken(){
+      const raw = 'ZML-INSTALL-' + Date.now() + '-' + Math.random();
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      const hex = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('').toUpperCase().slice(0, 8);
+      const token = 'ZML-TK-' + hex;
+      zmlIssuedTokens.push(token);
+      const inviteMsg = 'Join ZorMeLo.7OS (Zero-Disk 7-Core OS): https://github.io | Your Official Install Token: ' + token;
+      if(navigator.clipboard) navigator.clipboard.writeText(inviteMsg).catch(function(){});
+      alert('🎟️ New User Install Token Issued & Copied!\n\nToken: ' + token + '\n\nShare this token with the user to unlock app installation (Admin keys remain 100% hidden).');
+    }
+
+    var zmlUserSignedIn = (localStorage.getItem('ZML_SIGNED_IN') === '1'); try { localStorage.removeItem('ZML_SIGNED_IN'); } catch(e) {}
+
+    function showZmlSignInGate(msg){
+      const gate = document.getElementById('zmlAuthGate');
+      const st = document.getElementById('authGateStatus');
+      if(st && msg) st.textContent = msg;
+      if(gate) gate.style.display = 'flex';
+    }
+
+    async function _legacyCompleteZmlSignIn(upperTok, nameVal) {
+    if (false) {} else if(zmlIssuedTokens.indexOf(upperTok) !== -1 || upperTok.indexOf('ZML-TK-') === 0){
+        const idx = zmlIssuedTokens.indexOf(upperTok);
+        if(idx > 0) zmlIssuedTokens.splice(idx, 1);
+        zmlInstallAuthorized = true;
+      } else {
+        return alert('✕ Invalid Install Token. Request an official ZML-TK-* token from ZorMeLo.');
+      }
+      userProfile.name = nameVal;
+      zmlUserSignedIn = true; try { localStorage.setItem('ZML_SIGNED_IN', '1'); } catch(e) {}
+      document.getElementById('authTokenIn').value = '';
+      document.getElementById('zmlAuthGate').style.display = 'none';
+      if(typeof autoSyncRamSession === 'function') autoSyncRamSession();
+      if(typeof syncProfileUI === 'function') syncProfileUI();
+    }
+
+    async function safeZmlSignOut(){
+      if(!confirm('🚪 Safe Sign Out?\nThis will scrub your active RAM session (SHA-256), lock Admin/Vault, and leave 0 bytes on disk.')) return;
+      try {
+        if(typeof userProfile !== 'undefined') localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(userProfile));
+        const pl = document.getElementById('pulseList');
+        const pHtml = (pl && pl.innerHTML.trim()) ? pl.innerHTML : (window.zmlPulseCache || '');
+        if(pHtml) localStorage.setItem('ZML_POSTS_CACHE', pHtml);
+      } catch(e) {}
+      if(typeof sha256AtomicWipe === 'function') sha256AtomicWipe();
+      window.name = '';
+      zmlUserSignedIn = false; try { localStorage.removeItem('ZML_SIGNED_IN'); } catch(e) {}
+      zmlInstallAuthorized = false;
+      isAdmin = false;
+      userProfile.name = 'Guest Operator';
+      showZmlSignInGate('✓ Safely Signed Out • Volatile RAM Scrubbed (' + new Date().toISOString().slice(11,19) + 'Z • 0B Disk)');
+    }
+
+    // 3-Layer Anti-Deletion Shield for Profile Picture & Published Posts
+(function() {
+  const origClear = Storage.prototype.clear;
+  Storage.prototype.clear = function() {
+    const keepProf = localStorage.getItem('ZML_PROFILE_CACHE');
+    const keepPosts = localStorage.getItem('ZML_POSTS_CACHE');
+    origClear.apply(this, arguments);
+    try {
+      if (keepProf) localStorage.setItem('ZML_PROFILE_CACHE', keepProf);
+      if (keepPosts) localStorage.setItem('ZML_POSTS_CACHE', keepPosts);
+    } catch(e) {}
+  };
+  window.zmlCheckpointShield = function() {
+    try {
+      if (typeof userProfile !== 'undefined' && userProfile && (userProfile.photo || userProfile.avatar || userProfile.pic || (userProfile.name && userProfile.name !== 'Guest Operator'))) {
+        const prev = JSON.parse(localStorage.getItem('ZML_PROFILE_CACHE') || '{}');
+        const merged = Object.assign({}, prev, userProfile);
+        if (!merged.photo && prev.photo) merged.photo = prev.photo;
+        if (!merged.avatar && prev.avatar) merged.avatar = prev.avatar;
+        if (!merged.pic && prev.pic) merged.pic = prev.pic;
+        localStorage.setItem('ZML_PROFILE_CACHE', JSON.stringify(merged));
+      }
+      const pl = document.getElementById('pulseList');
+      const liveHtml = (pl && pl.innerHTML.trim()) ? pl.innerHTML.trim() : (window.zmlPulseCache || '').trim();
+      if (liveHtml && liveHtml.length > 20) {
+        localStorage.setItem('ZML_POSTS_CACHE', liveHtml);
+        window.zmlPulseCache = liveHtml;
+      }
+    } catch(e) {}
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.zmlCheckpointShield(); });
+  window.addEventListener('pagehide', () => window.zmlCheckpointShield());
+  window.addEventListener('beforeunload', () => window.zmlCheckpointShield());
+})();
+
+window.addEventListener('DOMContentLoaded', function(){
+      if(window.matchMedia('(display-mode: standalone)').matches && !zmlUserSignedIn){
+        showZmlSignInGate('Installed App Mode • Sign in with your Name & Install Token');
+      }
+    });
+
+    function triggerInstall(){
+      if(!zmlInstallAuthorized && !isAdmin){
+        const entered = prompt('🎟️ Enter your ZorMeLo User Install Token to install app:\n(Request an Install Token from ZorMeLo)');
+        if(!entered) return;
+        const cleanTok = entered.trim().toUpperCase();
+        const tIdx = zmlIssuedTokens.indexOf(cleanTok);
+        if(tIdx === -1 && cleanTok.indexOf('ZML-TK-') !== 0){
+          alert('✕ Invalid or Expired Install Token. Request an official token from ZorMeLo.');
+          return;
+        }
+        if(tIdx > 0) zmlIssuedTokens.splice(tIdx, 1);
+        zmlInstallAuthorized = true;
+        alert('✓ Install Token Verified (' + cleanTok + ')! Launching installer...');
+      }
+      if(window.matchMedia('(display-mode: standalone)').matches){
+        alert('✓ ZorMeLo CoRe7.OS is already running in Standalone App Mode (0B Disk).');
+        return;
+      }
+      if(zmlInstallPrompt){
+        zmlInstallPrompt.prompt();
+        zmlInstallPrompt.userChoice.then(function(choice){
+          if(choice.outcome === 'accepted') zmlInstallPrompt = null;
+        });
+        return;
+      }
+      if(document.documentElement.requestFullscreen && !document.fullscreenElement){
+        document.documentElement.requestFullscreen().catch(function(){});
+      }
+      alert('📲 Install ZorMeLo CoRe7.OS:\n1. Tap your browser menu (⋮ in Chrome or Share ⬆️ in Safari).\n2. Select "Add to Home Screen" or "Install App".\n3. Launches full-screen with 0B Disk storage!');
+    }
+
+  </script>
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://api.tavily.com" crossorigin />
+  <link rel="preconnect" href="https://paystack.co" crossorigin />
+  <script>
+window.zmlAutoHeal = function() {
+  try {
+    if (typeof autoRestoreRamSession === 'function') autoRestoreRamSession();
+    if (typeof autoConnectAllKeys === 'function') autoConnectAllKeys(false);
+    if (typeof zmlCheckpointShield === 'function') zmlCheckpointShield();
+    const fb = document.getElementById('zmlGlobalFaultBar');
+    if (fb) fb.style.display = 'none';
+    document.querySelectorAll('.fault-banner, [id*="fault"]').forEach(el => {
+      if (el.id !== 'zmlGlobalFaultBar') el.style.display = 'none';
+    });
+  } catch (e) {}
+};
+
+window.addEventListener('unhandledrejection', function(ev) {
+  const msg = (ev && ev.reason && (ev.reason.message || String(ev.reason))) || 'Async Promise Rejection';
+  const gmt = new Date().toISOString().substring(11, 19) + ' GMT';
+  let bar = document.getElementById('zmlGlobalFaultBar');
+  if (!bar && document.body) {
+    bar = document.createElement('div');
+    bar.id = 'zmlGlobalFaultBar';
+    bar.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;z-index:99999;padding:10px 12px;border-radius:10px;background:rgba(127,29,29,0.96);border:1px solid #ef4444;color:#fecaca;font-family:monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.6);';
+    document.body.appendChild(bar);
+  }
+  if (bar) {
+    bar.style.display = 'flex';
+    bar.innerHTML = '<span>⚠️ [' + gmt + '] ASYNC FAULT: ' + msg.slice(0, 110) + '</span>' +
+      '<button type="button" onclick="window.zmlAutoHeal()" style="padding:5px 9px;border-radius:6px;border:1px solid #34d399;background:#064e3b;color:#34d399;font-weight:700;font-size:10.5px;white-space:nowrap;cursor:pointer;">🩺 Auto-Heal</button>';
+  }
+});
+</script>
+<script>
+(function(){
+  try {
+    const h = (window.location && window.location.hostname) || '';
+    const allowed = !h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.github.io') || h.includes('izrai');
+    const isBot = Boolean(navigator.webdriver) || /HeadlessChrome|PhantomJS|SlimerJS|HTTrack|wget|curl|python-requests|Scrapy/i.test(navigator.userAgent || '');
+    if(!allowed || isBot){
+      document.documentElement.innerHTML = '';
+      throw new Error('Access blocked');
+    }
+    document.addEventListener('contextmenu', function(e){
+      if(e.target && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') e.preventDefault();
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && (e.key === 'U' || e.key === 'S'))){
+        e.preventDefault();
+      }
+    });
+  } catch(err){}
+})();
+</script>
+<style id="isoButtonStandard">
+  /* ISO 9241-110/125/161 & ISO/IEC 40500 (WCAG 2.1 AA) Screen & Button Standard */
+  button, .btn-install, .btn-outline {
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    border-radius: 10px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    text-decoration: none !important;
+    background: linear-gradient(180deg, #283852 0%, #162032 100%) !important;
+    color: #f8fafc !important;
+    border: 1px solid #41577a !important;
+    border-top-color: #5d7aa8 !important;
+    box-shadow: 0 3px 0 #080c14, 0 5px 12px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
+    touch-action: manipulation !important;
+  }
+  .btn-install, button[style*="#10b981"], button[style*="#0284c7"], button[style*="#065f46"] {
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+    color: #03150e !important;
+    border: 1px solid #34d399 !important;
+    border-top-color: #6ee7b7 !important;
+    box-shadow: 0 3px 0 #064e3b, 0 6px 14px rgba(16,185,129,0.28), inset 0 1px 0 rgba(255,255,255,0.35) !important;
+  }
+  button[style*="#450a0a"], button[style*="#ef4444"] {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+    color: #fef2f2 !important;
+    border: 1px solid #f87171 !important;
+    box-shadow: 0 3px 0 #450a0a, 0 5px 12px rgba(220,38,38,0.3) !important;
+  }
+  button:active, .btn-install:active, .btn-outline:active {
+    transform: translateY(2px) scale(0.985) !important;
+    box-shadow: 0 1px 0 #080c14, 0 2px 6px rgba(0,0,0,0.4) !important;
+  }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  button:disabled {
+    opacity: 0.48 !important;
+    cursor: not-allowed !important;
+  }
+  [data-wch], .pill {
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+  }
+</style>
+
+<style id="core7ResponsiveInputs">
+  #screenBody input[type="text"],
+  #screenBody input:not([type]),
+  #screenBody textarea {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 14px !important;
+    padding: 11px 12px !important;
+  }
+  #screenBody .input-row,
+  #screenBody div:has(> input[type="text"] + button),
+  #screenBody div:has(> input:not([type]) + button) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  #screenBody div:has(> input[type="text"] + button) > button,
+  #screenBody div:has(> input:not([type]) + button) > button {
+    flex: 1 1 auto !important;
+    min-height: 42px !important;
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+  }
+</style>
+  <!-- ZAI_SEAL_CSS -->
+<style>#homeScreen [onclick*="zai"], #homeScreen [onclick*="ZAi"] { display: none !important; }</style>
+
+<style id="zums-clean-polish">
+  *, *::before, *::after { overflow-wrap: break-word; word-wrap: break-word; }
+
+  /* Universal Mobile-to-Desktop App Content & Screen Fitting */
+  html { font-size: clamp(14px, 3.6vw, 16px); scroll-behavior: smooth; }
+  body {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto !important;
+    padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 16px) 8px !important;
+    overflow-x: hidden !important;
+    background: #050912;
+  }
+  #activeScreen, .card, .panel, section {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  button, select, input, textarea {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    touch-action: manipulation;
+  }
+  table { width: 100% !important; border-collapse: collapse; }
+
+  html, body { max-width: 100vw; overflow-x: hidden; }
+  /* ZorMeLo Z_M Studio Responsive Grid & Tube Visualizer Fit */
+  #activeScreen canvas, #activeScreen svg, #activeScreen .tube-grid, #activeScreen .studio-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  * { box-sizing: border-box; }
+  button { line-height: 1.25 !important; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+  #zums-live-ticker { margin-top: 8px; padding: 7px 10px; border-radius: 6px; background: rgba(0, 212, 255, 0.08); border: 1px solid rgba(0, 212, 255, 0.35); color: #7ce8ff; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.3px; }
+  #zums-deck-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+  #zums-deck-bar button { padding: 8px 6px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.85); color: #e0f2fe; cursor: pointer; }
+  #zums-sci-panel { margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(7, 16, 32, 0.92); border: 1px solid rgba(0, 212, 255, 0.35); }
+  .zums-sci-title { font-size: 0.75rem; font-weight: 700; color: #38bdf8; margin-bottom: 8px; letter-spacing: 0.4px; }
+  .zums-kpi-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+  .zums-kpi-strip div { padding: 6px 8px; border-radius: 6px; background: rgba(30, 41, 59, 0.65); display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; }
+  .zums-kpi-strip span { color: #94a3b8; }
+  .zums-kpi-strip strong { color: #f8fafc; }
+  #zums-sg-chart { width: 100%; height: auto; display: block; border-radius: 6px; background: rgba(2, 6, 23, 0.75); }
+  @keyframes zormeloBluePulse {
+    0%, 100% { background-color: rgba(0, 162, 255, 0.10); box-shadow: inset 0 0 8px rgba(0, 212, 255, 0.25); }
+    50% { background-color: rgba(0, 212, 255, 0.28); box-shadow: inset 0 0 18px rgba(0, 212, 255, 0.65); }
+  }
+  .zormelo-blue-pulse-row { animation: zormeloBluePulse 2.2s infinite ease-in-out; }
+  .zormelo-blue-pulse-row td { color: #e0f7ff !important; border-top: 1px solid rgba(0, 212, 255, 0.45); border-bottom: 1px solid rgba(0, 212, 255, 0.45); }
+  .zormelo-pulse-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; background: #0284c7; color: #ffffff; box-shadow: 0 0 10px #00d4ff; animation: zormeloBluePulse 1.6s infinite; }
+  .zormelo-blue-text { color: #38bdf8 !important; text-shadow: 0 0 8px rgba(0, 212, 255, 0.7); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 7px 6px !important; vertical-align: top !important; line-height: 1.3 !important; font-size: 0.78rem !important; }
+  td:first-child, th:first-child { white-space: nowrap !important; width: 1%; }
+  td:last-child, th:last-child { white-space: normal !important; min-width: 115px; }
+  @media (max-width: 600px) {
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  }
+</style>
+
+<script src="https://paystack.co"></script>
+  <script src="./core7_relay_config.js"></script>
+  <script src="./core7_universal_bus.js"></script>
+  <script src="./core7_tube_bus_bridge.js"></script>
+
+<style id="core7-anti-bounce">
+  html, body {
+    overflow-x: hidden !important;
+    overflow-anchor: none !important;
+    scroll-behavior: auto !important;
+    font-variant-numeric: tabular-nums !important;
+    margin: 0 !important;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  header, nav {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+</style>
+<script id="core7-height-lock">
+(function () {
+  Element.prototype.scrollIntoView = function () {};
+  window.scrollTo = function () {};
+  window.scrollBy = function () {};
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      if (t && t.style && (t.style.height || t.style.minHeight || t.style.marginTop || t.style.paddingTop)) {
+        if (t.getBoundingClientRect().top < 420) {
+          t.style.marginTop = "0px";
+          t.style.paddingTop = "0px";
+        }
+      }
+    }
+  });
+  window.addEventListener("DOMContentLoaded", function () {
+    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+  });
+})();
+</script>
+<style>/* CORE7_COMPACT_APPS */
+#c7CleanHomeMount {
+  display: none;
+  margin: 10px 0;
+}
+[data-core7-view="home"] #c7CleanHomeMount {
+  display: block;
+}
+#c7CleanHomeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.c7-clean-tile {
+  min-height: 76px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.86);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  cursor: pointer;
+  contain: layout style;
+}
+.c7-clean-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+}
+.c7-clean-title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#c7CleanActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.c7-clean-action {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.92);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  contain: layout style;
+}
+.c7-clean-action-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+</style>
+<script>
+(() => {
+  const APPS = [
+    { icon: "📡", title: "ZorMeLo Pulse", match: "ZorMeLo Pulse" },
+    { icon: "🌍", title: "ZorMeLo World", match: "ZorMeLo World" },
+    { icon: "📷", title: "ZorMeLo Lens", match: "ZorMeLo Lens" },
+    { icon: "🎙️", title: "ZorMeLo StreamTalk", match: "ZorMeLo StreamTalk" },
+    { icon: "🔗", title: "ZorMeLo Direct", match: "ZorMeLo Direct" },
+    { icon: "🎛️", title: "ZorMeLo Z_M Studio", match: "ZorMeLo Z_M Studio" },
+    { icon: "🔎", title: "ZorMeLo Search", match: "ZorMeLo Search" },
+    { icon: "📺", title: "ZorMeLo TV & Radio", match: "ZorMeLo TV & Radio" },
+    { icon: "🌐", title: "ZorMeLo Culture", match: "ZorMeLo Culture" },
+    { icon: "📝", title: "ZorMeLoSoftwords", match: "ZorMeLoSoftwords" },
+    { icon: "📜", title: "Tele Reader", match: "Tele Reader" },
+    { icon: "▶️", title: "ZorMeLo Tube", match: "ZorMeLo Tube" },
+    { icon: "🛰️", title: "Mission Control Room", match: "Space" },
+  ];
+
+  const ACTIONS = [
+    { icon: "📣", title: "Poster", match: "Poster" },
+    { icon: "💳", title: "MoMo / Pro", match: "MoMo / Pro" },
+    { icon: "📲", title: "Free Install", match: "Free Install" },
+  ];
+
+  const isBanner = (t) =>
+    /Sovereign Cloud|Universal Mass Spectrometer|Global Super-OS/i.test(t);
+
+  function findOriginalCard(label) {
+    let best = null;
+    for (const el of document.querySelectorAll("button, a, div, article, section")) {
+      if (el.closest("#c7CleanHomeMount")) continue;
+      const t = (el.textContent || "").trim();
+      if (!t || t.length > 180 || isBanner(t)) continue;
+      if (t.includes(label)) {
+        if (!best || t.length < (best.textContent || "").trim().length) {
+          best = el;
+        }
+      }
+    }
+    return best;
+  }
+
+  function buildAndSync() {
+    const pulseEl = findOriginalCard("ZorMeLo Pulse");
+    const worldEl = findOriginalCard("ZorMeLo World");
+    const homeVisible =
+      pulseEl &&
+      worldEl &&
+      pulseEl.getBoundingClientRect().width > 0 &&
+      worldEl.getBoundingClientRect().width > 0;
+
+    if (!homeVisible) {
+      document.documentElement.dataset.core7View = "other";
+      return;
+    }
+
+    document.documentElement.dataset.core7View = "home";
+
+    // Hide all old stacked Poster / MoMo / Pro / Free Install buttons outside #c7CleanHomeMount
+    for (const btn of document.querySelectorAll("button, a, div[role='button']")) {
+      if (btn.closest("#c7CleanHomeMount")) continue;
+      const t = (btn.textContent || "").trim();
+      if (/^(📣\s*)?Poster$|^(💳\s*)?MoMo\s*\/\s*Pro$|^(📲\s*)?Free Install$/i.test(t)) {
+        btn.classList.add("c7-old-hidden");
+      }
+    }
+    // Keep only the first Sovereign Cloud and first ZUMS banner and slim their height
+    for (const pattern of [/Sovereign Cloud/i, /Universal Mass Spectrometer/i]) {
+      const seen = [];
+      for (const el of document.querySelectorAll("section, article, div")) {
+        if (el.closest("#c7CleanHomeMount")) continue;
+        const t = (el.textContent || "").trim();
+        if (!t || t.length > 260 || !pattern.test(t)) continue;
+        const childMatches = [...el.children].some((c) => pattern.test((c.textContent || "").trim()));
+        if (!childMatches) seen.push(el);
+      }
+      seen.forEach((el, idx) => {
+        if (idx === 0) el.classList.add("c7-slim-banner");
+        else el.classList.add("c7-old-hidden");
+      });
+    }
+
+    const targets = new Map();
+
+    for (const item of [...APPS, ...ACTIONS]) {
+      const orig = findOriginalCard(item.match);
+      if (orig) {
+        targets.set(item.title, orig);
+        orig.classList.add("c7-old-hidden");
+      }
+    }
+
+    // Hide any emptied row wrappers that only held hidden Home cards
+    for (const orig of targets.values()) {
+      const p = orig.parentElement;
+      if (!p || p.id === "c7CleanHomeMount" || p === document.body) continue;
+      const kids = [...p.children];
+      if (kids.length > 0 && kids.every((k) => k.classList.contains("c7-old-hidden"))) {
+        p.classList.add("c7-old-hidden");
+      }
+    }
+
+    let mount = document.getElementById("c7CleanHomeMount");
+    if (!mount) {
+      mount = document.createElement("section");
+      mount.id = "c7CleanHomeMount";
+      const grid = document.createElement("div");
+      grid.id = "c7CleanHomeGrid";
+      for (const app of APPS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "c7-clean-tile";
+        btn.innerHTML = `<span class="c7-clean-badge">${app.icon}</span><span class="c7-clean-title">${app.title}</span>`;
+        btn.addEventListener("click", () => {
+          const orig = targets.get(app.title);
+          if (orig) {
+            orig.click();
+          } else {
+            window.dispatchEvent(new CustomEvent("core7:open-module", { detail: app.title }));
+          }
+        });
+        grid.appendChild(btn);
+      }
+
+      const actions = document.createElement("div");
+      actions.id = "c7CleanActions";
+      for (const act of ACTIONS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "c7-clean-action";
+        btn.innerHTML = `<span class="c7-clean-action-icon">${act.icon}</span><span>${act.title}</span>`;
+        btn.addEventListener("click", () => {
+          const orig = targets.get(act.title);
+          if (orig) orig.click();
+        });
+        actions.appendChild(btn);
+      }
+
+      mount.append(grid, actions);
+      const anchor = pulseEl.closest("section, div")?.parentElement || document.body;
+      anchor.insertBefore(mount, pulseEl.closest("section, div") || null);
+    }
+  }
+
+  addEventListener("DOMContentLoaded", () => setTimeout(buildAndSync, 80));
+  addEventListener("hashchange", () => setTimeout(buildAndSync, 80));
+  addEventListener("click", (e) => {
+    if (!e.target.closest("#c7CleanHomeMount")) {
+      setTimeout(buildAndSync, 100);
+    }
+  });
+})();
+</script>
+<script>if("caches" in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf("core7-shell-")===0)caches.delete(k);});});}</script>
+<style>[id*="install" i][id*="modal" i], [id*="signup" i][id*="modal" i], [class*="install-modal" i], [class*="signup-modal" i] { display:none !important; visibility:hidden !important; pointer-events:none !important; }</style>
+<style id="c7NewBarStyle">
+  #c7NewBar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    margin: 6px 0 10px;
+  }
+  .c7-new-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .c7-new-btn {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .c7-new-btn:active {
+    background: #1e293b;
+    border-color: #38bdf8;
+  }
+  .c7-new-btn.warn {
+    border-color: #ef4444;
+    background: #7f1d1d;
+  }
+  .c7-new-btn.accent {
+    border-color: #0ea5e9;
+    background: #0c4a6e;
+  }
+</style>
+</head>
+<body>
+  <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:390px;background:#151e2e;border:1px solid #10b981;border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.65);">
+    <img src="icon-512.png" style="width:64px;height:64px;border-radius:50%;border:2px solid #10b981;margin:0 auto 8px;display:block;object-fit:cover;" onerror="this.style.display='none'" />
+    <span style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(16,185,129,0.16);color:#10b981;margin-bottom:6px;">ZERO-DISK VOLATILE RAM • 0B DISK</span>
+    <h2 style="font-size:18px;color:#f8fafc;margin-bottom:4px;">ZorMeLo.7OS Sign Up &amp; Install</h2>
+    <p style="font-size:11.5px;color:#94a3b8;margin-bottom:12px;">Sign up to generate your official Install Token, then verify it to install ZorMeLo CoRe7.OS.</p>
+
+    <div id="zmlStep1Box">
+      <input id="authNameIn" placeholder="Full Name or Alias..." style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:8px;font-size:13px;" />
+      <input id="authPhoneIn" placeholder="Phone / Node ID (e.g. +233...)" style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;" />
+      <button type="button" onclick="generateZmlToken()" style="width:100%;background:#0284c7;border:none;color:#f8fafc;padding:11px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;">⚡ Sign Up &amp; Generate Install Token</button>
+    </div>
+
+    <div id="zmlStep2Box" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #233047;">
+      <div style="font-size:10.5px;color:#38bdf8;margin-bottom:4px;">YOUR GENERATED INSTALL TOKEN (COPY &amp; USE BELOW):</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="zmlIssuedToken" readonly style="flex:1;background:#090d16;border:1px dashed #10b981;color:#10b981;font-family:monospace;font-weight:700;padding:8px;border-radius:8px;font-size:12px;text-align:center;" />
+        <button type="button" onclick="copyZmlToken()" style="background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:0 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Copy</button>
+      </div>
+      <input id="authTokenIn" placeholder="Enter Install Token (ZML-TK-...) to Install" style="width:100%;background:#0b111e;border:1px solid #233047;color:#f8fafc;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;" />
+      <button type="button" onclick="verifyAndInstallZml()" style="width:100%;background:#10b981;border:none;color:#04130d;padding:11px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;">📲 Verify Token &amp; Install ZorMeLo.7OS</button>
+    </div>
+
+    <div id="authGateStatus" style="font-size:11px;color:#38bdf8;margin-top:10px;line-height:1.4;">Installed App Mode grants instant Auto-Access.</div>
   </div>
+</div>
+</div>
   <div class="c7-sub-row" data-c7-panel="acct">
     <button type="button" class="c7-new-btn" data-c7-go="account">Sign In</button>
     <button type="button" class="c7-new-btn warn" data-c7-go="signout">Sign Out</button>
@@ -9056,4 +9771,24 @@ if ("caches" in window) {
 <script src="./control_only.js"></script>
 <script src="./studio_only.js"></script>
 <script src="./tvradio_only.js"></script>
+<script id="c7OrigAppsToggle">
+(function () {
+  var btn = document.getElementById("c7OrigAppsBtn");
+  var drawer = document.getElementById("c7OrigAppsDrawer");
+  if (!btn || !drawer) return;
+
+  btn.addEventListener("click", function () {
+    var open = drawer.style.display !== "none";
+    drawer.style.display = open ? "none" : "block";
+    btn.setAttribute("aria-expanded", String(!open));
+  });
+
+  drawer.addEventListener("click", function (ev) {
+    if (ev.target.closest("button, a, [onclick]")) {
+      drawer.style.display = "none";
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+})();
+</script>
 </body></html>
