@@ -1,142 +1,249 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>StreamTalk</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZorMeLo StreamTalk</title>
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+  <script src="../streamtalk_only.js" defer></script>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums lining-nums;
+      overflow-x: clip;
+    }
+    .shell {
+      max-width: 480px;
+      margin: 0 auto;
       padding: 10px;
-      background: #070d18;
-      color: #e6eefb;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
+      display: grid;
+      gap: 10px;
     }
-    button, a, input, select, textarea { min-height: 44px; }
-    #homeScreen { display: none !important; }
-    #activeScreen { display: block; width: 100%; }
-  
-    .zml-menu-bar {
-      background: #0a1220;
-      border: 1px solid #1d2f4d;
+    header, .card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
       border-radius: 12px;
-      padding: 6px;
-      margin-bottom: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
     }
-    .zml-menu-sel {
-      width: 100%;
-      min-height: 44px;
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .meta {
+      margin: 0;
       font-size: 12px;
-      font-weight: 700;
-      background: #060d18;
-      color: #edf3ff;
-      border: 1px solid #243b61;
+      color: #cbd5e1;
+      overflow-wrap: anywhere;
+    }
+    video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      background: #020617;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    button, select, input, textarea {
+      font: inherit;
+      font-size: 13px;
+      min-height: 44px;
       border-radius: 10px;
       padding: 8px 10px;
+      border: 1px solid #64748b;
     }
-    .zml-folded {
-      display: none !important;
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.light {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #0f172a;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: #020617;
+      color: #f8fafc;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+    :is(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    #output {
+      margin: 0;
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   </style>
-<style id="c7UiAlign">
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  header, main, section, form {
-    text-align: start;
-  }
-  button, [role="button"], select,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea {
-    min-height: 24px;
-    vertical-align: middle;
-  }
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-  }
-</style>
-<script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-<style id="c7SharedTheme">
-  html, body {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-  .top, .bar, .status, header {
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-  button {
-    min-height: 44px;
-  }
-  button:last-of-type {
-    background: #0f172a !important;
-    color: #f8fafc !important;
-    border: 1px solid #38bdf8 !important;
-  }
-</style>
 </head>
 <body>
-  <div id="isoStatusBar" dir="auto" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border:1px solid #1d2f4d;border-radius:8px;background:#0a1220;color:#8ea4c8;font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;"><span id="isoTzLbl"></span><span id="isoShaLbl"></span><span id="isoUtcLbl"></span></div>
+  <main class="shell">
+    <header>
+      <div class="top-row">
+        <h1>ZorMeLo StreamTalk</h1>
+        <button type="button" id="btnBack" class="light">Home</button>
+      </div>
+      <p class="meta" id="streamMeta">Africa/Accra &#x2022; 1.2 Mbit/s</p>
+    </header>
 
-  <div id="homeScreen" hidden></div>
-  <main dir="auto" id="activeScreen" aria-label="StreamTalk workspace"><div style="font-size:10px;color:#38bdf8;font-family:monospace;margin-bottom:8px;">ISO/IEC 23009 • ADAPTIVE BITRATE STAGE &amp; ISO 639-1 LIVE CC</div><div style="background:#090d16;border:1px solid #233047;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="stTag" style="font-size:10.5px;font-weight:800;color:#10b981;">STREAM #01 • EDGE TELEMETRY</span><span id="stBitrateBadge" style="font-size:10px;color:#38bdf8;font-family:monospace;">1.2 Mbps HD</span></div><video id="stVideoPlayer" controls playsinline style="object-fit:cover;display:none;width:100%;max-height:240px;border-radius:8px;background:#000;margin-bottom:8px;"></video><div style="padding:12px;background:#151e2e;border-radius:10px;margin-bottom:8px;"><div id="stTitle" style="font-size:14px;font-weight:800;color:#f8fafc;margin-bottom:4px;">CoRe7 Edge Mesh &amp; Zero-Disk Stream</div><div id="stDesc" style="font-size:12px;color:#cbd5e1;">Vertical short-form stage governed by IZRAi-ZUF Relay β_t.</div></div><div id="stCaptionBar" style="font-size:11.5px;color:#f8fafc;background:#0b111e;border-left:3px solid #10b981;padding:8px;border-radius:6px;margin-bottom:8px;">[ISO 639 CC] Real-time speech-to-text synchronized.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-install" onclick="stNextStream()">⏭ Next Stream</button><button type="button" onclick="stVoteStage()">⭐ Vote (<span id="stVotes">128</span>)</button><button type="button" onclick="stCycleQuality()">📶 Mode: <span id="stQualLbl">HD</span></button><label style="min-height:44px;display:flex;align-items:center;justify-content:center;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">🎥 Load Video<input type="file" accept="video/*" style="display:none;" onchange="stLoadVideo(this.files[0])"/></label></div></div></main>
-    <script src="../zums_engine.js?v=zums1"></script>
-  <script src="../zuf_engine.js?v=zuf5"></script>
-  <script src="../core7_legacy_engines.js"></script>
-  <script src="../u10_helpers.js"></script>
-  <script src="../core7_universal_bus.js"></script>
-  <script src="../cache_engine_7.js"></script>
-  <script src="../streamtalk_only.js"></script>
+    <section class="card" aria-label="Player">
+      <video id="player" controls playsinline></video>
+      <input type="file" id="fileInput" accept="video/*,audio/*,image/*">
+      <div class="grid-2">
+        <button type="button" id="btnNext" class="light">Next Stream</button>
+        <button type="button" id="btnVote" class="light">Vote (128)</button>
+        <button type="button" id="btnRate" class="light">1.2 Mbit/s</button>
+        <button type="button" id="btnLoad">Load Media</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Tools">
+      <div class="grid-2">
+        <select id="remixKind" aria-label="Remix type">
+          <option value="duet">Duet</option>
+          <option value="stitch">Stitch</option>
+          <option value="remix">Remix</option>
+        </select>
+        <button type="button" id="btnRemix">Create Remix</button>
+        <button type="button" id="btnPin">Pin Card (15 s)</button>
+        <button type="button" id="btnLive">Live Event</button>
+        <button type="button" id="btnAuction">Auction</button>
+        <button type="button" id="btnDraft">Save Draft</button>
+      </div>
+      <div class="grid-2">
+        <select id="langTarget" aria-label="Target language"></select>
+        <button type="button" id="btnTranslate">Translate Caption</button>
+      </div>
+      <textarea id="captionBox" placeholder="Caption text"></textarea>
+      <pre id="output"></pre>
+    </section>
+  </main>
+
   <script>
     (function () {
-      var host = document.getElementById("activeScreen");
-      window.goHome = function () {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "ZML_HOME" }, "*");
-        }
-      };
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") window.goHome();
-      });
-      var candidates = ["openStreamTalkOnly"];
-      var fnName = candidates.find(function (n) { return typeof window[n] === "function"; });
-      if (fnName) {
-        try { window[fnName](host); } catch (e) { console.error(fnName, e); }
+      var votes = 128;
+      var rates = [0.4, 1.2, 2.5];
+      var rateIdx = 1;
+      var streamNum = 1;
+      var player = document.getElementById("player");
+      var fileInput = document.getElementById("fileInput");
+      var meta = document.getElementById("streamMeta");
+      var out = document.getElementById("output");
+      var captionBox = document.getElementById("captionBox");
+      var langTarget = document.getElementById("langTarget");
+
+      function updateMeta() {
+        var now = new Date().toISOString().slice(11, 19);
+        var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+          ? " \u2022 \u03b3 " + window.ZML_LIVE_FEED.gamma.toFixed(3)
+          : "";
+        meta.textContent = "Stream #" + streamNum + " \u2022 " + now + " GMT \u2022 " + rates[rateIdx].toFixed(1) + " Mbit/s" + g;
       }
+      updateMeta();
+      setInterval(updateMeta, 1000);
+
+      function populateLangs() {
+        if (!window.CORE7_I18N) return;
+        langTarget.textContent = "";
+        window.CORE7_I18N.listLanguages().forEach(function (item) {
+          var opt = document.createElement("option");
+          opt.value = item.code;
+          opt.textContent = item.name;
+          langTarget.appendChild(opt);
+        });
+      }
+      window.addEventListener("load", populateLangs);
+
+      document.getElementById("btnBack").addEventListener("click", function () {
+        window.location.href = "../index.html";
+      });
+      document.getElementById("btnNext").addEventListener("click", function () {
+        streamNum += 1;
+        updateMeta();
+      });
+      document.getElementById("btnVote").addEventListener("click", function (ev) {
+        votes += 1;
+        ev.currentTarget.textContent = "Vote (" + votes + ")";
+      });
+      document.getElementById("btnRate").addEventListener("click", function (ev) {
+        rateIdx = (rateIdx + 1) % rates.length;
+        ev.currentTarget.textContent = rates[rateIdx].toFixed(1) + " Mbit/s";
+        updateMeta();
+      });
+      document.getElementById("btnLoad").addEventListener("click", function () {
+        fileInput.click();
+      });
+      fileInput.addEventListener("change", function () {
+        var f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        player.src = URL.createObjectURL(f);
+        out.textContent = f.name + " (" + f.size + " B)";
+      });
+      document.getElementById("btnRemix").addEventListener("click", function () {
+        if (!window.STREAMTALK_PRO) return;
+        var kind = document.getElementById("remixKind").value;
+        out.textContent = JSON.stringify(window.STREAMTALK_PRO.createRemix(kind, "", "stream-" + streamNum, 0, 15), null, 2);
+      });
+      document.getElementById("btnPin").addEventListener("click", function () {
+        if (!window.STREAMTALK_PRO) return;
+        out.textContent = JSON.stringify(window.STREAMTALK_PRO.createPinBillboard("item-" + streamNum, 15, captionBox.value), null, 2);
+      });
+      document.getElementById("btnLive").addEventListener("click", function () {
+        if (!window.STREAMTALK_PRO) return;
+        var ev = window.STREAMTALK_PRO.createLiveEvent("Stream #" + streamNum);
+        out.textContent = JSON.stringify({ title: ev.title, startsAt: ev.startsAt }, null, 2);
+      });
+      document.getElementById("btnAuction").addEventListener("click", function () {
+        if (!window.STREAMTALK_PRO) return;
+        out.textContent = JSON.stringify(window.STREAMTALK_PRO.createAuctionGroupDeal("auction", 0, "GHS", Date.now() + 600000), null, 2);
+      });
+      document.getElementById("btnDraft").addEventListener("click", function () {
+        if (!window.STREAMTALK_PRO) return;
+        window.STREAMTALK_PRO.saveOfflineDraft({ stream: streamNum, caption: captionBox.value })
+          .then(function (res) { out.textContent = JSON.stringify(res, null, 2); });
+      });
+      document.getElementById("btnTranslate").addEventListener("click", function () {
+        if (!window.CORE7_I18N) return;
+        window.CORE7_I18N.translateText(captionBox.value, "en", langTarget.value)
+          .then(function (res) {
+            captionBox.dir = res.dir;
+            out.textContent = JSON.stringify(res, null, 2);
+          });
+      });
     })();
-  </script>
-  <script>
-      (function () {
-        var tzEl = document.getElementById("isoTzLbl");
-        var shaEl = document.getElementById("isoShaLbl");
-        var utcEl = document.getElementById("isoUtcLbl");
-        if (!tzEl || !shaEl || !utcEl) return;
-        if (typeof Intl.DateTimeFormat === "function") {
-          tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-        }
-        function tick() {
-          utcEl.textContent = new Date().toISOString();
-        }
-        tick();
-        setInterval(tick, Math.pow(10, 3));
-        if (window.crypto && crypto.subtle) {
-          var raw = new TextEncoder().encode(document.title + "|" + location.pathname);
-          crypto.subtle.digest("SHA-256", raw).then(function (buf) {
-            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
-              return ("0" + b.toString(16)).slice(-2);
-            }).join("").slice(0, 12);
-            shaEl.textContent = "SHA-256:" + hex;
-          }).catch(function () {});
-        }
-      })();
   </script>
 </body>
 </html>
