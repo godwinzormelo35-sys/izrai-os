@@ -251,7 +251,7 @@
     <div class="bottom-dock">
       <section id="thermoPanel" class="bottom-panel" aria-label="Thermodynamics">
         <strong>Thermo</strong>
-        <p id="thermoReadout">35.0 &#x00b0;C &#x2022; 308.15 K &#x2022; Q 12.0</p>
+        <p id="thermoReadout">35.0 °C • 308.15 K • qLoad 12.0 (+4.2 / 49.7) • pLoss 0.35 • τ 0.25</p>
       </section>
 
 <section id="accountPanel" class="bottom-panel" aria-label="Account and Auto-Access">
@@ -436,25 +436,6 @@
     });
   })();
 </script>
-<script id="c7ThermoJs">
-  (function () {
-    var out = document.getElementById("thermoReadout");
-    if (!out) return;
-    function render(tempC, qLoad) {
-      var tC = Number.isFinite(tempC) ? tempC : 35.0;
-      var tK = tC + 273.15;
-      var q = Number.isFinite(qLoad) ? qLoad : 12.0;
-      out.textContent = tC.toFixed(1) + " °C • " + tK.toFixed(2) + " K • Q " + q.toFixed(1);
-    }
-    render(window.tempC, window.qLoad);
-    document.addEventListener("input", function (ev) {
-      if (ev.target && ev.target.id === "ctlTempK") {
-        var k = parseFloat(ev.target.value);
-        if (Number.isFinite(k) && k >= 0) render(k - 273.15, window.qLoad);
-      }
-    });
-  })();
-</script>
 <script id="c7CultureLoader">
   (function () {
     var list = document.getElementById("appList");
@@ -491,6 +472,46 @@
         .then(function (r) { return r.text(); })
         .then(function (markup) { screen.innerHTML = markup; });
     }, true);
+  })();
+</script>
+<script id="c7ThermoJs">
+  (function () {
+    var out = document.getElementById("thermoReadout");
+    if (!out) return;
+    function num(v, fallback) {
+      return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+    }
+    function render(tempC) {
+      var tC = num(tempC, 35.0);
+      var tK = tC + 273.15;
+      var qLoad = num(window.qLoad, 12.0);
+      var pLoss = num(window.pLoss, 0.35);
+      var tau = num(window.tau, 0.25);
+      var liveGamma = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+        ? window.ZML_LIVE_FEED.gamma
+        : null;
+      var parts = [
+        tC.toFixed(1) + " °C",
+        tK.toFixed(2) + " K",
+        "qLoad " + qLoad.toFixed(1) + " (+4.2 / 49.7)",
+        "pLoss " + pLoss.toFixed(2),
+        "τ " + tau.toFixed(2)
+      ];
+      if (liveGamma !== null && Number.isFinite(liveGamma)) {
+        var beta = liveGamma >= 0.497 ? 1.0 : (liveGamma >= 0.275 ? 0.5 : 0.0);
+        parts.push("γ " + liveGamma.toFixed(3));
+        parts.push("β " + beta.toFixed(1));
+      }
+      out.textContent = parts.join(" • ");
+    }
+    render(window.tempC);
+    setInterval(function () { render(window.tempC); }, 1000);
+    document.addEventListener("input", function (ev) {
+      if (ev.target && ev.target.id === "ctlTempK") {
+        var k = parseFloat(ev.target.value);
+        if (Number.isFinite(k) && k >= 0) render(k - 273.15);
+      }
+    });
   })();
 </script>
 </body>
