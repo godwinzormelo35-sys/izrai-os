@@ -224,6 +224,33 @@
   }
 </style>
 <script id="c7ZaiLoader" src="./zai_only.js" defer></script>
+<style id="c7HomeLensCss">
+  #c7HomeLensTile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 48px;
+    padding-block: 10px;
+    padding-inline: 14px;
+    margin-block: 6px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+    text-decoration: none;
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    font-size: 15px;
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  #c7HomeLensTile:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px;
+  }
+</style>
 </head>
 <body>
   <div class="shell">
@@ -549,6 +576,31 @@
       ev.stopImmediatePropagation();
       window.location.href = "./screens/" + encodeURIComponent(key) + ".html";
     }, true);
+  })();
+</script>
+<script id="c7HomeLensJs">
+  (function () {
+    function mountHomeLens() {
+      var existing = document.querySelector('a[href$="screens/lens.html"], a[href="lens.html"]');
+      if (existing) {
+        existing.style.minWidth = "48px";
+        existing.style.minHeight = "48px";
+        return;
+      }
+      if (document.getElementById("c7HomeLensTile")) return;
+      var tile = document.createElement("a");
+      tile.id = "c7HomeLensTile";
+      tile.href = "screens/lens.html";
+      tile.textContent = "\u25ce ZorMeLo Lens";
+      tile.setAttribute("aria-label", "Open ZorMeLo Lens full camera and scanner screen");
+      var host = document.querySelector("nav, main, header") || document.body;
+      host.appendChild(tile);
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mountHomeLens);
+    } else {
+      mountHomeLens();
+    }
   })();
 </script>
 </body>
