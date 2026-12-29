@@ -414,6 +414,30 @@
   }
 </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
+<style id="c7ImagePostCss">
+  .c7-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .c7-media-grid img {
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    background: #0f172a;
+  }
+  .c7-file-chip {
+    font-size: 12px;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.85);
+    padding: 6px 10px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1328,6 +1352,112 @@
       var el = document.getElementById(id);
       if (el) el.setAttribute("placeholder", "\ud83d\udd0d");
     });
+  })();
+</script>
+<script id="c7ImagePostJs">
+  (function () {
+    var fileInput = document.getElementById("fileInput");
+    var postInput = document.getElementById("postInput");
+    var btnPost = document.getElementById("btnPost");
+    var feedList = document.getElementById("feedList");
+    var pickBtn = document.getElementById("btnAttachAll");
+    if (!fileInput || !postInput || !btnPost || !feedList) return;
+
+    var IMAGE_EXT = /\.(png|jpe?g|webp|gif|bmp|svg|avif|heic|heif)$/i;
+    var pendingFiles = [];
+    var mediaByMarker = Object.create(null);
+
+    function isImageFile(f) {
+      return (f.type && f.type.indexOf("image/") === 0) || IMAGE_EXT.test(f.name || "");
+    }
+
+    function readAsDataUrl(file) {
+      return new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(typeof reader.result === "string" ? reader.result : ""); };
+        reader.onerror = function () { resolve(""); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    fileInput.addEventListener("change", function () {
+      pendingFiles = Array.prototype.slice.call(fileInput.files || []);
+    }, true);
+
+    btnPost.addEventListener("click", function () {
+      if (!pendingFiles.length) return;
+      var batch = pendingFiles.slice();
+      pendingFiles = [];
+      var tag = "[media:" + Date.now() + "]";
+      var cur = postInput.value.trim();
+      postInput.value = cur ? cur + "\n" + tag : tag;
+
+      Promise.all(batch.map(function (f) {
+        if (isImageFile(f)) {
+          return readAsDataUrl(f).then(function (dataUrl) {
+            return {
+              kind: "image",
+              name: f.name || "image",
+              sizeB: Number(f.size) || 0,
+              src: dataUrl || URL.createObjectURL(f)
+            };
+          });
+        }
+        return Promise.resolve({
+          kind: "file",
+          name: f.name || "file",
+          sizeB: Number(f.size) || 0,
+          src: ""
+        });
+      })).then(function (items) {
+        mediaByMarker[tag] = items;
+        hydrateFeedMedia();
+        if (window.CORE7_POST && typeof window.CORE7_POST.buildPost === "function") {
+          window.CORE7_POST.buildPost({ screen: "direct.html", text: cur, files: batch })
+            .then(function (rec) { return window.CORE7_POST.savePost(rec); })
+            .catch(function () {});
+        }
+      });
+
+      if (pickBtn) pickBtn.textContent = "\ud83d\udcce";
+    }, true);
+
+    function hydrateFeedMedia() {
+      feedList.querySelectorAll(".item").forEach(function (card) {
+        if (card.getAttribute("data-c7-hydrated") === "1") return;
+        var span = card.querySelector("span");
+        if (!span) return;
+        var txt = span.textContent || "";
+        var m = txt.match(/\[media:\d+\]/);
+        if (!m) return;
+        var items = mediaByMarker[m[0]];
+        if (!items || !items.length) return;
+
+        card.setAttribute("data-c7-hydrated", "1");
+        span.textContent = txt.replace(m[0], "").trim();
+
+        var grid = document.createElement("div");
+        grid.className = "c7-media-grid";
+        items.forEach(function (item) {
+          if (item.kind === "image" && item.src) {
+            var img = document.createElement("img");
+            img.src = item.src;
+            img.alt = item.name;
+            img.loading = "lazy";
+            grid.appendChild(img);
+          } else {
+            var chip = document.createElement("div");
+            chip.className = "c7-file-chip";
+            chip.textContent = "\ud83d\udcce " + item.name + " (" + item.sizeB + " B)";
+            grid.appendChild(chip);
+          }
+        });
+        span.parentNode.insertBefore(grid, span.nextSibling);
+      });
+    }
+
+    var obs = new MutationObserver(hydrateFeedMedia);
+    obs.observe(feedList, { childList: true, subtree: true });
   })();
 </script>
 </body>
