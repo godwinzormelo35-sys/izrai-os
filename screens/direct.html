@@ -851,5 +851,80 @@
     }, { passive: true });
   })();
 </script>
+<script id="c7DirectSymbols">
+  (function () {
+    var MAP = {
+      btnOpenInbox: ["✉", "InMail"],
+      btnQuickPost: ["+", "Post"],
+      feedForYou: ["★", "For you"],
+      feedNetwork: ["◎", "Network"],
+      btnPost: ["➤", "Post"],
+      btnDetectBd: ["⌕", "Hiring intent"],
+      btnCloseDrawer: ["✕", "Close"],
+      btnCloseShare: ["✕", "Close"],
+      btnCloseInboxMenu: ["✕", "Close"],
+      btnInboxMenu: ["⋯", "Options"],
+      btnClearNotif: ["⌫", "Clear"],
+      btnShareNative: ["↗", "Share"],
+      btnCopyPost: ["⎘", "Copy"],
+      btnShareInmail: ["✉", "InMail"],
+      btnSendMail: ["➤", "Send"],
+      btnSaveDraft: ["✎", "Draft"],
+      btnTranslate: ["⇄", "Translate"],
+      btnAddSkill: ["+", "Skill"],
+      btnSignDossier: ["#", "SHA-256"],
+      btnSettings: ["⚙", "Settings"],
+      btnPortalHome: ["⌂", "Launcher"]
+    };
+    Object.keys(MAP).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = MAP[id][0];
+      el.setAttribute("aria-label", MAP[id][1]);
+      el.setAttribute("title", MAP[id][1]);
+    });
+
+    var NAV = {
+      panelHome: ["⌂", "Home"],
+      panelJobs: ["▣", "Jobs"],
+      panelNetwork: ["◎", "Network"],
+      panelNotifications: ["◉", "Alerts"],
+      panelMore: ["☰", "More"]
+    };
+    document.querySelectorAll(".bottom-nav button[data-tab]").forEach(function (btn) {
+      var spec = NAV[btn.getAttribute("data-tab")];
+      if (!spec) return;
+      btn.textContent = spec[0];
+      btn.style.fontSize = "18px";
+      btn.setAttribute("aria-label", spec[1]);
+      btn.setAttribute("title", spec[1]);
+    });
+
+    var PLACEHOLDERS = {
+      searchBox: "⌕",
+      postInput: "✎",
+      msgSearch: "⌕",
+      recipientInput: "@",
+      ttlInput: "s",
+      inmailInput: "✉",
+      roleSkillsInput: "+",
+      payMinInput: "min",
+      payMaxInput: "max",
+      candInput: "@",
+      nameInput: "@",
+      locationInput: "⌖",
+      skillInput: "+",
+      awayInput: "✉"
+    };
+    Object.keys(PLACEHOLDERS).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute("placeholder", PLACEHOLDERS[id]);
+    });
+
+    document.querySelectorAll("section[role='tabpanel'] > h2").forEach(function (h) {
+      h.hidden = true;
+    });
+  })();
+</script>
 </body>
 </html>
