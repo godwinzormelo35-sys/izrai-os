@@ -746,7 +746,55 @@
   }
   /* c7VoiceWave:end */
 
+
+  /* c7RelayHop:start */
+  var RELAY_KEY = "c7_relay_hop_queue_v1";
+
+  function queueRelayPacket(packet) {
+    var p = packet || {};
+    var wave = typeof planVoiceWave === "function" ? planVoiceWave(p.waveOpts || {}) : null;
+    var env = {
+      id: "rh-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      to: String(p.to || "broadcast"),
+      hops: Math.max(0, Number(p.hops) || 0),
+      maxHops: Math.max(1, Number(p.maxHops) || 6),
+      at: typeof isoTimestamp === "function" ? isoTimestamp() : new Date().toISOString(),
+      tier: wave ? wave.tier : "DEEP_COVERAGE",
+      opusKbps: wave ? wave.opusKbps : 6,
+      payload: p.payload || ""
+    };
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(RELAY_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(list)) list = [];
+    list.push(env);
+    try { localStorage.setItem(RELAY_KEY, JSON.stringify(list.slice(-100))); } catch (_) {}
+    return env;
+  }
+
+  function forwardRelayQueue(sendFn) {
+    if (!navigator.onLine || typeof sendFn !== "function") return 0;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(RELAY_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(list) || !list.length) return 0;
+    var keep = [];
+    var sent = 0;
+    list.forEach(function (env) {
+      if (env.hops >= env.maxHops) return;
+      try {
+        sendFn(Object.assign({}, env, { hops: env.hops + 1 }));
+        sent += 1;
+      } catch (_) {
+        keep.push(env);
+      }
+    });
+    try { localStorage.setItem(RELAY_KEY, JSON.stringify(keep)); } catch (_) {}
+    return sent;
+  }
+  /* c7RelayHop:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    queueRelayPacket: queueRelayPacket,
+    forwardRelayQueue: forwardRelayQueue,
     planVoiceWave: planVoiceWave,
     openPhysicsCamera: openPhysicsCamera,
     planCallBudget: planCallBudget,
