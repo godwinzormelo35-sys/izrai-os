@@ -802,7 +802,20 @@
         status.textContent = "Loaded " + count + " / 1000 Cong-Gong (L35%) + Brass (C) + Trumpet (R40%) hits";
       });
 
-      panel.appendChild(grid);
+      var gridFold = document.createElement("details");
+      gridFold.id = "c7GridFold";
+      gridFold.open = true;
+      var gridSum = document.createElement("summary");
+      gridSum.textContent = "1000-Button Beat Matrix (200,000 layers)";
+      gridSum.style.cssText = "min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:700;";
+      gridFold.appendChild(gridSum);
+      gridFold.appendChild(grid);
+      panel.appendChild(gridFold);
+      if ("caches" in window) {
+        caches.open("zml-stereo-v1").then(function (c) {
+          return c.addAll(["./studio.html", "../core7_music_instruments_synth.js", "../core7_attenuation_projector.js"]);
+        }).catch(function () {});
+      }
       document.body.appendChild(panel);
 
       function stepLoop() {
