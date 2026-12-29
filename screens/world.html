@@ -270,6 +270,122 @@
     display: none !important;
   }
 </style>
+<style id="c7WorldProfileCss">
+  #c7WorldProfileCard {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px;
+    margin-block: 8px;
+    display: grid;
+    gap: 10px;
+  }
+  .c7-wp-banner {
+    height: 76px;
+    border-radius: 10px;
+    background: #020617;
+    border: 1px solid #334155;
+    display: grid;
+    place-items: center;
+  }
+  .c7-wp-avatar {
+    width: 84px;
+    height: 84px;
+    margin-block-start: -46px;
+    margin-inline: auto;
+    border-radius: 999px;
+    background: #020617;
+    border: 3px solid #0f172a;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .c7-wp-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .c7-wp-head {
+    text-align: center;
+    display: grid;
+    gap: 2px;
+  }
+  .c7-wp-head h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .c7-wp-head small {
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+  .c7-wp-head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+  .c7-wp-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .c7-wp-actions button {
+    min-height: 48px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .c7-wp-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-block: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .c7-wp-chips button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    scroll-snap-align: start;
+  }
+  .c7-wp-chips button[aria-pressed="true"] {
+    outline: 2px solid #38bdf8;
+  }
+  .c7-wp-glance {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .c7-wp-glance li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  #c7WpEditor {
+    display: none;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #1e293b;
+  }
+  #c7WpEditor.open {
+    display: grid;
+  }
+  #c7WpEditor input {
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -661,6 +777,215 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 240); });
     } else {
       setTimeout(boot, 240);
+    }
+  })();
+</script>
+<script id="c7WorldProfileJs">
+  (function () {
+    var KEY = "c7_world_profile_v1";
+    var DEFAULTS = {
+      name: "Profile Name",
+      role: "Author",
+      bio: "Add your short profile bio.",
+      location: "Accra, Ghana (GH)",
+      work: "Add workplace or project",
+      education: "Add school or university",
+      handle: "@handle",
+      avatarData: ""
+    };
+    var CHIPS = [
+      ["All", "ALL"],
+      ["Reels", "MEDIA"],
+      ["Photos", "MEDIA"],
+      ["Memories", "HUB"],
+      ["Events", "MARKET"]
+    ];
+
+    function loadProfile() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+        return Object.assign({}, DEFAULTS, saved && typeof saved === "object" ? saved : {});
+      } catch (_) {
+        return Object.assign({}, DEFAULTS);
+      }
+    }
+
+    function saveProfile(data) {
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    function boot() {
+      var anchor = document.getElementById("c7WorldStories") || document.querySelector("header");
+      if (!anchor || !anchor.parentNode || document.getElementById("c7WorldProfileCard")) return;
+
+      var data = loadProfile();
+      var card = document.createElement("section");
+      card.id = "c7WorldProfileCard";
+      card.setAttribute("aria-label", "ZormeloWorld profile overview");
+
+      var banner = document.createElement("div");
+      banner.className = "c7-wp-banner";
+
+      var avatar = document.createElement("button");
+      avatar.type = "button";
+      avatar.id = "c7WpAvatarBtn";
+      avatar.className = "c7-wp-avatar";
+      avatar.setAttribute("aria-label", "Choose local profile avatar photo");
+
+      var head = document.createElement("div");
+      head.className = "c7-wp-head";
+      var h2 = document.createElement("h2");
+      var role = document.createElement("small");
+      var bio = document.createElement("p");
+      head.appendChild(h2);
+      head.appendChild(role);
+      head.appendChild(bio);
+
+      var actions = document.createElement("div");
+      actions.className = "c7-wp-actions";
+      var dashBtn = document.createElement("button");
+      dashBtn.type = "button";
+      dashBtn.id = "c7WpDashBtn";
+      dashBtn.textContent = "\u25a4 Edit Profile";
+      var createBtn = document.createElement("button");
+      createBtn.type = "button";
+      createBtn.id = "c7WpCreateBtn";
+      createBtn.textContent = "+ Create";
+      actions.appendChild(dashBtn);
+      actions.appendChild(createBtn);
+
+      var chips = document.createElement("div");
+      chips.className = "c7-wp-chips";
+      CHIPS.forEach(function (pair, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = pair[0];
+        b.setAttribute("aria-pressed", idx === 0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          Array.prototype.forEach.call(chips.children, function (el) {
+            el.setAttribute("aria-pressed", el === b ? "true" : "false");
+          });
+          if (typeof window.worldSetFilter === "function") {
+            try { window.worldSetFilter(pair[1]); } catch (_) {}
+          }
+        });
+        chips.appendChild(b);
+      });
+
+      var glance = document.createElement("ul");
+      glance.className = "c7-wp-glance";
+
+      var editor = document.createElement("div");
+      editor.id = "c7WpEditor";
+      var fields = [
+        ["name", "Display name"],
+        ["role", "Role or title"],
+        ["bio", "Short bio"],
+        ["location", "Location (ISO 3166)"],
+        ["work", "Work"],
+        ["education", "Education"],
+        ["handle", "Handle"]
+      ];
+      var inputs = {};
+      fields.forEach(function (pair) {
+        var inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = pair[1];
+        inp.setAttribute("aria-label", pair[1]);
+        inp.value = data[pair[0]] || "";
+        inputs[pair[0]] = inp;
+        editor.appendChild(inp);
+      });
+      var saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.id = "c7WpSaveBtn";
+      saveBtn.textContent = "Save profile";
+      saveBtn.style.minHeight = "48px";
+      editor.appendChild(saveBtn);
+
+      function render() {
+        avatar.innerHTML = "";
+        if (data.avatarData) {
+          var img = document.createElement("img");
+          img.src = data.avatarData;
+          img.alt = data.name;
+          avatar.appendChild(img);
+        } else {
+          avatar.textContent = (data.name || "P").trim().slice(0, 2).toUpperCase();
+        }
+        h2.textContent = data.name;
+        role.textContent = data.role;
+        bio.textContent = data.bio;
+        glance.innerHTML = "";
+        [
+          ["\u25ce", "Lives in " + data.location],
+          ["\u25a4", "Works at " + data.work],
+          ["\u25c7", "Studied at " + data.education],
+          ["\u2709", data.handle]
+        ].forEach(function (row) {
+          var li = document.createElement("li");
+          var sym = document.createElement("span");
+          sym.textContent = row[0];
+          var txt = document.createElement("span");
+          txt.textContent = row[1];
+          li.appendChild(sym);
+          li.appendChild(txt);
+          glance.appendChild(li);
+        });
+      }
+
+      avatar.addEventListener("click", function () {
+        if (typeof window.worldUploadAvatar === "function") {
+          try { window.worldUploadAvatar(); } catch (_) {}
+        }
+        var mi = document.getElementById("mediaInput");
+        if (!mi) return;
+        mi.removeAttribute("capture");
+        mi.onchange = function () {
+          var f = mi.files && mi.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () {
+            data.avatarData = String(r.result || "");
+            saveProfile(data);
+            render();
+          };
+          r.readAsDataURL(f);
+        };
+        mi.click();
+      });
+
+      dashBtn.addEventListener("click", function () {
+        editor.classList.toggle("open");
+      });
+      createBtn.addEventListener("click", function () {
+        var box = document.getElementById("postInput");
+        if (box) box.focus();
+      });
+      saveBtn.addEventListener("click", function () {
+        fields.forEach(function (pair) {
+          data[pair[0]] = inputs[pair[0]].value.trim() || DEFAULTS[pair[0]];
+        });
+        saveProfile(data);
+        editor.classList.remove("open");
+        render();
+      });
+
+      card.appendChild(banner);
+      card.appendChild(avatar);
+      card.appendChild(head);
+      card.appendChild(actions);
+      card.appendChild(chips);
+      card.appendChild(glance);
+      card.appendChild(editor);
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+      render();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 280); });
+    } else {
+      setTimeout(boot, 280);
     }
   })();
 </script>
