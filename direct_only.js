@@ -786,3 +786,85 @@ function openDirectOnly() {
   }
 }
 window.openDirectOnly = openDirectOnly;
+
+/* DIRECT_EXT_START */
+(function () {
+  var DAY_MS = 86400000;
+  var FEATURED_TTL_MS = 14 * DAY_MS;
+
+  function tokens(text) {
+    return String(text || "").toLowerCase().match(/[a-z0-9+#.-]{2,}/g) || [];
+  }
+
+  function jobMatch(profileSkills, roleRequirements) {
+    var have = new Set(tokens(Array.isArray(profileSkills) ? profileSkills.join(" ") : profileSkills));
+    var req = Array.from(new Set(tokens(Array.isArray(roleRequirements) ? roleRequirements.join(" ") : roleRequirements)));
+    var matched = req.filter(function (t) { return have.has(t); });
+    var missing = req.filter(function (t) { return !have.has(t); });
+    return {
+      score: req.length ? Number((matched.length / req.length).toFixed(4)) : 0,
+      matched: matched,
+      missing: missing
+    };
+  }
+
+  function responseTimeDisclosure(role) {
+    var r = role || {};
+    var hasPay = Number.isFinite(r.payMin) && Number.isFinite(r.payMax) && r.payMax >= r.payMin && Boolean(r.currency);
+    var replyRate = Number.isFinite(r.replyRate) ? r.replyRate : null;
+    var responseTimeHours = Number.isFinite(r.responseTimeHours) ? r.responseTimeHours : null;
+    return {
+      publishable: hasPay && Boolean(r.contractType),
+      replyRate: replyRate,
+      responseTimeHours: responseTimeHours,
+      ghostRisk: replyRate !== null ? replyRate < 0.2 : true
+    };
+  }
+
+  function createRecruiterPipeline(roleId) {
+    var stages = ["sourced", "shortlist", "prescreen", "interview", "offer", "archived"];
+    var records = new Map();
+    return {
+      roleId: String(roleId || ""),
+      upsert: function (candidateId, stage, note) {
+        if (stages.indexOf(stage) === -1) throw new Error("Invalid stage: " + stage);
+        var entry = { candidateId: String(candidateId), stage: stage, note: String(note || ""), updatedAt: new Date().toISOString() };
+        records.set(entry.candidateId, entry);
+        return entry;
+      },
+      list: function (stage) {
+        var all = Array.from(records.values());
+        return stage ? all.filter(function (x) { return x.stage === stage; }) : all;
+      }
+    };
+  }
+
+  function featuredBoostWindow(startMs) {
+    var start = Number.isFinite(startMs) ? startMs : Date.now();
+    return { featured: true, boostDays: 14, startsAt: new Date(start).toISOString(), expiresAt: new Date(start + FEATURED_TTL_MS).toISOString() };
+  }
+
+  function detectBdHiringIntent(postText) {
+    var rx = /\b(hiring|recruiting|open role|seeking engineer|chemist needed|qa lead|apply now)\b/i;
+    var hit = rx.exec(String(postText || ""));
+    return { bdProject: Boolean(hit), hiringIntent: Boolean(hit), trigger: hit ? hit[0] : null };
+  }
+
+  async function signDossierSha256(payload) {
+    var raw = typeof payload === "string" ? payload : JSON.stringify(payload);
+    var bytes = new TextEncoder().encode(raw);
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    var sha256 = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    return { sha256: sha256, signedAt: new Date().toISOString(), bytes: bytes.byteLength };
+  }
+
+  window.DIRECT_PRO = Object.freeze({
+    jobMatch: jobMatch,
+    responseTimeDisclosure: responseTimeDisclosure,
+    createRecruiterPipeline: createRecruiterPipeline,
+    featuredBoostWindow: featuredBoostWindow,
+    detectBdHiringIntent: detectBdHiringIntent,
+    signDossierSha256: signDossierSha256
+  });
+})();
+/* DIRECT_EXT_END */
