@@ -518,7 +518,7 @@
       var delay = ctx.createDelay ? ctx.createDelay(0.05) : null;
       var panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       var out = ctx.createGain();
-      out.gain.value = 0.22;
+      out.gain.value = 0.55;
 
       mixDest = ctx.createMediaStreamDestination();
       mixDest.channelCount = 2;
@@ -531,6 +531,24 @@
       if (panner) panner.connect(out);
       out.connect(ctx.destination);
       out.connect(mixDest);
+      var roomDelayL = ctx.createDelay(0.25);
+      var roomDelayR = ctx.createDelay(0.25);
+      roomDelayL.delayTime.value = 0.095;
+      roomDelayR.delayTime.value = 0.135;
+      var roomDamp = ctx.createBiquadFilter();
+      roomDamp.type = "lowpass";
+      roomDamp.frequency.value = 3200;
+      var roomWet = ctx.createGain();
+      roomWet.gain.value = 0.20;
+      var roomMerge = ctx.createChannelMerger(2);
+      out.connect(roomDamp);
+      roomDamp.connect(roomDelayL);
+      roomDamp.connect(roomDelayR);
+      roomDelayL.connect(roomMerge, 0, 0);
+      roomDelayR.connect(roomMerge, 0, 1);
+      roomMerge.connect(roomWet);
+      roomWet.connect(ctx.destination);
+      roomWet.connect(mixDest);
 
       bus = { ctx: ctx, input: hp, cal: cal, lp: lp, delay: delay, panner: panner };
       return bus;
@@ -762,8 +780,10 @@
           if (active[tubeIdx] === 1) {
             var now = b.ctx.currentTime;
             var dur = 0.22 + 0.35 * st.rAvg;
-            var amp = Math.min(0.14, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
+            var amp = Math.min(0.24, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
             var v = VOICES[voiceKey] || VOICES["TRUMPET"];
+            var isCoupler = ((tubeIdx + 1) % 20 === 0);
+            b.cal.gain.setValueAtTime(isCoupler ? 11.5 : 8.5, now);
             b.cal.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
             b.lp.frequency.setValueAtTime(1400 + st.ppAvg * 9200, now);
             if (b.delay) b.delay.delayTime.setValueAtTime(Math.min(0.04, st.L_m / C_AIR), now);
