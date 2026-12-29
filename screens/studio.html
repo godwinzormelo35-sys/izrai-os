@@ -874,6 +874,112 @@
       panel.appendChild(lyrBox);
       // c7LyricsToMusic:end
 
+      // c7Scenery1000:start
+      var SCENERY_PLACES = [
+        "Accra Courtyard", "Volta Riverbank", "Labadi Beachfront", "Aburi Botanical Ridge", "Kumasi Craft Hall",
+        "Cape Coast Sea Fort", "Tamale Savanna Pavilion", "Kakum Canopy Bridge", "Elmina Harbor Deck", "Ada Estuary Dock",
+        "Osu Night Terrace", "Ho Mountain Amphitheater", "Takoradi Timber Yard", "Bolgatanga Clay Court", "Sunyani Cedar Hall",
+        "Koforidua Stone Stage", "Winneba Brass Square", "Nungua Calabash Shed", "Dodowa Bamboo Grove", "Prampram Salt Flats",
+        "Acoustic Timber Chamber", "Open Marble Rotunda", "Warm Adobe Studio", "Glass Conservatory", "Harbor Warehouse Loft"
+      ];
+      var SCENERY_LIGHTS = [
+        { name: "Dawn Mist", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
+        { name: "Harmattan Gold", bg: "#1c1308", accent: "#f59e0b", damp: 2900, delayL: 0.072, delayR: 0.108 },
+        { name: "Noon Sun", bg: "#0b1926", accent: "#22d3ee", damp: 4200, delayL: 0.065, delayR: 0.095 },
+        { name: "Coast Breeze", bg: "#061a1c", accent: "#2dd4bf", damp: 3800, delayL: 0.110, delayR: 0.155 },
+        { name: "Dusk Ember", bg: "#1b0e14", accent: "#fb7185", damp: 2600, delayL: 0.098, delayR: 0.142 },
+        { name: "Lantern Night", bg: "#0d0f1d", accent: "#a78bfa", damp: 2400, delayL: 0.118, delayR: 0.168 },
+        { name: "Rain Canopy", bg: "#071513", accent: "#34d399", damp: 2200, delayL: 0.130, delayR: 0.185 },
+        { name: "Starlight Clear", bg: "#040814", accent: "#60a5fa", damp: 4600, delayL: 0.092, delayR: 0.132 }
+      ];
+      var SCENERY_SETUPS = [
+        "Calabash Circle",
+        "Brass Procession Arc",
+        "Solo Vocal Booth",
+        "Twin Bell Gallery",
+        "Full 1000-Tube Ring"
+      ];
+      var SCENERY_1000 = [];
+      for (var sp = 0; sp < SCENERY_PLACES.length; sp++) {
+        for (var sl = 0; sl < SCENERY_LIGHTS.length; sl++) {
+          for (var ss = 0; ss < SCENERY_SETUPS.length; ss++) {
+            var lt = SCENERY_LIGHTS[sl];
+            var idxNum = SCENERY_1000.length + 1;
+            SCENERY_1000.push({
+              id: idxNum,
+              label: "#" + idxNum + " " + SCENERY_PLACES[sp] + " - " + lt.name + " (" + SCENERY_SETUPS[ss] + ")",
+              bg: lt.bg,
+              accent: lt.accent,
+              damp: lt.damp + (ss * 180),
+              delayL: +(lt.delayL + ss * 0.008).toFixed(3),
+              delayR: +(lt.delayR + ss * 0.011).toFixed(3),
+              calShift: (sp % 7) * 18 - 54
+            });
+          }
+        }
+      }
+
+      var sceneDeck = document.createElement("div");
+      sceneDeck.id = "c7SceneryDeck";
+      sceneDeck.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;";
+
+      var sceneTitle = document.createElement("div");
+      sceneTitle.id = "c7SceneryReadout";
+      sceneTitle.style.cssText = "grid-column:1 / -1;font-size:12px;color:#e2e8f0;font-weight:700;";
+
+      var sceneNum = document.createElement("input");
+      sceneNum.id = "c7SceneryIndex";
+      sceneNum.type = "number";
+      sceneNum.min = "1";
+      sceneNum.max = "1000";
+      sceneNum.value = "1";
+      sceneNum.setAttribute("aria-label", "Scenery environment 1 to 1000");
+      sceneNum.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 10px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;";
+
+      var prevSceneBtn = document.createElement("button");
+      prevSceneBtn.type = "button";
+      prevSceneBtn.textContent = "Prev Scenery";
+      prevSceneBtn.style.minHeight = "44px";
+
+      var nextSceneBtn = document.createElement("button");
+      nextSceneBtn.type = "button";
+      nextSceneBtn.textContent = "Next Scenery";
+      nextSceneBtn.style.minHeight = "44px";
+
+      function applyScenery(oneBased) {
+        var clamped = Math.max(1, Math.min(SCENERY_1000.length, Number(oneBased) || 1));
+        var sc = SCENERY_1000[clamped - 1];
+        sceneNum.value = String(clamped);
+        panel.style.background = sc.bg;
+        panel.style.borderColor = sc.accent;
+        sceneTitle.textContent = sc.label + " | L=" + Math.round(sc.delayL * 1000) + "ms R=" + Math.round(sc.delayR * 1000) + "ms";
+        calHz = Math.max(240, Math.min(960, 479.5 + sc.calShift));
+        if (bus && bus.cal) bus.cal.frequency.setValueAtTime(calHz, bus.ctx.currentTime);
+        if (bus && bus.lp) bus.lp.frequency.setValueAtTime(sc.damp, bus.ctx.currentTime);
+        try { localStorage.setItem("c7_scenery_idx_v1", String(clamped)); } catch (_) {}
+      }
+
+      sceneNum.addEventListener("change", function () { applyScenery(sceneNum.value); });
+      prevSceneBtn.addEventListener("click", function () {
+        var cur = Number(sceneNum.value) || 1;
+        applyScenery(cur <= 1 ? 1000 : cur - 1);
+      });
+      nextSceneBtn.addEventListener("click", function () {
+        var cur = Number(sceneNum.value) || 1;
+        applyScenery(cur >= 1000 ? 1 : cur + 1);
+      });
+
+      var savedScene = 1;
+      try { savedScene = Number(localStorage.getItem("c7_scenery_idx_v1")) || 1; } catch (_) {}
+      applyScenery(savedScene);
+
+      sceneDeck.appendChild(sceneTitle);
+      sceneDeck.appendChild(sceneNum);
+      sceneDeck.appendChild(prevSceneBtn);
+      sceneDeck.appendChild(nextSceneBtn);
+      panel.appendChild(sceneDeck);
+      // c7Scenery1000:end
+
       panel.appendChild(gridFold);
       if ("caches" in window) {
         caches.open("zml-stereo-v1").then(function (c) {
