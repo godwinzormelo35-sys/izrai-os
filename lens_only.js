@@ -18,7 +18,7 @@
 
   function getVid() {
     const scr = document.getElementById('activeScreen');
-    return scr ? scr.querySelector('#lensLiveVideo') : null;
+    return (scr && scr.querySelector('#lensLiveVideo')) || document.querySelector('#cam');
   }
 
   function applyK10Pipeline() {
