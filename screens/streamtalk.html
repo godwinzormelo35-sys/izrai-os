@@ -441,6 +441,64 @@
     overflow-wrap: anywhere;
   }
 </style>
+<style id="c7ScnClusterFixCss">
+  #c7ScnSelect {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #c7ScnSwatchRail {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+    scroll-snap-type: x proximity;
+  }
+  .c7-scn-card {
+    flex: 0 0 132px;
+    min-height: 68px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    text-align: start;
+    display: grid;
+    align-content: space-between;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    scroll-snap-align: start;
+    text-shadow: 0 1px 3px rgba(2, 6, 23, 0.9);
+  }
+  .c7-scn-card[aria-pressed="true"] {
+    border: 2px solid #38bdf8;
+  }
+  .c7-scn-card small {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.9;
+    text-transform: uppercase;
+  }
+  .c7-scn-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .c7-scn-pager button {
+    min-width: 48px;
+    min-height: 44px;
+    font-size: 18px;
+    padding: 0;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -1246,6 +1304,111 @@
     } else {
       linkAll();
       setTimeout(linkAll, 250);
+    }
+  })();
+</script>
+<script id="c7ScnClusterFixJs">
+  (function () {
+    var PAGE_SIZE = 12;
+
+    function boot() {
+      var api = window.STREAMTALK_SCENERY;
+      var panel = document.getElementById("c7StSceneryPanel");
+      var sel = document.getElementById("c7ScnSelect");
+      var searchIn = document.getElementById("c7ScnSearch");
+      var meta = document.getElementById("c7ScnMeta");
+      if (!api || !panel || !sel || document.getElementById("c7ScnSwatchRail")) return;
+
+      var page = 0;
+      var rail = document.createElement("div");
+      rail.id = "c7ScnSwatchRail";
+      rail.setAttribute("role", "region");
+      rail.setAttribute("aria-label", "Grouped scenery swatches");
+
+      var pager = document.createElement("div");
+      pager.className = "c7-scn-pager";
+      var prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.textContent = "\u2039";
+      prevBtn.setAttribute("aria-label", "Previous 12 scenes");
+      var info = document.createElement("span");
+      var nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.textContent = "\u203a";
+      nextBtn.setAttribute("aria-label", "Next 12 scenes");
+      pager.appendChild(prevBtn);
+      pager.appendChild(info);
+      pager.appendChild(nextBtn);
+
+      function getFiltered() {
+        var q = searchIn ? searchIn.value.trim() : "";
+        return api.search(q, api.count);
+      }
+
+      function pickScene(scn) {
+        if (!Array.prototype.some.call(sel.options, function (o) { return o.value === scn.id; })) {
+          var opt = document.createElement("option");
+          opt.value = scn.id;
+          opt.textContent = scn.name;
+          sel.prepend(opt);
+        }
+        sel.value = scn.id;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        render();
+      }
+
+      function render() {
+        var items = getFiltered();
+        var totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+        if (page >= totalPages) page = 0;
+        var slice = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+        rail.innerHTML = "";
+        slice.forEach(function (scn) {
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "c7-scn-card";
+          card.style.backgroundImage = scn.gradient;
+          card.setAttribute("aria-pressed", sel.value === scn.id ? "true" : "false");
+          card.setAttribute("aria-label", scn.name + " (" + scn.category + ")");
+          var tag = document.createElement("small");
+          tag.textContent = scn.category;
+          var label = document.createElement("span");
+          label.textContent = scn.name;
+          card.appendChild(tag);
+          card.appendChild(label);
+          card.addEventListener("click", function () { pickScene(scn); });
+          rail.appendChild(card);
+        });
+        info.textContent = (page + 1) + " / " + totalPages + " (" + items.length + " scenes)";
+      }
+
+      prevBtn.addEventListener("click", function () {
+        var totalPages = Math.max(1, Math.ceil(getFiltered().length / PAGE_SIZE));
+        page = (page - 1 + totalPages) % totalPages;
+        render();
+      });
+      nextBtn.addEventListener("click", function () {
+        var totalPages = Math.max(1, Math.ceil(getFiltered().length / PAGE_SIZE));
+        page = (page + 1) % totalPages;
+        render();
+      });
+      if (searchIn) {
+        searchIn.addEventListener("input", function () {
+          page = 0;
+          render();
+        });
+      }
+      sel.addEventListener("change", render);
+
+      panel.insertBefore(rail, meta || null);
+      panel.insertBefore(pager, meta || null);
+      render();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 260); });
+    } else {
+      setTimeout(boot, 260);
     }
   })();
 </script>
