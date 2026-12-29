@@ -2089,5 +2089,94 @@
     }
   })();
 </script>
+<script id="c7PulseDualWireJs">
+  (function () {
+    var CONTACT_MIRROR = "c7_pulse_mobile_contacts_mirror_v1";
+
+    function syncContactMirror() {
+      try {
+        var raw = localStorage.getItem("c7_pulse_mobile_contacts_v1");
+        if (raw && raw !== "[]") {
+          localStorage.setItem(CONTACT_MIRROR, raw);
+        } else {
+          var backup = localStorage.getItem(CONTACT_MIRROR);
+          if (backup && backup !== "[]") {
+            localStorage.setItem("c7_pulse_mobile_contacts_v1", backup);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function sendBothLanes(env) {
+      var tr = window.ZML_PULSE_TRANSPORT;
+      if (tr && typeof tr.sendSignal === "function") {
+        try { tr.sendSignal(env.payload); } catch (_) {}
+      }
+      if (window.PULSE_PRO && typeof window.PULSE_PRO.sendMessage === "function" && env.payload && env.payload.text) {
+        try { window.PULSE_PRO.sendMessage({ topic: env.payload.room || "general", text: env.payload.text }); } catch (_) {}
+      }
+    }
+
+    function boot() {
+      syncContactMirror();
+      var sendBtn = document.getElementById("btnSend");
+      var liveBtn = document.getElementById("c7QuickLiveSend");
+      var msgBox = document.getElementById("msgInput");
+
+      function mirrorSend() {
+        var text = (msgBox && msgBox.value ? msgBox.value : "").trim();
+        if (!text || !window.CORE7_ENGINE || typeof window.CORE7_ENGINE.dispatchDual !== "function") return;
+        var room = new URLSearchParams(location.search).get("room") ||
+          ((document.getElementById("topicSelect") || {}).value) || "general";
+        var res = window.CORE7_ENGINE.dispatchDual(
+          "pulse",
+          { type: "chat", room: room, text: text },
+          function (env) {
+            var tr = window.ZML_PULSE_TRANSPORT;
+            if (tr && typeof tr.sendSignal === "function") tr.sendSignal(env.payload);
+          },
+          function (env) {
+            if (window.CORE7_ENGINE.publish) {
+              window.CORE7_ENGINE.publish({ text: "[" + room + "] " + env.payload.text }).catch(function () {});
+            }
+          }
+        );
+        var out = document.getElementById("c7PulseHubOut");
+        if (out) out.textContent = "Dual-wired send (" + res.id + ") • primary=" + res.primaryOk + " backup=" + res.secondaryOk;
+      }
+
+      if (sendBtn && sendBtn.dataset.c7Dual !== "1") {
+        sendBtn.dataset.c7Dual = "1";
+        sendBtn.addEventListener("click", mirrorSend, true);
+      }
+      if (liveBtn && liveBtn.dataset.c7Dual !== "1") {
+        liveBtn.dataset.c7Dual = "1";
+        liveBtn.addEventListener("click", mirrorSend, true);
+      }
+
+      function reconnectTick() {
+        syncContactMirror();
+        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.replayDualQueue === "function") {
+          window.CORE7_ENGINE.replayDualQueue(sendBothLanes);
+        }
+        if (window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.flushOutbox === "function") {
+          try { window.ZML_PULSE_TRANSPORT.flushOutbox(); } catch (_) {}
+        }
+      }
+
+      window.addEventListener("online", reconnectTick);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) reconnectTick();
+      });
+      setInterval(reconnectTick, 10000);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 500); });
+    } else {
+      setTimeout(boot, 500);
+    }
+  })();
+</script>
 </body>
 </html>
