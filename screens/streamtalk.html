@@ -308,6 +308,31 @@
     overflow-wrap: anywhere;
   }
 </style>
+<style id="c7StSceneryFxCss">
+  #c7ScnFxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .c7-scn-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .c7-scn-chips button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -825,6 +850,109 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 80); });
     } else {
       setTimeout(mount, 80);
+    }
+  })();
+</script>
+<script id="c7StSceneryFxJs">
+  (function () {
+    var STORE_KEY = "c7_st_active_scenery";
+    var CATS = ["all", "sun", "rain", "sky", "stream", "botanical", "mountain", "vapor", "thermal"];
+
+    function boot() {
+      var api = window.STREAMTALK_SCENERY;
+      var stage = document.getElementById("stage");
+      var panel = document.getElementById("c7StSceneryPanel");
+      var searchIn = document.getElementById("c7ScnSearch");
+      var sel = document.getElementById("c7ScnSelect");
+      if (!api || !stage || !panel || !searchIn || !sel) return;
+
+      var canvas = document.createElement("canvas");
+      canvas.id = "c7ScnFxCanvas";
+      stage.appendChild(canvas);
+      var ctx = canvas.getContext("2d");
+
+      var chipRow = document.createElement("div");
+      chipRow.className = "c7-scn-chips";
+      CATS.forEach(function (cat) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = cat.toUpperCase();
+        b.setAttribute("aria-label", "Filter scenery category " + cat);
+        b.addEventListener("click", function () {
+          searchIn.value = cat === "all" ? "" : cat;
+          searchIn.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        chipRow.appendChild(b);
+      });
+      panel.insertBefore(chipRow, panel.firstChild);
+
+      var savedId = "";
+      try { savedId = localStorage.getItem(STORE_KEY) || ""; } catch (_) {}
+      if (savedId) {
+        var saved = api.list.find(function (x) { return x.id === savedId; });
+        if (saved) {
+          if (!Array.prototype.some.call(sel.options, function (o) { return o.value === saved.id; })) {
+            var opt = document.createElement("option");
+            opt.value = saved.id;
+            opt.textContent = saved.name;
+            sel.prepend(opt);
+          }
+          sel.value = saved.id;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+
+      sel.addEventListener("change", function () {
+        try { localStorage.setItem(STORE_KEY, sel.value); } catch (_) {}
+      });
+
+      var particles = [];
+      for (var i = 0; i < 28; i += 1) {
+        particles.push({
+          x: Math.random(),
+          y: Math.random(),
+          v: 0.004 + Math.random() * 0.009,
+          r: 1.5 + Math.random() * 2.5
+        });
+      }
+
+      function tick() {
+        var saver = window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.audioOnly;
+        var w = canvas.width = stage.clientWidth || 320;
+        var h = canvas.height = stage.clientHeight || 320;
+        ctx.clearRect(0, 0, w, h);
+        if (!saver) {
+          var cur = api.list.find(function (x) { return x.id === sel.value; }) || api.list[0];
+          var cat = cur ? cur.category : "stream";
+          ctx.fillStyle = cat === "botanical" ? "rgba(251,113,133,0.75)" :
+                          cat === "sun" || cat === "sky" ? "rgba(254,240,138,0.65)" :
+                          cat === "vapor" ? "rgba(226,232,240,0.42)" :
+                          "rgba(125,211,252,0.58)";
+          particles.forEach(function (pt) {
+            if (cat === "vapor") {
+              pt.y -= pt.v * 0.6;
+              if (pt.y < 0) pt.y = 1;
+            } else if (cat === "rain") {
+              pt.y += pt.v * 2.4;
+              if (pt.y > 1) pt.y = 0;
+            } else {
+              pt.x += pt.v;
+              if (pt.x > 1) pt.x = 0;
+            }
+            ctx.beginPath();
+            ctx.arc(pt.x * w, pt.y * h, cat === "vapor" ? pt.r * 2.4 : pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 160); });
+    } else {
+      setTimeout(boot, 160);
     }
   })();
 </script>
