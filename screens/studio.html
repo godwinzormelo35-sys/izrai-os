@@ -797,5 +797,149 @@
     }
   })();
 </script>
+<script id="c7UnifiedCaptureJs">
+  (function () {
+    var VOICES = {
+      "TRUMPET": { type: "sawtooth", mult: [1, 2, 3] },
+      "BRASS BAND": { type: "sawtooth", mult: [0.5, 1, 1.5, 2] },
+      "GUITAR": { type: "triangle", mult: [1, 2] },
+      "GYIL": { type: "sine", mult: [1, 2.76] },
+      "ORGAN": { type: "sine", mult: [0.5, 1, 2, 3] },
+      "KORA": { type: "triangle", mult: [1, 2, 3] },
+      "HARP": { type: "sine", mult: [1, 2] },
+      "FLUTE": { type: "sine", mult: [1] },
+      "SAX": { type: "sawtooth", mult: [1, 2] },
+      "CHOIR": { type: "triangle", mult: [1, 1.5, 2] },
+      "VIOLIN": { type: "sawtooth", mult: [1, 2] },
+      "DRUM": { type: "triangle", mult: [0.5, 1] },
+      "GONG": { type: "sine", mult: [1, 1.41, 2.13] }
+    };
+
+    var recorder = null;
+    var chunks = [];
+    var mediaStream = null;
+    var lastBlobUrl = "";
+
+    function mountCapture() {
+      var host = document.getElementById("c7SynthPanel");
+      if (!host || document.getElementById("c7CaptureDeck")) return;
+
+      var deck = document.createElement("div");
+      deck.id = "c7CaptureDeck";
+      deck.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #1e293b;border-radius:10px;background:#0f172a;color:#f8fafc;";
+
+      var voiceSel = document.createElement("select");
+      voiceSel.id = "c7UnifiedVoice";
+      voiceSel.setAttribute("aria-label", "Instrument voice for 1000-button ring");
+      voiceSel.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 8px;";
+      Object.keys(VOICES).forEach(function (name) {
+        var opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = "Ring Voice: " + name;
+        voiceSel.appendChild(opt);
+      });
+      window._c7ActiveVoice = VOICES["TRUMPET"];
+      voiceSel.addEventListener("change", function () {
+        window._c7ActiveVoice = VOICES[voiceSel.value] || VOICES["TRUMPET"];
+      });
+
+      var preview = document.createElement("video");
+      preview.id = "c7CapturePreview";
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.style.cssText = "grid-column:1 / -1;width:100%;max-height:200px;border-radius:8px;background:#020617;display:none;";
+
+      var recBtn = document.createElement("button");
+      recBtn.type = "button";
+      recBtn.id = "c7RecMixBtn";
+      recBtn.textContent = "Start Mic + Video Rec";
+      recBtn.style.minHeight = "48px";
+
+      var dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.id = "c7DownloadTakeBtn";
+      dlBtn.textContent = "Download Take (.webm)";
+      dlBtn.disabled = true;
+      dlBtn.style.minHeight = "48px";
+
+      var capStatus = document.createElement("div");
+      capStatus.id = "c7CaptureStatus";
+      capStatus.style.cssText = "grid-column:1 / -1;font-size:12px;color:#cbd5e1;";
+      capStatus.textContent = "Ready: Trumpet / Brass Band / Guitar / Gyil + Mic + Video";
+
+      recBtn.addEventListener("click", async function () {
+        if (recorder && recorder.state === "recording") {
+          recorder.stop();
+          recBtn.textContent = "Start Mic + Video Rec";
+          return;
+        }
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          var ctx = window._zmlEnsembleCtx || new AC();
+          window._zmlEnsembleCtx = ctx;
+          if (ctx.state === "suspended") await ctx.resume();
+
+          var mixDest = ctx.createMediaStreamDestination();
+          var tracks = mixDest.stream.getAudioTracks().slice();
+
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+            preview.srcObject = mediaStream;
+            preview.style.display = "block";
+            await preview.play();
+
+            var micSrc = ctx.createMediaStreamSource(mediaStream);
+            micSrc.connect(mixDest);
+            mediaStream.getVideoTracks().forEach(function (vt) { tracks.push(vt); });
+          }
+
+          var combined = new MediaStream(tracks);
+          chunks = [];
+          recorder = new MediaRecorder(combined);
+          recorder.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          recorder.onstop = function () {
+            if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+            var blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+            lastBlobUrl = URL.createObjectURL(blob);
+            dlBtn.disabled = false;
+            capStatus.textContent = "Take saved (" + Math.round(blob.size / 1024) + " KB) - tap Download Take";
+            if (mediaStream) {
+              mediaStream.getTracks().forEach(function (t) { t.stop(); });
+              mediaStream = null;
+            }
+          };
+          recorder.start();
+          recBtn.textContent = "Stop Recording";
+          capStatus.textContent = "Recording " + voiceSel.value + " + mic + video...";
+        } catch (err) {
+          capStatus.textContent = "Mic/Camera unavailable: " + (err && err.message ? err.message : "denied");
+        }
+      });
+
+      dlBtn.addEventListener("click", function () {
+        if (!lastBlobUrl) return;
+        var a = document.createElement("a");
+        a.href = lastBlobUrl;
+        a.download = "zormelo-studio-take.webm";
+        a.click();
+      });
+
+      deck.appendChild(voiceSel);
+      deck.appendChild(preview);
+      deck.appendChild(recBtn);
+      deck.appendChild(dlBtn);
+      deck.appendChild(capStatus);
+      host.appendChild(deck);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountCapture, 280); });
+    } else {
+      setTimeout(mountCapture, 280);
+    }
+  })();
+</script>
 </body>
 </html>
