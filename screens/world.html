@@ -120,6 +120,7 @@
       overflow-wrap: anywhere;
     }
   </style>
+<script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -149,7 +150,7 @@
         </div>
       </div>
       <textarea id="postInput" placeholder="Post text, Group Ask question, or Community Note"></textarea>
-      <input type="file" id="mediaInput" accept="image/*,video/*,audio/*">
+      <input type="file" id="mediaInput" accept="*/*" multiple>
       <div class="grid-2">
         <button type="button" id="btnPublish" class="light">Publish</button>
         <button type="button" id="btnGroupAsk">Group Ask</button>

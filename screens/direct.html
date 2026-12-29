@@ -413,6 +413,7 @@
     transform: translate(-50%, 0);
   }
 </style>
+<script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -432,7 +433,7 @@
         <button type="button" id="feedNetwork" aria-pressed="false">Network</button>
       </div>
       <textarea id="postInput" placeholder="Write a post, role note, or technical update"></textarea>
-      <input type="file" id="fileInput" accept=".pdf,.json,.vcf,.txt,image/*">
+      <input type="file" id="fileInput" accept="*/*" multiple>
       <div class="grid-2">
         <button type="button" id="btnPost" class="accent">Post</button>
         <button type="button" id="btnDetectBd">Hiring Intent</button>
