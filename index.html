@@ -143,6 +143,44 @@
       outline-offset: 2px;
     }
   </style>
+<style id="c7BottomPanelsCss">
+  .bottom-panel {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2px solid #0f172a;
+    border-radius: 12px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .bottom-panel strong {
+    font-size: 15px;
+    color: #0f172a;
+  }
+  .bottom-panel p {
+    margin: 0;
+    font-size: 13px;
+    color: #334155;
+  }
+  .bottom-panel button {
+    min-height: 44px;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #btnReloadMod {
+    background: #020617;
+    color: #f8fafc;
+    border: 2px solid #020617;
+  }
+  #btnViewDiag {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2px solid #0f172a;
+  }
+</style>
 </head>
 <body>
   <div class="shell">
@@ -190,6 +228,19 @@
     </section>
 
     <section id="activeScreen" hidden aria-live="polite"></section>
+
+    <section id="accountPanel" class="bottom-panel" aria-label="Account and Auto-Access">
+      <strong>Account &amp; Auto-Access</strong>
+      <p>Installed App Mode</p>
+    </section>
+
+    <section id="healthPanel" class="bottom-panel" aria-label="System Health">
+      <strong>System Health</strong>
+      <p id="healthStatus">Ready</p>
+      <button type="button" id="btnReloadMod">Reload Module</button>
+      <button type="button" id="btnViewDiag">View Diagnostics</button>
+    </section>
+
   </div>
 
   <script>
@@ -273,5 +324,46 @@
       });
     })();
   </script>
+<script id="c7BottomPanelsJs">
+  (function () {
+    var lastMod = null;
+    var status = document.getElementById("healthStatus");
+    var screen = document.getElementById("activeScreen");
+    var list = document.getElementById("appList");
+
+    if (list) {
+      list.addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-mod]");
+        if (!b) return;
+        lastMod = b.getAttribute("data-mod");
+        if (status) status.textContent = lastMod;
+      });
+    }
+
+    var btnReload = document.getElementById("btnReloadMod");
+    if (btnReload && list) {
+      btnReload.addEventListener("click", function () {
+        if (!lastMod) {
+          if (status) status.textContent = "No module selected";
+          return;
+        }
+        var target = list.querySelector('button[data-mod="' + lastMod + '"]');
+        if (target) target.click();
+      });
+    }
+
+    var btnDiag = document.getElementById("btnViewDiag");
+    if (btnDiag && screen) {
+      btnDiag.addEventListener("click", function () {
+        var scripts = Array.prototype.map.call(
+          document.querySelectorAll('script[src*="_only.js"]'),
+          function (s) { return s.getAttribute("src"); }
+        );
+        screen.hidden = false;
+        screen.textContent = scripts.length ? scripts.join(", ") : "0 modules loaded";
+      });
+    }
+  })();
+</script>
 </body>
 </html>
