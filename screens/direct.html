@@ -3,9 +3,9 @@
 <head>
   <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DiReTLinK</title>
-  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>DiReTLinK</title>
+ <link rel="icon" type="image/svg+xml" href="../icon.svg">
   <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
   <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
   <script src="../direct_only.js" defer></script>
@@ -487,174 +487,174 @@
 </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <div id="c7DiretTitle" style="font-size:15px;font-weight:800;letter-spacing:0.04em;color:#f8fafc;">DiReTLinK</div>
-      <div class="top-line">
-        <button type="button" id="btnDrawer" class="avatar" aria-label="Open profile drawer">D</button>
-        <input type="search" id="searchBox" placeholder="Search">
-        <button type="button" id="btnQuickPost" aria-label="New post">+</button>
-        <button type="button" id="btnOpenInbox" aria-label="Open InMail">Mail</button>
-      </div>
-      <p class="meta" id="statusBar">AES-GCM TTL &#x2022; GMT</p>
-    </header>
+ <main class="shell">
+ <header class="topbar">
+ <div id="c7DiretTitle" style="font-size:15px;font-weight:800;letter-spacing:0.04em;color:#f8fafc;">DiReTLinK</div>
+ <div class="top-line">
+ <button type="button" id="btnDrawer" class="avatar" aria-label="Open profile drawer">D</button>
+ <input type="search" id="searchBox" placeholder="Search">
+ <button type="button" id="btnQuickPost" aria-label="New post">+</button>
+ <button type="button" id="btnOpenInbox" aria-label="Open InMail">Mail</button>
+ </div>
+ <p class="meta" id="statusBar">AES-GCM TTL &#x2022; GMT</p>
+ </header>
 
-    <section id="panelHome" class="card" role="tabpanel" aria-label="Home feed">
-      <div class="grid-2">
-        <button type="button" id="feedForYou" aria-pressed="true">For you</button>
-        <button type="button" id="feedNetwork" aria-pressed="false">Network</button>
-      </div>
-      <textarea id="postInput" placeholder="Write a post, role note, or technical update"></textarea>
-      <input type="file" id="fileInput" accept="*/*" multiple>
-      <div class="grid-2">
-        <button type="button" id="btnPost" class="accent">Post</button>
-        <button type="button" id="btnDetectBd">Hiring Intent</button>
-      </div>
-      <div id="feedList"></div>
-    </section>
+ <section id="panelHome" class="card" role="tabpanel" aria-label="Home feed">
+ <div class="grid-2">
+ <button type="button" id="feedForYou" aria-pressed="true">For you</button>
+ <button type="button" id="feedNetwork" aria-pressed="false">Network</button>
+ </div>
+ <textarea id="postInput" placeholder="Write a post, role note, or technical update"></textarea>
+ <input type="file" id="fileInput" accept="*/*" multiple>
+ <div class="grid-2">
+ <button type="button" id="btnPost" class="accent">Post</button>
+ <button type="button" id="btnDetectBd">Hiring Intent</button>
+ </div>
+ <div id="feedList"></div>
+ </section>
 
-    <section id="panelJobs" class="card" role="tabpanel" aria-label="Jobs" hidden>
-      <h2>Jobs &amp; disclosure check</h2>
-      <input type="text" id="roleSkillsInput" placeholder="Required skills (comma-separated)">
-      <div class="grid-2">
-        <input type="number" id="payMinInput" placeholder="Min pay (GHS)" min="0">
-        <input type="number" id="payMaxInput" placeholder="Max pay (GHS)" min="0">
-      </div>
-      <div class="grid-2">
-        <button type="button" id="btnMatchRole" class="accent">Match Role</button>
-        <button type="button" id="btnBoost">14-Day Featured</button>
-      </div>
-      <pre id="jobsOut"></pre>
-    </section>
+ <section id="panelJobs" class="card" role="tabpanel" aria-label="Jobs" hidden>
+ <h2>Jobs &amp; disclosure check</h2>
+ <input type="text" id="roleSkillsInput" placeholder="Required skills (comma-separated)">
+ <div class="grid-2">
+ <input type="number" id="payMinInput" placeholder="Min pay (GHS)" min="0">
+ <input type="number" id="payMaxInput" placeholder="Max pay (GHS)" min="0">
+ </div>
+ <div class="grid-2">
+ <button type="button" id="btnMatchRole" class="accent">Match Role</button>
+ <button type="button" id="btnBoost">14-Day Featured</button>
+ </div>
+ <pre id="jobsOut"></pre>
+ </section>
 
-    <section id="panelNetwork" class="card" role="tabpanel" aria-label="Network and pipeline" hidden>
-      <h2>Network &amp; candidate pipeline</h2>
-      <div class="grid-2">
-        <input type="text" id="candInput" placeholder="Candidate name or ID">
-        <select id="stageSelect" aria-label="Pipeline stage">
-          <option value="sourced">sourced</option>
-          <option value="shortlist">shortlist</option>
-          <option value="prescreen">prescreen</option>
-          <option value="interview">interview</option>
-          <option value="offer">offer</option>
-          <option value="archived">archived</option>
-        </select>
-      </div>
-      <button type="button" id="btnUpsertCand" class="accent">Save to Pipeline</button>
-      <pre id="networkOut"></pre>
-    </section>
+ <section id="panelNetwork" class="card" role="tabpanel" aria-label="Network and pipeline" hidden>
+ <h2>Network &amp; candidate pipeline</h2>
+ <div class="grid-2">
+ <input type="text" id="candInput" placeholder="Candidate name or ID">
+ <select id="stageSelect" aria-label="Pipeline stage">
+ <option value="sourced">sourced</option>
+ <option value="shortlist">shortlist</option>
+ <option value="prescreen">prescreen</option>
+ <option value="interview">interview</option>
+ <option value="offer">offer</option>
+ <option value="archived">archived</option>
+ </select>
+ </div>
+ <button type="button" id="btnUpsertCand" class="accent">Save to Pipeline</button>
+ <pre id="networkOut"></pre>
+ </section>
 
-    <section id="panelNotifications" class="card" role="tabpanel" aria-label="Notifications" hidden>
-      <div class="row">
-        <h2>Notifications</h2>
-        <button type="button" id="btnClearNotif">Clear</button>
-      </div>
-      <div id="notifList"></div>
-    </section>
+ <section id="panelNotifications" class="card" role="tabpanel" aria-label="Notifications" hidden>
+ <div class="row">
+ <h2>Notifications</h2>
+ <button type="button" id="btnClearNotif">Clear</button>
+ </div>
+ <div id="notifList"></div>
+ </section>
 
-    <section id="panelMore" class="card" role="tabpanel" aria-label="More sections" hidden>
-      <h2>More</h2>
-      <button type="button" data-hub="Dashboard">Dashboard</button>
-      <button type="button" data-hub="Groups">Groups</button>
-      <button type="button" data-hub="Events">Events</button>
-      <button type="button" data-hub="Newsletters">Newsletters</button>
-      <button type="button" id="btnPortalHome" class="light">Launcher Home</button>
-      <pre id="moreOut"></pre>
-    </section>
+ <section id="panelMore" class="card" role="tabpanel" aria-label="More sections" hidden>
+ <h2>More</h2>
+ <button type="button" data-hub="Dashboard">Dashboard</button>
+ <button type="button" data-hub="Groups">Groups</button>
+ <button type="button" data-hub="Events">Events</button>
+ <button type="button" data-hub="Newsletters">Newsletters</button>
+ <button type="button" id="btnPortalHome" class="light">Launcher Home</button>
+ <pre id="moreOut"></pre>
+ </section>
 
-    <section id="panelInbox" class="card" role="tabpanel" aria-label="InMail messages" hidden>
-      <div class="row">
-        <h2>InMail</h2>
-        <button type="button" id="btnInboxMenu" aria-label="Conversation options">Options</button>
-      </div>
-      <input type="search" id="msgSearch" placeholder="Search messages">
-      <div class="pills" id="msgFilters">
-        <button type="button" data-filter="Focused" aria-pressed="true">Focused</button>
-        <button type="button" data-filter="Jobs" aria-pressed="false">Jobs</button>
-        <button type="button" data-filter="Unread" aria-pressed="false">Unread</button>
-        <button type="button" data-filter="Drafts" aria-pressed="false">Drafts</button>
-        <button type="button" data-filter="InMail" aria-pressed="false">InMail</button>
-      </div>
-      <div class="grid-2">
-        <input type="text" id="recipientInput" placeholder="Recipient">
-        <input type="number" id="ttlInput" placeholder="TTL (s)" value="3600" min="1">
-      </div>
-      <textarea id="inmailInput" placeholder="Write message or draft"></textarea>
-      <div class="grid-2">
-        <button type="button" id="btnSendMail" class="accent">Send</button>
-        <button type="button" id="btnSaveDraft">Save Draft</button>
-        <button type="button" id="btnAskZai">Ask Zai</button>
-        <button type="button" id="btnTranslate">Translate</button>
-      </div>
-      <select id="langTarget" aria-label="Target language"></select>
-      <div id="threadList"></div>
-    </section>
-  </main>
+ <section id="panelInbox" class="card" role="tabpanel" aria-label="InMail messages" hidden>
+ <div class="row">
+ <h2>InMail</h2>
+ <button type="button" id="btnInboxMenu" aria-label="Conversation options">Options</button>
+ </div>
+ <input type="search" id="msgSearch" placeholder="Search messages">
+ <div class="pills" id="msgFilters">
+ <button type="button" data-filter="Focused" aria-pressed="true">Focused</button>
+ <button type="button" data-filter="Jobs" aria-pressed="false">Jobs</button>
+ <button type="button" data-filter="Unread" aria-pressed="false">Unread</button>
+ <button type="button" data-filter="Drafts" aria-pressed="false">Drafts</button>
+ <button type="button" data-filter="InMail" aria-pressed="false">InMail</button>
+ </div>
+ <div class="grid-2">
+ <input type="text" id="recipientInput" placeholder="Recipient">
+ <input type="number" id="ttlInput" placeholder="TTL (s)" value="3600" min="1">
+ </div>
+ <textarea id="inmailInput" placeholder="Write message or draft"></textarea>
+ <div class="grid-2">
+ <button type="button" id="btnSendMail" class="accent">Send</button>
+ <button type="button" id="btnSaveDraft">Save Draft</button>
+ <button type="button" id="btnAskZai">Ask Zai</button>
+ <button type="button" id="btnTranslate">Translate</button>
+ </div>
+ <select id="langTarget" aria-label="Target language"></select>
+ <div id="threadList"></div>
+ </section>
+ </main>
 
-  <div id="drawerBackdrop" class="backdrop drawer" hidden>
-    <aside class="sheet drawer-box" aria-label="Profile drawer">
-      <div class="row">
-        <h1 id="drawerName">Member Profile</h1>
-        <button type="button" id="btnCloseDrawer">Close</button>
-      </div>
-      <p class="meta" id="drawerMeta">Accra, Ghana</p>
-      <div class="item">
-        <strong>Dashboard</strong>
-        <span id="statViewers">Profile viewers: 0</span>
-        <span id="statImpressions">Post impressions: 0</span>
-      </div>
-      <input type="text" id="nameInput" placeholder="Display name">
-      <input type="text" id="locationInput" placeholder="Location">
-      <div class="grid-2">
-        <input type="text" id="skillInput" placeholder="Add skill">
-        <button type="button" id="btnAddSkill" class="accent">+ Skill</button>
-      </div>
-      <span class="meta" id="skillCount">0 / 100 skills</span>
-      <button type="button" id="btnSavedPosts">Saved posts (0)</button>
-      <button type="button" id="btnSignDossier">Sign SHA-256 Dossier</button>
-      <button type="button" id="btnSettings">Settings &amp; Privacy</button>
-      <pre id="drawerOut"></pre>
-    </aside>
-  </div>
+ <div id="drawerBackdrop" class="backdrop drawer" hidden>
+ <aside class="sheet drawer-box" aria-label="Profile drawer">
+ <div class="row">
+ <h1 id="drawerName">Member Profile</h1>
+ <button type="button" id="btnCloseDrawer">Close</button>
+ </div>
+ <p class="meta" id="drawerMeta">Accra, Ghana</p>
+ <div class="item">
+ <strong>Dashboard</strong>
+ <span id="statViewers">Profile viewers: 0</span>
+ <span id="statImpressions">Post impressions: 0</span>
+ </div>
+ <input type="text" id="nameInput" placeholder="Display name">
+ <input type="text" id="locationInput" placeholder="Location">
+ <div class="grid-2">
+ <input type="text" id="skillInput" placeholder="Add skill">
+ <button type="button" id="btnAddSkill" class="accent">+ Skill</button>
+ </div>
+ <span class="meta" id="skillCount">0 / 100 skills</span>
+ <button type="button" id="btnSavedPosts">Saved posts (0)</button>
+ <button type="button" id="btnSignDossier">Sign SHA-256 Dossier</button>
+ <button type="button" id="btnSettings">Settings &amp; Privacy</button>
+ <pre id="drawerOut"></pre>
+ </aside>
+ </div>
 
-  <div id="shareBackdrop" class="backdrop" hidden>
-    <div class="sheet sheet-box" aria-label="Share post">
-      <div class="row">
-        <h2>Share post</h2>
-        <button type="button" id="btnCloseShare">Close</button>
-      </div>
-      <div class="grid-2">
-        <button type="button" id="btnShareNative" class="accent">Share via</button>
-        <button type="button" id="btnCopyPost">Copy link</button>
-      </div>
-      <button type="button" id="btnShareInmail">Send via InMail</button>
-      <pre id="shareOut"></pre>
-    </div>
-  </div>
+ <div id="shareBackdrop" class="backdrop" hidden>
+ <div class="sheet sheet-box" aria-label="Share post">
+ <div class="row">
+ <h2>Share post</h2>
+ <button type="button" id="btnCloseShare">Close</button>
+ </div>
+ <div class="grid-2">
+ <button type="button" id="btnShareNative" class="accent">Share via</button>
+ <button type="button" id="btnCopyPost">Copy link</button>
+ </div>
+ <button type="button" id="btnShareInmail">Send via InMail</button>
+ <pre id="shareOut"></pre>
+ </div>
+ </div>
 
-  <div id="inboxMenuBackdrop" class="backdrop" hidden>
-    <div class="sheet sheet-box" aria-label="Conversation options">
-      <div class="row">
-        <h2>Conversation options</h2>
-        <button type="button" id="btnCloseInboxMenu">Close</button>
-      </div>
-      <button type="button" id="btnManageConv">Manage conversations</button>
-      <input type="text" id="awayInput" placeholder="Away message text">
-      <button type="button" id="btnSaveAway" class="accent">Set away message</button>
-      <button type="button" id="btnManageSettings">Manage settings</button>
-      <pre id="inboxMenuOut"></pre>
-    </div>
-  </div>
+ <div id="inboxMenuBackdrop" class="backdrop" hidden>
+ <div class="sheet sheet-box" aria-label="Conversation options">
+ <div class="row">
+ <h2>Conversation options</h2>
+ <button type="button" id="btnCloseInboxMenu">Close</button>
+ </div>
+ <button type="button" id="btnManageConv">Manage conversations</button>
+ <input type="text" id="awayInput" placeholder="Away message text">
+ <button type="button" id="btnSaveAway" class="accent">Set away message</button>
+ <button type="button" id="btnManageSettings">Manage settings</button>
+ <pre id="inboxMenuOut"></pre>
+ </div>
+ </div>
 
-  <nav class="bottom-nav" aria-label="Direct navigation">
-    <div class="bottom-nav-inner" role="tablist">
-      <button type="button" data-tab="panelHome" aria-selected="true">Home</button>
-      <button type="button" data-tab="panelJobs" aria-selected="false">Jobs</button>
-      <button type="button" data-tab="panelNetwork" aria-selected="false">Network</button>
-      <button type="button" data-tab="panelNotifications" aria-selected="false">Notifications</button>
-      <button type="button" data-tab="panelMore" aria-selected="false">More</button>
-    </div>
-  </nav>
+ <nav class="bottom-nav" aria-label="Direct navigation">
+ <div class="bottom-nav-inner" role="tablist">
+ <button type="button" data-tab="panelHome" aria-selected="true">Home</button>
+ <button type="button" data-tab="panelJobs" aria-selected="false">Jobs</button>
+ <button type="button" data-tab="panelNetwork" aria-selected="false">Network</button>
+ <button type="button" data-tab="panelNotifications" aria-selected="false">Notifications</button>
+ <button type="button" data-tab="panelMore" aria-selected="false">More</button>
+ </div>
+ </nav>
 
   <script>
     (function () {
