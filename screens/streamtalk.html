@@ -505,6 +505,47 @@
   html,body,button,input,select,textarea,pre{font-family:"Times New Roman",Times,Georgia,serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
   .stage video:not([src]), .stage video[src=""] { opacity: 0 !important; }
 </style>
+<style id="c7StreamTalkFitCss">
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  img, video, canvas {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain !important;
+  }
+  [class*="caption" i],
+  [id*="caption" i],
+  [class*="overlay" i],
+  [id*="overlay" i] {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: transparent !important;
+    color: inherit !important;
+    overflow-wrap: anywhere;
+  }
+  [class*="rail" i],
+  [id*="rail" i],
+  .c7-st-action-strip {
+    position: static !important;
+    inset: auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-block: 6px;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
