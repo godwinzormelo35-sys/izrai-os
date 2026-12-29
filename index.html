@@ -8740,7 +8740,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
       <div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:8px;">1. PROFILE PHOTO PORTION (ISO/IEC 19794-5 • 1:1 WEBP)</div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
         <div style="position:relative;width:72px;height:72px;flex-shrink:0;">
-          <img id="isoProfAvPreview" src="icon-512.png" alt="ISO 1:1 Profile Portrait" style="width:72px;height:72px;border-radius:50%;border:2px solid #10b981;object-fit:cover;object-position:50% 35%;" />
+          
           <span style="position:absolute;bottom:-2px;right:-2px;background:#10b981;color:#03150e;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">1:1</span>
         </div>
         <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
@@ -8890,7 +8890,7 @@ setTimeout(function(){ window.izraiSearchCore7.init(); }, 450);
   window.zmlRenderAvatarBadge = function () {
     const c7 = Array.from(document.querySelectorAll("button")).find(b => b.textContent && b.textContent.includes("Core7"));
     if (c7 && window.ZML_USER_AVATAR) {
-      c7.innerHTML = `<img src="${window.ZML_USER_AVATAR}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px;border:1px solid #fbbf24;">Core7`;
+      c7.innerHTML = `Core7`;
     }
   };
 
