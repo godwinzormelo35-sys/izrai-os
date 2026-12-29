@@ -810,6 +810,62 @@
       gridSum.style.cssText = "min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:700;";
       gridFold.appendChild(gridSum);
       gridFold.appendChild(grid);
+      // c7LyricsToMusic:start
+      var lyrBox = document.createElement("div");
+      lyrBox.id = "c7LyricsDeck";
+      lyrBox.style.cssText = "display:grid;gap:6px;padding:10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;";
+      var lyrInput = document.createElement("textarea");
+      lyrInput.id = "c7LyricsInput";
+      lyrInput.rows = 2;
+      lyrInput.placeholder = "Type lyrics (English, Twi, Ewe, Ga) to map onto 1000 tubes...";
+      lyrInput.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;font-size:13px;";
+      var lyrBtn = document.createElement("button");
+      lyrBtn.type = "button";
+      lyrBtn.id = "c7LyricsMapBtn";
+      lyrBtn.textContent = "Translate Lyrics to 1000-Tube Melody";
+      lyrBtn.style.cssText = "min-height:44px;width:100%;";
+      lyrBtn.addEventListener("click", function () {
+        var raw = (lyrInput.value || "").trim();
+        if (!raw) {
+          status.textContent = "Enter at least one lyric line first";
+          return;
+        }
+        var words = raw.split(/\s+/);
+        var syllables = [];
+        words.forEach(function (w) {
+          var parts = w.match(/[aeiouy\u025b\u0254\u00e0-\u00f6\u00f8-\u00ff]+/gi);
+          var count = parts && parts.length ? parts.length : 1;
+          for (var c = 0; c < count; c++) {
+            syllables.push(w + ":" + c);
+          }
+        });
+        var pentOffsets = [0, 2, 4, 7, 9];
+        active.fill(0);
+        var mapped = 0;
+        var btns = grid.querySelectorAll("button");
+        syllables.forEach(function (tok, pos) {
+          var hash = 0;
+          for (var h = 0; h < tok.length; h++) {
+            hash = ((hash * 31) + tok.charCodeAt(h)) >>> 0;
+          }
+          var bank = pos % 50;
+          var deg = pentOffsets[hash % pentOffsets.length];
+          var slot = (deg * 2 + (hash % 2)) % 20;
+          var idx = (bank * 20 + slot) % TOTAL_TUBES;
+          active[idx] = 1;
+          mapped += 1;
+        });
+        for (var i = 0; i < TOTAL_TUBES; i++) {
+          if (btns[i]) stylePad(btns[i], active[i] === 1);
+        }
+        saveMask();
+        status.textContent = "Mapped " + syllables.length + " syllables -> " + mapped + " active tubes (200 layers each)";
+      });
+      lyrBox.appendChild(lyrInput);
+      lyrBox.appendChild(lyrBtn);
+      panel.appendChild(lyrBox);
+      // c7LyricsToMusic:end
+
       panel.appendChild(gridFold);
       if ("caches" in window) {
         caches.open("zml-stereo-v1").then(function (c) {
