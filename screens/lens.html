@@ -210,6 +210,42 @@
 </style>
 <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
   <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+  <script id="c7LensCoreLoader" src="../lens_only.js" defer></script>
+<style id="c7LensIsoCss">
+  html, body, button, input, select, textarea, pre {
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html, body {
+    overflow-x: clip;
+  }
+  button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px;
+  }
+  #c7LensEngineReadout {
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding-block: 8px;
+    padding-inline: 12px;
+    margin-block: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <div class="hud" role="status" aria-live="polite">
@@ -955,5 +991,72 @@
       })();
   </script>
 <script id="c7ScreenScope">(function(){var k="lens";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("lens.html");};}}}})();</script>
+<script id="c7LensIsoJs">
+  (function () {
+    function wireLens() {
+      var eng = window.CORE7_ENGINE;
+      if (!eng) return;
+      if (typeof eng.unifyAll === "function") eng.unifyAll();
+      if (eng.modules && typeof eng.modules === "object") {
+        eng.modules.lens = {
+          gate: window.LENS_GATE || null,
+          k: window.ZML_LENS_K || null,
+          start: window.lensStartCam || null,
+          flip: window.lensFlipCam || null,
+          stop: window.lensStopCam || null,
+          captureWebP: window.lensCaptureWebP || null,
+          scanQr: window.lensScanQr || null,
+          setMode: window.lensSetMode || null,
+          setZoom: window.lensSetZoom || null,
+          setExp: window.lensSetExp || null,
+          toggleTorch: window.lensToggleTorch || null,
+          toggleRec: window.lensToggleRec || null,
+          toggleSentry: window.lensToggleSentry || null,
+          purgeVault: window.lensPurgeVault || null,
+          runK10Meter: window.lensRunK10Meter || null,
+          renderConsole: window.renderLensConsole || null
+        };
+      }
+
+      var anchor = document.getElementById("cam") || document.getElementById("sceneCanvas");
+      var out = document.getElementById("c7LensEngineReadout");
+      if (!out && anchor && anchor.parentNode) {
+        out = document.createElement("pre");
+        out.id = "c7LensEngineReadout";
+        out.setAttribute("role", "status");
+        out.setAttribute("aria-live", "polite");
+        anchor.parentNode.insertBefore(out, anchor.nextSibling);
+      }
+
+      function refreshBudget() {
+        if (!out) return;
+        var b = typeof eng.planCallBudget === "function"
+          ? eng.planCallBudget({ distKm: 5, snrDb: 12 })
+          : null;
+        var utc = typeof eng.isoTimestamp === "function"
+          ? eng.isoTimestamp()
+          : new Date().toISOString();
+        out.textContent =
+          "Lens wired • LENS_GATE=" + Boolean(window.LENS_GATE) +
+          " • ZML_LENS_K=" + Boolean(window.ZML_LENS_K) +
+          (b ? " • " + b.mode + " (" + b.capKbps + " kbps, " + b.fps + " fps)" : "") +
+          " • " + utc;
+      }
+
+      var startBtn = document.getElementById("btnStart");
+      if (startBtn && startBtn.dataset.c7LensWired !== "1") {
+        startBtn.dataset.c7LensWired = "1";
+        startBtn.addEventListener("click", refreshBudget);
+      }
+      refreshBudget();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(wireLens, 220); });
+    } else {
+      setTimeout(wireLens, 220);
+    }
+  })();
+</script>
 </body>
 </html>
