@@ -906,6 +906,28 @@ window.addEventListener('unhandledrejection', function(ev) {
 </style>
 <link rel="icon" type="image/svg+xml" href="./icon.svg?v=zmlflame1">
 <link rel="apple-touch-icon" href="./icon.svg?v=zmlflame1">
+<style id="c7TopA11yFix">
+  /* WCAG 2.2 SC 1.4.3 (>= 4.5:1 contrast) & SC 2.5.8 (>= 24px target height) */
+  header button,
+  nav button,
+  #c7NewBar button {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid #64748b !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    min-height: 28px !important;
+    padding: 4px 10px !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+  }
+  header,
+  nav,
+  #c7NewBar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+</style>
 </head>
 <body>
   <div style="display:none !important;pointer-events:none !important;" id="zmlAuthGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,17,30,0.98);align-items:center;justify-content:center;padding:18px;">
