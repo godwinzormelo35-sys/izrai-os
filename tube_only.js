@@ -568,3 +568,132 @@ window.TUBE_GATE={Z_UC:0.497,SPLIT:0.275,K:10,room:"core7-tube",pool:"C6",contro
     addComment
   });
 })();
+
+/* TUBE_EXT_START */
+(function () {
+  var customFeeds = [];
+  var chapters = [];
+  var guidelines = [];
+
+  async function sha256Hex(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function addCustomFeed(promptText) {
+    var entry = {
+      id: "feed-" + (customFeeds.length + 1),
+      prompt: String(promptText || "").trim(),
+      createdAt: new Date().toISOString()
+    };
+    customFeeds.push(entry);
+    return entry;
+  }
+
+  function addChapter(startTime, endTime, title) {
+    var ch = {
+      start: String(startTime || "00:00:00.000"),
+      end: String(endTime || "00:00:15.000"),
+      text: String(title || "").trim()
+    };
+    chapters.push(ch);
+    return ch;
+  }
+
+  function exportChaptersVtt() {
+    if (window.CORE7_I18N && typeof window.CORE7_I18N.buildWebVtt === "function") {
+      return window.CORE7_I18N.buildWebVtt(chapters);
+    }
+    var lines = ["WEBVTT", ""];
+    chapters.forEach(function (c, i) {
+      lines.push(String(i + 1));
+      lines.push(c.start + " --> " + c.end);
+      lines.push(c.text);
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  function createSeriesEntry(title, season, episode) {
+    return {
+      title: String(title || "").trim(),
+      season: Math.max(1, parseInt(season, 10) || 1),
+      episode: Math.max(1, parseInt(episode, 10) || 1)
+    };
+  }
+
+  function createAbCompare(variants) {
+    var list = (Array.isArray(variants) ? variants : [])
+      .map(function (v) { return String(v).trim(); })
+      .filter(Boolean)
+      .slice(0, 3);
+    return { count: list.length, variants: list };
+  }
+
+  function setGuidelines(rules) {
+    guidelines = (Array.isArray(rules) ? rules : [])
+      .map(function (r) { return String(r).trim(); })
+      .filter(Boolean)
+      .slice(0, 3);
+    return guidelines.slice();
+  }
+
+  function createWatchWith(sourceHash, creatorHandle) {
+    return {
+      sourceHash: String(sourceHash || ""),
+      attributedTo: String(creatorHandle || "").trim(),
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function selectBitrateTier() {
+    var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+      ? window.ZML_LIVE_FEED.gamma
+      : null;
+    if (g === null) return { gamma: null, beta: null, rateMbitPerS: 2.5 };
+    var beta = g >= 0.497 ? 1.0 : (g >= 0.275 ? 0.5 : 0.0);
+    var rate = beta === 1.0 ? 5.0 : (beta === 0.5 ? 1.5 : 0.3);
+    return { gamma: g, beta: beta, rateMbitPerS: rate };
+  }
+
+  function saveTubeDraft(draft) {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") {
+        resolve({ stored: false, reason: "no-indexedDB", draft: draft });
+        return;
+      }
+      var req = indexedDB.open("c7_tube_drafts", 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains("drafts")) {
+          req.result.createObjectStore("drafts", { keyPath: "id" });
+        }
+      };
+      req.onerror = function () { reject(req.error); };
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction("drafts", "readwrite");
+        var rec = Object.assign({ id: String(Date.now()), savedAt: new Date().toISOString() }, draft || {});
+        tx.objectStore("drafts").put(rec);
+        tx.oncomplete = function () { db.close(); resolve({ stored: true, record: rec }); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  window.TUBE_PRO = Object.freeze({
+    sha256Hex: sha256Hex,
+    addCustomFeed: addCustomFeed,
+    addChapter: addChapter,
+    exportChaptersVtt: exportChaptersVtt,
+    createSeriesEntry: createSeriesEntry,
+    createAbCompare: createAbCompare,
+    setGuidelines: setGuidelines,
+    createWatchWith: createWatchWith,
+    selectBitrateTier: selectBitrateTier,
+    saveTubeDraft: saveTubeDraft
+  });
+})();
+/* TUBE_EXT_END */
