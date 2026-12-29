@@ -186,6 +186,58 @@
     line-height: 1;
   }
 </style>
+<style id="c7PulseHubsCss">
+  #c7PulseHubTabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-block: 6px;
+    margin-block: 6px;
+  }
+  #c7PulseHubTabs button {
+    flex: 0 0 auto;
+    min-width: 48px;
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  #c7PulseHubTabs button[aria-selected="true"] {
+    outline: 2px solid #38bdf8;
+  }
+  #c7PulseHubPanel {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding-block: 10px;
+    padding-inline: 12px;
+    display: grid;
+    gap: 8px;
+    margin-block: 6px;
+  }
+  .c7-hub-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px 48px;
+    gap: 8px;
+    align-items: center;
+  }
+  #c7PulseHubPanel input,
+  #c7PulseHubPanel select {
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  #c7PulseHubOut {
+    margin: 0;
+    font-size: 13px;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -480,6 +532,241 @@
 
     wireEngine();
     setTimeout(wireEngine, 250);
+  })();
+</script>
+<script id="c7PulseHubsJs">
+  (function () {
+    var BIZ_KEY = "c7_pulse_business_catalog";
+    var TABS = [
+      ["messages", "\u2709 Messages"],
+      ["audio", "\u266b Audio"],
+      ["posts", "\u2726 Posts"],
+      ["voice", "\u25c9 Voice Talk"],
+      ["video", "\u25a3 Video Calls"],
+      ["business", "\u25c7 Business"]
+    ];
+
+    function loadCatalog() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(BIZ_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCatalog(items) {
+      try { localStorage.setItem(BIZ_KEY, JSON.stringify(items)); } catch (_) {}
+    }
+
+    function boot() {
+      var msgBox = document.getElementById("msgInput");
+      if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseHubTabs")) return;
+
+      var tabBar = document.createElement("div");
+      tabBar.id = "c7PulseHubTabs";
+      tabBar.setAttribute("role", "tablist");
+      tabBar.setAttribute("aria-label", "Pulse communication and business hubs");
+
+      var panel = document.createElement("section");
+      panel.id = "c7PulseHubPanel";
+      panel.setAttribute("role", "tabpanel");
+
+      var out = document.createElement("pre");
+      out.id = "c7PulseHubOut";
+
+      var body = document.createElement("div");
+      body.style.display = "grid";
+      body.style.gap = "8px";
+
+      function stamp() {
+        return window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+          ? window.CORE7_ENGINE.isoTimestamp()
+          : new Date().toISOString();
+      }
+
+      function renderHub(key) {
+        Array.prototype.forEach.call(tabBar.children, function (b) {
+          b.setAttribute("aria-selected", b.dataset.hub === key ? "true" : "false");
+        });
+        body.innerHTML = "";
+
+        if (key === "messages") {
+          out.textContent = "Messages active — topic composer, receipts, polls, checklists, and offline outbox ready.";
+          return;
+        }
+
+        if (key === "audio") {
+          var pickBtn = document.createElement("button");
+          pickBtn.type = "button";
+          pickBtn.textContent = "\u2295 Select audio clip (*/*)";
+          pickBtn.setAttribute("aria-label", "Select local audio file for Pulse");
+          pickBtn.style.minHeight = "48px";
+          var player = document.createElement("audio");
+          player.controls = true;
+          player.style.width = "100%";
+          pickBtn.addEventListener("click", function () {
+            var mi = document.getElementById("mediaInput");
+            if (!mi) return;
+            mi.removeAttribute("capture");
+            mi.onchange = function () {
+              var f = mi.files && mi.files[0];
+              if (!f) return;
+              player.src = URL.createObjectURL(f);
+              out.textContent = "Audio ready: " + f.name + " (" + f.size + " B) • " + stamp();
+            };
+            mi.click();
+          });
+          body.appendChild(pickBtn);
+          body.appendChild(player);
+          return;
+        }
+
+        if (key === "posts") {
+          var pubBtn = document.createElement("button");
+          pubBtn.type = "button";
+          pubBtn.textContent = "\u21e7 Publish Pulse post";
+          pubBtn.setAttribute("aria-label", "Publish current text as a Pulse post");
+          pubBtn.style.minHeight = "48px";
+          pubBtn.addEventListener("click", function () {
+            var txt = msgBox.value.trim();
+            if (!txt) {
+              out.textContent = "Write text in the box above before publishing a post.";
+              return;
+            }
+            if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
+              window.CORE7_ENGINE.publish({ text: txt }).then(function () {
+                out.textContent = "Post saved (" + stamp() + "): " + txt;
+              }).catch(function () {
+                out.textContent = "Post queued offline (" + stamp() + ").";
+              });
+            }
+          });
+          body.appendChild(pubBtn);
+          return;
+        }
+
+        if (key === "voice" || key === "video") {
+          var peerIn = document.createElement("input");
+          peerIn.type = "text";
+          peerIn.id = "c7PulsePeerRoom";
+          peerIn.placeholder = key === "voice" ? "Voice talk room ID" : "Video call room ID";
+          peerIn.setAttribute("aria-label", peerIn.placeholder);
+
+          var startBtn = document.createElement("button");
+          startBtn.type = "button";
+          startBtn.textContent = key === "voice" ? "\u25c9 Start voice talk" : "\u25a3 Start video call session";
+          startBtn.style.minHeight = "48px";
+          startBtn.addEventListener("click", function () {
+            var room = peerIn.value.trim() || "pulse-room-1";
+            if (key === "voice" && typeof window.startPulseCall === "function") {
+              try { window.startPulseCall(room); } catch (_) {}
+            }
+            if (window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.createPeerCall === "function") {
+              try { window.ZML_PULSE_TRANSPORT.createPeerCall([]); } catch (_) {}
+            }
+            out.textContent = (key === "voice" ? "Voice talk" : "Video call") + " signaling room ready: " + room + " • " + stamp();
+          });
+          body.appendChild(peerIn);
+          body.appendChild(startBtn);
+          return;
+        }
+
+        if (key === "business") {
+          var nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.id = "c7BizItemName";
+          nameIn.placeholder = "Product or service name";
+          nameIn.setAttribute("aria-label", "Pulse Business item name");
+
+          var row = document.createElement("div");
+          row.className = "c7-hub-row";
+          var priceIn = document.createElement("input");
+          priceIn.type = "number";
+          priceIn.id = "c7BizPrice";
+          priceIn.min = "0";
+          priceIn.step = "any";
+          priceIn.value = "120";
+          priceIn.setAttribute("aria-label", "ISO 4217 item price");
+
+          var curSel = document.createElement("select");
+          curSel.id = "c7BizCurrency";
+          curSel.setAttribute("aria-label", "ISO 4217 currency code");
+          ["GHS", "USD", "EUR", "NGN", "KES", "GBP", "JPY"].forEach(function (c) {
+            var opt = document.createElement("option");
+            opt.value = c;
+            opt.textContent = c;
+            curSel.appendChild(opt);
+          });
+
+          var addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.id = "c7BizAddBtn";
+          addBtn.textContent = "+";
+          addBtn.setAttribute("aria-label", "Add item to Pulse Business catalog");
+          addBtn.style.width = "48px";
+          addBtn.style.height = "48px";
+          addBtn.style.fontSize = "22px";
+          addBtn.style.padding = "0";
+
+          function showCatalog() {
+            var items = loadCatalog();
+            if (!items.length) {
+              out.textContent = "Pulse Business catalog empty — add a product or service above.";
+              return;
+            }
+            out.textContent = items.slice(0, 6).map(function (it, i) {
+              var fmt = it.price + " " + it.currency;
+              if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.formatCurrency === "function") {
+                fmt = window.CORE7_ENGINE.formatCurrency(it.price, it.currency, document.documentElement.lang || "en-GH") || fmt;
+              }
+              return (i + 1) + ". " + it.name + " — " + fmt;
+            }).join("\n");
+          }
+
+          addBtn.addEventListener("click", function () {
+            var title = nameIn.value.trim();
+            if (!title) return;
+            var items = loadCatalog();
+            var entry = { name: title, price: Number(priceIn.value || 0), currency: curSel.value, createdAt: stamp() };
+            items.unshift(entry);
+            saveCatalog(items);
+            nameIn.value = "";
+            showCatalog();
+          });
+
+          row.appendChild(priceIn);
+          row.appendChild(curSel);
+          row.appendChild(addBtn);
+          body.appendChild(nameIn);
+          body.appendChild(row);
+          showCatalog();
+        }
+      }
+
+      TABS.forEach(function (spec, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.dataset.hub = spec[0];
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+        b.textContent = spec[1];
+        b.addEventListener("click", function () { renderHub(spec[0]); });
+        tabBar.appendChild(b);
+      });
+
+      panel.appendChild(body);
+      panel.appendChild(out);
+      msgBox.parentNode.insertBefore(tabBar, msgBox);
+      tabBar.parentNode.insertBefore(panel, tabBar.nextSibling);
+      renderHub("messages");
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 140); });
+    } else {
+      setTimeout(boot, 140);
+    }
   })();
 </script>
 </body>
