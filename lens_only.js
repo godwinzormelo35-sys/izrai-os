@@ -100,7 +100,7 @@
     const ph = document.getElementById('lensViewfinderHint');
     if (ph) ph.style.display = 'flex';
     const sBtn = document.getElementById('lensSentryBtn');
-    if (sBtn) { sBtn.textContent = '🛡️ Sentry'; sBtn.style.background = '#162033'; }
+    if (sBtn) { sBtn.textContent = ' Sentry'; sBtn.style.background = '#162033'; }
   };
 
   window.lensFlipCam = function () {
@@ -178,25 +178,25 @@
       lensRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) lensChunks.push(e.data); };
       lensRecorder.onstop = () => {
         clearInterval(lensRecTimer);
-        if (btn) { btn.textContent = '⏺️ Rec'; btn.style.background = '#162033'; }
+        if (btn) { btn.textContent = '⏺ Rec'; btn.style.background = '#162033'; }
         const blob = new Blob(lensChunks, { type: 'video/webm' });
         const url = URL.createObjectURL(blob);
         const out = document.getElementById('lensTelemetryOut');
         if (out) {
           out.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="color:#34d399;font-weight:700;">🎬 WebM Ready (${lensRecSec}s • 0B Disk RAM)</span>
-            <a href="${url}" download="core7_k10_${Date.now()}.webm" style="background:#10b981;color:#042f2e;padding:4px 9px;border-radius:6px;font-weight:800;text-decoration:none;font-size:10.5px;">⬇️ Save</a>
+            <span style="color:#34d399;font-weight:700;"> WebM Ready (${lensRecSec}s • 0B Disk RAM)</span>
+            <a href="${url}" download="core7_k10_${Date.now()}.webm" style="background:#10b981;color:#042f2e;padding:4px 9px;border-radius:6px;font-weight:800;text-decoration:none;font-size:10.5px;">⬇ Save</a>
           </div>`;
         }
       };
       lensRecSec = 0;
       lensRecorder.start();
-      if (btn) { btn.textContent = '⏹️ 00:00'; btn.style.background = '#b91c1c'; }
+      if (btn) { btn.textContent = '⏹ 00:00'; btn.style.background = '#b91c1c'; }
       lensRecTimer = setInterval(() => {
         lensRecSec++;
         const m = String(Math.floor(lensRecSec / 60)).padStart(2, '0');
         const s = String(lensRecSec % 60).padStart(2, '0');
-        if (btn) btn.textContent = `⏹️ ${m}:${s}`;
+        if (btn) btn.textContent = `⏹ ${m}:${s}`;
       }, 1000);
     } catch (e) {
       alert('Recording error: ' + e.message);
@@ -217,7 +217,7 @@
     r = Math.round(r / px); g = Math.round(g / px); b = Math.round(b / px);
     const lux = Math.round(((0.299 * r + 0.587 * g + 0.114 * b) / 255) * 1000);
     if (out) {
-      out.innerHTML = `<span style="color:#38bdf8;font-weight:700;">📊 K=${ENGINE_K} Optical Meter:</span> ~${lux} Lux • RGB(${r},${g},${b}) • Rec. Exposure: ${lux < 200 ? '8–10/10 (Night)' : '4–6/10 (Day)'}`;
+      out.innerHTML = `<span style="color:#38bdf8;font-weight:700;"> K=${ENGINE_K} Optical Meter:</span> ~${lux} Lux • RGB(${r},${g},${b}) • Rec. Exposure: ${lux < 200 ? '8–10/10 (Night)' : '4–6/10 (Day)'}`;
     }
   };
 
@@ -229,13 +229,13 @@
       clearInterval(sentryTimer);
       sentryTimer = null;
       prevSentryFrame = null;
-      if (btn) { btn.textContent = '🛡️ Sentry'; btn.style.background = '#162033'; }
+      if (btn) { btn.textContent = ' Sentry'; btn.style.background = '#162033'; }
       if (out) out.textContent = 'Perimeter Sentry disarmed.';
       return;
     }
     if (!vid || !vid.videoWidth) return alert('Tap "Start Cam" first to arm K=10 Sentry.');
-    if (btn) { btn.textContent = '🚨 Armed'; btn.style.background = '#b91c1c'; }
-    if (out) out.innerHTML = `<span style="color:#fbbf24;font-weight:700;">🛡️ K=${ENGINE_K} Perimeter Sentry Armed</span> • Scanning frame deltas...`;
+    if (btn) { btn.textContent = ' Armed'; btn.style.background = '#b91c1c'; }
+    if (out) out.innerHTML = `<span style="color:#fbbf24;font-weight:700;"> K=${ENGINE_K} Perimeter Sentry Armed</span> • Scanning frame deltas...`;
 
     const c = document.createElement('canvas');
     c.width = 32; c.height = 18;
@@ -249,7 +249,7 @@
         for (let i = 0; i < cur.length; i += 4) diff += Math.abs(cur[i] - prevSentryFrame[i]);
         const delta = Math.round(diff / (32 * 18));
         if (delta > ENGINE_K * 2 && out) {
-          out.innerHTML = `<span style="color:#f87171;font-weight:800;">🚨 MOTION ALERT (Δ=${delta} > K×2)</span> • ${new Date().toISOString().slice(11, 19)}Z`;
+          out.innerHTML = `<span style="color:#f87171;font-weight:800;"> MOTION ALERT (Δ=${delta} > K×2)</span> • ${new Date().toISOString().slice(11, 19)}Z`;
         }
       }
       prevSentryFrame = new Uint8ClampedArray(cur);
@@ -263,12 +263,12 @@
       try {
         const codes = await new BarcodeDetector().detect(vid);
         if (codes.length && out) {
-          out.innerHTML = `<span style="color:#34d399;font-weight:800;">🔳 ISO QR Decoded:</span> ${codes[0].rawValue}`;
+          out.innerHTML = `<span style="color:#34d399;font-weight:800;"> ISO QR Decoded:</span> ${codes[0].rawValue}`;
           return;
         }
       } catch (e) {}
     }
-    if (out) out.textContent = '🔳 Align QR or Barcode inside the K=10 viewfinder and tap QR again.';
+    if (out) out.textContent = ' Align QR or Barcode inside the K=10 viewfinder and tap QR again.';
   };
 
   window.lensPurgeVault = function () {
@@ -291,7 +291,7 @@
           <div style="font-size:10.5px;font-weight:800;color:#34d399;">${item.meta}</div>
           <div style="font-size:9.5px;color:#94a3b8;">Captured ${item.ts} • 0B Disk RAM</div>
         </div>
-        <a href="${item.url}" download="zormelo_k10_${item.id}.webp" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;text-decoration:none;">⬇️</a>
+        <a href="${item.url}" download="zormelo_k10_${item.id}.webp" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;text-decoration:none;">⬇</a>
       </div>
     `).join('');
   }
@@ -304,7 +304,7 @@
         <!-- Header -->
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
           <div>
-            <div style="font-size:14px;font-weight:800;">📷 ZorMeLo Lens • Engine K=${ENGINE_K}</div>
+            <div style="font-size:14px;font-weight:800;"> ZorMeLo Lens • Engine K=${ENGINE_K}</div>
             <div id="lensK10Hud" style="font-size:10px;font-family:monospace;color:#38bdf8;">K=${ENGINE_K} • NORMAL • 1.0×/${ENGINE_K}× • EXP 5/${ENGINE_K} • RAM ${kBurstVault.length}/${ENGINE_K}</div>
           </div>
           <button type="button" onclick="window.lensStopCam();if(typeof openScreen==='function')goHome();" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;">◀ Back</button>
@@ -314,7 +314,7 @@
         <div style="position:relative;width:100%;height:230px;background:#020617;border:1px solid #1e293b;border-radius:12px;overflow:hidden;margin-bottom:8px;">
           <video id="lensLiveVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
           <div id="lensViewfinderHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);">
-            <div style="font-size:26px;margin-bottom:4px;">🔭</div>
+            <div style="font-size:26px;margin-bottom:4px;"></div>
             <div style="font-size:12px;font-weight:800;color:#e2e8f0;">K=${ENGINE_K} Optical Engine Standby</div>
             <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Tap Start Cam to couple hardware optics</div>
           </div>
@@ -324,17 +324,17 @@
 
         <!-- Camera Power & Optical Modes (Row 1) -->
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:6px;">
-          <button type="button" onclick="window.lensStartCam()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:800;">▶️ Start</button>
-          <button type="button" onclick="window.lensFlipCam()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:700;">🔄 Flip</button>
-          <button id="lensTorchBtn" type="button" onclick="window.lensToggleTorch()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:700;">🔦 Torch</button>
-          <button type="button" onclick="window.lensStopCam()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:700;">⏹️ Stop</button>
+          <button type="button" onclick="window.lensStartCam()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:800;">▶ Start</button>
+          <button type="button" onclick="window.lensFlipCam()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:700;"> Flip</button>
+          <button id="lensTorchBtn" type="button" onclick="window.lensToggleTorch()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:700;"> Torch</button>
+          <button type="button" onclick="window.lensStopCam()" style="background:#450a0a;color:#fca5a5;border:1px solid #ef4444;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:700;">⏹ Stop</button>
         </div>
 
         <!-- K=10 Optical Modes (Row 2) -->
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px;">
-          <button id="lensMode_NORMAL" type="button" onclick="window.lensSetMode('NORMAL')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px;font-size:10.5px;font-weight:800;">☀️ Normal</button>
-          <button id="lensMode_NIGHT" type="button" onclick="window.lensSetMode('NIGHT')" style="background:#162033;color:#94a3b8;border:1px solid #2d3b55;border-radius:7px;padding:5px;font-size:10.5px;font-weight:700;">🌙 Night K×1.45</button>
-          <button id="lensMode_DOC" type="button" onclick="window.lensSetMode('DOC')" style="background:#162033;color:#94a3b8;border:1px solid #2d3b55;border-radius:7px;padding:5px;font-size:10.5px;font-weight:700;">📄 Doc Scan</button>
+          <button id="lensMode_NORMAL" type="button" onclick="window.lensSetMode('NORMAL')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px;font-size:10.5px;font-weight:800;">☀ Normal</button>
+          <button id="lensMode_NIGHT" type="button" onclick="window.lensSetMode('NIGHT')" style="background:#162033;color:#94a3b8;border:1px solid #2d3b55;border-radius:7px;padding:5px;font-size:10.5px;font-weight:700;"> Night K×1.45</button>
+          <button id="lensMode_DOC" type="button" onclick="window.lensSetMode('DOC')" style="background:#162033;color:#94a3b8;border:1px solid #2d3b55;border-radius:7px;padding:5px;font-size:10.5px;font-weight:700;"> Doc Scan</button>
         </div>
 
         <!-- K=10 Coupled Zoom & Exposure Sliders -->
@@ -353,11 +353,11 @@
 
         <!-- K=10 Capture & Optical Tools (Row 3) -->
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:8px;">
-          <button type="button" onclick="window.lensCaptureWebP()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:800;">📸 WebP</button>
-          <button id="lensRecBtn" type="button" onclick="window.lensToggleRec()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;">⏺️ Rec</button>
-          <button type="button" onclick="window.lensRunK10Meter()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;">📊 Meter</button>
-          <button id="lensSentryBtn" type="button" onclick="window.lensToggleSentry()" style="background:#162033;color:#fbbf24;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;">🛡️ Sentry</button>
-          <button type="button" onclick="window.lensScanQr()" style="background:#162033;color:#34d399;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;">🔳 QR</button>
+          <button type="button" onclick="window.lensCaptureWebP()" style="background:#10b981;color:#042f2e;border:none;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:800;"> WebP</button>
+          <button id="lensRecBtn" type="button" onclick="window.lensToggleRec()" style="background:#162033;color:#f8fafc;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;">⏺ Rec</button>
+          <button type="button" onclick="window.lensRunK10Meter()" style="background:#162033;color:#38bdf8;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;"> Meter</button>
+          <button id="lensSentryBtn" type="button" onclick="window.lensToggleSentry()" style="background:#162033;color:#fbbf24;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;"> Sentry</button>
+          <button type="button" onclick="window.lensScanQr()" style="background:#162033;color:#34d399;border:1px solid #2d3b55;border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;"> QR</button>
         </div>
 
         <!-- Telemetry Readout -->
@@ -368,7 +368,7 @@
         <!-- K=10 Zero-Disk RAM Ring Buffer Strip -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
           <span style="font-size:10.5px;font-weight:800;color:#34d399;">K=${ENGINE_K} RAM RING-BUFFER GALLERY (0B DISK)</span>
-          <button type="button" onclick="window.lensPurgeVault()" style="background:#1e293b;color:#fca5a5;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:9.5px;font-weight:700;">🗑️ Purge</button>
+          <button type="button" onclick="window.lensPurgeVault()" style="background:#1e293b;color:#fca5a5;border:1px solid #334155;border-radius:6px;padding:2px 7px;font-size:9.5px;font-weight:700;"> Purge</button>
         </div>
         <div id="lensK10Gallery" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
