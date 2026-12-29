@@ -196,3 +196,120 @@ function openStreamtalkOnly() {
   }
 }
 window.openStreamtalkOnly = openStreamtalkOnly;
+
+/* STREAMTALK_EXT_START */
+(function () {
+  function createRemix(kind, parentHash, clipId, startS, endS) {
+    var allowed = ["duet", "stitch", "remix"];
+    if (allowed.indexOf(kind) === -1) throw new Error("Unsupported remix kind: " + kind);
+    return {
+      kind: kind,
+      parentHash: String(parentHash || ""),
+      clipId: String(clipId || ""),
+      startS: Number.isFinite(startS) ? startS : 0,
+      endS: Number.isFinite(endS) ? endS : 0,
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function createCarouselCollage(items, layout) {
+    var list = Array.isArray(items) ? items.slice(0, 35) : [];
+    return {
+      type: layout === "collage" ? "collage" : "carousel",
+      count: list.length,
+      items: list
+    };
+  }
+
+  function createPlaylist(title, clipIds) {
+    var seen = new Set();
+    var unique = (Array.isArray(clipIds) ? clipIds : []).filter(function (id) {
+      var k = String(id);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    return { title: String(title || ""), clipIds: unique };
+  }
+
+  function copyrightAudioCheck(track) {
+    var t = track || {};
+    var cleared = Boolean(t.license && String(t.license).trim());
+    return {
+      cleared: cleared,
+      license: cleared ? String(t.license) : null,
+      sha256: t.sha256 ? String(t.sha256) : null
+    };
+  }
+
+  function createLiveEvent(title, startsAtIso) {
+    var reservations = new Set();
+    var recordings = [];
+    return {
+      title: String(title || ""),
+      startsAt: startsAtIso || new Date().toISOString(),
+      reserve: function (userId) { reservations.add(String(userId)); return reservations.size; },
+      addReplay: function (clipId, durationS) {
+        var entry = { clipId: String(clipId), durationS: Number.isFinite(durationS) ? durationS : 0 };
+        recordings.push(entry);
+        return entry;
+      },
+      getReplays: function () { return recordings.slice(); }
+    };
+  }
+
+  function createPinBillboard(itemId, durationS, bannerText) {
+    var clampedS = Math.max(15, Math.min(30, Number.isFinite(durationS) ? durationS : 15));
+    return {
+      pinCardId: String(itemId || ""),
+      durationS: clampedS,
+      billboard: String(bannerText || ""),
+      countdownS: clampedS
+    };
+  }
+
+  function createAuctionGroupDeal(mode, basePrice, currency, endsAtMs) {
+    return {
+      mode: mode === "groupDeal" ? "groupDeal" : (mode === "priceCut" ? "priceCut" : "auction"),
+      basePrice: Number.isFinite(basePrice) ? basePrice : 0,
+      currency: String(currency || ""),
+      endsAt: new Date(Number.isFinite(endsAtMs) ? endsAtMs : Date.now()).toISOString()
+    };
+  }
+
+  function saveOfflineDraft(draft) {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === "undefined") {
+        resolve({ stored: false, reason: "no-indexedDB", draft: draft });
+        return;
+      }
+      var req = indexedDB.open("c7_streamtalk_drafts", 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains("drafts")) {
+          req.result.createObjectStore("drafts", { keyPath: "id" });
+        }
+      };
+      req.onerror = function () { reject(req.error); };
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction("drafts", "readwrite");
+        var rec = Object.assign({ id: String(Date.now()), savedAt: new Date().toISOString() }, draft || {});
+        tx.objectStore("drafts").put(rec);
+        tx.oncomplete = function () { db.close(); resolve({ stored: true, record: rec }); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  window.STREAMTALK_PRO = Object.freeze({
+    createRemix: createRemix,
+    createCarouselCollage: createCarouselCollage,
+    createPlaylist: createPlaylist,
+    copyrightAudioCheck: copyrightAudioCheck,
+    createLiveEvent: createLiveEvent,
+    createPinBillboard: createPinBillboard,
+    createAuctionGroupDeal: createAuctionGroupDeal,
+    saveOfflineDraft: saveOfflineDraft
+  });
+})();
+/* STREAMTALK_EXT_END */
