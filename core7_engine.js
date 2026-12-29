@@ -520,7 +520,81 @@
   }
   /* c7IsoCodataSnap:end */
 
+
+  /* c7DualWire:start */
+  var DUAL_QUEUE_KEY = "c7_dual_wire_backup_v1";
+  var dualChan = typeof BroadcastChannel === "function" ? new BroadcastChannel("c7_dual_wire") : null;
+
+  function readDualQueue() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(DUAL_QUEUE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeDualQueue(arr) {
+    try { localStorage.setItem(DUAL_QUEUE_KEY, JSON.stringify(arr.slice(-200))); } catch (_) {}
+  }
+
+  function dispatchDual(channel, payload, primaryFn, secondaryFn) {
+    var env = {
+      id: "dw-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      channel: String(channel || "pulse"),
+      at: typeof isoTimestamp === "function" ? isoTimestamp() : new Date().toISOString(),
+      payload: payload || {}
+    };
+    var primaryOk = false;
+    var secondaryOk = false;
+
+    try {
+      if (typeof primaryFn === "function") {
+        primaryFn(env);
+        primaryOk = true;
+      }
+    } catch (_) {}
+
+    try {
+      if (typeof secondaryFn === "function") {
+        secondaryFn(env);
+        secondaryOk = true;
+      }
+    } catch (_) {}
+
+    try {
+      if (dualChan) dualChan.postMessage(env);
+    } catch (_) {}
+
+    var q = readDualQueue();
+    if (!primaryOk || !secondaryOk || !navigator.onLine) {
+      q.push(env);
+      writeDualQueue(q);
+    }
+    return { id: env.id, primaryOk: primaryOk, secondaryOk: secondaryOk, queued: q.length };
+  }
+
+  function replayDualQueue(handler) {
+    var q = readDualQueue();
+    if (!q.length || !navigator.onLine) return 0;
+    var remaining = [];
+    var sent = 0;
+    q.forEach(function (env) {
+      try {
+        if (typeof handler === "function") handler(env);
+        sent += 1;
+      } catch (_) {
+        remaining.push(env);
+      }
+    });
+    writeDualQueue(remaining);
+    return sent;
+  }
+  /* c7DualWire:end */
+
   window.CORE7_ENGINE = Object.freeze({
+    dispatchDual: dispatchDual,
+    replayDualQueue: replayDualQueue,
     isoCodataSnapshot: isoCodataSnapshot,
     normalizeCountry: normalizeCountry,
     normalizeE164: normalizeE164,
