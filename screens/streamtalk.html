@@ -277,6 +277,37 @@
     background: #020617 !important;
   }
 </style>
+<script id="c7StSceneryLib" src="../streamtalk_scenery_1000.js" defer></script>
+<style id="c7StSceneryUiCss">
+  #c7StSceneryPanel {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .c7-scn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 8px;
+    align-items: center;
+  }
+  #c7ScnSearch,
+  #c7ScnSelect {
+    width: 100%;
+    min-height: 48px;
+    font-size: 15px;
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+  #c7ScnMeta {
+    font-size: 12px;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -693,6 +724,108 @@
     deck.appendChild(chatRow);
     deck.appendChild(out);
     anchor.parentNode.insertBefore(deck, anchor.nextSibling);
+  })();
+</script>
+<script id="c7StSceneryUiJs">
+  (function () {
+    function mount() {
+      var api = window.STREAMTALK_SCENERY;
+      var stage = document.getElementById("stage");
+      var host = document.getElementById("c7StStageDeck") || document.getElementById("captionBox") || stage;
+      if (!api || !host || !host.parentNode || document.getElementById("c7StSceneryPanel")) return;
+
+      var panel = document.createElement("section");
+      panel.id = "c7StSceneryPanel";
+      panel.setAttribute("aria-label", "1000 inbuilt scenery scenes");
+
+      var row = document.createElement("div");
+      row.className = "c7-scn-row";
+
+      var searchIn = document.createElement("input");
+      searchIn.type = "search";
+      searchIn.id = "c7ScnSearch";
+      searchIn.placeholder = "Filter 1000 scenes (sunshine, rain, stream, vapor)";
+      searchIn.setAttribute("aria-label", "Filter 1000 scenery presets");
+
+      var randBtn = document.createElement("button");
+      randBtn.type = "button";
+      randBtn.id = "c7ScnRandom";
+      randBtn.textContent = "\ud83c\udf0d";
+      randBtn.setAttribute("aria-label", "Pick random global scenery");
+      randBtn.style.width = "48px";
+      randBtn.style.height = "48px";
+      randBtn.style.fontSize = "24px";
+      randBtn.style.padding = "0";
+
+      row.appendChild(searchIn);
+      row.appendChild(randBtn);
+
+      var sel = document.createElement("select");
+      sel.id = "c7ScnSelect";
+      sel.setAttribute("aria-label", "Select scenery preset");
+
+      var meta = document.createElement("div");
+      meta.id = "c7ScnMeta";
+
+      var active = api.list[0];
+      function applyScene(scn) {
+        if (!scn) return;
+        active = scn;
+        if (stage) {
+          stage.style.backgroundImage = scn.gradient;
+          stage.querySelectorAll("img, video").forEach(function (m) {
+            m.style.filter = scn.filter;
+          });
+        }
+        var clock = api.globalNow(scn.region);
+        meta.textContent = scn.id + " \u2022 " + scn.name + " \u2022 " + clock.zone + " " + clock.local + " (" + api.count + " built-in)";
+      }
+
+      function fill(query) {
+        var matches = api.search(query, 60);
+        sel.innerHTML = "";
+        matches.forEach(function (scn) {
+          var opt = document.createElement("option");
+          opt.value = scn.id;
+          opt.textContent = scn.name;
+          sel.appendChild(opt);
+        });
+        if (matches.length) applyScene(matches[0]);
+      }
+
+      searchIn.addEventListener("input", function () { fill(searchIn.value); });
+      sel.addEventListener("change", function () {
+        var hit = api.list.find(function (x) { return x.id === sel.value; });
+        if (hit) applyScene(hit);
+      });
+      randBtn.addEventListener("click", function () {
+        var pick = api.list[Math.floor(Math.random() * api.list.length)];
+        searchIn.value = "";
+        fill("");
+        if (!Array.prototype.some.call(sel.options, function (o) { return o.value === pick.id; })) {
+          var extra = document.createElement("option");
+          extra.value = pick.id;
+          extra.textContent = pick.name;
+          sel.prepend(extra);
+        }
+        sel.value = pick.id;
+        applyScene(pick);
+      });
+
+      panel.appendChild(row);
+      panel.appendChild(sel);
+      panel.appendChild(meta);
+      host.parentNode.insertBefore(panel, host.nextSibling);
+
+      fill("");
+      setInterval(function () { applyScene(active); }, 1000);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 80); });
+    } else {
+      setTimeout(mount, 80);
+    }
   })();
 </script>
 </body>
