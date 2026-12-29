@@ -18,11 +18,12 @@
     h1 { margin: 0; font-size: 17px; font-weight: 800; color: #f8fafc; }
     .meta { margin: 0; font-size: 12px; color: #cbd5e1; }
     video { width: 100%; aspect-ratio: 16 / 9; background: #020617; border-radius: 10px; }
-    button, select, input { font: inherit; font-size: 13px; min-height: 44px; border-radius: 10px; padding: 8px 10px; border: 1px solid #64748b; }
+    button, select, input, textarea { font: inherit; font-size: 13px; min-height: 44px; border-radius: 10px; padding: 8px 10px; border: 1px solid #64748b; }
     button { background: #1e293b; color: #f8fafc; font-weight: 700; cursor: pointer; }
     button.light { background: #f8fafc; color: #0f172a; border-color: #0f172a; }
-    select, input { width: 100%; background: #020617; color: #f8fafc; }
-    :is(a, button, input, select):focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    select, input, textarea { width: 100%; background: #020617; color: #f8fafc; }
+    textarea { min-height: 60px; resize: vertical; }
+    :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
     pre { margin: 0; font-size: 12px; color: #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
@@ -35,7 +36,7 @@
       </div>
       <p class="meta" id="tierMeta">2.5 Mbit/s &#x2022; GMT</p>
     </header>
-    <section class="card" aria-label="Broadcast player and guide">
+    <section class="card" aria-label="Broadcast player and program guide">
       <video id="player" controls playsinline></video>
       <div class="grid-2">
         <input type="text" id="stationName" placeholder="Station name">
@@ -44,34 +45,79 @@
           <option value="tv">TV</option>
         </select>
       </div>
+      <div class="grid-2">
+        <input type="text" id="regionBox" placeholder="Region (e.g. Ghana)">
+        <input type="text" id="genreBox" placeholder="Genre (e.g. news)">
+      </div>
       <input type="url" id="streamUrl" placeholder="https://stream.example">
+      <input type="file" id="mediaInput" accept="audio/*,video/*,.vtt">
+      <textarea id="captionBox" placeholder="Live caption or DVR bookmark note"></textarea>
       <div class="grid-2">
         <button type="button" id="btnAdd" class="light">Add Station</button>
         <button type="button" id="btnPlay">Play Stream</button>
+        <button type="button" id="btnFilter">Filter Directory</button>
         <button type="button" id="btnEpg">Add GMT Slot</button>
-        <button type="button" id="btnList">Show Directory</button>
+        <button type="button" id="btnBookmark">Save Bookmark</button>
+        <button type="button" id="btnVtt">Export WebVTT</button>
+      </div>
+      <div class="grid-2">
+        <select id="langTarget" aria-label="Target language"></select>
+        <button type="button" id="btnTranslate">Translate</button>
       </div>
       <pre id="out"></pre>
     </section>
   </main>
   <script>
     (function () {
+      var activeBlob = null;
       var player = document.getElementById("player");
+      var mediaInput = document.getElementById("mediaInput");
+      var langTarget = document.getElementById("langTarget");
+      var captionBox = document.getElementById("captionBox");
       var tierMeta = document.getElementById("tierMeta");
       var out = document.getElementById("out");
+
+      mediaInput.removeAttribute("capture");
+
+      function populateLangs() {
+        var items = window.CORE7_I18N
+          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+          : [["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"], ["dag", "Dagbani"], ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"]];
+        langTarget.textContent = "";
+        items.forEach(function (pair) {
+          var o = document.createElement("option");
+          o.value = pair[0];
+          o.textContent = pair[1];
+          langTarget.appendChild(o);
+        });
+      }
+      populateLangs();
+      document.addEventListener("DOMContentLoaded", populateLangs);
+      window.addEventListener("load", populateLangs);
+
       function refresh() {
         var now = new Date().toISOString().slice(11, 19);
-        var tier = window.TVRADIO_PRO ? window.TVRADIO_PRO.selectStreamTier() : { mode: "video+audio", rateMbitPerS: 2.5 };
-        tierMeta.textContent = now + " GMT \u2022 " + tier.mode + " \u2022 " + tier.rateMbitPerS + " Mbit/s";
+        var tier = window.TVRADIO_PRO
+          ? window.TVRADIO_PRO.selectStreamTier()
+          : { mode: "video+audio", rateMbitPerS: 2.5, gamma: null };
+        tierMeta.textContent =
+          now + " GMT \u2022 " + tier.mode + " \u2022 " + tier.rateMbitPerS + " Mbit/s" +
+          (tier.gamma !== null ? " \u2022 \u03b3 " + tier.gamma.toFixed(3) : "");
       }
       refresh();
       setInterval(refresh, 1000);
-      document.getElementById("btnBack").addEventListener("click", function () { window.location.href = "../index.html"; });
+
+      document.getElementById("btnBack").addEventListener("click", function () {
+        window.location.href = "../index.html";
+      });
       document.getElementById("btnAdd").addEventListener("click", function () {
         if (!window.TVRADIO_PRO) return;
         var st = window.TVRADIO_PRO.addStation({
           name: document.getElementById("stationName").value,
           kind: document.getElementById("stationKind").value,
+          region: document.getElementById("regionBox").value || "Ghana",
+          language: langTarget.value || "en",
+          genre: document.getElementById("genreBox").value || "news",
           streamUrl: document.getElementById("streamUrl").value
         });
         out.textContent = JSON.stringify(st, null, 2);
@@ -80,13 +126,50 @@
         var u = document.getElementById("streamUrl").value.trim();
         if (u) player.src = u;
       });
+      mediaInput.addEventListener("change", function () {
+        var f = mediaInput.files && mediaInput.files[0];
+        if (!f) return;
+        if (activeBlob) URL.revokeObjectURL(activeBlob);
+        activeBlob = URL.createObjectURL(f);
+        player.src = activeBlob;
+        out.textContent = f.name + " (" + f.size + " B)";
+      });
+      document.getElementById("btnFilter").addEventListener("click", function () {
+        if (!window.TVRADIO_PRO) return;
+        var rows = window.TVRADIO_PRO.filterStations({
+          region: document.getElementById("regionBox").value,
+          genre: document.getElementById("genreBox").value,
+          kind: document.getElementById("stationKind").value
+        });
+        out.textContent = JSON.stringify(rows, null, 2);
+      });
       document.getElementById("btnEpg").addEventListener("click", function () {
         if (!window.TVRADIO_PRO) return;
-        out.textContent = JSON.stringify(window.TVRADIO_PRO.addProgram("st-1", document.getElementById("stationName").value || "Broadcast"), null, 2);
+        var slot = window.TVRADIO_PRO.addProgram(
+          "st-1",
+          document.getElementById("stationName").value || "Broadcast",
+          new Date().toISOString(),
+          new Date(Date.now() + 3600000).toISOString(),
+          true
+        );
+        out.textContent = JSON.stringify(slot, null, 2);
       });
-      document.getElementById("btnList").addEventListener("click", function () {
+      document.getElementById("btnBookmark").addEventListener("click", function () {
         if (!window.TVRADIO_PRO) return;
-        out.textContent = JSON.stringify({ stations: window.TVRADIO_PRO.listStations(), schedule: window.TVRADIO_PRO.listSchedule() }, null, 2);
+        window.TVRADIO_PRO.addBookmark("st-1", Math.floor(player.currentTime || 0), captionBox.value);
+        window.TVRADIO_PRO.saveBookmarksOffline().then(function (r) {
+          out.textContent = JSON.stringify(r, null, 2);
+        });
+      });
+      document.getElementById("btnVtt").addEventListener("click", function () {
+        if (window.TVRADIO_PRO) out.textContent = window.TVRADIO_PRO.exportCaptionsVtt(captionBox.value);
+      });
+      document.getElementById("btnTranslate").addEventListener("click", function () {
+        if (!window.CORE7_I18N) return;
+        window.CORE7_I18N.translateText(captionBox.value, "en", langTarget.value).then(function (r) {
+          captionBox.dir = r.dir;
+          out.textContent = JSON.stringify(r, null, 2);
+        });
       });
     })();
   </script>
