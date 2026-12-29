@@ -386,6 +386,31 @@
     border-radius: 8px;
   }
 </style>
+<style id="c7WorldCalmCss">
+  .c7-world-collapsed {
+    display: none !important;
+  }
+  #c7WorldQuickComposer {
+    width: 100%;
+    min-height: 48px;
+    padding-inline: 16px;
+    margin-block: 6px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: start;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+  .card:empty,
+  main > div:empty {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -986,6 +1011,67 @@
       document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 280); });
     } else {
       setTimeout(boot, 280);
+    }
+  })();
+</script>
+<script id="c7WorldCalmJs">
+  (function () {
+    function boot() {
+      var stories = document.getElementById("c7WorldStories");
+      var profileCard = document.getElementById("c7WorldProfileCard");
+      var postInput = document.getElementById("postInput");
+      var composerCard = postInput ? (postInput.closest(".card, section, form") || postInput.parentNode) : null;
+      if (!stories || !composerCard || document.getElementById("c7WorldQuickComposer")) return;
+
+      var quickBtn = document.createElement("button");
+      quickBtn.type = "button";
+      quickBtn.id = "c7WorldQuickComposer";
+      quickBtn.setAttribute("aria-expanded", "false");
+      quickBtn.setAttribute("aria-label", "Open post composer");
+      var qText = document.createElement("span");
+      qText.textContent = "What's on your mind?";
+      var qIcon = document.createElement("span");
+      qIcon.textContent = "+";
+      quickBtn.appendChild(qText);
+      quickBtn.appendChild(qIcon);
+
+      composerCard.classList.add("c7-world-collapsed");
+      if (profileCard) profileCard.classList.add("c7-world-collapsed");
+
+      stories.parentNode.insertBefore(quickBtn, stories);
+
+      quickBtn.addEventListener("click", function () {
+        var hidden = composerCard.classList.toggle("c7-world-collapsed");
+        quickBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
+        if (!hidden && postInput) postInput.focus();
+      });
+
+      var drawer = document.getElementById("c7WorldDrawer");
+      if (drawer && profileCard && !document.getElementById("c7WorldDrawerProfileBtn")) {
+        var profBtn = document.createElement("button");
+        profBtn.type = "button";
+        profBtn.id = "c7WorldDrawerProfileBtn";
+        profBtn.textContent = "Profile";
+        profBtn.addEventListener("click", function () {
+          var hidden = profileCard.classList.toggle("c7-world-collapsed");
+          drawer.classList.remove("open");
+          var db = document.getElementById("c7WorldDrawerBtn");
+          if (db) db.setAttribute("aria-expanded", "false");
+          if (!hidden) profileCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        var firstH3 = drawer.querySelector("h3");
+        if (firstH3 && firstH3.nextSibling) {
+          drawer.insertBefore(profBtn, firstH3.nextSibling);
+        } else {
+          drawer.appendChild(profBtn);
+        }
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 320); });
+    } else {
+      setTimeout(boot, 320);
     }
   })();
 </script>
