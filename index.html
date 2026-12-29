@@ -858,84 +858,6 @@ window.addEventListener('unhandledrejection', function(ev) {
   }
 </style>
 <script src="./core7_endpoints.js"></script>
-<style id="c7ScreenFit">
-  /* Shared alignment for all 16 opened independent screens */
-  #activeScreen,
-  [id$="Only"],
-  [id$="Console"],
-  [id$="Modal"],
-  [class*="only-shell"] {
-    width: 100% !important;
-    max-width: 100vw !important;
-    padding: 8px !important;
-    box-sizing: border-box !important;
-    overflow-x: hidden !important;
-    text-align: left !important;
-  }
-
-  /* Prevent text clipping and long token overflow (ISO/CODATA strings, URLs) */
-  #activeScreen h1, #activeScreen h2, #activeScreen h3,
-  #activeScreen p, #activeScreen span, #activeScreen label,
-  [id$="Only"] p, [id$="Only"] span,
-  [id$="Console"] p, [id$="Console"] span {
-    max-width: 100% !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    line-height: 1.35 !important;
-  }
-
-  /* Consistent touch-ready button sizing and alignment */
-  #activeScreen button,
-  [id$="Only"] button,
-  [id$="Console"] button,
-  [id$="Modal"] button {
-    min-height: 36px !important;
-    max-width: 100% !important;
-    padding: 6px 10px !important;
-    border-radius: 9px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    font-size: 12px !important;
-    line-height: 1.2 !important;
-    white-space: normal !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Full-width aligned form inputs and selects inside every screen */
-  #activeScreen input:not([type="checkbox"]):not([type="radio"]),
-  #activeScreen textarea,
-  #activeScreen select,
-  [id$="Only"] input:not([type="checkbox"]):not([type="radio"]),
-  [id$="Only"] textarea,
-  [id$="Only"] select,
-  [id$="Console"] input:not([type="checkbox"]):not([type="radio"]),
-  [id$="Console"] textarea,
-  [id$="Console"] select {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: 36px !important;
-    padding: 6px 10px !important;
-    font-size: 13px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Keep ISO/CODATA subtitles on #c7SoftGrid readable on 360px screens */
-  #c7SoftGrid .c7-app-tile {
-    align-items: flex-start !important;
-    justify-content: flex-start !important;
-    text-align: left !important;
-  }
-  #c7SoftGrid .c7-app-sub {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    overflow-wrap: anywhere !important;
-    font-size: 9.5px !important;
-    line-height: 1.25 !important;
-  }
-</style>
 <script src="./core7_share_bus.js"></script>
 <style id="c7EyeVis">
   #c7SoftGrid .c7-app-tile {
@@ -1166,21 +1088,6 @@ window.addEventListener('unhandledrejection', function(ev) {
     <button type="button" class="c7-new-btn accent" data-c7-go="freeinstall">Free Install</button>
   </div>
 </nav>
-<section id="c7SoftGrid" aria-label="Main Software">
-  <button type="button" class="c7-app-tile" data-c7-app="pulse" data-iso="ISO 80000-3" data-codata="ΔνCs = 9 192 631 770 Hz"><span class="c7-app-name">Zormelo Pulse</span><span class="c7-app-sub">ISO 80000-3 • ΔνCs = 9 192 631 770 Hz</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="world" data-iso="ISO 80000-3" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeloWorld</span><span class="c7-app-sub">ISO 80000-3 • c = 299 792 458 m s⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="direct" data-iso="ISO/IEC 80000-13" data-codata="e = 1.602 176 634 × 10⁻¹⁹ C"><span class="c7-app-name">ZormeloDirect</span><span class="c7-app-sub">ISO/IEC 80000-13 • e = 1.602 176 634 × 10⁻¹⁹ C</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="tube" data-iso="ISO 80000-7" data-codata="h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹"><span class="c7-app-name">ZormeLoTube</span><span class="c7-app-sub">ISO 80000-7 • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="streamtalk" data-iso="ISO 80000-8" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZorMeLoStreamTalk</span><span class="c7-app-sub">ISO 80000-8 • c = 299 792 458 m s⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="search" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormLoSearch</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="culture" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormeLoGlobalCuture</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="tvradio" data-iso="ISO/IEC 80000-6" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeLo Universal Tv and Radio Station</span><span class="c7-app-sub">ISO/IEC 80000-6 • c = 299 792 458 m s⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="softwords" data-iso="ISO/IEC 80000-13" data-codata="k = 1.380 649 × 10⁻²³ J K⁻¹"><span class="c7-app-name">ZormeLoSoftword</span><span class="c7-app-sub">ISO/IEC 80000-13 • k = 1.380 649 × 10⁻²³ J K⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="telenographer" data-iso="ISO/IEC 80000-13" data-codata="c = 299 792 458 m s⁻¹"><span class="c7-app-name">ZormeLoTelenogropher</span><span class="c7-app-sub">ISO/IEC 80000-13 • c = 299 792 458 m s⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="zums" data-iso="ISO 80000-9" data-codata="NA = 6.022 140 76 × 10²³ mol⁻¹"><span class="c7-app-name">ZormeLo Universal Mass Spectrometer (ZUMS)</span><span class="c7-app-sub">ISO 80000-9 • NA = 6.022 140 76 × 10²³ mol⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="lens" data-iso="ISO 80000-7" data-codata="Kcd = 683 lm W⁻¹"><span class="c7-app-name">ZormeLo Scannr</span><span class="c7-app-sub">ISO 80000-7 • Kcd = 683 lm W⁻¹</span></button>
-  <button type="button" class="c7-app-tile" data-c7-app="studio" data-iso="ISO 80000-8" data-codata="h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹"><span class="c7-app-name">ZormeLo Universal Steodio</span><span class="c7-app-sub">ISO 80000-8 • h = 6.626 070 15 × 10⁻³⁴ J Hz⁻¹</span></button>
-</section>
 
 <div id="launcherGrid" class="grid">
 
@@ -9211,49 +9118,6 @@ if ("caches" in window) {
 <script src="./control_only.js"></script>
 <script src="./studio_only.js"></script>
 <script src="./tvradio_only.js"></script>
-<script id="c7SoftGridJs">
-(function () {
-  var grid = document.getElementById("c7SoftGrid");
-  if (!grid) return;
-  var PINNED = {
-    culture: ["renderCultureExhibits", "publishCultureExhibit"],
-    telenographer: ["openTelenographerOnly", "renderSoftwordsConsole", "renderSoftwords"],
-    softwords: ["openSoftwordsOnly", "renderSoftwordsConsole", "renderSoftwords"],
-    zums: ["openZumsOnly", "renderZumsStandalone", "zmlStartUniverseTour", "zumsRenderResultsFeed"],
-    talk: ["renderTalkConsole"],
-    direct: ["openDirectOnly"],
-    tube: ["openTubeOnly", "renderTubeConsole"],
-    search: ["mountZormeloDiscoveryControls"],
-    monetize: ["openZmlMonetizeModal", "zmlOpenMonetizeModal"],
-    lens: ["renderLensGallery"],
-    world: ["renderWorldConsole"],
-    pulse: ["openZormeloPulse", "openPulseOnly", "openScreen"],
-    streamtalk: ["openStreamtalkOnly", "openStreamTalkOnly", "renderStreamTalk"],
-    zai: ["openScreen"],
-    control: ["openControlStationOnly"],
-    studio: ["openStudioOnly"],
-    tvradio: ["openTvRadioOnly"]
-  };
-  grid.addEventListener("click", function (e) {
-    var tile = e.target.closest("button[data-c7-app]");
-    if (!tile) return;
-    var key = tile.getAttribute("data-c7-app");
-    var list = PINNED[key] || [];
-    for (var i = 0; i < list.length; i++) {
-      var fn = list[i];
-      if (fn === "openScreen" && typeof window.openScreen === "function") {
-        return window.openScreen(key);
-      }
-      if (typeof window[fn] === "function") {
-        return window[fn]();
-      }
-    }
-    if (typeof window.openScreen === "function") {
-      window.openScreen(key);
-    }
-  });
-})();
-</script>
 <script id="c7TileDebug">
 (function () {
   var bar = document.getElementById("c7NewBar");
