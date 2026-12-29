@@ -16,11 +16,12 @@
     .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     h1 { margin: 0; font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .meta { margin: 0; font-size: 12px; color: #cbd5e1; }
     button, select, input, textarea { font: inherit; font-size: 13px; min-height: 44px; border-radius: 10px; padding: 8px 10px; border: 1px solid #64748b; }
     button { background: #1e293b; color: #f8fafc; font-weight: 700; cursor: pointer; }
     button.light { background: #f8fafc; color: #0f172a; border-color: #0f172a; }
     select, input, textarea { width: 100%; background: #020617; color: #f8fafc; }
-    textarea { min-height: 68px; resize: vertical; }
+    textarea { min-height: 76px; resize: vertical; }
     :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
     pre { margin: 0; font-size: 12px; color: #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
@@ -32,17 +33,34 @@
         <h1>ZorMeLo Culture</h1>
         <button type="button" id="btnBack" class="light">Home</button>
       </div>
+      <p class="meta" id="culMeta">0 records</p>
     </header>
-    <section class="card" aria-label="Archive entry">
+    <section class="card" aria-label="Cultural archive entry">
       <div class="grid-2">
+        <select id="catSelect" aria-label="Category">
+          <option value="oral-history">Oral History</option>
+          <option value="music">Music &amp; Instruments</option>
+          <option value="festival">Festival</option>
+          <option value="textile">Textile &amp; Craft</option>
+          <option value="culinary">Culinary</option>
+        </select>
         <input type="text" id="regionBox" placeholder="Region (e.g. Volta)">
-        <input type="text" id="custodianBox" placeholder="Custodian">
       </div>
-      <textarea id="textBox" placeholder="Oral history, instrument tuning, festival, or recipe (SI units: g, mL, K)"></textarea>
+      <div class="grid-2">
+        <input type="text" id="custodianBox" placeholder="Custodian">
+        <input type="text" id="licenseBox" placeholder="License">
+      </div>
+      <div class="grid-2">
+        <input type="text" id="instrumentBox" placeholder="Instrument (optional)">
+        <input type="number" id="sampleRateBox" placeholder="Sample rate (Hz)" min="1" step="1">
+      </div>
+      <textarea id="textBox" placeholder="Original-script account, tuning notes, or recipe quantities (g, mL, K, s)"></textarea>
       <input type="file" id="mediaInput" accept="audio/*,image/*,.txt,.vtt">
       <div class="grid-2">
         <button type="button" id="btnSave" class="light">Save Record</button>
-        <button type="button" id="btnList">List Region</button>
+        <button type="button" id="btnList">Filter Archive</button>
+        <button type="button" id="btnVtt">Export WebVTT</button>
+        <button type="button" id="btnOffline">Save Offline</button>
       </div>
       <div class="grid-2">
         <select id="langTarget" aria-label="Target language"></select>
@@ -53,17 +71,25 @@
   </main>
   <script>
     (function () {
+      var catSelect = document.getElementById("catSelect");
       var regionBox = document.getElementById("regionBox");
       var custodianBox = document.getElementById("custodianBox");
+      var licenseBox = document.getElementById("licenseBox");
+      var instrumentBox = document.getElementById("instrumentBox");
+      var sampleRateBox = document.getElementById("sampleRateBox");
       var textBox = document.getElementById("textBox");
       var mediaInput = document.getElementById("mediaInput");
       var langTarget = document.getElementById("langTarget");
+      var culMeta = document.getElementById("culMeta");
       var out = document.getElementById("out");
+      var lastTranslation = "";
+
       mediaInput.removeAttribute("capture");
+
       function populateLangs() {
         var items = window.CORE7_I18N
           ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
-          : [["en", "English"], ["ee", "Ewe"], ["tw", "Twi"], ["gaa", "Ga"], ["fr", "French"]];
+          : [["en", "English"], ["ee", "Ewe"], ["tw", "Twi"], ["gaa", "Ga"], ["dag", "Dagbani"], ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"]];
         langTarget.textContent = "";
         items.forEach(function (pair) {
           var o = document.createElement("option");
@@ -73,26 +99,54 @@
         });
       }
       populateLangs();
+      document.addEventListener("DOMContentLoaded", populateLangs);
       window.addEventListener("load", populateLangs);
-      document.getElementById("btnBack").addEventListener("click", function () { window.location.href = "../index.html"; });
+
+      document.getElementById("btnBack").addEventListener("click", function () {
+        window.location.href = "../index.html";
+      });
       document.getElementById("btnSave").addEventListener("click", function () {
         if (!window.CULTURE_PRO) return;
         window.CULTURE_PRO.addRecord({
+          category: catSelect.value,
           region: regionBox.value,
           custodian: custodianBox.value,
+          license: licenseBox.value,
+          instrument: instrumentBox.value,
+          sampleRateHz: sampleRateBox.value ? Number(sampleRateBox.value) : null,
           language: langTarget.value,
-          originalText: textBox.value
-        }).then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
+          originalText: textBox.value,
+          translation: lastTranslation
+        }).then(function (r) {
+          culMeta.textContent = window.CULTURE_PRO.listRecords().length + " record(s)";
+          out.textContent = JSON.stringify(r, null, 2);
+        });
       });
       document.getElementById("btnList").addEventListener("click", function () {
-        if (window.CULTURE_PRO) out.textContent = JSON.stringify(window.CULTURE_PRO.listRecords(regionBox.value), null, 2);
+        if (!window.CULTURE_PRO) return;
+        var rows = window.CULTURE_PRO.listRecords(regionBox.value, catSelect.value);
+        out.textContent = JSON.stringify(rows, null, 2);
+      });
+      document.getElementById("btnVtt").addEventListener("click", function () {
+        if (window.CULTURE_PRO) out.textContent = window.CULTURE_PRO.exportTranscriptVtt();
+      });
+      document.getElementById("btnOffline").addEventListener("click", function () {
+        if (!window.CULTURE_PRO) return;
+        window.CULTURE_PRO.saveArchiveOffline().then(function (r) {
+          out.textContent = JSON.stringify(r, null, 2);
+        });
       });
       document.getElementById("btnTranslate").addEventListener("click", function () {
         if (!window.CORE7_I18N) return;
         window.CORE7_I18N.translateText(textBox.value, "en", langTarget.value).then(function (r) {
+          lastTranslation = r.text;
           textBox.dir = r.dir;
           out.textContent = JSON.stringify(r, null, 2);
         });
+      });
+      mediaInput.addEventListener("change", function () {
+        var f = mediaInput.files && mediaInput.files[0];
+        if (f) out.textContent = f.name + " (" + f.size + " B)";
       });
     })();
   </script>
