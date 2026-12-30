@@ -22,26 +22,35 @@
     });
   }
 
-  function formatTenPoints(rawText) {
+  function splitPoints(rawText) {
     var cleaned = String(rawText || "").replace(/\r/g, "").trim();
-    if (!cleaned) return "";
-
+    if (!cleaned) return [];
     var rawLines = cleaned
       .split(/\n+/)
       .map(function (ln) {
         return ln.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, "").trim();
       })
       .filter(Boolean);
+    if (rawLines.length >= 3) return rawLines;
+    return (cleaned.replace(/\n+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean);
+  }
 
-    var items = rawLines.length >= 6
-      ? rawLines.slice(0, 10)
-      : (cleaned.replace(/\n+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
-          .map(function (s) { return s.trim(); })
-          .filter(Boolean)
-          .slice(0, 10);
-
-    if (!items.length) return "";
-    return items.map(function (line, idx) {
+  function mergeTenPoints(chunks) {
+    var seen = Object.create(null);
+    var out = [];
+    for (var i = 0; i < chunks.length && out.length < 10; i++) {
+      var parts = splitPoints(chunks[i]);
+      for (var j = 0; j < parts.length && out.length < 10; j++) {
+        var line = parts[j].replace(/\s+/g, " ").trim();
+        var key = line.toLowerCase();
+        if (!line || seen[key]) continue;
+        seen[key] = true;
+        out.push(line);
+      }
+    }
+    return out.map(function (line, idx) {
       return (idx + 1) + ". " + line;
     }).join("\n\n");
   }
@@ -65,7 +74,7 @@
   }
 
   async function askTavily(q, key) {
-    if (!key) return { answer: "", context: "" };
+    if (!key) return "";
     try {
       var res = await fetch(TAVILY_ENDPOINT, {
         method: "POST",
@@ -77,28 +86,24 @@
           query: q,
           search_depth: "basic",
           include_answer: true,
-          max_results: 3
+          max_results: 4
         })
       });
-      if (!res.ok) return { answer: "", context: "" };
+      if (!res.ok) return "";
       var data = await res.json();
       var snippets = (data && Array.isArray(data.results) ? data.results : [])
         .map(function (r) { return String((r && r.content) || "").trim(); })
-        .filter(Boolean)
-        .join("\n");
-      return {
-        answer: String((data && data.answer) || "").trim(),
-        context: snippets
-      };
+        .filter(Boolean);
+      if (data && data.answer) snippets.unshift(String(data.answer).trim());
+      return snippets.join("\n");
     } catch (_) {
-      return { answer: "", context: "" };
+      return "";
     }
   }
 
-  async function askGroq(q, context, key) {
+  async function askGroq(q, key) {
     if (!key) return "";
     try {
-      var userMsg = context ? ("Context:\n" + context + "\n\nQuestion: " + q) : q;
       var res = await fetch(GROQ_ENDPOINT, {
         method: "POST",
         headers: {
@@ -113,7 +118,7 @@
               role: "system",
               content: "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only."
             },
-            { role: "user", content: userMsg }
+            { role: "user", content: q }
           ]
         })
       });
@@ -126,14 +131,11 @@
     }
   }
 
-  async function askGemini(q, context) {
+  async function askGemini(q) {
     var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
-    if (!gw || typeof gw.generateForSlot !== "function") return "";
-    if (!readSlot(1)) return "";
+    if (!gw || typeof gw.generateForSlot !== "function" || !readSlot(1)) return "";
     try {
-      var prompt = "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only.\n" +
-        (context ? ("Context:\n" + context + "\n\n") : "") +
-        "Question: " + q;
+      var prompt = "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only.\nQuestion: " + q;
       var payload = await gw.generateForSlot(1, prompt);
       var cand = payload && payload.candidates && payload.candidates[0];
       var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
@@ -143,7 +145,7 @@
     }
   }
 
-  async function runAnswerOnly(ev) {
+  async function runTripleSearch(ev) {
     var inp = document.getElementById("c7SearchInput");
     var rawQ = inp ? String(inp.value || "").trim() : "";
     if (ev) {
@@ -155,22 +157,19 @@
       return;
     }
 
-    var web = await askTavily(rawQ, readSlot(7));
+    var settled = await Promise.allSettled([
+      askGroq(rawQ, readSlot(6)),
+      askGemini(rawQ),
+      askTavily(rawQ, readSlot(7))
+    ]);
 
-    var groqReply = await askGroq(rawQ, web.context || web.answer, readSlot(6));
-    if (groqReply) {
-      writeAnswer(formatTenPoints(groqReply));
-      return;
-    }
+    var chunks = settled.map(function (r) {
+      return r.status === "fulfilled" ? String(r.value || "") : "";
+    }).filter(Boolean);
 
-    var geminiReply = await askGemini(rawQ, web.context || web.answer);
-    if (geminiReply) {
-      writeAnswer(formatTenPoints(geminiReply));
-      return;
-    }
-
-    if (web.answer || web.context) {
-      writeAnswer(formatTenPoints((web.answer ? web.answer + " " : "") + (web.context || "")));
+    var merged = mergeTenPoints(chunks);
+    if (merged) {
+      writeAnswer(merged);
       return;
     }
 
@@ -183,7 +182,7 @@
       var data = await res.json();
       var pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
       var page = pages[0];
-      writeAnswer(page && page.extract ? formatTenPoints(page.extract) : "No answer found.");
+      writeAnswer(page && page.extract ? mergeTenPoints([page.extract]) : "No answer found.");
     } catch (_) {
       writeAnswer("Unable to fetch an answer right now.");
     }
@@ -206,7 +205,7 @@
     if (!btn) return;
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
-      runAnswerOnly(ev);
+      runTripleSearch(ev);
     } else if (label === "Clear") {
       writeAnswer("");
     }
@@ -214,7 +213,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
-      runAnswerOnly(ev);
+      runTripleSearch(ev);
     }
   }, true);
 })();
