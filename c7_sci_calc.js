@@ -40,6 +40,7 @@
         throw new Error("Non-numeric value for: " + name);
       }
       scope[name] = num;
+      scope[name.toLowerCase()] = num;
     });
     var normalized = raw.replace(/\^/g, "**");
     var tokens = normalized.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
