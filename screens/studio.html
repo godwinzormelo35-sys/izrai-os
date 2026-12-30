@@ -763,6 +763,67 @@
         src.start(now);
       }
       // c7StereoRattle:end
+
+      // c7GlobalGenres:start
+      var genreRow = document.createElement("div");
+      genreRow.id = "c7GlobalGenresRow";
+      genreRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
+      var GLOBAL_GENRES = [
+        { label: "Gospel",    voice: "ORGAN",   slots: [0, 4, 8, 10, 14, 18],      pcs: [0, 2, 4, 7, 9] },
+        { label: "Afrobeats", voice: "GUITAR",  slots: [0, 3, 6, 10, 12, 15, 18],  pcs: [0, 2, 4, 7, 9] },
+        { label: "Reggae",    voice: "GUITAR",  slots: [5, 10, 15],                pcs: [0, 2, 4, 7, 9] },
+        { label: "Jazz",      voice: "SAX",     slots: [0, 6, 9, 12, 16, 19],      pcs: [0, 2, 4, 7, 9, 11] },
+        { label: "Classical", voice: "VIOLIN",  slots: [0, 4, 8, 12, 16],          pcs: [0, 2, 4, 5, 7, 9, 11] },
+        { label: "Latin",     voice: "TRUMPET", slots: [0, 3, 6, 10, 12, 16],      pcs: [0, 2, 4, 5, 7, 9] }
+      ];
+      GLOBAL_GENRES.forEach(function (g) {
+        var gb = document.createElement("button");
+        gb.type = "button";
+        gb.textContent = g.label;
+        gb.style.cssText = "min-height:44px;font-size:12px;border-radius:6px;";
+        gb.addEventListener("click", function () {
+          window._c7BandMode = false;
+          voiceKey = g.voice;
+          voiceSel.value = g.voice;
+          var slotMap = {};
+          g.slots.forEach(function (sl) { slotMap[sl] = 1; });
+          var pcMap = {};
+          g.pcs.forEach(function (pc) { pcMap[pc] = 1; });
+          var btns = grid.querySelectorAll("button");
+          var count = 0;
+          for (var i = 0; i < TOTAL_TUBES; i++) {
+            var ok = false;
+            if (slotMap[i % 20]) {
+              var si = Math.floor(i / 50);
+              var ti = i % 50;
+              var f = 261.63 * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+              var midi = 69 + 12 * (Math.log(f / 440) / Math.LN2);
+              var near = Math.round(midi);
+              var cents = Math.abs(midi - near) * 100;
+              if (pcMap[((near % 12) + 12) % 12] && cents <= 18) ok = true;
+            }
+            active[i] = ok ? 1 : 0;
+            if (ok) count += 1;
+            if (btns[i]) stylePad(btns[i], ok);
+          }
+          saveMask();
+          var firstOn = active.indexOf(1);
+          tubeIdx = firstOn >= 0 ? firstOn : 0;
+          if (typeof status !== "undefined" && status) {
+            status.textContent = g.label + ": " + count + " hits (" + g.voice + ")";
+          }
+          var b0 = getBus();
+          if (!running) { running = true; runBtn.textContent = "Stop Universal Stereo"; }
+          if (b0 && b0.ctx && b0.ctx.state !== "running" && b0.ctx.resume) {
+            b0.ctx.resume().then(stepLoop).catch(stepLoop);
+          } else {
+            stepLoop();
+          }
+        });
+        genreRow.appendChild(gb);
+      });
+      topRow.appendChild(genreRow);
+      // c7GlobalGenres:end
  panel.appendChild(topRow);
 
  var preview = document.createElement("video");
