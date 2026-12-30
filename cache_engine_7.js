@@ -276,3 +276,54 @@
  }
  };
 })();
+/* c7GlobalCacheGuard:start */
+(function () {
+  if (window._c7GlobalCacheGuard) return;
+  window._c7GlobalCacheGuard = true;
+  var memFallback = {};
+
+  function utf8Bytes(val) {
+    var str = typeof val === "string" ? val : JSON.stringify(val || "");
+    if (window.TextEncoder) return new TextEncoder().encode(str).length;
+    return new Blob([str]).size;
+  }
+
+  function safeSetWithQuota(key, val) {
+    var s = typeof val === "string" ? val : JSON.stringify(val);
+    try {
+      localStorage.setItem(key, s);
+      return { ok: true, bytes: utf8Bytes(s), mode: "localStorage" };
+    } catch (err) {
+      var isQuota = err && (err.name === "QuotaExceededError" || err.code === 22 || err.code === 1014);
+      if (isQuota) {
+        try {
+          if (localStorage.length > 0) localStorage.removeItem(localStorage.key(0));
+          localStorage.setItem(key, s);
+          return { ok: true, bytes: utf8Bytes(s), mode: "evicted-oldest" };
+        } catch (_) {}
+      }
+      memFallback[key] = s;
+      return { ok: true, bytes: utf8Bytes(s), mode: "memory" };
+    }
+  }
+
+  function safeGet(key) {
+    try {
+      var v = localStorage.getItem(key);
+      if (v !== null) return v;
+    } catch (_) {}
+    return Object.prototype.hasOwnProperty.call(memFallback, key) ? memFallback[key] : null;
+  }
+
+  window.c7GlobalCache = {
+    byteLength: utf8Bytes,
+    set: safeSetWithQuota,
+    get: safeGet,
+    estimate: function () {
+      return (navigator.storage && navigator.storage.estimate)
+        ? navigator.storage.estimate()
+        : Promise.resolve({ usage: 0, quota: 0 });
+    }
+  };
+})();
+/* c7GlobalCacheGuard:end */
