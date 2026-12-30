@@ -903,12 +903,16 @@
 
       // c7Scenery1000:start
       var SCENERY_PLACES = [
-        "Open Courtyard", "Riverbank Pavilion", "Ocean Beachfront", "Botanical Ridge", "Artisan Craft Hall",
-        "Coastal Stone Fort", "Savanna Pavilion", "Canopy Bridge", "Harbor Timber Deck", "Estuary Dock",
-        "Night Terrace", "Mountain Amphitheater", "Timber Yard Stage", "Clay Court", "Cedar Hall",
-        "Stone Square", "Brass Promenade", "Calabash Shed", "Bamboo Grove", "Salt Flats Horizon",
-        "Acoustic Timber Chamber", "Open Marble Rotunda", "Warm Adobe Studio", "Glass Conservatory", "Harbor Warehouse Loft",
-        "Heritage Courtyard", "Twin Falls Pavilion", "Mud-Arch Sanctuary", "Highland Sunset Deck", "Golden Recital Hall"
+        "ENV-01", "ENV-02", "ENV-03", "ENV-04", "ENV-05",
+        "ENV-06", "ENV-07", "ENV-08", "ENV-09", "ENV-10",
+        "ENV-11", "ENV-12", "ENV-13", "ENV-14", "ENV-15",
+        "ENV-16", "ENV-17", "ENV-18", "ENV-19", "ENV-20",
+        "ENV-21", "ENV-22", "ENV-23", "ENV-24", "ENV-25",
+        "ENV-26", "ENV-27", "ENV-28", "ENV-29", "ENV-30",
+        "ENV-31", "ENV-32", "ENV-33", "ENV-34", "ENV-35",
+        "ENV-36", "ENV-37", "ENV-38", "ENV-39", "ENV-40",
+        "ENV-41", "ENV-42", "ENV-43", "ENV-44", "ENV-45",
+        "ENV-46", "ENV-47", "ENV-48", "ENV-49", "ENV-50"
       ];
       var SCENERY_LIGHTS = [
         { name: "Dawn Mist", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
@@ -935,7 +939,7 @@
             var idxNum = SCENERY_1000.length + 1;
             SCENERY_1000.push({
               id: idxNum,
-              label: "#" + idxNum + " " + SCENERY_PLACES[sp] + " - " + lt.name + " (" + SCENERY_SETUPS[ss] + ")",
+              label: "#" + idxNum,
               bg: lt.bg,
               accent: lt.accent,
               damp: lt.damp + (ss * 180),
@@ -1108,7 +1112,7 @@
 
           sCtx.fillStyle = "#e2e8f0";
           sCtx.font = "11px monospace";
-          sCtx.fillText(SCENERY_SETUPS[setupIdx] + " | #" + idx1, 10, 16);
+          sCtx.fillText("#" + idx1, 10, 16);
 
           var stNow = buildTube200(tubeIdx);
           var panPct = Math.round(stNow.pan * stereoWidth * 100);
@@ -1129,9 +1133,9 @@
       tourRow.id = "c7TourPilotRow";
       tourRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
       [
-        ["1. Courtyard", 1, function () { inKeyBtn.click(); }],
-        ["2. Sea Fort", 201, function () { bandBtn.click(); }],
-        ["3. Craft Hall", 161, function () {
+        ["1", 1, function () { inKeyBtn.click(); }],
+        ["2", 201, function () { bandBtn.click(); }],
+        ["3", 161, function () {
           voiceKey = "GYIL";
           voiceSel.value = "GYIL";
           window._c7BandMode = false;
