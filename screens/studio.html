@@ -1730,5 +1730,165 @@
     }
   })();
 </script>
+<script id="c7WeatherFxJs">
+  (function () {
+    var STYLES = ["petals", "snow", "drizzle", "sparks", "leaves", "mist", "bubbles", "stars", "pollen", "streaks"];
+    var COLORS = [
+      ["rgba(251,146,180,0.85)", "rgba(253,224,71,0.82)"],
+      ["rgba(248,250,252,0.86)", "rgba(226,232,240,0.78)"],
+      ["rgba(186,230,253,0.70)", "rgba(125,211,252,0.62)"],
+      ["rgba(251,191,36,0.85)", "rgba(249,115,22,0.80)"],
+      ["rgba(74,222,128,0.78)", "rgba(163,230,53,0.74)"],
+      ["rgba(226,232,240,0.42)", "rgba(148,163,184,0.34)"],
+      ["rgba(103,232,249,0.52)", "rgba(165,243,252,0.44)"],
+      ["rgba(254,249,195,0.88)", "rgba(191,219,254,0.82)"],
+      ["rgba(253,230,138,0.68)", "rgba(254,240,138,0.56)"],
+      ["rgba(196,181,253,0.66)", "rgba(147,197,253,0.58)"]
+    ];
+    var FX_2000 = [];
+    for (var st = 0; st < 10; st++) {
+      for (var dn = 0; dn < 20; dn++) {
+        for (var sp = 0; sp < 10; sp++) {
+          FX_2000.push({
+            id: FX_2000.length + 1,
+            style: st,
+            count: 14 + dn * 3,
+            size: +(1.6 + (dn % 10) * 0.48).toFixed(2),
+            speed: +(0.35 + sp * 0.28).toFixed(2),
+            wind: +(((sp - 4.5) * 0.055)).toFixed(3)
+          });
+        }
+      }
+    }
+    var curId = 1;
+    var fxOn = true;
+    var pool = [];
+    for (var i = 0; i < 72; i++) {
+      pool.push({
+        x: ((i * 73) % 100) / 100,
+        y: ((i * 41) % 100) / 100,
+        jitter: 0.72 + ((i * 19) % 10) * 0.06,
+        ang: (i * 0.618) % (Math.PI * 2),
+        spin: ((i % 2 === 0) ? 1 : -1) * (0.8 + (i % 5) * 0.35)
+      });
+    }
+    function mountFx() {
+      var panel = document.getElementById("c7SynthPanel");
+      if (!panel || document.getElementById("c7WeatherFxRow")) return;
+      var row = document.createElement("div");
+      row.id = "c7WeatherFxRow";
+      row.style.cssText = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;";
+      var num = document.createElement("input");
+      num.id = "c7Fx2000Num";
+      num.type = "number";
+      num.min = "1";
+      num.max = "2000";
+      num.value = "1";
+      num.setAttribute("aria-label", "FX 1 to 2000");
+      num.style.cssText = "min-height:44px;padding:0 8px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;font-variant-numeric:tabular-nums;";
+      var prevB = document.createElement("button");
+      prevB.type = "button";
+      prevB.textContent = "Prev";
+      prevB.style.cssText = "min-height:44px;font-size:12px;border-radius:6px;";
+      var nextB = document.createElement("button");
+      nextB.type = "button";
+      nextB.textContent = "Next";
+      nextB.style.cssText = "min-height:44px;font-size:12px;border-radius:6px;";
+      var togB = document.createElement("button");
+      togB.type = "button";
+      togB.textContent = "ON #1";
+      togB.style.cssText = "min-height:44px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums;";
+      function setFx(n) {
+        curId = Math.max(1, Math.min(2000, Math.round(Number(n) || 1)));
+        num.value = String(curId);
+        togB.textContent = (fxOn ? "ON #" : "OFF #") + curId;
+      }
+      num.addEventListener("change", function () { setFx(num.value); });
+      prevB.addEventListener("click", function () { setFx(curId <= 1 ? 2000 : curId - 1); });
+      nextB.addEventListener("click", function () { setFx(curId >= 2000 ? 1 : curId + 1); });
+      togB.addEventListener("click", function () { fxOn = !fxOn; setFx(curId); });
+      row.appendChild(num);
+      row.appendChild(prevB);
+      row.appendChild(nextB);
+      row.appendChild(togB);
+      panel.appendChild(row);
+      window._c7Fx2000Count = FX_2000.length;
+      var vids = document.querySelectorAll("video");
+      var targetVid = null;
+      for (var k = 0; k < vids.length; k++) {
+        if (vids[k].id !== "c7StereoPreview") { targetVid = vids[k]; break; }
+      }
+      if (!targetVid || !targetVid.parentElement) return;
+      var host = targetVid.parentElement;
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      var ov = document.createElement("canvas");
+      ov.id = "c7WeatherCanvas";
+      ov.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;";
+      host.appendChild(ov);
+      var ctx = ov.getContext("2d");
+      var last = performance.now();
+      function tick(now) {
+        var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+        var rw = Math.max(1, Math.round(targetVid.clientWidth || 320));
+        var rh = Math.max(1, Math.round(targetVid.clientHeight || 180));
+        if (ov.width !== rw || ov.height !== rh) { ov.width = rw; ov.height = rh; }
+        ctx.clearRect(0, 0, rw, rh);
+        var ringBtn = document.getElementById("c7RingToggleBtn");
+        var musicOn = !!(ringBtn && ringBtn.textContent.indexOf("Stop") !== -1);
+        if (fxOn && (musicOn || !targetVid.paused)) {
+          var cfg = FX_2000[curId - 1];
+          var pal = COLORS[cfg.style];
+          var kScale = (window.c7EngineConst && window.c7EngineConst.massFromSg)
+            ? (window.c7EngineConst.massFromSg(1.0) / 1000.0)
+            : 1.0;
+          var nDraw = Math.min(pool.length, cfg.count);
+          for (var i = 0; i < nDraw; i++) {
+            var pt = pool[i];
+            pt.y += 0.16 * cfg.speed * pt.jitter * kScale * dt;
+            pt.x += (cfg.wind + Math.sin(now * 0.0014 + i) * 0.025) * dt;
+            pt.ang += pt.spin * dt;
+            if (pt.y > 1.06) { pt.y = -0.06; pt.x = ((i * 53 + Math.floor(now)) % 100) / 100; }
+            if (pt.x < -0.06) pt.x = 1.06;
+            if (pt.x > 1.06) pt.x = -0.06;
+            ctx.save();
+            ctx.translate(pt.x * rw, pt.y * rh);
+            ctx.fillStyle = pal[i % 2];
+            ctx.strokeStyle = pal[i % 2];
+            if (cfg.style === 0 || cfg.style === 4) {
+              ctx.rotate(pt.ang);
+              ctx.beginPath();
+              ctx.ellipse(0, 0, cfg.size * 1.4, cfg.size * 0.68, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (cfg.style === 2 || cfg.style === 9) {
+              ctx.lineWidth = 1.25;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(cfg.wind * 24, 10 + cfg.size * 1.8);
+              ctx.stroke();
+            } else if (cfg.style === 6) {
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.arc(0, 0, cfg.size, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, cfg.size * 0.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(mountFx, 300); });
+    } else {
+      setTimeout(mountFx, 300);
+    }
+  })();
+</script>
 </body>
 </html>
