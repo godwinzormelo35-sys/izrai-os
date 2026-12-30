@@ -53,24 +53,31 @@
     };
   }
 
-  function loadNext(idx) {
-    if (idx >= ORDERED.length) {
+  function loadAllParallelOrdered() {
+    var host = document.body || document.head || document.documentElement;
+    var missing = [];
+    for (var i = 0; i < ORDERED.length; i++) {
+      if (!alreadyIncluded(ORDERED[i])) missing.push(ORDERED[i]);
+    }
+    if (!missing.length) {
       refreshRegistry();
       return;
     }
-    var name = ORDERED[idx];
-    if (alreadyIncluded(name)) {
-      loadNext(idx + 1);
-      return;
+    var pending = missing.length;
+    function doneOne() {
+      pending -= 1;
+      if (pending <= 0) refreshRegistry();
     }
-    var sc = document.createElement("script");
-    sc.src = prefix + name;
-    sc.async = false;
-    sc.onload = function () { loadNext(idx + 1); };
-    sc.onerror = function () { loadNext(idx + 1); };
-    (document.body || document.head || document.documentElement).appendChild(sc);
+    for (var j = 0; j < missing.length; j++) {
+      var sc = document.createElement("script");
+      sc.src = prefix + missing[j];
+      sc.async = false;
+      sc.onload = doneOne;
+      sc.onerror = doneOne;
+      host.appendChild(sc);
+    }
   }
 
   refreshRegistry();
-  loadNext(0);
+  loadAllParallelOrdered();
 })();
