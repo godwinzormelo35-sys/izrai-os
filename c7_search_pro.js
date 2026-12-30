@@ -17,23 +17,14 @@
     return Math.max(0.5, Math.min(2.0, Number(raw) || 1.0));
   }
 
-  var LOCAL_INDEX = [
-    { title: "Studio", path: "./studio.html", tags: "audio synthesizer keys calabash rattle record export" },
-    { title: "Softwords", path: "./softwords.html", tags: "txt zip pptx reader scan image png zai translate ewe" },
-    { title: "Telenographer", path: "./telenographer.html", tags: "teleprompter scroll mirror voice dictate speak save" },
-    { title: "Tube", path: "./tube.html", tags: "video queue speed ab loop png pip webvtt download" },
-    { title: "Scanner", path: "./scanner.html", tags: "mass spectrometer scan endpoint" },
-    { title: "Home", path: "../index.html", tags: "main hub apps health diagnostics" },
-    { title: "Privacy Policy", path: "../privacy.html", tags: "privacy local storage camera mic permissions" },
-    { title: "Terms of Service", path: "../terms.html", tags: "terms ownership backup license" }
-  ];
+  var LOCAL_INDEX = [];
 
   function renderResults(box, items, query) {
     box.innerHTML = "";
     if (!items.length) {
       var empty = document.createElement("div");
       empty.className = "c7-muted";
-      empty.textContent = query ? "" : "Type a keyword and tap Search.";
+      empty.textContent = "";
       box.appendChild(empty);
       return;
     }
