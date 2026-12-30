@@ -204,3 +204,63 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addKeyBar);
   else addKeyBar();
 })();
+
+(function () {
+  if (window.c7DirectSearchCapture) return;
+  window.c7DirectSearchCapture = true;
+  async function fireSearch(ev) {
+    var inp = document.getElementById("c7SearchInput");
+    var q = inp ? String(inp.value || "").trim() : "";
+    var out = document.getElementById("searchRes");
+    if (ev) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+    if (!q) {
+      if (out) out.textContent = "Type a question first.";
+      return;
+    }
+    if (out) out.textContent = "Searching: " + q + "...";
+    var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
+    var sel = document.getElementById("c7SlotSelect");
+    var slotNum = sel ? Number(sel.value) : 1;
+    if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(slotNum)) {
+      try {
+        var payload = await gw.generateForSlot(slotNum, q);
+        var cand = payload && payload.candidates && payload.candidates[0];
+        var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
+        if (out) out.textContent = (part && part.text) ? String(part.text).trim() : JSON.stringify(payload);
+        return;
+      } catch (err) {
+        if (out) out.textContent = "API-" + String(slotNum).padStart(2, "0") + " error: " + (err && err.message ? err.message : err);
+        return;
+      }
+    }
+    var legacyIn = document.getElementById("coreSearchIn");
+    if (!legacyIn) {
+      legacyIn = document.createElement("input");
+      legacyIn.id = "coreSearchIn";
+      legacyIn.type = "hidden";
+      document.body.appendChild(legacyIn);
+    }
+    legacyIn.value = q;
+    if (typeof window.u10Execute === "function") {
+      await window.u10Execute(q);
+    } else if (out) {
+      out.textContent = "No session key loaded in API-" + String(slotNum).padStart(2, "0") + " and search_only.js is unavailable.";
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn) return;
+    var label = String(btn.textContent || "").trim();
+    if (btn.id === "c7SearchGoBtn" || label === "Search") {
+      fireSearch(ev);
+    }
+  }, true);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
+      fireSearch(ev);
+    }
+  }, true);
+})();
