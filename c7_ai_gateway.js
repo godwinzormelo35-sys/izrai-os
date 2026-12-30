@@ -84,7 +84,42 @@
     });
   }
 
+  function resolveSlotKey(num) {
+    var slot = normalizeSlot(num);
+    try {
+      var k = (sessionStorage.getItem(slot) || sessionStorage.getItem(KEY_SLOT) || "").trim();
+      return k;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function generateForSlot(num, prompt, inlinePart) {
+    var key = resolveSlotKey(num);
+    var endpoint = getEndpoint();
+    var isCustomProxy = endpoint.indexOf("googleapis.com") === -1;
+    if (!key && !isCustomProxy) {
+      throw new Error("Load API-" + String(num).padStart(2, "0") + " in sessionStorage or set zml_api_url");
+    }
+    var parts = [{ text: String(prompt || "") }];
+    if (inlinePart && inlinePart.mimeType && inlinePart.data) {
+      parts.push({ inline_data: { mime_type: inlinePart.mimeType, data: inlinePart.data } });
+    }
+    var url = (!isCustomProxy && key)
+      ? (endpoint + (endpoint.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(key))
+      : endpoint;
+    var res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: parts }] })
+    });
+    if (!res.ok) throw new Error("Gateway HTTP " + res.status);
+    return res.json();
+  }
+
   window.c7AiGateway = Object.freeze({
+    resolveSlotKey: resolveSlotKey,
+    generateForSlot: generateForSlot,
     slotCount: 16,
     slots: Object.freeze(SLOTS_16.slice()),
     setSlotKey: setSlotKey,
