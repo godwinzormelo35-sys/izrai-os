@@ -1,12 +1,21 @@
-self.addEventListener("install", function () {
+const CACHE = "zml-stereo-launch-v1";
+const ASSETS = [
+  "./index.html",
+  "./screens/studio.html",
+  "./screens/scanner.html",
+  "./core7_music_instruments_synth.js",
+  "./core7_attenuation_projector.js"
+];
+self.addEventListener("install", (ev) => {
+  ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));
   self.skipWaiting();
 });
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-    }).then(function () {
-      return self.registration.unregister();
-    })
+self.addEventListener("activate", (ev) => {
+  ev.waitUntil(self.clients.claim());
+});
+self.addEventListener("fetch", (ev) => {
+  if (ev.request.method !== "GET") return;
+  ev.respondWith(
+    caches.match(ev.request).then((hit) => hit || fetch(ev.request).catch(() => hit))
   );
 });

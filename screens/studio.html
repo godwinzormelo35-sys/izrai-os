@@ -1123,6 +1123,36 @@
         requestAnimationFrame(drawStageFrame);
       }
       requestAnimationFrame(drawStageFrame);
+      // c7TourPilot:start
+      var tourRow = document.createElement("div");
+      tourRow.id = "c7TourPilotRow";
+      tourRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
+      [
+        ["1. Accra", 1, function () { inKeyBtn.click(); }],
+        ["2. Cape Coast", 201, function () { bandBtn.click(); }],
+        ["3. Kumasi", 161, function () {
+          voiceKey = "GYIL";
+          voiceSel.value = "GYIL";
+          window._c7BandMode = false;
+          inKeyBtn.click();
+        }]
+      ].forEach(function (stop) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = stop[0];
+        b.style.cssText = "min-height:44px;font-size:12px;";
+        b.addEventListener("click", function () {
+          applyScenery(stop[1]);
+          stop[2]();
+        });
+        tourRow.appendChild(b);
+      });
+      sceneDeck.appendChild(tourRow);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("../sw.js").catch(function () {});
+      }
+      // c7TourPilot:end
+
       // c7StageCanvas:end
 
       // c7Scenery1000:end
