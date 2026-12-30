@@ -64,6 +64,10 @@
     }
 
     var ql = q.toLowerCase();
+    if (window.c7Central && typeof window.c7Central.synthesize10 === "function") {
+      var syn = window.c7Central.synthesize10(q, "ee");
+      status("10-pt K=" + syn.kConstant + " | " + syn.points.length + "/10 | " + mode);
+    }
     var hits = LOCAL_INDEX.filter(function (row) {
       return row.title.toLowerCase().indexOf(ql) !== -1 || row.tags.toLowerCase().indexOf(ql) !== -1;
     }).slice(0, limit);
