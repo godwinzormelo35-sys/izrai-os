@@ -25,7 +25,7 @@
     "c7_suite_core.js",
     "c7_doc_export.js",
     "c7_media_tools.js",
-    "c7_global_translator.js"
+    "c7_global_translator.js?v=ewe24"
   ];
 
   function alreadyIncluded(name) {
