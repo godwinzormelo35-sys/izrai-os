@@ -1,5 +1,16 @@
 /* Core7.OS ZorMeLo Search U_10(M) 10-Point Canonical Synthesis Engine (Live Wikipedia/DDG + POT-02/05/06 + K=10 Fallback) */
 (function () {
+  const _c7Rho = (window.c7EngineConst && Number(window.c7EngineConst.rhoRefGPerL)) || 1000.0;
+  const _c7K = (window.c7EngineConst && typeof window.c7EngineConst.massFromSg === "function")
+    ? Math.max(0.5, Math.min(2.0, Number(window.c7EngineConst.massFromSg(1.0) / _c7Rho) || 1.0))
+    : 1.0;
+  const K_CONSTANT = Math.round(10 * _c7K);
+  window.zmlSearch = Object.assign(window.zmlSearch || {}, {
+    k: _c7K,
+    kConstant: K_CONSTANT,
+    getCentral: function () { return window.c7Central || null; }
+  });
+
  window.zmlRunU10CanonicalSearch = async function (customQuery) {
  var inp = Array.from(document.querySelectorAll("input, textarea")).find(function (el) {
  var ph = (el.placeholder || "").toLowerCase();
