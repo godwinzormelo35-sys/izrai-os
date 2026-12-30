@@ -24,20 +24,32 @@
     e: Math.E
   };
 
-  function evaluate(expr) {
+  function solve(expr, vars) {
     var raw = String(expr || "").trim();
     if (!raw || !ALLOWED.test(raw)) {
       throw new Error("Unsupported expression characters");
     }
+    var scope = Object.assign({}, FUNCS);
+    var bindings = (vars && typeof vars === "object") ? vars : {};
+    Object.keys(bindings).forEach(function (name) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+        throw new Error("Invalid variable name: " + name);
+      }
+      var num = Number(bindings[name]);
+      if (!isFinite(num)) {
+        throw new Error("Non-numeric value for: " + name);
+      }
+      scope[name] = num;
+    });
     var normalized = raw.replace(/\^/g, "**");
     var tokens = normalized.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
     for (var i = 0; i < tokens.length; i++) {
-      if (!Object.prototype.hasOwnProperty.call(FUNCS, tokens[i])) {
-        throw new Error("Unknown symbol: " + tokens[i]);
+      if (!Object.prototype.hasOwnProperty.call(scope, tokens[i])) {
+        throw new Error("Unbound symbol: " + tokens[i]);
       }
     }
-    var keys = Object.keys(FUNCS);
-    var vals = keys.map(function (k) { return FUNCS[k]; });
+    var keys = Object.keys(scope);
+    var vals = keys.map(function (k) { return scope[k]; });
     var fn = Function.apply(null, keys.concat(["return (" + normalized + ");"]));
     var out = fn.apply(null, vals);
     if (typeof out !== "number" || !isFinite(out)) {
@@ -46,17 +58,8 @@
     return out;
   }
 
-  function massFromSg(sg) {
-    var ec = window.c7EngineConst;
-    var rho = (ec && Number(ec.rhoRefGPerL)) || 1000.0;
-    if (ec && typeof ec.massFromSg === "function") {
-      return Number(ec.massFromSg(sg));
-    }
-    return Number(sg) * rho;
-  }
-
   window.c7SciCalc = Object.freeze({
-    evaluate: evaluate,
-    massFromSg: massFromSg
+    evaluate: function (expr) { return solve(expr, null); },
+    solve: solve
   });
 })();
