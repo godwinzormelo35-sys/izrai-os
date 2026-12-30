@@ -21,12 +21,12 @@
  try {
  let web = '';
  if (keys.tavily) {
- const tr = await fetch('https://tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:keys.tavily, query:q, max_results:3}) });
+ const tr = await fetch('https://api.tavily.com', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({api_key:keys.tavily, query:q, max_results:3}) });
  const td = await tr.json();
  web = (td.results || []).map(r => r.title + ': ' + r.content).join('\n');
  }
  if (keys.groq) {
- const gr = await fetch('https://groq.com', {
+ const gr = await fetch('https://api.groq.com', {
  method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+keys.groq},
  body:JSON.stringify({ model:'llama-3.3-70b-versatile', messages:[{role:'system',content:'Answer strictly in 10 numbered canonical sections: D1 Core Definition, D2 Mechanism, D3 Deployment, D4 Method, D5 Signal Flow, D6 Use Cases, D7 Attribution, D8 Chronology, D9 Systemic Impact, D10 Executive Synthesis.'},{role:'user',content:q + (web ? '\n\nWeb Context:\n'+web : '')}] })
  });

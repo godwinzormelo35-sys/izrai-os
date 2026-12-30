@@ -41,7 +41,7 @@
  try {
  // 1. Live Wikipedia REST Summary API (CORS-open, 0 API key required)
  var wikiTitle = encodeURIComponent(q.replace(/\s+/g, "_"));
- var r1 = await fetch("https://wikipedia.org" + encodeURIComponent(wikiTitle));
+ var r1 = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(wikiTitle));
  if (r1.ok) {
  var j1 = await r1.json();
  if (j1 && j1.extract) {
@@ -51,12 +51,12 @@
  }
  // 2. If exact title didn't match, query Wikipedia OpenSearch API
  if (!summary) {
- var r2 = await fetch("https://wikipedia.org" + encodeURIComponent(q) + "&srlimit=3&format=json&origin=*");
+ var r2 = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=3&format=json&origin=*");
  if (r2.ok) {
  var j2 = await r2.json();
  if (j2 && j2[1] && j2[1][0]) {
  var bestTitle = encodeURIComponent(j2[1][0].replace(/\s+/g, "_"));
- var r3 = await fetch("https://wikipedia.org" + encodeURIComponent(bestTitle));
+ var r3 = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(bestTitle));
  if (r3.ok) {
  var j3 = await r3.json();
  summary = (j3 && j3.extract) || "";
@@ -86,7 +86,7 @@
 
   var _plain = "";
   try {
-    var _resp = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(q));
+    var _resp = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q));
     var _json = await _resp.json();
     var _item = _json && _json.query && _json.query.search && _json.query.search[0];
     if (_item && _item.snippet) {
