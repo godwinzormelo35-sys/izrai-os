@@ -67,17 +67,18 @@
         var translated = (z && typeof z.translate === "function")
           ? z.translate(q, "en", lang)
           : q;
+        var utc = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
         var allPoints = [
-          { n: 1, key: "query", value: q || "(empty)" },
-          { n: 2, key: "engineK", value: "k=" + k.toFixed(2) + ", K=" + K },
-          { n: 3, key: "gate", value: "Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT },
-          { n: 4, key: "domains", value: domains.length + " ZAi domain(s)" },
-          { n: 5, key: "language", value: lang + " -> " + (translated || q || "(none)") },
-          { n: 6, key: "canonicalU10", value: typeof window.zmlRunU10CanonicalSearch === "function" ? "ready" : "missing" },
-          { n: 7, key: "u10Execute", value: typeof window.u10Execute === "function" ? "ready" : "missing" },
-          { n: 8, key: "cache", value: window.c7GlobalCache ? "ready" : "missing" },
-          { n: 9, key: "passBound", value: "pass=1 (no recursion)" },
-          { n: 10, key: "isoUtc", value: new Date().toISOString().replace(/\.\d{3}Z$/, "Z") }
+          { n: 1, slot: "D1", key: "Core Definition", value: q || "(empty)" },
+          { n: 2, slot: "D2", key: "Mechanism", value: "k=" + k.toFixed(2) + ", K=" + K },
+          { n: 3, slot: "D3", key: "Deployment", value: domains.length + " ZAi domain(s)" },
+          { n: 4, slot: "D4", key: "Operational Method", value: "Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT },
+          { n: 5, slot: "D5", key: "Signal Flow", value: lang + " -> " + (translated || q || "(none)") },
+          { n: 6, slot: "D6", key: "Use Cases", value: typeof window.zmlRunU10CanonicalSearch === "function" ? "canonicalU10 ready" : "canonicalU10 missing" },
+          { n: 7, slot: "D7", key: "Attribution", value: typeof window.u10Execute === "function" ? "u10Execute ready" : "u10Execute missing" },
+          { n: 8, slot: "D8", key: "Chronology", value: utc },
+          { n: 9, slot: "D9", key: "Systemic Impact", value: "pass=1 (no recursion), cache=" + (window.c7GlobalCache ? "ready" : "missing") },
+          { n: 10, slot: "D10", key: "Executive Synthesis", value: (q || "(empty)") + " [" + K + "/10]" }
         ].slice(0, K);
         return Object.freeze({
           query: q,
@@ -104,6 +105,8 @@
     }
     if (!missing.length) {
       refreshRegistry();
+  if (window.zai) window.zai.synthesize10 = window.c7Central.synthesize10;
+  if (window.zmlSearch) window.zmlSearch.synthesize10 = window.c7Central.synthesize10;
       return;
     }
     var pending = missing.length;
