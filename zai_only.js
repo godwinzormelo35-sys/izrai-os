@@ -4,11 +4,14 @@
     ? Math.max(0.5, Math.min(2.0, Number(window.c7EngineConst.massFromSg(1.0) / _c7Rho) || 1.0))
     : 1.0;
   const K_CONSTANT = Math.round(10 * _c7K);
-  window.zai = Object.assign(window.zai || {}, {
-    k: _c7K,
-    kConstant: K_CONSTANT,
-    get domains() { return ZAI_DOMAINS; },
-    getCentral: function () { return window.c7Central || null; }
+  window.zai = window.zai || {};
+  window.zai.k = _c7K;
+  window.zai.kConstant = K_CONSTANT;
+  window.zai.getCentral = function () { return window.c7Central || null; };
+  Object.defineProperty(window.zai, "domains", {
+    configurable: true,
+    enumerable: true,
+    get: function () { return ZAI_DOMAINS; }
   });
 
  const ZAI_DOMAINS = [
