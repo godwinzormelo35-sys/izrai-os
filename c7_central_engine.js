@@ -87,12 +87,12 @@
           { n: 3, slot: "D3", key: "Deployment", value: domains.length + " ZAi domain(s)" },
           { n: 4, slot: "D4", key: "Operational Method", value: "Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT },
           { n: 5, slot: "D5", key: "Signal Flow", value: lang + " -> " + (translated || q || "(none)") },
-          { n: 6, slot: "D6", key: "Use Cases", value: mathOut || (typeof window.zmlRunU10CanonicalSearch === "function" ? "canonicalU10 ready" : "canonicalU10 missing") },
+          { n: 6, slot: "D6", key: "Use Cases", value: mathOut || (window.zmlSearch ? "zmlSearch ready" : "zmlSearch missing") },
           { n: 7, slot: "D7", key: "Attribution", value: typeof window.u10Execute === "function" ? "u10Execute ready" : "u10Execute missing" },
           { n: 8, slot: "D8", key: "Chronology", value: utc },
           { n: 9, slot: "D9", key: "Systemic Impact", value: "pass=1 (no recursion), cache=" + (window.c7GlobalCache ? "ready" : "missing") },
           { n: 10, slot: "D10", key: "Executive Synthesis", value: (q || "(empty)") + " [" + K + "/10]" }
-        ].slice(0, K);
+        ].slice(0, K).map(function (pt) { return Object.freeze(pt); });
         return Object.freeze({
           query: q,
           pass: 1,
@@ -108,7 +108,7 @@
       search: Object.assign(window.zmlSearch || {}, { runCanonical: window.zmlRunU10CanonicalSearch || null, execute: window.u10Execute || null }),
       modules: ORDERED.slice()
     };
-    if (window.zai) window.zai.synthesize10 = window.c7Central.synthesize10;
+    if (window.zai && !Object.isFrozen(window.zai)) window.zai.synthesize10 = window.c7Central.synthesize10;
     if (window.zmlSearch) window.zmlSearch.synthesize10 = window.c7Central.synthesize10;
   }
 
