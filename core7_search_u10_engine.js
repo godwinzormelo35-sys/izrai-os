@@ -94,7 +94,6 @@
     }
   } catch (_) {}
   outBox.textContent = _plain || ("No direct answer found offline for: " + q);
- }).join("");
  };
 
  // Hook "Run U_10" button and Enter key on the search input
