@@ -1,4 +1,4 @@
-const CACHE = "zml-stereo-launch-v1";
+const CACHE = "zml-stereo-launch-v2";
 const ASSETS = [
   "./index.html",
   "./screens/studio.html",
