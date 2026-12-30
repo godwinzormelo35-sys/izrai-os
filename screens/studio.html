@@ -495,7 +495,11 @@
  if (!AC) return null;
  var ctx = window._zmlEnsembleCtx || new AC();
  window._zmlEnsembleCtx = ctx;
- if (ctx.state === "suspended") ctx.resume();
+ if (ctx.state !== "running") { try { ctx.resume(); } catch (_) {} }
+ if (!window._c7Unlocked) {
+ window._c7Unlocked = true;
+ try { var ub = ctx.createBuffer(1, 1, 22050); var us = ctx.createBufferSource(); us.buffer = ub; us.connect(ctx.destination); us.start(0); } catch (_) {}
+ }
  if (bus && bus.ctx === ctx) return bus;
 
  var hp = ctx.createBiquadFilter();
@@ -752,6 +756,36 @@
  }
  grid.appendChild(frag);
 
+ // c7AuditionWire:start
+ function playSingleTube(idx) {
+ var b = getBus();
+ if (!b) return;
+ var st = buildTube200(idx);
+ var now = b.ctx.currentTime;
+ var dur = 0.28 + 0.30 * st.rAvg;
+ var v = VOICES[voiceKey] || VOICES["TRUMPET"];
+ if (b.cal) { b.cal.frequency.setValueAtTime(calHz, now); b.cal.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now); }
+ if (b.lp) b.lp.frequency.setValueAtTime(1400 + st.ppAvg * 9200, now);
+ if (b.delay) b.delay.delayTime.setValueAtTime(Math.min(0.04, st.L_m / C_AIR), now);
+ if (b.panner) b.panner.pan.setValueAtTime(st.pan * stereoWidth, now);
+ v.mult.forEach(function (mult) {
+ var osc = b.ctx.createOscillator();
+ var g = b.ctx.createGain();
+ osc.type = v.type;
+ osc.frequency.setValueAtTime(st.f * mult, now);
+ g.gain.setValueAtTime(0.22 / v.mult.length, now);
+ g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+ osc.connect(g);
+ g.connect(b.input);
+ osc.start(now);
+ osc.stop(now + dur);
+ });
+ }
+ grid.addEventListener("click", function (ev) {
+ var t = ev.target;
+ if (t && t.tagName === "BUTTON" && t.dataset.idx !== undefined) playSingleTube(Number(t.dataset.idx));
+ });
+ // c7AuditionWire:end
  grid.addEventListener("click", function (ev) {
  var target = ev.target;
  if (!target || target.tagName !== "BUTTON" || target.dataset.idx === undefined) return;
@@ -1121,6 +1155,8 @@
  b.addEventListener("click", function () {
  applyScenery(stop[1]);
  stop[2]();
+ getBus();
+ if (!running) { running = true; runBtn.textContent = "Stop Universal Stereo"; stepLoop(); }
  });
  tourRow.appendChild(b);
  });
