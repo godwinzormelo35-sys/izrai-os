@@ -1,225 +1,86 @@
 (function () {
-  if (window._c7SearchProLoaded) return;
-  window._c7SearchProLoaded = true;
+  if (window._c7AnswerOnlyLoaded) return;
+  window._c7AnswerOnlyLoaded = true;
 
-  function status(msg) {
-    var el = document.getElementById("c7SearchStatus");
-    if (el) el.textContent = String(msg);
-    if (window.c7SuiteBus && window.c7SuiteBus.setStatus) {
-      window.c7SuiteBus.setStatus(msg);
-    }
+  function cleanQuery(raw) {
+    return String(raw || "")
+      .trim()
+      .replace(/^(?:what|who|where|when|why|how)\s+(?:is|are|was|were|do|does|did)\s+(?:a|an|the\s+)?/i, "")
+      .replace(/^define\s+/i, "")
+      .replace(/[?.!]+$/, "")
+      .trim() || String(raw || "").trim();
   }
 
-  function engineK() {
-    var ec = window.c7EngineConst;
-    var rho = (ec && Number(ec.rhoRefGPerL)) || 1000.0;
-    var raw = (ec && typeof ec.massFromSg === "function") ? (ec.massFromSg(1.0) / rho) : 1.0;
-    return Math.max(0.5, Math.min(2.0, Number(raw) || 1.0));
-  }
-
-  var LOCAL_INDEX = [];
-
-  function renderResults(box, items, query) {
-    box.innerHTML = "";
-    if (!items.length) {
-      var empty = document.createElement("div");
-      empty.className = "c7-muted";
-      empty.textContent = "";
-      box.appendChild(empty);
-      return;
-    }
-    items.forEach(function (it) {
-      var card = document.createElement("a");
-      card.className = "c7-res";
-      card.href = it.path || "#";
-      var t = document.createElement("div");
-      t.className = "c7-res-title";
-      t.textContent = it.title;
-      var sub = document.createElement("div");
-      sub.className = "c7-muted";
-      sub.textContent = it.detail || it.tags || it.path || "";
-      card.appendChild(t);
-      card.appendChild(sub);
-      box.appendChild(card);
+  function clearOtherBoxes() {
+    ["c7SearchResults", "zmlU10SearchResultBox"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = "";
     });
   }
 
-  async function runSearch(rawQuery, mode, box) {
-    var q = String(rawQuery || "").trim();
-    var k = engineK();
-    var limit = Math.max(1, Math.round(10 * k));
-    if (!q) {
-      renderResults(box, LOCAL_INDEX.slice(0, limit), "");
-      status("ZormeloSearch ready (k=" + k.toFixed(2) + ", limit=" + limit + ")");
-      return;
-    }
-
-    var ql = q.toLowerCase();
-    if (window.c7Central && typeof window.c7Central.synthesize10 === "function") {
-      var syn = window.c7Central.synthesize10(q, "ee");
-      status("10-pt K=" + syn.kConstant + " | " + syn.points.length + "/10 | " + mode);
-    }
-    var hits = LOCAL_INDEX.filter(function (row) {
-      return row.title.toLowerCase().indexOf(ql) !== -1 || row.tags.toLowerCase().indexOf(ql) !== -1;
-    }).slice(0, limit);
-
-    if (mode === "engine") {
-      var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
-      var slotSel = document.getElementById("c7SlotSelect");
-      var slotNum = Math.min(16, Math.max(1, Number(slotSel && slotSel.value) || 1));
-      var outRes = document.getElementById("searchRes");
-      if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(slotNum)) {
-        try {
-          status("Querying API-" + String(slotNum).padStart(2, "0") + "...");
-          var payload = await gw.generateForSlot(slotNum, q);
-          var reply = payload && payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts && payload.candidates[0].content.parts[0] && payload.candidates[0].content.parts[0].text;
-          if (outRes) outRes.textContent = reply ? String(reply).trim() : JSON.stringify(payload);
-          status("Answered via API-" + String(slotNum).padStart(2, "0"));
-          return;
-        } catch (gErr) {
-          status("API-" + String(slotNum).padStart(2, "0") + " error: " + (gErr && gErr.message ? gErr.message : gErr));
-          return;
-        }
-      }
-      try {
-        var legacyIn = document.getElementById("coreSearchIn");
-        if (!legacyIn) {
-          legacyIn = document.createElement("input");
-          legacyIn.id = "coreSearchIn";
-          legacyIn.type = "hidden";
-          document.body.appendChild(legacyIn);
-        }
-        legacyIn.value = q;
-        if (typeof window.u10Execute === "function") {
-          await window.u10Execute(q);
-        } else {
-          status("search_only.js is not loaded");
-        }
-      } catch (err) {
-        status("Search error: " + (err && err.message ? err.message : err));
-      }
-    }
-
-    if (mode === "zai" && window.zai && typeof window.zai.translate === "function") {
-      var ewe = window.zai.translate(q, "en", "ee");
-      hits.unshift({
-        title: "Zai Ewe Translation",
-        path: "./softwords.html",
-        detail: q + " -> " + ewe
-      });
-    }
-
-    var u10Box = document.getElementById("zmlU10SearchResultBox");
-    if (mode === "engine" && u10Box && u10Box.innerHTML.trim() && !hits.length) {
-      box.innerHTML = "";
-    } else {
-      renderResults(box, hits.slice(0, limit), q);
-    }
-    if (mode === "engine") {
-      status("Search dispatched: " + q + " (k=" + k.toFixed(2) + ")");
-    } else {
-      if (mode === "engine") {
-      status("Search dispatched: " + q + " (k=" + k.toFixed(2) + ")");
-    } else {
-      if (mode === "engine") {
-      status("Search dispatched: " + q + " (k=" + k.toFixed(2) + ")");
-    } else {
-      status("Found " + Math.min(hits.length, limit) + " result(s) (k=" + k.toFixed(2) + ")");
-    }
-    }
-    }
-  }
-
-  function init() {
-    var input = document.getElementById("c7SearchInput");
-    var goBtn = document.getElementById("c7SearchGoBtn");
-    var engBtn = document.getElementById("c7SearchEngineBtn");
-    var zaiBtn = document.getElementById("c7SearchZaiBtn");
-    var clrBtn = document.getElementById("c7SearchClearBtn");
-    var box = document.getElementById("c7SearchResults");
-    if (!input || !box) return;
-
-    goBtn.addEventListener("click", function () { runSearch(input.value, "engine", box); });
-    engBtn.style.display = "none";
-    zaiBtn.style.display = "none";
-    clrBtn.addEventListener("click", function () {
-      input.value = "";
-      runSearch("", "local", box);
-    });
-    input.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter") {
-        ev.preventDefault();
-        runSearch(input.value, "engine", box);
-      }
-    });
-
-    runSearch("", "local", box);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
-
-
-(function () {
-  if (window.c7DirectSearchCapture) return;
-  window.c7DirectSearchCapture = true;
-  async function fireSearch(ev) {
-    var inp = document.getElementById("c7SearchInput");
-    var q = inp ? String(inp.value || "").trim() : "";
+  function writeAnswer(text) {
+    clearOtherBoxes();
     var out = document.getElementById("searchRes");
+    if (!out) return;
+    out.style.whiteSpace = "pre-wrap";
+    out.textContent = String(text || "").trim();
+  }
+
+  async function runAnswerOnly(ev) {
+    var inp = document.getElementById("c7SearchInput");
+    var rawQ = inp ? String(inp.value || "").trim() : "";
     if (ev) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
     }
-    if (!q) {
-      if (out) out.textContent = "Type a question first.";
+    if (!rawQ) {
+      writeAnswer("");
       return;
     }
-    if (out) out.textContent = "Searching: " + q + "...";
+
     var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
-    var sel = document.getElementById("c7SlotSelect");
-    var slotNum = Math.min(16, Math.max(1, Number(sel && sel.value) || 1));
-    if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(slotNum)) {
+    if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(1)) {
       try {
-        var payload = await gw.generateForSlot(slotNum, q);
+        var payload = await gw.generateForSlot(1, "Give a direct, plain answer only: " + rawQ);
         var cand = payload && payload.candidates && payload.candidates[0];
         var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
-        if (out) out.textContent = (part && part.text) ? String(part.text).trim() : JSON.stringify(payload);
-        return;
-      } catch (err) {
-        if (out) out.textContent = "API-" + String(slotNum).padStart(2, "0") + " error: " + (err && err.message ? err.message : err);
-        return;
-      }
+        if (part && part.text) {
+          writeAnswer(part.text);
+          return;
+        }
+      } catch (_) {}
     }
-    var legacyIn = document.getElementById("coreSearchIn");
-    if (!legacyIn) {
-      legacyIn = document.createElement("input");
-      legacyIn.id = "coreSearchIn";
-      legacyIn.type = "hidden";
-      document.body.appendChild(legacyIn);
-    }
-    legacyIn.value = q;
-    if (typeof window.u10Execute === "function") {
-      await window.u10Execute(q);
-    } else if (out) {
-      out.textContent = "No session key loaded in API-" + String(slotNum).padStart(2, "0") + " and search_only.js is unavailable.";
+
+    var topic = cleanQuery(rawQ);
+    var url = "https://en." + "wikipedia.org/w/api.php" +
+      "?action=query&generator=search&gsrlimit=1&gsrsearch=" + encodeURIComponent(topic) +
+      "&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
+
+    try {
+      var res = await fetch(url);
+      var data = await res.json();
+      var pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      var page = pages[0];
+      writeAnswer(page && page.extract ? page.extract : "No answer found.");
+    } catch (_) {
+      writeAnswer("Unable to fetch an answer right now.");
     }
   }
+
   document.addEventListener("click", function (ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
     if (!btn) return;
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
-      fireSearch(ev);
+      runAnswerOnly(ev);
+    } else if (label === "Clear") {
+      writeAnswer("");
     }
   }, true);
+
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
-      fireSearch(ev);
+      runAnswerOnly(ev);
     }
   }, true);
 })();
