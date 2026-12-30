@@ -722,6 +722,47 @@
  status.textContent = "Transposed ring to " + keySel.options[keySel.selectedIndex].textContent;
  });
  topRow.appendChild(keySel);
+
+      // c7StereoRattle:start
+      window._c7RattleOn = true;
+      var rattleBtn = document.createElement("button");
+      rattleBtn.type = "button";
+      rattleBtn.id = "c7RattleToggleBtn";
+      rattleBtn.textContent = "Rattle (L45% / R45%): ON";
+      rattleBtn.style.cssText = "grid-column:1 / -1;min-height:44px;font-variant-numeric:tabular-nums;";
+      rattleBtn.addEventListener("click", function () {
+        window._c7RattleOn = !window._c7RattleOn;
+        rattleBtn.textContent = "Rattle (L45% / R45%): " + (window._c7RattleOn ? "ON" : "OFF");
+      });
+      topRow.appendChild(rattleBtn);
+      function playRattleHit(b, idx, now) {
+        var slot = idx % 20;
+        if (!window._c7RattleOn || (slot !== 2 && slot !== 7 && slot !== 12 && slot !== 17)) return;
+        if (!window._c7NoiseBuf) {
+          var len = Math.floor(b.ctx.sampleRate * 0.045);
+          var buf = b.ctx.createBuffer(1, len, b.ctx.sampleRate);
+          var ch = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          window._c7NoiseBuf = buf;
+        }
+        var src = b.ctx.createBufferSource();
+        src.buffer = window._c7NoiseBuf;
+        var bp = b.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(4800, now);
+        bp.Q.setValueAtTime(2.2, now);
+        var rg = b.ctx.createGain();
+        rg.gain.setValueAtTime(0.14, now);
+        rg.gain.exponentialRampToValueAtTime(0.001, now + 0.044);
+        var rp = b.ctx.createStereoPanner ? b.ctx.createStereoPanner() : null;
+        if (rp) rp.pan.setValueAtTime((slot === 2 || slot === 12) ? -0.45 : 0.45, now);
+        src.connect(bp);
+        bp.connect(rg);
+        if (rp) { rg.connect(rp); rp.connect(b.ctx.destination); if (mixDest) rp.connect(mixDest); }
+        else { rg.connect(b.ctx.destination); if (mixDest) rg.connect(mixDest); }
+        src.start(now);
+      }
+      // c7StereoRattle:end
  panel.appendChild(topRow);
 
  var preview = document.createElement("video");
@@ -1239,6 +1280,7 @@
  var b = getBus();
  if (b) {
  var st = buildTube200(tubeIdx);
+          if (typeof playRattleHit === "function") playRattleHit(b, tubeIdx, b.ctx.currentTime);
  var roleVoice = window._c7BandMode ? (tubeIdx < 300 ? "GONG" : (tubeIdx < 700 ? "BRASS BAND" : "TRUMPET")) : voiceKey;
  var rolePan = window._c7BandMode ? (tubeIdx < 300 ? -0.35 : (tubeIdx < 700 ? 0.0 : 0.40)) : st.pan;
  var panNow = rolePan * stereoWidth;
