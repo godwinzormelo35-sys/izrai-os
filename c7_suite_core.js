@@ -284,8 +284,10 @@
     status.style.cssText = "font-size:11px;color:#93c5fd;min-height:18px;line-height:1.3;word-break:break-word;";
 
     wrap.appendChild(nav);
-    wrap.appendChild(tools);
-    wrap.appendChild(status);
+    if (!isRootPage()) {
+      wrap.appendChild(tools);
+      wrap.appendChild(status);
+    }
     document.body.insertBefore(wrap, document.body.firstChild);
   }
 
