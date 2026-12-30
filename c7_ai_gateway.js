@@ -7,7 +7,8 @@
 
   function getEndpoint() {
     try {
-      var custom = (localStorage.getItem(URL_SLOT) || sessionStorage.getItem(URL_SLOT) || "").trim();
+      var pot12 = (typeof readVaultSlot === "function") ? readVaultSlot(12) : "";
+    var custom = (localStorage.getItem(URL_SLOT) || sessionStorage.getItem(URL_SLOT) || (/^https?:\/\//i.test(pot12) ? pot12 : "")).trim();
       if (custom) return custom;
     } catch (_) {}
     return "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";

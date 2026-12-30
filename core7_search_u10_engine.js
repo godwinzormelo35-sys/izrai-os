@@ -41,7 +41,7 @@
  try {
  // 1. Live Wikipedia REST Summary API (CORS-open, 0 API key required)
  var wikiTitle = encodeURIComponent(q.replace(/\s+/g, "_"));
- var r1 = await fetch("https://wikipedia.org" + wikiTitle);
+ var r1 = await fetch("https://wikipedia.org" + encodeURIComponent(wikiTitle));
  if (r1.ok) {
  var j1 = await r1.json();
  if (j1 && j1.extract) {
@@ -56,7 +56,7 @@
  var j2 = await r2.json();
  if (j2 && j2[1] && j2[1][0]) {
  var bestTitle = encodeURIComponent(j2[1][0].replace(/\s+/g, "_"));
- var r3 = await fetch("https://wikipedia.org" + bestTitle);
+ var r3 = await fetch("https://wikipedia.org" + encodeURIComponent(bestTitle));
  if (r3.ok) {
  var j3 = await r3.json();
  summary = (j3 && j3.extract) || "";
