@@ -1356,5 +1356,53 @@
     }
   })();
 </script>
+<script id="c7SelfHealEngineJs">
+  (function () {
+    var STORE_KEY = "c7_ring_1000_mask_v1";
+    function repairMask() {
+      try {
+        var raw = localStorage.getItem(STORE_KEY);
+        if (raw !== null && (raw.length !== 1000 || /[^01]/.test(raw))) {
+          localStorage.setItem(STORE_KEY, "1".repeat(1000));
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+    function healAudio() {
+      var ctx = window._zmlEnsembleCtx;
+      if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+        ctx.resume().catch(function () {});
+      }
+    }
+    function healSw() {
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        navigator.serviceWorker.getRegistration("../sw.js").then(function (reg) {
+          if (!reg) {
+            return navigator.serviceWorker.register("../sw.js", { updateViaCache: "none" });
+          }
+          if (reg.update) reg.update();
+        }).catch(function () {});
+      }
+    }
+    function runSelfHeal() {
+      repairMask();
+      healAudio();
+      healSw();
+    }
+    window.autSelfHealEngine = {
+      run: runSelfHeal,
+      repairMask: repairMask,
+      healAudio: healAudio,
+      healSw: healSw
+    };
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") runSelfHeal();
+    });
+    window.addEventListener("online", healSw);
+    document.addEventListener("pointerdown", healAudio, { passive: true });
+    runSelfHeal();
+  })();
+</script>
 </body>
 </html>
