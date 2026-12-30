@@ -672,19 +672,7 @@
         keySemi = Number(keySel.value) || 0;
         status.textContent = "Transposed ring to " + keySel.options[keySel.selectedIndex].textContent;
       });
-      var copyCodeBtn = document.createElement("button");
-      copyCodeBtn.type = "button";
-      copyCodeBtn.id = "c7CopyPresetBtn";
-      copyCodeBtn.textContent = "Copy Beat Code";
-      copyCodeBtn.style.minHeight = "44px";
-      var loadCodeBtn = document.createElement("button");
-      loadCodeBtn.type = "button";
-      loadCodeBtn.id = "c7LoadPresetBtn";
-      loadCodeBtn.textContent = "Load Beat Code";
-      loadCodeBtn.style.minHeight = "44px";
       topRow.appendChild(keySel);
-      topRow.appendChild(copyCodeBtn);
-      topRow.appendChild(loadCodeBtn);
       panel.appendChild(topRow);
 
       var preview = document.createElement("video");
@@ -1145,48 +1133,7 @@
 
       // c7Scenery1000:end
 
-      copyCodeBtn.addEventListener("click", function () {
-        var hex = "";
-        for (var i = 0; i < TOTAL_TUBES; i += 4) {
-          var nib = (active[i] << 3) | (active[i + 1] << 2) | (active[i + 2] << 1) | active[i + 3];
-          hex += nib.toString(16);
-        }
-        var code = "ZML1:" + keySemi + ":" + stepMs + ":" + calHz + ":" + voiceKey + ":" + hex;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).catch(function () {});
-        }
-        window.prompt("Copy Beat Code for WhatsApp:", code);
-      });
-      loadCodeBtn.addEventListener("click", function () {
-        var raw = window.prompt("Paste ZML1 Beat Code:", "");
-        if (!raw) return;
-        var parts = raw.trim().split(":");
-        if (parts.length !== 6 || parts[0] !== "ZML1" || parts[5].length !== 250) {
-          status.textContent = "Invalid ZML1 Beat Code";
-          return;
-        }
-        keySemi = Number(parts[1]) || 0;
-        keySel.value = String(keySemi);
-        stepMs = Math.max(25, Number(parts[2]) || 65);
-        calHz = Number(parts[3]) || 479.5;
-        voiceKey = VOICES[parts[4]] ? parts[4] : voiceKey;
-        voiceSel.value = voiceKey;
-        var btns = grid.querySelectorAll("button");
-        for (var c = 0; c < 250; c++) {
-          var val = parseInt(parts[5][c], 16) || 0;
-          for (var b = 0; b < 4; b++) {
-            var idx = c * 4 + b;
-            var on = (val >> (3 - b)) & 1;
-            active[idx] = on;
-            if (btns[idx]) stylePad(btns[idx], on === 1);
-          }
-        }
-        saveMask();
-        status.textContent = "Loaded ZML1 Beat Code (" + voiceKey + ")";
-      });
       panel.appendChild(gridFold);
-      ).catch(function () {});
-      }
       document.body.appendChild(panel);
 
       function stepLoop() {
