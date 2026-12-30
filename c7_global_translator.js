@@ -109,20 +109,25 @@
     if (tIdx === -1) tIdx = 1;
     if (f === ORDER[tIdx] || !src.trim()) return src;
 
-    var dict = LOOKUP[f];
-    var keys = Object.keys(dict).sort(function (a, b) { return b.length - a.length; });
+    if (!translateText._c) translateText._c = {};
+    var comp = translateText._c[f];
+    if (!comp) {
+      var dict = LOOKUP[f];
+      var keys = Object.keys(dict).sort(function (a, b) { return b.length - a.length; });
+      comp = keys.map(function (ck) {
+        return { rx: new RegExp("(^|[^\\p{L}\\p{N}])(" + escReg(ck) + ")(?=$|[^\\p{L}\\p{N}])", "giu"), row: dict[ck] };
+      });
+      translateText._c[f] = comp;
+    }
     var out = src;
     var kScale = engineFactor();
-    var maxRules = Math.max(1, Math.min(keys.length, Math.round(keys.length * kScale)));
+    var maxRules = Math.max(1, Math.min(comp.length, Math.round(comp.length * kScale)));
     var maxChars = Math.max(256, Math.round(4096 * kScale));
     if (out.length > maxChars) out = out.slice(0, maxChars);
     for (var i = 0; i < maxRules; i++) {
-      var k = keys[i];
-      var target = dict[k][tIdx];
-      var rx = new RegExp("(^|[^\\p{L}\\p{N}])(" + escReg(k) + ")(?=$|[^\\p{L}\\p{N}])", "giu");
-      out = out.replace(rx, function (_, lead) {
-        return lead + target;
-      });
+      var e = comp[i];
+      e.rx.lastIndex = 0;
+      out = out.replace(e.rx, function (_, lead) { return lead + e.row[tIdx]; });
     }
     return out;
   }
