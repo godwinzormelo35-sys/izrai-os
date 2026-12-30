@@ -2,7 +2,6 @@
   if (window._c7BgPalette200Loaded) return;
   window._c7BgPalette200Loaded = true;
 
-  var STORE_KEY = "c7_bg_idx_200";
   var COUNT = 200;
 
   function engineK() {
@@ -25,9 +24,8 @@
   }
 
   function build200() {
-    var list = [{ id: 1, hex: "#ffffff", darkText: true }];
     var k = engineK();
-    list[0].tempC = Number((20.0 * k).toFixed(1));
+    var list = [Object.freeze({ id: 1, hex: "#ffffff", darkText: true, tempC: Number((20.0 * k).toFixed(1)) })];
     for (var i = 1; i < COUNT; i++) {
       var tNorm = Math.min(1, (i / (COUNT - 1)) * k);
       var tempC = Number((tNorm * 100.0).toFixed(1));
@@ -35,9 +33,9 @@
       var isLight = i <= 140;
       var sat = isLight ? Math.round(28 + tNorm * 38) : Math.round(42 + tNorm * 34);
       var lig = isLight ? Math.round(96 - (i % 5) * 3) : Math.round(10 + (i % 4) * 3);
-      list.push({ id: i + 1, hex: hslToHex(hue, sat, lig), darkText: isLight, tempC: tempC });
+      list.push(Object.freeze({ id: i + 1, hex: hslToHex(hue, sat, lig), darkText: isLight, tempC: tempC }));
     }
-    return list;
+    return Object.freeze(list);
   }
 
   var PALETTE = build200();
@@ -62,73 +60,59 @@
     document.querySelectorAll(".c7-muted").forEach(function (el) {
       el.style.color = c.darkText ? "#475569" : "#94a3b8";
     });
-    var lbl = document.getElementById("c7Bg200Label");
-    if (lbl) lbl.textContent = "BG #" + c.id + "/200 " + c.hex;
-    try { localStorage.setItem(STORE_KEY, String(safe)); } catch (_) {}
+    return c;
   }
 
-  window.c7BgPalette200 = {
-    count: COUNT,
-    colors: PALETTE,
-    apply: applyColor
-  };
+  function applyFromTempC(tempC) {
+    var t = Math.max(0, Math.min(100, Number(tempC)));
+    if (!isFinite(t) || Math.abs(t - 20.0 * engineK()) < 0.05) {
+      return applyColor(0);
+    }
+    var idx = Math.max(1, Math.min(COUNT - 1, Math.round((t / 100.0) * (COUNT - 1))));
+    return applyColor(idx);
+  }
 
-  function mount() {
-    if (!document.body || document.getElementById("c7Bg200Bar")) return;
-    var bar = document.createElement("section");
-    bar.id = "c7Bg200Bar";
-    bar.className = "c7-card";
-    bar.style.cssText = "display:grid;grid-template-columns:64px 1fr 64px;gap:6px;align-items:center;";
+  function syncFromEngine() {
+    var ec = window.c7EngineConst;
+    if (ec && typeof ec.tempC === "number") {
+      return applyFromTempC(ec.tempC);
+    }
+    var k = engineK();
+    if (Math.abs(k - 1.0) < 0.001) {
+      return applyColor(0);
+    }
+    return applyFromTempC(Math.max(0, Math.min(100, k * 50.0)));
+  }
 
-    var prev = document.createElement("button");
-    prev.type = "button";
-    prev.className = "c7-btn";
-    prev.textContent = "Prev";
+  Object.defineProperty(window, "c7BgPalette200", {
+    configurable: false,
+    writable: false,
+    value: Object.freeze({
+      sealed: true,
+      count: COUNT,
+      colors: PALETTE,
+      sync: syncFromEngine,
+      setTempC: applyFromTempC
+    })
+  });
 
-    var sel = document.createElement("select");
-    sel.id = "c7Bg200Select";
-    sel.className = "c7-btn";
-    sel.setAttribute("aria-label", "Screen background color 1 to 200");
-    PALETTE.forEach(function (c, i) {
-      var o = document.createElement("option");
-      o.value = String(i);
-      o.textContent = "#" + c.id + " " + c.tempC + "C " + c.hex;
-      sel.appendChild(o);
-    });
+  window.addEventListener("c7:thermal", function (ev) {
+    if (ev && ev.detail && typeof ev.detail.tempC === "number") {
+      applyFromTempC(ev.detail.tempC);
+    } else {
+      syncFromEngine();
+    }
+  });
 
-    var next = document.createElement("button");
-    next.type = "button";
-    next.className = "c7-btn";
-    next.textContent = "Next";
-
-    var saved = 0;
-    try { saved = Math.max(0, Math.min(COUNT - 1, parseInt(localStorage.getItem(STORE_KEY) || "0", 10) || 0)); } catch (_) {}
-    sel.value = String(saved);
-
-    prev.addEventListener("click", function () {
-      var n = (parseInt(sel.value, 10) - 1 + COUNT) % COUNT;
-      sel.value = String(n);
-      applyColor(n);
-    });
-    next.addEventListener("click", function () {
-      var n = (parseInt(sel.value, 10) + 1) % COUNT;
-      sel.value = String(n);
-      applyColor(n);
-    });
-    sel.addEventListener("change", function () {
-      applyColor(parseInt(sel.value, 10) || 0);
-    });
-
-    bar.appendChild(prev);
-    bar.appendChild(sel);
-    bar.appendChild(next);
-    document.body.insertBefore(bar, document.body.firstChild);
-    applyColor(saved);
+  function boot() {
+    var oldBar = document.getElementById("c7Bg200Bar");
+    if (oldBar) oldBar.remove();
+    syncFromEngine();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
+    document.addEventListener("DOMContentLoaded", boot);
   } else {
-    mount();
+    boot();
   }
 })();
