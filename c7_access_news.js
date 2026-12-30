@@ -69,7 +69,7 @@
   function readAloud(textOrSelector) {
     var text = String(textOrSelector || "").trim();
     if (!text || text.charAt(0) === "#" || text.charAt(0) === ".") {
-      var sels = text ? [text] : ["#zmlU10SearchResultBox", "#c7SearchResults", "#c7LiveNewsList", "#c7LyricsInput", "main"];
+      var sels = text ? [text] : ["#searchRes", "#zmlU10SearchResultBox", "#c7SearchResults", "#c7LiveNewsList", "#c7LyricsInput", "main"];
       text = "";
       for (var si = 0; si < sels.length; si++) {
         var el = document.querySelector(sels[si]);
