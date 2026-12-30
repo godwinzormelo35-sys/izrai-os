@@ -22,6 +22,30 @@
     });
   }
 
+  function formatTenPoints(rawText) {
+    var cleaned = String(rawText || "").replace(/\r/g, "").trim();
+    if (!cleaned) return "";
+
+    var rawLines = cleaned
+      .split(/\n+/)
+      .map(function (ln) {
+        return ln.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, "").trim();
+      })
+      .filter(Boolean);
+
+    var items = rawLines.length >= 6
+      ? rawLines.slice(0, 10)
+      : (cleaned.replace(/\n+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean)
+          .slice(0, 10);
+
+    if (!items.length) return "";
+    return items.map(function (line, idx) {
+      return (idx + 1) + ". " + line;
+    }).join("\n\n");
+  }
+
   function writeAnswer(text) {
     clearOtherBoxes();
     var out = document.getElementById("searchRes");
@@ -85,7 +109,10 @@
           model: "llama-3.3-70b-versatile",
           temperature: 0.2,
           messages: [
-            { role: "system", content: "Return only the direct, plain answer." },
+            {
+              role: "system",
+              content: "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only."
+            },
             { role: "user", content: userMsg }
           ]
         })
@@ -104,7 +131,7 @@
     if (!gw || typeof gw.generateForSlot !== "function") return "";
     if (!readSlot(1)) return "";
     try {
-      var prompt = "Return only the direct, plain answer.\n" +
+      var prompt = "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only.\n" +
         (context ? ("Context:\n" + context + "\n\n") : "") +
         "Question: " + q;
       var payload = await gw.generateForSlot(1, prompt);
@@ -132,18 +159,18 @@
 
     var groqReply = await askGroq(rawQ, web.context || web.answer, readSlot(6));
     if (groqReply) {
-      writeAnswer(groqReply);
+      writeAnswer(formatTenPoints(groqReply));
       return;
     }
 
     var geminiReply = await askGemini(rawQ, web.context || web.answer);
     if (geminiReply) {
-      writeAnswer(geminiReply);
+      writeAnswer(formatTenPoints(geminiReply));
       return;
     }
 
-    if (web.answer) {
-      writeAnswer(web.answer);
+    if (web.answer || web.context) {
+      writeAnswer(formatTenPoints((web.answer ? web.answer + " " : "") + (web.context || "")));
       return;
     }
 
@@ -156,11 +183,23 @@
       var data = await res.json();
       var pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
       var page = pages[0];
-      writeAnswer(page && page.extract ? page.extract : "No answer found.");
+      writeAnswer(page && page.extract ? formatTenPoints(page.extract) : "No answer found.");
     } catch (_) {
       writeAnswer("Unable to fetch an answer right now.");
     }
   }
+
+  function tidySearchOnlyUi() {
+    var inp = document.getElementById("c7SearchInput");
+    if (inp) inp.placeholder = "Ask a question";
+    document.querySelectorAll("button").forEach(function (b) {
+      var t = String(b.textContent || "").trim();
+      if (t === "U10" || t === "Zai") b.style.display = "none";
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidySearchOnlyUi);
+  else tidySearchOnlyUi();
 
   document.addEventListener("click", function (ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
@@ -178,15 +217,4 @@
       runAnswerOnly(ev);
     }
   }, true);
-
-  function tidySearchOnlyUi() {
-    var inp = document.getElementById("c7SearchInput");
-    if (inp) inp.placeholder = "Ask a question";
-    document.querySelectorAll("button").forEach(function (b) {
-      var t = String(b.textContent || "").trim();
-      if (t === "U10" || t === "Zai") b.style.display = "none";
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidySearchOnlyUi);
-  else tidySearchOnlyUi();
 })();
