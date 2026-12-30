@@ -104,7 +104,11 @@
       if (mode === "engine") {
       status("Search dispatched: " + q + " (k=" + k.toFixed(2) + ")");
     } else {
+      if (mode === "engine") {
+      status("Search dispatched: " + q + " (k=" + k.toFixed(2) + ")");
+    } else {
       status("Found " + Math.min(hits.length, limit) + " result(s) (k=" + k.toFixed(2) + ")");
+    }
     }
     }
   }
