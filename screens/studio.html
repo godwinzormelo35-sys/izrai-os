@@ -639,7 +639,7 @@
         if (typeof gridSum !== "undefined" && gridSum) {
           gridSum.textContent = "1000-Button Beat Matrix (" + totalTxt + " layers)";
         }
-        status.textContent = "Layers set: " + LAYERS + "/tube (" + totalTxt + " total stages)";
+        if (typeof status !== "undefined" && status) status.textContent = "Layers set: " + LAYERS + "/tube (" + totalTxt + " total stages)";
         var lBtns = layerRow.querySelectorAll("button");
         for (var bi = 0; bi < lBtns.length; bi++) {
           var on = Number(lBtns[bi].dataset.layers) === LAYERS;
@@ -663,7 +663,6 @@
         layerRow.appendChild(lb);
       });
       topRow.appendChild(layerRow);
-      syncLayerUi();
       // c7LayerBtns:end
 
 
