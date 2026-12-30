@@ -58,7 +58,7 @@
       get accessNews() { return window.c7AccessNews || null; },
       get aiGateway() { return window.c7AiGateway || null; },
       get sciCalc() { return window.c7SciCalc || null; },
-      synthesize10: function (query, toLang) {
+      synthesize10: function (query, toLang, vars) {
         var q = String(query || "").trim();
         var ec = window.c7EngineConst;
         var rho = (ec && Number(ec.rhoRefGPerL)) || 1000.0;
@@ -74,13 +74,20 @@
           ? z.translate(q, "en", lang)
           : q;
         var utc = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+        var mathOut = "";
+        if (q && window.c7SciCalc && typeof window.c7SciCalc.solveVoice === "function") {
+          try {
+            var mv = window.c7SciCalc.solveVoice(q, vars || null);
+            if (mv && typeof mv.value === "number") mathOut = mv.expr + " = " + mv.value;
+          } catch (_) {}
+        }
         var allPoints = [
           { n: 1, slot: "D1", key: "Core Definition", value: q || "(empty)" },
           { n: 2, slot: "D2", key: "Mechanism", value: "k=" + k.toFixed(2) + ", K=" + K },
           { n: 3, slot: "D3", key: "Deployment", value: domains.length + " ZAi domain(s)" },
           { n: 4, slot: "D4", key: "Operational Method", value: "Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT },
           { n: 5, slot: "D5", key: "Signal Flow", value: lang + " -> " + (translated || q || "(none)") },
-          { n: 6, slot: "D6", key: "Use Cases", value: typeof window.zmlRunU10CanonicalSearch === "function" ? "canonicalU10 ready" : "canonicalU10 missing" },
+          { n: 6, slot: "D6", key: "Use Cases", value: mathOut || (typeof window.zmlRunU10CanonicalSearch === "function" ? "canonicalU10 ready" : "canonicalU10 missing") },
           { n: 7, slot: "D7", key: "Attribution", value: typeof window.u10Execute === "function" ? "u10Execute ready" : "u10Execute missing" },
           { n: 8, slot: "D8", key: "Chronology", value: utc },
           { n: 9, slot: "D9", key: "Systemic Impact", value: "pass=1 (no recursion), cache=" + (window.c7GlobalCache ? "ready" : "missing") },
@@ -95,8 +102,8 @@
           points: Object.freeze(allPoints)
         });
       },
-      compose: function (query, toLang) {
-        return window.c7Central.synthesize10(query, toLang);
+      compose: function (query, toLang, vars) {
+        return window.c7Central.synthesize10(query, toLang, vars);
       },
       search: Object.assign(window.zmlSearch || {}, { runCanonical: window.zmlRunU10CanonicalSearch || null, execute: window.u10Execute || null }),
       modules: ORDERED.slice()
