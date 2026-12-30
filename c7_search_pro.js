@@ -53,7 +53,7 @@
     });
   }
 
-  function runSearch(rawQuery, mode, box) {
+  async function runSearch(rawQuery, mode, box) {
     var q = String(rawQuery || "").trim();
     var k = engineK();
     var limit = Math.max(1, Math.round(10 * k));
@@ -70,24 +70,20 @@
 
     if (mode === "engine") {
       try {
+        var legacyIn = document.getElementById("coreSearchIn");
+        if (!legacyIn) {
+          legacyIn = document.createElement("input");
+          legacyIn.id = "coreSearchIn";
+          legacyIn.type = "hidden";
+          document.body.appendChild(legacyIn);
+        }
+        legacyIn.value = q;
+        var gate = window.SEARCH_GATE || { Z_UC: 0.497, SPLIT: 0.275, K: Math.round(10 * k) };
+        status("Running 10-point U10 synthesis (K=" + gate.K + ", Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT + ")");
         if (typeof window.zmlRunU10CanonicalSearch === "function") {
-          var u10 = window.zmlRunU10CanonicalSearch(q);
-          if (u10) {
-            hits.unshift({
-              title: "Canonical U10 Engine Result",
-              path: "#c7SearchResults",
-              detail: typeof u10 === "string" ? u10.slice(0, 180) : JSON.stringify(u10).slice(0, 180)
-            });
-          }
+          await window.zmlRunU10CanonicalSearch(q);
         } else if (typeof window.u10Execute === "function") {
-          var ex = window.u10Execute(q);
-          if (ex) {
-            hits.unshift({
-              title: "U10 Execute Result",
-              path: "#c7SearchResults",
-              detail: typeof ex === "string" ? ex.slice(0, 180) : JSON.stringify(ex).slice(0, 180)
-            });
-          }
+          await window.u10Execute(q);
         }
       } catch (err) {
         status("Engine hook notice: " + (err && err.message ? err.message : err));
