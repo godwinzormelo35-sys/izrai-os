@@ -111,7 +111,7 @@
     var outBox = document.getElementById("c7LiveNewsList");
     announce("Fetching news updates for: " + q, false);
     try {
-      var url = "https://wikipedia.org" +
+      var url = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=" +
         limit + "&srsearch=" + encodeURIComponent(q);
       var res = await fetch(url);
       var data = await res.json();
@@ -123,7 +123,7 @@
           a.className = "c7-res";
           a.target = "_blank";
           a.rel = "noopener noreferrer";
-          a.href = "https://wikipedia.org" + item.pageid;
+          a.href = "https://en.wikipedia.org/?curid=" + item.pageid;
           var title = document.createElement("div");
           title.className = "c7-res-title";
           title.textContent = item.title;
