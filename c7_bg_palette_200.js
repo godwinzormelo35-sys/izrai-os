@@ -27,12 +27,15 @@
   function build200() {
     var list = [{ id: 1, hex: "#ffffff", darkText: true }];
     var k = engineK();
+    list[0].tempC = Number((20.0 * k).toFixed(1));
     for (var i = 1; i < COUNT; i++) {
-      var hue = (i * 137.508 * k) % 360;
+      var tNorm = Math.min(1, (i / (COUNT - 1)) * k);
+      var tempC = Number((tNorm * 100.0).toFixed(1));
+      var hue = Number((240.0 * (1.0 - tNorm)).toFixed(2));
       var isLight = i <= 140;
-      var sat = isLight ? (18 + (i % 5) * 10) : (28 + (i % 4) * 10);
-      var lig = isLight ? (97 - (i % 6) * 3) : (8 + (i % 5) * 3);
-      list.push({ id: i + 1, hex: hslToHex(hue, sat, lig), darkText: isLight });
+      var sat = isLight ? Math.round(28 + tNorm * 38) : Math.round(42 + tNorm * 34);
+      var lig = isLight ? Math.round(96 - (i % 5) * 3) : Math.round(10 + (i % 4) * 3);
+      list.push({ id: i + 1, hex: hslToHex(hue, sat, lig), darkText: isLight, tempC: tempC });
     }
     return list;
   }
@@ -89,7 +92,7 @@
     PALETTE.forEach(function (c, i) {
       var o = document.createElement("option");
       o.value = String(i);
-      o.textContent = "#" + c.id + " " + c.hex;
+      o.textContent = "#" + c.id + " " + c.tempC + "C " + c.hex;
       sel.appendChild(o);
     });
 
