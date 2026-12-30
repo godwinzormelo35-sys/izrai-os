@@ -400,6 +400,10 @@
 
  var TOTAL_TUBES = 1000;
  var LAYERS = 200;
+    try {
+      var _savedLyr = Number(localStorage.getItem("c7_layers_per_tube_v1"));
+      if ([20, 50, 100, 200].indexOf(_savedLyr) !== -1) LAYERS = _savedLyr;
+    } catch (_) {}
  var D_M = 0.050;
  var C_AIR = 343.0;
  var G_PER_TUBE = Math.pow(2.4, 1 / TOTAL_TUBES);
@@ -618,10 +622,50 @@
  Object.keys(VOICES).forEach(function (name) {
  var opt = document.createElement("option");
  opt.value = name;
- opt.textContent = "Stereo Voice: " + name + " (200 layers/tube)";
+ opt.textContent = "Stereo Voice: " + name + " (" + LAYERS + " layers/tube)";
  voiceSel.appendChild(opt);
  });
  voiceSel.addEventListener("change", function () { voiceKey = voiceSel.value; });
+      // c7LayerBtns:start
+      var layerRow = document.createElement("div");
+      layerRow.id = "c7LayerBtnsRow";
+      layerRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;";
+      function syncLayerUi() {
+        var opts = voiceSel.options;
+        for (var oi = 0; oi < opts.length; oi++) {
+          opts[oi].textContent = "Stereo Voice: " + opts[oi].value + " (" + LAYERS + " layers/tube)";
+        }
+        var totalTxt = (TOTAL_TUBES * LAYERS).toLocaleString();
+        if (typeof gridSum !== "undefined" && gridSum) {
+          gridSum.textContent = "1000-Button Beat Matrix (" + totalTxt + " layers)";
+        }
+        status.textContent = "Layers set: " + LAYERS + "/tube (" + totalTxt + " total stages)";
+        var lBtns = layerRow.querySelectorAll("button");
+        for (var bi = 0; bi < lBtns.length; bi++) {
+          var on = Number(lBtns[bi].dataset.layers) === LAYERS;
+          lBtns[bi].setAttribute("aria-pressed", on ? "true" : "false");
+          lBtns[bi].style.background = on ? "#0284c7" : "#0f172a";
+          lBtns[bi].style.color = on ? "#f8fafc" : "#cbd5e1";
+          lBtns[bi].style.border = on ? "1px solid #38bdf8" : "1px solid #334155";
+        }
+      }
+      [20, 50, 100, 200].forEach(function (cnt) {
+        var lb = document.createElement("button");
+        lb.type = "button";
+        lb.dataset.layers = String(cnt);
+        lb.textContent = cnt + " Lyr";
+        lb.style.cssText = "min-height:44px;font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px;";
+        lb.addEventListener("click", function () {
+          LAYERS = cnt;
+          try { localStorage.setItem("c7_layers_per_tube_v1", String(cnt)); } catch (_) {}
+          syncLayerUi();
+        });
+        layerRow.appendChild(lb);
+      });
+      topRow.appendChild(layerRow);
+      syncLayerUi();
+      // c7LayerBtns:end
+
 
  var recBtn = document.createElement("button");
  recBtn.type = "button";
@@ -731,7 +775,7 @@
  var status = document.createElement("div");
  status.id = "c7RingStatus";
  status.style.cssText = "font-size:12px;color:#cbd5e1;";
- status.textContent = "2-channel stereo ready | 1000 tubes x 200 layers = 200,000 stages";
+ status.textContent = "2-channel stereo ready | 1000 tubes x " + LAYERS + " layers = " + (TOTAL_TUBES * LAYERS).toLocaleString() + " stages";
  panel.appendChild(status);
 
  var grid = document.createElement("div");
@@ -854,7 +898,7 @@
  gridFold.id = "c7GridFold";
  gridFold.open = true;
  var gridSum = document.createElement("summary");
- gridSum.textContent = "1000-Button Beat Matrix (200,000 layers)";
+ gridSum.textContent = "1000-Button Beat Matrix (" + (TOTAL_TUBES * LAYERS).toLocaleString() + " layers)";
  gridSum.style.cssText = "min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:700;";
  gridFold.appendChild(gridSum);
  gridFold.appendChild(grid);
