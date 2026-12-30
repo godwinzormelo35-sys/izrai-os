@@ -752,7 +752,7 @@
         bp.frequency.setValueAtTime(4800, now);
         bp.Q.setValueAtTime(2.2, now);
         var rg = b.ctx.createGain();
-        var _rAmp = (typeof window._c7CalRattleAmp === "number") ? window._c7CalRattleAmp : 1.0;
+        var _rAmp = ((typeof window._c7CalRattleAmp === "number") ? window._c7CalRattleAmp : 1.0) * _c7EngFactor();
         var _rPeak = Math.max(0.002, Math.min(0.28, 0.14 * _rAmp));
         rg.gain.setValueAtTime(_rPeak, now);
         rg.gain.exponentialRampToValueAtTime(0.001, now + 0.044);
@@ -909,14 +909,20 @@
         }
       } catch (_) {}
       ampSlider.value = String(savedAmpPct);
+      function _c7EngFactor() {
+        return (window.c7EngineConst && typeof window.c7EngineConst.massFromSg === "function")
+          ? (window.c7EngineConst.massFromSg(1.0) / 1000.0)
+          : 1.0;
+      }
       function applyCalRattleAmp() {
         var pct = Math.max(0, Math.min(200, Math.round(Number(ampSlider.value) || 0)));
-        var ratio = pct / 100;
+        var _engK = _c7EngFactor();
+        var ratio = (pct / 100) * _engK;
         window._c7CalRattleAmp = ratio;
         var calDb = +(8.5 * ratio).toFixed(1);
         var couplerDb = +Math.min(18.0, 11.5 * ratio).toFixed(1);
         var rattleGain = +Math.min(0.28, 0.14 * ratio).toFixed(3);
-        ampLabel.textContent = "Calabash (51) + Rattle (200) Amp: " + pct + "% | coupler=" + couplerDb + "dB | rattle=" + rattleGain.toFixed(2);
+        ampLabel.textContent = "Calabash (51) + Rattle (200) Amp: " + pct + "% (k=" + _engK.toFixed(2) + ") | coupler=" + couplerDb + "dB | rattle=" + rattleGain.toFixed(2);
         if (typeof bus !== "undefined" && bus && bus.cal && bus.ctx) {
           bus.cal.gain.setTargetAtTime(calDb, bus.ctx.currentTime, 0.02);
         }
@@ -1460,7 +1466,7 @@
  var amp = Math.min(0.24, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
  var v = VOICES[roleVoice] || VOICES["TRUMPET"];
  var isCoupler = ((tubeIdx + 1) % 20 === 0);
- var _crAmp = (typeof window._c7CalRattleAmp === "number") ? window._c7CalRattleAmp : 1.0;
+ var _crAmp = ((typeof window._c7CalRattleAmp === "number") ? window._c7CalRattleAmp : 1.0) * _c7EngFactor();
             var _isMainBell = (tubeIdx === TOTAL_TUBES - 1);
             var _calTarget = _isMainBell ? Math.min(19.5, 13.0 * _crAmp) : (isCoupler ? Math.min(18.0, 11.5 * _crAmp) : (8.5 * _crAmp));
             b.cal.gain.setValueAtTime(_calTarget, now);
