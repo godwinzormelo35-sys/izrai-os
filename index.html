@@ -23,7 +23,7 @@
  font-variant-numeric: tabular-nums lining-nums;
  }
  .shell {
- max-width: 480px;
+ max-width: 100%;
  margin: 0 auto;
  padding: 8px;
  display: grid;
@@ -231,6 +231,10 @@
   html, body { max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
   *, *::before, *::after { box-sizing: border-box; }
   body > div, body > section, body > footer { max-width: 100%; flex-wrap: wrap; }
+  div:has(> #btnReloadMod), section:has(> #btnReloadMod), footer:has(> #btnReloadMod) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; max-width: 100%; padding: 6px 8px;
+  }
+  #btnReloadMod, #btnViewDiag { max-width: 100%; min-height: 44px; }
 </style>
 </head>
 <body>
