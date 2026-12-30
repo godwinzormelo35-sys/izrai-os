@@ -1,8 +1,13 @@
-const CACHE_NAME = "zml-studio-netfirst-v1";
+const CACHE_NAME = "zml-suite-netfirst-v2";
 const PRECACHE = [
+  "./index.html",
   "./screens/studio.html",
-  "./core7_music_instruments_synth.js",
-  "./core7_attenuation_projector.js"
+  "./screens/softwords.html",
+  "./screens/telenographer.html",
+  "./screens/zums.html",
+  "./screens/scanner.html",
+  "./c7_camera_engine_const.js",
+  "./c7_suite_core.js"
 ];
 
 self.addEventListener("install", (ev) => {
