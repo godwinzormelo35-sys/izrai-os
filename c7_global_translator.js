@@ -135,6 +135,7 @@
   window.zai = window.zai || {};
   window.zai.langs = LANGS;
   window.zai.langCount = ORDER.length;
+  window.zai.getDir = function (code) { return String(code || "").toLowerCase() === "ar" ? "rtl" : "ltr"; };
   window.zai.getCentral = function () { return window.c7Central || null; };
   window.zai.phraseCount = ROWS.length;
   window.zai.engineLink = function () {
@@ -192,6 +193,8 @@
       var field = document.querySelector("#c7LyricsInput, textarea, input[type='text']");
       if (!field) return;
       field.value = window.zai.translate(field.value, fromSel.value, toSel.value);
+      field.setAttribute("dir", window.zai.getDir(toSel.value));
+      field.setAttribute("lang", toSel.value);
       field.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
