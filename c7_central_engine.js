@@ -28,6 +28,7 @@
     "c7_global_translator.js?v=softwords1",
     "zai_only.js",
     "search_only.js",
+    "c7_access_news.js",
     "core7_search_u10_engine.js"
   ];
 
@@ -52,6 +53,7 @@
       docs: window.c7DocExport || null,
       media: window.c7MediaTools || null,
       get zai() { return window.zai || null; },
+      get accessNews() { return window.c7AccessNews || null; },
       synthesize10: function (query, toLang) {
         var q = String(query || "").trim();
         var ec = window.c7EngineConst;
