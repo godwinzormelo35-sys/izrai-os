@@ -59,6 +59,8 @@
     #c7SearchResults { display: grid; gap: 6px; }
     #c7SearchResults:empty, #zmlU10SearchResultBox:empty { display: none !important; }
   .c7-card:has(#c7SearchResults:empty):has(#zmlU10SearchResultBox:empty) { display: none !important; }
+  #searchRes:empty { display: none !important; }
+  #searchRes div { background: #f8fafc !important; color: #0f172a !important; font-size: 14px !important; line-height: 1.5 !important; }
 </style>
   <script id="c7CamConstTag" src="../c7_camera_engine_const.js"></script>
   <script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
@@ -136,6 +138,7 @@
   </section>
 
   <section class="c7-card">
+    <div id="searchRes" role="region" aria-live="polite"></div>
     <div id="zmlU10SearchResultBox" role="region" aria-live="polite"></div>
     <div id="c7SearchResults"></div>
   </section>
