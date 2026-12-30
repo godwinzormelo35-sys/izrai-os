@@ -163,47 +163,6 @@
   }
 })();
 
-(function () {
-  function addKeyBar() {
-    if (!document.body || document.getElementById("c7SlotKeyBar")) return;
-    var bar = document.createElement("div");
-    bar.id = "c7SlotKeyBar";
-    bar.className = "c7-card";
-    bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;";
-    var sel = document.createElement("select");
-    sel.id = "c7SlotSelect";
-    sel.className = "c7-btn";
-    for (var i = 1; i <= 16; i++) {
-      var opt = document.createElement("option");
-      opt.value = String(i);
-      opt.textContent = "API-" + String(i).padStart(2, "0");
-      sel.appendChild(opt);
-    }
-    var keyIn = document.createElement("input");
-    keyIn.id = "c7SlotKeyInput";
-    keyIn.type = "password";
-    keyIn.placeholder = "Paste session key (tab-only)";
-    keyIn.style.cssText = "flex:1;min-width:140px;padding:8px;border:1px solid #94a3b8;border-radius:8px;";
-    var saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "c7-btn";
-    saveBtn.textContent = "Load Key";
-    saveBtn.addEventListener("click", function () {
-      var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
-      if (!gw || !gw.setSlotKey) return;
-      var n = Number(sel.value);
-      var ok = gw.setSlotKey(n, keyIn.value);
-      keyIn.value = "";
-      keyIn.placeholder = ok ? ("API-" + String(n).padStart(2, "0") + " loaded in tab") : "Cleared";
-    });
-    bar.appendChild(sel);
-    bar.appendChild(keyIn);
-    bar.appendChild(saveBtn);
-    document.body.appendChild(bar);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addKeyBar);
-  else addKeyBar();
-})();
 
 (function () {
   if (window.c7DirectSearchCapture) return;
