@@ -1894,10 +1894,14 @@
   (function () {
     function fitVideo(v) {
       if (!v || !v.videoWidth || !v.videoHeight) return;
+      var k = (window.c7EngineConst && typeof window.c7EngineConst.massFromSg === "function")
+        ? (window.c7EngineConst.massFromSg(1.0) / 1000.0)
+        : 1.0;
+      var maxVh = Math.max(45, Math.min(85, Math.round(70 * k)));
       v.style.width = "100%";
       v.style.height = "auto";
-      v.style.maxHeight = "70vh";
-      v.style.aspectRatio = v.videoWidth + " / " + v.videoHeight;
+      v.style.maxHeight = maxVh + "vh";
+      v.style.aspectRatio = (v.videoWidth * k) + " / " + v.videoHeight;
       v.style.objectFit = "contain";
       v.style.background = "transparent";
       v.style.display = "block";
