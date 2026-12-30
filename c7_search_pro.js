@@ -103,7 +103,12 @@
       });
     }
 
-    renderResults(box, hits.slice(0, limit), q);
+    var u10Box = document.getElementById("zmlU10SearchResultBox");
+    if (mode === "engine" && u10Box && u10Box.innerHTML.trim() && !hits.length) {
+      box.innerHTML = "";
+    } else {
+      renderResults(box, hits.slice(0, limit), q);
+    }
     status("Found " + Math.min(hits.length, limit) + " result(s) (k=" + k.toFixed(2) + ")");
   }
 
