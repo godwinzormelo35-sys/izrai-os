@@ -1,0 +1,141 @@
+(function () {
+  if (window._c7SearchProLoaded) return;
+  window._c7SearchProLoaded = true;
+
+  function status(msg) {
+    var el = document.getElementById("c7SearchStatus");
+    if (el) el.textContent = String(msg);
+    if (window.c7SuiteBus && window.c7SuiteBus.setStatus) {
+      window.c7SuiteBus.setStatus(msg);
+    }
+  }
+
+  function engineK() {
+    var ec = window.c7EngineConst;
+    var rho = (ec && Number(ec.rhoRefGPerL)) || 1000.0;
+    var raw = (ec && typeof ec.massFromSg === "function") ? (ec.massFromSg(1.0) / rho) : 1.0;
+    return Math.max(0.5, Math.min(2.0, Number(raw) || 1.0));
+  }
+
+  var LOCAL_INDEX = [
+    { title: "Studio", path: "./studio.html", tags: "audio synthesizer keys calabash rattle record export" },
+    { title: "Softwords", path: "./softwords.html", tags: "txt zip pptx reader scan image png zai translate ewe" },
+    { title: "Telenographer", path: "./telenographer.html", tags: "teleprompter scroll mirror voice dictate speak save" },
+    { title: "Tube", path: "./tube.html", tags: "video queue speed ab loop png pip webvtt download" },
+    { title: "Scanner", path: "./scanner.html", tags: "mass spectrometer scan endpoint" },
+    { title: "Home", path: "../index.html", tags: "main hub apps health diagnostics" },
+    { title: "Privacy Policy", path: "../privacy.html", tags: "privacy local storage camera mic permissions" },
+    { title: "Terms of Service", path: "../terms.html", tags: "terms ownership backup license" }
+  ];
+
+  function renderResults(box, items, query) {
+    box.innerHTML = "";
+    if (!items.length) {
+      var empty = document.createElement("div");
+      empty.className = "c7-muted";
+      empty.textContent = query ? ("No matches for: " + query) : "Type a keyword and tap Search.";
+      box.appendChild(empty);
+      return;
+    }
+    items.forEach(function (it) {
+      var card = document.createElement("a");
+      card.className = "c7-res";
+      card.href = it.path || "#";
+      var t = document.createElement("div");
+      t.className = "c7-res-title";
+      t.textContent = it.title;
+      var sub = document.createElement("div");
+      sub.className = "c7-muted";
+      sub.textContent = it.detail || it.tags || it.path || "";
+      card.appendChild(t);
+      card.appendChild(sub);
+      box.appendChild(card);
+    });
+  }
+
+  function runSearch(rawQuery, mode, box) {
+    var q = String(rawQuery || "").trim();
+    var k = engineK();
+    var limit = Math.max(1, Math.round(10 * k));
+    if (!q) {
+      renderResults(box, LOCAL_INDEX.slice(0, limit), "");
+      status("ZormeloSearch ready (k=" + k.toFixed(2) + ", limit=" + limit + ")");
+      return;
+    }
+
+    var ql = q.toLowerCase();
+    var hits = LOCAL_INDEX.filter(function (row) {
+      return row.title.toLowerCase().indexOf(ql) !== -1 || row.tags.toLowerCase().indexOf(ql) !== -1;
+    }).slice(0, limit);
+
+    if (mode === "engine") {
+      try {
+        if (typeof window.zmlRunU10CanonicalSearch === "function") {
+          var u10 = window.zmlRunU10CanonicalSearch(q);
+          if (u10) {
+            hits.unshift({
+              title: "Canonical U10 Engine Result",
+              path: "#c7SearchResults",
+              detail: typeof u10 === "string" ? u10.slice(0, 180) : JSON.stringify(u10).slice(0, 180)
+            });
+          }
+        } else if (typeof window.u10Execute === "function") {
+          var ex = window.u10Execute(q);
+          if (ex) {
+            hits.unshift({
+              title: "U10 Execute Result",
+              path: "#c7SearchResults",
+              detail: typeof ex === "string" ? ex.slice(0, 180) : JSON.stringify(ex).slice(0, 180)
+            });
+          }
+        }
+      } catch (err) {
+        status("Engine hook notice: " + (err && err.message ? err.message : err));
+      }
+    }
+
+    if (mode === "zai" && window.zai && typeof window.zai.translate === "function") {
+      var ewe = window.zai.translate(q, "en", "ee");
+      hits.unshift({
+        title: "Zai Ewe Translation",
+        path: "./softwords.html",
+        detail: q + " -> " + ewe
+      });
+    }
+
+    renderResults(box, hits.slice(0, limit), q);
+    status("Found " + Math.min(hits.length, limit) + " result(s) (k=" + k.toFixed(2) + ")");
+  }
+
+  function init() {
+    var input = document.getElementById("c7SearchInput");
+    var goBtn = document.getElementById("c7SearchGoBtn");
+    var engBtn = document.getElementById("c7SearchEngineBtn");
+    var zaiBtn = document.getElementById("c7SearchZaiBtn");
+    var clrBtn = document.getElementById("c7SearchClearBtn");
+    var box = document.getElementById("c7SearchResults");
+    if (!input || !box) return;
+
+    goBtn.addEventListener("click", function () { runSearch(input.value, "local", box); });
+    engBtn.addEventListener("click", function () { runSearch(input.value, "engine", box); });
+    zaiBtn.addEventListener("click", function () { runSearch(input.value, "zai", box); });
+    clrBtn.addEventListener("click", function () {
+      input.value = "";
+      runSearch("", "local", box);
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        runSearch(input.value, "engine", box);
+      }
+    });
+
+    runSearch("", "local", box);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
