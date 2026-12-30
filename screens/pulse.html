@@ -1,2608 +1,2609 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zormelo Pulse</title>
-  <link rel="icon" type="image/svg+xml" href="../icon.svg">
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
-  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script src="../pulse_realtime_push.js" defer></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-      font-variant-numeric: tabular-nums lining-nums;
-      overflow-x: clip;
-    }
-    .shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 10px;
-      display: grid;
-      gap: 10px;
-    }
-    header, .card {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .meta {
-      margin: 0;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    button, select, input, textarea {
-      font: inherit;
-      font-size: 13px;
-      min-height: 44px;
-      border-radius: 10px;
-      padding: 8px 10px;
-      border: 1px solid #64748b;
-    }
-    button {
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.light {
-      background: #f8fafc;
-      color: #0f172a;
-      border-color: #0f172a;
-    }
-    select, input, textarea {
-      width: 100%;
-      background: #020617;
-      color: #f8fafc;
-    }
-    textarea {
-      min-height: 68px;
-      resize: vertical;
-    }
-    .flags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: #e2e8f0;
-    }
-    .flags label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 32px;
-    }
-    .flags input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      min-height: 18px;
-      margin: 0;
-    }
-    #feed {
-      display: grid;
-      gap: 8px;
-    }
-    .msg {
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: grid;
-      gap: 6px;
-    }
-    .msg p {
-      margin: 0;
-      color: #f8fafc;
-      overflow-wrap: anywhere;
-    }
-    .msg small {
-      color: #94a3b8;
-      font-size: 11px;
-    }
-    :is(a, button, input, select, textarea):focus-visible {
-      outline: 2px solid #38bdf8;
-      outline-offset: 2px;
-    }
-  </style>
+ <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Zormelo Pulse</title>
+ <link rel="icon" type="image/svg+xml" href="../icon.svg">
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+ <script src="../pulse_realtime_push.js" defer></script>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100%;
+ background: #f1f5f9;
+ color: #0f172a;
+ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+ font-size: 14px;
+ line-height: 1.4;
+ font-variant-numeric: tabular-nums lining-nums;
+ overflow-x: clip;
+ }
+ .shell {
+ max-width: 480px;
+ margin: 0 auto;
+ padding: 10px;
+ display: grid;
+ gap: 10px;
+ }
+ header, .card {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 12px;
+ padding: 12px;
+ display: grid;
+ gap: 8px;
+ }
+ .row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 6px;
+ }
+ .grid-2 {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
+ h1 {
+ margin: 0;
+ font-size: 17px;
+ font-weight: 800;
+ color: #f8fafc;
+ }
+ .meta {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ }
+ button, select, input, textarea {
+ font: inherit;
+ font-size: 13px;
+ min-height: 44px;
+ border-radius: 10px;
+ padding: 8px 10px;
+ border: 1px solid #64748b;
+ }
+ button {
+ background: #1e293b;
+ color: #f8fafc;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ button.light {
+ background: #f8fafc;
+ color: #0f172a;
+ border-color: #0f172a;
+ }
+ select, input, textarea {
+ width: 100%;
+ background: #020617;
+ color: #f8fafc;
+ }
+ textarea {
+ min-height: 68px;
+ resize: vertical;
+ }
+ .flags {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+ font-size: 12px;
+ color: #e2e8f0;
+ }
+ .flags label {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ min-height: 32px;
+ }
+ .flags input[type="checkbox"] {
+ width: 18px;
+ height: 18px;
+ min-height: 18px;
+ margin: 0;
+ }
+ #feed {
+ display: grid;
+ gap: 8px;
+ }
+ .msg {
+ background: #020617;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ padding: 8px 10px;
+ display: grid;
+ gap: 6px;
+ }
+ .msg p {
+ margin: 0;
+ color: #f8fafc;
+ overflow-wrap: anywhere;
+ }
+ .msg small {
+ color: #94a3b8;
+ font-size: 11px;
+ }
+ :is(a, button, input, select, textarea):focus-visible {
+ outline: 2px solid #38bdf8;
+ outline-offset: 2px;
+ }
+ </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
-  <script id="c7PulseCoreLoader" src="../pulse_only.js" defer></script>
+ <script id="c7PulseCoreLoader" src="../pulse_only.js" defer></script>
 <style id="c7PulseIsoCss">
-  html, body, button, input, select, textarea, pre {
-    font-family: "Times New Roman", Times, Georgia, serif !important;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-  html, body {
-    overflow-x: clip;
-  }
-  #mediaInput {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    overflow: hidden !important;
-    clip-path: inset(50%) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  #msgInput {
-    display: block;
-    width: 100%;
-    min-height: 96px;
-    max-height: 240px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    font-size: 15px;
-    line-height: 1.45;
-    box-sizing: border-box;
-  }
-  .c7-pulse-bar {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    gap: 8px;
-    overflow-x: auto;
-    padding-block: 4px;
-  }
-  .c7-pulse-bar > button {
-    flex: 0 0 48px;
-    width: 48px;
-    min-width: 48px;
-    height: 48px;
-    min-height: 48px;
-    padding: 0;
-    font-size: 20px !important;
-    line-height: 1;
-  }
+ html, body, button, input, select, textarea, pre {
+ font-family: "Times New Roman", Times, Georgia, serif !important;
+ -webkit-font-smoothing: antialiased;
+ -moz-osx-font-smoothing: grayscale;
+ text-rendering: optimizeLegibility;
+ }
+ html, body {
+ overflow-x: clip;
+ }
+ #mediaInput {
+ position: absolute !important;
+ width: 1px !important;
+ height: 1px !important;
+ overflow: hidden !important;
+ clip-path: inset(50%) !important;
+ opacity: 0 !important;
+ pointer-events: none !important;
+ }
+ #msgInput {
+ display: block;
+ width: 100%;
+ min-height: 96px;
+ max-height: 240px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ font-size: 15px;
+ line-height: 1.45;
+ box-sizing: border-box;
+ }
+ .c7-pulse-bar {
+ display: flex;
+ flex-wrap: nowrap;
+ justify-content: flex-end;
+ gap: 8px;
+ overflow-x: auto;
+ padding-block: 4px;
+ }
+ .c7-pulse-bar > button {
+ flex: 0 0 48px;
+ width: 48px;
+ min-width: 48px;
+ height: 48px;
+ min-height: 48px;
+ padding: 0;
+ font-size: 20px !important;
+ line-height: 1;
+ }
 </style>
 <style id="c7PulseHubsCss">
-  #c7PulseHubTabs {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-block: 6px;
-    margin-block: 6px;
-  }
-  #c7PulseHubTabs button {
-    flex: 0 0 auto;
-    min-width: 48px;
-    min-height: 48px;
-    padding-inline: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 10px;
-    white-space: nowrap;
-  }
-  #c7PulseHubTabs button[aria-selected="true"] {
-    outline: 2px solid #38bdf8;
-  }
-  #c7PulseHubPanel {
-    background: #0f172a;
-    color: #f8fafc;
-    border-radius: 14px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    display: grid;
-    gap: 8px;
-    margin-block: 6px;
-  }
-  .c7-hub-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 92px 48px;
-    gap: 8px;
-    align-items: center;
-  }
-  #c7PulseHubPanel input,
-  #c7PulseHubPanel select {
-    min-height: 48px;
-    padding-inline: 10px;
-    font-size: 15px;
-    border-radius: 10px;
-  }
-  #c7PulseHubOut {
-    margin: 0;
-    font-size: 13px;
-    color: #cbd5e1;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+ #c7PulseHubTabs {
+ display: flex;
+ gap: 6px;
+ overflow-x: auto;
+ padding-block: 6px;
+ margin-block: 6px;
+ }
+ #c7PulseHubTabs button {
+ flex: 0 0 auto;
+ min-width: 48px;
+ min-height: 48px;
+ padding-inline: 10px;
+ font-size: 14px;
+ font-weight: 700;
+ border-radius: 10px;
+ white-space: nowrap;
+ }
+ #c7PulseHubTabs button[aria-selected="true"] {
+ outline: 2px solid #38bdf8;
+ }
+ #c7PulseHubPanel {
+ background: #0f172a;
+ color: #f8fafc;
+ border-radius: 14px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ display: grid;
+ gap: 8px;
+ margin-block: 6px;
+ }
+ .c7-hub-row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 92px 48px;
+ gap: 8px;
+ align-items: center;
+ }
+ #c7PulseHubPanel input,
+ #c7PulseHubPanel select {
+ min-height: 48px;
+ padding-inline: 10px;
+ font-size: 15px;
+ border-radius: 10px;
+ }
+ #c7PulseHubOut {
+ margin: 0;
+ font-size: 13px;
+ color: #cbd5e1;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ }
 </style>
 <style id="c7PulseQuickFlowCss">
-  #c7PulseQuickRow {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-block: 4px;
-    margin-block: 4px;
-  }
-  #c7PulseQuickRow button {
-    flex: 1 0 auto;
-    min-width: 48px;
-    min-height: 48px;
-    padding-inline: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 10px;
-    white-space: nowrap;
-  }
+ #c7PulseQuickRow {
+ display: flex;
+ gap: 8px;
+ overflow-x: auto;
+ padding-block: 4px;
+ margin-block: 4px;
+ }
+ #c7PulseQuickRow button {
+ flex: 1 0 auto;
+ min-width: 48px;
+ min-height: 48px;
+ padding-inline: 10px;
+ font-size: 14px;
+ font-weight: 700;
+ border-radius: 10px;
+ white-space: nowrap;
+ }
 </style>
 <style id="c7PulseAdvCss">
-  #c7PulseAdvBar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px 48px;
-    gap: 8px;
-    align-items: center;
-    margin-block: 6px;
-  }
-  #c7PulseTtlSelect {
-    min-height: 48px;
-    padding-inline: 10px;
-    font-size: 15px;
-    border-radius: 10px;
-  }
-  #c7PulseFlushBtn,
-  #c7PulseSealBtn {
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    font-size: 18px;
-    border-radius: 10px;
-  }
+ #c7PulseAdvBar {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 48px 48px;
+ gap: 8px;
+ align-items: center;
+ margin-block: 6px;
+ }
+ #c7PulseTtlSelect {
+ min-height: 48px;
+ padding-inline: 10px;
+ font-size: 15px;
+ border-radius: 10px;
+ }
+ #c7PulseFlushBtn,
+ #c7PulseSealBtn {
+ width: 48px;
+ height: 48px;
+ padding: 0;
+ font-size: 18px;
+ border-radius: 10px;
+ }
 </style>
 <style id="c7PulseIsoCodataCss">
-  #c7PulseIsoCodataCard {
-    background: #0f172a;
-    color: #f8fafc;
-    border-radius: 14px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    margin-block: 6px;
-    display: grid;
-    gap: 6px;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  #c7PulseIsoCodataOut {
-    margin: 0;
-    color: #cbd5e1;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-  }
+ #c7PulseIsoCodataCard {
+ background: #0f172a;
+ color: #f8fafc;
+ border-radius: 14px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ margin-block: 6px;
+ display: grid;
+ gap: 6px;
+ font-size: 13px;
+ line-height: 1.4;
+ }
+ #c7PulseIsoCodataOut {
+ margin: 0;
+ color: #cbd5e1;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ font-size: 12px;
+ }
 </style>
 <style id="c7PulseShellCss">
-  body {
-    padding-block-end: 78px !important;
-  }
-  #c7PulseTopActions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-inline-start: auto;
-  }
-  #c7PulseMenuBtn {
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    font-size: 22px;
-    line-height: 1;
-    border-radius: 12px;
-  }
-  #c7PulseOverflowMenu {
-    position: fixed;
-    inset-block-start: 64px;
-    inset-inline-end: 12px;
-    width: min(240px, 84vw);
-    z-index: 950;
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding-block: 6px;
-    display: none;
-    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
-  }
-  #c7PulseOverflowMenu.open {
-    display: grid;
-  }
-  #c7PulseOverflowMenu button {
-    width: 100%;
-    min-height: 46px;
-    padding-inline: 16px;
-    text-align: start;
-    background: transparent;
-    color: #f8fafc;
-    border: 0;
-    border-radius: 0;
-    font-size: 15px;
-  }
-  #c7PulseSearchBar {
-    width: 100%;
-    min-height: 46px;
-    padding-inline: 16px;
-    border-radius: 999px;
-    font-size: 15px;
-    margin-block: 6px;
-    box-sizing: border-box;
-  }
-  #c7PulseToolsStats {
-    display: none;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-block: 6px;
-  }
-  #c7PulseToolsStats.show {
-    display: grid;
-  }
-  .c7-stat-tile {
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #1e293b;
-    border-radius: 12px;
-    padding: 10px;
-    display: grid;
-    gap: 4px;
-  }
-  .c7-stat-tile strong {
-    font-size: 18px;
-  }
-  .c7-stat-tile span {
-    font-size: 12px;
-    color: #cbd5e1;
-  }
-  #c7PulseBottomNav {
-    position: fixed;
-    inset-inline: 0;
-    inset-block-end: 0;
-    z-index: 900;
-    background: #020617;
-    border-block-start: 1px solid #1e293b;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block: 4px;
-  }
-  #c7PulseBottomNav button {
-    min-height: 56px;
-    background: transparent;
-    color: #cbd5e1;
-    border: 0;
-    border-radius: 10px;
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 2px;
-    font-size: 12px;
-    padding: 4px;
-  }
-  #c7PulseBottomNav button[aria-selected="true"] {
-    color: #38bdf8;
-    font-weight: 700;
-  }
-  #c7PulseBottomNav .c7-nav-sym {
-    font-size: 19px;
-    line-height: 1;
-  }
-  .c7-shell-hidden {
-    display: none !important;
-  }
+ body {
+ padding-block-end: 78px !important;
+ }
+ #c7PulseTopActions {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ margin-inline-start: auto;
+ }
+ #c7PulseMenuBtn {
+ width: 48px;
+ height: 48px;
+ padding: 0;
+ font-size: 22px;
+ line-height: 1;
+ border-radius: 12px;
+ }
+ #c7PulseOverflowMenu {
+ position: fixed;
+ inset-block-start: 64px;
+ inset-inline-end: 12px;
+ width: min(240px, 84vw);
+ z-index: 950;
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 14px;
+ padding-block: 6px;
+ display: none;
+ box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+ }
+ #c7PulseOverflowMenu.open {
+ display: grid;
+ }
+ #c7PulseOverflowMenu button {
+ width: 100%;
+ min-height: 46px;
+ padding-inline: 16px;
+ text-align: start;
+ background: transparent;
+ color: #f8fafc;
+ border: 0;
+ border-radius: 0;
+ font-size: 15px;
+ }
+ #c7PulseSearchBar {
+ width: 100%;
+ min-height: 46px;
+ padding-inline: 16px;
+ border-radius: 999px;
+ font-size: 15px;
+ margin-block: 6px;
+ box-sizing: border-box;
+ }
+ #c7PulseToolsStats {
+ display: none;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 8px;
+ margin-block: 6px;
+ }
+ #c7PulseToolsStats.show {
+ display: grid;
+ }
+ .c7-stat-tile {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #1e293b;
+ border-radius: 12px;
+ padding: 10px;
+ display: grid;
+ gap: 4px;
+ }
+ .c7-stat-tile strong {
+ font-size: 18px;
+ }
+ .c7-stat-tile span {
+ font-size: 12px;
+ color: #cbd5e1;
+ }
+ #c7PulseBottomNav {
+ position: fixed;
+ inset-inline: 0;
+ inset-block-end: 0;
+ z-index: 900;
+ background: #020617;
+ border-block-start: 1px solid #1e293b;
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ padding-block: 4px;
+ }
+ #c7PulseBottomNav button {
+ min-height: 56px;
+ background: transparent;
+ color: #cbd5e1;
+ border: 0;
+ border-radius: 10px;
+ display: grid;
+ justify-items: center;
+ align-content: center;
+ gap: 2px;
+ font-size: 12px;
+ padding: 4px;
+ }
+ #c7PulseBottomNav button[aria-selected="true"] {
+ color: #38bdf8;
+ font-weight: 700;
+ }
+ #c7PulseBottomNav .c7-nav-sym {
+ font-size: 19px;
+ line-height: 1;
+ }
+ .c7-shell-hidden {
+ display: none !important;
+ }
 </style>
 <style id="c7PulseBizToolsCss">
-  #c7PulseBizTools {
-    display: none;
-    gap: 10px;
-    margin-block: 8px;
-  }
-  #c7PulseBizTools.show {
-    display: grid;
-  }
-  .c7-biz-group {
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #1e293b;
-    border-radius: 14px;
-    padding: 8px;
-    display: grid;
-    gap: 4px;
-  }
-  .c7-biz-group h3 {
-    margin: 4px 8px;
-    font-size: 13px;
-    color: #94a3b8;
-    font-weight: 700;
-  }
-  .c7-biz-row {
-    width: 100%;
-    min-height: 52px;
-    padding-block: 8px;
-    padding-inline: 10px;
-    background: transparent;
-    color: #f8fafc;
-    border: 0;
-    border-radius: 10px;
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    text-align: start;
-  }
-  .c7-biz-row strong {
-    display: block;
-    font-size: 15px;
-    line-height: 1.25;
-  }
-  .c7-biz-row small {
-    display: block;
-    font-size: 12px;
-    color: #cbd5e1;
-    line-height: 1.3;
-  }
-  .c7-biz-sym {
-    font-size: 18px;
-    text-align: center;
-    line-height: 1;
-  }
-  #c7BizEditor {
-    display: grid;
-    gap: 6px;
-    padding: 8px;
-    background: #020617;
-    border: 1px solid #334155;
-    border-radius: 10px;
-  }
-  #c7BizEditor textarea {
-    width: 100%;
-    min-height: 76px;
-    padding: 8px 10px;
-    font-size: 14px;
-    box-sizing: border-box;
-  }
-  #c7BizEditor button {
-    min-height: 44px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .c7-howto-strip {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-block: 4px;
-    scroll-snap-type: x proximity;
-  }
-  .c7-howto-card {
-    flex: 0 0 156px;
-    min-height: 84px;
-    padding: 10px;
-    background: #020617;
-    color: #f8fafc;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    display: grid;
-    align-content: space-between;
-    text-align: start;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.25;
-    scroll-snap-align: start;
-  }
-  .c7-howto-card span {
-    font-size: 16px;
-    color: #38bdf8;
-  }
+ #c7PulseBizTools {
+ display: none;
+ gap: 10px;
+ margin-block: 8px;
+ }
+ #c7PulseBizTools.show {
+ display: grid;
+ }
+ .c7-biz-group {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #1e293b;
+ border-radius: 14px;
+ padding: 8px;
+ display: grid;
+ gap: 4px;
+ }
+ .c7-biz-group h3 {
+ margin: 4px 8px;
+ font-size: 13px;
+ color: #94a3b8;
+ font-weight: 700;
+ }
+ .c7-biz-row {
+ width: 100%;
+ min-height: 52px;
+ padding-block: 8px;
+ padding-inline: 10px;
+ background: transparent;
+ color: #f8fafc;
+ border: 0;
+ border-radius: 10px;
+ display: grid;
+ grid-template-columns: 28px minmax(0, 1fr);
+ align-items: center;
+ gap: 10px;
+ text-align: start;
+ }
+ .c7-biz-row strong {
+ display: block;
+ font-size: 15px;
+ line-height: 1.25;
+ }
+ .c7-biz-row small {
+ display: block;
+ font-size: 12px;
+ color: #cbd5e1;
+ line-height: 1.3;
+ }
+ .c7-biz-sym {
+ font-size: 18px;
+ text-align: center;
+ line-height: 1;
+ }
+ #c7BizEditor {
+ display: grid;
+ gap: 6px;
+ padding: 8px;
+ background: #020617;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ }
+ #c7BizEditor textarea {
+ width: 100%;
+ min-height: 76px;
+ padding: 8px 10px;
+ font-size: 14px;
+ box-sizing: border-box;
+ }
+ #c7BizEditor button {
+ min-height: 44px;
+ font-size: 14px;
+ font-weight: 700;
+ }
+ .c7-howto-strip {
+ display: flex;
+ gap: 8px;
+ overflow-x: auto;
+ padding-block: 4px;
+ scroll-snap-type: x proximity;
+ }
+ .c7-howto-card {
+ flex: 0 0 156px;
+ min-height: 84px;
+ padding: 10px;
+ background: #020617;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 12px;
+ display: grid;
+ align-content: space-between;
+ text-align: start;
+ font-size: 13px;
+ font-weight: 700;
+ line-height: 1.25;
+ scroll-snap-align: start;
+ }
+ .c7-howto-card span {
+ font-size: 16px;
+ color: #38bdf8;
+ }
 </style>
 <style id="c7PulseContactsCss">
-  #c7PulseContactsCard {
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #1e293b;
-    border-radius: 14px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    margin-block: 6px;
-    display: grid;
-    gap: 8px;
-  }
-  .c7-ct-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .c7-ct-actions button {
-    min-height: 48px;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 10px;
-  }
-  .c7-ct-manual {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
-    gap: 6px;
-    align-items: center;
-  }
-  .c7-ct-manual input {
-    min-height: 48px;
-    padding-inline: 10px;
-    font-size: 14px;
-    border-radius: 10px;
-    min-width: 0;
-  }
-  #c7CtAddBtn {
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    font-size: 20px;
-    border-radius: 10px;
-  }
-  #c7CtList {
-    display: grid;
-    gap: 6px;
-  }
-  .c7-ct-row {
-    width: 100%;
-    min-height: 48px;
-    padding-block: 6px;
-    padding-inline: 10px;
-    background: #020617;
-    color: #f8fafc;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    text-align: start;
-    font-size: 14px;
-  }
-  .c7-ct-row small {
-    color: #cbd5e1;
-    font-size: 12px;
-  }
+ #c7PulseContactsCard {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #1e293b;
+ border-radius: 14px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ margin-block: 6px;
+ display: grid;
+ gap: 8px;
+ }
+ .c7-ct-actions {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
+ .c7-ct-actions button {
+ min-height: 48px;
+ font-size: 14px;
+ font-weight: 700;
+ border-radius: 10px;
+ }
+ .c7-ct-manual {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
+ gap: 6px;
+ align-items: center;
+ }
+ .c7-ct-manual input {
+ min-height: 48px;
+ padding-inline: 10px;
+ font-size: 14px;
+ border-radius: 10px;
+ min-width: 0;
+ }
+ #c7CtAddBtn {
+ width: 48px;
+ height: 48px;
+ padding: 0;
+ font-size: 20px;
+ border-radius: 10px;
+ }
+ #c7CtList {
+ display: grid;
+ gap: 6px;
+ }
+ .c7-ct-row {
+ width: 100%;
+ min-height: 48px;
+ padding-block: 6px;
+ padding-inline: 10px;
+ background: #020617;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ text-align: start;
+ font-size: 14px;
+ }
+ .c7-ct-row small {
+ color: #cbd5e1;
+ font-size: 12px;
+ }
 </style>
 <style id="c7PulseDoubleCamCss">
-  #c7PulseCamDeck {
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #1e293b;
-    border-radius: 14px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    margin-block: 6px;
-    display: grid;
-    gap: 8px;
-  }
-  .c7-cam-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .c7-cam-grid video {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    background: #020617;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    object-fit: cover;
-  }
-  .c7-cam-controls {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .c7-cam-controls button {
-    min-width: 48px;
-    min-height: 48px;
-    padding-inline: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    border-radius: 10px;
-  }
-  #c7CamStageStatus {
-    margin: 0;
-    font-size: 12px;
-    color: #cbd5e1;
-    overflow-wrap: anywhere;
-  }
+ #c7PulseCamDeck {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #1e293b;
+ border-radius: 14px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ margin-block: 6px;
+ display: grid;
+ gap: 8px;
+ }
+ .c7-cam-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
+ .c7-cam-grid video {
+ width: 100%;
+ aspect-ratio: 4 / 3;
+ background: #020617;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ object-fit: cover;
+ }
+ .c7-cam-controls {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: 6px;
+ }
+ .c7-cam-controls button {
+ min-width: 48px;
+ min-height: 48px;
+ padding-inline: 6px;
+ font-size: 13px;
+ font-weight: 700;
+ border-radius: 10px;
+ }
+ #c7CamStageStatus {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ overflow-wrap: anywhere;
+ }
 </style>
 <style id="c7PulseIsoFinalCss">
-  header {
-    display: flex !important;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  #c7PulseMenuBtn {
-    margin-inline-start: 0 !important;
-    align-self: center;
-  }
-  section:empty,
-  div#messages:empty,
-  div#feed:empty {
-    display: none !important;
-  }
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid #38bdf8 !important;
-    outline-offset: 2px;
-  }
-  #c7PulseQuickRow,
-  #c7PulseActionBar,
-  #c7PulseHubTabs {
-    scroll-snap-type: x proximity;
-  }
+ header {
+ display: flex !important;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+ }
+ #c7PulseMenuBtn {
+ margin-inline-start: 0 !important;
+ align-self: center;
+ }
+ section:empty,
+ div#messages:empty,
+ div#feed:empty {
+ display: none !important;
+ }
+ button:focus-visible,
+ input:focus-visible,
+ select:focus-visible,
+ textarea:focus-visible {
+ outline: 2px solid #38bdf8 !important;
+ outline-offset: 2px;
+ }
+ #c7PulseQuickRow,
+ #c7PulseActionBar,
+ #c7PulseHubTabs {
+ scroll-snap-type: x proximity;
+ }
 </style>
 <style id="c7PulseTopTidyCss">
-  #c7PulseTopTidy {
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #1e293b;
-    border-radius: 14px;
-    padding: 8px 12px;
-    margin-block: 6px;
-  }
-  #c7PulseTopTidy > summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 700;
-    list-style: none;
-  }
-  #c7PulseTopTidy > summary::-webkit-details-marker {
-    display: none;
-  }
-  #c7PulseTopTidyBody {
-    display: grid;
-    gap: 8px;
-    padding-top: 8px;
-  }
-  section:empty,
-  div#messages:empty,
-  div#feed:empty {
-    display: none !important;
-  }
+ #c7PulseTopTidy {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #1e293b;
+ border-radius: 14px;
+ padding: 8px 12px;
+ margin-block: 6px;
+ }
+ #c7PulseTopTidy > summary {
+ min-height: 44px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ cursor: pointer;
+ font-size: 14px;
+ font-weight: 700;
+ list-style: none;
+ }
+ #c7PulseTopTidy > summary::-webkit-details-marker {
+ display: none;
+ }
+ #c7PulseTopTidyBody {
+ display: grid;
+ gap: 8px;
+ padding-top: 8px;
+ }
+ section:empty,
+ div#messages:empty,
+ div#feed:empty {
+ display: none !important;
+ }
 </style>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="row">
-        <h1>Zormelo Pulse</h1>
-        <button type="button" id="btnBack" class="light">Home</button>
-      </div>
-      <p class="meta" id="pulseMeta">General &#x2022; 0 messages</p>
-    </header>
+ <main class="shell">
+ <header>
+ <div class="row">
+ <h1>Zormelo Pulse</h1>
+ <button type="button" id="btnBack" class="light">Home</button>
+ </div>
+ <p class="meta" id="pulseMeta">General &#x2022; 0 messages</p>
+ </header>
 
-    <section class="card" aria-label="Identity and topic">
-      <div class="grid-2">
-        <input type="text" id="handleInput" placeholder="@username">
-        <select id="topicSelect" aria-label="Topic">
-          <option value="General">General</option>
-          <option value="Announcements">Announcements</option>
-          <option value="Channels">Channels</option>
-          <option value="Stories">Stories</option>
-        </select>
-      </div>
-      <div class="flags">
-        <label><input type="checkbox" id="chkSpoiler">Spoiler</label>
-        <label><input type="checkbox" id="chkSilent">Silent</label>
-        <label><input type="checkbox" id="chkViewOnce">View Once</label>
-        <label><input type="checkbox" id="chkAdvPrivacy">Chat Privacy</label>
-      </div>
-      <textarea id="msgInput" placeholder="Message, @bot prompt, or comma-separated poll options"></textarea>
-      <input type="file" id="mediaInput" accept="*/*" multiple>
-      <div class="grid-2">
-        <button type="button" id="btnSend" class="light">Send</button>
-        <button type="button" id="btnPoll">Create Poll</button>
-        <button type="button" id="btnChecklist">Checklist</button>
-        <button type="button" id="btnBot">Guest Bot</button>
-      </div>
-      <div class="grid-2">
-        <select id="langTarget" aria-label="Target language"></select>
-        <button type="button" id="btnTranslate">Translate</button>
-      </div>
-    </section>
+ <section class="card" aria-label="Identity and topic">
+ <div class="grid-2">
+ <input type="text" id="handleInput" placeholder="@username">
+ <select id="topicSelect" aria-label="Topic">
+ <option value="General">General</option>
+ <option value="Announcements">Announcements</option>
+ <option value="Channels">Channels</option>
+ <option value="Stories">Stories</option>
+ </select>
+ </div>
+ <div class="flags">
+ <label><input type="checkbox" id="chkSpoiler">Spoiler</label>
+ <label><input type="checkbox" id="chkSilent">Silent</label>
+ <label><input type="checkbox" id="chkViewOnce">View Once</label>
+ <label><input type="checkbox" id="chkAdvPrivacy">Chat Privacy</label>
+ </div>
+ <textarea id="msgInput" placeholder="Message, @bot prompt, or comma-separated poll options"></textarea>
+ <input type="file" id="mediaInput" accept="*/*" multiple>
+ <div class="grid-2">
+ <button type="button" id="btnSend" class="light">Send</button>
+ <button type="button" id="btnPoll">Create Poll</button>
+ <button type="button" id="btnChecklist">Checklist</button>
+ <button type="button" id="btnBot">Guest Bot</button>
+ </div>
+ <div class="grid-2">
+ <select id="langTarget" aria-label="Target language"></select>
+ <button type="button" id="btnTranslate">Translate</button>
+ </div>
+ </section>
 
-    <section class="card" aria-label="Messages">
-      <div id="feed"></div>
-    </section>
-  </main>
+ <section class="card" aria-label="Messages">
+ <div id="feed"></div>
+ </section>
+ </main>
 
-  <script>
-    (function () {
-      var topicSelect = document.getElementById("topicSelect");
-      var msgInput = document.getElementById("msgInput");
-      var handleInput = document.getElementById("handleInput");
-      var mediaInput = document.getElementById("mediaInput");
-      var langTarget = document.getElementById("langTarget");
-      var meta = document.getElementById("pulseMeta");
-      var feed = document.getElementById("feed");
+ <script>
+ (function () {
+ var topicSelect = document.getElementById("topicSelect");
+ var msgInput = document.getElementById("msgInput");
+ var handleInput = document.getElementById("handleInput");
+ var mediaInput = document.getElementById("mediaInput");
+ var langTarget = document.getElementById("langTarget");
+ var meta = document.getElementById("pulseMeta");
+ var feed = document.getElementById("feed");
 
-      mediaInput.removeAttribute("capture");
+ mediaInput.removeAttribute("capture");
 
-      function populateLangs() {
-        var fallback = [
-          ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
-          ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
-          ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
-        ];
-        var items = window.CORE7_I18N
-          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
-          : fallback;
-        langTarget.textContent = "";
-        items.forEach(function (pair) {
-          var opt = document.createElement("option");
-          opt.value = pair[0];
-          opt.textContent = pair[1];
-          langTarget.appendChild(opt);
-        });
-      }
-      populateLangs();
-      document.addEventListener("DOMContentLoaded", populateLangs);
-      window.addEventListener("load", populateLangs);
+ function populateLangs() {
+ var fallback = [
+ ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
+ ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
+ ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
+ ];
+ var items = window.CORE7_I18N
+ ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+ : fallback;
+ langTarget.textContent = "";
+ items.forEach(function (pair) {
+ var opt = document.createElement("option");
+ opt.value = pair[0];
+ opt.textContent = pair[1];
+ langTarget.appendChild(opt);
+ });
+ }
+ populateLangs();
+ document.addEventListener("DOMContentLoaded", populateLangs);
+ window.addEventListener("load", populateLangs);
 
-      function renderFeed() {
-        if (!window.PULSE_PRO) return;
-        var topic = topicSelect.value;
-        var list = window.PULSE_PRO.listMessages(topic);
-        meta.textContent = topic + " \u2022 " + list.length + " message(s)";
-        feed.textContent = "";
-        list.slice().reverse().forEach(function (m) {
-          var box = document.createElement("div");
-          box.className = "msg";
-          var body = document.createElement("p");
-          body.textContent = m.viewOnce && m.viewed ? "[Viewed once]" : (m.spoiler ? "[Spoiler] " + m.text : m.text);
-          var info = document.createElement("small");
-          info.textContent = m.createdAt.slice(11, 19) + " GMT" + (m.silent ? " \u2022 silent" : "") + (m.editedAt ? " \u2022 edited" : "");
-          var actions = document.createElement("div");
-          actions.className = "row";
+ function renderFeed() {
+ if (!window.PULSE_PRO) return;
+ var topic = topicSelect.value;
+ var list = window.PULSE_PRO.listMessages(topic);
+ meta.textContent = topic + " \u2022 " + list.length + " message(s)";
+ feed.textContent = "";
+ list.slice().reverse().forEach(function (m) {
+ var box = document.createElement("div");
+ box.className = "msg";
+ var body = document.createElement("p");
+ body.textContent = m.viewOnce && m.viewed ? "[Viewed once]" : (m.spoiler ? "[Spoiler] " + m.text : m.text);
+ var info = document.createElement("small");
+ info.textContent = m.createdAt.slice(11, 19) + " GMT" + (m.silent ? " \u2022 silent" : "") + (m.editedAt ? " \u2022 edited" : "");
+ var actions = document.createElement("div");
+ actions.className = "row";
 
-          var btnReact = document.createElement("button");
-          btnReact.type = "button";
-          btnReact.textContent = "+1 (" + (m.reactions["+1"] || 0) + ")";
-          btnReact.addEventListener("click", function () {
-            window.PULSE_PRO.toggleReaction(m.id, "+1");
-            renderFeed();
-          });
+ var btnReact = document.createElement("button");
+ btnReact.type = "button";
+ btnReact.textContent = "+1 (" + (m.reactions["+1"] || 0) + ")";
+ btnReact.addEventListener("click", function () {
+ window.PULSE_PRO.toggleReaction(m.id, "+1");
+ renderFeed();
+ });
 
-          var btnEdit = document.createElement("button");
-          btnEdit.type = "button";
-          btnEdit.textContent = "Edit";
-          btnEdit.addEventListener("click", function () {
-            if (msgInput.value.trim()) {
-              window.PULSE_PRO.editMessage(m.id, msgInput.value.trim());
-              msgInput.value = "";
-              renderFeed();
-            }
-          });
+ var btnEdit = document.createElement("button");
+ btnEdit.type = "button";
+ btnEdit.textContent = "Edit";
+ btnEdit.addEventListener("click", function () {
+ if (msgInput.value.trim()) {
+ window.PULSE_PRO.editMessage(m.id, msgInput.value.trim());
+ msgInput.value = "";
+ renderFeed();
+ }
+ });
 
-          var btnFwd = document.createElement("button");
-          btnFwd.type = "button";
-          btnFwd.textContent = "Forward";
-          btnFwd.addEventListener("click", function () {
-            window.PULSE_PRO.forwardMessage(m.id, "Announcements");
-            renderFeed();
-          });
+ var btnFwd = document.createElement("button");
+ btnFwd.type = "button";
+ btnFwd.textContent = "Forward";
+ btnFwd.addEventListener("click", function () {
+ window.PULSE_PRO.forwardMessage(m.id, "Announcements");
+ renderFeed();
+ });
 
-          var btnDel = document.createElement("button");
-          btnDel.type = "button";
-          btnDel.textContent = "Delete";
-          btnDel.addEventListener("click", function () {
-            window.PULSE_PRO.deleteMessage(m.id);
-            renderFeed();
-          });
+ var btnDel = document.createElement("button");
+ btnDel.type = "button";
+ btnDel.textContent = "Delete";
+ btnDel.addEventListener("click", function () {
+ window.PULSE_PRO.deleteMessage(m.id);
+ renderFeed();
+ });
 
-          actions.appendChild(btnReact);
-          actions.appendChild(btnEdit);
-          actions.appendChild(btnFwd);
-          actions.appendChild(btnDel);
-          box.appendChild(body);
-          box.appendChild(info);
-          box.appendChild(actions);
-          feed.appendChild(box);
-        });
-      }
+ actions.appendChild(btnReact);
+ actions.appendChild(btnEdit);
+ actions.appendChild(btnFwd);
+ actions.appendChild(btnDel);
+ box.appendChild(body);
+ box.appendChild(info);
+ box.appendChild(actions);
+ feed.appendChild(box);
+ });
+ }
 
-      document.getElementById("btnBack").addEventListener("click", function () {
-        window.location.href = "../index.html";
-      });
-      topicSelect.addEventListener("change", renderFeed);
-      document.getElementById("chkAdvPrivacy").addEventListener("change", function (ev) {
-        if (window.PULSE_PRO) window.PULSE_PRO.setChatLock("", ev.target.checked);
-      });
-      document.getElementById("btnSend").addEventListener("click", function () {
-        if (!window.PULSE_PRO) return;
-        var idObj = window.PULSE_PRO.createIdentity(handleInput.value, "");
-        var txt = msgInput.value.trim();
-        if (!txt) return;
-        window.PULSE_PRO.sendMessage({
-          topic: topicSelect.value,
-          text: (idObj.username ? idObj.username + ": " : "") + txt,
-          spoiler: document.getElementById("chkSpoiler").checked,
-          silent: document.getElementById("chkSilent").checked,
-          viewOnce: document.getElementById("chkViewOnce").checked
-        });
-        msgInput.value = "";
-        renderFeed();
-      });
-      document.getElementById("btnPoll").addEventListener("click", function () {
-        if (!window.PULSE_PRO) return;
-        var opts = msgInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-        var poll = window.PULSE_PRO.createPoll(opts[0] || "Poll", opts.slice(1), false, null);
-        window.PULSE_PRO.sendMessage({ topic: topicSelect.value, text: "Poll: " + JSON.stringify(poll) });
-        renderFeed();
-      });
-      document.getElementById("btnChecklist").addEventListener("click", function () {
-        if (!window.PULSE_PRO) return;
-        var items = msgInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-        var cl = window.PULSE_PRO.createChecklist("Checklist", items);
-        window.PULSE_PRO.sendMessage({ topic: topicSelect.value, text: "Checklist: " + JSON.stringify(cl) });
-        renderFeed();
-      });
-      document.getElementById("btnBot").addEventListener("click", function () {
-        if (!window.PULSE_PRO) return;
-        var res = window.PULSE_PRO.summonGuestBot(handleInput.value || "@bot", msgInput.value.trim());
-        window.PULSE_PRO.sendMessage({ topic: topicSelect.value, text: JSON.stringify(res) });
-        renderFeed();
-      });
-      document.getElementById("btnTranslate").addEventListener("click", function () {
-        if (!window.CORE7_I18N) return;
-        window.CORE7_I18N.translateText(msgInput.value, "en", langTarget.value)
-          .then(function (res) {
-            msgInput.dir = res.dir;
-            msgInput.value = res.text;
-          });
-      });
-      mediaInput.addEventListener("change", function () {
-        var f = mediaInput.files && mediaInput.files[0];
-        if (!f || !window.PULSE_PRO) return;
-        window.PULSE_PRO.sendMessage({
-          topic: topicSelect.value,
-          text: f.name + " (" + f.size + " B)"
-        });
-        renderFeed();
-      });
-    })();
-  </script>
+ document.getElementById("btnBack").addEventListener("click", function () {
+ window.location.href = "../index.html";
+ });
+ topicSelect.addEventListener("change", renderFeed);
+ document.getElementById("chkAdvPrivacy").addEventListener("change", function (ev) {
+ if (window.PULSE_PRO) window.PULSE_PRO.setChatLock("", ev.target.checked);
+ });
+ document.getElementById("btnSend").addEventListener("click", function () {
+ if (!window.PULSE_PRO) return;
+ var idObj = window.PULSE_PRO.createIdentity(handleInput.value, "");
+ var txt = msgInput.value.trim();
+ if (!txt) return;
+ window.PULSE_PRO.sendMessage({
+ topic: topicSelect.value,
+ text: (idObj.username ? idObj.username + ": " : "") + txt,
+ spoiler: document.getElementById("chkSpoiler").checked,
+ silent: document.getElementById("chkSilent").checked,
+ viewOnce: document.getElementById("chkViewOnce").checked
+ });
+ msgInput.value = "";
+ renderFeed();
+ });
+ document.getElementById("btnPoll").addEventListener("click", function () {
+ if (!window.PULSE_PRO) return;
+ var opts = msgInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+ var poll = window.PULSE_PRO.createPoll(opts[0] || "Poll", opts.slice(1), false, null);
+ window.PULSE_PRO.sendMessage({ topic: topicSelect.value, text: "Poll: " + JSON.stringify(poll) });
+ renderFeed();
+ });
+ document.getElementById("btnChecklist").addEventListener("click", function () {
+ if (!window.PULSE_PRO) return;
+ var items = msgInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+ var cl = window.PULSE_PRO.createChecklist("Checklist", items);
+ window.PULSE_PRO.sendMessage({ topic: topicSelect.value, text: "Checklist: " + JSON.stringify(cl) });
+ renderFeed();
+ });
+ document.getElementById("btnBot").addEventListener("click", function () {
+ if (!window.PULSE_PRO) return;
+ var res = window.PULSE_PRO.summonGuestBot(handleInput.value || "@bot", msgInput.value.trim());
+ window.PULSE_PRO.sendMessage({ topic: topicSelect.value, text: JSON.stringify(res) });
+ renderFeed();
+ });
+ document.getElementById("btnTranslate").addEventListener("click", function () {
+ if (!window.CORE7_I18N) return;
+ window.CORE7_I18N.translateText(msgInput.value, "en", langTarget.value)
+ .then(function (res) {
+ msgInput.dir = res.dir;
+ msgInput.value = res.text;
+ });
+ });
+ mediaInput.addEventListener("change", function () {
+ var f = mediaInput.files && mediaInput.files[0];
+ if (!f || !window.PULSE_PRO) return;
+ window.PULSE_PRO.sendMessage({
+ topic: topicSelect.value,
+ text: f.name + " (" + f.size + " B)"
+ });
+ renderFeed();
+ });
+ })();
+ </script>
 <script id="c7ScreenScope">(function(){var k="pulse";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("pulse.html");};}}}})();</script>
 <script id="c7PulseIsoJs">
-  (function () {
-    var MONO = {
-      btnBack: ["\u2302", "Launcher — return to main launcher"],
-      btnPoll: ["\u25a4", "Poll — create single, multi-select, or quiz poll"],
-      btnChecklist: ["\u2611", "Checklist — create shared group checklist"],
-      btnBot: ["\u2726", "Guest bot — summon bot command in active topic"],
-      btnTranslate: ["\u21c4", "Translate — convert message to selected ISO language"],
-      btnSend: ["\u27a4", "Send message — deliver message with receipts and outbox sync"]
-    };
+ (function () {
+ var MONO = {
+ btnBack: ["\u2302", "Launcher — return to main launcher"],
+ btnPoll: ["\u25a4", "Poll — create single, multi-select, or quiz poll"],
+ btnChecklist: ["\u2611", "Checklist — create shared group checklist"],
+ btnBot: ["\u2726", "Guest bot — summon bot command in active topic"],
+ btnTranslate: ["\u21c4", "Translate — convert message to selected ISO language"],
+ btnSend: ["\u27a4", "Send message — deliver message with receipts and outbox sync"]
+ };
 
-    Object.keys(MONO).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = MONO[id][0];
-      el.setAttribute("aria-label", MONO[id][1]);
-      el.setAttribute("title", MONO[id][1]);
-      el.style.minWidth = "48px";
-      el.style.minHeight = "48px";
-      el.style.fontSize = "20px";
-    });
+ Object.keys(MONO).forEach(function (id) {
+ var el = document.getElementById(id);
+ if (!el) return;
+ el.textContent = MONO[id][0];
+ el.setAttribute("aria-label", MONO[id][1]);
+ el.setAttribute("title", MONO[id][1]);
+ el.style.minWidth = "48px";
+ el.style.minHeight = "48px";
+ el.style.fontSize = "20px";
+ });
 
-    var msgBox = document.getElementById("msgInput");
-    var mediaIn = document.getElementById("mediaInput");
-    if (mediaIn) {
-      mediaIn.setAttribute("accept", "*/*");
-      mediaIn.setAttribute("multiple", "multiple");
-      mediaIn.removeAttribute("capture");
-    }
+ var msgBox = document.getElementById("msgInput");
+ var mediaIn = document.getElementById("mediaInput");
+ if (mediaIn) {
+ mediaIn.setAttribute("accept", "*/*");
+ mediaIn.setAttribute("multiple", "multiple");
+ mediaIn.removeAttribute("capture");
+ }
 
-    if (msgBox && msgBox.parentNode && !document.getElementById("c7PulseActionBar")) {
-      var bar = document.createElement("div");
-      bar.id = "c7PulseActionBar";
-      bar.className = "c7-pulse-bar";
+ if (msgBox && msgBox.parentNode && !document.getElementById("c7PulseActionBar")) {
+ var bar = document.createElement("div");
+ bar.id = "c7PulseActionBar";
+ bar.className = "c7-pulse-bar";
 
-      var attachBtn = document.createElement("button");
-      attachBtn.type = "button";
-      attachBtn.id = "c7PulseAttachBtn";
-      attachBtn.textContent = "\u2295";
-      attachBtn.setAttribute("aria-label", "Attach files — pick any file type (*/*) without camera");
-      attachBtn.setAttribute("title", "Attach files");
-      attachBtn.addEventListener("click", function () {
-        if (!mediaIn) return;
-        mediaIn.removeAttribute("capture");
-        mediaIn.click();
-      });
-      bar.appendChild(attachBtn);
+ var attachBtn = document.createElement("button");
+ attachBtn.type = "button";
+ attachBtn.id = "c7PulseAttachBtn";
+ attachBtn.textContent = "\u2295";
+ attachBtn.setAttribute("aria-label", "Attach files — pick any file type (*/*) without camera");
+ attachBtn.setAttribute("title", "Attach files");
+ attachBtn.addEventListener("click", function () {
+ if (!mediaIn) return;
+ mediaIn.removeAttribute("capture");
+ mediaIn.click();
+ });
+ bar.appendChild(attachBtn);
 
-      ["btnPoll", "btnChecklist", "btnBot", "btnTranslate", "btnSend"].forEach(function (id) {
-        var b = document.getElementById(id);
-        if (b) bar.appendChild(b);
-      });
-      msgBox.parentNode.insertBefore(bar, msgBox.nextSibling);
-    }
+ ["btnPoll", "btnChecklist", "btnBot", "btnTranslate", "btnSend"].forEach(function (id) {
+ var b = document.getElementById(id);
+ if (b) bar.appendChild(b);
+ });
+ msgBox.parentNode.insertBefore(bar, msgBox.nextSibling);
+ }
 
-    var langSel = document.getElementById("langTarget");
-    if (langSel && window.CORE7_ENGINE) {
-      if (typeof window.CORE7_ENGINE.rebuildLanguageSelect === "function") {
-        window.CORE7_ENGINE.rebuildLanguageSelect(langSel);
-      }
-      langSel.addEventListener("change", function () {
-        if (typeof window.CORE7_ENGINE.applyLocale === "function") {
-          window.CORE7_ENGINE.applyLocale(langSel.value);
-        }
-      });
-    }
+ var langSel = document.getElementById("langTarget");
+ if (langSel && window.CORE7_ENGINE) {
+ if (typeof window.CORE7_ENGINE.rebuildLanguageSelect === "function") {
+ window.CORE7_ENGINE.rebuildLanguageSelect(langSel);
+ }
+ langSel.addEventListener("change", function () {
+ if (typeof window.CORE7_ENGINE.applyLocale === "function") {
+ window.CORE7_ENGINE.applyLocale(langSel.value);
+ }
+ });
+ }
 
-    function wireEngine() {
-      var eng = window.CORE7_ENGINE;
-      if (!eng) return;
-      if (typeof eng.unifyAll === "function") eng.unifyAll();
-      if (eng.modules && typeof eng.modules === "object") {
-        if (window.PULSE_PRO) eng.modules.pulse = window.PULSE_PRO;
-        if (window.ZML_PULSE_EXTRAS) eng.modules.pulseExtras = window.ZML_PULSE_EXTRAS;
-        if (window.ZML_PULSE_TRANSPORT) eng.modules.pulseTransport = window.ZML_PULSE_TRANSPORT;
-        if (window.izraiPulseCore1) eng.modules.pulseCore = window.izraiPulseCore1;
-      }
-      window.C7_PULSE_WIRED = Object.freeze({
-        engine: Boolean(window.CORE7_ENGINE),
-        pulsePro: Boolean(window.PULSE_PRO),
-        extras: Boolean(window.ZML_PULSE_EXTRAS),
-        transport: Boolean(window.ZML_PULSE_TRANSPORT),
-        core1: Boolean(window.izraiPulseCore1),
-        i18n: Boolean(window.CORE7_I18N),
-        zai: Boolean(window.ZAI_PRO),
-        postPipe: Boolean(window.CORE7_POST)
-      });
-    }
+ function wireEngine() {
+ var eng = window.CORE7_ENGINE;
+ if (!eng) return;
+ if (typeof eng.unifyAll === "function") eng.unifyAll();
+ if (eng.modules && typeof eng.modules === "object") {
+ if (window.PULSE_PRO) eng.modules.pulse = window.PULSE_PRO;
+ if (window.ZML_PULSE_EXTRAS) eng.modules.pulseExtras = window.ZML_PULSE_EXTRAS;
+ if (window.ZML_PULSE_TRANSPORT) eng.modules.pulseTransport = window.ZML_PULSE_TRANSPORT;
+ if (window.izraiPulseCore1) eng.modules.pulseCore = window.izraiPulseCore1;
+ }
+ window.C7_PULSE_WIRED = Object.freeze({
+ engine: Boolean(window.CORE7_ENGINE),
+ pulsePro: Boolean(window.PULSE_PRO),
+ extras: Boolean(window.ZML_PULSE_EXTRAS),
+ transport: Boolean(window.ZML_PULSE_TRANSPORT),
+ core1: Boolean(window.izraiPulseCore1),
+ i18n: Boolean(window.CORE7_I18N),
+ zai: Boolean(window.ZAI_PRO),
+ postPipe: Boolean(window.CORE7_POST)
+ });
+ }
 
-    wireEngine();
-    setTimeout(wireEngine, 250);
-  })();
+ wireEngine();
+ setTimeout(wireEngine, 250);
+ })();
 </script>
 <script id="c7PulseHubsJs">
-  (function () {
-    var BIZ_KEY = "c7_pulse_business_catalog";
-    var TABS = [
-      ["messages", "\u2709 Messages"],
-      ["audio", "\u266b Audio"],
-      ["posts", "\u2726 Posts"],
-      ["voice", "\u25c9 Voice Talk"],
-      ["video", "\u25a3 Video Calls"],
-      ["business", "\u25c7 Business"]
-    ];
+ (function () {
+ var BIZ_KEY = "c7_pulse_business_catalog";
+ var TABS = [
+ ["messages", "\u2709 Messages"],
+ ["audio", "\u266b Audio"],
+ ["posts", "\u2726 Posts"],
+ ["voice", "\u25c9 Voice Talk"],
+ ["video", "\u25a3 Video Calls"],
+ ["business", "\u25c7 Business"]
+ ];
 
-    function loadCatalog() {
-      try {
-        var raw = JSON.parse(localStorage.getItem(BIZ_KEY) || "[]");
-        return Array.isArray(raw) ? raw : [];
-      } catch (_) {
-        return [];
-      }
-    }
+ function loadCatalog() {
+ try {
+ var raw = JSON.parse(localStorage.getItem(BIZ_KEY) || "[]");
+ return Array.isArray(raw) ? raw : [];
+ } catch (_) {
+ return [];
+ }
+ }
 
-    function saveCatalog(items) {
-      try { localStorage.setItem(BIZ_KEY, JSON.stringify(items)); } catch (_) {}
-    }
+ function saveCatalog(items) {
+ try { localStorage.setItem(BIZ_KEY, JSON.stringify(items)); } catch (_) {}
+ }
 
-    function boot() {
-      var msgBox = document.getElementById("msgInput");
-      if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseHubTabs")) return;
+ function boot() {
+ var msgBox = document.getElementById("msgInput");
+ if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseHubTabs")) return;
 
-      var tabBar = document.createElement("div");
-      tabBar.id = "c7PulseHubTabs";
-      tabBar.setAttribute("role", "tablist");
-      tabBar.setAttribute("aria-label", "Pulse communication and business hubs");
+ var tabBar = document.createElement("div");
+ tabBar.id = "c7PulseHubTabs";
+ tabBar.setAttribute("role", "tablist");
+ tabBar.setAttribute("aria-label", "Pulse communication and business hubs");
 
-      var panel = document.createElement("section");
-      panel.id = "c7PulseHubPanel";
-      panel.setAttribute("role", "tabpanel");
+ var panel = document.createElement("section");
+ panel.id = "c7PulseHubPanel";
+ panel.setAttribute("role", "tabpanel");
 
-      var out = document.createElement("pre");
-      out.id = "c7PulseHubOut";
+ var out = document.createElement("pre");
+ out.id = "c7PulseHubOut";
 
-      var body = document.createElement("div");
-      body.style.display = "grid";
-      body.style.gap = "8px";
+ var body = document.createElement("div");
+ body.style.display = "grid";
+ body.style.gap = "8px";
 
-      function stamp() {
-        return window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
-          ? window.CORE7_ENGINE.isoTimestamp()
-          : new Date().toISOString();
-      }
+ function stamp() {
+ return window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+ ? window.CORE7_ENGINE.isoTimestamp()
+ : new Date().toISOString();
+ }
 
-      function renderHub(key) {
-        Array.prototype.forEach.call(tabBar.children, function (b) {
-          b.setAttribute("aria-selected", b.dataset.hub === key ? "true" : "false");
-        });
-        body.innerHTML = "";
+ function renderHub(key) {
+ Array.prototype.forEach.call(tabBar.children, function (b) {
+ b.setAttribute("aria-selected", b.dataset.hub === key ? "true" : "false");
+ });
+ body.innerHTML = "";
 
-        if (key === "messages") {
-          out.textContent = "Messages active — topic composer, receipts, polls, checklists, and offline outbox ready.";
-          return;
-        }
+ if (key === "messages") {
+ out.textContent = "Messages active — topic composer, receipts, polls, checklists, and offline outbox ready.";
+ return;
+ }
 
-        if (key === "audio") {
-          var pickBtn = document.createElement("button");
-          pickBtn.type = "button";
-          pickBtn.textContent = "\u2295 Select audio clip (*/*)";
-          pickBtn.setAttribute("aria-label", "Select local audio file for Pulse");
-          pickBtn.style.minHeight = "48px";
-          var player = document.createElement("audio");
-          player.controls = true;
-          player.style.width = "100%";
-          pickBtn.addEventListener("click", function () {
-            var mi = document.getElementById("mediaInput");
-            if (!mi) return;
-            mi.removeAttribute("capture");
-            mi.onchange = function () {
-              var f = mi.files && mi.files[0];
-              if (!f) return;
-              player.src = URL.createObjectURL(f);
-              out.textContent = "Audio ready: " + f.name + " (" + f.size + " B) • " + stamp();
-            };
-            mi.click();
-          });
-          body.appendChild(pickBtn);
-          body.appendChild(player);
-          return;
-        }
+ if (key === "audio") {
+ var pickBtn = document.createElement("button");
+ pickBtn.type = "button";
+ pickBtn.textContent = "\u2295 Select audio clip (*/*)";
+ pickBtn.setAttribute("aria-label", "Select local audio file for Pulse");
+ pickBtn.style.minHeight = "48px";
+ var player = document.createElement("audio");
+ player.controls = true;
+ player.style.width = "100%";
+ pickBtn.addEventListener("click", function () {
+ var mi = document.getElementById("mediaInput");
+ if (!mi) return;
+ mi.removeAttribute("capture");
+ mi.onchange = function () {
+ var f = mi.files && mi.files[0];
+ if (!f) return;
+ player.src = URL.createObjectURL(f);
+ out.textContent = "Audio ready: " + f.name + " (" + f.size + " B) • " + stamp();
+ };
+ mi.click();
+ });
+ body.appendChild(pickBtn);
+ body.appendChild(player);
+ return;
+ }
 
-        if (key === "posts") {
-          var pubBtn = document.createElement("button");
-          pubBtn.type = "button";
-          pubBtn.textContent = "\u21e7 Publish Pulse post";
-          pubBtn.setAttribute("aria-label", "Publish current text as a Pulse post");
-          pubBtn.style.minHeight = "48px";
-          pubBtn.addEventListener("click", function () {
-            var txt = msgBox.value.trim();
-            if (!txt) {
-              out.textContent = "Write text in the box above before publishing a post.";
-              return;
-            }
-            if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
-              window.CORE7_ENGINE.publish({ text: txt }).then(function () {
-                out.textContent = "Post saved (" + stamp() + "): " + txt;
-              }).catch(function () {
-                out.textContent = "Post queued offline (" + stamp() + ").";
-              });
-            }
-          });
-          body.appendChild(pubBtn);
-          return;
-        }
+ if (key === "posts") {
+ var pubBtn = document.createElement("button");
+ pubBtn.type = "button";
+ pubBtn.textContent = "\u21e7 Publish Pulse post";
+ pubBtn.setAttribute("aria-label", "Publish current text as a Pulse post");
+ pubBtn.style.minHeight = "48px";
+ pubBtn.addEventListener("click", function () {
+ var txt = msgBox.value.trim();
+ if (!txt) {
+ out.textContent = "Write text in the box above before publishing a post.";
+ return;
+ }
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
+ window.CORE7_ENGINE.publish({ text: txt }).then(function () {
+ out.textContent = "Post saved (" + stamp() + "): " + txt;
+ }).catch(function () {
+ out.textContent = "Post queued offline (" + stamp() + ").";
+ });
+ }
+ });
+ body.appendChild(pubBtn);
+ return;
+ }
 
-        if (key === "voice" || key === "video") {
-          var peerIn = document.createElement("input");
-          peerIn.type = "text";
-          peerIn.id = "c7PulsePeerRoom";
-          peerIn.placeholder = key === "voice" ? "Voice talk room ID" : "Video call room ID";
-          peerIn.setAttribute("aria-label", peerIn.placeholder);
+ if (key === "voice" || key === "video") {
+ var peerIn = document.createElement("input");
+ peerIn.type = "text";
+ peerIn.id = "c7PulsePeerRoom";
+ peerIn.placeholder = key === "voice" ? "Voice talk room ID" : "Video call room ID";
+ peerIn.setAttribute("aria-label", peerIn.placeholder);
 
-          var startBtn = document.createElement("button");
-          startBtn.type = "button";
-          startBtn.textContent = key === "voice" ? "\u25c9 Start voice talk" : "\u25a3 Start video call session";
-          startBtn.style.minHeight = "48px";
-          startBtn.addEventListener("click", function () {
-            var room = peerIn.value.trim() || "pulse-room-1";
-            if (key === "voice" && typeof window.startPulseCall === "function") {
-              try { window.startPulseCall(room); } catch (_) {}
-            }
-            if (window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.createPeerCall === "function") {
-              try { window.ZML_PULSE_TRANSPORT.createPeerCall([]); } catch (_) {}
-            }
-            out.textContent = (key === "voice" ? "Voice talk" : "Video call") + " signaling room ready: " + room + " • " + stamp();
-          });
-          body.appendChild(peerIn);
-          body.appendChild(startBtn);
-          return;
-        }
+ var startBtn = document.createElement("button");
+ startBtn.type = "button";
+ startBtn.textContent = key === "voice" ? "\u25c9 Start voice talk" : "\u25a3 Start video call session";
+ startBtn.style.minHeight = "48px";
+ startBtn.addEventListener("click", function () {
+ var room = peerIn.value.trim() || "pulse-room-1";
+ if (key === "voice" && typeof window.startPulseCall === "function") {
+ try { window.startPulseCall(room); } catch (_) {}
+ }
+ if (window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.createPeerCall === "function") {
+ try { window.ZML_PULSE_TRANSPORT.createPeerCall([]); } catch (_) {}
+ }
+ out.textContent = (key === "voice" ? "Voice talk" : "Video call") + " signaling room ready: " + room + " • " + stamp();
+ });
+ body.appendChild(peerIn);
+ body.appendChild(startBtn);
+ return;
+ }
 
-        if (key === "business") {
-          var nameIn = document.createElement("input");
-          nameIn.type = "text";
-          nameIn.id = "c7BizItemName";
-          nameIn.placeholder = "Product or service name";
-          nameIn.setAttribute("aria-label", "Pulse Business item name");
+ if (key === "business") {
+ var nameIn = document.createElement("input");
+ nameIn.type = "text";
+ nameIn.id = "c7BizItemName";
+ nameIn.placeholder = "Product or service name";
+ nameIn.setAttribute("aria-label", "Pulse Business item name");
 
-          var row = document.createElement("div");
-          row.className = "c7-hub-row";
-          var priceIn = document.createElement("input");
-          priceIn.type = "number";
-          priceIn.id = "c7BizPrice";
-          priceIn.min = "0";
-          priceIn.step = "any";
-          priceIn.value = "120";
-          priceIn.setAttribute("aria-label", "ISO 4217 item price");
+ var row = document.createElement("div");
+ row.className = "c7-hub-row";
+ var priceIn = document.createElement("input");
+ priceIn.type = "number";
+ priceIn.id = "c7BizPrice";
+ priceIn.min = "0";
+ priceIn.step = "any";
+ priceIn.value = "120";
+ priceIn.setAttribute("aria-label", "ISO 4217 item price");
 
-          var curSel = document.createElement("select");
-          curSel.id = "c7BizCurrency";
-          curSel.setAttribute("aria-label", "ISO 4217 currency code");
-          ["GHS", "USD", "EUR", "NGN", "KES", "GBP", "JPY"].forEach(function (c) {
-            var opt = document.createElement("option");
-            opt.value = c;
-            opt.textContent = c;
-            curSel.appendChild(opt);
-          });
+ var curSel = document.createElement("select");
+ curSel.id = "c7BizCurrency";
+ curSel.setAttribute("aria-label", "ISO 4217 currency code");
+ ["GHS", "USD", "EUR", "NGN", "KES", "GBP", "JPY"].forEach(function (c) {
+ var opt = document.createElement("option");
+ opt.value = c;
+ opt.textContent = c;
+ curSel.appendChild(opt);
+ });
 
-          var addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.id = "c7BizAddBtn";
-          addBtn.textContent = "+";
-          addBtn.setAttribute("aria-label", "Add item to Pulse Business catalog");
-          addBtn.style.width = "48px";
-          addBtn.style.height = "48px";
-          addBtn.style.fontSize = "22px";
-          addBtn.style.padding = "0";
+ var addBtn = document.createElement("button");
+ addBtn.type = "button";
+ addBtn.id = "c7BizAddBtn";
+ addBtn.textContent = "+";
+ addBtn.setAttribute("aria-label", "Add item to Pulse Business catalog");
+ addBtn.style.width = "48px";
+ addBtn.style.height = "48px";
+ addBtn.style.fontSize = "22px";
+ addBtn.style.padding = "0";
 
-          function showCatalog() {
-            var items = loadCatalog();
-            if (!items.length) {
-              out.textContent = "Pulse Business catalog empty — add a product or service above.";
-              return;
-            }
-            out.textContent = items.slice(0, 6).map(function (it, i) {
-              var fmt = it.price + " " + it.currency;
-              if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.formatCurrency === "function") {
-                fmt = window.CORE7_ENGINE.formatCurrency(it.price, it.currency, document.documentElement.lang || "en-GH") || fmt;
-              }
-              return (i + 1) + ". " + it.name + " — " + fmt;
-            }).join("\n");
-          }
+ function showCatalog() {
+ var items = loadCatalog();
+ if (!items.length) {
+ out.textContent = "Pulse Business catalog empty — add a product or service above.";
+ return;
+ }
+ out.textContent = items.slice(0, 6).map(function (it, i) {
+ var fmt = it.price + " " + it.currency;
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.formatCurrency === "function") {
+ fmt = window.CORE7_ENGINE.formatCurrency(it.price, it.currency, document.documentElement.lang || "en-GH") || fmt;
+ }
+ return (i + 1) + ". " + it.name + " — " + fmt;
+ }).join("\n");
+ }
 
-          addBtn.addEventListener("click", function () {
-            var title = nameIn.value.trim();
-            if (!title) return;
-            var items = loadCatalog();
-            var entry = { name: title, price: Number(priceIn.value || 0), currency: curSel.value, createdAt: stamp() };
-            items.unshift(entry);
-            saveCatalog(items);
-            nameIn.value = "";
-            showCatalog();
-          });
+ addBtn.addEventListener("click", function () {
+ var title = nameIn.value.trim();
+ if (!title) return;
+ var items = loadCatalog();
+ var entry = { name: title, price: Number(priceIn.value || 0), currency: curSel.value, createdAt: stamp() };
+ items.unshift(entry);
+ saveCatalog(items);
+ nameIn.value = "";
+ showCatalog();
+ });
 
-          row.appendChild(priceIn);
-          row.appendChild(curSel);
-          row.appendChild(addBtn);
-          body.appendChild(nameIn);
-          body.appendChild(row);
-          showCatalog();
-        }
-      }
+ row.appendChild(priceIn);
+ row.appendChild(curSel);
+ row.appendChild(addBtn);
+ body.appendChild(nameIn);
+ body.appendChild(row);
+ showCatalog();
+ }
+ }
 
-      TABS.forEach(function (spec, idx) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.dataset.hub = spec[0];
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
-        b.textContent = spec[1];
-        b.addEventListener("click", function () { renderHub(spec[0]); });
-        tabBar.appendChild(b);
-      });
+ TABS.forEach(function (spec, idx) {
+ var b = document.createElement("button");
+ b.type = "button";
+ b.dataset.hub = spec[0];
+ b.setAttribute("role", "tab");
+ b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+ b.textContent = spec[1];
+ b.addEventListener("click", function () { renderHub(spec[0]); });
+ tabBar.appendChild(b);
+ });
 
-      panel.appendChild(body);
-      panel.appendChild(out);
-      msgBox.parentNode.insertBefore(tabBar, msgBox);
-      tabBar.parentNode.insertBefore(panel, tabBar.nextSibling);
-      renderHub("messages");
-    }
+ panel.appendChild(body);
+ panel.appendChild(out);
+ msgBox.parentNode.insertBefore(tabBar, msgBox);
+ tabBar.parentNode.insertBefore(panel, tabBar.nextSibling);
+ renderHub("messages");
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 140); });
-    } else {
-      setTimeout(boot, 140);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 140); });
+ } else {
+ setTimeout(boot, 140);
+ }
+ })();
 </script>
 <script id="c7PulseQuickFlowJs">
-  (function () {
-    function activeRoom() {
-      var qp = new URLSearchParams(location.search).get("room");
-      if (qp && qp.trim()) return qp.trim();
-      var topic = document.getElementById("topicSelect");
-      return (topic && topic.value ? topic.value : "general").trim();
-    }
+ (function () {
+ function activeRoom() {
+ var qp = new URLSearchParams(location.search).get("room");
+ if (qp && qp.trim()) return qp.trim();
+ var topic = document.getElementById("topicSelect");
+ return (topic && topic.value ? topic.value : "general").trim();
+ }
 
-    function roomShareUrl(room) {
-      var u = new URL(location.href);
-      u.searchParams.set("room", room);
-      return u.toString();
-    }
+ function roomShareUrl(room) {
+ var u = new URL(location.href);
+ u.searchParams.set("room", room);
+ return u.toString();
+ }
 
-    function stamp() {
-      return window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
-        ? window.CORE7_ENGINE.isoTimestamp()
-        : new Date().toISOString();
-    }
+ function stamp() {
+ return window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+ ? window.CORE7_ENGINE.isoTimestamp()
+ : new Date().toISOString();
+ }
 
-    function boot() {
-      var msgBox = document.getElementById("msgInput");
-      if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseQuickRow")) return;
+ function boot() {
+ var msgBox = document.getElementById("msgInput");
+ if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseQuickRow")) return;
 
-      var row = document.createElement("div");
-      row.id = "c7PulseQuickRow";
-      row.setAttribute("role", "group");
-      row.setAttribute("aria-label", "Quick audio call, video call, live send, and post share");
+ var row = document.createElement("div");
+ row.id = "c7PulseQuickRow";
+ row.setAttribute("role", "group");
+ row.setAttribute("aria-label", "Quick audio call, video call, live send, and post share");
 
-      function report(text) {
-        var out = document.getElementById("c7PulseHubOut");
-        if (out) out.textContent = text;
-      }
+ function report(text) {
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = text;
+ }
 
-      function joinCall(mode) {
-        var room = activeRoom();
-        var tr = window.ZML_PULSE_TRANSPORT;
-        if (tr && typeof tr.createPeerCall === "function") {
-          try { tr.createPeerCall([]); } catch (_) {}
-        }
-        if (tr && typeof tr.sendSignal === "function") {
-          try { tr.sendSignal({ type: "call-invite", mode: mode, room: room, at: stamp() }); } catch (_) {}
-        }
-        if (mode === "audio" && typeof window.startPulseCall === "function") {
-          try { window.startPulseCall(room); } catch (_) {}
-        }
-        report(mode.toUpperCase() + " room ready: " + room + " • " + roomShareUrl(room));
-      }
+ function joinCall(mode) {
+ var room = activeRoom();
+ var tr = window.ZML_PULSE_TRANSPORT;
+ if (tr && typeof tr.createPeerCall === "function") {
+ try { tr.createPeerCall([]); } catch (_) {}
+ }
+ if (tr && typeof tr.sendSignal === "function") {
+ try { tr.sendSignal({ type: "call-invite", mode: mode, room: room, at: stamp() }); } catch (_) {}
+ }
+ if (mode === "audio" && typeof window.startPulseCall === "function") {
+ try { window.startPulseCall(room); } catch (_) {}
+ }
+ report(mode.toUpperCase() + " room ready: " + room + " • " + roomShareUrl(room));
+ }
 
-      var audioBtn = document.createElement("button");
-      audioBtn.type = "button";
-      audioBtn.id = "c7QuickAudioCall";
-      audioBtn.textContent = "\u25c9 Audio";
-      audioBtn.setAttribute("aria-label", "Start or join audio call in active room");
-      audioBtn.addEventListener("click", function () { joinCall("audio"); });
+ var audioBtn = document.createElement("button");
+ audioBtn.type = "button";
+ audioBtn.id = "c7QuickAudioCall";
+ audioBtn.textContent = "\u25c9 Audio";
+ audioBtn.setAttribute("aria-label", "Start or join audio call in active room");
+ audioBtn.addEventListener("click", function () { joinCall("audio"); });
 
-      var videoBtn = document.createElement("button");
-      videoBtn.type = "button";
-      videoBtn.id = "c7QuickVideoCall";
-      videoBtn.textContent = "\u25a3 Video";
-      videoBtn.setAttribute("aria-label", "Start or join video call in active room");
-      videoBtn.addEventListener("click", function () { joinCall("video"); });
+ var videoBtn = document.createElement("button");
+ videoBtn.type = "button";
+ videoBtn.id = "c7QuickVideoCall";
+ videoBtn.textContent = "\u25a3 Video";
+ videoBtn.setAttribute("aria-label", "Start or join video call in active room");
+ videoBtn.addEventListener("click", function () { joinCall("video"); });
 
-      var liveBtn = document.createElement("button");
-      liveBtn.type = "button";
-      liveBtn.id = "c7QuickLiveSend";
-      liveBtn.textContent = "\u27a4 Live";
-      liveBtn.setAttribute("aria-label", "Send real-time message with offline outbox fallback");
-      liveBtn.addEventListener("click", function () {
-        var room = activeRoom();
-        var text = msgBox.value.trim();
-        if (!text) {
-          report("Write a message first to send live to " + room + ".");
-          return;
-        }
-        var payload = { type: "chat", room: room, text: text, at: stamp() };
-        var tr = window.ZML_PULSE_TRANSPORT;
-        if (tr && typeof tr.sendSignal === "function") {
-          try { tr.sendSignal(payload); } catch (_) {}
-        }
-        if (window.PULSE_PRO && typeof window.PULSE_PRO.sendMessage === "function") {
-          try { window.PULSE_PRO.sendMessage({ topic: room, text: text }); } catch (_) {}
-        }
-        msgBox.value = "";
-        report("Sent to " + room + " • " + payload.at);
-      });
+ var liveBtn = document.createElement("button");
+ liveBtn.type = "button";
+ liveBtn.id = "c7QuickLiveSend";
+ liveBtn.textContent = "\u27a4 Live";
+ liveBtn.setAttribute("aria-label", "Send real-time message with offline outbox fallback");
+ liveBtn.addEventListener("click", function () {
+ var room = activeRoom();
+ var text = msgBox.value.trim();
+ if (!text) {
+ report("Write a message first to send live to " + room + ".");
+ return;
+ }
+ var payload = { type: "chat", room: room, text: text, at: stamp() };
+ var tr = window.ZML_PULSE_TRANSPORT;
+ if (tr && typeof tr.sendSignal === "function") {
+ try { tr.sendSignal(payload); } catch (_) {}
+ }
+ if (window.PULSE_PRO && typeof window.PULSE_PRO.sendMessage === "function") {
+ try { window.PULSE_PRO.sendMessage({ topic: room, text: text }); } catch (_) {}
+ }
+ msgBox.value = "";
+ report("Sent to " + room + " • " + payload.at);
+ });
 
-      var shareBtn = document.createElement("button");
-      shareBtn.type = "button";
-      shareBtn.id = "c7QuickSharePost";
-      shareBtn.textContent = "\u2197 Share";
-      shareBtn.setAttribute("aria-label", "Share post and room link in one tap");
-      shareBtn.addEventListener("click", function () {
-        var room = activeRoom();
-        var url = roomShareUrl(room);
-        var text = msgBox.value.trim() || ("Join Pulse room: " + room);
-        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
-          window.CORE7_ENGINE.publish({ text: text + " " + url }).catch(function () {});
-        }
-        if (navigator.share) {
-          navigator.share({ title: "Pulse • " + room, text: text, url: url }).catch(function () {});
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text + "\n" + url).catch(function () {});
-        }
-        report("Shared room link: " + url);
-      });
+ var shareBtn = document.createElement("button");
+ shareBtn.type = "button";
+ shareBtn.id = "c7QuickSharePost";
+ shareBtn.textContent = "\u2197 Share";
+ shareBtn.setAttribute("aria-label", "Share post and room link in one tap");
+ shareBtn.addEventListener("click", function () {
+ var room = activeRoom();
+ var url = roomShareUrl(room);
+ var text = msgBox.value.trim() || ("Join Pulse room: " + room);
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
+ window.CORE7_ENGINE.publish({ text: text + " " + url }).catch(function () {});
+ }
+ if (navigator.share) {
+ navigator.share({ title: "Pulse • " + room, text: text, url: url }).catch(function () {});
+ } else if (navigator.clipboard && navigator.clipboard.writeText) {
+ navigator.clipboard.writeText(text + "\n" + url).catch(function () {});
+ }
+ report("Shared room link: " + url);
+ });
 
-      [audioBtn, videoBtn, liveBtn, shareBtn].forEach(function (b) { row.appendChild(b); });
-      msgBox.parentNode.insertBefore(row, msgBox);
-    }
+ [audioBtn, videoBtn, liveBtn, shareBtn].forEach(function (b) { row.appendChild(b); });
+ msgBox.parentNode.insertBefore(row, msgBox);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 180); });
-    } else {
-      setTimeout(boot, 180);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 180); });
+ } else {
+ setTimeout(boot, 180);
+ }
+ })();
 </script>
 <script id="c7PulseAdvJs">
-  (function () {
-    var TTL_OPTIONS = [
-      ["0", "TTL Off"],
-      ["3600000", "TTL 1 h"],
-      ["86400000", "TTL 24 h"],
-      ["604800000", "TTL 7 d"]
-    ];
+ (function () {
+ var TTL_OPTIONS = [
+ ["0", "TTL Off"],
+ ["3600000", "TTL 1 h"],
+ ["86400000", "TTL 24 h"],
+ ["604800000", "TTL 7 d"]
+ ];
 
-    function activeRoom() {
-      var qp = new URLSearchParams(location.search).get("room");
-      if (qp && qp.trim()) return qp.trim();
-      var topic = document.getElementById("topicSelect");
-      return (topic && topic.value ? topic.value : "general").trim();
-    }
+ function activeRoom() {
+ var qp = new URLSearchParams(location.search).get("room");
+ if (qp && qp.trim()) return qp.trim();
+ var topic = document.getElementById("topicSelect");
+ return (topic && topic.value ? topic.value : "general").trim();
+ }
 
-    function report(msg) {
-      var out = document.getElementById("c7PulseHubOut");
-      if (out) out.textContent = msg;
-    }
+ function report(msg) {
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = msg;
+ }
 
-    async function sha256Hex(text) {
-      var data = new TextEncoder().encode(text);
-      var buf = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(buf)).map(function (b) {
-        return b.toString(16).padStart(2, "0");
-      }).join("");
-    }
+ async function sha256Hex(text) {
+ var data = new TextEncoder().encode(text);
+ var buf = await crypto.subtle.digest("SHA-256", data);
+ return Array.from(new Uint8Array(buf)).map(function (b) {
+ return b.toString(16).padStart(2, "0");
+ }).join("");
+ }
 
-    function boot() {
-      var host = document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
-      if (!host || !host.parentNode || document.getElementById("c7PulseAdvBar")) return;
+ function boot() {
+ var host = document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
+ if (!host || !host.parentNode || document.getElementById("c7PulseAdvBar")) return;
 
-      var bar = document.createElement("div");
-      bar.id = "c7PulseAdvBar";
-      bar.setAttribute("role", "group");
-      bar.setAttribute("aria-label", "Pulse TTL timer, outbox flush, and SHA-256 export");
+ var bar = document.createElement("div");
+ bar.id = "c7PulseAdvBar";
+ bar.setAttribute("role", "group");
+ bar.setAttribute("aria-label", "Pulse TTL timer, outbox flush, and SHA-256 export");
 
-      var ttlSel = document.createElement("select");
-      ttlSel.id = "c7PulseTtlSelect";
-      ttlSel.setAttribute("aria-label", "Disappearing message TTL duration");
-      TTL_OPTIONS.forEach(function (pair) {
-        var opt = document.createElement("option");
-        opt.value = pair[0];
-        opt.textContent = pair[1];
-        ttlSel.appendChild(opt);
-      });
+ var ttlSel = document.createElement("select");
+ ttlSel.id = "c7PulseTtlSelect";
+ ttlSel.setAttribute("aria-label", "Disappearing message TTL duration");
+ TTL_OPTIONS.forEach(function (pair) {
+ var opt = document.createElement("option");
+ opt.value = pair[0];
+ opt.textContent = pair[1];
+ ttlSel.appendChild(opt);
+ });
 
-      var ttlKey = "c7_pulse_ttl_" + activeRoom();
-      try { ttlSel.value = localStorage.getItem(ttlKey) || "86400000"; } catch (_) {}
-      ttlSel.addEventListener("change", function () {
-        try { localStorage.setItem(ttlKey, ttlSel.value); } catch (_) {}
-        report("Room " + activeRoom() + " TTL set: " + ttlSel.options[ttlSel.selectedIndex].text);
-      });
+ var ttlKey = "c7_pulse_ttl_" + activeRoom();
+ try { ttlSel.value = localStorage.getItem(ttlKey) || "86400000"; } catch (_) {}
+ ttlSel.addEventListener("change", function () {
+ try { localStorage.setItem(ttlKey, ttlSel.value); } catch (_) {}
+ report("Room " + activeRoom() + " TTL set: " + ttlSel.options[ttlSel.selectedIndex].text);
+ });
 
-      var flushBtn = document.createElement("button");
-      flushBtn.type = "button";
-      flushBtn.id = "c7PulseFlushBtn";
-      flushBtn.textContent = "\u21bb";
-      flushBtn.setAttribute("aria-label", "Flush offline message outbox now");
-      flushBtn.setAttribute("title", "Flush offline outbox");
+ var flushBtn = document.createElement("button");
+ flushBtn.type = "button";
+ flushBtn.id = "c7PulseFlushBtn";
+ flushBtn.textContent = "\u21bb";
+ flushBtn.setAttribute("aria-label", "Flush offline message outbox now");
+ flushBtn.setAttribute("title", "Flush offline outbox");
 
-      function runFlush(reason) {
-        var tr = window.ZML_PULSE_TRANSPORT;
-        if (tr && typeof tr.flushOutbox === "function") {
-          try { tr.flushOutbox(); } catch (_) {}
-        }
-        report("Outbox synced (" + reason + ") • " + (navigator.onLine ? "online" : "offline"));
-      }
-      flushBtn.addEventListener("click", function () { runFlush("manual"); });
-      window.addEventListener("online", function () { runFlush("reconnected"); });
-      window.addEventListener("offline", function () { report("Offline — outgoing messages queued locally."); });
+ function runFlush(reason) {
+ var tr = window.ZML_PULSE_TRANSPORT;
+ if (tr && typeof tr.flushOutbox === "function") {
+ try { tr.flushOutbox(); } catch (_) {}
+ }
+ report("Outbox synced (" + reason + ") • " + (navigator.onLine ? "online" : "offline"));
+ }
+ flushBtn.addEventListener("click", function () { runFlush("manual"); });
+ window.addEventListener("online", function () { runFlush("reconnected"); });
+ window.addEventListener("offline", function () { report("Offline — outgoing messages queued locally."); });
 
-      var sealBtn = document.createElement("button");
-      sealBtn.type = "button";
-      sealBtn.id = "c7PulseSealBtn";
-      sealBtn.textContent = "#";
-      sealBtn.setAttribute("aria-label", "Export SHA-256 verified room transcript JSON");
-      sealBtn.setAttribute("title", "Export SHA-256 transcript");
-      sealBtn.addEventListener("click", async function () {
-        var room = activeRoom();
-        var items = [];
-        if (window.PULSE_PRO && typeof window.PULSE_PRO.listMessages === "function") {
-          try { items = window.PULSE_PRO.listMessages(room) || []; } catch (_) {}
-        }
-        var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
-          ? window.CORE7_ENGINE.isoTimestamp()
-          : new Date().toISOString();
-        var body = JSON.stringify({ room: room, exportedAt: stamp, ttlMs: Number(ttlSel.value), messages: items }, null, 2);
-        var digest = await sha256Hex(body);
-        var sealed = JSON.stringify({ sha256: digest, payload: JSON.parse(body) }, null, 2);
-        var blob = new Blob([sealed], { type: "application/json;charset=utf-8" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "pulse-" + room + "-" + digest.slice(0, 8) + ".json";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-        report("SHA-256 transcript exported: " + digest.slice(0, 16));
-      });
+ var sealBtn = document.createElement("button");
+ sealBtn.type = "button";
+ sealBtn.id = "c7PulseSealBtn";
+ sealBtn.textContent = "#";
+ sealBtn.setAttribute("aria-label", "Export SHA-256 verified room transcript JSON");
+ sealBtn.setAttribute("title", "Export SHA-256 transcript");
+ sealBtn.addEventListener("click", async function () {
+ var room = activeRoom();
+ var items = [];
+ if (window.PULSE_PRO && typeof window.PULSE_PRO.listMessages === "function") {
+ try { items = window.PULSE_PRO.listMessages(room) || []; } catch (_) {}
+ }
+ var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+ ? window.CORE7_ENGINE.isoTimestamp()
+ : new Date().toISOString();
+ var body = JSON.stringify({ room: room, exportedAt: stamp, ttlMs: Number(ttlSel.value), messages: items }, null, 2);
+ var digest = await sha256Hex(body);
+ var sealed = JSON.stringify({ sha256: digest, payload: JSON.parse(body) }, null, 2);
+ var blob = new Blob([sealed], { type: "application/json;charset=utf-8" });
+ var a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "pulse-" + room + "-" + digest.slice(0, 8) + ".json";
+ a.click();
+ setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+ report("SHA-256 transcript exported: " + digest.slice(0, 16));
+ });
 
-      bar.appendChild(ttlSel);
-      bar.appendChild(flushBtn);
-      bar.appendChild(sealBtn);
-      host.parentNode.insertBefore(bar, host.nextSibling);
-    }
+ bar.appendChild(ttlSel);
+ bar.appendChild(flushBtn);
+ bar.appendChild(sealBtn);
+ host.parentNode.insertBefore(bar, host.nextSibling);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 220); });
-    } else {
-      setTimeout(boot, 220);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 220); });
+ } else {
+ setTimeout(boot, 220);
+ }
+ })();
 </script>
 <script id="c7PulseIsoCodataJs">
-  (function () {
-    function mount() {
-      var eng = window.CORE7_ENGINE;
-      var host = document.getElementById("c7PulseAdvBar") || document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
-      if (!eng || typeof eng.isoCodataSnapshot !== "function" || !host || !host.parentNode || document.getElementById("c7PulseIsoCodataCard")) return;
+ (function () {
+ function mount() {
+ var eng = window.CORE7_ENGINE;
+ var host = document.getElementById("c7PulseAdvBar") || document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
+ if (!eng || typeof eng.isoCodataSnapshot !== "function" || !host || !host.parentNode || document.getElementById("c7PulseIsoCodataCard")) return;
 
-      var card = document.createElement("section");
-      card.id = "c7PulseIsoCodataCard";
-      card.setAttribute("aria-label", "ISO and CODATA 2022 runtime readout");
+ var card = document.createElement("section");
+ card.id = "c7PulseIsoCodataCard";
+ card.setAttribute("aria-label", "ISO and CODATA 2022 runtime readout");
 
-      var pre = document.createElement("pre");
-      pre.id = "c7PulseIsoCodataOut";
+ var pre = document.createElement("pre");
+ pre.id = "c7PulseIsoCodataOut";
 
-      function render() {
-        var snap = eng.isoCodataSnapshot({ region: "GH", dial: "233", currency: "GHS", amount: 100 });
-        var k = snap.codata;
-        pre.textContent =
-          "ISO: " + snap.encoding + " | " + snap.lang + " (" + snap.dir + ") | " + snap.region + " | " + snap.e164 + " | " + snap.currency + "\n" +
-          "UTC: " + snap.utc + "\n" +
-          "CODATA 2022: c=" + k.c + " m/s | h=" + k.h + " J*s | e=" + k.e + " C | k_B=" + k.k_B + " J/K | N_A=" + k.N_A + " mol^-1";
-      }
+ function render() {
+ var snap = eng.isoCodataSnapshot({ region: "GH", dial: "233", currency: "GHS", amount: 100 });
+ var k = snap.codata;
+ pre.textContent =
+ "ISO: " + snap.encoding + " | " + snap.lang + " (" + snap.dir + ") | " + snap.region + " | " + snap.e164 + " | " + snap.currency + "\n" +
+ "UTC: " + snap.utc + "\n" +
+ "CODATA 2022: c=" + k.c + " m/s | h=" + k.h + " J*s | e=" + k.e + " C | k_B=" + k.k_B + " J/K | N_A=" + k.N_A + " mol^-1";
+ }
 
-      card.appendChild(pre);
-      host.parentNode.insertBefore(card, host.nextSibling);
-      render();
-      setInterval(render, 1000);
-    }
+ card.appendChild(pre);
+ host.parentNode.insertBefore(card, host.nextSibling);
+ render();
+ setInterval(render, 1000);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 260); });
-    } else {
-      setTimeout(mount, 260);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 260); });
+ } else {
+ setTimeout(mount, 260);
+ }
+ })();
 </script>
 <script id="c7PulseIsoFixesJs">
-  (function () {
-    var UI_DICT = {
-      en: {
-        messages: "\u2709 Messages",
-        audio: "\u266b Audio",
-        posts: "\u2726 Posts",
-        voice: "\u25c9 Voice Talk",
-        video: "\u25a3 Video Calls",
-        business: "\u25c7 Business",
-        quickAudio: "\u25c9 Audio",
-        quickVideo: "\u25a3 Video",
-        quickLive: "\u27a4 Live",
-        quickShare: "\u2197 Share",
-        placeholder: "Message, @bot prompt, or comma-separated poll options",
-        voiceReady: "Voice Talk active — enter a room ID to start audio signaling."
-      },
-      fr: {
-        messages: "\u2709 Messages",
-        audio: "\u266b Audio",
-        posts: "\u2726 Publications",
-        voice: "\u25c9 Appel vocal",
-        video: "\u25a3 Appel vid\u00e9o",
-        business: "\u25c7 Entreprise",
-        quickAudio: "\u25c9 Audio",
-        quickVideo: "\u25a3 Vid\u00e9o",
-        quickLive: "\u27a4 Direct",
-        quickShare: "\u2197 Partager",
-        placeholder: "Message, commande @bot ou options de sondage s\u00e9par\u00e9es par des virgules",
-        voiceReady: "Appel vocal actif — saisissez un identifiant de salon."
-      },
-      ak: {
-        messages: "\u2709 Nkrato\u0254",
-        audio: "\u266b Nnyigyei",
-        posts: "\u2726 Ns\u025bm",
-        voice: "\u25c9 Nne nk\u0254mm\u0254",
-        video: "\u25a3 Mfonini fr\u025b",
-        business: "\u25c7 Adwadie",
-        quickAudio: "\u25c9 Nne",
-        quickVideo: "\u25a3 Mfonini",
-        quickLive: "\u27a4 Seesei",
-        quickShare: "\u2197 Ky\u025b",
-        placeholder: "Kyer\u025b nkrato\u0254, @bot anaa ns\u025bmmisa",
-        voiceReady: "Nne nk\u0254mm\u0254 w\u0254 h\u0254 — hy\u025b dan din mu."
-      },
-      ar: {
-        messages: "\u2709 \u0627\u0644\u0631\u0633\u0627\u0626\u0644",
-        audio: "\u266b \u0627\u0644\u0635\u0648\u062a",
-        posts: "\u2726 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a",
-        voice: "\u25c9 \u0645\u0643\u0627\u0644\u0645\u0629 \u0635\u0648\u062a\u064a\u0629",
-        video: "\u25a3 \u0645\u0643\u0627\u0644\u0645\u0629 \u0641\u064a\u062f\u064a\u0648",
-        business: "\u25c7 \u0627\u0644\u0623\u0639\u0645\u0627\u0644",
-        quickAudio: "\u25c9 \u0635\u0648\u062a",
-        quickVideo: "\u25a3 \u0641\u064a\u062f\u064a\u0648",
-        quickLive: "\u27a4 \u0645\u0628\u0627\u0634\u0631",
-        quickShare: "\u2197 \u0645\u0634\u0627\u0631\u0643\u0629",
-        placeholder: "\u0627\u0643\u062a\u0628 \u0631\u0633\u0627\u0644\u0629 \u0623\u0648 \u062e\u064a\u0627\u0631\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0637\u0644\u0627\u0639",
-        voiceReady: "\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629 \u062c\u0627\u0647\u0632\u0629 — \u0623\u062f\u062e\u0644 \u0631\u0645\u0632 \u0627\u0644\u063a\u0631\u0641\u0629."
-      }
-    };
+ (function () {
+ var UI_DICT = {
+ en: {
+ messages: "\u2709 Messages",
+ audio: "\u266b Audio",
+ posts: "\u2726 Posts",
+ voice: "\u25c9 Voice Talk",
+ video: "\u25a3 Video Calls",
+ business: "\u25c7 Business",
+ quickAudio: "\u25c9 Audio",
+ quickVideo: "\u25a3 Video",
+ quickLive: "\u27a4 Live",
+ quickShare: "\u2197 Share",
+ placeholder: "Message, @bot prompt, or comma-separated poll options",
+ voiceReady: "Voice Talk active — enter a room ID to start audio signaling."
+ },
+ fr: {
+ messages: "\u2709 Messages",
+ audio: "\u266b Audio",
+ posts: "\u2726 Publications",
+ voice: "\u25c9 Appel vocal",
+ video: "\u25a3 Appel vid\u00e9o",
+ business: "\u25c7 Entreprise",
+ quickAudio: "\u25c9 Audio",
+ quickVideo: "\u25a3 Vid\u00e9o",
+ quickLive: "\u27a4 Direct",
+ quickShare: "\u2197 Partager",
+ placeholder: "Message, commande @bot ou options de sondage s\u00e9par\u00e9es par des virgules",
+ voiceReady: "Appel vocal actif — saisissez un identifiant de salon."
+ },
+ ak: {
+ messages: "\u2709 Nkrato\u0254",
+ audio: "\u266b Nnyigyei",
+ posts: "\u2726 Ns\u025bm",
+ voice: "\u25c9 Nne nk\u0254mm\u0254",
+ video: "\u25a3 Mfonini fr\u025b",
+ business: "\u25c7 Adwadie",
+ quickAudio: "\u25c9 Nne",
+ quickVideo: "\u25a3 Mfonini",
+ quickLive: "\u27a4 Seesei",
+ quickShare: "\u2197 Ky\u025b",
+ placeholder: "Kyer\u025b nkrato\u0254, @bot anaa ns\u025bmmisa",
+ voiceReady: "Nne nk\u0254mm\u0254 w\u0254 h\u0254 — hy\u025b dan din mu."
+ },
+ ar: {
+ messages: "\u2709 \u0627\u0644\u0631\u0633\u0627\u0626\u0644",
+ audio: "\u266b \u0627\u0644\u0635\u0648\u062a",
+ posts: "\u2726 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a",
+ voice: "\u25c9 \u0645\u0643\u0627\u0644\u0645\u0629 \u0635\u0648\u062a\u064a\u0629",
+ video: "\u25a3 \u0645\u0643\u0627\u0644\u0645\u0629 \u0641\u064a\u062f\u064a\u0648",
+ business: "\u25c7 \u0627\u0644\u0623\u0639\u0645\u0627\u0644",
+ quickAudio: "\u25c9 \u0635\u0648\u062a",
+ quickVideo: "\u25a3 \u0641\u064a\u062f\u064a\u0648",
+ quickLive: "\u27a4 \u0645\u0628\u0627\u0634\u0631",
+ quickShare: "\u2197 \u0645\u0634\u0627\u0631\u0643\u0629",
+ placeholder: "\u0627\u0643\u062a\u0628 \u0631\u0633\u0627\u0644\u0629 \u0623\u0648 \u062e\u064a\u0627\u0631\u0627\u062a \u0627\u0644\u0627\u0633\u062a\u0637\u0644\u0627\u0639",
+ voiceReady: "\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629 \u062c\u0627\u0647\u0632\u0629 — \u0623\u062f\u062e\u0644 \u0631\u0645\u0632 \u0627\u0644\u063a\u0631\u0641\u0629."
+ }
+ };
 
-    function activePack() {
-      var sel = document.getElementById("langTarget");
-      var code = ((sel && sel.value) || document.documentElement.lang || "en").split("-")[0].toLowerCase();
-      return UI_DICT[code] || UI_DICT.en;
-    }
+ function activePack() {
+ var sel = document.getElementById("langTarget");
+ var code = ((sel && sel.value) || document.documentElement.lang || "en").split("-")[0].toLowerCase();
+ return UI_DICT[code] || UI_DICT.en;
+ }
 
-    function applyUiLocale() {
-      var sel = document.getElementById("langTarget");
-      var code = ((sel && sel.value) || document.documentElement.lang || "en").split("-")[0].toLowerCase();
-      if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.applyLocale === "function") {
-        window.CORE7_ENGINE.applyLocale(code);
-      }
-      var pack = activePack();
-      var tabBar = document.getElementById("c7PulseHubTabs");
-      if (tabBar) {
-        Array.prototype.forEach.call(tabBar.children, function (b) {
-          var k = b.dataset.hub;
-          if (k && pack[k]) b.textContent = pack[k];
-        });
-      }
-      var mapIds = {
-        c7QuickAudioCall: pack.quickAudio,
-        c7QuickVideoCall: pack.quickVideo,
-        c7QuickLiveSend: pack.quickLive,
-        c7QuickSharePost: pack.quickShare
-      };
-      Object.keys(mapIds).forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = mapIds[id];
-      });
-      var msg = document.getElementById("msgInput");
-      if (msg) msg.placeholder = pack.placeholder;
-    }
+ function applyUiLocale() {
+ var sel = document.getElementById("langTarget");
+ var code = ((sel && sel.value) || document.documentElement.lang || "en").split("-")[0].toLowerCase();
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.applyLocale === "function") {
+ window.CORE7_ENGINE.applyLocale(code);
+ }
+ var pack = activePack();
+ var tabBar = document.getElementById("c7PulseHubTabs");
+ if (tabBar) {
+ Array.prototype.forEach.call(tabBar.children, function (b) {
+ var k = b.dataset.hub;
+ if (k && pack[k]) b.textContent = pack[k];
+ });
+ }
+ var mapIds = {
+ c7QuickAudioCall: pack.quickAudio,
+ c7QuickVideoCall: pack.quickVideo,
+ c7QuickLiveSend: pack.quickLive,
+ c7QuickSharePost: pack.quickShare
+ };
+ Object.keys(mapIds).forEach(function (id) {
+ var el = document.getElementById(id);
+ if (el) el.textContent = mapIds[id];
+ });
+ var msg = document.getElementById("msgInput");
+ if (msg) msg.placeholder = pack.placeholder;
+ }
 
-    function bindTabScopedStatus() {
-      var tabBar = document.getElementById("c7PulseHubTabs");
-      var out = document.getElementById("c7PulseHubOut");
-      if (!tabBar || !out || tabBar.dataset.c7Scoped === "1") return;
-      tabBar.dataset.c7Scoped = "1";
-      tabBar.addEventListener("click", function (ev) {
-        var btn = ev.target && ev.target.closest ? ev.target.closest("button[data-hub]") : null;
-        if (!btn) return;
-        var hub = btn.dataset.hub;
-        var pack = activePack();
-        setTimeout(function () {
-          if (hub === "voice") {
-            out.textContent = pack.voiceReady;
-          } else if (hub === "video") {
-            out.textContent = "Video Calls active — enter a room ID to prepare peer signaling.";
-          } else if (hub === "audio") {
-            out.textContent = "Audio active — select any local audio clip (*/*).";
-          } else if (hub === "posts") {
-            out.textContent = "Posts active — write text above and publish to this topic.";
-          }
-        }, 0);
-      });
-    }
+ function bindTabScopedStatus() {
+ var tabBar = document.getElementById("c7PulseHubTabs");
+ var out = document.getElementById("c7PulseHubOut");
+ if (!tabBar || !out || tabBar.dataset.c7Scoped === "1") return;
+ tabBar.dataset.c7Scoped = "1";
+ tabBar.addEventListener("click", function (ev) {
+ var btn = ev.target && ev.target.closest ? ev.target.closest("button[data-hub]") : null;
+ if (!btn) return;
+ var hub = btn.dataset.hub;
+ var pack = activePack();
+ setTimeout(function () {
+ if (hub === "voice") {
+ out.textContent = pack.voiceReady;
+ } else if (hub === "video") {
+ out.textContent = "Video Calls active — enter a room ID to prepare peer signaling.";
+ } else if (hub === "audio") {
+ out.textContent = "Audio active — select any local audio clip (*/*).";
+ } else if (hub === "posts") {
+ out.textContent = "Posts active — write text above and publish to this topic.";
+ }
+ }, 0);
+ });
+ }
 
-    function formatStructuredCards() {
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      var nodes = [];
-      var n;
-      while ((n = walker.nextNode())) {
-        var v = (n.nodeValue || "").trim();
-        if (v.indexOf("Checklist:") === 0 || v.indexOf("Poll:") === 0) {
-          nodes.push(n);
-        }
-      }
-      nodes.forEach(function (node) {
-        var raw = node.nodeValue.trim();
-        var brace = raw.indexOf("{");
-        if (brace === -1) return;
-        var kind = raw.slice(0, brace).replace(":", "").trim();
-        try {
-          var obj = JSON.parse(raw.slice(brace));
-          if (kind === "Checklist") {
-            var items = Array.isArray(obj.items) && obj.items.length
-              ? obj.items.map(function (it, idx) {
-                  var label = typeof it === "string" ? it : (it && it.text) || "";
-                  return (idx + 1) + ". [ ] " + label;
-                }).join(" | ")
-              : "No items yet";
-            node.nodeValue = "Checklist — " + (obj.title || "Untitled") + ": " + items;
-          } else if (kind === "Poll") {
-            var opts = Array.isArray(obj.options) && obj.options.length
-              ? obj.options.map(function (op, idx) {
-                  var label = typeof op === "string" ? op : (op && op.text) || "";
-                  return (idx + 1) + ") " + label;
-                }).join(" | ")
-              : "No options yet";
-            var mode = obj.multiSelect ? "Multi-select" : "Single choice";
-            node.nodeValue = "Poll (" + mode + ") — " + (obj.question || "Question") + ": " + opts;
-          }
-        } catch (_) {}
-      });
-    }
+ function formatStructuredCards() {
+ var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+ var nodes = [];
+ var n;
+ while ((n = walker.nextNode())) {
+ var v = (n.nodeValue || "").trim();
+ if (v.indexOf("Checklist:") === 0 || v.indexOf("Poll:") === 0) {
+ nodes.push(n);
+ }
+ }
+ nodes.forEach(function (node) {
+ var raw = node.nodeValue.trim();
+ var brace = raw.indexOf("{");
+ if (brace === -1) return;
+ var kind = raw.slice(0, brace).replace(":", "").trim();
+ try {
+ var obj = JSON.parse(raw.slice(brace));
+ if (kind === "Checklist") {
+ var items = Array.isArray(obj.items) && obj.items.length
+ ? obj.items.map(function (it, idx) {
+ var label = typeof it === "string" ? it : (it && it.text) || "";
+ return (idx + 1) + ". [ ] " + label;
+ }).join(" | ")
+ : "No items yet";
+ node.nodeValue = "Checklist — " + (obj.title || "Untitled") + ": " + items;
+ } else if (kind === "Poll") {
+ var opts = Array.isArray(obj.options) && obj.options.length
+ ? obj.options.map(function (op, idx) {
+ var label = typeof op === "string" ? op : (op && op.text) || "";
+ return (idx + 1) + ") " + label;
+ }).join(" | ")
+ : "No options yet";
+ var mode = obj.multiSelect ? "Multi-select" : "Single choice";
+ node.nodeValue = "Poll (" + mode + ") — " + (obj.question || "Question") + ": " + opts;
+ }
+ } catch (_) {}
+ });
+ }
 
-    function boot() {
-      var sel = document.getElementById("langTarget");
-      if (sel && sel.dataset.c7UiLoc !== "1") {
-        sel.dataset.c7UiLoc = "1";
-        sel.addEventListener("change", applyUiLocale);
-      }
-      bindTabScopedStatus();
-      applyUiLocale();
-      formatStructuredCards();
-      new MutationObserver(formatStructuredCards).observe(document.body, {
-        childList: true,
-        subtree: true
-      });
-    }
+ function boot() {
+ var sel = document.getElementById("langTarget");
+ if (sel && sel.dataset.c7UiLoc !== "1") {
+ sel.dataset.c7UiLoc = "1";
+ sel.addEventListener("change", applyUiLocale);
+ }
+ bindTabScopedStatus();
+ applyUiLocale();
+ formatStructuredCards();
+ new MutationObserver(formatStructuredCards).observe(document.body, {
+ childList: true,
+ subtree: true
+ });
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 300); });
-    } else {
-      setTimeout(boot, 300);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 300); });
+ } else {
+ setTimeout(boot, 300);
+ }
+ })();
 </script>
 <script id="c7PulseShellJs">
-  (function () {
-    var MENU_ITEMS = [
-      ["New group", "group"],
-      ["Broadcasts", "broadcast"],
-      ["Communities", "community"],
-      ["Lists", "lists"],
-      ["Linked devices", "devices"],
-      ["Starred", "starred"],
-      ["Read all", "readall"],
-      ["Events", "events"],
-      ["Settings", "settings"]
-    ];
+ (function () {
+ var MENU_ITEMS = [
+ ["New group", "group"],
+ ["Broadcasts", "broadcast"],
+ ["Communities", "community"],
+ ["Lists", "lists"],
+ ["Linked devices", "devices"],
+ ["Starred", "starred"],
+ ["Read all", "readall"],
+ ["Events", "events"],
+ ["Settings", "settings"]
+ ];
 
-    var NAV_TABS = [
-      ["chats", "\u2709", "Chats"],
-      ["calls", "\u25c9", "Calls"],
-      ["updates", "\u2726", "Updates"],
-      ["tools", "\u25a3", "Tools"]
-    ];
+ var NAV_TABS = [
+ ["chats", "\u2709", "Chats"],
+ ["calls", "\u25c9", "Calls"],
+ ["updates", "\u2726", "Updates"],
+ ["tools", "\u25a3", "Tools"]
+ ];
 
-    function setHidden(el, flag) {
-      if (!el) return;
-      el.classList.toggle("c7-shell-hidden", Boolean(flag));
-    }
+ function setHidden(el, flag) {
+ if (!el) return;
+ el.classList.toggle("c7-shell-hidden", Boolean(flag));
+ }
 
-    function boot() {
-      var header = document.querySelector("header");
-      var msgBox = document.getElementById("msgInput");
-      if (!header || !msgBox || document.getElementById("c7PulseBottomNav")) return;
+ function boot() {
+ var header = document.querySelector("header");
+ var msgBox = document.getElementById("msgInput");
+ if (!header || !msgBox || document.getElementById("c7PulseBottomNav")) return;
 
-      var menuBtn = document.createElement("button");
-      menuBtn.type = "button";
-      menuBtn.id = "c7PulseMenuBtn";
-      menuBtn.textContent = "\u22ee";
-      menuBtn.setAttribute("aria-label", "More Pulse options");
-      menuBtn.setAttribute("aria-expanded", "false");
-      header.appendChild(menuBtn);
+ var menuBtn = document.createElement("button");
+ menuBtn.type = "button";
+ menuBtn.id = "c7PulseMenuBtn";
+ menuBtn.textContent = "\u22ee";
+ menuBtn.setAttribute("aria-label", "More Pulse options");
+ menuBtn.setAttribute("aria-expanded", "false");
+ header.appendChild(menuBtn);
 
-      var menu = document.createElement("div");
-      menu.id = "c7PulseOverflowMenu";
-      menu.setAttribute("role", "menu");
-      MENU_ITEMS.forEach(function (pair) {
-        var item = document.createElement("button");
-        item.type = "button";
-        item.setAttribute("role", "menuitem");
-        item.textContent = pair[0];
-        item.addEventListener("click", function () {
-          menu.classList.remove("open");
-          menuBtn.setAttribute("aria-expanded", "false");
-          if (pair[1] === "settings") {
-            setHidden(document.getElementById("c7PulseIsoCodataCard"), false);
-            setHidden(document.getElementById("c7PulseAdvBar"), false);
-          } else if (pair[1] === "readall") {
-            var out = document.getElementById("c7PulseHubOut");
-            if (out) out.textContent = "All room threads marked read.";
-          } else {
-            var hubBtn = document.querySelector('#c7PulseHubTabs button[data-hub="' + (pair[1] === "group" ? "messages" : "posts") + '"]');
-            if (hubBtn) hubBtn.click();
-            var outBox = document.getElementById("c7PulseHubOut");
-            if (outBox) outBox.textContent = pair[0] + " ready in active room.";
-          }
-        });
-        menu.appendChild(item);
-      });
-      document.body.appendChild(menu);
+ var menu = document.createElement("div");
+ menu.id = "c7PulseOverflowMenu";
+ menu.setAttribute("role", "menu");
+ MENU_ITEMS.forEach(function (pair) {
+ var item = document.createElement("button");
+ item.type = "button";
+ item.setAttribute("role", "menuitem");
+ item.textContent = pair[0];
+ item.addEventListener("click", function () {
+ menu.classList.remove("open");
+ menuBtn.setAttribute("aria-expanded", "false");
+ if (pair[1] === "settings") {
+ setHidden(document.getElementById("c7PulseIsoCodataCard"), false);
+ setHidden(document.getElementById("c7PulseAdvBar"), false);
+ } else if (pair[1] === "readall") {
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = "All room threads marked read.";
+ } else {
+ var hubBtn = document.querySelector('#c7PulseHubTabs button[data-hub="' + (pair[1] === "group" ? "messages" : "posts") + '"]');
+ if (hubBtn) hubBtn.click();
+ var outBox = document.getElementById("c7PulseHubOut");
+ if (outBox) outBox.textContent = pair[0] + " ready in active room.";
+ }
+ });
+ menu.appendChild(item);
+ });
+ document.body.appendChild(menu);
 
-      menuBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        var open = menu.classList.toggle("open");
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-      document.addEventListener("click", function () {
-        menu.classList.remove("open");
-        menuBtn.setAttribute("aria-expanded", "false");
-      });
+ menuBtn.addEventListener("click", function (ev) {
+ ev.stopPropagation();
+ var open = menu.classList.toggle("open");
+ menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+ });
+ document.addEventListener("click", function () {
+ menu.classList.remove("open");
+ menuBtn.setAttribute("aria-expanded", "false");
+ });
 
-      var searchBar = document.createElement("input");
-      searchBar.type = "search";
-      searchBar.id = "c7PulseSearchBar";
-      searchBar.placeholder = "Search chats, rooms, or catalog...";
-      searchBar.setAttribute("aria-label", "Search Pulse chats, rooms, and catalog");
-      header.parentNode.insertBefore(searchBar, header.nextSibling);
+ var searchBar = document.createElement("input");
+ searchBar.type = "search";
+ searchBar.id = "c7PulseSearchBar";
+ searchBar.placeholder = "Search chats, rooms, or catalog...";
+ searchBar.setAttribute("aria-label", "Search Pulse chats, rooms, and catalog");
+ header.parentNode.insertBefore(searchBar, header.nextSibling);
 
-      var stats = document.createElement("section");
-      stats.id = "c7PulseToolsStats";
-      stats.setAttribute("aria-label", "Last 7 days Pulse business performance");
-      [
-        ["0", "Chats started"],
-        ["0", "Catalog views"],
-        ["0", "Status views"]
-      ].forEach(function (st, idx) {
-        var tile = document.createElement("div");
-        tile.className = "c7-stat-tile";
-        var num = document.createElement("strong");
-        num.id = "c7PulseStat" + idx;
-        num.textContent = st[0];
-        var lbl = document.createElement("span");
-        lbl.textContent = st[1];
-        tile.appendChild(num);
-        tile.appendChild(lbl);
-        stats.appendChild(tile);
-      });
-      searchBar.parentNode.insertBefore(stats, searchBar.nextSibling);
+ var stats = document.createElement("section");
+ stats.id = "c7PulseToolsStats";
+ stats.setAttribute("aria-label", "Last 7 days Pulse business performance");
+ [
+ ["0", "Chats started"],
+ ["0", "Catalog views"],
+ ["0", "Status views"]
+ ].forEach(function (st, idx) {
+ var tile = document.createElement("div");
+ tile.className = "c7-stat-tile";
+ var num = document.createElement("strong");
+ num.id = "c7PulseStat" + idx;
+ num.textContent = st[0];
+ var lbl = document.createElement("span");
+ lbl.textContent = st[1];
+ tile.appendChild(num);
+ tile.appendChild(lbl);
+ stats.appendChild(tile);
+ });
+ searchBar.parentNode.insertBefore(stats, searchBar.nextSibling);
 
-      var nav = document.createElement("nav");
-      nav.id = "c7PulseBottomNav";
-      nav.setAttribute("role", "tablist");
-      nav.setAttribute("aria-label", "Pulse primary views");
+ var nav = document.createElement("nav");
+ nav.id = "c7PulseBottomNav";
+ nav.setAttribute("role", "tablist");
+ nav.setAttribute("aria-label", "Pulse primary views");
 
-      function selectView(view) {
-        Array.prototype.forEach.call(nav.children, function (b) {
-          b.setAttribute("aria-selected", b.dataset.view === view ? "true" : "false");
-        });
-        var hubTabs = document.getElementById("c7PulseHubTabs");
-        var hubPanel = document.getElementById("c7PulseHubPanel");
-        var advBar = document.getElementById("c7PulseAdvBar");
-        var quickRow = document.getElementById("c7PulseQuickRow");
-        var isoCard = document.getElementById("c7PulseIsoCodataCard");
-        var actionBar = document.getElementById("c7PulseActionBar");
+ function selectView(view) {
+ Array.prototype.forEach.call(nav.children, function (b) {
+ b.setAttribute("aria-selected", b.dataset.view === view ? "true" : "false");
+ });
+ var hubTabs = document.getElementById("c7PulseHubTabs");
+ var hubPanel = document.getElementById("c7PulseHubPanel");
+ var advBar = document.getElementById("c7PulseAdvBar");
+ var quickRow = document.getElementById("c7PulseQuickRow");
+ var isoCard = document.getElementById("c7PulseIsoCodataCard");
+ var actionBar = document.getElementById("c7PulseActionBar");
 
-        stats.classList.toggle("show", view === "tools");
-        setHidden(isoCard, view !== "tools");
-        setHidden(advBar, view !== "tools");
-        setHidden(hubTabs, view === "chats");
-        setHidden(hubPanel, view === "chats");
-        setHidden(quickRow, view === "tools");
-        setHidden(msgBox, view === "tools");
-        setHidden(actionBar, view === "tools");
+ stats.classList.toggle("show", view === "tools");
+ setHidden(isoCard, view !== "tools");
+ setHidden(advBar, view !== "tools");
+ setHidden(hubTabs, view === "chats");
+ setHidden(hubPanel, view === "chats");
+ setHidden(quickRow, view === "tools");
+ setHidden(msgBox, view === "tools");
+ setHidden(actionBar, view === "tools");
 
-        if (view === "calls") {
-          var vBtn = document.querySelector('#c7PulseHubTabs button[data-hub="voice"]');
-          if (vBtn) vBtn.click();
-        } else if (view === "updates") {
-          var pBtn = document.querySelector('#c7PulseHubTabs button[data-hub="posts"]');
-          if (pBtn) pBtn.click();
-        } else if (view === "tools") {
-          var bBtn = document.querySelector('#c7PulseHubTabs button[data-hub="business"]');
-          if (bBtn) bBtn.click();
-          try {
-            var cat = JSON.parse(localStorage.getItem("c7_pulse_business_catalog") || "[]");
-            var cEl = document.getElementById("c7PulseStat1");
-            if (cEl) cEl.textContent = String(Array.isArray(cat) ? cat.length : 0);
-          } catch (_) {}
-        }
-      }
+ if (view === "calls") {
+ var vBtn = document.querySelector('#c7PulseHubTabs button[data-hub="voice"]');
+ if (vBtn) vBtn.click();
+ } else if (view === "updates") {
+ var pBtn = document.querySelector('#c7PulseHubTabs button[data-hub="posts"]');
+ if (pBtn) pBtn.click();
+ } else if (view === "tools") {
+ var bBtn = document.querySelector('#c7PulseHubTabs button[data-hub="business"]');
+ if (bBtn) bBtn.click();
+ try {
+ var cat = JSON.parse(localStorage.getItem("c7_pulse_business_catalog") || "[]");
+ var cEl = document.getElementById("c7PulseStat1");
+ if (cEl) cEl.textContent = String(Array.isArray(cat) ? cat.length : 0);
+ } catch (_) {}
+ }
+ }
 
-      NAV_TABS.forEach(function (spec, idx) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.view = spec[0];
-        btn.setAttribute("role", "tab");
-        btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
-        var sym = document.createElement("span");
-        sym.className = "c7-nav-sym";
-        sym.textContent = spec[1];
-        var txt = document.createElement("span");
-        txt.textContent = spec[2];
-        btn.appendChild(sym);
-        btn.appendChild(txt);
-        btn.addEventListener("click", function () { selectView(spec[0]); });
-        nav.appendChild(btn);
-      });
+ NAV_TABS.forEach(function (spec, idx) {
+ var btn = document.createElement("button");
+ btn.type = "button";
+ btn.dataset.view = spec[0];
+ btn.setAttribute("role", "tab");
+ btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+ var sym = document.createElement("span");
+ sym.className = "c7-nav-sym";
+ sym.textContent = spec[1];
+ var txt = document.createElement("span");
+ txt.textContent = spec[2];
+ btn.appendChild(sym);
+ btn.appendChild(txt);
+ btn.addEventListener("click", function () { selectView(spec[0]); });
+ nav.appendChild(btn);
+ });
 
-      document.body.appendChild(nav);
-      selectView("chats");
-    }
+ document.body.appendChild(nav);
+ selectView("chats");
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 360); });
-    } else {
-      setTimeout(boot, 360);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 360); });
+ } else {
+ setTimeout(boot, 360);
+ }
+ })();
 </script>
 <script id="c7PulseBizToolsJs">
-  (function () {
-    var STORE = "c7_pulse_biz_tools_v1";
-    var AUTOMATION = [
-      ["greeting", "\u2709", "Greeting message", "Welcome new customers automatically"],
-      ["away", "\u25d4", "Away message", "Reply automatically when you are away"],
-      ["quick", "\u26a1", "Quick replies", "Reuse frequent messages with /shortcuts"]
-    ];
-    var ACCOUNT = [
-      ["profile", "\u25a3", "Profile", "Manage address, hours, region (ISO 3166), and website"],
-      ["channels", "\u21c4", "Linked channels", "Connect DiReTLinK and StreamTalk updates"],
-      ["help", "?", "Help Center", "Get help, standards info, and support"]
-    ];
-    var HOWTO = [
-      ["Build trust with your profile", "Add verified handle, GH region, E.164 phone, and hours."],
-      ["Show off your products", "Add catalog entries priced in ISO 4217 currencies (GHS, USD, EUR)."],
-      ["Reach out with status", "Publish updates in the Updates tab with TTL auto-expiry."],
-      ["Automate messages", "Configure Greeting and Away replies stored offline."],
-      ["Create a listing", "Share formatted catalog cards into any Pulse room."],
-      ["Quick replies", "Store repeatable templates for instant insertion into chat."],
-      ["Add notes about your customers", "Keep private customer notes scoped to this device."]
-    ];
+ (function () {
+ var STORE = "c7_pulse_biz_tools_v1";
+ var AUTOMATION = [
+ ["greeting", "\u2709", "Greeting message", "Welcome new customers automatically"],
+ ["away", "\u25d4", "Away message", "Reply automatically when you are away"],
+ ["quick", "\u26a1", "Quick replies", "Reuse frequent messages with /shortcuts"]
+ ];
+ var ACCOUNT = [
+ ["profile", "\u25a3", "Profile", "Manage address, hours, region (ISO 3166), and website"],
+ ["channels", "\u21c4", "Linked channels", "Connect DiReTLinK and StreamTalk updates"],
+ ["help", "?", "Help Center", "Get help, standards info, and support"]
+ ];
+ var HOWTO = [
+ ["Build trust with your profile", "Add verified handle, GH region, E.164 phone, and hours."],
+ ["Show off your products", "Add catalog entries priced in ISO 4217 currencies (GHS, USD, EUR)."],
+ ["Reach out with status", "Publish updates in the Updates tab with TTL auto-expiry."],
+ ["Automate messages", "Configure Greeting and Away replies stored offline."],
+ ["Create a listing", "Share formatted catalog cards into any Pulse room."],
+ ["Quick replies", "Store repeatable templates for instant insertion into chat."],
+ ["Add notes about your customers", "Keep private customer notes scoped to this device."]
+ ];
 
-    function loadData() {
-      try {
-        var d = JSON.parse(localStorage.getItem(STORE) || "{}");
-        return d && typeof d === "object" ? d : {};
-      } catch (_) {
-        return {};
-      }
-    }
+ function loadData() {
+ try {
+ var d = JSON.parse(localStorage.getItem(STORE) || "{}");
+ return d && typeof d === "object" ? d : {};
+ } catch (_) {
+ return {};
+ }
+ }
 
-    function saveData(d) {
-      try { localStorage.setItem(STORE, JSON.stringify(d)); } catch (_) {}
-    }
+ function saveData(d) {
+ try { localStorage.setItem(STORE, JSON.stringify(d)); } catch (_) {}
+ }
 
-    function boot() {
-      var stats = document.getElementById("c7PulseToolsStats");
-      var nav = document.getElementById("c7PulseBottomNav");
-      if (!stats || !nav || document.getElementById("c7PulseBizTools")) return;
+ function boot() {
+ var stats = document.getElementById("c7PulseToolsStats");
+ var nav = document.getElementById("c7PulseBottomNav");
+ if (!stats || !nav || document.getElementById("c7PulseBizTools")) return;
 
-      var wrap = document.createElement("section");
-      wrap.id = "c7PulseBizTools";
-      wrap.setAttribute("aria-label", "Pulse business automation, account, and guides");
+ var wrap = document.createElement("section");
+ wrap.id = "c7PulseBizTools";
+ wrap.setAttribute("aria-label", "Pulse business automation, account, and guides");
 
-      var data = loadData();
-      var activeKey = "greeting";
+ var data = loadData();
+ var activeKey = "greeting";
 
-      var editor = document.createElement("div");
-      editor.id = "c7BizEditor";
-      var edLabel = document.createElement("strong");
-      edLabel.style.fontSize = "13px";
-      var edInput = document.createElement("textarea");
-      edInput.id = "c7BizToolText";
-      edInput.setAttribute("aria-label", "Edit selected business tool text");
-      var edSave = document.createElement("button");
-      edSave.type = "button";
-      edSave.id = "c7BizToolSave";
-      edSave.textContent = "Save setting";
-      editor.appendChild(edLabel);
-      editor.appendChild(edInput);
-      editor.appendChild(edSave);
+ var editor = document.createElement("div");
+ editor.id = "c7BizEditor";
+ var edLabel = document.createElement("strong");
+ edLabel.style.fontSize = "13px";
+ var edInput = document.createElement("textarea");
+ edInput.id = "c7BizToolText";
+ edInput.setAttribute("aria-label", "Edit selected business tool text");
+ var edSave = document.createElement("button");
+ edSave.type = "button";
+ edSave.id = "c7BizToolSave";
+ edSave.textContent = "Save setting";
+ editor.appendChild(edLabel);
+ editor.appendChild(edInput);
+ editor.appendChild(edSave);
 
-      function openKey(key, title) {
-        activeKey = key;
-        edLabel.textContent = title;
-        edInput.value = data[key] || "";
-      }
+ function openKey(key, title) {
+ activeKey = key;
+ edLabel.textContent = title;
+ edInput.value = data[key] || "";
+ }
 
-      edSave.addEventListener("click", function () {
-        data[activeKey] = edInput.value.trim();
-        saveData(data);
-        var out = document.getElementById("c7PulseHubOut");
-        if (out) out.textContent = "Saved " + edLabel.textContent + ".";
-      });
+ edSave.addEventListener("click", function () {
+ data[activeKey] = edInput.value.trim();
+ saveData(data);
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = "Saved " + edLabel.textContent + ".";
+ });
 
-      function buildGroup(heading, rows) {
-        var box = document.createElement("div");
-        box.className = "c7-biz-group";
-        if (heading) {
-          var h = document.createElement("h3");
-          h.textContent = heading;
-          box.appendChild(h);
-        }
-        rows.forEach(function (spec) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "c7-biz-row";
-          btn.setAttribute("aria-label", spec[2] + " — " + spec[3]);
-          var sym = document.createElement("span");
-          sym.className = "c7-biz-sym";
-          sym.textContent = spec[1];
-          var copy = document.createElement("span");
-          var t = document.createElement("strong");
-          t.textContent = spec[2];
-          var sub = document.createElement("small");
-          sub.textContent = spec[3];
-          copy.appendChild(t);
-          copy.appendChild(sub);
-          btn.appendChild(sym);
-          btn.appendChild(copy);
-          btn.addEventListener("click", function () { openKey(spec[0], spec[2]); });
-          box.appendChild(btn);
-        });
-        return box;
-      }
+ function buildGroup(heading, rows) {
+ var box = document.createElement("div");
+ box.className = "c7-biz-group";
+ if (heading) {
+ var h = document.createElement("h3");
+ h.textContent = heading;
+ box.appendChild(h);
+ }
+ rows.forEach(function (spec) {
+ var btn = document.createElement("button");
+ btn.type = "button";
+ btn.className = "c7-biz-row";
+ btn.setAttribute("aria-label", spec[2] + " — " + spec[3]);
+ var sym = document.createElement("span");
+ sym.className = "c7-biz-sym";
+ sym.textContent = spec[1];
+ var copy = document.createElement("span");
+ var t = document.createElement("strong");
+ t.textContent = spec[2];
+ var sub = document.createElement("small");
+ sub.textContent = spec[3];
+ copy.appendChild(t);
+ copy.appendChild(sub);
+ btn.appendChild(sym);
+ btn.appendChild(copy);
+ btn.addEventListener("click", function () { openKey(spec[0], spec[2]); });
+ box.appendChild(btn);
+ });
+ return box;
+ }
 
-      var howtoBox = document.createElement("div");
-      howtoBox.className = "c7-biz-group";
-      var howtoH = document.createElement("h3");
-      howtoH.textContent = "How to";
-      var strip = document.createElement("div");
-      strip.className = "c7-howto-strip";
-      HOWTO.forEach(function (item) {
-        var card = document.createElement("button");
-        card.type = "button";
-        card.className = "c7-howto-card";
-        card.setAttribute("aria-label", item[0] + " — " + item[1]);
-        var play = document.createElement("span");
-        play.textContent = "\u25b7";
-        var title = document.createElement("div");
-        title.textContent = item[0];
-        card.appendChild(play);
-        card.appendChild(title);
-        card.addEventListener("click", function () {
-          var out = document.getElementById("c7PulseHubOut");
-          if (out) out.textContent = item[0] + ": " + item[1];
-        });
-        strip.appendChild(card);
-      });
-      howtoBox.appendChild(howtoH);
-      howtoBox.appendChild(strip);
+ var howtoBox = document.createElement("div");
+ howtoBox.className = "c7-biz-group";
+ var howtoH = document.createElement("h3");
+ howtoH.textContent = "How to";
+ var strip = document.createElement("div");
+ strip.className = "c7-howto-strip";
+ HOWTO.forEach(function (item) {
+ var card = document.createElement("button");
+ card.type = "button";
+ card.className = "c7-howto-card";
+ card.setAttribute("aria-label", item[0] + " — " + item[1]);
+ var play = document.createElement("span");
+ play.textContent = "\u25b7";
+ var title = document.createElement("div");
+ title.textContent = item[0];
+ card.appendChild(play);
+ card.appendChild(title);
+ card.addEventListener("click", function () {
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = item[0] + ": " + item[1];
+ });
+ strip.appendChild(card);
+ });
+ howtoBox.appendChild(howtoH);
+ howtoBox.appendChild(strip);
 
-      wrap.appendChild(buildGroup("", AUTOMATION));
-      wrap.appendChild(buildGroup("Manage your account", ACCOUNT));
-      wrap.appendChild(editor);
-      wrap.appendChild(howtoBox);
-      stats.parentNode.insertBefore(wrap, stats.nextSibling);
-      openKey("greeting", "Greeting message");
+ wrap.appendChild(buildGroup("", AUTOMATION));
+ wrap.appendChild(buildGroup("Manage your account", ACCOUNT));
+ wrap.appendChild(editor);
+ wrap.appendChild(howtoBox);
+ stats.parentNode.insertBefore(wrap, stats.nextSibling);
+ openKey("greeting", "Greeting message");
 
-      nav.addEventListener("click", function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest("button[data-view]") : null;
-        if (!b) return;
-        wrap.classList.toggle("show", b.dataset.view === "tools");
-      });
-    }
+ nav.addEventListener("click", function (ev) {
+ var b = ev.target && ev.target.closest ? ev.target.closest("button[data-view]") : null;
+ if (!b) return;
+ wrap.classList.toggle("show", b.dataset.view === "tools");
+ });
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 420); });
-    } else {
-      setTimeout(boot, 420);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 420); });
+ } else {
+ setTimeout(boot, 420);
+ }
+ })();
 </script>
 <script id="c7PulseContactsJs">
-  (function () {
-    var STORE = "c7_pulse_mobile_contacts_v1";
+ (function () {
+ var STORE = "c7_pulse_mobile_contacts_v1";
 
-    function normPhone(raw) {
-      if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.normalizeE164 === "function") {
-        return window.CORE7_ENGINE.normalizeE164(raw, "233");
-      }
-      var d = String(raw || "").replace(/[^\d+]/g, "");
-      if (d.indexOf("0") === 0) d = "+233" + d.slice(1);
-      return /^\+[1-9]\d{6,14}$/.test(d) ? d : "";
-    }
+ function normPhone(raw) {
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.normalizeE164 === "function") {
+ return window.CORE7_ENGINE.normalizeE164(raw, "233");
+ }
+ var d = String(raw || "").replace(/[^\d+]/g, "");
+ if (d.indexOf("0") === 0) d = "+233" + d.slice(1);
+ return /^\+[1-9]\d{6,14}$/.test(d) ? d : "";
+ }
 
-    function loadContacts() {
-      try {
-        var arr = JSON.parse(localStorage.getItem(STORE) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
-    }
+ function loadContacts() {
+ try {
+ var arr = JSON.parse(localStorage.getItem(STORE) || "[]");
+ return Array.isArray(arr) ? arr : [];
+ } catch (_) {
+ return [];
+ }
+ }
 
-    function saveContacts(list) {
-      try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (_) {}
-    }
+ function saveContacts(list) {
+ try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (_) {}
+ }
 
-    function parseVcard(text) {
-      var out = [];
-      var blocks = String(text || "").split(/BEGIN:VCARD/i);
-      blocks.forEach(function (blk) {
-        var fn = (blk.match(/^FN[^:]*:(.+)$/im) || [])[1];
-        var tel = (blk.match(/^TEL[^:]*:(.+)$/im) || [])[1];
-        var e164 = normPhone(tel || "");
-        if (e164) {
-          out.push({ name: (fn || e164).trim(), phone: e164 });
-        }
-      });
-      return out;
-    }
+ function parseVcard(text) {
+ var out = [];
+ var blocks = String(text || "").split(/BEGIN:VCARD/i);
+ blocks.forEach(function (blk) {
+ var fn = (blk.match(/^FN[^:]*:(.+)$/im) || [])[1];
+ var tel = (blk.match(/^TEL[^:]*:(.+)$/im) || [])[1];
+ var e164 = normPhone(tel || "");
+ if (e164) {
+ out.push({ name: (fn || e164).trim(), phone: e164 });
+ }
+ });
+ return out;
+ }
 
-    function boot() {
-      var host = document.getElementById("c7PulseSearchBar") || document.querySelector("header");
-      if (!host || !host.parentNode || document.getElementById("c7PulseContactsCard")) return;
+ function boot() {
+ var host = document.getElementById("c7PulseSearchBar") || document.querySelector("header");
+ if (!host || !host.parentNode || document.getElementById("c7PulseContactsCard")) return;
 
-      var card = document.createElement("section");
-      card.id = "c7PulseContactsCard";
-      card.setAttribute("aria-label", "Linked mobile contacts (ITU-T E.164)");
+ var card = document.createElement("section");
+ card.id = "c7PulseContactsCard";
+ card.setAttribute("aria-label", "Linked mobile contacts (ITU-T E.164)");
 
-      var acts = document.createElement("div");
-      acts.className = "c7-ct-actions";
+ var acts = document.createElement("div");
+ acts.className = "c7-ct-actions";
 
-      var pickBtn = document.createElement("button");
-      pickBtn.type = "button";
-      pickBtn.id = "c7CtPickBtn";
-      pickBtn.textContent = "\u25ce Pick Contacts";
-      pickBtn.setAttribute("aria-label", "Pick contacts from device address book");
+ var pickBtn = document.createElement("button");
+ pickBtn.type = "button";
+ pickBtn.id = "c7CtPickBtn";
+ pickBtn.textContent = "\u25ce Pick Contacts";
+ pickBtn.setAttribute("aria-label", "Pick contacts from device address book");
 
-      var vcfBtn = document.createElement("button");
-      vcfBtn.type = "button";
-      vcfBtn.id = "c7CtVcfBtn";
-      vcfBtn.textContent = "\u2295 Import .vcf";
-      vcfBtn.setAttribute("aria-label", "Import vCard (.vcf) contact file");
+ var vcfBtn = document.createElement("button");
+ vcfBtn.type = "button";
+ vcfBtn.id = "c7CtVcfBtn";
+ vcfBtn.textContent = "\u2295 Import .vcf";
+ vcfBtn.setAttribute("aria-label", "Import vCard (.vcf) contact file");
 
-      acts.appendChild(pickBtn);
-      acts.appendChild(vcfBtn);
+ acts.appendChild(pickBtn);
+ acts.appendChild(vcfBtn);
 
-      var manual = document.createElement("div");
-      manual.className = "c7-ct-manual";
-      var nameIn = document.createElement("input");
-      nameIn.type = "text";
-      nameIn.id = "c7CtNameIn";
-      nameIn.placeholder = "Contact name";
-      nameIn.setAttribute("aria-label", "Contact display name");
+ var manual = document.createElement("div");
+ manual.className = "c7-ct-manual";
+ var nameIn = document.createElement("input");
+ nameIn.type = "text";
+ nameIn.id = "c7CtNameIn";
+ nameIn.placeholder = "Contact name";
+ nameIn.setAttribute("aria-label", "Contact display name");
 
-      var telIn = document.createElement("input");
-      telIn.type = "tel";
-      telIn.id = "c7CtTelIn";
-      telIn.placeholder = "+233240000000";
-      telIn.setAttribute("aria-label", "Mobile phone number (E.164)");
+ var telIn = document.createElement("input");
+ telIn.type = "tel";
+ telIn.id = "c7CtTelIn";
+ telIn.placeholder = "+233240000000";
+ telIn.setAttribute("aria-label", "Mobile phone number (E.164)");
 
-      var addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.id = "c7CtAddBtn";
-      addBtn.textContent = "+";
-      addBtn.setAttribute("aria-label", "Save mobile contact");
+ var addBtn = document.createElement("button");
+ addBtn.type = "button";
+ addBtn.id = "c7CtAddBtn";
+ addBtn.textContent = "+";
+ addBtn.setAttribute("aria-label", "Save mobile contact");
 
-      manual.appendChild(nameIn);
-      manual.appendChild(telIn);
-      manual.appendChild(addBtn);
+ manual.appendChild(nameIn);
+ manual.appendChild(telIn);
+ manual.appendChild(addBtn);
 
-      var listEl = document.createElement("div");
-      listEl.id = "c7CtList";
+ var listEl = document.createElement("div");
+ listEl.id = "c7CtList";
 
-      function mergeAndRender(incoming) {
-        var map = Object.create(null);
-        loadContacts().concat(incoming || []).forEach(function (c) {
-          if (c && c.phone) map[c.phone] = { name: c.name || c.phone, phone: c.phone };
-        });
-        var merged = Object.keys(map).sort().map(function (k) { return map[k]; });
-        saveContacts(merged);
-        render(merged);
-      }
+ function mergeAndRender(incoming) {
+ var map = Object.create(null);
+ loadContacts().concat(incoming || []).forEach(function (c) {
+ if (c && c.phone) map[c.phone] = { name: c.name || c.phone, phone: c.phone };
+ });
+ var merged = Object.keys(map).sort().map(function (k) { return map[k]; });
+ saveContacts(merged);
+ render(merged);
+ }
 
-      function openDirectRoom(contact) {
-        var roomId = "dm-" + contact.phone.replace(/\D/g, "");
-        var u = new URL(location.href);
-        u.searchParams.set("room", roomId);
-        history.replaceState(null, "", u.toString());
-        var handle = document.getElementById("handleInput");
-        if (handle) handle.value = contact.phone;
-        var out = document.getElementById("c7PulseHubOut");
-        if (out) out.textContent = "Direct chat linked: " + contact.name + " (" + contact.phone + ") • room " + roomId;
-      }
+ function openDirectRoom(contact) {
+ var roomId = "dm-" + contact.phone.replace(/\D/g, "");
+ var u = new URL(location.href);
+ u.searchParams.set("room", roomId);
+ history.replaceState(null, "", u.toString());
+ var handle = document.getElementById("handleInput");
+ if (handle) handle.value = contact.phone;
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = "Direct chat linked: " + contact.name + " (" + contact.phone + ") • room " + roomId;
+ }
 
-      function render(items) {
-        var q = ((document.getElementById("c7PulseSearchBar") || {}).value || "").trim().toLowerCase();
-        var filtered = (items || loadContacts()).filter(function (c) {
-          return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.phone.indexOf(q) !== -1;
-        });
-        listEl.innerHTML = "";
-        filtered.slice(0, 12).forEach(function (c) {
-          var row = document.createElement("button");
-          row.type = "button";
-          row.className = "c7-ct-row";
-          row.setAttribute("aria-label", "Open direct Pulse room with " + c.name + " " + c.phone);
-          var left = document.createElement("strong");
-          left.textContent = c.name;
-          var right = document.createElement("small");
-          right.textContent = c.phone;
-          row.appendChild(left);
-          row.appendChild(right);
-          row.addEventListener("click", function () { openDirectRoom(c); });
-          listEl.appendChild(row);
-        });
-      }
+ function render(items) {
+ var q = ((document.getElementById("c7PulseSearchBar") || {}).value || "").trim().toLowerCase();
+ var filtered = (items || loadContacts()).filter(function (c) {
+ return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.phone.indexOf(q) !== -1;
+ });
+ listEl.innerHTML = "";
+ filtered.slice(0, 12).forEach(function (c) {
+ var row = document.createElement("button");
+ row.type = "button";
+ row.className = "c7-ct-row";
+ row.setAttribute("aria-label", "Open direct Pulse room with " + c.name + " " + c.phone);
+ var left = document.createElement("strong");
+ left.textContent = c.name;
+ var right = document.createElement("small");
+ right.textContent = c.phone;
+ row.appendChild(left);
+ row.appendChild(right);
+ row.addEventListener("click", function () { openDirectRoom(c); });
+ listEl.appendChild(row);
+ });
+ }
 
-      pickBtn.addEventListener("click", async function () {
-        if (navigator.contacts && typeof navigator.contacts.select === "function") {
-          try {
-            var picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
-            var mapped = [];
-            (picked || []).forEach(function (entry) {
-              var nm = (entry.name && entry.name[0]) || "";
-              (entry.tel || []).forEach(function (rawTel) {
-                var e164 = normPhone(rawTel);
-                if (e164) mapped.push({ name: nm || e164, phone: e164 });
-              });
-            });
-            mergeAndRender(mapped);
-            return;
-          } catch (_) {}
-        }
-        var out = document.getElementById("c7PulseHubOut");
-        if (out) out.textContent = "Device Contact Picker unavailable in this browser — use Import .vcf or enter an E.164 number.";
-      });
+ pickBtn.addEventListener("click", async function () {
+ if (navigator.contacts && typeof navigator.contacts.select === "function") {
+ try {
+ var picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+ var mapped = [];
+ (picked || []).forEach(function (entry) {
+ var nm = (entry.name && entry.name[0]) || "";
+ (entry.tel || []).forEach(function (rawTel) {
+ var e164 = normPhone(rawTel);
+ if (e164) mapped.push({ name: nm || e164, phone: e164 });
+ });
+ });
+ mergeAndRender(mapped);
+ return;
+ } catch (_) {}
+ }
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = "Device Contact Picker unavailable in this browser — use Import .vcf or enter an E.164 number.";
+ });
 
-      vcfBtn.addEventListener("click", function () {
-        var mi = document.getElementById("mediaInput");
-        if (!mi) return;
-        mi.removeAttribute("capture");
-        mi.onchange = function () {
-          var f = mi.files && mi.files[0];
-          if (!f) return;
-          f.text().then(function (txt) { mergeAndRender(parseVcard(txt)); }).catch(function () {});
-        };
-        mi.click();
-      });
+ vcfBtn.addEventListener("click", function () {
+ var mi = document.getElementById("mediaInput");
+ if (!mi) return;
+ mi.removeAttribute("capture");
+ mi.onchange = function () {
+ var f = mi.files && mi.files[0];
+ if (!f) return;
+ f.text().then(function (txt) { mergeAndRender(parseVcard(txt)); }).catch(function () {});
+ };
+ mi.click();
+ });
 
-      addBtn.addEventListener("click", function () {
-        var e164 = normPhone(telIn.value);
-        if (!e164) return;
-        mergeAndRender([{ name: nameIn.value.trim() || e164, phone: e164 }]);
-        nameIn.value = "";
-        telIn.value = "";
-      });
+ addBtn.addEventListener("click", function () {
+ var e164 = normPhone(telIn.value);
+ if (!e164) return;
+ mergeAndRender([{ name: nameIn.value.trim() || e164, phone: e164 }]);
+ nameIn.value = "";
+ telIn.value = "";
+ });
 
-      var sb = document.getElementById("c7PulseSearchBar");
-      if (sb) sb.addEventListener("input", function () { render(); });
+ var sb = document.getElementById("c7PulseSearchBar");
+ if (sb) sb.addEventListener("input", function () { render(); });
 
-      card.appendChild(acts);
-      card.appendChild(manual);
-      card.appendChild(listEl);
-      host.parentNode.insertBefore(card, host.nextSibling);
-      render();
-    }
+ card.appendChild(acts);
+ card.appendChild(manual);
+ card.appendChild(listEl);
+ host.parentNode.insertBefore(card, host.nextSibling);
+ render();
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 460); });
-    } else {
-      setTimeout(boot, 460);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 460); });
+ } else {
+ setTimeout(boot, 460);
+ }
+ })();
 </script>
 <script id="c7PulseDualWireJs">
-  (function () {
-    var CONTACT_MIRROR = "c7_pulse_mobile_contacts_mirror_v1";
+ (function () {
+ var CONTACT_MIRROR = "c7_pulse_mobile_contacts_mirror_v1";
 
-    function syncContactMirror() {
-      try {
-        var raw = localStorage.getItem("c7_pulse_mobile_contacts_v1");
-        if (raw && raw !== "[]") {
-          localStorage.setItem(CONTACT_MIRROR, raw);
-        } else {
-          var backup = localStorage.getItem(CONTACT_MIRROR);
-          if (backup && backup !== "[]") {
-            localStorage.setItem("c7_pulse_mobile_contacts_v1", backup);
-          }
-        }
-      } catch (_) {}
-    }
+ function syncContactMirror() {
+ try {
+ var raw = localStorage.getItem("c7_pulse_mobile_contacts_v1");
+ if (raw && raw !== "[]") {
+ localStorage.setItem(CONTACT_MIRROR, raw);
+ } else {
+ var backup = localStorage.getItem(CONTACT_MIRROR);
+ if (backup && backup !== "[]") {
+ localStorage.setItem("c7_pulse_mobile_contacts_v1", backup);
+ }
+ }
+ } catch (_) {}
+ }
 
-    function sendBothLanes(env) {
-      var tr = window.ZML_PULSE_TRANSPORT;
-      if (tr && typeof tr.sendSignal === "function") {
-        try { tr.sendSignal(env.payload); } catch (_) {}
-      }
-      if (window.PULSE_PRO && typeof window.PULSE_PRO.sendMessage === "function" && env.payload && env.payload.text) {
-        try { window.PULSE_PRO.sendMessage({ topic: env.payload.room || "general", text: env.payload.text }); } catch (_) {}
-      }
-    }
+ function sendBothLanes(env) {
+ var tr = window.ZML_PULSE_TRANSPORT;
+ if (tr && typeof tr.sendSignal === "function") {
+ try { tr.sendSignal(env.payload); } catch (_) {}
+ }
+ if (window.PULSE_PRO && typeof window.PULSE_PRO.sendMessage === "function" && env.payload && env.payload.text) {
+ try { window.PULSE_PRO.sendMessage({ topic: env.payload.room || "general", text: env.payload.text }); } catch (_) {}
+ }
+ }
 
-    function boot() {
-      syncContactMirror();
-      var sendBtn = document.getElementById("btnSend");
-      var liveBtn = document.getElementById("c7QuickLiveSend");
-      var msgBox = document.getElementById("msgInput");
+ function boot() {
+ syncContactMirror();
+ var sendBtn = document.getElementById("btnSend");
+ var liveBtn = document.getElementById("c7QuickLiveSend");
+ var msgBox = document.getElementById("msgInput");
 
-      function mirrorSend() {
-        var text = (msgBox && msgBox.value ? msgBox.value : "").trim();
-        if (!text || !window.CORE7_ENGINE || typeof window.CORE7_ENGINE.dispatchDual !== "function") return;
-        var room = new URLSearchParams(location.search).get("room") ||
-          ((document.getElementById("topicSelect") || {}).value) || "general";
-        var res = window.CORE7_ENGINE.dispatchDual(
-          "pulse",
-          { type: "chat", room: room, text: text },
-          function (env) {
-            var tr = window.ZML_PULSE_TRANSPORT;
-            if (tr && typeof tr.sendSignal === "function") tr.sendSignal(env.payload);
-          },
-          function (env) {
-            if (window.CORE7_ENGINE.publish) {
-              window.CORE7_ENGINE.publish({ text: "[" + room + "] " + env.payload.text }).catch(function () {});
-            }
-          }
-        );
-        var out = document.getElementById("c7PulseHubOut");
-        if (out) out.textContent = "Dual-wired send (" + res.id + ") • primary=" + res.primaryOk + " backup=" + res.secondaryOk;
-      }
+ function mirrorSend() {
+ var text = (msgBox && msgBox.value ? msgBox.value : "").trim();
+ if (!text || !window.CORE7_ENGINE || typeof window.CORE7_ENGINE.dispatchDual !== "function") return;
+ var room = new URLSearchParams(location.search).get("room") ||
+ ((document.getElementById("topicSelect") || {}).value) || "general";
+ var res = window.CORE7_ENGINE.dispatchDual(
+ "pulse",
+ { type: "chat", room: room, text: text },
+ function (env) {
+ var tr = window.ZML_PULSE_TRANSPORT;
+ if (tr && typeof tr.sendSignal === "function") tr.sendSignal(env.payload);
+ },
+ function (env) {
+ if (window.CORE7_ENGINE.publish) {
+ window.CORE7_ENGINE.publish({ text: "[" + room + "] " + env.payload.text }).catch(function () {});
+ }
+ }
+ );
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) out.textContent = "Dual-wired send (" + res.id + ") • primary=" + res.primaryOk + " backup=" + res.secondaryOk;
+ }
 
-      if (sendBtn && sendBtn.dataset.c7Dual !== "1") {
-        sendBtn.dataset.c7Dual = "1";
-        sendBtn.addEventListener("click", mirrorSend, true);
-      }
-      if (liveBtn && liveBtn.dataset.c7Dual !== "1") {
-        liveBtn.dataset.c7Dual = "1";
-        liveBtn.addEventListener("click", mirrorSend, true);
-      }
+ if (sendBtn && sendBtn.dataset.c7Dual !== "1") {
+ sendBtn.dataset.c7Dual = "1";
+ sendBtn.addEventListener("click", mirrorSend, true);
+ }
+ if (liveBtn && liveBtn.dataset.c7Dual !== "1") {
+ liveBtn.dataset.c7Dual = "1";
+ liveBtn.addEventListener("click", mirrorSend, true);
+ }
 
-      function reconnectTick() {
-        syncContactMirror();
-        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.replayDualQueue === "function") {
-          window.CORE7_ENGINE.replayDualQueue(sendBothLanes);
-        }
-        if (window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.flushOutbox === "function") {
-          try { window.ZML_PULSE_TRANSPORT.flushOutbox(); } catch (_) {}
-        }
-      }
+ function reconnectTick() {
+ syncContactMirror();
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.replayDualQueue === "function") {
+ window.CORE7_ENGINE.replayDualQueue(sendBothLanes);
+ }
+ if (window.ZML_PULSE_TRANSPORT && typeof window.ZML_PULSE_TRANSPORT.flushOutbox === "function") {
+ try { window.ZML_PULSE_TRANSPORT.flushOutbox(); } catch (_) {}
+ }
+ }
 
-      window.addEventListener("online", reconnectTick);
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) reconnectTick();
-      });
-      setInterval(reconnectTick, 10000);
-    }
+ window.addEventListener("online", reconnectTick);
+ document.addEventListener("visibilitychange", function () {
+ if (!document.hidden) reconnectTick();
+ });
+ setInterval(reconnectTick, 10000);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 500); });
-    } else {
-      setTimeout(boot, 500);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 500); });
+ } else {
+ setTimeout(boot, 500);
+ }
+ })();
 </script>
 <script id="c7PulseDoubleCamJs">
-  (function () {
-    var DEFAULT_ICE = [
-      { urls: "stun:google.com" },
-      { urls: "stun:google.com" }
-    ];
+ (function () {
+ var DEFAULT_ICE = [
+ { urls: "stun:google.com" },
+ { urls: "stun:google.com" }
+ ];
 
-    function activeRoom() {
-      var qp = new URLSearchParams(location.search).get("room");
-      if (qp && qp.trim()) return qp.trim();
-      var topic = document.getElementById("topicSelect");
-      return (topic && topic.value ? topic.value : "general").trim();
-    }
+ function activeRoom() {
+ var qp = new URLSearchParams(location.search).get("room");
+ if (qp && qp.trim()) return qp.trim();
+ var topic = document.getElementById("topicSelect");
+ return (topic && topic.value ? topic.value : "general").trim();
+ }
 
-    function boot() {
-      var host = document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
-      if (!host || !host.parentNode || document.getElementById("c7PulseCamDeck")) return;
+ function boot() {
+ var host = document.getElementById("c7PulseHubPanel") || document.getElementById("msgInput");
+ if (!host || !host.parentNode || document.getElementById("c7PulseCamDeck")) return;
 
-      var deck = document.createElement("section");
-      deck.id = "c7PulseCamDeck";
-      deck.setAttribute("aria-label", "Double-stage opt-in camera and peer video call");
+ var deck = document.createElement("section");
+ deck.id = "c7PulseCamDeck";
+ deck.setAttribute("aria-label", "Double-stage opt-in camera and peer video call");
 
-      var grid = document.createElement("div");
-      grid.className = "c7-cam-grid";
-      var localVid = document.createElement("video");
-      localVid.id = "c7CamLocal";
-      localVid.autoplay = true;
-      localVid.muted = true;
-      localVid.playsInline = true;
-      localVid.setAttribute("aria-label", "Local camera preview");
+ var grid = document.createElement("div");
+ grid.className = "c7-cam-grid";
+ var localVid = document.createElement("video");
+ localVid.id = "c7CamLocal";
+ localVid.autoplay = true;
+ localVid.muted = true;
+ localVid.playsInline = true;
+ localVid.setAttribute("aria-label", "Local camera preview");
 
-      var remoteVid = document.createElement("video");
-      remoteVid.id = "c7CamRemote";
-      remoteVid.autoplay = true;
-      remoteVid.playsInline = true;
-      remoteVid.setAttribute("aria-label", "Remote peer video stream");
+ var remoteVid = document.createElement("video");
+ remoteVid.id = "c7CamRemote";
+ remoteVid.autoplay = true;
+ remoteVid.playsInline = true;
+ remoteVid.setAttribute("aria-label", "Remote peer video stream");
 
-      grid.appendChild(localVid);
-      grid.appendChild(remoteVid);
+ grid.appendChild(localVid);
+ grid.appendChild(remoteVid);
 
-      var controls = document.createElement("div");
-      controls.className = "c7-cam-controls";
+ var controls = document.createElement("div");
+ controls.className = "c7-cam-controls";
 
-      var startBtn = document.createElement("button");
-      startBtn.type = "button";
-      startBtn.id = "c7CamStartBtn";
-      startBtn.textContent = "\u25a3 Start";
-      startBtn.setAttribute("aria-label", "Start opt-in camera and double-stage signaling");
+ var startBtn = document.createElement("button");
+ startBtn.type = "button";
+ startBtn.id = "c7CamStartBtn";
+ startBtn.textContent = "\u25a3 Start";
+ startBtn.setAttribute("aria-label", "Start opt-in camera and double-stage signaling");
 
-      var flipBtn = document.createElement("button");
-      flipBtn.type = "button";
-      flipBtn.id = "c7CamFlipBtn";
-      flipBtn.textContent = "\u21bb Flip";
-      flipBtn.setAttribute("aria-label", "Switch front and rear phone camera");
+ var flipBtn = document.createElement("button");
+ flipBtn.type = "button";
+ flipBtn.id = "c7CamFlipBtn";
+ flipBtn.textContent = "\u21bb Flip";
+ flipBtn.setAttribute("aria-label", "Switch front and rear phone camera");
 
-      var muteBtn = document.createElement("button");
-      muteBtn.type = "button";
-      muteBtn.id = "c7CamMuteBtn";
-      muteBtn.textContent = "\u266b Mute";
-      muteBtn.setAttribute("aria-label", "Mute or unmute microphone");
+ var muteBtn = document.createElement("button");
+ muteBtn.type = "button";
+ muteBtn.id = "c7CamMuteBtn";
+ muteBtn.textContent = "\u266b Mute";
+ muteBtn.setAttribute("aria-label", "Mute or unmute microphone");
 
-      var endBtn = document.createElement("button");
-      endBtn.type = "button";
-      endBtn.id = "c7CamEndBtn";
-      endBtn.textContent = "\u2715 End";
-      endBtn.setAttribute("aria-label", "Stop camera tracks and close both call stages");
+ var endBtn = document.createElement("button");
+ endBtn.type = "button";
+ endBtn.id = "c7CamEndBtn";
+ endBtn.textContent = "\u2715 End";
+ endBtn.setAttribute("aria-label", "Stop camera tracks and close both call stages");
 
-      var statusEl = document.createElement("p");
-      statusEl.id = "c7CamStageStatus";
-      statusEl.textContent = "Camera idle — tap Start to run Stage 1 (media) and Stage 2 (dual signaling).";
+ var statusEl = document.createElement("p");
+ statusEl.id = "c7CamStageStatus";
+ statusEl.textContent = "Camera idle — tap Start to run Stage 1 (media) and Stage 2 (dual signaling).";
 
-      var facing = "user";
-      var localStream = null;
-      var pcPrimary = null;
-      var pcBackup = null;
-      var micMuted = false;
+ var facing = "user";
+ var localStream = null;
+ var pcPrimary = null;
+ var pcBackup = null;
+ var micMuted = false;
 
-      function emitDualSignal(payload) {
-        var tr = window.ZML_PULSE_TRANSPORT;
-        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.dispatchDual === "function") {
-          return window.CORE7_ENGINE.dispatchDual(
-            "pulse-video",
-            payload,
-            function (env) {
-              if (tr && typeof tr.sendSignal === "function") tr.sendSignal(env.payload);
-            },
-            function (env) {
-              if (window.CORE7_ENGINE.publish) {
-                window.CORE7_ENGINE.publish({ text: "[video:" + payload.room + "] " + payload.type }).catch(function () {});
-              }
-            }
-          );
-        }
-        if (tr && typeof tr.sendSignal === "function") {
-          try { tr.sendSignal(payload); } catch (_) {}
-        }
-        return { primaryOk: true, secondaryOk: false };
-      }
+ function emitDualSignal(payload) {
+ var tr = window.ZML_PULSE_TRANSPORT;
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.dispatchDual === "function") {
+ return window.CORE7_ENGINE.dispatchDual(
+ "pulse-video",
+ payload,
+ function (env) {
+ if (tr && typeof tr.sendSignal === "function") tr.sendSignal(env.payload);
+ },
+ function (env) {
+ if (window.CORE7_ENGINE.publish) {
+ window.CORE7_ENGINE.publish({ text: "[video:" + payload.room + "] " + payload.type }).catch(function () {});
+ }
+ }
+ );
+ }
+ if (tr && typeof tr.sendSignal === "function") {
+ try { tr.sendSignal(payload); } catch (_) {}
+ }
+ return { primaryOk: true, secondaryOk: false };
+ }
 
-      function buildPeer(stream, lane) {
-        var tr = window.ZML_PULSE_TRANSPORT;
-        var ice = (window.C7_TURN_ICE && Array.isArray(window.C7_TURN_ICE)) ? DEFAULT_ICE.concat(window.C7_TURN_ICE) : DEFAULT_ICE;
-        var pc = (tr && typeof tr.createPeerCall === "function")
-          ? tr.createPeerCall(ice)
-          : (typeof RTCPeerConnection === "function" ? new RTCPeerConnection({ iceServers: ice }) : null);
-        if (!pc) return null;
-        if (stream && typeof pc.addTrack === "function") {
-          stream.getTracks().forEach(function (track) {
-            pc.addTrack(track, stream);
-          });
-        }
-        pc.ontrack = function (ev) {
-          if (ev.streams && ev.streams[0]) remoteVid.srcObject = ev.streams[0];
-        };
-        pc.onicecandidate = function (ev) {
-          if (ev.candidate) {
-            emitDualSignal({ type: "ice-candidate", lane: lane, room: activeRoom(), candidate: ev.candidate });
-          }
-        };
-        return pc;
-      }
+ function buildPeer(stream, lane) {
+ var tr = window.ZML_PULSE_TRANSPORT;
+ var ice = (window.C7_TURN_ICE && Array.isArray(window.C7_TURN_ICE)) ? DEFAULT_ICE.concat(window.C7_TURN_ICE) : DEFAULT_ICE;
+ var pc = (tr && typeof tr.createPeerCall === "function")
+ ? tr.createPeerCall(ice)
+ : (typeof RTCPeerConnection === "function" ? new RTCPeerConnection({ iceServers: ice }) : null);
+ if (!pc) return null;
+ if (stream && typeof pc.addTrack === "function") {
+ stream.getTracks().forEach(function (track) {
+ pc.addTrack(track, stream);
+ });
+ }
+ pc.ontrack = function (ev) {
+ if (ev.streams && ev.streams[0]) remoteVid.srcObject = ev.streams[0];
+ };
+ pc.onicecandidate = function (ev) {
+ if (ev.candidate) {
+ emitDualSignal({ type: "ice-candidate", lane: lane, room: activeRoom(), candidate: ev.candidate });
+ }
+ };
+ return pc;
+ }
 
-      function stopAll() {
-        if (localStream) {
-          localStream.getTracks().forEach(function (t) { t.stop(); });
-          localStream = null;
-        }
-        localVid.srcObject = null;
-        remoteVid.srcObject = null;
-        [pcPrimary, pcBackup].forEach(function (pc) {
-          if (pc && typeof pc.close === "function") {
-            try { pc.close(); } catch (_) {}
-          }
-        });
-        pcPrimary = null;
-        pcBackup = null;
-        micMuted = false;
-        muteBtn.textContent = "\u266b Mute";
-        statusEl.textContent = "Call ended — camera released and both stages closed.";
-      }
+ function stopAll() {
+ if (localStream) {
+ localStream.getTracks().forEach(function (t) { t.stop(); });
+ localStream = null;
+ }
+ localVid.srcObject = null;
+ remoteVid.srcObject = null;
+ [pcPrimary, pcBackup].forEach(function (pc) {
+ if (pc && typeof pc.close === "function") {
+ try { pc.close(); } catch (_) {}
+ }
+ });
+ pcPrimary = null;
+ pcBackup = null;
+ micMuted = false;
+ muteBtn.textContent = "\u266b Mute";
+ statusEl.textContent = "Call ended — camera released and both stages closed.";
+ }
 
-      async function startDoubleStage() {
-        stopAll();
-        var room = activeRoom();
-        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
-          statusEl.textContent = "Stage 1 unavailable — camera API requires HTTPS in this browser.";
-          return;
-        }
-        try {
-          var camSession = (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.openPhysicsCamera === "function")
-            ? await window.CORE7_ENGINE.openPhysicsCamera({ useHardware: true, facing: facing, label: room })
-            : { stream: await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: facing } }), source: "hardware-camera", budget: { mode: "VIDEO", capKbps: 0, fps: 0 } };
-          localStream = camSession.stream;
-          localVid.srcObject = localStream;
-          pcPrimary = buildPeer(localStream, "primary");
-          pcBackup = buildPeer(localStream, "backup");
-          if (pcPrimary && typeof pcPrimary.createOffer === "function") {
-            var offer = await pcPrimary.createOffer();
-            await pcPrimary.setLocalDescription(offer);
-            emitDualSignal({ type: "offer", lane: "primary", room: room, sdp: offer.sdp });
-          }
-          if (pcBackup && typeof pcBackup.createOffer === "function") {
-            var bOffer = await pcBackup.createOffer();
-            await pcBackup.setLocalDescription(bOffer);
-            emitDualSignal({ type: "offer", lane: "backup", room: room, sdp: bOffer.sdp });
-          }
-          statusEl.textContent = "Live (" + camSession.source + ", " + camSession.budget.mode + " " + camSession.budget.capKbps + " kbps) • room " + room;
-        } catch (err) {
-          statusEl.textContent = "Camera permission declined or busy (" + (err && err.name ? err.name : "error") + ").";
-        }
-      }
+ async function startDoubleStage() {
+ stopAll();
+ var room = activeRoom();
+ if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+ statusEl.textContent = "Stage 1 unavailable — camera API requires HTTPS in this browser.";
+ return;
+ }
+ try {
+ var camSession = (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.openPhysicsCamera === "function")
+ ? await window.CORE7_ENGINE.openPhysicsCamera({ useHardware: true, facing: facing, label: room })
+ : { stream: await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: facing } }), source: "hardware-camera", budget: { mode: "VIDEO", capKbps: 0, fps: 0 } };
+ localStream = camSession.stream;
+ localVid.srcObject = localStream;
+ pcPrimary = buildPeer(localStream, "primary");
+ pcBackup = buildPeer(localStream, "backup");
+ if (pcPrimary && typeof pcPrimary.createOffer === "function") {
+ var offer = await pcPrimary.createOffer();
+ await pcPrimary.setLocalDescription(offer);
+ emitDualSignal({ type: "offer", lane: "primary", room: room, sdp: offer.sdp });
+ }
+ if (pcBackup && typeof pcBackup.createOffer === "function") {
+ var bOffer = await pcBackup.createOffer();
+ await pcBackup.setLocalDescription(bOffer);
+ emitDualSignal({ type: "offer", lane: "backup", room: room, sdp: bOffer.sdp });
+ }
+ statusEl.textContent = "Live (" + camSession.source + ", " + camSession.budget.mode + " " + camSession.budget.capKbps + " kbps) • room " + room;
+ } catch (err) {
+ statusEl.textContent = "Camera permission declined or busy (" + (err && err.name ? err.name : "error") + ").";
+ }
+ }
 
-      startBtn.addEventListener("click", startDoubleStage);
-      flipBtn.addEventListener("click", function () {
-        facing = facing === "user" ? "environment" : "user";
-        if (localStream) {
-          startDoubleStage();
-        } else {
-          statusEl.textContent = "Next camera set to " + facing + ".";
-        }
-      });
-      muteBtn.addEventListener("click", function () {
-        micMuted = !micMuted;
-        if (localStream) {
-          localStream.getAudioTracks().forEach(function (t) { t.enabled = !micMuted; });
-        }
-        muteBtn.textContent = micMuted ? "\u266b Unmute" : "\u266b Mute";
-      });
-      endBtn.addEventListener("click", stopAll);
+ startBtn.addEventListener("click", startDoubleStage);
+ flipBtn.addEventListener("click", function () {
+ facing = facing === "user" ? "environment" : "user";
+ if (localStream) {
+ startDoubleStage();
+ } else {
+ statusEl.textContent = "Next camera set to " + facing + ".";
+ }
+ });
+ muteBtn.addEventListener("click", function () {
+ micMuted = !micMuted;
+ if (localStream) {
+ localStream.getAudioTracks().forEach(function (t) { t.enabled = !micMuted; });
+ }
+ muteBtn.textContent = micMuted ? "\u266b Unmute" : "\u266b Mute";
+ });
+ endBtn.addEventListener("click", stopAll);
 
-      controls.appendChild(startBtn);
-      controls.appendChild(flipBtn);
-      controls.appendChild(muteBtn);
-      controls.appendChild(endBtn);
-      deck.appendChild(grid);
-      deck.appendChild(controls);
-      deck.appendChild(statusEl);
-      host.parentNode.insertBefore(deck, host.nextSibling);
-    }
+ controls.appendChild(startBtn);
+ controls.appendChild(flipBtn);
+ controls.appendChild(muteBtn);
+ controls.appendChild(endBtn);
+ deck.appendChild(grid);
+ deck.appendChild(controls);
+ deck.appendChild(statusEl);
+ host.parentNode.insertBefore(deck, host.nextSibling);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 520); });
-    } else {
-      setTimeout(boot, 520);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 520); });
+ } else {
+ setTimeout(boot, 520);
+ }
+ })();
 </script>
 <script id="c7PulseVoiceWaveJs">
-  (function () {
-    function bindWaveVoice() {
-      var btn = document.getElementById("c7QuickAudioCall");
-      if (!btn || btn.dataset.c7Wave === "1") return;
-      btn.dataset.c7Wave = "1";
-      btn.addEventListener("click", function () {
-        if (!window.CORE7_ENGINE || typeof window.CORE7_ENGINE.planVoiceWave !== "function") return;
-        var wave = window.CORE7_ENGINE.planVoiceWave({
-          freqHz: 900e6,
-          distM: 1200,
-          wallLossDb: 12
-        });
-        window.C7_LAST_VOICE_WAVE = wave;
-        if (typeof window.CORE7_ENGINE.dispatchDual === "function") {
-          window.CORE7_ENGINE.dispatchDual("pulse-voice-wave", wave);
-        }
-        var out = document.getElementById("c7PulseHubOut");
-        if (out) {
-          out.textContent =
-            "Voice wave [" + wave.tier + "] • " + wave.opusKbps + " kbps Opus • ptime=" +
-            wave.ptimeMs + " ms • FEC=" + wave.fec + " • loss=" + wave.totalLossDb +
-            " dB • SNR=" + wave.snrDb + " dB";
-        }
-      });
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(bindWaveVoice, 560); });
-    } else {
-      setTimeout(bindWaveVoice, 560);
-    }
-  })();
+ (function () {
+ function bindWaveVoice() {
+ var btn = document.getElementById("c7QuickAudioCall");
+ if (!btn || btn.dataset.c7Wave === "1") return;
+ btn.dataset.c7Wave = "1";
+ btn.addEventListener("click", function () {
+ if (!window.CORE7_ENGINE || typeof window.CORE7_ENGINE.planVoiceWave !== "function") return;
+ var wave = window.CORE7_ENGINE.planVoiceWave({
+ freqHz: 900e6,
+ distM: 1200,
+ wallLossDb: 12
+ });
+ window.C7_LAST_VOICE_WAVE = wave;
+ if (typeof window.CORE7_ENGINE.dispatchDual === "function") {
+ window.CORE7_ENGINE.dispatchDual("pulse-voice-wave", wave);
+ }
+ var out = document.getElementById("c7PulseHubOut");
+ if (out) {
+ out.textContent =
+ "Voice wave [" + wave.tier + "] • " + wave.opusKbps + " kbps Opus • ptime=" +
+ wave.ptimeMs + " ms • FEC=" + wave.fec + " • loss=" + wave.totalLossDb +
+ " dB • SNR=" + wave.snrDb + " dB";
+ }
+ });
+ }
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(bindWaveVoice, 560); });
+ } else {
+ setTimeout(bindWaveVoice, 560);
+ }
+ })();
 </script>
 <script id="c7PulseIsoFinalJs">
-  (function () {
-    function syncCamVisibility(view) {
-      var camDeck = document.getElementById("c7PulseCamDeck");
-      if (!camDeck) return;
-      var localVid = document.getElementById("c7CamLocal");
-      var live = Boolean(localVid && localVid.srcObject);
-      camDeck.classList.toggle("c7-shell-hidden", view !== "calls" && !live);
-    }
+ (function () {
+ function syncCamVisibility(view) {
+ var camDeck = document.getElementById("c7PulseCamDeck");
+ if (!camDeck) return;
+ var localVid = document.getElementById("c7CamLocal");
+ var live = Boolean(localVid && localVid.srcObject);
+ camDeck.classList.toggle("c7-shell-hidden", view !== "calls" && !live);
+ }
 
-    function boot() {
-      var header = document.querySelector("header");
-      var backBtn = document.getElementById("btnBack");
-      var menuBtn = document.getElementById("c7PulseMenuBtn");
-      if (header && backBtn && menuBtn && backBtn.parentNode === header) {
-        header.insertBefore(menuBtn, backBtn);
-      }
+ function boot() {
+ var header = document.querySelector("header");
+ var backBtn = document.getElementById("btnBack");
+ var menuBtn = document.getElementById("c7PulseMenuBtn");
+ if (header && backBtn && menuBtn && backBtn.parentNode === header) {
+ header.insertBefore(menuBtn, backBtn);
+ }
 
-      var nav = document.getElementById("c7PulseBottomNav");
-      if (nav) {
-        nav.addEventListener("click", function (ev) {
-          var b = ev.target && ev.target.closest ? ev.target.closest("button[data-view]") : null;
-          if (b) syncCamVisibility(b.dataset.view);
-        });
-      }
-      var quickVid = document.getElementById("c7QuickVideoCall");
-      if (quickVid) {
-        quickVid.addEventListener("click", function () { syncCamVisibility("calls"); });
-      }
-      syncCamVisibility("chats");
-    }
+ var nav = document.getElementById("c7PulseBottomNav");
+ if (nav) {
+ nav.addEventListener("click", function (ev) {
+ var b = ev.target && ev.target.closest ? ev.target.closest("button[data-view]") : null;
+ if (b) syncCamVisibility(b.dataset.view);
+ });
+ }
+ var quickVid = document.getElementById("c7QuickVideoCall");
+ if (quickVid) {
+ quickVid.addEventListener("click", function () { syncCamVisibility("calls"); });
+ }
+ syncCamVisibility("chats");
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 600); });
-    } else {
-      setTimeout(boot, 600);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 600); });
+ } else {
+ setTimeout(boot, 600);
+ }
+ })();
 </script>
 <script id="c7PulseTopTidyJs">
-  (function () {
-    function organizeTop() {
-      var msgBox = document.getElementById("msgInput");
-      if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseTopTidy")) return;
+ (function () {
+ function organizeTop() {
+ var msgBox = document.getElementById("msgInput");
+ if (!msgBox || !msgBox.parentNode || document.getElementById("c7PulseTopTidy")) return;
 
-      var wrap = document.createElement("details");
-      wrap.id = "c7PulseTopTidy";
-      var sum = document.createElement("summary");
-      sum.textContent = "Controls \u25be";
-      var body = document.createElement("div");
-      body.id = "c7PulseTopTidyBody";
-      wrap.appendChild(sum);
-      wrap.appendChild(body);
+ var wrap = document.createElement("details");
+ wrap.id = "c7PulseTopTidy";
+ var sum = document.createElement("summary");
+ sum.textContent = "Controls \u25be";
+ var body = document.createElement("div");
+ body.id = "c7PulseTopTidyBody";
+ wrap.appendChild(sum);
+ wrap.appendChild(body);
 
-      var card = msgBox.parentNode;
-      card.parentNode.insertBefore(wrap, card);
+ var card = msgBox.parentNode;
+ card.parentNode.insertBefore(wrap, card);
 
-      [
-        document.getElementById("c7PulseContactsCard"),
-        document.getElementById("c7PulseQuickRow")
-      ].forEach(function (el) {
-        if (el) body.appendChild(el);
-      });
+ [
+ document.getElementById("c7PulseContactsCard"),
+ document.getElementById("c7PulseQuickRow")
+ ].forEach(function (el) {
+ if (el) body.appendChild(el);
+ });
 
-      var child = card.firstElementChild;
-      while (child && child !== msgBox) {
-        var next = child.nextElementSibling;
-        body.appendChild(child);
-        child = next;
-      }
-    }
+ var child = card.firstElementChild;
+ while (child && child !== msgBox) {
+ var next = child.nextElementSibling;
+ body.appendChild(child);
+ child = next;
+ }
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(organizeTop, 620); });
-    } else {
-      setTimeout(organizeTop, 620);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(organizeTop, 620); });
+ } else {
+ setTimeout(organizeTop, 620);
+ }
+ })();
 </script>
 </body>
 </html>

@@ -1,1292 +1,1293 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZormeLo Universal Studio</title>
-  <link rel="icon" type="image/svg+xml" href="../icon.svg">
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
-  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script src="../studio_only.js" defer></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-      font-variant-numeric: tabular-nums lining-nums;
-      overflow-x: clip;
-    }
-    .shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 10px;
-      display: grid;
-      gap: 10px;
-    }
-    header, .card {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .meta {
-      margin: 0;
-      font-size: 12px;
-      color: #cbd5e1;
-      overflow-wrap: anywhere;
-    }
-    video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #020617;
-      border-radius: 10px;
-    }
-    button, select, input, textarea {
-      font: inherit;
-      font-size: 13px;
-      min-height: 44px;
-      border-radius: 10px;
-      padding: 8px 10px;
-      border: 1px solid #64748b;
-    }
-    button {
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.light {
-      background: #f8fafc;
-      color: #0f172a;
-      border-color: #0f172a;
-    }
-    select, input, textarea {
-      width: 100%;
-      background: #020617;
-      color: #f8fafc;
-    }
-    textarea {
-      min-height: 68px;
-      resize: vertical;
-    }
-    pre {
-      margin: 0;
-      font-size: 12px;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    :is(a, button, input, select, textarea):focus-visible {
-      outline: 2px solid #38bdf8;
-      outline-offset: 2px;
-    }
-  </style>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>ZormeLo Universal Studio</title>
+ <link rel="icon" type="image/svg+xml" href="../icon.svg">
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+ <script src="../studio_only.js" defer></script>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100%;
+ background: #f1f5f9;
+ color: #0f172a;
+ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+ font-size: 14px;
+ line-height: 1.4;
+ font-variant-numeric: tabular-nums lining-nums;
+ overflow-x: clip;
+ }
+ .shell {
+ max-width: 480px;
+ margin: 0 auto;
+ padding: 10px;
+ display: grid;
+ gap: 10px;
+ }
+ header, .card {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 12px;
+ padding: 12px;
+ display: grid;
+ gap: 8px;
+ }
+ .row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 6px;
+ }
+ .grid-2 {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
+ h1 {
+ margin: 0;
+ font-size: 17px;
+ font-weight: 800;
+ color: #f8fafc;
+ }
+ .meta {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ overflow-wrap: anywhere;
+ }
+ video {
+ width: 100%;
+ aspect-ratio: 16 / 9;
+ background: #020617;
+ border-radius: 10px;
+ }
+ button, select, input, textarea {
+ font: inherit;
+ font-size: 13px;
+ min-height: 44px;
+ border-radius: 10px;
+ padding: 8px 10px;
+ border: 1px solid #64748b;
+ }
+ button {
+ background: #1e293b;
+ color: #f8fafc;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ button.light {
+ background: #f8fafc;
+ color: #0f172a;
+ border-color: #0f172a;
+ }
+ select, input, textarea {
+ width: 100%;
+ background: #020617;
+ color: #f8fafc;
+ }
+ textarea {
+ min-height: 68px;
+ resize: vertical;
+ }
+ pre {
+ margin: 0;
+ font-size: 12px;
+ color: #e2e8f0;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ }
+ :is(a, button, input, select, textarea):focus-visible {
+ outline: 2px solid #38bdf8;
+ outline-offset: 2px;
+ }
+ </style>
 <style id="c7StudioUnboundCss">
-  html, body {
-    height: auto !important;
-    min-height: 100% !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-  }
-  main, section, article, fieldset, details,
-  [id*="studio" i], [class*="studio" i],
-  [id*="instrument" i], [class*="instrument" i],
-  [id*="rack" i], [class*="rack" i],
-  [id*="pad" i], [class*="pad" i],
-  [id*="track" i], [class*="track" i],
-  [data-c7-screen] {
-    max-height: none !important;
-    overflow: visible !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  [hidden],
-  .hidden,
-  .c7-shell-hidden {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
+ html, body {
+ height: auto !important;
+ min-height: 100% !important;
+ max-height: none !important;
+ overflow-y: auto !important;
+ }
+ main, section, article, fieldset, details,
+ [id*="studio" i], [class*="studio" i],
+ [id*="instrument" i], [class*="instrument" i],
+ [id*="rack" i], [class*="rack" i],
+ [id*="pad" i], [class*="pad" i],
+ [id*="track" i], [class*="track" i],
+ [data-c7-screen] {
+ max-height: none !important;
+ overflow: visible !important;
+ visibility: visible !important;
+ opacity: 1 !important;
+ }
+ [hidden],
+ .hidden,
+ .c7-shell-hidden {
+ display: block !important;
+ visibility: visible !important;
+ opacity: 1 !important;
+ }
 </style>
-  <script id="c7SynthLoader" src="../core7_music_instruments_synth.js" defer></script>
-  <script id="c7StudioEngineLoader" src="../studio_engine.js" defer></script>
+ <script id="c7SynthLoader" src="../core7_music_instruments_synth.js" defer></script>
+ <script id="c7StudioEngineLoader" src="../studio_engine.js" defer></script>
 <style id="c7SynthContrastFix">
-  #c7SynthPanel > div:nth-child(4) > div {
-    background: #0f172a !important;
-    color: #f8fafc !important;
-  }
-  #zmlEnsembleMixerBar {
-    position: static !important;
-    transform: none !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin-block: 10px 18px !important;
-  }
+ #c7SynthPanel > div:nth-child(4) > div {
+ background: #0f172a !important;
+ color: #f8fafc !important;
+ }
+ #zmlEnsembleMixerBar {
+ position: static !important;
+ transform: none !important;
+ width: 100% !important;
+ max-width: none !important;
+ margin-block: 10px 18px !important;
+ }
 </style>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="row">
-        <h1>ZormeLo Universal Studio</h1>
-        <button type="button" id="btnBack" class="light">Home</button>
-      </div>
-      <p class="meta" id="studioMeta">0 clips &#x2022; 0 markers</p>
-    </header>
+ <main class="shell">
+ <header>
+ <div class="row">
+ <h1>ZormeLo Universal Studio</h1>
+ <button type="button" id="btnBack" class="light">Home</button>
+ </div>
+ <p class="meta" id="studioMeta">0 clips &#x2022; 0 markers</p>
+ </header>
 
-    <section class="card" aria-label="Monitor and media picker">
-      <video id="monitor" controls playsinline></video>
-      <input type="file" id="mediaInput" accept="video/*,audio/*,image/*,.vtt">
-      <div class="grid-2">
-        <input type="text" id="projectTitle" placeholder="Project title">
-        <select id="laneSelect" aria-label="Track lane">
-          <option value="video">video</option>
-          <option value="audio">audio</option>
-          <option value="caption">caption</option>
-        </select>
-      </div>
-      <div class="grid-2">
-        <input type="number" id="startBox" placeholder="Start (s)" value="0" min="0" step="0.1">
-        <input type="number" id="endBox" placeholder="End (s)" value="10" min="0" step="0.1">
-      </div>
-      <textarea id="clipText" placeholder="Clip label, caption line, or prompt for Zai"></textarea>
-      <div class="grid-2">
-        <button type="button" id="btnAddClip" class="light">Add Clip</button>
-        <button type="button" id="btnSplit">Split Last</button>
-        <button type="button" id="btnMarker">Add Marker</button>
-        <button type="button" id="btnVtt">Export WebVTT</button>
-        <button type="button" id="btnSave">Save Offline</button>
-        <button type="button" id="btnManifest">Sign SHA-256</button>
-      </div>
-      <div class="grid-2">
-        <select id="langTarget" aria-label="Target language"></select>
-        <button type="button" id="btnAskZai">Ask Zai</button>
-      </div>
-      <pre id="out"></pre>
-    </section>
-  </main>
+ <section class="card" aria-label="Monitor and media picker">
+ <video id="monitor" controls playsinline></video>
+ <input type="file" id="mediaInput" accept="video/*,audio/*,image/*,.vtt">
+ <div class="grid-2">
+ <input type="text" id="projectTitle" placeholder="Project title">
+ <select id="laneSelect" aria-label="Track lane">
+ <option value="video">video</option>
+ <option value="audio">audio</option>
+ <option value="caption">caption</option>
+ </select>
+ </div>
+ <div class="grid-2">
+ <input type="number" id="startBox" placeholder="Start (s)" value="0" min="0" step="0.1">
+ <input type="number" id="endBox" placeholder="End (s)" value="10" min="0" step="0.1">
+ </div>
+ <textarea id="clipText" placeholder="Clip label or caption line"></textarea>
+ <div class="grid-2">
+ <button type="button" id="btnAddClip" class="light">Add Clip</button>
+ <button type="button" id="btnSplit">Split Last</button>
+ <button type="button" id="btnMarker">Add Marker</button>
+ <button type="button" id="btnVtt">Export WebVTT</button>
+ <button type="button" id="btnSave">Save Offline</button>
+ <button type="button" id="btnManifest">Sign SHA-256</button>
+ </div>
+ <div class="grid-2">
+ <select id="langTarget" aria-label="Target language"></select>
+ <button type="button" id="btnAskZai">Run</button>
+ </div>
+ <pre id="out"></pre>
+ </section>
+ </main>
 
-  <script>
-    (function () {
-      var activeBlob = null;
-      var monitor = document.getElementById("monitor");
-      var mediaInput = document.getElementById("mediaInput");
-      var projectTitle = document.getElementById("projectTitle");
-      var laneSelect = document.getElementById("laneSelect");
-      var startBox = document.getElementById("startBox");
-      var endBox = document.getElementById("endBox");
-      var clipText = document.getElementById("clipText");
-      var langTarget = document.getElementById("langTarget");
-      var studioMeta = document.getElementById("studioMeta");
-      var out = document.getElementById("out");
+ <script>
+ (function () {
+ var activeBlob = null;
+ var monitor = document.getElementById("monitor");
+ var mediaInput = document.getElementById("mediaInput");
+ var projectTitle = document.getElementById("projectTitle");
+ var laneSelect = document.getElementById("laneSelect");
+ var startBox = document.getElementById("startBox");
+ var endBox = document.getElementById("endBox");
+ var clipText = document.getElementById("clipText");
+ var langTarget = document.getElementById("langTarget");
+ var studioMeta = document.getElementById("studioMeta");
+ var out = document.getElementById("out");
 
-      mediaInput.removeAttribute("capture");
+ mediaInput.removeAttribute("capture");
 
-      function fillLangs() {
-        var items = window.CORE7_I18N && typeof window.CORE7_I18N.listLanguages === "function"
-          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
-          : [
-              ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
-              ["dag", "Dagbani"], ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"],
-              ["es", "Spanish"], ["pt", "Portuguese"], ["de", "German"], ["zh", "Chinese"]
-            ];
-        langTarget.textContent = "";
-        items.forEach(function (pair) {
-          var opt = document.createElement("option");
-          opt.value = pair[0];
-          opt.textContent = pair[1];
-          langTarget.appendChild(opt);
-        });
-      }
-      fillLangs();
-      setTimeout(fillLangs, 250);
+ function fillLangs() {
+ var items = window.CORE7_I18N && typeof window.CORE7_I18N.listLanguages === "function"
+ ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+ : [
+ ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
+ ["dag", "Dagbani"], ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"],
+ ["es", "Spanish"], ["pt", "Portuguese"], ["de", "German"], ["zh", "Chinese"]
+ ];
+ langTarget.textContent = "";
+ items.forEach(function (pair) {
+ var opt = document.createElement("option");
+ opt.value = pair[0];
+ opt.textContent = pair[1];
+ langTarget.appendChild(opt);
+ });
+ }
+ fillLangs();
+ setTimeout(fillLangs, 250);
 
-      function updateMeta() {
-        if (!window.STUDIO_PRO) return;
-        studioMeta.textContent =
-          window.STUDIO_PRO.listTracks().length + " clip(s) \u2022 " +
-          window.STUDIO_PRO.listMarkers().length + " marker(s)";
-      }
+ function updateMeta() {
+ if (!window.STUDIO_PRO) return;
+ studioMeta.textContent =
+ window.STUDIO_PRO.listTracks().length + " clip(s) \u2022 " +
+ window.STUDIO_PRO.listMarkers().length + " marker(s)";
+ }
 
-      document.getElementById("btnBack").addEventListener("click", function () {
-        window.location.href = "../index.html";
-      });
+ document.getElementById("btnBack").addEventListener("click", function () {
+ window.location.href = "../index.html";
+ });
 
-      mediaInput.addEventListener("change", function () {
-        var f = mediaInput.files && mediaInput.files[0];
-        if (!f) return;
-        if (activeBlob) URL.revokeObjectURL(activeBlob);
-        activeBlob = URL.createObjectURL(f);
-        monitor.src = activeBlob;
-        clipText.value = f.name;
-        if (window.STUDIO_PRO) {
-          var added = window.STUDIO_PRO.addClip({
-            lane: laneSelect.value,
-            name: f.name,
-            startS: Number(startBox.value),
-            endS: Number(endBox.value),
-            sizeB: f.size
-          });
-          updateMeta();
-          out.textContent = JSON.stringify(added, null, 2);
-        }
-      });
+ mediaInput.addEventListener("change", function () {
+ var f = mediaInput.files && mediaInput.files[0];
+ if (!f) return;
+ if (activeBlob) URL.revokeObjectURL(activeBlob);
+ activeBlob = URL.createObjectURL(f);
+ monitor.src = activeBlob;
+ clipText.value = f.name;
+ if (window.STUDIO_PRO) {
+ var added = window.STUDIO_PRO.addClip({
+ lane: laneSelect.value,
+ name: f.name,
+ startS: Number(startBox.value),
+ endS: Number(endBox.value),
+ sizeB: f.size
+ });
+ updateMeta();
+ out.textContent = JSON.stringify(added, null, 2);
+ }
+ });
 
-      document.getElementById("btnAddClip").addEventListener("click", function () {
-        if (!window.STUDIO_PRO) return;
-        var added = window.STUDIO_PRO.addClip({
-          lane: laneSelect.value,
-          name: clipText.value.trim() || "Clip",
-          startS: Number(startBox.value),
-          endS: Number(endBox.value)
-        });
-        updateMeta();
-        out.textContent = JSON.stringify(added, null, 2);
-      });
+ document.getElementById("btnAddClip").addEventListener("click", function () {
+ if (!window.STUDIO_PRO) return;
+ var added = window.STUDIO_PRO.addClip({
+ lane: laneSelect.value,
+ name: clipText.value.trim() || "Clip",
+ startS: Number(startBox.value),
+ endS: Number(endBox.value)
+ });
+ updateMeta();
+ out.textContent = JSON.stringify(added, null, 2);
+ });
 
-      document.getElementById("btnSplit").addEventListener("click", function () {
-        if (!window.STUDIO_PRO) return;
-        var list = window.STUDIO_PRO.listTracks();
-        if (!list.length) return;
-        var last = list[list.length - 1];
-        var mid = (last.startS + last.endS) / 2;
-        var res = window.STUDIO_PRO.splitClip(last.id, mid);
-        updateMeta();
-        out.textContent = JSON.stringify(res, null, 2);
-      });
+ document.getElementById("btnSplit").addEventListener("click", function () {
+ if (!window.STUDIO_PRO) return;
+ var list = window.STUDIO_PRO.listTracks();
+ if (!list.length) return;
+ var last = list[list.length - 1];
+ var mid = (last.startS + last.endS) / 2;
+ var res = window.STUDIO_PRO.splitClip(last.id, mid);
+ updateMeta();
+ out.textContent = JSON.stringify(res, null, 2);
+ });
 
-      document.getElementById("btnMarker").addEventListener("click", function () {
-        if (!window.STUDIO_PRO) return;
-        var m = window.STUDIO_PRO.addMarker(Number(monitor.currentTime || startBox.value), clipText.value || "Marker");
-        updateMeta();
-        out.textContent = JSON.stringify(m, null, 2);
-      });
+ document.getElementById("btnMarker").addEventListener("click", function () {
+ if (!window.STUDIO_PRO) return;
+ var m = window.STUDIO_PRO.addMarker(Number(monitor.currentTime || startBox.value), clipText.value || "Marker");
+ updateMeta();
+ out.textContent = JSON.stringify(m, null, 2);
+ });
 
-      document.getElementById("btnVtt").addEventListener("click", function () {
-        if (window.STUDIO_PRO) out.textContent = window.STUDIO_PRO.exportVtt();
-      });
+ document.getElementById("btnVtt").addEventListener("click", function () {
+ if (window.STUDIO_PRO) out.textContent = window.STUDIO_PRO.exportVtt();
+ });
 
-      document.getElementById("btnSave").addEventListener("click", function () {
-        if (!window.STUDIO_PRO) return;
-        window.STUDIO_PRO.saveProjectOffline(projectTitle.value).then(function (r) {
-          out.textContent = JSON.stringify(r, null, 2);
-        });
-      });
+ document.getElementById("btnSave").addEventListener("click", function () {
+ if (!window.STUDIO_PRO) return;
+ window.STUDIO_PRO.saveProjectOffline(projectTitle.value).then(function (r) {
+ out.textContent = JSON.stringify(r, null, 2);
+ });
+ });
 
-      document.getElementById("btnManifest").addEventListener("click", function () {
-        if (!window.STUDIO_PRO) return;
-        window.STUDIO_PRO.buildProjectManifest(projectTitle.value).then(function (m) {
-          out.textContent = JSON.stringify(m, null, 2);
-        });
-      });
+ document.getElementById("btnManifest").addEventListener("click", function () {
+ if (!window.STUDIO_PRO) return;
+ window.STUDIO_PRO.buildProjectManifest(projectTitle.value).then(function (m) {
+ out.textContent = JSON.stringify(m, null, 2);
+ });
+ });
 
-      document.getElementById("btnAskZai").addEventListener("click", function () {
-        if (!window.ZAI_PRO) return;
-        window.ZAI_PRO.ask(clipText.value, {
-          sourceLang: "en",
-          targetLang: langTarget.value || "en"
-        }).then(function (r) {
-          clipText.dir = r.dir || "ltr";
-          out.textContent = JSON.stringify(r, null, 2);
-        });
-      });
-    })();
-  </script>
+ document.getElementById("btnAskZai").addEventListener("click", function () {
+ if (!window.ZAI_PRO) return;
+ window.ZAI_PRO.ask(clipText.value, {
+ sourceLang: "en",
+ targetLang: langTarget.value || "en"
+ }).then(function (r) {
+ clipText.dir = r.dir || "ltr";
+ out.textContent = JSON.stringify(r, null, 2);
+ });
+ });
+ })();
+ </script>
 <script id="c7StudioUnboundJs">
-  (function () {
-    function openAllStudio() {
-      document.querySelectorAll("[hidden]").forEach(function (el) {
-        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
-          el.removeAttribute("hidden");
-        }
-      });
-      document.querySelectorAll("details").forEach(function (d) {
-        d.open = true;
-      });
-      document.querySelectorAll("section, div, fieldset, article").forEach(function (el) {
-        if (el.style && el.style.display === "none") {
-          el.style.display = "";
-        }
-      });
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(openAllStudio, 150); });
-    } else {
-      setTimeout(openAllStudio, 150);
-    }
-  })();
+ (function () {
+ function openAllStudio() {
+ document.querySelectorAll("[hidden]").forEach(function (el) {
+ if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+ el.removeAttribute("hidden");
+ }
+ });
+ document.querySelectorAll("details").forEach(function (d) {
+ d.open = true;
+ });
+ document.querySelectorAll("section, div, fieldset, article").forEach(function (el) {
+ if (el.style && el.style.display === "none") {
+ el.style.display = "";
+ }
+ });
+ }
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(openAllStudio, 150); });
+ } else {
+ setTimeout(openAllStudio, 150);
+ }
+ })();
 </script>
 <script id="c7StudioOpenAllJs">
-  (function () {
-    function openFullStudio() {
-      ["openStudioOnly", "renderStudioConsole"].forEach(function (fn) {
-        if (typeof window[fn] === "function") {
-          try { window[fn](); } catch (_) {}
-        }
-      });
-      document.querySelectorAll("[hidden]").forEach(function (el) {
-        if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") el.removeAttribute("hidden");
-      });
-      document.querySelectorAll("details").forEach(function (d) {
-        d.open = true;
-      });
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(openFullStudio, 180); });
-    } else {
-      setTimeout(openFullStudio, 180);
-    }
-  })();
+ (function () {
+ function openFullStudio() {
+ ["openStudioOnly", "renderStudioConsole"].forEach(function (fn) {
+ if (typeof window[fn] === "function") {
+ try { window[fn](); } catch (_) {}
+ }
+ });
+ document.querySelectorAll("[hidden]").forEach(function (el) {
+ if (el.tagName !== "SCRIPT" && el.tagName !== "STYLE") el.removeAttribute("hidden");
+ });
+ document.querySelectorAll("details").forEach(function (d) {
+ d.open = true;
+ });
+ }
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(openFullStudio, 180); });
+ } else {
+ setTimeout(openFullStudio, 180);
+ }
+ })();
 </script>
 <script id="c7Unified1000Js">
-  (function () {
-    var MATS = [
-      { name: "", sg: 0.72, pp: 0.86, r: 0.68, type: "triangle" },
-      { name: "", sg: 0.85, pp: 0.90, r: 0.74, type: "sine" },
-      { name: "", sg: 2.70, pp: 0.94, r: 0.82, type: "sine" },
-      { name: "", sg: 7.85, pp: 0.93, r: 0.86, type: "sawtooth" },
-      { name: "", sg: 8.00, pp: 0.96, r: 0.89, type: "sine" },
-      { name: "", sg: 8.50, pp: 0.95, r: 0.91, type: "sawtooth" },
-      { name: "", sg: 8.96, pp: 0.98, r: 0.93, type: "triangle" },
-      { name: "", sg: 10.49, pp: 0.99, r: 0.95, type: "sine" },
-      { name: "", sg: 8.80, pp: 0.97, r: 0.96, type: "sine" },
-      { name: "", sg: 19.30, pp: 0.995, r: 0.97, type: "sine" }
-    ];
-
-    var VOICES = {
-      "TRUMPET": { type: "sawtooth", mult: [1, 2, 3] },
-      "BRASS BAND": { type: "sawtooth", mult: [0.5, 1, 1.5, 2] },
-      "GUITAR": { type: "triangle", mult: [1, 2] },
-      "GYIL": { type: "sine", mult: [1, 2.76] },
-      "ORGAN": { type: "sine", mult: [0.5, 1, 2, 3] },
-      "KORA": { type: "triangle", mult: [1, 2, 3] },
-      "HARP": { type: "sine", mult: [1, 2] },
-      "FLUTE": { type: "sine", mult: [1] },
-      "SAX": { type: "sawtooth", mult: [1, 2] },
-      "CHOIR": { type: "triangle", mult: [1, 1.5, 2] },
-      "VIOLIN": { type: "sawtooth", mult: [1, 2] },
-      "DRUM": { type: "triangle", mult: [0.5, 1] },
-      "GONG": { type: "sine", mult: [1, 1.41, 2.13] }
-    };
-
-    var TOTAL_TUBES = 1000;
-    var LAYERS = 200;
-    var D_M = 0.050;
-    var C_AIR = 343.0;
-    var G_PER_TUBE = Math.pow(2.4, 1 / TOTAL_TUBES);
-    var STORE_KEY = "c7_ring_1000_mask_v1";
-
-    var active = new Uint8Array(TOTAL_TUBES);
-    active.fill(1);
-    try {
-      var saved = localStorage.getItem(STORE_KEY);
-      if (saved && saved.length === TOTAL_TUBES) {
-        for (var k = 0; k < TOTAL_TUBES; k++) active[k] = saved[k] === "1" ? 1 : 0;
-      }
-    } catch (_) {}
-
-    function saveMask() {
-      try {
-        var bits = "";
-        for (var i = 0; i < TOTAL_TUBES; i++) bits += active[i] ? "1" : "0";
-        localStorage.setItem(STORE_KEY, bits);
-      } catch (_) {}
-    }
-
-    function buildTube200(idx) {
-      var order = MATS.slice();
-      var seed = ((idx + 1) * 2654435761) >>> 0;
-      for (var i = order.length - 1; i > 0; i--) {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        var j = seed % (i + 1);
-        var tmp = order[i];
-        order[i] = order[j];
-        order[j] = tmp;
-      }
-      var sgSum = 0;
-      var ppSum = 0;
-      var rSum = 0;
-      var prevZ = null;
-      var trans = 1.0;
-      for (var l = 0; l < LAYERS; l++) {
-        var m = order[l % order.length];
-        sgSum += m.sg;
-        ppSum += m.pp;
-        rSum += m.r;
-        var z = m.sg * (1 + 0.15 * (l / (LAYERS - 1)));
-        if (prevZ !== null) {
-          var refl = (z - prevZ) / (prevZ + z);
-          trans *= (1 - refl * refl);
-        }
-        prevZ = z;
-      }
-      var sgAvg = sgSum / LAYERS;
-      var ppAvg = ppSum / LAYERS;
-      var rAvg = rSum / LAYERS;
-      var L_m = 5.40 - ((idx % 20) * 0.015);
-      var si = Math.floor(idx / 50);
-      var ti = idx % 50;
-      var f = 261.63 * Math.pow(2, keySemi / 12) * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
-      var gn = Math.pow(G_PER_TUBE, idx + 1);
-      var zm = (sgAvg * ppAvg * rAvg) * (D_M / (L_m * f)) * gn;
-      var alpha = -Math.log(Math.max(trans, 1e-6));
-      var pan = Math.sin((2 * Math.PI * idx) / TOTAL_TUBES);
-      return {
-        f: f,
-        L_m: L_m,
-        ppAvg: ppAvg,
-        rAvg: rAvg,
-        transfer: sgAvg * ppAvg,
-        alpha: alpha,
-        gn: gn,
-        zm: zm,
-        pan: pan
-      };
-    }
-
-    var bus = null;
-    var mixDest = null;
-    var running = false;
-    var timer = null;
-    var stepMs = 65;
-    var tubeIdx = 0;
-    var cycle = 1;
-    var voiceKey = "TRUMPET";
-    var keySemi = 0;
-    var calHz = 479.5;
-    var stereoWidth = 0.85;
-    var micGainVal = 1.0;
-    var micGainNode = null;
-    var recorder = null;
-    var recChunks = [];
-    var mediaStream = null;
-    var lastUrl = "";
-
-    function getBus() {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      var ctx = window._zmlEnsembleCtx || new AC();
-      window._zmlEnsembleCtx = ctx;
-      if (ctx.state === "suspended") ctx.resume();
-      if (bus && bus.ctx === ctx) return bus;
-
-      var hp = ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = 120;
-
-      var cal = ctx.createBiquadFilter();
-      cal.type = "peaking";
-      cal.frequency.value = calHz;
-      cal.Q.value = 1.4;
-      cal.gain.value = 8.5;
-
-      var lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 6400;
-
-      var comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -24;
-      comp.knee.value = 18;
-      comp.ratio.value = 6;
-
-      var delay = ctx.createDelay ? ctx.createDelay(0.05) : null;
-      var panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      var out = ctx.createGain();
-      out.gain.value = 0.55;
-
-      mixDest = ctx.createMediaStreamDestination();
-      mixDest.channelCount = 2;
-
-      hp.connect(cal);
-      cal.connect(lp);
-      lp.connect(comp);
-      comp.connect(delay || panner || out);
-      if (delay) delay.connect(panner || out);
-      if (panner) panner.connect(out);
-      out.connect(ctx.destination);
-      out.connect(mixDest);
-      var roomDelayL = ctx.createDelay(0.25);
-      var roomDelayR = ctx.createDelay(0.25);
-      roomDelayL.delayTime.value = 0.095;
-      roomDelayR.delayTime.value = 0.135;
-      var roomDamp = ctx.createBiquadFilter();
-      roomDamp.type = "lowpass";
-      roomDamp.frequency.value = 3200;
-      var roomWet = ctx.createGain();
-      roomWet.gain.value = 0.20;
-      var roomMerge = ctx.createChannelMerger(2);
-      out.connect(roomDamp);
-      roomDamp.connect(roomDelayL);
-      roomDamp.connect(roomDelayR);
-      roomDelayL.connect(roomMerge, 0, 0);
-      roomDelayR.connect(roomMerge, 0, 1);
-      roomMerge.connect(roomWet);
-      roomWet.connect(ctx.destination);
-      roomWet.connect(mixDest);
-
-      bus = { ctx: ctx, input: hp, cal: cal, lp: lp, delay: delay, panner: panner };
-      return bus;
-    }
-
-    function encodeStereoWav(left, right, sr) {
-      var frames = left.length;
-      var buf = new ArrayBuffer(44 + frames * 4);
-      var view = new DataView(buf);
-      function wr(off, txt) {
-        for (var i = 0; i < txt.length; i++) view.setUint8(off + i, txt.charCodeAt(i));
-      }
-      wr(0, "RIFF");
-      view.setUint32(4, 36 + frames * 4, true);
-      wr(8, "WAVE");
-      wr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 2, true);
-      view.setUint32(24, sr, true);
-      view.setUint32(28, sr * 4, true);
-      view.setUint16(32, 4, true);
-      view.setUint16(34, 16, true);
-      wr(36, "data");
-      view.setUint32(40, frames * 4, true);
-      for (var i = 0; i < frames; i++) {
-        var l = Math.max(-1, Math.min(1, left[i]));
-        var r = Math.max(-1, Math.min(1, right[i]));
-        view.setInt16(44 + i * 4, l < 0 ? l * 0x8000 : l * 0x7fff, true);
-        view.setInt16(46 + i * 4, r < 0 ? r * 0x8000 : r * 0x7fff, true);
-      }
-      return new Blob([buf], { type: "audio/wav" });
-    }
-
-    function mount() {
-      var old = document.getElementById("c7SynthPanel");
-      if (old && old.parentNode) old.parentNode.removeChild(old);
-
-      var panel = document.createElement("section");
-      panel.id = "c7SynthPanel";
-      panel.style.cssText = "display:grid;gap:10px;margin:12px 0 32px;padding:12px;border-radius:12px;background:#020617;color:#f8fafc;border:1px solid #1e293b;";
-
-      var heading = document.createElement("div");
-      heading.style.cssText = "font-size:15px;font-weight:700;letter-spacing:0.01em;";
-      heading.textContent = "Universal Music Stereo (1000 Tubes x 200 Layers)";
-      panel.appendChild(heading);
-
-      var topRow = document.createElement("div");
-      topRow.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
-
-      var runBtn = document.createElement("button");
-      runBtn.type = "button";
-      runBtn.id = "c7RingToggleBtn";
-      runBtn.textContent = "Start Universal Stereo";
-      runBtn.style.cssText = "grid-column:1 / -1;min-height:48px;";
-
-      var voiceSel = document.createElement("select");
-      voiceSel.id = "c7UnifiedVoice";
-      voiceSel.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 8px;";
-      Object.keys(VOICES).forEach(function (name) {
-        var opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = "Stereo Voice: " + name + " (200 layers/tube)";
-        voiceSel.appendChild(opt);
-      });
-      voiceSel.addEventListener("change", function () { voiceKey = voiceSel.value; });
-
-      var recBtn = document.createElement("button");
-      recBtn.type = "button";
-      recBtn.id = "c7RecMixBtn";
-      recBtn.textContent = "Start Mic + Video Rec";
-      recBtn.style.minHeight = "44px";
-
-      var dlBtn = document.createElement("button");
-      dlBtn.type = "button";
-      dlBtn.id = "c7DownloadTakeBtn";
-      dlBtn.textContent = "Download Take";
-      dlBtn.disabled = true;
-      dlBtn.style.minHeight = "44px";
-
-      var wavBtn = document.createElement("button");
-      wavBtn.type = "button";
-      wavBtn.id = "c7ExportWavBtn";
-      wavBtn.textContent = "Export Stereo (.wav)";
-      wavBtn.style.minHeight = "44px";
-
-      var allOnBtn = document.createElement("button");
-      allOnBtn.type = "button";
-      allOnBtn.textContent = "Enable All 1000";
-      allOnBtn.style.minHeight = "44px";
-
-      topRow.appendChild(runBtn);
-      topRow.appendChild(voiceSel);
-      topRow.appendChild(recBtn);
-      topRow.appendChild(dlBtn);
-      topRow.appendChild(wavBtn);
-      var inKeyBtn = document.createElement("button");
-      inKeyBtn.type = "button";
-      inKeyBtn.id = "c7InKeyGrooveBtn";
-      inKeyBtn.textContent = "Load In-Key Highlife (51)";
-      inKeyBtn.style.cssText = "grid-column:1 / -1;min-height:44px;";
-      topRow.appendChild(allOnBtn);
-      var bandBtn = document.createElement("button");
-      bandBtn.type = "button";
-      bandBtn.id = "c7BandArrangeBtn";
-      bandBtn.textContent = "Load Cong-Gong + Brass + Trumpet (48)";
-      bandBtn.style.cssText = "grid-column:1 / -1;min-height:44px;";
-      topRow.appendChild(inKeyBtn);
-      topRow.appendChild(bandBtn);
-      var keySel = document.createElement("select");
-      keySel.id = "c7SongKeySel";
-      keySel.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 8px;";
-      [["C (ISO 440)", 0], ["D", 2], ["E", 4], ["F", 5], ["G", 7], ["A", 9], ["B", 11]].forEach(function (pair) {
-        var opt = document.createElement("option");
-        opt.value = String(pair[1]);
-        opt.textContent = "Song Key: " + pair[0] + " Major Pentatonic";
-        keySel.appendChild(opt);
-      });
-      keySel.addEventListener("change", function () {
-        keySemi = Number(keySel.value) || 0;
-        status.textContent = "Transposed ring to " + keySel.options[keySel.selectedIndex].textContent;
-      });
-      topRow.appendChild(keySel);
-      panel.appendChild(topRow);
-
-      var preview = document.createElement("video");
-      preview.id = "c7StereoPreview";
-      preview.muted = true;
-      preview.playsInline = true;
-      preview.style.cssText = "width:100%;max-height:200px;border-radius:8px;background:#000;display:none;";
-      panel.appendChild(preview);
-
-      function addSlider(id, labelText, min, max, step, val, onInput) {
-        var lab = document.createElement("label");
-        lab.style.cssText = "display:grid;gap:4px;font-size:12px;";
-        var txt = document.createElement("span");
-        txt.textContent = labelText;
-        var inp = document.createElement("input");
-        inp.id = id;
-        inp.type = "range";
-        inp.min = String(min);
-        inp.max = String(max);
-        inp.step = String(step);
-        inp.value = String(val);
-        inp.addEventListener("input", function () { onInput(Number(inp.value), txt); });
-        lab.appendChild(txt);
-        lab.appendChild(inp);
-        panel.appendChild(lab);
-      }
-
-      addSlider("c7Tempo", "Tempo: 115 BPM (65 ms/tube)", 60, 200, 1, 115, function (v, txt) {
-        stepMs = Math.round(7500 / (v || 115));
-        txt.textContent = "Tempo: " + v + " BPM (" + stepMs + " ms/tube)";
-      });
-
-      addSlider("c7StereoWidth", "Stereo Field Width: 85%", 0, 1, 0.05, 0.85, function (v, txt) {
-        stereoWidth = v;
-        txt.textContent = "Stereo Field Width: " + Math.round(v * 100) + "%";
-      });
-
-      addSlider("c7CalabashHz", "Calabash Resonator: 479.5 Hz", 240, 960, 0.5, 479.5, function (v, txt) {
-        calHz = v || 479.5;
-        txt.textContent = "Calabash Resonator: " + calHz.toFixed(1) + " Hz";
-        if (bus && bus.cal) bus.cal.frequency.setValueAtTime(calHz, bus.ctx.currentTime);
-      });
-
-      addSlider("c7MicGain", "Mic Gain: 100%", 0, 2, 0.05, 1, function (v, txt) {
-        micGainVal = v;
-        txt.textContent = "Mic Gain: " + Math.round(v * 100) + "%";
-        if (micGainNode && bus) micGainNode.gain.setValueAtTime(micGainVal, bus.ctx.currentTime);
-      });
-
-      var status = document.createElement("div");
-      status.id = "c7RingStatus";
-      status.style.cssText = "font-size:12px;color:#cbd5e1;";
-      status.textContent = "2-channel stereo ready | 1000 tubes x 200 layers = 200,000 stages";
-      panel.appendChild(status);
-
-      var grid = document.createElement("div");
-      grid.id = "c7All1000Grid";
-      grid.style.cssText = "display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-height:55vh;overflow-y:auto;padding:4px;border:1px solid #1e293b;border-radius:8px;";
-
-      function stylePad(el, on) {
-        el.setAttribute("aria-pressed", on ? "true" : "false");
-        el.style.background = on ? "#0284c7" : "#0f172a";
-        el.style.color = on ? "#f8fafc" : "#64748b";
-        el.style.border = on ? "1px solid #38bdf8" : "1px solid #334155";
-      }
-
-      var frag = document.createDocumentFragment();
-      for (var n = 0; n < TOTAL_TUBES; n++) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.dataset.idx = String(n);
-        b.textContent = String(n + 1);
-        b.style.cssText = "min-height:40px;padding:0;font-size:11px;border-radius:6px;";
-        stylePad(b, active[n] === 1);
-        frag.appendChild(b);
-      }
-      grid.appendChild(frag);
-
-      grid.addEventListener("click", function (ev) {
-        var target = ev.target;
-        if (!target || target.tagName !== "BUTTON" || target.dataset.idx === undefined) return;
-        var idx = Number(target.dataset.idx);
-        active[idx] = active[idx] ? 0 : 1;
-        stylePad(target, active[idx] === 1);
-        saveMask();
-      });
-
-      allOnBtn.addEventListener("click", function () {
-        active.fill(1);
-        var btns = grid.querySelectorAll("button");
-        for (var i = 0; i < btns.length; i++) stylePad(btns[i], true);
-        saveMask();
-      });
-
-      inKeyBtn.addEventListener("click", function () {
-        var pcs = { 0: 1, 2: 1, 4: 1, 7: 1, 9: 1 };
-        var slots = { 0: 1, 3: 1, 6: 1, 8: 1, 10: 1, 13: 1, 16: 1, 18: 1 };
-        var btns = grid.querySelectorAll("button");
-        for (var i = 0; i < TOTAL_TUBES; i++) {
-          var ok = false;
-          if (slots[i % 20]) {
-            var si = Math.floor(i / 50);
-            var ti = i % 50;
-            var f = 261.63 * Math.pow(2, keySemi / 12) * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
-            var midi = 69 + 12 * (Math.log(f / 440) / Math.LN2);
-            var near = Math.round(midi);
-            var cents = Math.abs(midi - near) * 100;
-            if (pcs[((near % 12) + 12) % 12] && cents <= 15) ok = true;
-          }
-          active[i] = ok ? 1 : 0;
-          if (btns[i]) stylePad(btns[i], ok);
-        }
-        saveMask();
-        status.textContent = "Loaded 51 / 1000 in-key Highlife buttons (10,200 active layers)";
-      });
-
-      bandBtn.addEventListener("click", function () {
-        var pcs = { 0: 1, 2: 1, 4: 1, 7: 1, 9: 1 };
-        var gongSlots = { 0: 1, 3: 1, 6: 1, 8: 1, 10: 1, 13: 1, 16: 1, 18: 1 };
-        var brassSlots = { 0: 1, 5: 1, 10: 1, 15: 1 };
-        var tptSlots = { 2: 1, 7: 1, 11: 1, 14: 1, 17: 1, 19: 1 };
-        var btns = grid.querySelectorAll("button");
-        var count = 0;
-        for (var i = 0; i < TOTAL_TUBES; i++) {
-          var slotMap = i < 300 ? gongSlots : (i < 700 ? brassSlots : tptSlots);
-          var ok = false;
-          if (slotMap[i % 20]) {
-            var si = Math.floor(i / 50);
-            var ti = i % 50;
-            var f = 261.63 * Math.pow(2, keySemi / 12) * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
-            var midi = 69 + 12 * (Math.log(f / 440) / Math.LN2);
-            var near = Math.round(midi);
-            var cents = Math.abs(midi - near) * 100;
-            if (pcs[((near % 12) + 12) % 12] && cents <= 20) ok = true;
-          }
-          active[i] = ok ? 1 : 0;
-          if (ok) count += 1;
-          if (btns[i]) stylePad(btns[i], ok);
-        }
-        window._c7BandMode = true;
-        saveMask();
-        status.textContent = "Loaded " + count + " / 1000 Cong-Gong (L35%) + Brass (C) + Trumpet (R40%) hits";
-      });
-
-      var gridFold = document.createElement("details");
-      gridFold.id = "c7GridFold";
-      gridFold.open = true;
-      var gridSum = document.createElement("summary");
-      gridSum.textContent = "1000-Button Beat Matrix (200,000 layers)";
-      gridSum.style.cssText = "min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:700;";
-      gridFold.appendChild(gridSum);
-      gridFold.appendChild(grid);
-      // c7LyricsToMusic:start
-      var lyrBox = document.createElement("div");
-      lyrBox.id = "c7LyricsDeck";
-      lyrBox.style.cssText = "display:grid;gap:6px;padding:10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;";
-      var lyrInput = document.createElement("textarea");
-      lyrInput.id = "c7LyricsInput";
-      lyrInput.rows = 2;
-      lyrInput.placeholder = "Type lyrics to map onto 1000 tubes...";
-      lyrInput.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;font-size:13px;";
-      var lyrBtn = document.createElement("button");
-      lyrBtn.type = "button";
-      lyrBtn.id = "c7LyricsMapBtn";
-      lyrBtn.textContent = "Translate Lyrics to 1000-Tube Melody";
-      lyrBtn.style.cssText = "min-height:44px;width:100%;";
-      lyrBtn.addEventListener("click", function () {
-        var raw = (lyrInput.value || "").trim();
-        if (!raw) {
-          status.textContent = "Enter at least one lyric line first";
-          return;
-        }
-        var words = raw.split(/\s+/);
-        var syllables = [];
-        words.forEach(function (w) {
-          var parts = w.match(/[aeiouy\u025b\u0254\u00e0-\u00f6\u00f8-\u00ff]+/gi);
-          var count = parts && parts.length ? parts.length : 1;
-          for (var c = 0; c < count; c++) {
-            syllables.push(w + ":" + c);
-          }
-        });
-        var pentOffsets = [0, 2, 4, 7, 9];
-        active.fill(0);
-        var mapped = 0;
-        var btns = grid.querySelectorAll("button");
-        syllables.forEach(function (tok, pos) {
-          var hash = 0;
-          for (var h = 0; h < tok.length; h++) {
-            hash = ((hash * 31) + tok.charCodeAt(h)) >>> 0;
-          }
-          var bank = pos % 50;
-          var deg = pentOffsets[hash % pentOffsets.length];
-          var slot = (deg * 2 + (hash % 2)) % 20;
-          var idx = (bank * 20 + slot) % TOTAL_TUBES;
-          active[idx] = 1;
-          mapped += 1;
-        });
-        for (var i = 0; i < TOTAL_TUBES; i++) {
-          if (btns[i]) stylePad(btns[i], active[i] === 1);
-        }
-        saveMask();
-        var firstIdx = active.indexOf(1);
-        tubeIdx = firstIdx >= 0 ? firstIdx : 0;
-        cycle = 1;
-        status.textContent = "Playing " + syllables.length + " translated syllables -> " + mapped + " tubes (starting Tube " + (tubeIdx + 1) + ")";
-        if (!running) {
-          running = true;
-          runBtn.textContent = "Stop Universal Stereo";
-          stepLoop();
-        }
-      });
-      lyrBox.appendChild(lyrInput);
-      lyrBox.appendChild(lyrBtn);
-      panel.appendChild(lyrBox);
-      // c7LyricsToMusic:end
-
-      // c7Scenery1000:start
-      var SCENERY_PLACES = Array.from({ length: 50 }, function (_, i) { return "#" + (i + 1); });
-      var SCENERY_LIGHTS = [
-        { name: "", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
-        { name: "", bg: "#1c1308", accent: "#f59e0b", damp: 2900, delayL: 0.072, delayR: 0.108 },
-        { name: "", bg: "#0b1926", accent: "#22d3ee", damp: 4200, delayL: 0.065, delayR: 0.095 },
-        { name: "", bg: "#061a1c", accent: "#2dd4bf", damp: 3800, delayL: 0.110, delayR: 0.155 },
-        { name: "", bg: "#1b0e14", accent: "#fb7185", damp: 2600, delayL: 0.098, delayR: 0.142 },
-        { name: "", bg: "#0d0f1d", accent: "#a78bfa", damp: 2400, delayL: 0.118, delayR: 0.168 },
-        { name: "", bg: "#071513", accent: "#34d399", damp: 2200, delayL: 0.130, delayR: 0.185 },
-        { name: "", bg: "#040814", accent: "#60a5fa", damp: 4600, delayL: 0.092, delayR: 0.132 }
-      ];
-      var SCENERY_SETUPS = ["1", "2", "3", "4", "5"];
-      var SCENERY_1000 = [];
-      for (var sp = 0; sp < SCENERY_PLACES.length; sp++) {
-        for (var sl = 0; sl < SCENERY_LIGHTS.length; sl++) {
-          for (var ss = 0; ss < SCENERY_SETUPS.length; ss++) {
-            var lt = SCENERY_LIGHTS[sl];
-            var idxNum = SCENERY_1000.length + 1;
-            SCENERY_1000.push({
-              id: idxNum,
-              label: "#" + idxNum,
-              bg: lt.bg,
-              accent: lt.accent,
-              damp: lt.damp + (ss * 180),
-              delayL: +(lt.delayL + ss * 0.008).toFixed(3),
-              delayR: +(lt.delayR + ss * 0.011).toFixed(3),
-              calShift: (sp % 7) * 18 - 54
-            });
-          }
-        }
-      }
-
-      var sceneDeck = document.createElement("div");
-      sceneDeck.id = "c7SceneryDeck";
-      sceneDeck.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;";
-
-      var sceneTitle = document.createElement("div");
-      sceneTitle.id = "c7SceneryReadout";
-      sceneTitle.style.cssText = "grid-column:1 / -1;font-size:12px;color:#e2e8f0;font-weight:700;";
-
-      var sceneNum = document.createElement("input");
-      sceneNum.id = "c7SceneryIndex";
-      sceneNum.type = "number";
-      sceneNum.min = "1";
-      sceneNum.max = String(SCENERY_1000.length);
-      sceneNum.value = "1";
-      sceneNum.setAttribute("aria-label", "Scenery environment 1 to 1000");
-      sceneNum.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 10px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;";
-
-      var prevSceneBtn = document.createElement("button");
-      prevSceneBtn.type = "button";
-      prevSceneBtn.textContent = "Prev Scenery";
-      prevSceneBtn.style.minHeight = "44px";
-
-      var nextSceneBtn = document.createElement("button");
-      nextSceneBtn.type = "button";
-      nextSceneBtn.textContent = "Next Scenery";
-      nextSceneBtn.style.minHeight = "44px";
-
-      function applyScenery(oneBased) {
-        var clamped = Math.max(1, Math.min(SCENERY_1000.length, Number(oneBased) || 1));
-        var sc = SCENERY_1000[clamped - 1];
-        sceneNum.value = String(clamped);
-        panel.style.background = sc.bg;
-        panel.style.borderColor = sc.accent;
-        sceneTitle.textContent = sc.label + " | L=" + Math.round(sc.delayL * 1000) + "ms R=" + Math.round(sc.delayR * 1000) + "ms";
-        calHz = Math.max(240, Math.min(960, 479.5 + sc.calShift));
-        if (bus && bus.cal) bus.cal.frequency.setValueAtTime(calHz, bus.ctx.currentTime);
-        if (bus && bus.lp) bus.lp.frequency.setValueAtTime(sc.damp, bus.ctx.currentTime);
-        try { localStorage.setItem("c7_scenery_idx_v1", String(clamped)); } catch (_) {}
-      }
-
-      sceneNum.addEventListener("change", function () { applyScenery(sceneNum.value); });
-      prevSceneBtn.addEventListener("click", function () {
-        var cur = Number(sceneNum.value) || 1;
-        applyScenery(cur <= 1 ? SCENERY_1000.length : cur - 1);
-      });
-      nextSceneBtn.addEventListener("click", function () {
-        var cur = Number(sceneNum.value) || 1;
-        applyScenery(cur >= SCENERY_1000.length ? 1 : cur + 1);
-      });
-
-      var savedScene = 1;
-      try { savedScene = Number(localStorage.getItem("c7_scenery_idx_v1")) || 1; } catch (_) {}
-      applyScenery(savedScene);
-
-      sceneDeck.appendChild(sceneTitle);
-      sceneDeck.appendChild(sceneNum);
-      sceneDeck.appendChild(prevSceneBtn);
-      sceneDeck.appendChild(nextSceneBtn);
-      panel.appendChild(sceneDeck);
-      // c7StageCanvas:start
-      var stageCanvas = document.createElement("canvas");
-      stageCanvas.id = "c7StageCanvas";
-      stageCanvas.width = 360;
-      stageCanvas.height = 170;
-      stageCanvas.style.cssText = "grid-column:1 / -1;width:100%;height:170px;display:block;border-radius:8px;border:1px solid #334155;background:#020617;";
-
-      var stageTelemetry = document.createElement("div");
-      stageTelemetry.id = "c7StageTelemetry";
-      stageTelemetry.style.cssText = "grid-column:1 / -1;font-family:monospace;font-size:11px;line-height:1.4;color:#cbd5e1;padding:6px 8px;border-radius:6px;background:#020617;border:1px solid #1e293b;";
-      stageTelemetry.textContent = "Stage telemetry ready | Press Start Universal Stereo";
-
-      sceneDeck.appendChild(stageCanvas);
-      sceneDeck.appendChild(stageTelemetry);
-
-      var sCtx = stageCanvas.getContext("2d");
-
-      function drawStageFrame() {
-        if (sCtx) {
-          var idx1 = Math.max(1, Math.min(SCENERY_1000.length, Number(sceneNum.value) || 1));
-          var sc = SCENERY_1000[idx1 - 1];
-          var setupIdx = (idx1 - 1) % SCENERY_SETUPS.length;
-          var w = stageCanvas.width;
-          var h = stageCanvas.height;
-          var cx = w * 0.5;
-          var cy = h * 0.54;
-          var rx = Math.min(w * 0.40, 140);
-          var ry = Math.min(h * 0.36, 58);
-
-          sCtx.fillStyle = sc.bg || "#020617";
-          sCtx.fillRect(0, 0, w, h);
-
-          sCtx.strokeStyle = sc.accent || "#38bdf8";
-          sCtx.globalAlpha = 0.28;
-          sCtx.lineWidth = 1.5;
-
-          if (setupIdx === 0) {
-            sCtx.beginPath();
-            sCtx.ellipse(cx, cy, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2);
-            sCtx.stroke();
-          } else if (setupIdx === 1) {
-            sCtx.beginPath();
-            sCtx.ellipse(cx, cy + 16, rx, ry, 0, Math.PI, Math.PI * 2);
-            sCtx.stroke();
-          } else if (setupIdx === 2) {
-            sCtx.strokeRect(cx - 58, cy - 36, 116, 72);
-          } else if (setupIdx === 3) {
-            sCtx.beginPath();
-            sCtx.arc(cx - 58, cy, 34, 0, Math.PI * 2);
-            sCtx.moveTo(cx + 92, cy);
-            sCtx.arc(cx + 58, cy, 34, 0, Math.PI * 2);
-            sCtx.stroke();
-          } else {
-            sCtx.beginPath();
-            sCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-            sCtx.stroke();
-          }
-
-          sCtx.globalAlpha = 0.85;
-          for (var c = 0; c < 50; c++) {
-            var frac = c / 50;
-            var px = cx;
-            var py = cy;
-            if (setupIdx === 0) {
-              var a0 = frac * Math.PI * 2;
-              px = cx + Math.cos(a0) * rx * 0.82;
-              py = cy + Math.sin(a0) * ry * 0.82;
-            } else if (setupIdx === 1) {
-              var a1 = Math.PI + frac * Math.PI;
-              px = cx + Math.cos(a1) * rx;
-              py = cy + 16 + Math.sin(a1) * ry;
-            } else if (setupIdx === 2) {
-              px = cx - 50 + (c % 10) * 11;
-              py = cy - 24 + Math.floor(c / 10) * 12;
-            } else if (setupIdx === 3) {
-              var sideCx = c < 25 ? cx - 58 : cx + 58;
-              var a3 = ((c % 25) / 25) * Math.PI * 2;
-              px = sideCx + Math.cos(a3) * 34;
-              py = cy + Math.sin(a3) * 34;
-            } else {
-              var a4 = frac * Math.PI * 2;
-              px = cx + Math.cos(a4) * rx;
-              py = cy + Math.sin(a4) * ry;
-            }
-            var isBankActive = Math.floor(tubeIdx / 20) === c;
-            sCtx.fillStyle = isBankActive ? "#f8fafc" : (sc.accent || "#38bdf8");
-            sCtx.beginPath();
-            sCtx.arc(px, py, isBankActive ? 4.5 : 2.1, 0, Math.PI * 2);
-            sCtx.fill();
-          }
-
-          var curAng = (tubeIdx / TOTAL_TUBES) * Math.PI * 2;
-          var tx = cx + Math.cos(curAng) * rx * 0.9;
-          var ty = cy + Math.sin(curAng) * ry * 0.9;
-          sCtx.globalAlpha = 1;
-          sCtx.fillStyle = running ? "#22d3ee" : "#94a3b8";
-          sCtx.beginPath();
-          sCtx.arc(tx, ty, running ? 6 : 4, 0, Math.PI * 2);
-          sCtx.fill();
-
-          sCtx.fillStyle = "#e2e8f0";
-          sCtx.font = "11px monospace";
-          sCtx.fillText("#" + idx1, 10, 16);
-
-          var stNow = buildTube200(tubeIdx);
-          var panPct = Math.round(stNow.pan * stereoWidth * 100);
-          stageTelemetry.textContent =
-            (running ? "LIVE" : "IDLE") +
-            " | Cyc " + cycle +
-            " | T" + (tubeIdx + 1) + "/1000" +
-            " | " + stNow.f.toFixed(1) + "Hz" +
-            " | Pan " + (panPct >= 0 ? "R+" : "L") + panPct + "%" +
-            " | Cal " + calHz.toFixed(1) + "Hz" +
-            " | Z_M " + stNow.zm.toExponential(2);
-        }
-        requestAnimationFrame(drawStageFrame);
-      }
-      requestAnimationFrame(drawStageFrame);
-      // c7TourPilot:start
-      var tourRow = document.createElement("div");
-      tourRow.id = "c7TourPilotRow";
-      tourRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
-      [
-        ["1", 1, function () { inKeyBtn.click(); }],
-        ["2", 201, function () { bandBtn.click(); }],
-        ["3", 161, function () {
-          voiceKey = "GYIL";
-          voiceSel.value = "GYIL";
-          window._c7BandMode = false;
-          inKeyBtn.click();
-        }]
-      ].forEach(function (stop) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = stop[0];
-        b.style.cssText = "min-height:44px;font-size:12px;";
-        b.addEventListener("click", function () {
-          applyScenery(stop[1]);
-          stop[2]();
-        });
-        tourRow.appendChild(b);
-      });
-      sceneDeck.appendChild(tourRow);
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("../sw.js").catch(function () {});
-      }
-      // c7TourPilot:end
-
-      // c7StageCanvas:end
-
-      // c7Scenery1000:end
-
-      panel.appendChild(gridFold);
-      document.body.appendChild(panel);
-
-      function stepLoop() {
-        if (!running) return;
-        var b = getBus();
-        if (b) {
-          var st = buildTube200(tubeIdx);
-          var roleVoice = window._c7BandMode ? (tubeIdx < 300 ? "GONG" : (tubeIdx < 700 ? "BRASS BAND" : "TRUMPET")) : voiceKey;
-          var rolePan = window._c7BandMode ? (tubeIdx < 300 ? -0.35 : (tubeIdx < 700 ? 0.0 : 0.40)) : st.pan;
-          var panNow = rolePan * stereoWidth;
-          if (active[tubeIdx] === 1) {
-            var now = b.ctx.currentTime;
-            var dur = 0.22 + 0.35 * st.rAvg;
-            var amp = Math.min(0.24, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
-            var v = VOICES[roleVoice] || VOICES["TRUMPET"];
-            var isCoupler = ((tubeIdx + 1) % 20 === 0);
-            b.cal.gain.setValueAtTime(isCoupler ? 11.5 : 8.5, now);
-            b.cal.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
-            b.lp.frequency.setValueAtTime(1400 + st.ppAvg * 9200, now);
-            if (b.delay) b.delay.delayTime.setValueAtTime(Math.min(0.04, st.L_m / C_AIR), now);
-            if (b.panner) b.panner.pan.setValueAtTime(panNow, now);
-            v.mult.forEach(function (m) {
-              var osc = b.ctx.createOscillator();
-              var g = b.ctx.createGain();
-              osc.type = v.type;
-              osc.frequency.setValueAtTime(st.f * m, now);
-              g.gain.setValueAtTime(amp / v.mult.length, now);
-              g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-              osc.connect(g);
-              g.connect(b.input);
-              osc.start(now);
-              osc.stop(now + dur);
-            });
-          }
-          status.textContent =
-            "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 | Pan " +
-            (panNow >= 0 ? "R+" : "L") + Math.round(panNow * 100) + "% | " +
-            (active[tubeIdx] ? "ON" : "MUTED") + " | " + st.f.toFixed(1) + " Hz | Z_M=" + st.zm.toExponential(2);
-          tubeIdx = (tubeIdx + 1) % TOTAL_TUBES;
-          if (tubeIdx === 0) cycle += 1;
-        }
-        timer = setTimeout(stepLoop, stepMs);
-      }
-
-      runBtn.addEventListener("click", function () {
-        if (running) {
-          running = false;
-          if (timer) clearTimeout(timer);
-          runBtn.textContent = "Start Universal Stereo";
-          return;
-        }
-        running = true;
-        runBtn.textContent = "Stop Universal Stereo";
-        stepLoop();
-      });
-
-      recBtn.addEventListener("click", async function () {
-        if (recorder && recorder.state === "recording") {
-          recorder.stop();
-          recBtn.textContent = "Start Mic + Video Rec";
-          return;
-        }
-        try {
-          var b = getBus();
-          var tracks = mixDest.stream.getAudioTracks().slice();
-          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-            preview.srcObject = mediaStream;
-            preview.style.display = "block";
-            await preview.play();
-            var micSrc = b.ctx.createMediaStreamSource(mediaStream);
-            micGainNode = b.ctx.createGain();
-            micGainNode.gain.value = micGainVal;
-            micSrc.connect(micGainNode);
-            micGainNode.connect(mixDest);
-            mediaStream.getVideoTracks().forEach(function (vt) { tracks.push(vt); });
-          }
-          var combined = new MediaStream(tracks);
-          var mime = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(function (t) {
-            return window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);
-          }) || "";
-          recChunks = [];
-          recorder = mime ? new MediaRecorder(combined, { mimeType: mime }) : new MediaRecorder(combined);
-          recorder.ondataavailable = function (ev) {
-            if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
-          };
-          recorder.onstop = function () {
-            if (lastUrl) URL.revokeObjectURL(lastUrl);
-            var blob = new Blob(recChunks, { type: recorder.mimeType || "video/webm" });
-            lastUrl = URL.createObjectURL(blob);
-            dlBtn.disabled = false;
-            status.textContent = "Stereo take ready (" + Math.round(blob.size / 1024) + " KB)";
-            if (mediaStream) {
-              mediaStream.getTracks().forEach(function (t) { t.stop(); });
-              mediaStream = null;
-            }
-          };
-          recorder.start();
-          recBtn.textContent = "Stop Recording";
-        } catch (err) {
-          status.textContent = "Mic/Camera error: " + (err && err.message ? err.message : "denied");
-        }
-      });
-
-      dlBtn.addEventListener("click", function () {
-        if (!lastUrl) return;
-        var a = document.createElement("a");
-        a.href = lastUrl;
-        a.download = (recorder && (recorder.mimeType || "").indexOf("mp4") !== -1) ? "zormelo-universal-stereo.mp4" : "zormelo-universal-stereo.webm";
-        a.click();
-      });
-
-      wavBtn.addEventListener("click", function () {
-        var sr = 22050;
-        var stepSec = stepMs / 1000;
-        var total = Math.floor(sr * TOTAL_TUBES * stepSec);
-        var left = new Float32Array(total);
-        var right = new Float32Array(total);
-        var v = VOICES[roleVoice] || VOICES["TRUMPET"];
-        for (var idx = 0; idx < TOTAL_TUBES; idx++) {
-          if (active[idx] !== 1) continue;
-          var st = buildTube200(idx);
-          var pan = st.pan * stereoWidth;
-          var gL = Math.cos(((pan + 1) * Math.PI) / 4);
-          var gR = Math.sin(((pan + 1) * Math.PI) / 4);
-          var start = Math.floor(idx * stepSec * sr);
-          var len = Math.min(total - start, Math.floor(0.20 * sr));
-          for (var j = 0; j < len; j++) {
-            var env = Math.exp(-j / (0.06 * sr));
-            var sample = 0;
-            for (var m = 0; m < v.mult.length; m++) {
-              sample += Math.sin((2 * Math.PI * st.f * v.mult[m] * j) / sr);
-            }
-            sample = (0.18 * env * sample) / v.mult.length;
-            left[start + j] += sample * gL;
-            right[start + j] += sample * gR;
-          }
-        }
-        var url = URL.createObjectURL(encodeStereoWav(left, right, sr));
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "zormelo-universal-stereo-1000x200.wav";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-      });
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 150); });
-    } else {
-      setTimeout(mount, 150);
-    }
-  })();
+ (function () {
+ var MATS = [
+ { name: "", sg: 0.72, pp: 0.86, r: 0.68, type: "triangle" },
+ { name: "", sg: 0.85, pp: 0.90, r: 0.74, type: "sine" },
+ { name: "", sg: 2.70, pp: 0.94, r: 0.82, type: "sine" },
+ { name: "", sg: 7.85, pp: 0.93, r: 0.86, type: "sawtooth" },
+ { name: "", sg: 8.00, pp: 0.96, r: 0.89, type: "sine" },
+ { name: "", sg: 8.50, pp: 0.95, r: 0.91, type: "sawtooth" },
+ { name: "", sg: 8.96, pp: 0.98, r: 0.93, type: "triangle" },
+ { name: "", sg: 10.49, pp: 0.99, r: 0.95, type: "sine" },
+ { name: "", sg: 8.80, pp: 0.97, r: 0.96, type: "sine" },
+ { name: "", sg: 19.30, pp: 0.995, r: 0.97, type: "sine" }
+ ];
+
+ var VOICES = {
+ "TRUMPET": { type: "sawtooth", mult: [1, 2, 3] },
+ "BRASS BAND": { type: "sawtooth", mult: [0.5, 1, 1.5, 2] },
+ "GUITAR": { type: "triangle", mult: [1, 2] },
+ "GYIL": { type: "sine", mult: [1, 2.76] },
+ "ORGAN": { type: "sine", mult: [0.5, 1, 2, 3] },
+ "KORA": { type: "triangle", mult: [1, 2, 3] },
+ "HARP": { type: "sine", mult: [1, 2] },
+ "FLUTE": { type: "sine", mult: [1] },
+ "SAX": { type: "sawtooth", mult: [1, 2] },
+ "CHOIR": { type: "triangle", mult: [1, 1.5, 2] },
+ "VIOLIN": { type: "sawtooth", mult: [1, 2] },
+ "DRUM": { type: "triangle", mult: [0.5, 1] },
+ "GONG": { type: "sine", mult: [1, 1.41, 2.13] }
+ };
+
+ var TOTAL_TUBES = 1000;
+ var LAYERS = 200;
+ var D_M = 0.050;
+ var C_AIR = 343.0;
+ var G_PER_TUBE = Math.pow(2.4, 1 / TOTAL_TUBES);
+ var STORE_KEY = "c7_ring_1000_mask_v1";
+
+ var active = new Uint8Array(TOTAL_TUBES);
+ active.fill(1);
+ try {
+ var saved = localStorage.getItem(STORE_KEY);
+ if (saved && saved.length === TOTAL_TUBES) {
+ for (var k = 0; k < TOTAL_TUBES; k++) active[k] = saved[k] === "1" ? 1 : 0;
+ }
+ } catch (_) {}
+
+ function saveMask() {
+ try {
+ var bits = "";
+ for (var i = 0; i < TOTAL_TUBES; i++) bits += active[i] ? "1" : "0";
+ localStorage.setItem(STORE_KEY, bits);
+ } catch (_) {}
+ }
+
+ function buildTube200(idx) {
+ var order = MATS.slice();
+ var seed = ((idx + 1) * 2654435761) >>> 0;
+ for (var i = order.length - 1; i > 0; i--) {
+ seed = (seed * 1664525 + 1013904223) >>> 0;
+ var j = seed % (i + 1);
+ var tmp = order[i];
+ order[i] = order[j];
+ order[j] = tmp;
+ }
+ var sgSum = 0;
+ var ppSum = 0;
+ var rSum = 0;
+ var prevZ = null;
+ var trans = 1.0;
+ for (var l = 0; l < LAYERS; l++) {
+ var m = order[l % order.length];
+ sgSum += m.sg;
+ ppSum += m.pp;
+ rSum += m.r;
+ var z = m.sg * (1 + 0.15 * (l / (LAYERS - 1)));
+ if (prevZ !== null) {
+ var refl = (z - prevZ) / (prevZ + z);
+ trans *= (1 - refl * refl);
+ }
+ prevZ = z;
+ }
+ var sgAvg = sgSum / LAYERS;
+ var ppAvg = ppSum / LAYERS;
+ var rAvg = rSum / LAYERS;
+ var L_m = 5.40 - ((idx % 20) * 0.015);
+ var si = Math.floor(idx / 50);
+ var ti = idx % 50;
+ var f = 261.63 * Math.pow(2, keySemi / 12) * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+ var gn = Math.pow(G_PER_TUBE, idx + 1);
+ var zm = (sgAvg * ppAvg * rAvg) * (D_M / (L_m * f)) * gn;
+ var alpha = -Math.log(Math.max(trans, 1e-6));
+ var pan = Math.sin((2 * Math.PI * idx) / TOTAL_TUBES);
+ return {
+ f: f,
+ L_m: L_m,
+ ppAvg: ppAvg,
+ rAvg: rAvg,
+ transfer: sgAvg * ppAvg,
+ alpha: alpha,
+ gn: gn,
+ zm: zm,
+ pan: pan
+ };
+ }
+
+ var bus = null;
+ var mixDest = null;
+ var running = false;
+ var timer = null;
+ var stepMs = 65;
+ var tubeIdx = 0;
+ var cycle = 1;
+ var voiceKey = "TRUMPET";
+ var keySemi = 0;
+ var calHz = 479.5;
+ var stereoWidth = 0.85;
+ var micGainVal = 1.0;
+ var micGainNode = null;
+ var recorder = null;
+ var recChunks = [];
+ var mediaStream = null;
+ var lastUrl = "";
+
+ function getBus() {
+ var AC = window.AudioContext || window.webkitAudioContext;
+ if (!AC) return null;
+ var ctx = window._zmlEnsembleCtx || new AC();
+ window._zmlEnsembleCtx = ctx;
+ if (ctx.state === "suspended") ctx.resume();
+ if (bus && bus.ctx === ctx) return bus;
+
+ var hp = ctx.createBiquadFilter();
+ hp.type = "highpass";
+ hp.frequency.value = 120;
+
+ var cal = ctx.createBiquadFilter();
+ cal.type = "peaking";
+ cal.frequency.value = calHz;
+ cal.Q.value = 1.4;
+ cal.gain.value = 8.5;
+
+ var lp = ctx.createBiquadFilter();
+ lp.type = "lowpass";
+ lp.frequency.value = 6400;
+
+ var comp = ctx.createDynamicsCompressor();
+ comp.threshold.value = -24;
+ comp.knee.value = 18;
+ comp.ratio.value = 6;
+
+ var delay = ctx.createDelay ? ctx.createDelay(0.05) : null;
+ var panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+ var out = ctx.createGain();
+ out.gain.value = 0.55;
+
+ mixDest = ctx.createMediaStreamDestination();
+ mixDest.channelCount = 2;
+
+ hp.connect(cal);
+ cal.connect(lp);
+ lp.connect(comp);
+ comp.connect(delay || panner || out);
+ if (delay) delay.connect(panner || out);
+ if (panner) panner.connect(out);
+ out.connect(ctx.destination);
+ out.connect(mixDest);
+ var roomDelayL = ctx.createDelay(0.25);
+ var roomDelayR = ctx.createDelay(0.25);
+ roomDelayL.delayTime.value = 0.095;
+ roomDelayR.delayTime.value = 0.135;
+ var roomDamp = ctx.createBiquadFilter();
+ roomDamp.type = "lowpass";
+ roomDamp.frequency.value = 3200;
+ var roomWet = ctx.createGain();
+ roomWet.gain.value = 0.20;
+ var roomMerge = ctx.createChannelMerger(2);
+ out.connect(roomDamp);
+ roomDamp.connect(roomDelayL);
+ roomDamp.connect(roomDelayR);
+ roomDelayL.connect(roomMerge, 0, 0);
+ roomDelayR.connect(roomMerge, 0, 1);
+ roomMerge.connect(roomWet);
+ roomWet.connect(ctx.destination);
+ roomWet.connect(mixDest);
+
+ bus = { ctx: ctx, input: hp, cal: cal, lp: lp, delay: delay, panner: panner };
+ return bus;
+ }
+
+ function encodeStereoWav(left, right, sr) {
+ var frames = left.length;
+ var buf = new ArrayBuffer(44 + frames * 4);
+ var view = new DataView(buf);
+ function wr(off, txt) {
+ for (var i = 0; i < txt.length; i++) view.setUint8(off + i, txt.charCodeAt(i));
+ }
+ wr(0, "RIFF");
+ view.setUint32(4, 36 + frames * 4, true);
+ wr(8, "WAVE");
+ wr(12, "fmt ");
+ view.setUint32(16, 16, true);
+ view.setUint16(20, 1, true);
+ view.setUint16(22, 2, true);
+ view.setUint32(24, sr, true);
+ view.setUint32(28, sr * 4, true);
+ view.setUint16(32, 4, true);
+ view.setUint16(34, 16, true);
+ wr(36, "data");
+ view.setUint32(40, frames * 4, true);
+ for (var i = 0; i < frames; i++) {
+ var l = Math.max(-1, Math.min(1, left[i]));
+ var r = Math.max(-1, Math.min(1, right[i]));
+ view.setInt16(44 + i * 4, l < 0 ? l * 0x8000 : l * 0x7fff, true);
+ view.setInt16(46 + i * 4, r < 0 ? r * 0x8000 : r * 0x7fff, true);
+ }
+ return new Blob([buf], { type: "audio/wav" });
+ }
+
+ function mount() {
+ var old = document.getElementById("c7SynthPanel");
+ if (old && old.parentNode) old.parentNode.removeChild(old);
+
+ var panel = document.createElement("section");
+ panel.id = "c7SynthPanel";
+ panel.style.cssText = "display:grid;gap:10px;margin:12px 0 32px;padding:12px;border-radius:12px;background:#020617;color:#f8fafc;border:1px solid #1e293b;";
+
+ var heading = document.createElement("div");
+ heading.style.cssText = "font-size:15px;font-weight:700;letter-spacing:0.01em;";
+ heading.textContent = "Universal Music Stereo (1000 Tubes x 200 Layers)";
+ panel.appendChild(heading);
+
+ var topRow = document.createElement("div");
+ topRow.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;";
+
+ var runBtn = document.createElement("button");
+ runBtn.type = "button";
+ runBtn.id = "c7RingToggleBtn";
+ runBtn.textContent = "Start Universal Stereo";
+ runBtn.style.cssText = "grid-column:1 / -1;min-height:48px;";
+
+ var voiceSel = document.createElement("select");
+ voiceSel.id = "c7UnifiedVoice";
+ voiceSel.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 8px;";
+ Object.keys(VOICES).forEach(function (name) {
+ var opt = document.createElement("option");
+ opt.value = name;
+ opt.textContent = "Stereo Voice: " + name + " (200 layers/tube)";
+ voiceSel.appendChild(opt);
+ });
+ voiceSel.addEventListener("change", function () { voiceKey = voiceSel.value; });
+
+ var recBtn = document.createElement("button");
+ recBtn.type = "button";
+ recBtn.id = "c7RecMixBtn";
+ recBtn.textContent = "Start Mic + Video Rec";
+ recBtn.style.minHeight = "44px";
+
+ var dlBtn = document.createElement("button");
+ dlBtn.type = "button";
+ dlBtn.id = "c7DownloadTakeBtn";
+ dlBtn.textContent = "Download Take";
+ dlBtn.disabled = true;
+ dlBtn.style.minHeight = "44px";
+
+ var wavBtn = document.createElement("button");
+ wavBtn.type = "button";
+ wavBtn.id = "c7ExportWavBtn";
+ wavBtn.textContent = "Export Stereo (.wav)";
+ wavBtn.style.minHeight = "44px";
+
+ var allOnBtn = document.createElement("button");
+ allOnBtn.type = "button";
+ allOnBtn.textContent = "Enable All 1000";
+ allOnBtn.style.minHeight = "44px";
+
+ topRow.appendChild(runBtn);
+ topRow.appendChild(voiceSel);
+ topRow.appendChild(recBtn);
+ topRow.appendChild(dlBtn);
+ topRow.appendChild(wavBtn);
+ var inKeyBtn = document.createElement("button");
+ inKeyBtn.type = "button";
+ inKeyBtn.id = "c7InKeyGrooveBtn";
+ inKeyBtn.textContent = "Load In-Key Highlife (51)";
+ inKeyBtn.style.cssText = "grid-column:1 / -1;min-height:44px;";
+ topRow.appendChild(allOnBtn);
+ var bandBtn = document.createElement("button");
+ bandBtn.type = "button";
+ bandBtn.id = "c7BandArrangeBtn";
+ bandBtn.textContent = "Load Cong-Gong + Brass + Trumpet (48)";
+ bandBtn.style.cssText = "grid-column:1 / -1;min-height:44px;";
+ topRow.appendChild(inKeyBtn);
+ topRow.appendChild(bandBtn);
+ var keySel = document.createElement("select");
+ keySel.id = "c7SongKeySel";
+ keySel.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 8px;";
+ [["C (ISO 440)", 0], ["D", 2], ["E", 4], ["F", 5], ["G", 7], ["A", 9], ["B", 11]].forEach(function (pair) {
+ var opt = document.createElement("option");
+ opt.value = String(pair[1]);
+ opt.textContent = "Song Key: " + pair[0] + " Major Pentatonic";
+ keySel.appendChild(opt);
+ });
+ keySel.addEventListener("change", function () {
+ keySemi = Number(keySel.value) || 0;
+ status.textContent = "Transposed ring to " + keySel.options[keySel.selectedIndex].textContent;
+ });
+ topRow.appendChild(keySel);
+ panel.appendChild(topRow);
+
+ var preview = document.createElement("video");
+ preview.id = "c7StereoPreview";
+ preview.muted = true;
+ preview.playsInline = true;
+ preview.style.cssText = "width:100%;max-height:200px;border-radius:8px;background:#000;display:none;";
+ panel.appendChild(preview);
+
+ function addSlider(id, labelText, min, max, step, val, onInput) {
+ var lab = document.createElement("label");
+ lab.style.cssText = "display:grid;gap:4px;font-size:12px;";
+ var txt = document.createElement("span");
+ txt.textContent = labelText;
+ var inp = document.createElement("input");
+ inp.id = id;
+ inp.type = "range";
+ inp.min = String(min);
+ inp.max = String(max);
+ inp.step = String(step);
+ inp.value = String(val);
+ inp.addEventListener("input", function () { onInput(Number(inp.value), txt); });
+ lab.appendChild(txt);
+ lab.appendChild(inp);
+ panel.appendChild(lab);
+ }
+
+ addSlider("c7Tempo", "Tempo: 115 BPM (65 ms/tube)", 60, 200, 1, 115, function (v, txt) {
+ stepMs = Math.round(7500 / (v || 115));
+ txt.textContent = "Tempo: " + v + " BPM (" + stepMs + " ms/tube)";
+ });
+
+ addSlider("c7StereoWidth", "Stereo Field Width: 85%", 0, 1, 0.05, 0.85, function (v, txt) {
+ stereoWidth = v;
+ txt.textContent = "Stereo Field Width: " + Math.round(v * 100) + "%";
+ });
+
+ addSlider("c7CalabashHz", "Calabash Resonator: 479.5 Hz", 240, 960, 0.5, 479.5, function (v, txt) {
+ calHz = v || 479.5;
+ txt.textContent = "Calabash Resonator: " + calHz.toFixed(1) + " Hz";
+ if (bus && bus.cal) bus.cal.frequency.setValueAtTime(calHz, bus.ctx.currentTime);
+ });
+
+ addSlider("c7MicGain", "Mic Gain: 100%", 0, 2, 0.05, 1, function (v, txt) {
+ micGainVal = v;
+ txt.textContent = "Mic Gain: " + Math.round(v * 100) + "%";
+ if (micGainNode && bus) micGainNode.gain.setValueAtTime(micGainVal, bus.ctx.currentTime);
+ });
+
+ var status = document.createElement("div");
+ status.id = "c7RingStatus";
+ status.style.cssText = "font-size:12px;color:#cbd5e1;";
+ status.textContent = "2-channel stereo ready | 1000 tubes x 200 layers = 200,000 stages";
+ panel.appendChild(status);
+
+ var grid = document.createElement("div");
+ grid.id = "c7All1000Grid";
+ grid.style.cssText = "display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-height:55vh;overflow-y:auto;padding:4px;border:1px solid #1e293b;border-radius:8px;";
+
+ function stylePad(el, on) {
+ el.setAttribute("aria-pressed", on ? "true" : "false");
+ el.style.background = on ? "#0284c7" : "#0f172a";
+ el.style.color = on ? "#f8fafc" : "#64748b";
+ el.style.border = on ? "1px solid #38bdf8" : "1px solid #334155";
+ }
+
+ var frag = document.createDocumentFragment();
+ for (var n = 0; n < TOTAL_TUBES; n++) {
+ var b = document.createElement("button");
+ b.type = "button";
+ b.dataset.idx = String(n);
+ b.textContent = String(n + 1);
+ b.style.cssText = "min-height:40px;padding:0;font-size:11px;border-radius:6px;";
+ stylePad(b, active[n] === 1);
+ frag.appendChild(b);
+ }
+ grid.appendChild(frag);
+
+ grid.addEventListener("click", function (ev) {
+ var target = ev.target;
+ if (!target || target.tagName !== "BUTTON" || target.dataset.idx === undefined) return;
+ var idx = Number(target.dataset.idx);
+ active[idx] = active[idx] ? 0 : 1;
+ stylePad(target, active[idx] === 1);
+ saveMask();
+ });
+
+ allOnBtn.addEventListener("click", function () {
+ active.fill(1);
+ var btns = grid.querySelectorAll("button");
+ for (var i = 0; i < btns.length; i++) stylePad(btns[i], true);
+ saveMask();
+ });
+
+ inKeyBtn.addEventListener("click", function () {
+ var pcs = { 0: 1, 2: 1, 4: 1, 7: 1, 9: 1 };
+ var slots = { 0: 1, 3: 1, 6: 1, 8: 1, 10: 1, 13: 1, 16: 1, 18: 1 };
+ var btns = grid.querySelectorAll("button");
+ for (var i = 0; i < TOTAL_TUBES; i++) {
+ var ok = false;
+ if (slots[i % 20]) {
+ var si = Math.floor(i / 50);
+ var ti = i % 50;
+ var f = 261.63 * Math.pow(2, keySemi / 12) * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+ var midi = 69 + 12 * (Math.log(f / 440) / Math.LN2);
+ var near = Math.round(midi);
+ var cents = Math.abs(midi - near) * 100;
+ if (pcs[((near % 12) + 12) % 12] && cents <= 15) ok = true;
+ }
+ active[i] = ok ? 1 : 0;
+ if (btns[i]) stylePad(btns[i], ok);
+ }
+ saveMask();
+ status.textContent = "Loaded 51 / 1000 in-key Highlife buttons (10,200 active layers)";
+ });
+
+ bandBtn.addEventListener("click", function () {
+ var pcs = { 0: 1, 2: 1, 4: 1, 7: 1, 9: 1 };
+ var gongSlots = { 0: 1, 3: 1, 6: 1, 8: 1, 10: 1, 13: 1, 16: 1, 18: 1 };
+ var brassSlots = { 0: 1, 5: 1, 10: 1, 15: 1 };
+ var tptSlots = { 2: 1, 7: 1, 11: 1, 14: 1, 17: 1, 19: 1 };
+ var btns = grid.querySelectorAll("button");
+ var count = 0;
+ for (var i = 0; i < TOTAL_TUBES; i++) {
+ var slotMap = i < 300 ? gongSlots : (i < 700 ? brassSlots : tptSlots);
+ var ok = false;
+ if (slotMap[i % 20]) {
+ var si = Math.floor(i / 50);
+ var ti = i % 50;
+ var f = 261.63 * Math.pow(2, keySemi / 12) * Math.pow(2, (si * 2) / 12) * Math.pow(2, ti / 600);
+ var midi = 69 + 12 * (Math.log(f / 440) / Math.LN2);
+ var near = Math.round(midi);
+ var cents = Math.abs(midi - near) * 100;
+ if (pcs[((near % 12) + 12) % 12] && cents <= 20) ok = true;
+ }
+ active[i] = ok ? 1 : 0;
+ if (ok) count += 1;
+ if (btns[i]) stylePad(btns[i], ok);
+ }
+ window._c7BandMode = true;
+ saveMask();
+ status.textContent = "Loaded " + count + " / 1000 Cong-Gong (L35%) + Brass (C) + Trumpet (R40%) hits";
+ });
+
+ var gridFold = document.createElement("details");
+ gridFold.id = "c7GridFold";
+ gridFold.open = true;
+ var gridSum = document.createElement("summary");
+ gridSum.textContent = "1000-Button Beat Matrix (200,000 layers)";
+ gridSum.style.cssText = "min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:700;";
+ gridFold.appendChild(gridSum);
+ gridFold.appendChild(grid);
+ // c7LyricsToMusic:start
+ var lyrBox = document.createElement("div");
+ lyrBox.id = "c7LyricsDeck";
+ lyrBox.style.cssText = "display:grid;gap:6px;padding:10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;";
+ var lyrInput = document.createElement("textarea");
+ lyrInput.id = "c7LyricsInput";
+ lyrInput.rows = 2;
+ lyrInput.placeholder = "Type lyrics to map onto 1000 tubes...";
+ lyrInput.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;font-size:13px;";
+ var lyrBtn = document.createElement("button");
+ lyrBtn.type = "button";
+ lyrBtn.id = "c7LyricsMapBtn";
+ lyrBtn.textContent = "Translate Lyrics to 1000-Tube Melody";
+ lyrBtn.style.cssText = "min-height:44px;width:100%;";
+ lyrBtn.addEventListener("click", function () {
+ var raw = (lyrInput.value || "").trim();
+ if (!raw) {
+ status.textContent = "Enter at least one lyric line first";
+ return;
+ }
+ var words = raw.split(/\s+/);
+ var syllables = [];
+ words.forEach(function (w) {
+ var parts = w.match(/[aeiouy\u025b\u0254\u00e0-\u00f6\u00f8-\u00ff]+/gi);
+ var count = parts && parts.length ? parts.length : 1;
+ for (var c = 0; c < count; c++) {
+ syllables.push(w + ":" + c);
+ }
+ });
+ var pentOffsets = [0, 2, 4, 7, 9];
+ active.fill(0);
+ var mapped = 0;
+ var btns = grid.querySelectorAll("button");
+ syllables.forEach(function (tok, pos) {
+ var hash = 0;
+ for (var h = 0; h < tok.length; h++) {
+ hash = ((hash * 31) + tok.charCodeAt(h)) >>> 0;
+ }
+ var bank = pos % 50;
+ var deg = pentOffsets[hash % pentOffsets.length];
+ var slot = (deg * 2 + (hash % 2)) % 20;
+ var idx = (bank * 20 + slot) % TOTAL_TUBES;
+ active[idx] = 1;
+ mapped += 1;
+ });
+ for (var i = 0; i < TOTAL_TUBES; i++) {
+ if (btns[i]) stylePad(btns[i], active[i] === 1);
+ }
+ saveMask();
+ var firstIdx = active.indexOf(1);
+ tubeIdx = firstIdx >= 0 ? firstIdx : 0;
+ cycle = 1;
+ status.textContent = "Playing " + syllables.length + " translated syllables -> " + mapped + " tubes (starting Tube " + (tubeIdx + 1) + ")";
+ if (!running) {
+ running = true;
+ runBtn.textContent = "Stop Universal Stereo";
+ stepLoop();
+ }
+ });
+ lyrBox.appendChild(lyrInput);
+ lyrBox.appendChild(lyrBtn);
+ panel.appendChild(lyrBox);
+ // c7LyricsToMusic:end
+
+ // c7Scenery1000:start
+ var SCENERY_PLACES = Array.from({ length: 50 }, function (_, i) { return "#" + (i + 1); });
+ var SCENERY_LIGHTS = [
+ { name: "", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
+ { name: "", bg: "#1c1308", accent: "#f59e0b", damp: 2900, delayL: 0.072, delayR: 0.108 },
+ { name: "", bg: "#0b1926", accent: "#22d3ee", damp: 4200, delayL: 0.065, delayR: 0.095 },
+ { name: "", bg: "#061a1c", accent: "#2dd4bf", damp: 3800, delayL: 0.110, delayR: 0.155 },
+ { name: "", bg: "#1b0e14", accent: "#fb7185", damp: 2600, delayL: 0.098, delayR: 0.142 },
+ { name: "", bg: "#0d0f1d", accent: "#a78bfa", damp: 2400, delayL: 0.118, delayR: 0.168 },
+ { name: "", bg: "#071513", accent: "#34d399", damp: 2200, delayL: 0.130, delayR: 0.185 },
+ { name: "", bg: "#040814", accent: "#60a5fa", damp: 4600, delayL: 0.092, delayR: 0.132 }
+ ];
+ var SCENERY_SETUPS = ["1", "2", "3", "4", "5"];
+ var SCENERY_1000 = [];
+ for (var sp = 0; sp < SCENERY_PLACES.length; sp++) {
+ for (var sl = 0; sl < SCENERY_LIGHTS.length; sl++) {
+ for (var ss = 0; ss < SCENERY_SETUPS.length; ss++) {
+ var lt = SCENERY_LIGHTS[sl];
+ var idxNum = SCENERY_1000.length + 1;
+ SCENERY_1000.push({
+ id: idxNum,
+ label: "#" + idxNum,
+ bg: lt.bg,
+ accent: lt.accent,
+ damp: lt.damp + (ss * 180),
+ delayL: +(lt.delayL + ss * 0.008).toFixed(3),
+ delayR: +(lt.delayR + ss * 0.011).toFixed(3),
+ calShift: (sp % 7) * 18 - 54
+ });
+ }
+ }
+ }
+
+ var sceneDeck = document.createElement("div");
+ sceneDeck.id = "c7SceneryDeck";
+ sceneDeck.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;border:1px solid #1e293b;border-radius:8px;background:#0f172a;";
+
+ var sceneTitle = document.createElement("div");
+ sceneTitle.id = "c7SceneryReadout";
+ sceneTitle.style.cssText = "grid-column:1 / -1;font-size:12px;color:#e2e8f0;font-weight:700;";
+
+ var sceneNum = document.createElement("input");
+ sceneNum.id = "c7SceneryIndex";
+ sceneNum.type = "number";
+ sceneNum.min = "1";
+ sceneNum.max = String(SCENERY_1000.length);
+ sceneNum.value = "1";
+ sceneNum.setAttribute("aria-label", "Scenery environment 1 to 1000");
+ sceneNum.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 10px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;";
+
+ var prevSceneBtn = document.createElement("button");
+ prevSceneBtn.type = "button";
+ prevSceneBtn.textContent = "Prev Scenery";
+ prevSceneBtn.style.minHeight = "44px";
+
+ var nextSceneBtn = document.createElement("button");
+ nextSceneBtn.type = "button";
+ nextSceneBtn.textContent = "Next Scenery";
+ nextSceneBtn.style.minHeight = "44px";
+
+ function applyScenery(oneBased) {
+ var clamped = Math.max(1, Math.min(SCENERY_1000.length, Number(oneBased) || 1));
+ var sc = SCENERY_1000[clamped - 1];
+ sceneNum.value = String(clamped);
+ panel.style.background = sc.bg;
+ panel.style.borderColor = sc.accent;
+ sceneTitle.textContent = sc.label + " | L=" + Math.round(sc.delayL * 1000) + "ms R=" + Math.round(sc.delayR * 1000) + "ms";
+ calHz = Math.max(240, Math.min(960, 479.5 + sc.calShift));
+ if (bus && bus.cal) bus.cal.frequency.setValueAtTime(calHz, bus.ctx.currentTime);
+ if (bus && bus.lp) bus.lp.frequency.setValueAtTime(sc.damp, bus.ctx.currentTime);
+ try { localStorage.setItem("c7_scenery_idx_v1", String(clamped)); } catch (_) {}
+ }
+
+ sceneNum.addEventListener("change", function () { applyScenery(sceneNum.value); });
+ prevSceneBtn.addEventListener("click", function () {
+ var cur = Number(sceneNum.value) || 1;
+ applyScenery(cur <= 1 ? SCENERY_1000.length : cur - 1);
+ });
+ nextSceneBtn.addEventListener("click", function () {
+ var cur = Number(sceneNum.value) || 1;
+ applyScenery(cur >= SCENERY_1000.length ? 1 : cur + 1);
+ });
+
+ var savedScene = 1;
+ try { savedScene = Number(localStorage.getItem("c7_scenery_idx_v1")) || 1; } catch (_) {}
+ applyScenery(savedScene);
+
+ sceneDeck.appendChild(sceneTitle);
+ sceneDeck.appendChild(sceneNum);
+ sceneDeck.appendChild(prevSceneBtn);
+ sceneDeck.appendChild(nextSceneBtn);
+ panel.appendChild(sceneDeck);
+ // c7StageCanvas:start
+ var stageCanvas = document.createElement("canvas");
+ stageCanvas.id = "c7StageCanvas";
+ stageCanvas.width = 360;
+ stageCanvas.height = 170;
+ stageCanvas.style.cssText = "grid-column:1 / -1;width:100%;height:170px;display:block;border-radius:8px;border:1px solid #334155;background:#020617;";
+
+ var stageTelemetry = document.createElement("div");
+ stageTelemetry.id = "c7StageTelemetry";
+ stageTelemetry.style.cssText = "grid-column:1 / -1;font-family:monospace;font-size:11px;line-height:1.4;color:#cbd5e1;padding:6px 8px;border-radius:6px;background:#020617;border:1px solid #1e293b;";
+ stageTelemetry.textContent = "Stage telemetry ready | Press Start Universal Stereo";
+
+ sceneDeck.appendChild(stageCanvas);
+ sceneDeck.appendChild(stageTelemetry);
+
+ var sCtx = stageCanvas.getContext("2d");
+
+ function drawStageFrame() {
+ if (sCtx) {
+ var idx1 = Math.max(1, Math.min(SCENERY_1000.length, Number(sceneNum.value) || 1));
+ var sc = SCENERY_1000[idx1 - 1];
+ var setupIdx = (idx1 - 1) % SCENERY_SETUPS.length;
+ var w = stageCanvas.width;
+ var h = stageCanvas.height;
+ var cx = w * 0.5;
+ var cy = h * 0.54;
+ var rx = Math.min(w * 0.40, 140);
+ var ry = Math.min(h * 0.36, 58);
+
+ sCtx.fillStyle = sc.bg || "#020617";
+ sCtx.fillRect(0, 0, w, h);
+
+ sCtx.strokeStyle = sc.accent || "#38bdf8";
+ sCtx.globalAlpha = 0.28;
+ sCtx.lineWidth = 1.5;
+
+ if (setupIdx === 0) {
+ sCtx.beginPath();
+ sCtx.ellipse(cx, cy, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2);
+ sCtx.stroke();
+ } else if (setupIdx === 1) {
+ sCtx.beginPath();
+ sCtx.ellipse(cx, cy + 16, rx, ry, 0, Math.PI, Math.PI * 2);
+ sCtx.stroke();
+ } else if (setupIdx === 2) {
+ sCtx.strokeRect(cx - 58, cy - 36, 116, 72);
+ } else if (setupIdx === 3) {
+ sCtx.beginPath();
+ sCtx.arc(cx - 58, cy, 34, 0, Math.PI * 2);
+ sCtx.moveTo(cx + 92, cy);
+ sCtx.arc(cx + 58, cy, 34, 0, Math.PI * 2);
+ sCtx.stroke();
+ } else {
+ sCtx.beginPath();
+ sCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+ sCtx.stroke();
+ }
+
+ sCtx.globalAlpha = 0.85;
+ for (var c = 0; c < 50; c++) {
+ var frac = c / 50;
+ var px = cx;
+ var py = cy;
+ if (setupIdx === 0) {
+ var a0 = frac * Math.PI * 2;
+ px = cx + Math.cos(a0) * rx * 0.82;
+ py = cy + Math.sin(a0) * ry * 0.82;
+ } else if (setupIdx === 1) {
+ var a1 = Math.PI + frac * Math.PI;
+ px = cx + Math.cos(a1) * rx;
+ py = cy + 16 + Math.sin(a1) * ry;
+ } else if (setupIdx === 2) {
+ px = cx - 50 + (c % 10) * 11;
+ py = cy - 24 + Math.floor(c / 10) * 12;
+ } else if (setupIdx === 3) {
+ var sideCx = c < 25 ? cx - 58 : cx + 58;
+ var a3 = ((c % 25) / 25) * Math.PI * 2;
+ px = sideCx + Math.cos(a3) * 34;
+ py = cy + Math.sin(a3) * 34;
+ } else {
+ var a4 = frac * Math.PI * 2;
+ px = cx + Math.cos(a4) * rx;
+ py = cy + Math.sin(a4) * ry;
+ }
+ var isBankActive = Math.floor(tubeIdx / 20) === c;
+ sCtx.fillStyle = isBankActive ? "#f8fafc" : (sc.accent || "#38bdf8");
+ sCtx.beginPath();
+ sCtx.arc(px, py, isBankActive ? 4.5 : 2.1, 0, Math.PI * 2);
+ sCtx.fill();
+ }
+
+ var curAng = (tubeIdx / TOTAL_TUBES) * Math.PI * 2;
+ var tx = cx + Math.cos(curAng) * rx * 0.9;
+ var ty = cy + Math.sin(curAng) * ry * 0.9;
+ sCtx.globalAlpha = 1;
+ sCtx.fillStyle = running ? "#22d3ee" : "#94a3b8";
+ sCtx.beginPath();
+ sCtx.arc(tx, ty, running ? 6 : 4, 0, Math.PI * 2);
+ sCtx.fill();
+
+ sCtx.fillStyle = "#e2e8f0";
+ sCtx.font = "11px monospace";
+ sCtx.fillText("#" + idx1, 10, 16);
+
+ var stNow = buildTube200(tubeIdx);
+ var panPct = Math.round(stNow.pan * stereoWidth * 100);
+ stageTelemetry.textContent =
+ (running ? "LIVE" : "IDLE") +
+ " | Cyc " + cycle +
+ " | T" + (tubeIdx + 1) + "/1000" +
+ " | " + stNow.f.toFixed(1) + "Hz" +
+ " | Pan " + (panPct >= 0 ? "R+" : "L") + panPct + "%" +
+ " | Cal " + calHz.toFixed(1) + "Hz" +
+ " | Z_M " + stNow.zm.toExponential(2);
+ }
+ requestAnimationFrame(drawStageFrame);
+ }
+ requestAnimationFrame(drawStageFrame);
+ // c7TourPilot:start
+ var tourRow = document.createElement("div");
+ tourRow.id = "c7TourPilotRow";
+ tourRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
+ [
+ ["1", 1, function () { inKeyBtn.click(); }],
+ ["2", 201, function () { bandBtn.click(); }],
+ ["3", 161, function () {
+ voiceKey = "GYIL";
+ voiceSel.value = "GYIL";
+ window._c7BandMode = false;
+ inKeyBtn.click();
+ }]
+ ].forEach(function (stop) {
+ var b = document.createElement("button");
+ b.type = "button";
+ b.textContent = stop[0];
+ b.style.cssText = "min-height:44px;font-size:12px;";
+ b.addEventListener("click", function () {
+ applyScenery(stop[1]);
+ stop[2]();
+ });
+ tourRow.appendChild(b);
+ });
+ sceneDeck.appendChild(tourRow);
+ if ("serviceWorker" in navigator) {
+ navigator.serviceWorker.register("../sw.js").catch(function () {});
+ }
+ // c7TourPilot:end
+
+ // c7StageCanvas:end
+
+ // c7Scenery1000:end
+
+ panel.appendChild(gridFold);
+ document.body.appendChild(panel);
+
+ function stepLoop() {
+ if (!running) return;
+ var b = getBus();
+ if (b) {
+ var st = buildTube200(tubeIdx);
+ var roleVoice = window._c7BandMode ? (tubeIdx < 300 ? "GONG" : (tubeIdx < 700 ? "BRASS BAND" : "TRUMPET")) : voiceKey;
+ var rolePan = window._c7BandMode ? (tubeIdx < 300 ? -0.35 : (tubeIdx < 700 ? 0.0 : 0.40)) : st.pan;
+ var panNow = rolePan * stereoWidth;
+ if (active[tubeIdx] === 1) {
+ var now = b.ctx.currentTime;
+ var dur = 0.22 + 0.35 * st.rAvg;
+ var amp = Math.min(0.24, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
+ var v = VOICES[roleVoice] || VOICES["TRUMPET"];
+ var isCoupler = ((tubeIdx + 1) % 20 === 0);
+ b.cal.gain.setValueAtTime(isCoupler ? 11.5 : 8.5, now);
+ b.cal.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
+ b.lp.frequency.setValueAtTime(1400 + st.ppAvg * 9200, now);
+ if (b.delay) b.delay.delayTime.setValueAtTime(Math.min(0.04, st.L_m / C_AIR), now);
+ if (b.panner) b.panner.pan.setValueAtTime(panNow, now);
+ v.mult.forEach(function (m) {
+ var osc = b.ctx.createOscillator();
+ var g = b.ctx.createGain();
+ osc.type = v.type;
+ osc.frequency.setValueAtTime(st.f * m, now);
+ g.gain.setValueAtTime(amp / v.mult.length, now);
+ g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+ osc.connect(g);
+ g.connect(b.input);
+ osc.start(now);
+ osc.stop(now + dur);
+ });
+ }
+ status.textContent =
+ "Cycle " + cycle + " | Tube " + (tubeIdx + 1) + "/1000 | Pan " +
+ (panNow >= 0 ? "R+" : "L") + Math.round(panNow * 100) + "% | " +
+ (active[tubeIdx] ? "ON" : "MUTED") + " | " + st.f.toFixed(1) + " Hz | Z_M=" + st.zm.toExponential(2);
+ tubeIdx = (tubeIdx + 1) % TOTAL_TUBES;
+ if (tubeIdx === 0) cycle += 1;
+ }
+ timer = setTimeout(stepLoop, stepMs);
+ }
+
+ runBtn.addEventListener("click", function () {
+ if (running) {
+ running = false;
+ if (timer) clearTimeout(timer);
+ runBtn.textContent = "Start Universal Stereo";
+ return;
+ }
+ running = true;
+ runBtn.textContent = "Stop Universal Stereo";
+ stepLoop();
+ });
+
+ recBtn.addEventListener("click", async function () {
+ if (recorder && recorder.state === "recording") {
+ recorder.stop();
+ recBtn.textContent = "Start Mic + Video Rec";
+ return;
+ }
+ try {
+ var b = getBus();
+ var tracks = mixDest.stream.getAudioTracks().slice();
+ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+ mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+ preview.srcObject = mediaStream;
+ preview.style.display = "block";
+ await preview.play();
+ var micSrc = b.ctx.createMediaStreamSource(mediaStream);
+ micGainNode = b.ctx.createGain();
+ micGainNode.gain.value = micGainVal;
+ micSrc.connect(micGainNode);
+ micGainNode.connect(mixDest);
+ mediaStream.getVideoTracks().forEach(function (vt) { tracks.push(vt); });
+ }
+ var combined = new MediaStream(tracks);
+ var mime = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(function (t) {
+ return window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);
+ }) || "";
+ recChunks = [];
+ recorder = mime ? new MediaRecorder(combined, { mimeType: mime }) : new MediaRecorder(combined);
+ recorder.ondataavailable = function (ev) {
+ if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+ };
+ recorder.onstop = function () {
+ if (lastUrl) URL.revokeObjectURL(lastUrl);
+ var blob = new Blob(recChunks, { type: recorder.mimeType || "video/webm" });
+ lastUrl = URL.createObjectURL(blob);
+ dlBtn.disabled = false;
+ status.textContent = "Stereo take ready (" + Math.round(blob.size / 1024) + " KB)";
+ if (mediaStream) {
+ mediaStream.getTracks().forEach(function (t) { t.stop(); });
+ mediaStream = null;
+ }
+ };
+ recorder.start();
+ recBtn.textContent = "Stop Recording";
+ } catch (err) {
+ status.textContent = "Mic/Camera error: " + (err && err.message ? err.message : "denied");
+ }
+ });
+
+ dlBtn.addEventListener("click", function () {
+ if (!lastUrl) return;
+ var a = document.createElement("a");
+ a.href = lastUrl;
+ a.download = (recorder && (recorder.mimeType || "").indexOf("mp4") !== -1) ? "zormelo-universal-stereo.mp4" : "zormelo-universal-stereo.webm";
+ a.click();
+ });
+
+ wavBtn.addEventListener("click", function () {
+ var sr = 22050;
+ var stepSec = stepMs / 1000;
+ var total = Math.floor(sr * TOTAL_TUBES * stepSec);
+ var left = new Float32Array(total);
+ var right = new Float32Array(total);
+ var v = VOICES[roleVoice] || VOICES["TRUMPET"];
+ for (var idx = 0; idx < TOTAL_TUBES; idx++) {
+ if (active[idx] !== 1) continue;
+ var st = buildTube200(idx);
+ var pan = st.pan * stereoWidth;
+ var gL = Math.cos(((pan + 1) * Math.PI) / 4);
+ var gR = Math.sin(((pan + 1) * Math.PI) / 4);
+ var start = Math.floor(idx * stepSec * sr);
+ var len = Math.min(total - start, Math.floor(0.20 * sr));
+ for (var j = 0; j < len; j++) {
+ var env = Math.exp(-j / (0.06 * sr));
+ var sample = 0;
+ for (var m = 0; m < v.mult.length; m++) {
+ sample += Math.sin((2 * Math.PI * st.f * v.mult[m] * j) / sr);
+ }
+ sample = (0.18 * env * sample) / v.mult.length;
+ left[start + j] += sample * gL;
+ right[start + j] += sample * gR;
+ }
+ }
+ var url = URL.createObjectURL(encodeStereoWav(left, right, sr));
+ var a = document.createElement("a");
+ a.href = url;
+ a.download = "zormelo-universal-stereo-1000x200.wav";
+ a.click();
+ setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+ });
+ }
+
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 150); });
+ } else {
+ setTimeout(mount, 150);
+ }
+ })();
 </script>
 </body>
 </html>

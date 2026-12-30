@@ -1,356 +1,357 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Softwords</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 8px;
-      background: #040810;
-      color: #edf3ff;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-    }
-    .card {
-      background: #0a1220;
-      border: 1px solid #1d2f4d;
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-    .hud {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 8px;
-      align-items: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .hud-ts {
-      text-align: right;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    input, select, textarea, button {
-      font: inherit;
-      color: #edf3ff;
-      background: #060d18;
-      border: 1px solid #243b61;
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 8px 10px;
-      min-width: 0;
-    }
-    textarea {
-      width: 100%;
-      min-height: 84px;
-      resize: vertical;
-      margin-bottom: 6px;
-    }
-    button {
-      background: #0e1a2e;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ok {
-      background: #0f7a53;
-      border-color: #22c58b;
-    }
-    .danger {
-      background: #47131c;
-      border-color: #991b1b;
-    }
-    .grid2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 84px;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .meta {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: #8ea4c8;
-      word-break: break-all;
-    }
-  
-    .zml-menu-bar {
-      background: #0a1220;
-      border: 1px solid #1d2f4d;
-      border-radius: 12px;
-      padding: 6px;
-      margin-bottom: 8px;
-    }
-    .zml-menu-sel {
-      width: 100%;
-      min-height: 44px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #060d18;
-      color: #edf3ff;
-      border: 1px solid #243b61;
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .zml-folded {
-      display: none !important;
-    }
-  </style>
+ <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ <title>Softwords</title>
+ <style>
+ * { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 8px;
+ background: #040810;
+ color: #edf3ff;
+ font-family: system-ui, -apple-system, sans-serif;
+ min-height: 100vh;
+ }
+ .card {
+ background: #0a1220;
+ border: 1px solid #1d2f4d;
+ border-radius: 12px;
+ padding: 10px;
+ margin-bottom: 8px;
+ }
+ .hud {
+ display: grid;
+ grid-template-columns: auto 1fr;
+ gap: 8px;
+ align-items: center;
+ font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+ font-size: 11px;
+ font-weight: 700;
+ white-space: nowrap;
+ }
+ .hud-ts {
+ text-align: right;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ }
+ input, select, textarea, button {
+ font: inherit;
+ color: #edf3ff;
+ background: #060d18;
+ border: 1px solid #243b61;
+ border-radius: 10px;
+ min-height: 44px;
+ padding: 8px 10px;
+ min-width: 0;
+ }
+ textarea {
+ width: 100%;
+ min-height: 84px;
+ resize: vertical;
+ margin-bottom: 6px;
+ }
+ button {
+ background: #0e1a2e;
+ font-size: 11px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ .ok {
+ background: #0f7a53;
+ border-color: #22c58b;
+ }
+ .danger {
+ background: #47131c;
+ border-color: #991b1b;
+ }
+ .grid2 {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 6px;
+ margin-bottom: 6px;
+ }
+ .row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 84px;
+ gap: 6px;
+ margin-bottom: 6px;
+ }
+ .meta {
+ font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+ font-size: 11px;
+ color: #8ea4c8;
+ word-break: break-all;
+ }
+ 
+ .zml-menu-bar {
+ background: #0a1220;
+ border: 1px solid #1d2f4d;
+ border-radius: 12px;
+ padding: 6px;
+ margin-bottom: 8px;
+ }
+ .zml-menu-sel {
+ width: 100%;
+ min-height: 44px;
+ font-size: 12px;
+ font-weight: 700;
+ background: #060d18;
+ color: #edf3ff;
+ border: 1px solid #243b61;
+ border-radius: 10px;
+ padding: 8px 10px;
+ }
+ .zml-folded {
+ display: none !important;
+ }
+ </style>
 <style id="c7SharedTheme">
-  html, body {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
+ html, body {
+ background: #f1f5f9 !important;
+ color: #0f172a !important;
+ }
 </style>
 <style id="c7UiAlign">
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  header, main, section, form {
-    text-align: start;
-  }
-  button, [role="button"], select,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea {
-    min-height: 24px;
-    vertical-align: middle;
-  }
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-  }
+ *, *::before, *::after {
+ box-sizing: border-box;
+ }
+ html, body {
+ max-width: 100%;
+ overflow-x: clip;
+ font-variant-numeric: tabular-nums lining-nums;
+ }
+ header, main, section, form {
+ text-align: start;
+ }
+ button, [role="button"], select,
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+ textarea {
+ min-height: 24px;
+ vertical-align: middle;
+ }
+ :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+ outline: 2px solid #2563eb;
+ outline-offset: 2px;
+ }
 </style>
 <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <div class="card hud" role="status" aria-live="polite">
-    <span id="swCount">0</span>
-    <span id="swClock" class="hud-ts"></span>
-  </div>
+ <div class="card hud" role="status" aria-live="polite">
+ <span id="swCount">0</span>
+ <span id="swClock" class="hud-ts"></span>
+ </div>
 
-  <form id="swForm" class="card">
-    <textarea dir="auto" id="swText" aria-label="Text entry" placeholder="Text"></textarea>
-    <div class="grid2">
-      <select id="swRegion" aria-label="ISO 3166-1 alpha-2"></select>
-      <select id="swLang" aria-label="ISO 639-1"></select>
-    </div>
-    <div class="grid2" style="margin-bottom:0;">
-      <button id="swSpeakDraft" type="button">SPEAK</button>
-      <button class="ok" type="submit">SAVE</button>
-    </div>
-  </form>
+ <form id="swForm" class="card">
+ <textarea dir="auto" id="swText" aria-label="Text entry" placeholder="Text"></textarea>
+ <div class="grid2">
+ <select id="swRegion" aria-label="ISO 3166-1 alpha-2"></select>
+ <select id="swLang" aria-label="ISO 639-1"></select>
+ </div>
+ <div class="grid2" style="margin-bottom:0;">
+ <button id="swSpeakDraft" type="button">SPEAK</button>
+ <button class="ok" type="submit">SAVE</button>
+ </div>
+ </form>
 
-  <div class="card">
-    <div class="row">
-      <input id="swFilter" type="search" aria-label="Filter entries" placeholder="Filter" />
-      <button id="swExport" type="button">.JSON</button>
-    </div>
-    <button id="swPurge" class="danger" type="button" style="width:100%;">PURGE</button>
-  </div>
+ <div class="card">
+ <div class="row">
+ <input id="swFilter" type="search" aria-label="Filter entries" placeholder="Filter" />
+ <button id="swExport" type="button">.JSON</button>
+ </div>
+ <button id="swPurge" class="danger" type="button" style="width:100%;">PURGE</button>
+ </div>
 
-  <main id="swList" aria-live="polite"></main>
+ <main id="swList" aria-live="polite"></main>
 
-  <script>
-    (function () {
-      var notes = [];
-      var regSel = document.getElementById("swRegion");
-      var langSel = document.getElementById("swLang");
-      var listEl = document.getElementById("swList");
-      var countEl = document.getElementById("swCount");
-      var clockEl = document.getElementById("swClock");
-      var rdn = typeof Intl.DisplayNames === "function"
-        ? new Intl.DisplayNames(undefined, { type: "region" })
-        : null;
-      var ldn = typeof Intl.DisplayNames === "function"
-        ? new Intl.DisplayNames(undefined, { type: "language" })
-        : null;
+ <script>
+ (function () {
+ var notes = [];
+ var regSel = document.getElementById("swRegion");
+ var langSel = document.getElementById("swLang");
+ var listEl = document.getElementById("swList");
+ var countEl = document.getElementById("swCount");
+ var clockEl = document.getElementById("swClock");
+ var rdn = typeof Intl.DisplayNames === "function"
+ ? new Intl.DisplayNames(undefined, { type: "region" })
+ : null;
+ var ldn = typeof Intl.DisplayNames === "function"
+ ? new Intl.DisplayNames(undefined, { type: "language" })
+ : null;
 
-      var rBlank = document.createElement("option");
-      rBlank.value = "";
-      rBlank.textContent = "ISO 3166-1";
-      regSel.appendChild(rBlank);
-      if (rdn) {
-        var az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        for (var i = 0; i < az.length; i++) {
-          for (var j = 0; j < az.length; j++) {
-            var code = az[i] + az[j];
-            var lbl = rdn.of(code);
-            if (lbl && lbl !== code && lbl !== "Unknown Region") {
-              var opt = document.createElement("option");
-              opt.value = code;
-              opt.textContent = code + " · " + lbl;
-              regSel.appendChild(opt);
-            }
-          }
-        }
-      }
+ var rBlank = document.createElement("option");
+ rBlank.value = "";
+ rBlank.textContent = "ISO 3166-1";
+ regSel.appendChild(rBlank);
+ if (rdn) {
+ var az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+ for (var i = 0; i < az.length; i++) {
+ for (var j = 0; j < az.length; j++) {
+ var code = az[i] + az[j];
+ var lbl = rdn.of(code);
+ if (lbl && lbl !== code && lbl !== "Unknown Region") {
+ var opt = document.createElement("option");
+ opt.value = code;
+ opt.textContent = code + " · " + lbl;
+ regSel.appendChild(opt);
+ }
+ }
+ }
+ }
 
-      var lBlank = document.createElement("option");
-      lBlank.value = "";
-      lBlank.textContent = "ISO 639-1";
-      langSel.appendChild(lBlank);
-      if (ldn) {
-        var lo = "abcdefghijklmnopqrstuvwxyz";
-        for (var a = 0; a < lo.length; a++) {
-          for (var b = 0; b < lo.length; b++) {
-            var lc = lo[a] + lo[b];
-            var ln = ldn.of(lc);
-            if (ln && ln !== lc) {
-              var lopt = document.createElement("option");
-              lopt.value = lc;
-              lopt.textContent = lc + " · " + ln;
-              langSel.appendChild(lopt);
-            }
-          }
-        }
-      }
+ var lBlank = document.createElement("option");
+ lBlank.value = "";
+ lBlank.textContent = "ISO 639-1";
+ langSel.appendChild(lBlank);
+ if (ldn) {
+ var lo = "abcdefghijklmnopqrstuvwxyz";
+ for (var a = 0; a < lo.length; a++) {
+ for (var b = 0; b < lo.length; b++) {
+ var lc = lo[a] + lo[b];
+ var ln = ldn.of(lc);
+ if (ln && ln !== lc) {
+ var lopt = document.createElement("option");
+ lopt.value = lc;
+ lopt.textContent = lc + " · " + ln;
+ langSel.appendChild(lopt);
+ }
+ }
+ }
+ }
 
-      window.goHome = function () {
-        notes = [];
-        if (window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "ZML_HOME" }, "*");
-        }
-      };
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") window.goHome();
-      });
+ window.goHome = function () {
+ notes = [];
+ if (window.speechSynthesis) {
+ try { window.speechSynthesis.cancel(); } catch (e) {}
+ }
+ if (window.parent && window.parent !== window) {
+ window.parent.postMessage({ type: "ZML_HOME" }, "*");
+ }
+ };
+ document.addEventListener("keydown", function (ev) {
+ if (ev.key === "Escape") window.goHome();
+ });
 
-      function tick() {
-        clockEl.textContent = new Date().toISOString();
-      }
-      tick();
-      setInterval(tick, Math.pow(10, 3));
+ function tick() {
+ clockEl.textContent = new Date().toISOString();
+ }
+ tick();
+ setInterval(tick, Math.pow(10, 3));
 
-      function speak(text, lang) {
-        if (!text || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
-        try {
-          window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(text);
-          if (lang) u.lang = lang;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
-      }
+ function speak(text, lang) {
+ if (!text || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
+ try {
+ window.speechSynthesis.cancel();
+ var u = new SpeechSynthesisUtterance(text);
+ if (lang) u.lang = lang;
+ window.speechSynthesis.speak(u);
+ } catch (e) {}
+ }
 
-      function toHex(buf) {
-        return Array.prototype.map.call(new Uint8Array(buf), function (x) {
-          return ("0" + x.toString(16)).slice(-2);
-        }).join("");
-      }
+ function toHex(buf) {
+ return Array.prototype.map.call(new Uint8Array(buf), function (x) {
+ return ("0" + x.toString(16)).slice(-2);
+ }).join("");
+ }
 
-      function render() {
-        var q = document.getElementById("swFilter").value.trim().toLowerCase();
-        countEl.textContent = String(notes.length);
-        listEl.innerHTML = "";
-        notes.filter(function (n) {
-          if (!q) return true;
-          return [n.ts, n.region, n.lang, n.text, n.sha].join(" ").toLowerCase().indexOf(q) !== -1;
-        }).forEach(function (n) {
-          var card = document.createElement("article");
-          card.className = "card";
-          var meta = document.createElement("div");
-          meta.className = "meta";
-          var regLabel = n.region && rdn ? n.region + " " + rdn.of(n.region) : n.region;
-          meta.textContent = [n.ts, regLabel, n.lang, n.sha ? "SHA-256:" + n.sha : ""].filter(Boolean).join(" · ");
-          card.appendChild(meta);
+ function render() {
+ var q = document.getElementById("swFilter").value.trim().toLowerCase();
+ countEl.textContent = String(notes.length);
+ listEl.innerHTML = "";
+ notes.filter(function (n) {
+ if (!q) return true;
+ return [n.ts, n.region, n.lang, n.text, n.sha].join(" ").toLowerCase().indexOf(q) !== -1;
+ }).forEach(function (n) {
+ var card = document.createElement("article");
+ card.className = "card";
+ var meta = document.createElement("div");
+ meta.className = "meta";
+ var regLabel = n.region && rdn ? n.region + " " + rdn.of(n.region) : n.region;
+ meta.textContent = [n.ts, regLabel, n.lang, n.sha ? "SHA-256:" + n.sha : ""].filter(Boolean).join(" · ");
+ card.appendChild(meta);
 
-          var body = document.createElement("div");
-          body.style.marginTop = "6px";
-          body.style.whiteSpace = "pre-wrap";
-          body.textContent = n.text;
-          card.appendChild(body);
+ var body = document.createElement("div");
+ body.style.marginTop = "6px";
+ body.style.whiteSpace = "pre-wrap";
+ body.textContent = n.text;
+ card.appendChild(body);
 
-          var acts = document.createElement("div");
-          acts.className = "grid2";
-          acts.style.marginTop = "6px";
-          acts.style.marginBottom = "0";
+ var acts = document.createElement("div");
+ acts.className = "grid2";
+ acts.style.marginTop = "6px";
+ acts.style.marginBottom = "0";
 
-          var bSpk = document.createElement("button");
-          bSpk.type = "button";
-          bSpk.textContent = "SPEAK";
-          bSpk.addEventListener("click", function () { speak(n.text, n.lang); });
+ var bSpk = document.createElement("button");
+ bSpk.type = "button";
+ bSpk.textContent = "SPEAK";
+ bSpk.addEventListener("click", function () { speak(n.text, n.lang); });
 
-          var bDel = document.createElement("button");
-          bDel.type = "button";
-          bDel.className = "danger";
-          bDel.textContent = "REMOVE";
-          bDel.addEventListener("click", function () {
-            notes = notes.filter(function (x) { return x.id !== n.id; });
-            render();
-          });
+ var bDel = document.createElement("button");
+ bDel.type = "button";
+ bDel.className = "danger";
+ bDel.textContent = "REMOVE";
+ bDel.addEventListener("click", function () {
+ notes = notes.filter(function (x) { return x.id !== n.id; });
+ render();
+ });
 
-          acts.appendChild(bSpk);
-          acts.appendChild(bDel);
-          card.appendChild(acts);
-          listEl.appendChild(card);
-        });
-      }
+ acts.appendChild(bSpk);
+ acts.appendChild(bDel);
+ card.appendChild(acts);
+ listEl.appendChild(card);
+ });
+ }
 
-      document.getElementById("swSpeakDraft").addEventListener("click", function () {
-        speak(document.getElementById("swText").value.trim(), langSel.value);
-      });
+ document.getElementById("swSpeakDraft").addEventListener("click", function () {
+ speak(document.getElementById("swText").value.trim(), langSel.value);
+ });
 
-      document.getElementById("swForm").addEventListener("submit", async function (ev) {
-        ev.preventDefault();
-        var txt = document.getElementById("swText").value.trim();
-        if (!txt) return;
-        var ts = new Date().toISOString();
-        var sha = "";
-        if (window.crypto && crypto.subtle) {
-          sha = toHex(await crypto.subtle.digest(
-            "SHA-256",
-            new TextEncoder().encode([ts, regSel.value, langSel.value, txt].join("|"))
-          ));
-        }
-        notes.unshift({
-          id: ts + ":" + notes.length,
-          ts: ts,
-          region: regSel.value,
-          lang: langSel.value,
-          text: txt,
-          sha: sha
-        });
-        document.getElementById("swText").value = "";
-        render();
-      });
+ document.getElementById("swForm").addEventListener("submit", async function (ev) {
+ ev.preventDefault();
+ var txt = document.getElementById("swText").value.trim();
+ if (!txt) return;
+ var ts = new Date().toISOString();
+ var sha = "";
+ if (window.crypto && crypto.subtle) {
+ sha = toHex(await crypto.subtle.digest(
+ "SHA-256",
+ new TextEncoder().encode([ts, regSel.value, langSel.value, txt].join("|"))
+ ));
+ }
+ notes.unshift({
+ id: ts + ":" + notes.length,
+ ts: ts,
+ region: regSel.value,
+ lang: langSel.value,
+ text: txt,
+ sha: sha
+ });
+ document.getElementById("swText").value = "";
+ render();
+ });
 
-      document.getElementById("swFilter").addEventListener("input", render);
-      document.getElementById("swExport").addEventListener("click", function () {
-        var url = URL.createObjectURL(new Blob([JSON.stringify(notes, null, 2)], { type: "application/json;charset=utf-8" }));
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "softwords.json";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(url); }, Math.pow(10, 3));
-      });
-      document.getElementById("swPurge").addEventListener("click", function () {
-        notes = [];
-        render();
-      });
+ document.getElementById("swFilter").addEventListener("input", render);
+ document.getElementById("swExport").addEventListener("click", function () {
+ var url = URL.createObjectURL(new Blob([JSON.stringify(notes, null, 2)], { type: "application/json;charset=utf-8" }));
+ var a = document.createElement("a");
+ a.href = url;
+ a.download = "softwords.json";
+ a.click();
+ setTimeout(function () { URL.revokeObjectURL(url); }, Math.pow(10, 3));
+ });
+ document.getElementById("swPurge").addEventListener("click", function () {
+ notes = [];
+ render();
+ });
 
-      render();
-    })();
-  </script>
+ render();
+ })();
+ </script>
 <script id="c7ScreenScope">(function(){var k="softwords";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("softwords.html");};}}}})();</script>
 </body>
 </html>

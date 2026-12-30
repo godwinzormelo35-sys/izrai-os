@@ -1,133 +1,134 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MoMo / Pro</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 10px;
-      background: #070d18;
-      color: #e6eefb;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-    }
-    button, a, input, select, textarea { min-height: 44px; }
-    #homeScreen { display: none !important; }
-    #activeScreen { display: block; width: 100%; }
-  
-    .zml-menu-bar {
-      background: #0a1220;
-      border: 1px solid #1d2f4d;
-      border-radius: 12px;
-      padding: 6px;
-      margin-bottom: 8px;
-    }
-    .zml-menu-sel {
-      width: 100%;
-      min-height: 44px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #060d18;
-      color: #edf3ff;
-      border: 1px solid #243b61;
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .zml-folded {
-      display: none !important;
-    }
-  </style>
+ <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ <title>MoMo / Pro</title>
+ <style>
+ * { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 10px;
+ background: #070d18;
+ color: #e6eefb;
+ font-family: system-ui, -apple-system, sans-serif;
+ min-height: 100vh;
+ }
+ button, a, input, select, textarea { min-height: 44px; }
+ #homeScreen { display: none !important; }
+ #activeScreen { display: block; width: 100%; }
+ 
+ .zml-menu-bar {
+ background: #0a1220;
+ border: 1px solid #1d2f4d;
+ border-radius: 12px;
+ padding: 6px;
+ margin-bottom: 8px;
+ }
+ .zml-menu-sel {
+ width: 100%;
+ min-height: 44px;
+ font-size: 12px;
+ font-weight: 700;
+ background: #060d18;
+ color: #edf3ff;
+ border: 1px solid #243b61;
+ border-radius: 10px;
+ padding: 8px 10px;
+ }
+ .zml-folded {
+ display: none !important;
+ }
+ </style>
 <style id="c7SharedTheme">
-  html, body {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
+ html, body {
+ background: #f1f5f9 !important;
+ color: #0f172a !important;
+ }
 </style>
 <style id="c7UiAlign">
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  header, main, section, form {
-    text-align: start;
-  }
-  button, [role="button"], select,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea {
-    min-height: 24px;
-    vertical-align: middle;
-  }
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-  }
+ *, *::before, *::after {
+ box-sizing: border-box;
+ }
+ html, body {
+ max-width: 100%;
+ overflow-x: clip;
+ font-variant-numeric: tabular-nums lining-nums;
+ }
+ header, main, section, form {
+ text-align: start;
+ }
+ button, [role="button"], select,
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+ textarea {
+ min-height: 24px;
+ vertical-align: middle;
+ }
+ :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+ outline: 2px solid #2563eb;
+ outline-offset: 2px;
+ }
 </style>
 <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <div id="isoStatusBar" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border:1px solid #1d2f4d;border-radius:8px;background:#0a1220;color:#8ea4c8;font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;"><span id="isoTzLbl"></span><span id="isoShaLbl"></span><span id="isoUtcLbl"></span></div>
+ <div id="isoStatusBar" role="status" aria-live="polite" style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border:1px solid #1d2f4d;border-radius:8px;background:#0a1220;color:#8ea4c8;font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;"><span id="isoTzLbl"></span><span id="isoShaLbl"></span><span id="isoUtcLbl"></span></div>
 
-  <div id="homeScreen" hidden></div>
-  <main dir="auto" id="activeScreen" aria-label="MoMo / Pro workspace"></main>
-  <script src="../core7_legacy_engines.js"></script>
-  <script src="../u10_helpers.js"></script>
-  <script src="../core7_universal_bus.js"></script>
-  <script src="../cache_engine_7.js"></script>
-  <script src="../monetize_only.js"></script>
-  <script>
-    (function () {
-      var host = document.getElementById("activeScreen");
-      window.goHome = function () {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "ZML_HOME" }, "*");
-        }
-      };
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") window.goHome();
-      });
-      if (true) {
-        var candidates = ["openZmlMonetizeModal", "openMonetizeOnly"];
-        var fnName = candidates.find(function (n) { return typeof window[n] === "function"; });
-        if (fnName) {
-          try { window[fnName](host); } catch (e) { console.error(fnName, e); }
-        }
-      }
-    })();
-  </script>
-  <script>
-      (function () {
-        var tzEl = document.getElementById("isoTzLbl");
-        var shaEl = document.getElementById("isoShaLbl");
-        var utcEl = document.getElementById("isoUtcLbl");
-        if (!tzEl || !shaEl || !utcEl) return;
-        if (typeof Intl.DateTimeFormat === "function") {
-          tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-        }
-        function tick() {
-          utcEl.textContent = new Date().toISOString();
-        }
-        tick();
-        setInterval(tick, Math.pow(10, 3));
-        if (window.crypto && crypto.subtle) {
-          var raw = new TextEncoder().encode(document.title + "|" + location.pathname);
-          crypto.subtle.digest("SHA-256", raw).then(function (buf) {
-            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
-              return ("0" + b.toString(16)).slice(-2);
-            }).join("").slice(0, 12);
-            shaEl.textContent = "SHA-256:" + hex;
-          }).catch(function () {});
-        }
-      })();
-  </script>
+ <div id="homeScreen" hidden></div>
+ <main dir="auto" id="activeScreen" aria-label="MoMo / Pro workspace"></main>
+ <script src="../core7_legacy_engines.js"></script>
+ <script src="../u10_helpers.js"></script>
+ <script src="../core7_universal_bus.js"></script>
+ <script src="../cache_engine_7.js"></script>
+ <script src="../monetize_only.js"></script>
+ <script>
+ (function () {
+ var host = document.getElementById("activeScreen");
+ window.goHome = function () {
+ if (window.parent && window.parent !== window) {
+ window.parent.postMessage({ type: "ZML_HOME" }, "*");
+ }
+ };
+ document.addEventListener("keydown", function (ev) {
+ if (ev.key === "Escape") window.goHome();
+ });
+ if (true) {
+ var candidates = ["openZmlMonetizeModal", "openMonetizeOnly"];
+ var fnName = candidates.find(function (n) { return typeof window[n] === "function"; });
+ if (fnName) {
+ try { window[fnName](host); } catch (e) { console.error(fnName, e); }
+ }
+ }
+ })();
+ </script>
+ <script>
+ (function () {
+ var tzEl = document.getElementById("isoTzLbl");
+ var shaEl = document.getElementById("isoShaLbl");
+ var utcEl = document.getElementById("isoUtcLbl");
+ if (!tzEl || !shaEl || !utcEl) return;
+ if (typeof Intl.DateTimeFormat === "function") {
+ tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+ }
+ function tick() {
+ utcEl.textContent = new Date().toISOString();
+ }
+ tick();
+ setInterval(tick, Math.pow(10, 3));
+ if (window.crypto && crypto.subtle) {
+ var raw = new TextEncoder().encode(document.title + "|" + location.pathname);
+ crypto.subtle.digest("SHA-256", raw).then(function (buf) {
+ var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+ return ("0" + b.toString(16)).slice(-2);
+ }).join("").slice(0, 12);
+ shaEl.textContent = "SHA-256:" + hex;
+ }).catch(function () {});
+ }
+ })();
+ </script>
 <script id="c7ScreenScope">(function(){var k="monetize";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("monetize.html");};}}}})();</script>
 </body>
 </html>

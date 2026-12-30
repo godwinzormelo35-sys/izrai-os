@@ -1,139 +1,140 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZormLoSearch</title>
-  <link rel="icon" type="image/svg+xml" href="../icon.svg">
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
-  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script src="../search_only.js" defer></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; min-height: 100%; background: #f1f5f9; color: #0f172a; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums lining-nums; overflow-x: clip; }
-    .shell { max-width: 480px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; }
-    header, .card { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
-    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    h1 { margin: 0; font-size: 17px; font-weight: 800; color: #f8fafc; }
-    button, select, input, textarea { font: inherit; font-size: 13px; min-height: 44px; border-radius: 10px; padding: 8px 10px; border: 1px solid #64748b; }
-    button { background: #1e293b; color: #f8fafc; font-weight: 700; cursor: pointer; }
-    button.light { background: #f8fafc; color: #0f172a; border-color: #0f172a; }
-    select, input, textarea { width: 100%; background: #020617; color: #f8fafc; }
-    textarea { min-height: 76px; resize: vertical; }
-    :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-    pre { margin: 0; font-size: 12px; color: #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  </style>
+ <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>ZormLoSearch</title>
+ <link rel="icon" type="image/svg+xml" href="../icon.svg">
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+ <script src="../search_only.js" defer></script>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body { margin: 0; padding: 0; min-height: 100%; background: #f1f5f9; color: #0f172a; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums lining-nums; overflow-x: clip; }
+ .shell { max-width: 480px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; }
+ header, .card { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+ .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+ .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+ h1 { margin: 0; font-size: 17px; font-weight: 800; color: #f8fafc; }
+ button, select, input, textarea { font: inherit; font-size: 13px; min-height: 44px; border-radius: 10px; padding: 8px 10px; border: 1px solid #64748b; }
+ button { background: #1e293b; color: #f8fafc; font-weight: 700; cursor: pointer; }
+ button.light { background: #f8fafc; color: #0f172a; border-color: #0f172a; }
+ select, input, textarea { width: 100%; background: #020617; color: #f8fafc; }
+ textarea { min-height: 76px; resize: vertical; }
+ :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+ pre { margin: 0; font-size: 12px; color: #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; }
+ </style>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="row">
-        <h1>ZormLoSearch</h1>
-        <button type="button" id="btnBack" class="light">Home</button>
-      </div>
-    </header>
-    <section class="card" aria-label="Multimodal search and verification">
-      <textarea id="queryBox" placeholder="Query, claim, numeric value + unit (e.g. 308.15 K), or excerpt"></textarea>
-      <div class="grid-2">
-        <input type="url" id="srcUrl" placeholder="https://source.example">
-        <select id="srcTier" aria-label="Source tier">
-          <option value="primary">Primary</option>
-          <option value="secondary">Secondary</option>
-          <option value="forum">Forum</option>
-        </select>
-      </div>
-      <input type="file" id="fileInput" accept=".txt,.json,.csv,.pdf,image/*,audio/*,video/*">
-      <div class="grid-2">
-        <button type="button" id="btnFanOut" class="light">Fan-Out Query</button>
-        <button type="button" id="btnSnap">Verify Source</button>
-        <button type="button" id="btnCite">Cite Sentences</button>
-        <button type="button" id="btnCarousel">Source Groups</button>
-        <button type="button" id="btnDiff">Conflict Diff</button>
-        <button type="button" id="btnUnits">Check SI Units</button>
-        <button type="button" id="btnMonitor">Monitor (3600 s)</button>
-        <button type="button" id="btnOffline">Save Offline</button>
-      </div>
-      <div class="grid-2">
-        <select id="langTarget" aria-label="Target language"></select>
-        <button type="button" id="btnTranslate">Translate</button>
-      </div>
-      <pre id="out"></pre>
-    </section>
-  </main>
-  <script>
-    (function () {
-      var qBox = document.getElementById("queryBox");
-      var srcUrl = document.getElementById("srcUrl");
-      var srcTier = document.getElementById("srcTier");
-      var fileInput = document.getElementById("fileInput");
-      var langTarget = document.getElementById("langTarget");
-      var out = document.getElementById("out");
+ <main class="shell">
+ <header>
+ <div class="row">
+ <h1>ZormLoSearch</h1>
+ <button type="button" id="btnBack" class="light">Home</button>
+ </div>
+ </header>
+ <section class="card" aria-label="Multimodal search and verification">
+ <textarea id="queryBox" placeholder="Query, claim, numeric value + unit (e.g. 308.15 K), or excerpt"></textarea>
+ <div class="grid-2">
+ <input type="url" id="srcUrl" placeholder="https://source.example">
+ <select id="srcTier" aria-label="Source tier">
+ <option value="primary">Primary</option>
+ <option value="secondary">Secondary</option>
+ <option value="forum">Forum</option>
+ </select>
+ </div>
+ <input type="file" id="fileInput" accept=".txt,.json,.csv,.pdf,image/*,audio/*,video/*">
+ <div class="grid-2">
+ <button type="button" id="btnFanOut" class="light">Fan-Out Query</button>
+ <button type="button" id="btnSnap">Verify Source</button>
+ <button type="button" id="btnCite">Cite Sentences</button>
+ <button type="button" id="btnCarousel">Source Groups</button>
+ <button type="button" id="btnDiff">Conflict Diff</button>
+ <button type="button" id="btnUnits">Check SI Units</button>
+ <button type="button" id="btnMonitor">Monitor (3600 s)</button>
+ <button type="button" id="btnOffline">Save Offline</button>
+ </div>
+ <div class="grid-2">
+ <select id="langTarget" aria-label="Target language"></select>
+ <button type="button" id="btnTranslate">Translate</button>
+ </div>
+ <pre id="out"></pre>
+ </section>
+ </main>
+ <script>
+ (function () {
+ var qBox = document.getElementById("queryBox");
+ var srcUrl = document.getElementById("srcUrl");
+ var srcTier = document.getElementById("srcTier");
+ var fileInput = document.getElementById("fileInput");
+ var langTarget = document.getElementById("langTarget");
+ var out = document.getElementById("out");
 
-      fileInput.removeAttribute("capture");
+ fileInput.removeAttribute("capture");
 
-      function populateLangs() {
-        var items = window.CORE7_I18N
-          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
-          : [["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"], ["fr", "French"], ["ar", "Arabic"]];
-        langTarget.textContent = "";
-        items.forEach(function (pair) {
-          var o = document.createElement("option");
-          o.value = pair[0];
-          o.textContent = pair[1];
-          langTarget.appendChild(o);
-        });
-      }
-      populateLangs();
-      document.addEventListener("DOMContentLoaded", populateLangs);
-      window.addEventListener("load", populateLangs);
+ function populateLangs() {
+ var items = window.CORE7_I18N
+ ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+ : [["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"], ["fr", "French"], ["ar", "Arabic"]];
+ langTarget.textContent = "";
+ items.forEach(function (pair) {
+ var o = document.createElement("option");
+ o.value = pair[0];
+ o.textContent = pair[1];
+ langTarget.appendChild(o);
+ });
+ }
+ populateLangs();
+ document.addEventListener("DOMContentLoaded", populateLangs);
+ window.addEventListener("load", populateLangs);
 
-      document.getElementById("btnBack").addEventListener("click", function () { window.location.href = "../index.html"; });
-      document.getElementById("btnFanOut").addEventListener("click", function () {
-        if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.decomposeQuery(qBox.value), null, 2);
-      });
-      document.getElementById("btnSnap").addEventListener("click", function () {
-        if (!window.SEARCH_PRO) return;
-        window.SEARCH_PRO.addSnapshot({
-          url: srcUrl.value,
-          tier: srcTier.value,
-          claim: qBox.value,
-          excerpt: qBox.value
-        }).then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
-      });
-      document.getElementById("btnCite").addEventListener("click", function () {
-        if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.citeSentences(qBox.value), null, 2);
-      });
-      document.getElementById("btnCarousel").addEventListener("click", function () {
-        if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.sourceCarousels(), null, 2);
-      });
-      document.getElementById("btnDiff").addEventListener("click", function () {
-        if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.compareConflicts(qBox.value), null, 2);
-      });
-      document.getElementById("btnUnits").addEventListener("click", function () {
-        if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.checkUnits(qBox.value), null, 2);
-      });
-      document.getElementById("btnMonitor").addEventListener("click", function () {
-        if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.addMonitor(qBox.value, 3600), null, 2);
-      });
-      document.getElementById("btnOffline").addEventListener("click", function () {
-        if (!window.SEARCH_PRO) return;
-        window.SEARCH_PRO.saveIndexOffline().then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
-      });
-      document.getElementById("btnTranslate").addEventListener("click", function () {
-        if (!window.CORE7_I18N) return;
-        window.CORE7_I18N.translateText(qBox.value, "en", langTarget.value).then(function (r) {
-          qBox.dir = r.dir;
-          out.textContent = JSON.stringify(r, null, 2);
-        });
-      });
-      fileInput.addEventListener("change", function () {
-        var f = fileInput.files && fileInput.files[0];
-        if (f) out.textContent = f.name + " (" + f.size + " B)";
-      });
-    })();
-  </script>
+ document.getElementById("btnBack").addEventListener("click", function () { window.location.href = "../index.html"; });
+ document.getElementById("btnFanOut").addEventListener("click", function () {
+ if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.decomposeQuery(qBox.value), null, 2);
+ });
+ document.getElementById("btnSnap").addEventListener("click", function () {
+ if (!window.SEARCH_PRO) return;
+ window.SEARCH_PRO.addSnapshot({
+ url: srcUrl.value,
+ tier: srcTier.value,
+ claim: qBox.value,
+ excerpt: qBox.value
+ }).then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
+ });
+ document.getElementById("btnCite").addEventListener("click", function () {
+ if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.citeSentences(qBox.value), null, 2);
+ });
+ document.getElementById("btnCarousel").addEventListener("click", function () {
+ if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.sourceCarousels(), null, 2);
+ });
+ document.getElementById("btnDiff").addEventListener("click", function () {
+ if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.compareConflicts(qBox.value), null, 2);
+ });
+ document.getElementById("btnUnits").addEventListener("click", function () {
+ if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.checkUnits(qBox.value), null, 2);
+ });
+ document.getElementById("btnMonitor").addEventListener("click", function () {
+ if (window.SEARCH_PRO) out.textContent = JSON.stringify(window.SEARCH_PRO.addMonitor(qBox.value, 3600), null, 2);
+ });
+ document.getElementById("btnOffline").addEventListener("click", function () {
+ if (!window.SEARCH_PRO) return;
+ window.SEARCH_PRO.saveIndexOffline().then(function (r) { out.textContent = JSON.stringify(r, null, 2); });
+ });
+ document.getElementById("btnTranslate").addEventListener("click", function () {
+ if (!window.CORE7_I18N) return;
+ window.CORE7_I18N.translateText(qBox.value, "en", langTarget.value).then(function (r) {
+ qBox.dir = r.dir;
+ out.textContent = JSON.stringify(r, null, 2);
+ });
+ });
+ fileInput.addEventListener("change", function () {
+ var f = fileInput.files && fileInput.files[0];
+ if (f) out.textContent = f.name + " (" + f.size + " B)";
+ });
+ })();
+ </script>
 <script id="c7ScreenScope">(function(){var k="search";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("search.html");};}}}})();</script>
 </body>
 </html>
