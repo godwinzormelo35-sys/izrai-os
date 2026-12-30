@@ -29,6 +29,8 @@
     "zai_only.js",
     "search_only.js",
     "c7_access_news.js",
+    "c7_ai_gateway.js",
+    "c7_sci_calc.js",
     "core7_search_u10_engine.js"
   ];
 
@@ -54,6 +56,8 @@
       media: window.c7MediaTools || null,
       get zai() { return window.zai || null; },
       get accessNews() { return window.c7AccessNews || null; },
+      get aiGateway() { return window.c7AiGateway || null; },
+      get sciCalc() { return window.c7SciCalc || null; },
       synthesize10: function (query, toLang) {
         var q = String(query || "").trim();
         var ec = window.c7EngineConst;
