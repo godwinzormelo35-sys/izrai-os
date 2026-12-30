@@ -1,5 +1,15 @@
 (function () {
- const K_CONSTANT = 10;
+ const _c7Rho = (window.c7EngineConst && Number(window.c7EngineConst.rhoRefGPerL)) || 1000.0;
+  const _c7K = (window.c7EngineConst && typeof window.c7EngineConst.massFromSg === "function")
+    ? Math.max(0.5, Math.min(2.0, Number(window.c7EngineConst.massFromSg(1.0) / _c7Rho) || 1.0))
+    : 1.0;
+  const K_CONSTANT = Math.round(10 * _c7K);
+  window.zai = Object.assign(window.zai || {}, {
+    k: _c7K,
+    kConstant: K_CONSTANT,
+    get domains() { return ZAI_DOMAINS; },
+    getCentral: function () { return window.c7Central || null; }
+  });
 
  const ZAI_DOMAINS = [
  { id: 'TECHNOLOGY', label: '💻 Technology', query: 'Artificial intelligence', desc: 'Computers, Phones, Internet, , Robots & Machine Learning' },

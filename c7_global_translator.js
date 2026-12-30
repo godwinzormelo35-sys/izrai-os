@@ -130,6 +130,7 @@
   window.zai = window.zai || {};
   window.zai.langs = LANGS;
   window.zai.langCount = ORDER.length;
+  window.zai.getCentral = function () { return window.c7Central || null; };
   window.zai.phraseCount = ROWS.length;
   window.zai.engineLink = function () {
     return {

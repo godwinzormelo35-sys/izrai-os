@@ -25,7 +25,8 @@
     "c7_suite_core.js?v=cleanhome1",
     "c7_doc_export.js?v=softwords1",
     "c7_media_tools.js?v=softwords1",
-    "c7_global_translator.js?v=softwords1"
+    "c7_global_translator.js?v=softwords1",
+    "zai_only.js"
   ];
 
   function alreadyIncluded(name) {
