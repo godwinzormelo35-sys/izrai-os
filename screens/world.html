@@ -1,645 +1,646 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZormeloWorld</title>
-  <link rel="icon" type="image/svg+xml" href="../icon.svg">
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
-  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script src="../world_only.js" defer></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-      font-variant-numeric: tabular-nums lining-nums;
-      overflow-x: clip;
-    }
-    .shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 10px;
-      display: grid;
-      gap: 10px;
-    }
-    header, .card {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .meta {
-      margin: 0;
-      font-size: 12px;
-      color: #cbd5e1;
-      overflow-wrap: anywhere;
-    }
-    button, select, input, textarea {
-      font: inherit;
-      font-size: 13px;
-      min-height: 44px;
-      border-radius: 10px;
-      padding: 8px 10px;
-      border: 1px solid #64748b;
-    }
-    button {
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.light {
-      background: #f8fafc;
-      color: #0f172a;
-      border-color: #0f172a;
-    }
-    select, input, textarea {
-      width: 100%;
-      background: #020617;
-      color: #f8fafc;
-    }
-    textarea {
-      min-height: 68px;
-      resize: vertical;
-    }
-    .post {
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      display: grid;
-      gap: 6px;
-    }
-    .post p {
-      margin: 0;
-      color: #f8fafc;
-      overflow-wrap: anywhere;
-    }
-    .post small {
-      color: #94a3b8;
-      font-size: 11px;
-      overflow-wrap: anywhere;
-    }
-    :is(a, button, input, select, textarea):focus-visible {
-      outline: 2px solid #38bdf8;
-      outline-offset: 2px;
-    }
-    #archiveOut {
-      margin: 0;
-      font-size: 11px;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-  </style>
+ <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>ZormeloWorld</title>
+ <link rel="icon" type="image/svg+xml" href="../icon.svg">
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+ <script src="../world_only.js" defer></script>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100%;
+ background: #f1f5f9;
+ color: #0f172a;
+ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+ font-size: 14px;
+ line-height: 1.4;
+ font-variant-numeric: tabular-nums lining-nums;
+ overflow-x: clip;
+ }
+ .shell {
+ max-width: 480px;
+ margin: 0 auto;
+ padding: 10px;
+ display: grid;
+ gap: 10px;
+ }
+ header, .card {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 12px;
+ padding: 12px;
+ display: grid;
+ gap: 8px;
+ }
+ .row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 6px;
+ }
+ .grid-2 {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
+ h1 {
+ margin: 0;
+ font-size: 17px;
+ font-weight: 800;
+ color: #f8fafc;
+ }
+ .meta {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ overflow-wrap: anywhere;
+ }
+ button, select, input, textarea {
+ font: inherit;
+ font-size: 13px;
+ min-height: 44px;
+ border-radius: 10px;
+ padding: 8px 10px;
+ border: 1px solid #64748b;
+ }
+ button {
+ background: #1e293b;
+ color: #f8fafc;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ button.light {
+ background: #f8fafc;
+ color: #0f172a;
+ border-color: #0f172a;
+ }
+ select, input, textarea {
+ width: 100%;
+ background: #020617;
+ color: #f8fafc;
+ }
+ textarea {
+ min-height: 68px;
+ resize: vertical;
+ }
+ .post {
+ background: #020617;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ padding: 10px;
+ display: grid;
+ gap: 6px;
+ }
+ .post p {
+ margin: 0;
+ color: #f8fafc;
+ overflow-wrap: anywhere;
+ }
+ .post small {
+ color: #94a3b8;
+ font-size: 11px;
+ overflow-wrap: anywhere;
+ }
+ :is(a, button, input, select, textarea):focus-visible {
+ outline: 2px solid #38bdf8;
+ outline-offset: 2px;
+ }
+ #archiveOut {
+ margin: 0;
+ font-size: 11px;
+ color: #e2e8f0;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ }
+ </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 <style id="c7WorldCleanCss">
-  html, body {
-    margin: 0;
-    padding: 0;
-    max-width: 100%;
-    overflow-x: clip;
-    font-family: "Times New Roman", Times, Georgia, serif !important;
-    font-size: 16px;
-    line-height: 1.45;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  body {
-    max-width: 600px;
-    margin-inline: auto;
-    padding-block: 10px 24px;
-    padding-inline: 10px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-block: 10px;
-    padding-inline: 14px;
-    border-radius: 14px;
-    margin-block-end: 10px;
-  }
-  #postInput {
-    width: 100%;
-    min-height: 88px;
-    padding: 12px;
-    border-radius: 12px;
-    font-size: 16px;
-    line-height: 1.45;
-    resize: vertical;
-  }
-  #btnPublish {
-    width: 100%;
-    min-height: 48px;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 700;
-  }
-  input[type="file"] {
-    width: 100%;
-    min-height: 44px;
-    font-size: 14px;
-  }
-  article,
-  #feed > *,
-  #posts > * {
-    border-radius: 14px;
-    padding: 14px;
-    margin-block: 10px;
-    overflow-wrap: anywhere;
-  }
-  #feed img,
-  #posts img,
-  #feed video,
-  #posts video {
-    display: block;
-    width: 100%;
-    max-height: 72vh;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-block-start: 8px;
-  }
-  #c7WorldMore {
-    margin-block-start: 8px;
-    border-top: 1px solid #1e293b;
-    padding-top: 4px;
-  }
-  #c7WorldMore > summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  section:empty,
-  div#feed:empty,
-  div#posts:empty,
-  .card:empty {
-    display: none !important;
-  }
+ html, body {
+ margin: 0;
+ padding: 0;
+ max-width: 100%;
+ overflow-x: clip;
+ font-family: "Times New Roman", Times, Georgia, serif !important;
+ font-size: 16px;
+ line-height: 1.45;
+ -webkit-font-smoothing: antialiased;
+ -moz-osx-font-smoothing: grayscale;
+ text-rendering: optimizeLegibility;
+ }
+ *, *::before, *::after {
+ box-sizing: border-box;
+ }
+ body {
+ max-width: 600px;
+ margin-inline: auto;
+ padding-block: 10px 24px;
+ padding-inline: 10px;
+ }
+ header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ padding-block: 10px;
+ padding-inline: 14px;
+ border-radius: 14px;
+ margin-block-end: 10px;
+ }
+ #postInput {
+ width: 100%;
+ min-height: 88px;
+ padding: 12px;
+ border-radius: 12px;
+ font-size: 16px;
+ line-height: 1.45;
+ resize: vertical;
+ }
+ #btnPublish {
+ width: 100%;
+ min-height: 48px;
+ border-radius: 10px;
+ font-size: 16px;
+ font-weight: 700;
+ }
+ input[type="file"] {
+ width: 100%;
+ min-height: 44px;
+ font-size: 14px;
+ }
+ article,
+ #feed > *,
+ #posts > * {
+ border-radius: 14px;
+ padding: 14px;
+ margin-block: 10px;
+ overflow-wrap: anywhere;
+ }
+ #feed img,
+ #posts img,
+ #feed video,
+ #posts video {
+ display: block;
+ width: 100%;
+ max-height: 72vh;
+ object-fit: cover;
+ border-radius: 10px;
+ margin-block-start: 8px;
+ }
+ #c7WorldMore {
+ margin-block-start: 8px;
+ border-top: 1px solid #1e293b;
+ padding-top: 4px;
+ }
+ #c7WorldMore > summary {
+ min-height: 44px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ font-size: 14px;
+ font-weight: 700;
+ }
+ section:empty,
+ div#feed:empty,
+ div#posts:empty,
+ .card:empty {
+ display: none !important;
+ }
 </style>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="row">
-        <h1>ZormeloWorld</h1>
-        <button type="button" id="btnBack" class="light">Home</button>
-      </div>
-      <p class="meta" id="worldMeta">Friends &#x2022; 0 posts</p>
-    </header>
+ <main class="shell">
+ <header>
+ <div class="row">
+ <h1>ZormeloWorld</h1>
+ <button type="button" id="btnBack" class="light">Home</button>
+ </div>
+ <p class="meta" id="worldMeta">Friends &#x2022; 0 posts</p>
+ </header>
 
-    <section class="card" aria-label="Composer and topic tuning">
-      <div class="grid-2">
-        <select id="tabSelect" aria-label="Section">
-          <option value="Friends">Friends</option>
-          <option value="Groups">Groups</option>
-          <option value="Reels">Reels</option>
-          <option value="Marketplace">Marketplace</option>
-        </select>
-        <input type="text" id="topicInput" placeholder="Topic (e.g. chemistry)">
-      </div>
-      <div class="grid-2">
-        <input type="text" id="nickInput" placeholder="Group nickname">
-        <div class="grid-2">
-          <button type="button" id="btnMore">+ Topic</button>
-          <button type="button" id="btnLess">- Topic</button>
-        </div>
-      </div>
-      <textarea id="postInput" placeholder="Post text, Group Ask question, or Community Note"></textarea>
-      <input type="file" id="mediaInput" accept="*/*" multiple>
-      <div class="grid-2">
-        <button type="button" id="btnPublish" class="light">Publish</button>
-        <button type="button" id="btnGroupAsk">Group Ask</button>
-        <button type="button" id="btnListing">Add Listing (GHS)</button>
-        <button type="button" id="btnExport">Export JSON</button>
-      </div>
-      <div class="grid-2">
-        <select id="langTarget" aria-label="Target language"></select>
-        <button type="button" id="btnTranslate">Translate</button>
-      </div>
-    </section>
+ <section class="card" aria-label="Composer and topic tuning">
+ <div class="grid-2">
+ <select id="tabSelect" aria-label="Section">
+ <option value="Friends">Friends</option>
+ <option value="Groups">Groups</option>
+ <option value="Reels">Reels</option>
+ <option value="Marketplace">Marketplace</option>
+ </select>
+ <input type="text" id="topicInput" placeholder="Topic (e.g. chemistry)">
+ </div>
+ <div class="grid-2">
+ <input type="text" id="nickInput" placeholder="Group nickname">
+ <div class="grid-2">
+ <button type="button" id="btnMore">+ Topic</button>
+ <button type="button" id="btnLess">- Topic</button>
+ </div>
+ </div>
+ <textarea id="postInput" placeholder="Post text, Group Ask question, or Community Note"></textarea>
+ <input type="file" id="mediaInput" accept="*/*" multiple>
+ <div class="grid-2">
+ <button type="button" id="btnPublish" class="light">Publish</button>
+ <button type="button" id="btnGroupAsk">Group Ask</button>
+ <button type="button" id="btnListing">Add Listing (GHS)</button>
+ <button type="button" id="btnExport">Export JSON</button>
+ </div>
+ <div class="grid-2">
+ <select id="langTarget" aria-label="Target language"></select>
+ <button type="button" id="btnTranslate">Translate</button>
+ </div>
+ </section>
 
-    <section class="card" aria-label="Feed">
-      <div id="feed"></div>
-      <pre id="archiveOut"></pre>
-    </section>
-  </main>
+ <section class="card" aria-label="Feed">
+ <div id="feed"></div>
+ <pre id="archiveOut"></pre>
+ </section>
+ </main>
 
-  <script>
-    (function () {
-      var tabSelect = document.getElementById("tabSelect");
-      var topicInput = document.getElementById("topicInput");
-      var nickInput = document.getElementById("nickInput");
-      var postInput = document.getElementById("postInput");
-      var mediaInput = document.getElementById("mediaInput");
-      var langTarget = document.getElementById("langTarget");
-      var meta = document.getElementById("worldMeta");
-      var feed = document.getElementById("feed");
-      var archiveOut = document.getElementById("archiveOut");
-      var selectedMediaName = null;
+ <script>
+ (function () {
+ var tabSelect = document.getElementById("tabSelect");
+ var topicInput = document.getElementById("topicInput");
+ var nickInput = document.getElementById("nickInput");
+ var postInput = document.getElementById("postInput");
+ var mediaInput = document.getElementById("mediaInput");
+ var langTarget = document.getElementById("langTarget");
+ var meta = document.getElementById("worldMeta");
+ var feed = document.getElementById("feed");
+ var archiveOut = document.getElementById("archiveOut");
+ var selectedMediaName = null;
 
-      mediaInput.removeAttribute("capture");
+ mediaInput.removeAttribute("capture");
 
-      function populateLangs() {
-        var fallback = [
-          ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
-          ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
-          ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
-        ];
-        var items = window.CORE7_I18N
-          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
-          : fallback;
-        langTarget.textContent = "";
-        items.forEach(function (pair) {
-          var opt = document.createElement("option");
-          opt.value = pair[0];
-          opt.textContent = pair[1];
-          langTarget.appendChild(opt);
-        });
-      }
-      populateLangs();
-      document.addEventListener("DOMContentLoaded", populateLangs);
-      window.addEventListener("load", populateLangs);
+ function populateLangs() {
+ var fallback = [
+ ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
+ ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
+ ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
+ ];
+ var items = window.CORE7_I18N
+ ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+ : fallback;
+ langTarget.textContent = "";
+ items.forEach(function (pair) {
+ var opt = document.createElement("option");
+ opt.value = pair[0];
+ opt.textContent = pair[1];
+ langTarget.appendChild(opt);
+ });
+ }
+ populateLangs();
+ document.addEventListener("DOMContentLoaded", populateLangs);
+ window.addEventListener("load", populateLangs);
 
-      function renderFeed() {
-        if (!window.WORLD_PRO) return;
-        var tab = tabSelect.value;
-        var list = window.WORLD_PRO.listPosts(tab);
-        meta.textContent = tab + " \u2022 " + list.length + " post(s)";
-        feed.textContent = "";
-        list.forEach(function (p) {
-          var box = document.createElement("div");
-          box.className = "post";
-          var rk = window.WORLD_PRO.rankInspect(p);
+ function renderFeed() {
+ if (!window.WORLD_PRO) return;
+ var tab = tabSelect.value;
+ var list = window.WORLD_PRO.listPosts(tab);
+ meta.textContent = tab + " \u2022 " + list.length + " post(s)";
+ feed.textContent = "";
+ list.forEach(function (p) {
+ var box = document.createElement("div");
+ box.className = "post";
+ var rk = window.WORLD_PRO.rankInspect(p);
 
-          var body = document.createElement("p");
-          body.textContent = (p.groupAsk ? "[Ask] " : "") + (p.nickname ? p.nickname + ": " : "") + p.text;
+ var body = document.createElement("p");
+ body.textContent = (p.groupAsk ? "[Ask] " : "") + (p.nickname ? p.nickname + ": " : "") + p.text;
 
-          var info = document.createElement("small");
-          info.textContent =
-            "SHA-256 " + p.sha256.slice(0, 12) +
-            " \u2022 rev " + p.revisions.length +
-            " \u2022 score " + rk.effectiveScore +
-            (rk.gamma !== null ? " (\u03b3 " + rk.gamma.toFixed(3) + ")" : "");
+ var info = document.createElement("small");
+ info.textContent =
+ "SHA-256 " + p.sha256.slice(0, 12) +
+ " \u2022 rev " + p.revisions.length +
+ " \u2022 score " + rk.effectiveScore +
+ (rk.gamma !== null ? " (\u03b3 " + rk.gamma.toFixed(3) + ")" : "");
 
-          var actions = document.createElement("div");
-          actions.className = "row";
+ var actions = document.createElement("div");
+ actions.className = "row";
 
-          var btnNote = document.createElement("button");
-          btnNote.type = "button";
-          btnNote.textContent = "Note (" + p.notes.length + ")";
-          btnNote.addEventListener("click", function () {
-            if (postInput.value.trim()) {
-              window.WORLD_PRO.addCommunityNote(p.id, postInput.value.trim());
-              postInput.value = "";
-              renderFeed();
-            }
-          });
+ var btnNote = document.createElement("button");
+ btnNote.type = "button";
+ btnNote.textContent = "Note (" + p.notes.length + ")";
+ btnNote.addEventListener("click", function () {
+ if (postInput.value.trim()) {
+ window.WORLD_PRO.addCommunityNote(p.id, postInput.value.trim());
+ postInput.value = "";
+ renderFeed();
+ }
+ });
 
-          var btnPin = document.createElement("button");
-          btnPin.type = "button";
-          btnPin.textContent = "Pin (" + p.pinnedComments.length + ")";
-          btnPin.addEventListener("click", function () {
-            if (postInput.value.trim()) {
-              window.WORLD_PRO.pinComment(p.id, postInput.value.trim());
-              postInput.value = "";
-              renderFeed();
-            }
-          });
+ var btnPin = document.createElement("button");
+ btnPin.type = "button";
+ btnPin.textContent = "Pin (" + p.pinnedComments.length + ")";
+ btnPin.addEventListener("click", function () {
+ if (postInput.value.trim()) {
+ window.WORLD_PRO.pinComment(p.id, postInput.value.trim());
+ postInput.value = "";
+ renderFeed();
+ }
+ });
 
-          var btnEdit = document.createElement("button");
-          btnEdit.type = "button";
-          btnEdit.textContent = "Edit";
-          btnEdit.addEventListener("click", function () {
-            if (postInput.value.trim()) {
-              window.WORLD_PRO.editPost(p.id, postInput.value.trim());
-              postInput.value = "";
-              renderFeed();
-            }
-          });
+ var btnEdit = document.createElement("button");
+ btnEdit.type = "button";
+ btnEdit.textContent = "Edit";
+ btnEdit.addEventListener("click", function () {
+ if (postInput.value.trim()) {
+ window.WORLD_PRO.editPost(p.id, postInput.value.trim());
+ postInput.value = "";
+ renderFeed();
+ }
+ });
 
-          actions.appendChild(btnNote);
-          actions.appendChild(btnPin);
-          actions.appendChild(btnEdit);
-          box.appendChild(body);
-          box.appendChild(info);
-          box.appendChild(actions);
-          feed.appendChild(box);
-        });
-      }
+ actions.appendChild(btnNote);
+ actions.appendChild(btnPin);
+ actions.appendChild(btnEdit);
+ box.appendChild(body);
+ box.appendChild(info);
+ box.appendChild(actions);
+ feed.appendChild(box);
+ });
+ }
 
-      document.getElementById("btnBack").addEventListener("click", function () {
-        window.location.href = "../index.html";
-      });
-      tabSelect.addEventListener("change", renderFeed);
-      mediaInput.addEventListener("change", function () {
-        var f = mediaInput.files && mediaInput.files[0];
-        selectedMediaName = f ? f.name : null;
-      });
-      document.getElementById("btnMore").addEventListener("click", function () {
-        if (!window.WORLD_PRO) return;
-        var w = window.WORLD_PRO.tuneTopic(topicInput.value || "general", 0.25);
-        archiveOut.textContent = "topicWeight = " + w;
-        renderFeed();
-      });
-      document.getElementById("btnLess").addEventListener("click", function () {
-        if (!window.WORLD_PRO) return;
-        var w = window.WORLD_PRO.tuneTopic(topicInput.value || "general", -0.25);
-        archiveOut.textContent = "topicWeight = " + w;
-        renderFeed();
-      });
-      document.getElementById("btnPublish").addEventListener("click", function () {
-        if (!window.WORLD_PRO || !postInput.value.trim()) return;
-        window.WORLD_PRO.publishPost({
-          tab: tabSelect.value,
-          topic: topicInput.value || "general",
-          nickname: nickInput.value,
-          text: postInput.value.trim(),
-          mediaName: selectedMediaName
-        }).then(function () {
-          postInput.value = "";
-          selectedMediaName = null;
-          renderFeed();
-        });
-      });
-      document.getElementById("btnGroupAsk").addEventListener("click", function () {
-        if (!window.WORLD_PRO || !postInput.value.trim()) return;
-        window.WORLD_PRO.publishPost({
-          tab: "Groups",
-          topic: topicInput.value || "general",
-          nickname: nickInput.value,
-          groupAsk: true,
-          text: postInput.value.trim()
-        }).then(function () {
-          tabSelect.value = "Groups";
-          postInput.value = "";
-          renderFeed();
-        });
-      });
-      document.getElementById("btnListing").addEventListener("click", function () {
-        if (!window.WORLD_PRO) return;
-        var item = window.WORLD_PRO.createListing({
-          title: postInput.value.trim() || "Listing",
-          price: 0,
-          currency: "GHS",
-          quantityValue: 1,
-          quantityUnit: "kg"
-        });
-        archiveOut.textContent = JSON.stringify(item, null, 2);
-      });
-      document.getElementById("btnExport").addEventListener("click", function () {
-        if (!window.WORLD_PRO) return;
-        archiveOut.textContent = window.WORLD_PRO.exportArchive();
-      });
-      document.getElementById("btnTranslate").addEventListener("click", function () {
-        if (!window.CORE7_I18N) return;
-        window.CORE7_I18N.translateText(postInput.value, "en", langTarget.value)
-          .then(function (res) {
-            postInput.dir = res.dir;
-            postInput.value = res.text;
-          });
-      });
-    })();
-  </script>
+ document.getElementById("btnBack").addEventListener("click", function () {
+ window.location.href = "../index.html";
+ });
+ tabSelect.addEventListener("change", renderFeed);
+ mediaInput.addEventListener("change", function () {
+ var f = mediaInput.files && mediaInput.files[0];
+ selectedMediaName = f ? f.name : null;
+ });
+ document.getElementById("btnMore").addEventListener("click", function () {
+ if (!window.WORLD_PRO) return;
+ var w = window.WORLD_PRO.tuneTopic(topicInput.value || "general", 0.25);
+ archiveOut.textContent = "topicWeight = " + w;
+ renderFeed();
+ });
+ document.getElementById("btnLess").addEventListener("click", function () {
+ if (!window.WORLD_PRO) return;
+ var w = window.WORLD_PRO.tuneTopic(topicInput.value || "general", -0.25);
+ archiveOut.textContent = "topicWeight = " + w;
+ renderFeed();
+ });
+ document.getElementById("btnPublish").addEventListener("click", function () {
+ if (!window.WORLD_PRO || !postInput.value.trim()) return;
+ window.WORLD_PRO.publishPost({
+ tab: tabSelect.value,
+ topic: topicInput.value || "general",
+ nickname: nickInput.value,
+ text: postInput.value.trim(),
+ mediaName: selectedMediaName
+ }).then(function () {
+ postInput.value = "";
+ selectedMediaName = null;
+ renderFeed();
+ });
+ });
+ document.getElementById("btnGroupAsk").addEventListener("click", function () {
+ if (!window.WORLD_PRO || !postInput.value.trim()) return;
+ window.WORLD_PRO.publishPost({
+ tab: "Groups",
+ topic: topicInput.value || "general",
+ nickname: nickInput.value,
+ groupAsk: true,
+ text: postInput.value.trim()
+ }).then(function () {
+ tabSelect.value = "Groups";
+ postInput.value = "";
+ renderFeed();
+ });
+ });
+ document.getElementById("btnListing").addEventListener("click", function () {
+ if (!window.WORLD_PRO) return;
+ var item = window.WORLD_PRO.createListing({
+ title: postInput.value.trim() || "Listing",
+ price: 0,
+ currency: "GHS",
+ quantityValue: 1,
+ quantityUnit: "kg"
+ });
+ archiveOut.textContent = JSON.stringify(item, null, 2);
+ });
+ document.getElementById("btnExport").addEventListener("click", function () {
+ if (!window.WORLD_PRO) return;
+ archiveOut.textContent = window.WORLD_PRO.exportArchive();
+ });
+ document.getElementById("btnTranslate").addEventListener("click", function () {
+ if (!window.CORE7_I18N) return;
+ window.CORE7_I18N.translateText(postInput.value, "en", langTarget.value)
+ .then(function (res) {
+ postInput.dir = res.dir;
+ postInput.value = res.text;
+ });
+ });
+ })();
+ </script>
 <script id="c7ScreenScope">(function(){var k="world";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("world.html");};}}}})();</script>
 <script id="c7WorldOrganizeJs">
-  (function () {
-    var HIDE_LABELS = [
-      "+ Topic",
-      "- Topic",
-      "Group Ask",
-      "Add Listing (GHS)",
-      "Export JSON",
-      "Translate"
-    ];
+ (function () {
+ var HIDE_LABELS = [
+ "+ Topic",
+ "- Topic",
+ "Group Ask",
+ "Add Listing (GHS)",
+ "Export JSON",
+ "Translate"
+ ];
 
-    function rowOf(el, stopAt) {
-      var cur = el;
-      while (cur && cur.parentNode && cur.parentNode !== stopAt && cur.parentNode !== document.body) {
-        if (cur.parentNode.children.length > 2) return cur;
-        cur = cur.parentNode;
-      }
-      return cur;
-    }
+ function rowOf(el, stopAt) {
+ var cur = el;
+ while (cur && cur.parentNode && cur.parentNode !== stopAt && cur.parentNode !== document.body) {
+ if (cur.parentNode.children.length > 2) return cur;
+ cur = cur.parentNode;
+ }
+ return cur;
+ }
 
-    function foldExtraControls() {
-      if (document.getElementById("c7WorldMore")) return;
-      var postBox = document.querySelector("textarea");
-      if (!postBox) return;
+ function foldExtraControls() {
+ if (document.getElementById("c7WorldMore")) return;
+ var postBox = document.querySelector("textarea");
+ if (!postBox) return;
 
-      var details = document.createElement("details");
-      details.id = "c7WorldMore";
-      var sum = document.createElement("summary");
-      sum.textContent = "More \u25be";
-      var body = document.createElement("div");
-      body.id = "c7WorldMoreBody";
-      details.appendChild(sum);
-      details.appendChild(body);
+ var details = document.createElement("details");
+ details.id = "c7WorldMore";
+ var sum = document.createElement("summary");
+ sum.textContent = "More \u25be";
+ var body = document.createElement("div");
+ body.id = "c7WorldMoreBody";
+ details.appendChild(sum);
+ details.appendChild(body);
 
-      var card = postBox.parentNode;
-      while (card && card.parentNode && card.parentNode !== document.body && card.children.length < 3) {
-        card = card.parentNode;
-      }
+ var card = postBox.parentNode;
+ while (card && card.parentNode && card.parentNode !== document.body && card.children.length < 3) {
+ card = card.parentNode;
+ }
 
-      var toMove = [];
-      document.querySelectorAll("button, select, input").forEach(function (el) {
-        if (el.type === "file") return;
-        var txt = (el.textContent || "").trim();
-        var ph = (el.getAttribute("placeholder") || "").trim();
-        var isSecondaryBtn = HIDE_LABELS.indexOf(txt) !== -1;
-        var isSecondaryField = el.tagName === "SELECT" || /topic|nickname/i.test(ph);
-        if (isSecondaryBtn || isSecondaryField) {
-          var target = rowOf(el, card);
-          if (target && !target.contains(postBox) && toMove.indexOf(target) === -1) {
-            toMove.push(target);
-          }
-        }
-      });
+ var toMove = [];
+ document.querySelectorAll("button, select, input").forEach(function (el) {
+ if (el.type === "file") return;
+ var txt = (el.textContent || "").trim();
+ var ph = (el.getAttribute("placeholder") || "").trim();
+ var isSecondaryBtn = HIDE_LABELS.indexOf(txt) !== -1;
+ var isSecondaryField = el.tagName === "SELECT" || /topic|nickname/i.test(ph);
+ if (isSecondaryBtn || isSecondaryField) {
+ var target = rowOf(el, card);
+ if (target && !target.contains(postBox) && toMove.indexOf(target) === -1) {
+ toMove.push(target);
+ }
+ }
+ });
 
-      if (!toMove.length) return;
-      toMove.forEach(function (node) {
-        body.appendChild(node);
-      });
-      card.appendChild(details);
-    }
+ if (!toMove.length) return;
+ toMove.forEach(function (node) {
+ body.appendChild(node);
+ });
+ card.appendChild(details);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", foldExtraControls);
-    } else {
-      foldExtraControls();
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", foldExtraControls);
+ } else {
+ foldExtraControls();
+ }
+ })();
 </script>
 <script id="c7WorldDirectWire">
-  (function () {
-    function byLabel(selector, label) {
-      var target = label.toLowerCase();
-      var nodes = document.querySelectorAll(selector);
-      for (var i = 0; i < nodes.length; i++) {
-        if ((nodes[i].textContent || "").trim().toLowerCase() === target) {
-          return nodes[i];
-        }
-      }
-      return null;
-    }
+ (function () {
+ function byLabel(selector, label) {
+ var target = label.toLowerCase();
+ var nodes = document.querySelectorAll(selector);
+ for (var i = 0; i < nodes.length; i++) {
+ if ((nodes[i].textContent || "").trim().toLowerCase() === target) {
+ return nodes[i];
+ }
+ }
+ return null;
+ }
 
-    function byPlaceholder(part) {
-      var rx = new RegExp(part, "i");
-      var nodes = document.querySelectorAll("input, textarea");
-      for (var i = 0; i < nodes.length; i++) {
-        if (rx.test(nodes[i].getAttribute("placeholder") || "")) {
-          return nodes[i];
-        }
-      }
-      return null;
-    }
+ function byPlaceholder(part) {
+ var rx = new RegExp(part, "i");
+ var nodes = document.querySelectorAll("input, textarea");
+ for (var i = 0; i < nodes.length; i++) {
+ if (rx.test(nodes[i].getAttribute("placeholder") || "")) {
+ return nodes[i];
+ }
+ }
+ return null;
+ }
 
-    function once(el, fn) {
-      if (!el || el.dataset.c7Wired === "1") return;
-      el.dataset.c7Wired = "1";
-      el.addEventListener(el.tagName === "SELECT" ? "change" : "click", fn);
-    }
+ function once(el, fn) {
+ if (!el || el.dataset.c7Wired === "1") return;
+ el.dataset.c7Wired = "1";
+ el.addEventListener(el.tagName === "SELECT" ? "change" : "click", fn);
+ }
 
-    function wireExisting() {
-      var eng = window.CORE7_ENGINE || null;
-      if (eng && eng.modules && typeof eng.modules === "object") {
-        eng.modules.world = window.WORLD_PRO || true;
-      }
+ function wireExisting() {
+ var eng = window.CORE7_ENGINE || null;
+ if (eng && eng.modules && typeof eng.modules === "object") {
+ eng.modules.world = window.WORLD_PRO || true;
+ }
 
-      var postBox = document.querySelector("textarea");
-      var topicIn = byPlaceholder("topic");
-      var nickIn = byPlaceholder("nickname");
-      var fileIn = document.querySelector('input[type="file"]');
+ var postBox = document.querySelector("textarea");
+ var topicIn = byPlaceholder("topic");
+ var nickIn = byPlaceholder("nickname");
+ var fileIn = document.querySelector('input[type="file"]');
 
-      var selects = document.querySelectorAll("select");
-      var audienceSel = selects[0] || null;
-      var langSel = document.getElementById("langTarget") || selects[1] || null;
+ var selects = document.querySelectorAll("select");
+ var audienceSel = selects[0] || null;
+ var langSel = document.getElementById("langTarget") || selects[1] || null;
 
-      if (langSel && eng && typeof eng.rebuildLanguageSelect === "function") {
-        eng.rebuildLanguageSelect(langSel);
-      }
+ if (langSel && eng && typeof eng.rebuildLanguageSelect === "function") {
+ eng.rebuildLanguageSelect(langSel);
+ }
 
-      once(audienceSel, function () {
-        if (typeof window.worldSetFilter === "function") {
-          try { window.worldSetFilter(audienceSel.value); } catch (_) {}
-        }
-      });
+ once(audienceSel, function () {
+ if (typeof window.worldSetFilter === "function") {
+ try { window.worldSetFilter(audienceSel.value); } catch (_) {}
+ }
+ });
 
-      once(langSel, function () {
-        if (eng && typeof eng.applyLocale === "function") {
-          try { eng.applyLocale(langSel.value); } catch (_) {}
-        }
-      });
+ once(langSel, function () {
+ if (eng && typeof eng.applyLocale === "function") {
+ try { eng.applyLocale(langSel.value); } catch (_) {}
+ }
+ });
 
-      function payload(kind) {
-        return {
-          kind: kind,
-          text: postBox ? postBox.value.trim() : "",
-          topic: topicIn ? topicIn.value.trim() : "",
-          nickname: nickIn ? nickIn.value.trim() : "",
-          audience: audienceSel ? audienceSel.value : "Friends",
-          currency: "GHS",
-          files: fileIn && fileIn.files ? Array.prototype.map.call(fileIn.files, function (f) { return f.name; }) : [],
-          at: eng && typeof eng.isoTimestamp === "function" ? eng.isoTimestamp() : new Date().toISOString()
-        };
-      }
+ function payload(kind) {
+ return {
+ kind: kind,
+ text: postBox ? postBox.value.trim() : "",
+ topic: topicIn ? topicIn.value.trim() : "",
+ nickname: nickIn ? nickIn.value.trim() : "",
+ audience: audienceSel ? audienceSel.value : "Friends",
+ currency: "GHS",
+ files: fileIn && fileIn.files ? Array.prototype.map.call(fileIn.files, function (f) { return f.name; }) : [],
+ at: eng && typeof eng.isoTimestamp === "function" ? eng.isoTimestamp() : new Date().toISOString()
+ };
+ }
 
-      once(byLabel("button", "Publish"), function () {
-        var data = payload("post");
-        if (!data.text && !data.files.length) return;
-        if (typeof window.worldPublish === "function") {
-          try { window.worldPublish(data); } catch (_) {}
-        }
-      });
+ once(byLabel("button", "Publish"), function () {
+ var data = payload("post");
+ if (!data.text && !data.files.length) return;
+ if (typeof window.worldPublish === "function") {
+ try { window.worldPublish(data); } catch (_) {}
+ }
+ });
 
-      once(byLabel("button", "Group Ask"), function () {
-        var data = payload("ask");
-        if (!data.text) return;
-        if (typeof window.worldPublish === "function") {
-          try { window.worldPublish(data); } catch (_) {}
-        }
-      });
+ once(byLabel("button", "Group Ask"), function () {
+ var data = payload("ask");
+ if (!data.text) return;
+ if (typeof window.worldPublish === "function") {
+ try { window.worldPublish(data); } catch (_) {}
+ }
+ });
 
-      once(byLabel("button", "Add Listing (GHS)"), function () {
-        var data = payload("listing");
-        if (typeof window.worldPublish === "function") {
-          try { window.worldPublish(data); } catch (_) {}
-        }
-      });
+ once(byLabel("button", "Add Listing (GHS)"), function () {
+ var data = payload("listing");
+ if (typeof window.worldPublish === "function") {
+ try { window.worldPublish(data); } catch (_) {}
+ }
+ });
 
-      once(byLabel("button", "+ Topic"), function () {
-        if (!topicIn || !topicIn.value.trim()) return;
-        if (typeof window.worldSetFilter === "function") {
-          try { window.worldSetFilter("HUB"); } catch (_) {}
-        }
-      });
+ once(byLabel("button", "+ Topic"), function () {
+ if (!topicIn || !topicIn.value.trim()) return;
+ if (typeof window.worldSetFilter === "function") {
+ try { window.worldSetFilter("HUB"); } catch (_) {}
+ }
+ });
 
-      once(byLabel("button", "- Topic"), function () {
-        if (topicIn) topicIn.value = "";
-        if (typeof window.worldSetFilter === "function") {
-          try { window.worldSetFilter("ALL"); } catch (_) {}
-        }
-      });
+ once(byLabel("button", "- Topic"), function () {
+ if (topicIn) topicIn.value = "";
+ if (typeof window.worldSetFilter === "function") {
+ try { window.worldSetFilter("ALL"); } catch (_) {}
+ }
+ });
 
-      once(byLabel("button", "Export JSON"), function () {
-        var blob = new Blob([JSON.stringify(payload("export"), null, 2)], { type: "application/json" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "zormelowold-export.json";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      });
+ once(byLabel("button", "Export JSON"), function () {
+ var blob = new Blob([JSON.stringify(payload("export"), null, 2)], { type: "application/json" });
+ var a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "zormelowold-export.json";
+ a.click();
+ setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+ });
 
-      once(byLabel("button", "Translate"), function () {
-        if (langSel && eng && typeof eng.applyLocale === "function") {
-          try { eng.applyLocale(langSel.value); } catch (_) {}
-        }
-      });
-    }
+ once(byLabel("button", "Translate"), function () {
+ if (langSel && eng && typeof eng.applyLocale === "function") {
+ try { eng.applyLocale(langSel.value); } catch (_) {}
+ }
+ });
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", wireExisting);
-    } else {
-      wireExisting();
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", wireExisting);
+ } else {
+ wireExisting();
+ }
+ })();
 </script>
 </body>
 </html>

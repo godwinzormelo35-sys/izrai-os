@@ -1,600 +1,601 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="core7_engine.js" defer></script>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZorMeLo CoRe7.OS</title>
-  <link rel="canonical" href="https://github.io">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="manifest" href="./manifest.json">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.35;
-      font-variant-numeric: tabular-nums lining-nums;
-    }
-    .shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 8px;
-      display: grid;
-      gap: 8px;
-    }
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px;
-      background: #020617;
-      border-radius: 10px;
-    }
-    .top-bar button {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 999px;
-      min-height: 32px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .telemetry {
-      background: #0f172a;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
-    .hero {
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .hero h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .hero p {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .action-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .action-row button {
-      background: #ffffff;
-      color: #0f172a;
-      border: 2px solid #0f172a;
-      border-radius: 12px;
-      min-height: 44px;
-      padding: 8px 6px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .apps-row {
-      display: flex;
-      gap: 8px;
-    }
-    #btnApps {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      min-height: 42px;
-      min-width: 128px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    #appList {
-      display: grid;
-      gap: 8px;
-      padding: 10px;
-      background: #020617;
-      border-radius: 12px;
-    }
-    #appList button {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-    #appList[hidden],
-    #activeScreen[hidden] {
-      display: none;
-    }
-    #activeScreen {
-      min-height: 55vh;
-      padding: 12px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-    button:focus-visible {
-      outline: 2px solid #38bdf8;
-      outline-offset: 2px;
-    }
-  </style>
+ <script id="c7MasterEngineLoader" src="core7_engine.js" defer></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>ZorMeLo CoRe7.OS</title>
+ <link rel="canonical" href="https://github.io">
+ <link rel="icon" type="image/svg+xml" href="./icon.svg">
+ <link rel="apple-touch-icon" href="./icon.svg">
+ <link rel="manifest" href="./manifest.json">
+ <style>
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100%;
+ background: #f1f5f9;
+ color: #0f172a;
+ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+ font-size: 14px;
+ line-height: 1.35;
+ font-variant-numeric: tabular-nums lining-nums;
+ }
+ .shell {
+ max-width: 480px;
+ margin: 0 auto;
+ padding: 8px;
+ display: grid;
+ gap: 8px;
+ }
+ .top-bar {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ padding: 8px;
+ background: #020617;
+ border-radius: 10px;
+ }
+ .top-bar button {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #475569;
+ border-radius: 999px;
+ min-height: 32px;
+ padding: 4px 10px;
+ font-size: 12px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ .telemetry {
+ background: #0f172a;
+ color: #e2e8f0;
+ border: 1px solid #334155;
+ border-radius: 999px;
+ padding: 5px 10px;
+ font-size: 11px;
+ font-weight: 600;
+ overflow-wrap: anywhere;
+ }
+ .hero {
+ background: #0f172a;
+ color: #f8fafc;
+ border-radius: 12px;
+ padding: 12px 14px;
+ }
+ .hero h1 {
+ margin: 0;
+ font-size: 18px;
+ font-weight: 800;
+ color: #f8fafc;
+ }
+ .hero p {
+ margin: 3px 0 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ }
+ .action-row {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 8px;
+ }
+ .action-row button {
+ background: #ffffff;
+ color: #0f172a;
+ border: 2px solid #0f172a;
+ border-radius: 12px;
+ min-height: 44px;
+ padding: 8px 6px;
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ .apps-row {
+ display: flex;
+ gap: 8px;
+ }
+ #btnApps {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #475569;
+ border-radius: 10px;
+ min-height: 42px;
+ min-width: 128px;
+ padding: 8px 14px;
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ #appList {
+ display: grid;
+ gap: 8px;
+ padding: 10px;
+ background: #020617;
+ border-radius: 12px;
+ }
+ #appList button {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #475569;
+ border-radius: 10px;
+ min-height: 44px;
+ padding: 10px 12px;
+ font-size: 13px;
+ font-weight: 700;
+ text-align: left;
+ cursor: pointer;
+ }
+ #appList[hidden],
+ #activeScreen[hidden] {
+ display: none;
+ }
+ #activeScreen {
+ min-height: 55vh;
+ padding: 12px;
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 12px;
+ overflow-x: auto;
+ }
+ button:focus-visible {
+ outline: 2px solid #38bdf8;
+ outline-offset: 2px;
+ }
+ </style>
 <style id="c7BottomPanelsCss">
-  .bottom-dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    background: #f1f5f9;
-    padding: 6px 0;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .bottom-panel {
-    flex: 0 0 auto;
-    background: #ffffff;
-    color: #0f172a;
-    border: 2px solid #0f172a;
-    border-radius: 10px;
-    padding: 4px 8px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-  .bottom-panel strong {
-    font-size: 11px;
-    color: #0f172a;
-  }
-  .bottom-panel p {
-    margin: 0;
-    font-size: 11px;
-    color: #334155;
-  }
-  .bottom-panel button {
-    min-height: 32px;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  #btnReloadMod {
-    background: #020617;
-    color: #f8fafc;
-    border: 1px solid #020617;
-  }
-  #btnViewDiag {
-    background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #0f172a;
-  }
+ .bottom-dock {
+ position: sticky;
+ bottom: 0;
+ z-index: 20;
+ background: #f1f5f9;
+ padding: 6px 0;
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: center;
+ gap: 6px;
+ overflow-x: auto;
+ -webkit-overflow-scrolling: touch;
+ }
+ .bottom-panel {
+ flex: 0 0 auto;
+ background: #ffffff;
+ color: #0f172a;
+ border: 2px solid #0f172a;
+ border-radius: 10px;
+ padding: 4px 8px;
+ display: flex;
+ flex-direction: row;
+ align-items: center;
+ gap: 6px;
+ white-space: nowrap;
+ }
+ .bottom-panel strong {
+ font-size: 11px;
+ color: #0f172a;
+ }
+ .bottom-panel p {
+ margin: 0;
+ font-size: 11px;
+ color: #334155;
+ }
+ .bottom-panel button {
+ min-height: 32px;
+ border-radius: 8px;
+ padding: 4px 10px;
+ font-size: 11px;
+ font-weight: 700;
+ white-space: nowrap;
+ cursor: pointer;
+ }
+ #btnReloadMod {
+ background: #020617;
+ color: #f8fafc;
+ border: 1px solid #020617;
+ }
+ #btnViewDiag {
+ background: #ffffff;
+ color: #0f172a;
+ border: 1px solid #0f172a;
+ }
 </style>
 <style id="c7UiAlign">
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  header, main, section, form {
-    text-align: start;
-  }
-  button, [role="button"], select,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  textarea {
-    min-height: 24px;
-    vertical-align: middle;
-  }
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-  }
+ *, *::before, *::after {
+ box-sizing: border-box;
+ }
+ html, body {
+ max-width: 100%;
+ overflow-x: clip;
+ font-variant-numeric: tabular-nums lining-nums;
+ }
+ header, main, section, form {
+ text-align: start;
+ }
+ button, [role="button"], select,
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+ textarea {
+ min-height: 24px;
+ vertical-align: middle;
+ }
+ :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+ outline: 2px solid #2563eb;
+ outline-offset: 2px;
+ }
 </style>
 <script id="c7ZaiLoader" src="./zai_only.js" defer></script>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <div class="shell">
-    <nav class="top-bar" aria-label="Top features">
-      <button type="button" id="btnCore7">Core7</button>
-      <button type="button" id="btnAdmin">Admin</button>
-      <button type="button" id="btnBlind">Blind</button>
-      <button type="button" id="btnDeaf">Deaf</button>
-      <button type="button" id="btnIso">ISO</button>
-      <button type="button" id="btnZorNew">ZorMeLo NEW</button>
-      <button type="button" id="btnSysMenu" aria-expanded="false" aria-controls="appList">SYSTEM MENU:</button>
-    </nav>
+ <div class="shell">
+ <nav class="top-bar" aria-label="Top features">
+ <button type="button" id="btnCore7">Core7</button>
+ <button type="button" id="btnAdmin">Admin</button>
+ <button type="button" id="btnBlind">Blind</button>
+ <button type="button" id="btnDeaf">Deaf</button>
+ <button type="button" id="btnIso">ISO</button>
+ <button type="button" id="btnZorNew">ZorMeLo NEW</button>
+ <button type="button" id="btnSysMenu" aria-expanded="false" aria-controls="appList">SYSTEM MENU:</button>
+ </nav>
 
-    <div class="telemetry" id="telemetryBar">0 bit • GMT • [AUTO:DIRECT]</div>
+ <div class="telemetry" id="telemetryBar">0 bit • GMT • [AUTO:DIRECT]</div>
 
-    <header class="hero">
-      <h1>ZorMeLo CoRe7.OS</h1>
-      <p>Global Super-OS &#x2022; Global Network &#x2192; Worldwide &#x2022; 0 B Disk</p>
-    </header>
+ <header class="hero">
+ <h1>ZorMeLo CoRe7.OS</h1>
+ <p>Global Super-OS &#x2022; Global Network &#x2192; Worldwide &#x2022; 0 B Disk</p>
+ </header>
 
-    <div class="action-row">
-      <button type="button" id="btnAccount">Account &#x25be;</button>
-      <button type="button" id="btnTools">Tools &#x25be;</button>
-      <button type="button" id="btnLaunch">Launch &#x25be;</button>
-    </div>
+ <div class="action-row">
+ <button type="button" id="btnAccount">Account &#x25be;</button>
+ <button type="button" id="btnTools">Tools &#x25be;</button>
+ <button type="button" id="btnLaunch">Launch &#x25be;</button>
+ </div>
 
-    <div class="apps-row">
-      <button type="button" id="btnApps" aria-expanded="false" aria-controls="appList">Apps</button>
-    </div>
+ <div class="apps-row">
+ <button type="button" id="btnApps" aria-expanded="false" aria-controls="appList">Apps</button>
+ </div>
 
-    <section id="appList" hidden aria-label="Applications">
-      <button type="button" data-mod="direct">Direct</button>
-      <button type="button" data-mod="streamtalk">ZorMeLo StreamTalk</button>
-      <button type="button" data-mod="pulse">Zormelo Pulse</button>
-      <button type="button" data-mod="search">ZormLoSearch</button>
-      <button type="button" data-mod="world">ZormeloWorld</button>
-      <button type="button" data-mod="zums">ZorMeLo Universal Mass Spectrometer (ZUMS)</button>
-      <button type="button" data-mod="lens">ZormeLo Scannr</button>
-      <button type="button" data-mod="telenographer">Telenographer &amp; ZorMeLoSoftwords</button>
-      <button type="button" data-mod="tube">Tube</button>
-      <button type="button" data-mod="studio">ZormeLo Universal Steodio</button>
-      <button type="button" data-mod="tvradio">ZorMeLo TV &amp; Radio</button>
-      <button type="button" data-mod="control">ZormeLo MissionControlStion(MCSFEAS)</button>
-      <button type="button" data-mod="culture">ZorMeLo Culture</button>
-    </section>
+ <section id="appList" hidden aria-label="Applications">
+ <button type="button" data-mod="direct">Direct</button>
+ <button type="button" data-mod="streamtalk">ZorMeLo StreamTalk</button>
+ <button type="button" data-mod="pulse">Zormelo Pulse</button>
+ <button type="button" data-mod="search">ZormLoSearch</button>
+ <button type="button" data-mod="world">ZormeloWorld</button>
+ <button type="button" data-mod="zums">ZorMeLo Universal Mass Spectrometer (ZUMS)</button>
+ <button type="button" data-mod="lens">ZormeLo Scannr</button>
+ <button type="button" data-mod="telenographer">Telenographer &amp; ZorMeLoSoftwords</button>
+ <button type="button" data-mod="tube">Tube</button>
+ <button type="button" data-mod="studio">ZormeLo Universal Steodio</button>
+ <button type="button" data-mod="tvradio">ZorMeLo TV &amp; Radio</button>
+ <button type="button" data-mod="control">ZormeLo MissionControlStion(MCSFEAS)</button>
+ <button type="button" data-mod="culture">ZorMeLo Culture</button>
+ </section>
 
-    <section id="activeScreen" hidden aria-live="polite"></section>
+ <section id="activeScreen" hidden aria-live="polite"></section>
 
-    <div class="bottom-dock">
-      <section id="thermoPanel" class="bottom-panel" aria-label="Thermodynamics">
-        <strong>Thermo</strong>
-        <p id="thermoReadout">35.0 °C • 308.15 K • qLoad 12.0 (+4.2 / 49.7) • pLoss 0.35 • τ 0.25</p>
-      </section>
+ <div class="bottom-dock">
+ <section id="thermoPanel" class="bottom-panel" aria-label="Thermodynamics">
+ <strong>Thermo</strong>
+ <p id="thermoReadout">35.0 °C • 308.15 K • qLoad 12.0 (+4.2 / 49.7) • pLoss 0.35 • τ 0.25</p>
+ </section>
 
 <section id="accountPanel" class="bottom-panel" aria-label="Account and Auto-Access">
-      <strong>Account &amp; Auto-Access</strong>
-      <p>Installed App Mode</p>
-    </section>
+ <strong>Account &amp; Auto-Access</strong>
+ <p>Installed App Mode</p>
+ </section>
 
-    <section id="healthPanel" class="bottom-panel" aria-label="System Health">
-      <strong>System Health</strong>
-      <p id="healthStatus">Ready</p>
-      <button type="button" id="btnReloadMod">Reload Module</button>
-      <button type="button" id="btnViewDiag">View Diagnostics</button>
-    </section>
-    </div>
+ <section id="healthPanel" class="bottom-panel" aria-label="System Health">
+ <strong>System Health</strong>
+ <p id="healthStatus">Ready</p>
+ <button type="button" id="btnReloadMod">Reload Module</button>
+ <button type="button" id="btnViewDiag">View Diagnostics</button>
+ </section>
+ </div>
 
-  </div>
+ </div>
 
-  <script>
-    (function () {
-      var list = document.getElementById("appList");
-      var screen = document.getElementById("activeScreen");
-      var btnApps = document.getElementById("btnApps");
-      var btnSysMenu = document.getElementById("btnSysMenu");
-      var telemetry = document.getElementById("telemetryBar");
-      var currentMod = null;
-      var entries = Object.create(null);
+ <script>
+ (function () {
+ var list = document.getElementById("appList");
+ var screen = document.getElementById("activeScreen");
+ var btnApps = document.getElementById("btnApps");
+ var btnSysMenu = document.getElementById("btnSysMenu");
+ var telemetry = document.getElementById("telemetryBar");
+ var currentMod = null;
+ var entries = Object.create(null);
 
-      function updateClock() {
-        var now = new Date().toISOString().slice(11, 19);
-        telemetry.textContent = now + " GMT • [AUTO:DIRECT]";
-      }
-      updateClock();
-      setInterval(updateClock, 1000);
+ function updateClock() {
+ var now = new Date().toISOString().slice(11, 19);
+ telemetry.textContent = now + " GMT • [AUTO:DIRECT]";
+ }
+ updateClock();
+ setInterval(updateClock, 1000);
 
-      function toggleApps() {
-        var open = list.hidden;
-        list.hidden = !open;
-        btnApps.setAttribute("aria-expanded", String(open));
-        btnSysMenu.setAttribute("aria-expanded", String(open));
-      }
+ function toggleApps() {
+ var open = list.hidden;
+ list.hidden = !open;
+ btnApps.setAttribute("aria-expanded", String(open));
+ btnSysMenu.setAttribute("aria-expanded", String(open));
+ }
 
-      function invoke(key, added) {
-        if (typeof entries[key] === "function") {
-          entries[key](screen);
-          return;
-        }
-        if (typeof window.openScreen === "function") {
-          entries[key] = function () { window.openScreen(key); };
-          entries[key](screen);
-          return;
-        }
-        var fn = added.find(function (k) {
-          return typeof window[k] === "function" && /open|launch|render|init|show|start/i.test(k);
-        }) || added.find(function (k) {
-          return typeof window[k] === "function";
-        });
-        if (fn) {
-          entries[key] = window[fn];
-          entries[key](screen);
-        }
-      }
+ function invoke(key, added) {
+ if (typeof entries[key] === "function") {
+ entries[key](screen);
+ return;
+ }
+ if (typeof window.openScreen === "function") {
+ entries[key] = function () { window.openScreen(key); };
+ entries[key](screen);
+ return;
+ }
+ var fn = added.find(function (k) {
+ return typeof window[k] === "function" && /open|launch|render|init|show|start/i.test(k);
+ }) || added.find(function (k) {
+ return typeof window[k] === "function";
+ });
+ if (fn) {
+ entries[key] = window[fn];
+ entries[key](screen);
+ }
+ }
 
-      function launch(key) {
-        currentMod = key;
-        list.hidden = true;
-        btnApps.setAttribute("aria-expanded", "false");
-        btnSysMenu.setAttribute("aria-expanded", "false");
-        screen.hidden = false;
-        screen.textContent = "";
+ function launch(key) {
+ currentMod = key;
+ list.hidden = true;
+ btnApps.setAttribute("aria-expanded", "false");
+ btnSysMenu.setAttribute("aria-expanded", "false");
+ screen.hidden = false;
+ screen.textContent = "";
 
-        if (entries[key]) {
-          invoke(key, []);
-          return;
-        }
-        var before = new Set(Object.keys(window));
-        var s = document.createElement("script");
-        s.src = "./" + encodeURIComponent(key) + "_only.js";
-        s.onload = function () {
-          invoke(key, Object.keys(window).filter(function (k) { return !before.has(k); }));
-        };
-        document.body.appendChild(s);
-      }
+ if (entries[key]) {
+ invoke(key, []);
+ return;
+ }
+ var before = new Set(Object.keys(window));
+ var s = document.createElement("script");
+ s.src = "./" + encodeURIComponent(key) + "_only.js";
+ s.onload = function () {
+ invoke(key, Object.keys(window).filter(function (k) { return !before.has(k); }));
+ };
+ document.body.appendChild(s);
+ }
 
-      btnApps.addEventListener("click", toggleApps);
-      btnSysMenu.addEventListener("click", toggleApps);
-      document.getElementById("btnLaunch").addEventListener("click", toggleApps);
-      document.getElementById("btnCore7").addEventListener("click", function () {
-        screen.hidden = true;
-        list.hidden = true;
-        btnApps.setAttribute("aria-expanded", "false");
-        btnSysMenu.setAttribute("aria-expanded", "false");
-      });
-      list.addEventListener("click", function (ev) {
-        var b = ev.target.closest("button[data-mod]");
-        if (b) launch(b.getAttribute("data-mod"));
-      });
-    })();
-  </script>
+ btnApps.addEventListener("click", toggleApps);
+ btnSysMenu.addEventListener("click", toggleApps);
+ document.getElementById("btnLaunch").addEventListener("click", toggleApps);
+ document.getElementById("btnCore7").addEventListener("click", function () {
+ screen.hidden = true;
+ list.hidden = true;
+ btnApps.setAttribute("aria-expanded", "false");
+ btnSysMenu.setAttribute("aria-expanded", "false");
+ });
+ list.addEventListener("click", function (ev) {
+ var b = ev.target.closest("button[data-mod]");
+ if (b) launch(b.getAttribute("data-mod"));
+ });
+ })();
+ </script>
 <script id="c7BottomPanelsJs">
-  (function () {
-    var lastMod = null;
-    var status = document.getElementById("healthStatus");
-    var screen = document.getElementById("activeScreen");
-    var list = document.getElementById("appList");
+ (function () {
+ var lastMod = null;
+ var status = document.getElementById("healthStatus");
+ var screen = document.getElementById("activeScreen");
+ var list = document.getElementById("appList");
 
-    if (list) {
-      list.addEventListener("click", function (ev) {
-        var b = ev.target.closest("button[data-mod]");
-        if (!b) return;
-        lastMod = b.getAttribute("data-mod");
-        if (status) status.textContent = lastMod;
-      });
-    }
+ if (list) {
+ list.addEventListener("click", function (ev) {
+ var b = ev.target.closest("button[data-mod]");
+ if (!b) return;
+ lastMod = b.getAttribute("data-mod");
+ if (status) status.textContent = lastMod;
+ });
+ }
 
-    var btnReload = document.getElementById("btnReloadMod");
-    if (btnReload && list) {
-      btnReload.addEventListener("click", function () {
-        if (!lastMod) {
-          if (status) status.textContent = "No module selected";
-          return;
-        }
-        var target = list.querySelector('button[data-mod="' + lastMod + '"]');
-        if (target) target.click();
-      });
-    }
+ var btnReload = document.getElementById("btnReloadMod");
+ if (btnReload && list) {
+ btnReload.addEventListener("click", function () {
+ if (!lastMod) {
+ if (status) status.textContent = "No module selected";
+ return;
+ }
+ var target = list.querySelector('button[data-mod="' + lastMod + '"]');
+ if (target) target.click();
+ });
+ }
 
-    var btnDiag = document.getElementById("btnViewDiag");
-    if (btnDiag && screen) {
-      btnDiag.addEventListener("click", function () {
-        var scripts = Array.prototype.map.call(
-          document.querySelectorAll('script[src*="_only.js"]'),
-          function (s) { return s.getAttribute("src"); }
-        );
-        screen.hidden = false;
-        screen.textContent = scripts.length ? scripts.join(", ") : "0 modules loaded";
-      });
-    }
-  })();
+ var btnDiag = document.getElementById("btnViewDiag");
+ if (btnDiag && screen) {
+ btnDiag.addEventListener("click", function () {
+ var scripts = Array.prototype.map.call(
+ document.querySelectorAll('script[src*="_only.js"]'),
+ function (s) { return s.getAttribute("src"); }
+ );
+ screen.hidden = false;
+ screen.textContent = scripts.length ? scripts.join(", ") : "0 modules loaded";
+ });
+ }
+ })();
 </script>
 <script id="c7TopWiring">
-  (function () {
-    var screen = document.getElementById("activeScreen");
-    var status = document.getElementById("healthStatus");
-    var account = document.getElementById("accountPanel");
-    var health = document.getElementById("healthPanel");
-    var apps = document.getElementById("appList");
+ (function () {
+ var screen = document.getElementById("activeScreen");
+ var status = document.getElementById("healthStatus");
+ var account = document.getElementById("accountPanel");
+ var health = document.getElementById("healthPanel");
+ var apps = document.getElementById("appList");
 
-    function showInfo(text) {
-      if (status) status.textContent = text;
-      if (screen) {
-        screen.hidden = false;
-        screen.textContent = text;
-      }
-    }
+ function showInfo(text) {
+ if (status) status.textContent = text;
+ if (screen) {
+ screen.hidden = false;
+ screen.textContent = text;
+ }
+ }
 
-    document.getElementById("btnAdmin").addEventListener("click", function () {
-      showInfo("Admin");
-      if (health) health.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("btnBlind").addEventListener("click", function () {
-      var on = document.documentElement.getAttribute("data-blind") !== "1";
-      document.documentElement.setAttribute("data-blind", on ? "1" : "0");
-      document.body.style.fontSize = on ? "18px" : "14px";
-      showInfo(on ? "Blind: 18px" : "Blind: off");
-    });
-    document.getElementById("btnDeaf").addEventListener("click", function () {
-      var on = document.documentElement.getAttribute("data-deaf") !== "1";
-      document.documentElement.setAttribute("data-deaf", on ? "1" : "0");
-      showInfo(on ? "Deaf: visual status on" : "Deaf: off");
-    });
-    document.getElementById("btnIso").addEventListener("click", function () {
-      showInfo(new Date().toISOString());
-    });
-    document.getElementById("btnZorNew").addEventListener("click", function () {
-      if (apps) apps.hidden = false;
-    });
-    document.getElementById("btnAccount").addEventListener("click", function () {
-      if (account) account.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("btnTools").addEventListener("click", function () {
-      if (health) health.scrollIntoView({ behavior: "smooth" });
-    });
-  })();
+ document.getElementById("btnAdmin").addEventListener("click", function () {
+ showInfo("Admin");
+ if (health) health.scrollIntoView({ behavior: "smooth" });
+ });
+ document.getElementById("btnBlind").addEventListener("click", function () {
+ var on = document.documentElement.getAttribute("data-blind") !== "1";
+ document.documentElement.setAttribute("data-blind", on ? "1" : "0");
+ document.body.style.fontSize = on ? "18px" : "14px";
+ showInfo(on ? "Blind: 18px" : "Blind: off");
+ });
+ document.getElementById("btnDeaf").addEventListener("click", function () {
+ var on = document.documentElement.getAttribute("data-deaf") !== "1";
+ document.documentElement.setAttribute("data-deaf", on ? "1" : "0");
+ showInfo(on ? "Deaf: visual status on" : "Deaf: off");
+ });
+ document.getElementById("btnIso").addEventListener("click", function () {
+ showInfo(new Date().toISOString());
+ });
+ document.getElementById("btnZorNew").addEventListener("click", function () {
+ if (apps) apps.hidden = false;
+ });
+ document.getElementById("btnAccount").addEventListener("click", function () {
+ if (account) account.scrollIntoView({ behavior: "smooth" });
+ });
+ document.getElementById("btnTools").addEventListener("click", function () {
+ if (health) health.scrollIntoView({ behavior: "smooth" });
+ });
+ })();
 </script>
 <script id="c7CultureLoader">
-  (function () {
-    var list = document.getElementById("appList");
-    var screen = document.getElementById("activeScreen");
-    var status = document.getElementById("healthStatus");
-    if (!list || !screen) return;
-    list.addEventListener("click", function (ev) {
-      var b = ev.target.closest('button[data-mod="culture"]');
-      if (!b) return;
-      ev.stopImmediatePropagation();
-      list.hidden = true;
-      screen.hidden = false;
-      if (status) status.textContent = "culture";
-      fetch("./screens/culture.html")
-        .then(function (r) { return r.text(); })
-        .then(function (markup) { screen.innerHTML = markup; });
-    }, true);
-  })();
+ (function () {
+ var list = document.getElementById("appList");
+ var screen = document.getElementById("activeScreen");
+ var status = document.getElementById("healthStatus");
+ if (!list || !screen) return;
+ list.addEventListener("click", function (ev) {
+ var b = ev.target.closest('button[data-mod="culture"]');
+ if (!b) return;
+ ev.stopImmediatePropagation();
+ list.hidden = true;
+ screen.hidden = false;
+ if (status) status.textContent = "culture";
+ fetch("./screens/culture.html")
+ .then(function (r) { return r.text(); })
+ .then(function (markup) { screen.innerHTML = markup; });
+ }, true);
+ })();
 </script>
 <script id="c7TelenographerLoader">
-  (function () {
-    var list = document.getElementById("appList");
-    var screen = document.getElementById("activeScreen");
-    var status = document.getElementById("healthStatus");
-    if (!list || !screen) return;
-    list.addEventListener("click", function (ev) {
-      var b = ev.target.closest('button[data-mod="telenographer"]');
-      if (!b) return;
-      ev.stopImmediatePropagation();
-      list.hidden = true;
-      screen.hidden = false;
-      if (status) status.textContent = "telenographer";
-      fetch("./screens/telenographer.html")
-        .then(function (r) { return r.text(); })
-        .then(function (markup) { screen.innerHTML = markup; });
-    }, true);
-  })();
+ (function () {
+ var list = document.getElementById("appList");
+ var screen = document.getElementById("activeScreen");
+ var status = document.getElementById("healthStatus");
+ if (!list || !screen) return;
+ list.addEventListener("click", function (ev) {
+ var b = ev.target.closest('button[data-mod="telenographer"]');
+ if (!b) return;
+ ev.stopImmediatePropagation();
+ list.hidden = true;
+ screen.hidden = false;
+ if (status) status.textContent = "telenographer";
+ fetch("./screens/telenographer.html")
+ .then(function (r) { return r.text(); })
+ .then(function (markup) { screen.innerHTML = markup; });
+ }, true);
+ })();
 </script>
 <script id="c7ThermoJs">
-  (function () {
-    var out = document.getElementById("thermoReadout");
-    if (!out) return;
-    function num(v, fallback) {
-      return typeof v === "number" && Number.isFinite(v) ? v : fallback;
-    }
-    function render(tempC) {
-      var tC = num(tempC, 35.0);
-      var tK = tC + 273.15;
-      var qLoad = num(window.qLoad, 12.0);
-      var pLoss = num(window.pLoss, 0.35);
-      var tau = num(window.tau, 0.25);
-      var liveGamma = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
-        ? window.ZML_LIVE_FEED.gamma
-        : null;
-      var parts = [
-        tC.toFixed(1) + " °C",
-        tK.toFixed(2) + " K",
-        "qLoad " + qLoad.toFixed(1) + " (+4.2 / 49.7)",
-        "pLoss " + pLoss.toFixed(2),
-        "τ " + tau.toFixed(2)
-      ];
-      if (liveGamma !== null && Number.isFinite(liveGamma)) {
-        var beta = liveGamma >= 0.497 ? 1.0 : (liveGamma >= 0.275 ? 0.5 : 0.0);
-        parts.push("γ " + liveGamma.toFixed(3));
-        parts.push("β " + beta.toFixed(1));
-      }
-      out.textContent = parts.join(" • ");
-    }
-    render(window.tempC);
-    setInterval(function () { render(window.tempC); }, 1000);
-    document.addEventListener("input", function (ev) {
-      if (ev.target && ev.target.id === "ctlTempK") {
-        var k = parseFloat(ev.target.value);
-        if (Number.isFinite(k) && k >= 0) render(k - 273.15);
-      }
-    });
-  })();
+ (function () {
+ var out = document.getElementById("thermoReadout");
+ if (!out) return;
+ function num(v, fallback) {
+ return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+ }
+ function render(tempC) {
+ var tC = num(tempC, 35.0);
+ var tK = tC + 273.15;
+ var qLoad = num(window.qLoad, 12.0);
+ var pLoss = num(window.pLoss, 0.35);
+ var tau = num(window.tau, 0.25);
+ var liveGamma = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+ ? window.ZML_LIVE_FEED.gamma
+ : null;
+ var parts = [
+ tC.toFixed(1) + " °C",
+ tK.toFixed(2) + " K",
+ "qLoad " + qLoad.toFixed(1) + " (+4.2 / 49.7)",
+ "pLoss " + pLoss.toFixed(2),
+ "τ " + tau.toFixed(2)
+ ];
+ if (liveGamma !== null && Number.isFinite(liveGamma)) {
+ var beta = liveGamma >= 0.497 ? 1.0 : (liveGamma >= 0.275 ? 0.5 : 0.0);
+ parts.push("γ " + liveGamma.toFixed(3));
+ parts.push("β " + beta.toFixed(1));
+ }
+ out.textContent = parts.join(" • ");
+ }
+ render(window.tempC);
+ setInterval(function () { render(window.tempC); }, 1000);
+ document.addEventListener("input", function (ev) {
+ if (ev.target && ev.target.id === "ctlTempK") {
+ var k = parseFloat(ev.target.value);
+ if (Number.isFinite(k) && k >= 0) render(k - 273.15);
+ }
+ });
+ })();
 </script>
 <script id="c7OrigScreenRouter">
-  (function () {
-    var list = document.getElementById("appList");
-    if (!list) return;
-    list.addEventListener("click", function (ev) {
-      var b = ev.target.closest("button[data-mod]");
-      if (!b) return;
-      var key = b.getAttribute("data-mod");
-      ev.stopImmediatePropagation();
-      window.location.href = "./screens/" + encodeURIComponent(key) + ".html";
-    }, true);
-  })();
+ (function () {
+ var list = document.getElementById("appList");
+ if (!list) return;
+ list.addEventListener("click", function (ev) {
+ var b = ev.target.closest("button[data-mod]");
+ if (!b) return;
+ var key = b.getAttribute("data-mod");
+ ev.stopImmediatePropagation();
+ window.location.href = "./screens/" + encodeURIComponent(key) + ".html";
+ }, true);
+ })();
 </script>
 <script id="c7HomeLensJs">
-  (function () {
-    function replaceLensTile() {
-      var all = Array.prototype.slice.call(document.querySelectorAll("a, button"));
-      all.forEach(function (el) {
-        var txt = (el.textContent || "").replace(/[\s\u25ce]+/g, " ").trim().toLowerCase();
-        var href = (el.getAttribute("href") || "").toLowerCase();
-        if (el.id === "c7HomeLensTile" || txt === "zormelo lens" || txt === "lens" || href.indexOf("lens.html") !== -1) {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }
-      });
+ (function () {
+ function replaceLensTile() {
+ var all = Array.prototype.slice.call(document.querySelectorAll("a, button"));
+ all.forEach(function (el) {
+ var txt = (el.textContent || "").replace(/[\s\u25ce]+/g, " ").trim().toLowerCase();
+ var href = (el.getAttribute("href") || "").toLowerCase();
+ if (el.id === "c7HomeLensTile" || txt === "zormelo lens" || txt === "lens" || href.indexOf("lens.html") !== -1) {
+ if (el.parentNode) el.parentNode.removeChild(el);
+ }
+ });
 
-      var remaining = document.querySelectorAll("a, button");
-      var ref = null;
-      for (var i = 0; i < remaining.length; i++) {
-        var label = (remaining[i].textContent || "").trim();
-        if (label === "ZormeloWorld" || label === "Zormelo Pulse" || label === "Tube") {
-          ref = remaining[i];
-          break;
-        }
-      }
-      if (!ref || !ref.parentNode) return;
+ var remaining = document.querySelectorAll("a, button");
+ var ref = null;
+ for (var i = 0; i < remaining.length; i++) {
+ var label = (remaining[i].textContent || "").trim();
+ if (label === "ZormeloWorld" || label === "Zormelo Pulse" || label === "Tube") {
+ ref = remaining[i];
+ break;
+ }
+ }
+ if (!ref || !ref.parentNode) return;
 
-      var tile = ref.cloneNode(false);
-      tile.id = "c7HomeLensTile";
-      tile.textContent = "ZorMeLo Lens";
-      tile.setAttribute("aria-label", "Open ZorMeLo Lens");
-      if (tile.tagName === "A") {
-        tile.href = "screens/lens.html";
-      } else {
-        tile.type = "button";
-        tile.onclick = function () {
-          location.href = "screens/lens.html";
-        };
-      }
-      ref.parentNode.appendChild(tile);
-    }
+ var tile = ref.cloneNode(false);
+ tile.id = "c7HomeLensTile";
+ tile.textContent = "ZorMeLo Lens";
+ tile.setAttribute("aria-label", "Open ZorMeLo Lens");
+ if (tile.tagName === "A") {
+ tile.href = "screens/lens.html";
+ } else {
+ tile.type = "button";
+ tile.onclick = function () {
+ location.href = "screens/lens.html";
+ };
+ }
+ ref.parentNode.appendChild(tile);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(replaceLensTile, 150); });
-    } else {
-      setTimeout(replaceLensTile, 150);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(replaceLensTile, 150); });
+ } else {
+ setTimeout(replaceLensTile, 150);
+ }
+ })();
 </script>
 </body>
 </html>

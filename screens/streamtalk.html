@@ -1,1562 +1,1563 @@
 <!doctype html>
 <html dir="ltr" lang="en">
 <head>
-  <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StreamTalk</title>
-  <link rel="icon" type="image/svg+xml" href="../icon.svg">
-  <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
-  <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
-  <script src="../streamtalk_only.js" defer></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-      font-variant-numeric: tabular-nums lining-nums;
-      overflow-x: clip;
-    }
-    .shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 10px;
-      display: grid;
-      gap: 10px;
-    }
-    header, .card {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-    .top-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .tabs {
-      display: flex;
-      gap: 6px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .meta {
-      margin: 0;
-      font-size: 12px;
-      color: #cbd5e1;
-      overflow-wrap: anywhere;
-    }
-    .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 70vh;
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      overflow: hidden;
-      touch-action: pan-x;
-    }
-    .stage video,
-    .stage img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #020617;
-    }
-    .stage [hidden] {
-      display: none;
-    }
-    .rail {
-      position: absolute;
-      right: 8px;
-      bottom: 64px;
-      display: grid;
-      gap: 6px;
-      z-index: 4;
-    }
-    .rail button {
-      min-width: 58px;
-      min-height: 44px;
-      padding: 6px 8px;
-      font-size: 12px;
-      text-align: center;
-      background: rgba(15, 23, 42, 0.9);
-      color: #f8fafc;
-      border: 1px solid #64748b;
-    }
-    .overlay {
-      position: absolute;
-      left: 10px;
-      right: 76px;
-      bottom: 10px;
-      z-index: 4;
-      background: rgba(2, 6, 23, 0.82);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: grid;
-      gap: 3px;
-    }
-    .overlay strong {
-      font-size: 13px;
-      color: #f8fafc;
-    }
-    .overlay span {
-      font-size: 12px;
-      color: #e2e8f0;
-      overflow-wrap: anywhere;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    button, select, input, textarea {
-      font: inherit;
-      font-size: 13px;
-      min-height: 44px;
-      border-radius: 10px;
-      padding: 8px 10px;
-      border: 1px solid #64748b;
-    }
-    button {
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.light {
-      background: #f8fafc;
-      color: #0f172a;
-      border-color: #0f172a;
-    }
-    button[aria-pressed="true"] {
-      border: 2px solid #38bdf8;
-    }
-    select, input, textarea {
-      width: 100%;
-      background: #020617;
-      color: #f8fafc;
-    }
-    textarea {
-      min-height: 68px;
-      resize: vertical;
-    }
-    :is(a, button, input, select, textarea):focus-visible {
-      outline: 2px solid #38bdf8;
-      outline-offset: 2px;
-    }
-    #output {
-      margin: 0;
-      font-size: 12px;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-  </style>
+ <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>StreamTalk</title>
+ <link rel="icon" type="image/svg+xml" href="../icon.svg">
+ <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
+ <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
+ <script src="../streamtalk_only.js" defer></script>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; }
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100%;
+ background: #f1f5f9;
+ color: #0f172a;
+ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+ font-size: 14px;
+ line-height: 1.4;
+ font-variant-numeric: tabular-nums lining-nums;
+ overflow-x: clip;
+ }
+ .shell {
+ max-width: 480px;
+ margin: 0 auto;
+ padding: 10px;
+ display: grid;
+ gap: 10px;
+ }
+ header, .card {
+ background: #0f172a;
+ color: #f8fafc;
+ border: 1px solid #334155;
+ border-radius: 12px;
+ padding: 12px;
+ display: grid;
+ gap: 8px;
+ }
+ .top-row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ }
+ .tabs {
+ display: flex;
+ gap: 6px;
+ }
+ h1 {
+ margin: 0;
+ font-size: 16px;
+ font-weight: 800;
+ color: #f8fafc;
+ }
+ .meta {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ overflow-wrap: anywhere;
+ }
+ .stage {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 9 / 16;
+ max-height: 70vh;
+ background: #020617;
+ border: 1px solid #334155;
+ border-radius: 14px;
+ overflow: hidden;
+ touch-action: pan-x;
+ }
+ .stage video,
+ .stage img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ background: #020617;
+ }
+ .stage [hidden] {
+ display: none;
+ }
+ .rail {
+ position: absolute;
+ right: 8px;
+ bottom: 64px;
+ display: grid;
+ gap: 6px;
+ z-index: 4;
+ }
+ .rail button {
+ min-width: 58px;
+ min-height: 44px;
+ padding: 6px 8px;
+ font-size: 12px;
+ text-align: center;
+ background: rgba(15, 23, 42, 0.9);
+ color: #f8fafc;
+ border: 1px solid #64748b;
+ }
+ .overlay {
+ position: absolute;
+ left: 10px;
+ right: 76px;
+ bottom: 10px;
+ z-index: 4;
+ background: rgba(2, 6, 23, 0.82);
+ border: 1px solid #334155;
+ border-radius: 10px;
+ padding: 8px 10px;
+ display: grid;
+ gap: 3px;
+ }
+ .overlay strong {
+ font-size: 13px;
+ color: #f8fafc;
+ }
+ .overlay span {
+ font-size: 12px;
+ color: #e2e8f0;
+ overflow-wrap: anywhere;
+ }
+ .grid-2 {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
+ button, select, input, textarea {
+ font: inherit;
+ font-size: 13px;
+ min-height: 44px;
+ border-radius: 10px;
+ padding: 8px 10px;
+ border: 1px solid #64748b;
+ }
+ button {
+ background: #1e293b;
+ color: #f8fafc;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ button.light {
+ background: #f8fafc;
+ color: #0f172a;
+ border-color: #0f172a;
+ }
+ button[aria-pressed="true"] {
+ border: 2px solid #38bdf8;
+ }
+ select, input, textarea {
+ width: 100%;
+ background: #020617;
+ color: #f8fafc;
+ }
+ textarea {
+ min-height: 68px;
+ resize: vertical;
+ }
+ :is(a, button, input, select, textarea):focus-visible {
+ outline: 2px solid #38bdf8;
+ outline-offset: 2px;
+ }
+ #output {
+ margin: 0;
+ font-size: 12px;
+ color: #e2e8f0;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ }
+ </style>
 <script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
 <style id="c7StreamTalkLayoutCss">
-  .stage {
-    max-height: 52vh !important;
-  }
-  .c7-st-action-strip {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 4px 0;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-  }
-  .c7-st-action-strip > button {
-    flex: 0 0 48px;
-    width: 48px;
-    min-width: 48px;
-    height: 48px;
-    min-height: 48px;
-    padding: 0;
-    font-size: 24px !important;
-    line-height: 1;
-    scroll-snap-align: start;
-  }
-  .c7-st-select-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
+ .stage {
+ max-height: 52vh !important;
+ }
+ .c7-st-action-strip {
+ display: flex;
+ gap: 8px;
+ overflow-x: auto;
+ padding: 4px 0;
+ scroll-snap-type: x proximity;
+ -webkit-overflow-scrolling: touch;
+ }
+ .c7-st-action-strip > button {
+ flex: 0 0 48px;
+ width: 48px;
+ min-width: 48px;
+ height: 48px;
+ min-height: 48px;
+ padding: 0;
+ font-size: 24px !important;
+ line-height: 1;
+ scroll-snap-align: start;
+ }
+ .c7-st-select-row {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ }
 </style>
 <style id="c7StStageDeckCss">
-  #c7StStageDeck {
-    background: #0f172a;
-    color: #f8fafc;
-    border-radius: 14px;
-    padding: 12px;
-    display: grid;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .c7-arena-strip {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-  .c7-arena-strip button {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 999px;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .c7-stage-actions {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-  }
-  .c7-stage-actions button {
-    flex: 0 0 48px;
-    width: 48px;
-    height: 48px;
-    font-size: 24px;
-    padding: 0;
-  }
-  .c7-stage-chat {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px;
-    gap: 8px;
-    align-items: center;
-  }
-  .c7-stage-chat input {
-    min-height: 48px;
-    font-size: 15px;
-    padding: 8px 12px;
-  }
-  #c7StageOut {
-    margin: 0;
-    font-size: 12px;
-    color: #cbd5e1;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+ #c7StStageDeck {
+ background: #0f172a;
+ color: #f8fafc;
+ border-radius: 14px;
+ padding: 12px;
+ display: grid;
+ gap: 8px;
+ margin-top: 8px;
+ }
+ .c7-arena-strip {
+ display: flex;
+ gap: 8px;
+ overflow-x: auto;
+ padding-bottom: 2px;
+ }
+ .c7-arena-strip button {
+ flex: 0 0 auto;
+ min-height: 44px;
+ padding: 8px 12px;
+ border-radius: 999px;
+ white-space: nowrap;
+ font-size: 12px;
+ font-weight: 700;
+ }
+ .c7-stage-actions {
+ display: flex;
+ gap: 8px;
+ overflow-x: auto;
+ }
+ .c7-stage-actions button {
+ flex: 0 0 48px;
+ width: 48px;
+ height: 48px;
+ font-size: 24px;
+ padding: 0;
+ }
+ .c7-stage-chat {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 48px;
+ gap: 8px;
+ align-items: center;
+ }
+ .c7-stage-chat input {
+ min-height: 48px;
+ font-size: 15px;
+ padding: 8px 12px;
+ }
+ #c7StageOut {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ }
 </style>
 <style id="c7StHideNativeFile">#fileInput{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}</style>
 <style id="c7StStageFitCss">
-  #c7StTopTitle {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    color: #f8fafc;
-    line-height: 1.2;
-    margin: 0 0 6px;
-  }
-  .stage video,
-  .stage img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: contain !important;
-    background: #020617 !important;
-  }
+ #c7StTopTitle {
+ font-size: 16px;
+ font-weight: 800;
+ letter-spacing: 0.04em;
+ color: #f8fafc;
+ line-height: 1.2;
+ margin: 0 0 6px;
+ }
+ .stage video,
+ .stage img {
+ width: 100% !important;
+ height: 100% !important;
+ object-fit: contain !important;
+ background: #020617 !important;
+ }
 </style>
 <script id="c7StSceneryLib" src="../streamtalk_scenery_1000.js" defer></script>
 <style id="c7StSceneryUiCss">
-  #c7StSceneryPanel {
-    background: #0f172a;
-    color: #f8fafc;
-    border-radius: 14px;
-    padding: 12px;
-    display: grid;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .c7-scn-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px;
-    gap: 8px;
-    align-items: center;
-  }
-  #c7ScnSearch,
-  #c7ScnSelect {
-    width: 100%;
-    min-height: 48px;
-    font-size: 15px;
-    padding: 8px 12px;
-    border-radius: 10px;
-  }
-  #c7ScnMeta {
-    font-size: 12px;
-    color: #cbd5e1;
-    overflow-wrap: anywhere;
-  }
+ #c7StSceneryPanel {
+ background: #0f172a;
+ color: #f8fafc;
+ border-radius: 14px;
+ padding: 12px;
+ display: grid;
+ gap: 8px;
+ margin-top: 8px;
+ }
+ .c7-scn-row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 48px;
+ gap: 8px;
+ align-items: center;
+ }
+ #c7ScnSearch,
+ #c7ScnSelect {
+ width: 100%;
+ min-height: 48px;
+ font-size: 15px;
+ padding: 8px 12px;
+ border-radius: 10px;
+ }
+ #c7ScnMeta {
+ font-size: 12px;
+ color: #cbd5e1;
+ overflow-wrap: anywhere;
+ }
 </style>
 <style id="c7StSceneryFxCss">
-  #c7ScnFxCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .c7-scn-chips {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-  .c7-scn-chips button {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+ #c7ScnFxCanvas {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ z-index: 2;
+ }
+ .c7-scn-chips {
+ display: flex;
+ gap: 6px;
+ overflow-x: auto;
+ padding-bottom: 2px;
+ }
+ .c7-scn-chips button {
+ flex: 0 0 auto;
+ min-height: 44px;
+ padding: 6px 12px;
+ border-radius: 999px;
+ font-size: 12px;
+ font-weight: 700;
+ white-space: nowrap;
+ }
 </style>
 <style id="c7StIsoLayoutCss">
-  html, body {
-    overflow-x: clip;
-  }
-  header {
-    display: grid;
-    gap: 8px;
-    padding-block: 10px;
-    padding-inline: 12px;
-  }
-  #c7StTopTitle {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    color: #f8fafc;
-    margin: 0;
-  }
-  .stage {
-    position: relative;
-    max-height: 52vh !important;
-    overflow: hidden;
-    border-radius: 14px;
-    background: #020617;
-  }
-  .stage img,
-  .stage video {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: contain !important;
-    background: #020617 !important;
-  }
-  .c7-st-action-strip,
-  .c7-arena-strip,
-  .c7-stage-actions,
-  .c7-scn-chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-block: 4px;
-    scroll-snap-type: x proximity;
-  }
-  .c7-st-action-strip > button,
-  .c7-stage-actions > button {
-    flex: 0 0 48px;
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0;
-    font-size: 20px !important;
-    line-height: 1;
-    scroll-snap-align: start;
-  }
-  .c7-st-select-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-block: 6px;
-  }
-  #captionBox {
-    display: block;
-    width: 100%;
-    min-height: 96px;
-    max-height: 240px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    font-size: 15px;
-    line-height: 1.45;
-    box-sizing: border-box;
-  }
+ html, body {
+ overflow-x: clip;
+ }
+ header {
+ display: grid;
+ gap: 8px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ }
+ #c7StTopTitle {
+ font-size: 16px;
+ font-weight: 800;
+ letter-spacing: 0.04em;
+ color: #f8fafc;
+ margin: 0;
+ }
+ .stage {
+ position: relative;
+ max-height: 52vh !important;
+ overflow: hidden;
+ border-radius: 14px;
+ background: #020617;
+ }
+ .stage img,
+ .stage video {
+ width: 100% !important;
+ height: 100% !important;
+ object-fit: contain !important;
+ background: #020617 !important;
+ }
+ .c7-st-action-strip,
+ .c7-arena-strip,
+ .c7-stage-actions,
+ .c7-scn-chips {
+ display: flex;
+ gap: 8px;
+ overflow-x: auto;
+ padding-block: 4px;
+ scroll-snap-type: x proximity;
+ }
+ .c7-st-action-strip > button,
+ .c7-stage-actions > button {
+ flex: 0 0 48px;
+ min-width: 48px;
+ min-height: 48px;
+ padding: 0;
+ font-size: 20px !important;
+ line-height: 1;
+ scroll-snap-align: start;
+ }
+ .c7-st-select-row {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+ margin-block: 6px;
+ }
+ #captionBox {
+ display: block;
+ width: 100%;
+ min-height: 96px;
+ max-height: 240px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ font-size: 15px;
+ line-height: 1.45;
+ box-sizing: border-box;
+ }
 </style>
 <style id="c7StGlobalProCss">
-  #c7StGlobalBar {
-    background: #0f172a;
-    color: #f8fafc;
-    border-radius: 14px;
-    padding-block: 10px;
-    padding-inline: 12px;
-    display: grid;
-    gap: 8px;
-    margin-block-start: 8px;
-  }
-  .c7-st-pro-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 92px 48px;
-    gap: 8px;
-    align-items: center;
-  }
-  #c7StBidAmount,
-  #c7StCurrency {
-    min-height: 48px;
-    padding-block: 8px;
-    padding-inline: 10px;
-    font-size: 15px;
-    border-radius: 10px;
-  }
-  #c7StVttBtn {
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    font-size: 13px;
-    font-weight: 800;
-  }
-  #c7StNetReadout {
-    margin: 0;
-    font-size: 12px;
-    color: #cbd5e1;
-    overflow-wrap: anywhere;
-  }
+ #c7StGlobalBar {
+ background: #0f172a;
+ color: #f8fafc;
+ border-radius: 14px;
+ padding-block: 10px;
+ padding-inline: 12px;
+ display: grid;
+ gap: 8px;
+ margin-block-start: 8px;
+ }
+ .c7-st-pro-row {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) 92px 48px;
+ gap: 8px;
+ align-items: center;
+ }
+ #c7StBidAmount,
+ #c7StCurrency {
+ min-height: 48px;
+ padding-block: 8px;
+ padding-inline: 10px;
+ font-size: 15px;
+ border-radius: 10px;
+ }
+ #c7StVttBtn {
+ width: 48px;
+ height: 48px;
+ padding: 0;
+ font-size: 13px;
+ font-weight: 800;
+ }
+ #c7StNetReadout {
+ margin: 0;
+ font-size: 12px;
+ color: #cbd5e1;
+ overflow-wrap: anywhere;
+ }
 </style>
 <style id="c7ScnClusterFixCss">
-  #c7ScnSelect {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    overflow: hidden !important;
-    clip-path: inset(50%) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  #c7ScnThumbGrid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .c7-scn-thumb {
-    position: relative;
-    min-width: 0;
-    min-height: 56px;
-    height: 56px;
-    padding: 0;
-    border-radius: 8px;
-    border: 1px solid #334155;
-    overflow: hidden;
-    background: #020617;
-  }
-  .c7-scn-thumb[aria-pressed="true"] {
-    border: 2px solid #38bdf8;
-  }
-  .c7-scn-thumb img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-  }
-  .c7-scn-pager {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-    color: #cbd5e1;
-  }
-  .c7-scn-pager button {
-    min-width: 48px;
-    min-height: 44px;
-    font-size: 18px;
-    padding: 0;
-  }
+ #c7ScnSelect {
+ position: absolute !important;
+ width: 1px !important;
+ height: 1px !important;
+ overflow: hidden !important;
+ clip-path: inset(50%) !important;
+ opacity: 0 !important;
+ pointer-events: none !important;
+ }
+ #c7ScnThumbGrid {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: 6px;
+ }
+ .c7-scn-thumb {
+ position: relative;
+ min-width: 0;
+ min-height: 56px;
+ height: 56px;
+ padding: 0;
+ border-radius: 8px;
+ border: 1px solid #334155;
+ overflow: hidden;
+ background: #020617;
+ }
+ .c7-scn-thumb[aria-pressed="true"] {
+ border: 2px solid #38bdf8;
+ }
+ .c7-scn-thumb img {
+ display: block;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ pointer-events: none;
+ }
+ .c7-scn-pager {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ font-size: 12px;
+ color: #cbd5e1;
+ }
+ .c7-scn-pager button {
+ min-width: 48px;
+ min-height: 44px;
+ font-size: 18px;
+ padding: 0;
+ }
 </style>
 <style id="c7StEmptyStagePolish">
-  .stage img:not([src]),
-  .stage img[src=""] {
-    opacity: 0 !important;
-  }
-  #clipCaption {
-    bottom: 44px !important;
-  }
+ .stage img:not([src]),
+ .stage img[src=""] {
+ opacity: 0 !important;
+ }
+ #clipCaption {
+ bottom: 44px !important;
+ }
 </style>
 <style id="c7StTimesSmoothCss">
-  html,body,button,input,select,textarea,pre{font-family:"Times New Roman",Times,Georgia,serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
-  .stage video:not([src]), .stage video[src=""] { opacity: 0 !important; }
+ html,body,button,input,select,textarea,pre{font-family:"Times New Roman",Times,Georgia,serif!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
+ .stage video:not([src]), .stage video[src=""] { opacity: 0 !important; }
 </style>
 <style id="c7StreamTalkFitCss">
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    box-sizing: border-box;
-  }
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-  img, video, canvas {
-    max-width: 100%;
-    height: auto;
-    object-fit: contain !important;
-  }
-  [class*="caption" i],
-  [id*="caption" i],
-  [class*="overlay" i],
-  [id*="overlay" i] {
-    position: static !important;
-    inset: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    background: transparent !important;
-    color: inherit !important;
-    overflow-wrap: anywhere;
-  }
-  [class*="rail" i],
-  [id*="rail" i],
-  .c7-st-action-strip {
-    position: static !important;
-    inset: auto !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    justify-content: space-between;
-    gap: 6px;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-block: 6px;
-  }
+ html, body {
+ max-width: 100%;
+ overflow-x: clip;
+ box-sizing: border-box;
+ }
+ *, *::before, *::after {
+ box-sizing: border-box;
+ }
+ img, video, canvas {
+ max-width: 100%;
+ height: auto;
+ object-fit: contain !important;
+ }
+ [class*="caption" i],
+ [id*="caption" i],
+ [class*="overlay" i],
+ [id*="overlay" i] {
+ position: static !important;
+ inset: auto !important;
+ width: 100% !important;
+ max-width: 100% !important;
+ background: transparent !important;
+ color: inherit !important;
+ overflow-wrap: anywhere;
+ }
+ [class*="rail" i],
+ [id*="rail" i],
+ .c7-st-action-strip {
+ position: static !important;
+ inset: auto !important;
+ display: flex !important;
+ flex-direction: row !important;
+ flex-wrap: wrap !important;
+ justify-content: space-between;
+ gap: 6px;
+ width: 100% !important;
+ max-width: 100% !important;
+ margin-block: 6px;
+ }
 </style>
+<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 </head>
 <body>
-  <main class="shell">
-    <header>
-      <div class="top-row">
-        <h1>StreamTalk</h1>
-        <div class="tabs">
-          <button type="button" id="tabFollowing" aria-pressed="false">Following</button>
-          <button type="button" id="tabForYou" aria-pressed="true">Feed</button>
-          <button type="button" id="btnBack" class="light">Home</button>
-        </div>
-      </div>
-      <p class="meta" id="streamMeta">Clip #1 &#x2022; 1.2 Mbit/s</p>
-    </header>
+ <main class="shell">
+ <header>
+ <div class="top-row">
+ <h1>StreamTalk</h1>
+ <div class="tabs">
+ <button type="button" id="tabFollowing" aria-pressed="false">Following</button>
+ <button type="button" id="tabForYou" aria-pressed="true">Feed</button>
+ <button type="button" id="btnBack" class="light">Home</button>
+ </div>
+ </div>
+ <p class="meta" id="streamMeta">Clip #1 &#x2022; 1.2 Mbit/s</p>
+ </header>
 
-    <section class="stage" id="stage" aria-label="Vertical video feed">
-      <video id="player" controls loop playsinline></video>
-      <img id="still" alt="Selected media preview" hidden>
-      <div class="rail" aria-label="Clip actions">
-        <button type="button" id="btnPrev">Prev</button>
-        <button type="button" id="btnNext">Next</button>
-        <button type="button" id="btnVote">128</button>
-        <button type="button" id="btnSave">Save</button>
-        <button type="button" id="btnRate">1.2</button>
-      </div>
-      <div class="overlay">
-        <strong id="clipTitle">Clip #1</strong>
-        <span id="clipCaption">Load a local video, audio, or image file below.</span>
-      </div>
-    </section>
+ <section class="stage" id="stage" aria-label="Vertical video feed">
+ <video id="player" controls loop playsinline></video>
+ <img id="still" alt="Selected media preview" hidden>
+ <div class="rail" aria-label="Clip actions">
+ <button type="button" id="btnPrev">Prev</button>
+ <button type="button" id="btnNext">Next</button>
+ <button type="button" id="btnVote">128</button>
+ <button type="button" id="btnSave">Save</button>
+ <button type="button" id="btnRate">1.2</button>
+ </div>
+ <div class="overlay">
+ <strong id="clipTitle">Clip #1</strong>
+ <span id="clipCaption">Load a local video, audio, or image file below.</span>
+ </div>
+ </section>
 
-    <section class="card" aria-label="Library file and studio controls">
-      <input type="file" id="fileInput" accept="*/*" multiple>
-      <div class="grid-2">
-        <button type="button" id="btnLoad" class="light">Choose File</button>
-        <button type="button" id="btnPlaylist">Add to Playlist</button>
-        <select id="remixKind" aria-label="Remix type">
-          <option value="duet">Duet</option>
-          <option value="stitch">Stitch</option>
-          <option value="remix">Remix</option>
-        </select>
-        <button type="button" id="btnRemix">Create Remix</button>
-        <button type="button" id="btnPin">Pin Card (15 s)</button>
-        <button type="button" id="btnLive">Live Event</button>
-        <button type="button" id="btnAuction">Auction</button>
-        <button type="button" id="btnDraft">Save Draft</button>
-      </div>
-      <div class="grid-2">
-        <select id="langTarget" aria-label="Target language"></select>
-        <button type="button" id="btnTranslate">Translate Caption</button>
-      </div>
-      <textarea id="captionBox" placeholder="Caption or voice-comment text"></textarea>
-      <pre id="output"></pre>
-    </section>
-  </main>
+ <section class="card" aria-label="Library file and studio controls">
+ <input type="file" id="fileInput" accept="*/*" multiple>
+ <div class="grid-2">
+ <button type="button" id="btnLoad" class="light">Choose File</button>
+ <button type="button" id="btnPlaylist">Add to Playlist</button>
+ <select id="remixKind" aria-label="Remix type">
+ <option value="duet">Duet</option>
+ <option value="stitch">Stitch</option>
+ <option value="remix">Remix</option>
+ </select>
+ <button type="button" id="btnRemix">Create Remix</button>
+ <button type="button" id="btnPin">Pin Card (15 s)</button>
+ <button type="button" id="btnLive">Live Event</button>
+ <button type="button" id="btnAuction">Auction</button>
+ <button type="button" id="btnDraft">Save Draft</button>
+ </div>
+ <div class="grid-2">
+ <select id="langTarget" aria-label="Target language"></select>
+ <button type="button" id="btnTranslate">Translate Caption</button>
+ </div>
+ <textarea id="captionBox" placeholder="Caption or voice-comment text"></textarea>
+ <pre id="output"></pre>
+ </section>
+ </main>
 
-  <script>
-    (function () {
-      var votes = 128;
-      var savedCount = 0;
-      var rates = [0.4, 1.2, 2.5];
-      var rateIdx = 1;
-      var clipNum = 1;
-      var feedMode = "feed";
-      var playlistIds = [];
-      var touchStartY = null;
-      var activeBlob = null;
+ <script>
+ (function () {
+ var votes = 128;
+ var savedCount = 0;
+ var rates = [0.4, 1.2, 2.5];
+ var rateIdx = 1;
+ var clipNum = 1;
+ var feedMode = "feed";
+ var playlistIds = [];
+ var touchStartY = null;
+ var activeBlob = null;
 
-      var stage = document.getElementById("stage");
-      var player = document.getElementById("player");
-      var still = document.getElementById("still");
-      var fileInput = document.getElementById("fileInput");
-      var meta = document.getElementById("streamMeta");
-      var clipTitle = document.getElementById("clipTitle");
-      var clipCaption = document.getElementById("clipCaption");
-      var captionBox = document.getElementById("captionBox");
-      var langTarget = document.getElementById("langTarget");
-      var out = document.getElementById("output");
+ var stage = document.getElementById("stage");
+ var player = document.getElementById("player");
+ var still = document.getElementById("still");
+ var fileInput = document.getElementById("fileInput");
+ var meta = document.getElementById("streamMeta");
+ var clipTitle = document.getElementById("clipTitle");
+ var clipCaption = document.getElementById("clipCaption");
+ var captionBox = document.getElementById("captionBox");
+ var langTarget = document.getElementById("langTarget");
+ var out = document.getElementById("output");
 
-      fileInput.removeAttribute("capture");
+ fileInput.removeAttribute("capture");
 
-      function updateMeta() {
-        var now = new Date().toISOString().slice(11, 19);
-        var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
-          ? " \u2022 \u03b3 " + window.ZML_LIVE_FEED.gamma.toFixed(3)
-          : "";
-        meta.textContent = feedMode + " \u2022 Clip #" + clipNum + " \u2022 " + now + " GMT \u2022 " + rates[rateIdx].toFixed(1) + " Mbit/s" + g;
-        clipTitle.textContent = "Clip #" + clipNum;
-      }
-      updateMeta();
-      setInterval(updateMeta, 1000);
+ function updateMeta() {
+ var now = new Date().toISOString().slice(11, 19);
+ var g = window.ZML_LIVE_FEED && typeof window.ZML_LIVE_FEED.gamma === "number"
+ ? " \u2022 \u03b3 " + window.ZML_LIVE_FEED.gamma.toFixed(3)
+ : "";
+ meta.textContent = feedMode + " \u2022 Clip #" + clipNum + " \u2022 " + now + " GMT \u2022 " + rates[rateIdx].toFixed(1) + " Mbit/s" + g;
+ clipTitle.textContent = "Clip #" + clipNum;
+ }
+ updateMeta();
+ setInterval(updateMeta, 1000);
 
-      function populateLangs() {
-        var fallback = [
-          ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
-          ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
-          ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
-        ];
-        var items = window.CORE7_I18N
-          ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
-          : fallback;
-        langTarget.textContent = "";
-        items.forEach(function (pair) {
-          var opt = document.createElement("option");
-          opt.value = pair[0];
-          opt.textContent = pair[1];
-          langTarget.appendChild(opt);
-        });
-      }
-      populateLangs();
-      document.addEventListener("DOMContentLoaded", populateLangs);
-      window.addEventListener("load", populateLangs);
+ function populateLangs() {
+ var fallback = [
+ ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
+ ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
+ ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
+ ];
+ var items = window.CORE7_I18N
+ ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
+ : fallback;
+ langTarget.textContent = "";
+ items.forEach(function (pair) {
+ var opt = document.createElement("option");
+ opt.value = pair[0];
+ opt.textContent = pair[1];
+ langTarget.appendChild(opt);
+ });
+ }
+ populateLangs();
+ document.addEventListener("DOMContentLoaded", populateLangs);
+ window.addEventListener("load", populateLangs);
 
-      function stepClip(delta) {
-        clipNum = Math.max(1, clipNum + delta);
-        updateMeta();
-      }
+ function stepClip(delta) {
+ clipNum = Math.max(1, clipNum + delta);
+ updateMeta();
+ }
 
-      stage.addEventListener("touchstart", function (ev) {
-        if (ev.touches && ev.touches[0]) touchStartY = ev.touches[0].clientY;
-      }, { passive: true });
-      stage.addEventListener("touchend", function (ev) {
-        if (touchStartY === null || !ev.changedTouches || !ev.changedTouches[0]) return;
-        var dy = touchStartY - ev.changedTouches[0].clientY;
-        touchStartY = null;
-        if (Math.abs(dy) >= 48) stepClip(dy > 0 ? 1 : -1);
-      }, { passive: true });
+ stage.addEventListener("touchstart", function (ev) {
+ if (ev.touches && ev.touches[0]) touchStartY = ev.touches[0].clientY;
+ }, { passive: true });
+ stage.addEventListener("touchend", function (ev) {
+ if (touchStartY === null || !ev.changedTouches || !ev.changedTouches[0]) return;
+ var dy = touchStartY - ev.changedTouches[0].clientY;
+ touchStartY = null;
+ if (Math.abs(dy) >= 48) stepClip(dy > 0 ? 1 : -1);
+ }, { passive: true });
 
-      document.getElementById("tabFollowing").addEventListener("click", function (ev) {
-        feedMode = "following";
-        ev.currentTarget.setAttribute("aria-pressed", "true");
-        document.getElementById("tabForYou").setAttribute("aria-pressed", "false");
-        updateMeta();
-      });
-      document.getElementById("tabForYou").addEventListener("click", function (ev) {
-        feedMode = "feed";
-        ev.currentTarget.setAttribute("aria-pressed", "true");
-        document.getElementById("tabFollowing").setAttribute("aria-pressed", "false");
-        updateMeta();
-      });
-      document.getElementById("btnBack").addEventListener("click", function () {
-        window.location.href = "../index.html";
-      });
-      document.getElementById("btnPrev").addEventListener("click", function () { stepClip(-1); });
-      document.getElementById("btnNext").addEventListener("click", function () { stepClip(1); });
-      document.getElementById("btnVote").addEventListener("click", function (ev) {
-        votes += 1;
-        ev.currentTarget.textContent = String(votes);
-      });
-      document.getElementById("btnSave").addEventListener("click", function (ev) {
-        savedCount += 1;
-        ev.currentTarget.textContent = "Saved " + savedCount;
-      });
-      document.getElementById("btnRate").addEventListener("click", function (ev) {
-        rateIdx = (rateIdx + 1) % rates.length;
-        ev.currentTarget.textContent = rates[rateIdx].toFixed(1);
-        updateMeta();
-      });
-      document.getElementById("btnLoad").addEventListener("click", function () {
-        fileInput.removeAttribute("capture");
-        fileInput.click();
-      });
-      fileInput.addEventListener("change", function () {
-        var f = fileInput.files && fileInput.files[0];
-        if (!f) return;
-        if (activeBlob) URL.revokeObjectURL(activeBlob);
-        activeBlob = URL.createObjectURL(f);
-        if (f.type.indexOf("image/") === 0) {
-          player.pause();
-          player.hidden = true;
-          still.src = activeBlob;
-          still.hidden = false;
-        } else {
-          still.hidden = true;
-          player.hidden = false;
-          player.src = activeBlob;
-        }
-        clipCaption.textContent = f.name + " (" + f.size + " B)";
-        out.textContent = f.name + " (" + f.size + " B)";
-      });
-      captionBox.addEventListener("input", function () {
-        clipCaption.textContent = captionBox.value || "Load a local video, audio, or image file below.";
-      });
-      document.getElementById("btnPlaylist").addEventListener("click", function () {
-        playlistIds.push("clip-" + clipNum);
-        var pl = window.STREAMTALK_PRO
-          ? window.STREAMTALK_PRO.createPlaylist("Queue", playlistIds)
-          : { title: "Queue", clipIds: playlistIds };
-        out.textContent = JSON.stringify(pl, null, 2);
-      });
-      document.getElementById("btnRemix").addEventListener("click", function () {
-        if (!window.STREAMTALK_PRO) return;
-        var kind = document.getElementById("remixKind").value;
-        out.textContent = JSON.stringify(window.STREAMTALK_PRO.createRemix(kind, "", "clip-" + clipNum, 0, 15), null, 2);
-      });
-      document.getElementById("btnPin").addEventListener("click", function () {
-        if (!window.STREAMTALK_PRO) return;
-        out.textContent = JSON.stringify(window.STREAMTALK_PRO.createPinBillboard("item-" + clipNum, 15, captionBox.value), null, 2);
-      });
-      document.getElementById("btnLive").addEventListener("click", function () {
-        if (!window.STREAMTALK_PRO) return;
-        var ev = window.STREAMTALK_PRO.createLiveEvent("Clip #" + clipNum);
-        out.textContent = JSON.stringify({ title: ev.title, startsAt: ev.startsAt }, null, 2);
-      });
-      document.getElementById("btnAuction").addEventListener("click", function () {
-        if (!window.STREAMTALK_PRO) return;
-        out.textContent = JSON.stringify(window.STREAMTALK_PRO.createAuctionGroupDeal("auction", 0, "GHS", Date.now() + 600000), null, 2);
-      });
-      document.getElementById("btnDraft").addEventListener("click", function () {
-        if (!window.STREAMTALK_PRO) return;
-        window.STREAMTALK_PRO.saveOfflineDraft({ clip: clipNum, caption: captionBox.value })
-          .then(function (res) { out.textContent = JSON.stringify(res, null, 2); });
-      });
-      document.getElementById("btnTranslate").addEventListener("click", function () {
-        if (!window.CORE7_I18N) return;
-        window.CORE7_I18N.translateText(captionBox.value, "en", langTarget.value)
-          .then(function (res) {
-            captionBox.dir = res.dir;
-            clipCaption.dir = res.dir;
-            clipCaption.textContent = res.text;
-            out.textContent = JSON.stringify(res, null, 2);
-          });
-      });
-    })();
-  </script>
+ document.getElementById("tabFollowing").addEventListener("click", function (ev) {
+ feedMode = "following";
+ ev.currentTarget.setAttribute("aria-pressed", "true");
+ document.getElementById("tabForYou").setAttribute("aria-pressed", "false");
+ updateMeta();
+ });
+ document.getElementById("tabForYou").addEventListener("click", function (ev) {
+ feedMode = "feed";
+ ev.currentTarget.setAttribute("aria-pressed", "true");
+ document.getElementById("tabFollowing").setAttribute("aria-pressed", "false");
+ updateMeta();
+ });
+ document.getElementById("btnBack").addEventListener("click", function () {
+ window.location.href = "../index.html";
+ });
+ document.getElementById("btnPrev").addEventListener("click", function () { stepClip(-1); });
+ document.getElementById("btnNext").addEventListener("click", function () { stepClip(1); });
+ document.getElementById("btnVote").addEventListener("click", function (ev) {
+ votes += 1;
+ ev.currentTarget.textContent = String(votes);
+ });
+ document.getElementById("btnSave").addEventListener("click", function (ev) {
+ savedCount += 1;
+ ev.currentTarget.textContent = "Saved " + savedCount;
+ });
+ document.getElementById("btnRate").addEventListener("click", function (ev) {
+ rateIdx = (rateIdx + 1) % rates.length;
+ ev.currentTarget.textContent = rates[rateIdx].toFixed(1);
+ updateMeta();
+ });
+ document.getElementById("btnLoad").addEventListener("click", function () {
+ fileInput.removeAttribute("capture");
+ fileInput.click();
+ });
+ fileInput.addEventListener("change", function () {
+ var f = fileInput.files && fileInput.files[0];
+ if (!f) return;
+ if (activeBlob) URL.revokeObjectURL(activeBlob);
+ activeBlob = URL.createObjectURL(f);
+ if (f.type.indexOf("image/") === 0) {
+ player.pause();
+ player.hidden = true;
+ still.src = activeBlob;
+ still.hidden = false;
+ } else {
+ still.hidden = true;
+ player.hidden = false;
+ player.src = activeBlob;
+ }
+ clipCaption.textContent = f.name + " (" + f.size + " B)";
+ out.textContent = f.name + " (" + f.size + " B)";
+ });
+ captionBox.addEventListener("input", function () {
+ clipCaption.textContent = captionBox.value || "Load a local video, audio, or image file below.";
+ });
+ document.getElementById("btnPlaylist").addEventListener("click", function () {
+ playlistIds.push("clip-" + clipNum);
+ var pl = window.STREAMTALK_PRO
+ ? window.STREAMTALK_PRO.createPlaylist("Queue", playlistIds)
+ : { title: "Queue", clipIds: playlistIds };
+ out.textContent = JSON.stringify(pl, null, 2);
+ });
+ document.getElementById("btnRemix").addEventListener("click", function () {
+ if (!window.STREAMTALK_PRO) return;
+ var kind = document.getElementById("remixKind").value;
+ out.textContent = JSON.stringify(window.STREAMTALK_PRO.createRemix(kind, "", "clip-" + clipNum, 0, 15), null, 2);
+ });
+ document.getElementById("btnPin").addEventListener("click", function () {
+ if (!window.STREAMTALK_PRO) return;
+ out.textContent = JSON.stringify(window.STREAMTALK_PRO.createPinBillboard("item-" + clipNum, 15, captionBox.value), null, 2);
+ });
+ document.getElementById("btnLive").addEventListener("click", function () {
+ if (!window.STREAMTALK_PRO) return;
+ var ev = window.STREAMTALK_PRO.createLiveEvent("Clip #" + clipNum);
+ out.textContent = JSON.stringify({ title: ev.title, startsAt: ev.startsAt }, null, 2);
+ });
+ document.getElementById("btnAuction").addEventListener("click", function () {
+ if (!window.STREAMTALK_PRO) return;
+ out.textContent = JSON.stringify(window.STREAMTALK_PRO.createAuctionGroupDeal("auction", 0, "GHS", Date.now() + 600000), null, 2);
+ });
+ document.getElementById("btnDraft").addEventListener("click", function () {
+ if (!window.STREAMTALK_PRO) return;
+ window.STREAMTALK_PRO.saveOfflineDraft({ clip: clipNum, caption: captionBox.value })
+ .then(function (res) { out.textContent = JSON.stringify(res, null, 2); });
+ });
+ document.getElementById("btnTranslate").addEventListener("click", function () {
+ if (!window.CORE7_I18N) return;
+ window.CORE7_I18N.translateText(captionBox.value, "en", langTarget.value)
+ .then(function (res) {
+ captionBox.dir = res.dir;
+ clipCaption.dir = res.dir;
+ clipCaption.textContent = res.text;
+ out.textContent = JSON.stringify(res, null, 2);
+ });
+ });
+ })();
+ </script>
 <script id="c7ScreenScope">(function(){var k="streamtalk";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("streamtalk.html");};}}}})();</script>
 <script id="c7StreamTalkEngineBridge">
-  (function () {
-    var ACTION_SYMS = {
-      btnLoad: ["+", "Choose File"],
-      btnPlaylist: ["+", "Add to Playlist"],
-      btnRemix: ["+", "Create Remix"],
-      btnPin: ["+", "Pin Card (15 s)"],
-      btnLive: ["+", "Live Event"],
-      btnAuction: ["+", "Auction"],
-      btnDraft: ["+", "Save Draft"],
-      btnTranslate: ["\u21c4", "Translate Caption"]
-    };
+ (function () {
+ var ACTION_SYMS = {
+ btnLoad: ["+", "Choose File"],
+ btnPlaylist: ["+", "Add to Playlist"],
+ btnRemix: ["+", "Create Remix"],
+ btnPin: ["+", "Pin Card (15 s)"],
+ btnLive: ["+", "Live Event"],
+ btnAuction: ["+", "Auction"],
+ btnDraft: ["+", "Save Draft"],
+ btnTranslate: ["\u21c4", "Translate Caption"]
+ };
 
-    Object.keys(ACTION_SYMS).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = ACTION_SYMS[id][0];
-      el.setAttribute("aria-label", ACTION_SYMS[id][1]);
-      el.setAttribute("title", ACTION_SYMS[id][1]);
-      el.style.minWidth = "48px";
-      el.style.minHeight = "48px";
-      el.style.fontSize = "24px";
-      el.style.lineHeight = "1";
-    });
+ Object.keys(ACTION_SYMS).forEach(function (id) {
+ var el = document.getElementById(id);
+ if (!el) return;
+ el.textContent = ACTION_SYMS[id][0];
+ el.setAttribute("aria-label", ACTION_SYMS[id][1]);
+ el.setAttribute("title", ACTION_SYMS[id][1]);
+ el.style.minWidth = "48px";
+ el.style.minHeight = "48px";
+ el.style.fontSize = "24px";
+ el.style.lineHeight = "1";
+ });
 
-    function register() {
-      var st = window.STREAMTALK_PRO || null;
-      if (!st) return;
-      window.C7_STREAMTALK_API = Object.freeze({
-        createRemix: st.createRemix,
-        createCarouselCollage: st.createCarouselCollage,
-        createPlaylist: st.createPlaylist,
-        copyrightAudioCheck: st.copyrightAudioCheck,
-        createLiveEvent: st.createLiveEvent,
-        createPinBillboard: st.createPinBillboard,
-        createAuctionGroupDeal: st.createAuctionGroupDeal,
-        saveOfflineDraft: st.saveOfflineDraft
-      });
-      if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE === "object") {
-        try {
-          window.CORE7_ENGINE.streamtalk = window.C7_STREAMTALK_API;
-        } catch (_) {}
-      }
-    }
+ function register() {
+ var st = window.STREAMTALK_PRO || null;
+ if (!st) return;
+ window.C7_STREAMTALK_API = Object.freeze({
+ createRemix: st.createRemix,
+ createCarouselCollage: st.createCarouselCollage,
+ createPlaylist: st.createPlaylist,
+ copyrightAudioCheck: st.copyrightAudioCheck,
+ createLiveEvent: st.createLiveEvent,
+ createPinBillboard: st.createPinBillboard,
+ createAuctionGroupDeal: st.createAuctionGroupDeal,
+ saveOfflineDraft: st.saveOfflineDraft
+ });
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE === "object") {
+ try {
+ window.CORE7_ENGINE.streamtalk = window.C7_STREAMTALK_API;
+ } catch (_) {}
+ }
+ }
 
-    register();
-    setTimeout(register, 250);
-  })();
+ register();
+ setTimeout(register, 250);
+ })();
 </script>
 <script id="c7StreamTalkLayoutJs">
-  (function () {
-    var stage = document.querySelector(".stage");
-    if (!stage || !stage.parentNode) return;
+ (function () {
+ var stage = document.querySelector(".stage");
+ if (!stage || !stage.parentNode) return;
 
-    var strip = document.createElement("div");
-    strip.className = "c7-st-action-strip";
-    ["btnLoad", "btnPlaylist", "btnRemix", "btnPin", "btnLive", "btnAuction", "btnDraft", "btnTranslate"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) strip.appendChild(el);
-    });
+ var strip = document.createElement("div");
+ strip.className = "c7-st-action-strip";
+ ["btnLoad", "btnPlaylist", "btnRemix", "btnPin", "btnLive", "btnAuction", "btnDraft", "btnTranslate"].forEach(function (id) {
+ var el = document.getElementById(id);
+ if (el) strip.appendChild(el);
+ });
 
-    var selects = document.createElement("div");
-    selects.className = "c7-st-select-row";
-    ["remixKind", "langTarget"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) selects.appendChild(el);
-    });
+ var selects = document.createElement("div");
+ selects.className = "c7-st-select-row";
+ ["remixKind", "langTarget"].forEach(function (id) {
+ var el = document.getElementById(id);
+ if (el) selects.appendChild(el);
+ });
 
-    stage.parentNode.insertBefore(strip, stage.nextSibling);
-    strip.parentNode.insertBefore(selects, strip.nextSibling);
+ stage.parentNode.insertBefore(strip, stage.nextSibling);
+ strip.parentNode.insertBefore(selects, strip.nextSibling);
 
-    var caption = document.getElementById("captionBox");
-    if (caption) {
-      selects.parentNode.insertBefore(caption, selects.nextSibling);
-    }
-  })();
+ var caption = document.getElementById("captionBox");
+ if (caption) {
+ selects.parentNode.insertBefore(caption, selects.nextSibling);
+ }
+ })();
 </script>
 <script id="c7StStageDeckJs">
-  (function () {
-    var ARENAS = [
-      "DANCING COMPETITION",
-      "MUSIC FORUM",
-      "COMEDY FORUM",
-      "POETRY & STORY",
-      "INTERSCHOOL STAGE"
-    ];
-    var anchor = document.getElementById("captionBox") || document.getElementById("stage");
-    if (!anchor || !anchor.parentNode) return;
+ (function () {
+ var ARENAS = [
+ "DANCING COMPETITION",
+ "MUSIC FORUM",
+ "COMEDY FORUM",
+ "POETRY & STORY",
+ "INTERSCHOOL STAGE"
+ ];
+ var anchor = document.getElementById("captionBox") || document.getElementById("stage");
+ if (!anchor || !anchor.parentNode) return;
 
-    var deck = document.createElement("section");
-    deck.id = "c7StStageDeck";
-    deck.setAttribute("aria-label", "Live entertainment stages and scenery");
+ var deck = document.createElement("section");
+ deck.id = "c7StStageDeck";
+ deck.setAttribute("aria-label", "Live entertainment stages and scenery");
 
-    var arenaRow = document.createElement("div");
-    arenaRow.className = "c7-arena-strip";
-    ARENAS.forEach(function (name) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.textContent = name;
-      b.setAttribute("aria-label", name);
-      b.addEventListener("click", function () {
-        if (window.izraiStreamTalkCore4 && typeof window.izraiStreamTalkCore4.setArena === "function") {
-          window.izraiStreamTalkCore4.setArena(name);
-        }
-        var cap = document.getElementById("clipCaption");
-        var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
-          ? window.CORE7_ENGINE.isoTimestamp()
-          : new Date().toISOString();
-        if (cap) cap.textContent = "[" + name + "] " + stamp;
-      });
-      arenaRow.appendChild(b);
-    });
+ var arenaRow = document.createElement("div");
+ arenaRow.className = "c7-arena-strip";
+ ARENAS.forEach(function (name) {
+ var b = document.createElement("button");
+ b.type = "button";
+ b.textContent = name;
+ b.setAttribute("aria-label", name);
+ b.addEventListener("click", function () {
+ if (window.izraiStreamTalkCore4 && typeof window.izraiStreamTalkCore4.setArena === "function") {
+ window.izraiStreamTalkCore4.setArena(name);
+ }
+ var cap = document.getElementById("clipCaption");
+ var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+ ? window.CORE7_ENGINE.isoTimestamp()
+ : new Date().toISOString();
+ if (cap) cap.textContent = "[" + name + "] " + stamp;
+ });
+ arenaRow.appendChild(b);
+ });
 
-    var layoutMode = "carousel";
-    var actRow = document.createElement("div");
-    actRow.className = "c7-stage-actions";
-    var out = document.createElement("pre");
-    out.id = "c7StageOut";
+ var layoutMode = "carousel";
+ var actRow = document.createElement("div");
+ actRow.className = "c7-stage-actions";
+ var out = document.createElement("pre");
+ out.id = "c7StageOut";
 
-    var ACTIONS = [
-      ["\u2727", "Send applause", function () {
-        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.sendApplause) {
-          window.izraiStreamTalkCore4.sendApplause();
-        }
-        out.textContent = "Applause sent";
-      }],
-      ["\u00b1", "Cast judge vote", function () {
-        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.castJudgeVote) {
-          window.izraiStreamTalkCore4.castJudgeVote();
-        }
-        out.textContent = "Judge vote recorded";
-      }],
-      ["\u266b", "Audio-only data-saver (<15 KB/s)", function () {
-        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleAudioOnly) {
-          window.izraiStreamTalkCore4.toggleAudioOnly();
-        }
-      }],
-      ["CC", "Toggle captions", function () {
-        if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleCC) {
-          window.izraiStreamTalkCore4.toggleCC();
-        }
-      }],
-      ["\u25a6", "Toggle carousel / collage scenery", function () {
-        layoutMode = layoutMode === "carousel" ? "collage" : "carousel";
-        if (window.STREAMTALK_PRO && window.STREAMTALK_PRO.createCarouselCollage) {
-          var res = window.STREAMTALK_PRO.createCarouselCollage(["clip-1", "clip-2"], layoutMode);
-          out.textContent = JSON.stringify(res);
-        }
-      }]
-    ];
+ var ACTIONS = [
+ ["\u2727", "Send applause", function () {
+ if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.sendApplause) {
+ window.izraiStreamTalkCore4.sendApplause();
+ }
+ out.textContent = "Applause sent";
+ }],
+ ["\u00b1", "Cast judge vote", function () {
+ if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.castJudgeVote) {
+ window.izraiStreamTalkCore4.castJudgeVote();
+ }
+ out.textContent = "Judge vote recorded";
+ }],
+ ["\u266b", "Audio-only data-saver (<15 KB/s)", function () {
+ if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleAudioOnly) {
+ window.izraiStreamTalkCore4.toggleAudioOnly();
+ }
+ }],
+ ["CC", "Toggle captions", function () {
+ if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.toggleCC) {
+ window.izraiStreamTalkCore4.toggleCC();
+ }
+ }],
+ ["\u25a6", "Toggle carousel / collage scenery", function () {
+ layoutMode = layoutMode === "carousel" ? "collage" : "carousel";
+ if (window.STREAMTALK_PRO && window.STREAMTALK_PRO.createCarouselCollage) {
+ var res = window.STREAMTALK_PRO.createCarouselCollage(["clip-1", "clip-2"], layoutMode);
+ out.textContent = JSON.stringify(res);
+ }
+ }]
+ ];
 
-    ACTIONS.forEach(function (spec) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.textContent = spec[0];
-      b.setAttribute("aria-label", spec[1]);
-      b.setAttribute("title", spec[1]);
-      if (spec[0] === "CC") b.style.fontSize = "14px";
-      b.addEventListener("click", spec[2]);
-      actRow.appendChild(b);
-    });
+ ACTIONS.forEach(function (spec) {
+ var b = document.createElement("button");
+ b.type = "button";
+ b.textContent = spec[0];
+ b.setAttribute("aria-label", spec[1]);
+ b.setAttribute("title", spec[1]);
+ if (spec[0] === "CC") b.style.fontSize = "14px";
+ b.addEventListener("click", spec[2]);
+ actRow.appendChild(b);
+ });
 
-    var chatRow = document.createElement("div");
-    chatRow.className = "c7-stage-chat";
-    var chatIn = document.createElement("input");
-    chatIn.type = "text";
-    chatIn.id = "stChatIn";
-    chatIn.placeholder = "Audience stage comment";
-    var chatSend = document.createElement("button");
-    chatSend.type = "button";
-    chatSend.textContent = "\u27a4";
-    chatSend.setAttribute("aria-label", "Send stage comment");
-    chatSend.addEventListener("click", function () {
-      var msg = chatIn.value.trim();
-      if (!msg) return;
-      if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.postStageChat) {
-        window.izraiStreamTalkCore4.postStageChat();
-      }
-      out.textContent = msg;
-      chatIn.value = "";
-    });
-    chatRow.appendChild(chatIn);
-    chatRow.appendChild(chatSend);
+ var chatRow = document.createElement("div");
+ chatRow.className = "c7-stage-chat";
+ var chatIn = document.createElement("input");
+ chatIn.type = "text";
+ chatIn.id = "stChatIn";
+ chatIn.placeholder = "Audience stage comment";
+ var chatSend = document.createElement("button");
+ chatSend.type = "button";
+ chatSend.textContent = "\u27a4";
+ chatSend.setAttribute("aria-label", "Send stage comment");
+ chatSend.addEventListener("click", function () {
+ var msg = chatIn.value.trim();
+ if (!msg) return;
+ if (window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.postStageChat) {
+ window.izraiStreamTalkCore4.postStageChat();
+ }
+ out.textContent = msg;
+ chatIn.value = "";
+ });
+ chatRow.appendChild(chatIn);
+ chatRow.appendChild(chatSend);
 
-    deck.appendChild(arenaRow);
-    deck.appendChild(actRow);
-    deck.appendChild(chatRow);
-    deck.appendChild(out);
-    anchor.parentNode.insertBefore(deck, anchor.nextSibling);
-  })();
+ deck.appendChild(arenaRow);
+ deck.appendChild(actRow);
+ deck.appendChild(chatRow);
+ deck.appendChild(out);
+ anchor.parentNode.insertBefore(deck, anchor.nextSibling);
+ })();
 </script>
 <script id="c7StSceneryUiJs">
-  (function () {
-    function mount() {
-      var api = window.STREAMTALK_SCENERY;
-      var stage = document.getElementById("stage");
-      var host = document.getElementById("c7StStageDeck") || document.getElementById("captionBox") || stage;
-      if (!api || !host || !host.parentNode || document.getElementById("c7StSceneryPanel")) return;
+ (function () {
+ function mount() {
+ var api = window.STREAMTALK_SCENERY;
+ var stage = document.getElementById("stage");
+ var host = document.getElementById("c7StStageDeck") || document.getElementById("captionBox") || stage;
+ if (!api || !host || !host.parentNode || document.getElementById("c7StSceneryPanel")) return;
 
-      var panel = document.createElement("section");
-      panel.id = "c7StSceneryPanel";
-      panel.setAttribute("aria-label", "1000 inbuilt scenery scenes");
+ var panel = document.createElement("section");
+ panel.id = "c7StSceneryPanel";
+ panel.setAttribute("aria-label", "1000 inbuilt scenery scenes");
 
-      var row = document.createElement("div");
-      row.className = "c7-scn-row";
+ var row = document.createElement("div");
+ row.className = "c7-scn-row";
 
-      var searchIn = document.createElement("input");
-      searchIn.type = "search";
-      searchIn.id = "c7ScnSearch";
-      searchIn.placeholder = "Filter 1000 scenes (sunshine, rain, stream, vapor)";
-      searchIn.setAttribute("aria-label", "Filter 1000 scenery presets");
+ var searchIn = document.createElement("input");
+ searchIn.type = "search";
+ searchIn.id = "c7ScnSearch";
+ searchIn.placeholder = "Filter 1000 scenes (sunshine, rain, stream, vapor)";
+ searchIn.setAttribute("aria-label", "Filter 1000 scenery presets");
 
-      var randBtn = document.createElement("button");
-      randBtn.type = "button";
-      randBtn.id = "c7ScnRandom";
-      randBtn.textContent = "\u25cb";
-      randBtn.setAttribute("aria-label", "Pick random global scenery");
-      randBtn.style.width = "48px";
-      randBtn.style.height = "48px";
-      randBtn.style.fontSize = "24px";
-      randBtn.style.padding = "0";
+ var randBtn = document.createElement("button");
+ randBtn.type = "button";
+ randBtn.id = "c7ScnRandom";
+ randBtn.textContent = "\u25cb";
+ randBtn.setAttribute("aria-label", "Pick random global scenery");
+ randBtn.style.width = "48px";
+ randBtn.style.height = "48px";
+ randBtn.style.fontSize = "24px";
+ randBtn.style.padding = "0";
 
-      row.appendChild(searchIn);
-      row.appendChild(randBtn);
+ row.appendChild(searchIn);
+ row.appendChild(randBtn);
 
-      var sel = document.createElement("select");
-      sel.id = "c7ScnSelect";
-      sel.setAttribute("aria-label", "Select scenery preset");
+ var sel = document.createElement("select");
+ sel.id = "c7ScnSelect";
+ sel.setAttribute("aria-label", "Select scenery preset");
 
-      var meta = document.createElement("div");
-      meta.id = "c7ScnMeta";
+ var meta = document.createElement("div");
+ meta.id = "c7ScnMeta";
 
-      var active = api.list[0];
-      function applyScene(scn) {
-        if (!scn) return;
-        active = scn;
-        if (stage) {
-          stage.style.backgroundImage = scn.gradient;
-          stage.querySelectorAll("img, video").forEach(function (m) {
-            m.style.filter = scn.filter;
-          });
-        }
-        var clock = api.globalNow(scn.region);
-        meta.textContent = scn.id + " \u2022 " + scn.name + " \u2022 " + clock.zone + " " + clock.local + " (" + api.count + " built-in)";
-      }
+ var active = api.list[0];
+ function applyScene(scn) {
+ if (!scn) return;
+ active = scn;
+ if (stage) {
+ stage.style.backgroundImage = scn.gradient;
+ stage.querySelectorAll("img, video").forEach(function (m) {
+ m.style.filter = scn.filter;
+ });
+ }
+ var clock = api.globalNow(scn.region);
+ meta.textContent = scn.id + " \u2022 " + scn.name + " \u2022 " + clock.zone + " " + clock.local + " (" + api.count + " built-in)";
+ }
 
-      function fill(query) {
-        var matches = api.search(query, 60);
-        sel.innerHTML = "";
-        matches.forEach(function (scn) {
-          var opt = document.createElement("option");
-          opt.value = scn.id;
-          opt.textContent = scn.name;
-          sel.appendChild(opt);
-        });
-        if (matches.length) applyScene(matches[0]);
-      }
+ function fill(query) {
+ var matches = api.search(query, 60);
+ sel.innerHTML = "";
+ matches.forEach(function (scn) {
+ var opt = document.createElement("option");
+ opt.value = scn.id;
+ opt.textContent = scn.name;
+ sel.appendChild(opt);
+ });
+ if (matches.length) applyScene(matches[0]);
+ }
 
-      searchIn.addEventListener("input", function () { fill(searchIn.value); });
-      sel.addEventListener("change", function () {
-        var hit = api.list.find(function (x) { return x.id === sel.value; });
-        if (hit) applyScene(hit);
-      });
-      randBtn.addEventListener("click", function () {
-        var pick = api.list[Math.floor(Math.random() * api.list.length)];
-        searchIn.value = "";
-        fill("");
-        if (!Array.prototype.some.call(sel.options, function (o) { return o.value === pick.id; })) {
-          var extra = document.createElement("option");
-          extra.value = pick.id;
-          extra.textContent = pick.name;
-          sel.prepend(extra);
-        }
-        sel.value = pick.id;
-        applyScene(pick);
-      });
+ searchIn.addEventListener("input", function () { fill(searchIn.value); });
+ sel.addEventListener("change", function () {
+ var hit = api.list.find(function (x) { return x.id === sel.value; });
+ if (hit) applyScene(hit);
+ });
+ randBtn.addEventListener("click", function () {
+ var pick = api.list[Math.floor(Math.random() * api.list.length)];
+ searchIn.value = "";
+ fill("");
+ if (!Array.prototype.some.call(sel.options, function (o) { return o.value === pick.id; })) {
+ var extra = document.createElement("option");
+ extra.value = pick.id;
+ extra.textContent = pick.name;
+ sel.prepend(extra);
+ }
+ sel.value = pick.id;
+ applyScene(pick);
+ });
 
-      panel.appendChild(row);
-      panel.appendChild(sel);
-      panel.appendChild(meta);
-      host.parentNode.insertBefore(panel, host.nextSibling);
+ panel.appendChild(row);
+ panel.appendChild(sel);
+ panel.appendChild(meta);
+ host.parentNode.insertBefore(panel, host.nextSibling);
 
-      fill("");
-      setInterval(function () { applyScene(active); }, 1000);
-    }
+ fill("");
+ setInterval(function () { applyScene(active); }, 1000);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 80); });
-    } else {
-      setTimeout(mount, 80);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(mount, 80); });
+ } else {
+ setTimeout(mount, 80);
+ }
+ })();
 </script>
 <script id="c7StSceneryFxJs">
-  (function () {
-    var STORE_KEY = "c7_st_active_scenery";
-    var CATS = ["all", "sun", "rain", "sky", "stream", "botanical", "mountain", "vapor", "thermal"];
+ (function () {
+ var STORE_KEY = "c7_st_active_scenery";
+ var CATS = ["all", "sun", "rain", "sky", "stream", "botanical", "mountain", "vapor", "thermal"];
 
-    function boot() {
-      var api = window.STREAMTALK_SCENERY;
-      var stage = document.getElementById("stage");
-      var panel = document.getElementById("c7StSceneryPanel");
-      var searchIn = document.getElementById("c7ScnSearch");
-      var sel = document.getElementById("c7ScnSelect");
-      if (!api || !stage || !panel || !searchIn || !sel) return;
+ function boot() {
+ var api = window.STREAMTALK_SCENERY;
+ var stage = document.getElementById("stage");
+ var panel = document.getElementById("c7StSceneryPanel");
+ var searchIn = document.getElementById("c7ScnSearch");
+ var sel = document.getElementById("c7ScnSelect");
+ if (!api || !stage || !panel || !searchIn || !sel) return;
 
-      var canvas = document.createElement("canvas");
-      canvas.id = "c7ScnFxCanvas";
-      stage.appendChild(canvas);
-      var ctx = canvas.getContext("2d");
+ var canvas = document.createElement("canvas");
+ canvas.id = "c7ScnFxCanvas";
+ stage.appendChild(canvas);
+ var ctx = canvas.getContext("2d");
 
-      var chipRow = document.createElement("div");
-      chipRow.className = "c7-scn-chips";
-      CATS.forEach(function (cat) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = cat.toUpperCase();
-        b.setAttribute("aria-label", "Filter scenery category " + cat);
-        b.addEventListener("click", function () {
-          searchIn.value = cat === "all" ? "" : cat;
-          searchIn.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-        chipRow.appendChild(b);
-      });
-      panel.insertBefore(chipRow, panel.firstChild);
+ var chipRow = document.createElement("div");
+ chipRow.className = "c7-scn-chips";
+ CATS.forEach(function (cat) {
+ var b = document.createElement("button");
+ b.type = "button";
+ b.textContent = cat.toUpperCase();
+ b.setAttribute("aria-label", "Filter scenery category " + cat);
+ b.addEventListener("click", function () {
+ searchIn.value = cat === "all" ? "" : cat;
+ searchIn.dispatchEvent(new Event("input", { bubbles: true }));
+ });
+ chipRow.appendChild(b);
+ });
+ panel.insertBefore(chipRow, panel.firstChild);
 
-      var savedId = "";
-      try { savedId = localStorage.getItem(STORE_KEY) || ""; } catch (_) {}
-      if (savedId) {
-        var saved = api.list.find(function (x) { return x.id === savedId; });
-        if (saved) {
-          if (!Array.prototype.some.call(sel.options, function (o) { return o.value === saved.id; })) {
-            var opt = document.createElement("option");
-            opt.value = saved.id;
-            opt.textContent = saved.name;
-            sel.prepend(opt);
-          }
-          sel.value = saved.id;
-          sel.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-      }
+ var savedId = "";
+ try { savedId = localStorage.getItem(STORE_KEY) || ""; } catch (_) {}
+ if (savedId) {
+ var saved = api.list.find(function (x) { return x.id === savedId; });
+ if (saved) {
+ if (!Array.prototype.some.call(sel.options, function (o) { return o.value === saved.id; })) {
+ var opt = document.createElement("option");
+ opt.value = saved.id;
+ opt.textContent = saved.name;
+ sel.prepend(opt);
+ }
+ sel.value = saved.id;
+ sel.dispatchEvent(new Event("change", { bubbles: true }));
+ }
+ }
 
-      sel.addEventListener("change", function () {
-        try { localStorage.setItem(STORE_KEY, sel.value); } catch (_) {}
-      });
+ sel.addEventListener("change", function () {
+ try { localStorage.setItem(STORE_KEY, sel.value); } catch (_) {}
+ });
 
-      var particles = [];
-      for (var i = 0; i < 28; i += 1) {
-        particles.push({
-          x: Math.random(),
-          y: Math.random(),
-          v: 0.004 + Math.random() * 0.009,
-          r: 1.5 + Math.random() * 2.5
-        });
-      }
+ var particles = [];
+ for (var i = 0; i < 28; i += 1) {
+ particles.push({
+ x: Math.random(),
+ y: Math.random(),
+ v: 0.004 + Math.random() * 0.009,
+ r: 1.5 + Math.random() * 2.5
+ });
+ }
 
-      function tick() {
-        var saver = window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.audioOnly;
-        var w = canvas.width = stage.clientWidth || 320;
-        var h = canvas.height = stage.clientHeight || 320;
-        ctx.clearRect(0, 0, w, h);
-        if (!saver) {
-          var cur = api.list.find(function (x) { return x.id === sel.value; }) || api.list[0];
-          var cat = cur ? cur.category : "stream";
-          ctx.fillStyle = cat === "botanical" ? "rgba(251,113,133,0.75)" :
-                          cat === "sun" || cat === "sky" ? "rgba(254,240,138,0.65)" :
-                          cat === "vapor" ? "rgba(226,232,240,0.42)" :
-                          "rgba(125,211,252,0.58)";
-          particles.forEach(function (pt) {
-            if (cat === "vapor") {
-              pt.y -= pt.v * 0.6;
-              if (pt.y < 0) pt.y = 1;
-            } else if (cat === "rain") {
-              pt.y += pt.v * 2.4;
-              if (pt.y > 1) pt.y = 0;
-            } else {
-              pt.x += pt.v;
-              if (pt.x > 1) pt.x = 0;
-            }
-            ctx.beginPath();
-            ctx.arc(pt.x * w, pt.y * h, cat === "vapor" ? pt.r * 2.4 : pt.r, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }
+ function tick() {
+ var saver = window.izraiStreamTalkCore4 && window.izraiStreamTalkCore4.audioOnly;
+ var w = canvas.width = stage.clientWidth || 320;
+ var h = canvas.height = stage.clientHeight || 320;
+ ctx.clearRect(0, 0, w, h);
+ if (!saver) {
+ var cur = api.list.find(function (x) { return x.id === sel.value; }) || api.list[0];
+ var cat = cur ? cur.category : "stream";
+ ctx.fillStyle = cat === "botanical" ? "rgba(251,113,133,0.75)" :
+ cat === "sun" || cat === "sky" ? "rgba(254,240,138,0.65)" :
+ cat === "vapor" ? "rgba(226,232,240,0.42)" :
+ "rgba(125,211,252,0.58)";
+ particles.forEach(function (pt) {
+ if (cat === "vapor") {
+ pt.y -= pt.v * 0.6;
+ if (pt.y < 0) pt.y = 1;
+ } else if (cat === "rain") {
+ pt.y += pt.v * 2.4;
+ if (pt.y > 1) pt.y = 0;
+ } else {
+ pt.x += pt.v;
+ if (pt.x > 1) pt.x = 0;
+ }
+ ctx.beginPath();
+ ctx.arc(pt.x * w, pt.y * h, cat === "vapor" ? pt.r * 2.4 : pt.r, 0, Math.PI * 2);
+ ctx.fill();
+ });
+ }
+ requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 160); });
-    } else {
-      setTimeout(boot, 160);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 160); });
+ } else {
+ setTimeout(boot, 160);
+ }
+ })();
 </script>
 <script id="c7StIsoLayoutJs">
-  (function () {
-    var MONO = {
-      tabFollowing: ["\u25ce", "Following"],
-      tabForYou: ["\u2726", "Feed"],
-      btnBack: ["\u2302", "Launcher"],
-      btnPrev: ["\u2191", "Previous clip"],
-      btnNext: ["\u2193", "Next clip"],
-      btnSave: ["\u2606", "Save clip"],
-      btnLoad: ["\u25a1", "Choose file"],
-      btnPlaylist: ["\u25a4", "Add to playlist"],
-      btnRemix: ["\u21bb", "Create remix"],
-      btnPin: ["\u25c8", "Pin card (15 s)"],
-      btnLive: ["\u25c9", "Live event"],
-      btnAuction: ["\u25c7", "Auction"],
-      btnDraft: ["\u270e", "Save draft"],
-      btnTranslate: ["\u21c4", "Translate caption"]
-    };
+ (function () {
+ var MONO = {
+ tabFollowing: ["\u25ce", "Following"],
+ tabForYou: ["\u2726", "Feed"],
+ btnBack: ["\u2302", "Launcher"],
+ btnPrev: ["\u2191", "Previous clip"],
+ btnNext: ["\u2193", "Next clip"],
+ btnSave: ["\u2606", "Save clip"],
+ btnLoad: ["\u25a1", "Choose file"],
+ btnPlaylist: ["\u25a4", "Add to playlist"],
+ btnRemix: ["\u21bb", "Create remix"],
+ btnPin: ["\u25c8", "Pin card (15 s)"],
+ btnLive: ["\u25c9", "Live event"],
+ btnAuction: ["\u25c7", "Auction"],
+ btnDraft: ["\u270e", "Save draft"],
+ btnTranslate: ["\u21c4", "Translate caption"]
+ };
 
-    Object.keys(MONO).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = MONO[id][0];
-      el.setAttribute("aria-label", MONO[id][1]);
-      el.setAttribute("title", MONO[id][1]);
-    });
+ Object.keys(MONO).forEach(function (id) {
+ var el = document.getElementById(id);
+ if (!el) return;
+ el.textContent = MONO[id][0];
+ el.setAttribute("aria-label", MONO[id][1]);
+ el.setAttribute("title", MONO[id][1]);
+ });
 
-    var langSel = document.getElementById("langTarget");
-    if (langSel && window.CORE7_ENGINE) {
-      if (typeof window.CORE7_ENGINE.rebuildLanguageSelect === "function") {
-        window.CORE7_ENGINE.rebuildLanguageSelect(langSel);
-      }
-      langSel.addEventListener("change", function () {
-        if (typeof window.CORE7_ENGINE.applyLocale === "function") {
-          window.CORE7_ENGINE.applyLocale(langSel.value);
-        }
-      });
-    }
+ var langSel = document.getElementById("langTarget");
+ if (langSel && window.CORE7_ENGINE) {
+ if (typeof window.CORE7_ENGINE.rebuildLanguageSelect === "function") {
+ window.CORE7_ENGINE.rebuildLanguageSelect(langSel);
+ }
+ langSel.addEventListener("change", function () {
+ if (typeof window.CORE7_ENGINE.applyLocale === "function") {
+ window.CORE7_ENGINE.applyLocale(langSel.value);
+ }
+ });
+ }
 
-    if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.unifyAll === "function") {
-      window.CORE7_ENGINE.unifyAll();
-    }
-  })();
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.unifyAll === "function") {
+ window.CORE7_ENGINE.unifyAll();
+ }
+ })();
 </script>
 <script id="c7StGlobalProJs">
-  (function () {
-    var CURRENCIES = ["GHS", "USD", "EUR", "NGN", "KES", "GBP", "JPY"];
+ (function () {
+ var CURRENCIES = ["GHS", "USD", "EUR", "NGN", "KES", "GBP", "JPY"];
 
-    function boot() {
-      var host = document.getElementById("c7StSceneryPanel") || document.getElementById("c7StStageDeck") || document.getElementById("captionBox");
-      if (!host || !host.parentNode || document.getElementById("c7StGlobalBar")) return;
+ function boot() {
+ var host = document.getElementById("c7StSceneryPanel") || document.getElementById("c7StStageDeck") || document.getElementById("captionBox");
+ if (!host || !host.parentNode || document.getElementById("c7StGlobalBar")) return;
 
-      var bar = document.createElement("section");
-      bar.id = "c7StGlobalBar";
-      bar.setAttribute("aria-label", "StreamTalk global network, currency, and WebVTT controls");
+ var bar = document.createElement("section");
+ bar.id = "c7StGlobalBar";
+ bar.setAttribute("aria-label", "StreamTalk global network, currency, and WebVTT controls");
 
-      var row = document.createElement("div");
-      row.className = "c7-st-pro-row";
+ var row = document.createElement("div");
+ row.className = "c7-st-pro-row";
 
-      var amt = document.createElement("input");
-      amt.type = "number";
-      amt.id = "c7StBidAmount";
-      amt.min = "0";
-      amt.step = "any";
-      amt.value = "50";
-      amt.setAttribute("aria-label", "ISO 4217 auction or tip amount");
+ var amt = document.createElement("input");
+ amt.type = "number";
+ amt.id = "c7StBidAmount";
+ amt.min = "0";
+ amt.step = "any";
+ amt.value = "50";
+ amt.setAttribute("aria-label", "ISO 4217 auction or tip amount");
 
-      var cur = document.createElement("select");
-      cur.id = "c7StCurrency";
-      cur.setAttribute("aria-label", "ISO 4217 currency code");
-      CURRENCIES.forEach(function (code) {
-        var o = document.createElement("option");
-        o.value = code;
-        o.textContent = code;
-        cur.appendChild(o);
-      });
+ var cur = document.createElement("select");
+ cur.id = "c7StCurrency";
+ cur.setAttribute("aria-label", "ISO 4217 currency code");
+ CURRENCIES.forEach(function (code) {
+ var o = document.createElement("option");
+ o.value = code;
+ o.textContent = code;
+ cur.appendChild(o);
+ });
 
-      var vttBtn = document.createElement("button");
-      vttBtn.type = "button";
-      vttBtn.id = "c7StVttBtn";
-      vttBtn.textContent = "VTT";
-      vttBtn.setAttribute("aria-label", "Export WebVTT subtitle file");
-      vttBtn.setAttribute("title", "Export WebVTT subtitle file");
+ var vttBtn = document.createElement("button");
+ vttBtn.type = "button";
+ vttBtn.id = "c7StVttBtn";
+ vttBtn.textContent = "VTT";
+ vttBtn.setAttribute("aria-label", "Export WebVTT subtitle file");
+ vttBtn.setAttribute("title", "Export WebVTT subtitle file");
 
-      row.appendChild(amt);
-      row.appendChild(cur);
-      row.appendChild(vttBtn);
+ row.appendChild(amt);
+ row.appendChild(cur);
+ row.appendChild(vttBtn);
 
-      var readout = document.createElement("p");
-      readout.id = "c7StNetReadout";
+ var readout = document.createElement("p");
+ readout.id = "c7StNetReadout";
 
-      function updateStatus() {
-        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
-        var netType = conn && conn.effectiveType ? conn.effectiveType : "auto";
-        var down = conn && typeof conn.downlink === "number" ? conn.downlink + " Mbit/s" : "adaptive";
-        if (conn && (conn.saveData || netType === "slow-2g" || netType === "2g")) {
-          if (window.izraiStreamTalkCore4 && !window.izraiStreamTalkCore4.audioOnly && window.izraiStreamTalkCore4.toggleAudioOnly) {
-            window.izraiStreamTalkCore4.toggleAudioOnly();
-          }
-        }
-        var formatted = amt.value + " " + cur.value;
-        if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.formatCurrency === "function") {
-          formatted = window.CORE7_ENGINE.formatCurrency(Number(amt.value || 0), cur.value, document.documentElement.lang || "en-GH") || formatted;
-        }
-        var scnEl = document.getElementById("c7ScnSelect");
-        var scnId = scnEl && scnEl.value ? scnEl.value : "scn-0001";
-        readout.textContent = "NET " + netType + " (" + down + ") | " + formatted + " | " + scnId + " | " + (document.documentElement.lang || "en") + " (" + (document.documentElement.dir || "ltr") + ")";
-      }
+ function updateStatus() {
+ var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+ var netType = conn && conn.effectiveType ? conn.effectiveType : "auto";
+ var down = conn && typeof conn.downlink === "number" ? conn.downlink + " Mbit/s" : "adaptive";
+ if (conn && (conn.saveData || netType === "slow-2g" || netType === "2g")) {
+ if (window.izraiStreamTalkCore4 && !window.izraiStreamTalkCore4.audioOnly && window.izraiStreamTalkCore4.toggleAudioOnly) {
+ window.izraiStreamTalkCore4.toggleAudioOnly();
+ }
+ }
+ var formatted = amt.value + " " + cur.value;
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.formatCurrency === "function") {
+ formatted = window.CORE7_ENGINE.formatCurrency(Number(amt.value || 0), cur.value, document.documentElement.lang || "en-GH") || formatted;
+ }
+ var scnEl = document.getElementById("c7ScnSelect");
+ var scnId = scnEl && scnEl.value ? scnEl.value : "scn-0001";
+ readout.textContent = "NET " + netType + " (" + down + ") | " + formatted + " | " + scnId + " | " + (document.documentElement.lang || "en") + " (" + (document.documentElement.dir || "ltr") + ")";
+ }
 
-      vttBtn.addEventListener("click", function () {
-        var capBox = document.getElementById("captionBox");
-        var scnEl = document.getElementById("c7ScnSelect");
-        var text = (capBox && capBox.value.trim()) || (scnEl ? scnEl.value : "StreamTalk clip");
-        var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
-          ? window.CORE7_ENGINE.isoTimestamp()
-          : new Date().toISOString();
-        var vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:15.000\n[" + stamp + "] " + text + "\n";
-        var blob = new Blob([vtt], { type: "text/vtt;charset=utf-8" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "streamtalk-" + (scnEl && scnEl.value ? scnEl.value : "clip") + ".vtt";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      });
+ vttBtn.addEventListener("click", function () {
+ var capBox = document.getElementById("captionBox");
+ var scnEl = document.getElementById("c7ScnSelect");
+ var text = (capBox && capBox.value.trim()) || (scnEl ? scnEl.value : "StreamTalk clip");
+ var stamp = window.CORE7_ENGINE && window.CORE7_ENGINE.isoTimestamp
+ ? window.CORE7_ENGINE.isoTimestamp()
+ : new Date().toISOString();
+ var vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:15.000\n[" + stamp + "] " + text + "\n";
+ var blob = new Blob([vtt], { type: "text/vtt;charset=utf-8" });
+ var a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "streamtalk-" + (scnEl && scnEl.value ? scnEl.value : "clip") + ".vtt";
+ a.click();
+ setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+ });
 
-      var draftBtn = document.getElementById("btnDraft");
-      if (draftBtn) {
-        draftBtn.addEventListener("click", function () {
-          var capBox = document.getElementById("captionBox");
-          var scnEl = document.getElementById("c7ScnSelect");
-          if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
-            window.CORE7_ENGINE.publish({
-              text: "[" + (scnEl && scnEl.value ? scnEl.value : "scn-0001") + "|" + cur.value + ":" + amt.value + "] " + ((capBox && capBox.value) || "")
-            }).catch(function () {});
-          }
-        });
-      }
+ var draftBtn = document.getElementById("btnDraft");
+ if (draftBtn) {
+ draftBtn.addEventListener("click", function () {
+ var capBox = document.getElementById("captionBox");
+ var scnEl = document.getElementById("c7ScnSelect");
+ if (window.CORE7_ENGINE && typeof window.CORE7_ENGINE.publish === "function") {
+ window.CORE7_ENGINE.publish({
+ text: "[" + (scnEl && scnEl.value ? scnEl.value : "scn-0001") + "|" + cur.value + ":" + amt.value + "] " + ((capBox && capBox.value) || "")
+ }).catch(function () {});
+ }
+ });
+ }
 
-      amt.addEventListener("input", updateStatus);
-      cur.addEventListener("change", updateStatus);
-      bar.appendChild(row);
-      bar.appendChild(readout);
-      host.parentNode.insertBefore(bar, host.nextSibling);
-      updateStatus();
-    }
+ amt.addEventListener("input", updateStatus);
+ cur.addEventListener("change", updateStatus);
+ bar.appendChild(row);
+ bar.appendChild(readout);
+ host.parentNode.insertBefore(bar, host.nextSibling);
+ updateStatus();
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 220); });
-    } else {
-      setTimeout(boot, 220);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 220); });
+ } else {
+ setTimeout(boot, 220);
+ }
+ })();
 </script>
 <script id="c7StFullWire">
-  (function () {
-    function linkAll() {
-      var eng = window.CORE7_ENGINE;
-      if (!eng) return;
-      if (typeof eng.unifyAll === "function") eng.unifyAll();
-      if (eng.modules && typeof eng.modules === "object") {
-        if (window.STREAMTALK_PRO) eng.modules.streamtalk = window.STREAMTALK_PRO;
-        if (window.izraiStreamTalkCore4) eng.modules.streamtalkStage = window.izraiStreamTalkCore4;
-        if (window.STREAMTALK_SCENERY) eng.modules.scenery = window.STREAMTALK_SCENERY;
-      }
-      window.C7_STREAMTALK_WIRED = Object.freeze({
-        engine: Boolean(window.CORE7_ENGINE),
-        i18n: Boolean(window.CORE7_I18N),
-        zai: Boolean(window.ZAI_PRO),
-        postPipe: Boolean(window.CORE7_POST),
-        streamtalk: Boolean(window.STREAMTALK_PRO),
-        stage: Boolean(window.izraiStreamTalkCore4),
-        sceneryCount: window.STREAMTALK_SCENERY ? window.STREAMTALK_SCENERY.count : 0
-      });
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () {
-        linkAll();
-        setTimeout(linkAll, 250);
-      });
-    } else {
-      linkAll();
-      setTimeout(linkAll, 250);
-    }
-  })();
+ (function () {
+ function linkAll() {
+ var eng = window.CORE7_ENGINE;
+ if (!eng) return;
+ if (typeof eng.unifyAll === "function") eng.unifyAll();
+ if (eng.modules && typeof eng.modules === "object") {
+ if (window.STREAMTALK_PRO) eng.modules.streamtalk = window.STREAMTALK_PRO;
+ if (window.izraiStreamTalkCore4) eng.modules.streamtalkStage = window.izraiStreamTalkCore4;
+ if (window.STREAMTALK_SCENERY) eng.modules.scenery = window.STREAMTALK_SCENERY;
+ }
+ window.C7_STREAMTALK_WIRED = Object.freeze({
+ engine: Boolean(window.CORE7_ENGINE),
+ i18n: Boolean(window.CORE7_I18N),
+ zai: Boolean(window.ZAI_PRO),
+ postPipe: Boolean(window.CORE7_POST),
+ streamtalk: Boolean(window.STREAMTALK_PRO),
+ stage: Boolean(window.izraiStreamTalkCore4),
+ sceneryCount: window.STREAMTALK_SCENERY ? window.STREAMTALK_SCENERY.count : 0
+ });
+ }
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () {
+ linkAll();
+ setTimeout(linkAll, 250);
+ });
+ } else {
+ linkAll();
+ setTimeout(linkAll, 250);
+ }
+ })();
 </script>
 <script id="c7ScnClusterFixJs">
-  (function () {
-    var PAGE_SIZE = 8;
-    var thumbCache = Object.create(null);
+ (function () {
+ var PAGE_SIZE = 8;
+ var thumbCache = Object.create(null);
 
-    function renderThumbUrl(scn) {
-      if (thumbCache[scn.id]) return thumbCache[scn.id];
-      var cv = document.createElement("canvas");
-      cv.width = 96;
-      cv.height = 68;
-      var ctx = cv.getContext("2d");
+ function renderThumbUrl(scn) {
+ if (thumbCache[scn.id]) return thumbCache[scn.id];
+ var cv = document.createElement("canvas");
+ cv.width = 96;
+ cv.height = 68;
+ var ctx = cv.getContext("2d");
 
-      var g = ctx.createLinearGradient(0, 0, 96, 68);
-      if (scn.category === "sun") {
-        g.addColorStop(0, "#fde047");
-        g.addColorStop(0.55, "#38bdf8");
-        g.addColorStop(1, "#0f172a");
-      } else if (scn.category === "rain") {
-        g.addColorStop(0, "#475569");
-        g.addColorStop(0.65, "#1e293b");
-        g.addColorStop(1, "#020617");
-      } else if (scn.category === "sky") {
-        g.addColorStop(0, "#ef4444");
-        g.addColorStop(0.25, "#eab308");
-        g.addColorStop(0.5, "#22c55e");
-        g.addColorStop(0.75, "#3b82f6");
-        g.addColorStop(1, "#8b5cf6");
-      } else if (scn.category === "botanical") {
-        g.addColorStop(0, "#f472b6");
-        g.addColorStop(0.5, "#34d399");
-        g.addColorStop(1, "#064e3b");
-      } else if (scn.category === "thermal") {
-        g.addColorStop(0, "#f97316");
-        g.addColorStop(0.5, "#64748b");
-        g.addColorStop(1, "#0284c7");
-      } else if (scn.category === "vapor") {
-        g.addColorStop(0, "#e2e8f0");
-        g.addColorStop(0.55, "#38bdf8");
-        g.addColorStop(1, "#0f172a");
-      } else {
-        g.addColorStop(0, "#38bdf8");
-        g.addColorStop(0.6, "#0369a1");
-        g.addColorStop(1, "#0f172a");
-      }
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 96, 68);
+ var g = ctx.createLinearGradient(0, 0, 96, 68);
+ if (scn.category === "sun") {
+ g.addColorStop(0, "#fde047");
+ g.addColorStop(0.55, "#38bdf8");
+ g.addColorStop(1, "#0f172a");
+ } else if (scn.category === "rain") {
+ g.addColorStop(0, "#475569");
+ g.addColorStop(0.65, "#1e293b");
+ g.addColorStop(1, "#020617");
+ } else if (scn.category === "sky") {
+ g.addColorStop(0, "#ef4444");
+ g.addColorStop(0.25, "#eab308");
+ g.addColorStop(0.5, "#22c55e");
+ g.addColorStop(0.75, "#3b82f6");
+ g.addColorStop(1, "#8b5cf6");
+ } else if (scn.category === "botanical") {
+ g.addColorStop(0, "#f472b6");
+ g.addColorStop(0.5, "#34d399");
+ g.addColorStop(1, "#064e3b");
+ } else if (scn.category === "thermal") {
+ g.addColorStop(0, "#f97316");
+ g.addColorStop(0.5, "#64748b");
+ g.addColorStop(1, "#0284c7");
+ } else if (scn.category === "vapor") {
+ g.addColorStop(0, "#e2e8f0");
+ g.addColorStop(0.55, "#38bdf8");
+ g.addColorStop(1, "#0f172a");
+ } else {
+ g.addColorStop(0, "#38bdf8");
+ g.addColorStop(0.6, "#0369a1");
+ g.addColorStop(1, "#0f172a");
+ }
+ ctx.fillStyle = g;
+ ctx.fillRect(0, 0, 96, 68);
 
-      // Draw crisp scene motif per category
-      if (scn.category === "sun") {
-        ctx.fillStyle = "rgba(254,249,195,0.95)";
-        ctx.beginPath();
-        ctx.arc(70, 18, 10, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (scn.category === "rain") {
-        ctx.strokeStyle = "rgba(186,230,253,0.75)";
-        ctx.lineWidth = 1.5;
-        for (var r = 8; r < 92; r += 12) {
-          ctx.beginPath();
-          ctx.moveTo(r, 10);
-          ctx.lineTo(r - 6, 30);
-          ctx.moveTo(r + 4, 34);
-          ctx.lineTo(r - 2, 56);
-          ctx.stroke();
-        }
-      } else if (scn.category === "mountain") {
-        ctx.fillStyle = "rgba(15,23,42,0.75)";
-        ctx.beginPath();
-        ctx.moveTo(0, 56);
-        ctx.lineTo(28, 22);
-        ctx.lineTo(54, 48);
-        ctx.lineTo(74, 18);
-        ctx.lineTo(96, 56);
-        ctx.closePath();
-        ctx.fill();
-      } else if (scn.category === "botanical") {
-        ctx.fillStyle = "rgba(255,228,230,0.9)";
-        [22, 48, 74].forEach(function (fx, idx) {
-          ctx.beginPath();
-          ctx.arc(fx, 38 + (idx % 2) * 8, 5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else if (scn.category === "vapor") {
-        ctx.strokeStyle = "rgba(248,250,252,0.75)";
-        ctx.lineWidth = 2;
-        [24, 48, 72].forEach(function (vx) {
-          ctx.beginPath();
-          ctx.moveTo(vx, 58);
-          ctx.quadraticCurveTo(vx - 6, 38, vx + 4, 16);
-          ctx.stroke();
-        });
-      }
+ // Draw crisp scene motif per category
+ if (scn.category === "sun") {
+ ctx.fillStyle = "rgba(254,249,195,0.95)";
+ ctx.beginPath();
+ ctx.arc(70, 18, 10, 0, Math.PI * 2);
+ ctx.fill();
+ } else if (scn.category === "rain") {
+ ctx.strokeStyle = "rgba(186,230,253,0.75)";
+ ctx.lineWidth = 1.5;
+ for (var r = 8; r < 92; r += 12) {
+ ctx.beginPath();
+ ctx.moveTo(r, 10);
+ ctx.lineTo(r - 6, 30);
+ ctx.moveTo(r + 4, 34);
+ ctx.lineTo(r - 2, 56);
+ ctx.stroke();
+ }
+ } else if (scn.category === "mountain") {
+ ctx.fillStyle = "rgba(15,23,42,0.75)";
+ ctx.beginPath();
+ ctx.moveTo(0, 56);
+ ctx.lineTo(28, 22);
+ ctx.lineTo(54, 48);
+ ctx.lineTo(74, 18);
+ ctx.lineTo(96, 56);
+ ctx.closePath();
+ ctx.fill();
+ } else if (scn.category === "botanical") {
+ ctx.fillStyle = "rgba(255,228,230,0.9)";
+ [22, 48, 74].forEach(function (fx, idx) {
+ ctx.beginPath();
+ ctx.arc(fx, 38 + (idx % 2) * 8, 5, 0, Math.PI * 2);
+ ctx.fill();
+ });
+ } else if (scn.category === "vapor") {
+ ctx.strokeStyle = "rgba(248,250,252,0.75)";
+ ctx.lineWidth = 2;
+ [24, 48, 72].forEach(function (vx) {
+ ctx.beginPath();
+ ctx.moveTo(vx, 58);
+ ctx.quadraticCurveTo(vx - 6, 38, vx + 4, 16);
+ ctx.stroke();
+ });
+ }
 
-      // Flowing stream wave line along lower third
-      ctx.strokeStyle = "rgba(224,242,254,0.85)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 54);
-      ctx.quadraticCurveTo(24, 46, 48, 54);
-      ctx.quadraticCurveTo(72, 62, 96, 52);
-      ctx.stroke();
+ // Flowing stream wave line along lower third
+ ctx.strokeStyle = "rgba(224,242,254,0.85)";
+ ctx.lineWidth = 2;
+ ctx.beginPath();
+ ctx.moveTo(0, 54);
+ ctx.quadraticCurveTo(24, 46, 48, 54);
+ ctx.quadraticCurveTo(72, 62, 96, 52);
+ ctx.stroke();
 
-      var url = cv.toDataURL("image/png");
-      thumbCache[scn.id] = url;
-      return url;
-    }
+ var url = cv.toDataURL("image/png");
+ thumbCache[scn.id] = url;
+ return url;
+ }
 
-    function boot() {
-      var api = window.STREAMTALK_SCENERY;
-      var panel = document.getElementById("c7StSceneryPanel");
-      var sel = document.getElementById("c7ScnSelect");
-      var searchIn = document.getElementById("c7ScnSearch");
-      var meta = document.getElementById("c7ScnMeta");
-      if (!api || !panel || !sel || document.getElementById("c7ScnThumbGrid")) return;
+ function boot() {
+ var api = window.STREAMTALK_SCENERY;
+ var panel = document.getElementById("c7StSceneryPanel");
+ var sel = document.getElementById("c7ScnSelect");
+ var searchIn = document.getElementById("c7ScnSearch");
+ var meta = document.getElementById("c7ScnMeta");
+ if (!api || !panel || !sel || document.getElementById("c7ScnThumbGrid")) return;
 
-      var page = 0;
-      var grid = document.createElement("div");
-      grid.id = "c7ScnThumbGrid";
-      grid.setAttribute("role", "group");
-      grid.setAttribute("aria-label", "Compact scenery image picker");
+ var page = 0;
+ var grid = document.createElement("div");
+ grid.id = "c7ScnThumbGrid";
+ grid.setAttribute("role", "group");
+ grid.setAttribute("aria-label", "Compact scenery image picker");
 
-      var pager = document.createElement("div");
-      pager.className = "c7-scn-pager";
-      var prevBtn = document.createElement("button");
-      prevBtn.type = "button";
-      prevBtn.textContent = "\u2039";
-      prevBtn.setAttribute("aria-label", "Previous 8 scenery images");
-      var info = document.createElement("span");
-      var nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.textContent = "\u203a";
-      nextBtn.setAttribute("aria-label", "Next 8 scenery images");
-      pager.appendChild(prevBtn);
-      pager.appendChild(info);
-      pager.appendChild(nextBtn);
+ var pager = document.createElement("div");
+ pager.className = "c7-scn-pager";
+ var prevBtn = document.createElement("button");
+ prevBtn.type = "button";
+ prevBtn.textContent = "\u2039";
+ prevBtn.setAttribute("aria-label", "Previous 8 scenery images");
+ var info = document.createElement("span");
+ var nextBtn = document.createElement("button");
+ nextBtn.type = "button";
+ nextBtn.textContent = "\u203a";
+ nextBtn.setAttribute("aria-label", "Next 8 scenery images");
+ pager.appendChild(prevBtn);
+ pager.appendChild(info);
+ pager.appendChild(nextBtn);
 
-      function getFiltered() {
-        var q = searchIn ? searchIn.value.trim() : "";
-        return api.search(q, api.count);
-      }
+ function getFiltered() {
+ var q = searchIn ? searchIn.value.trim() : "";
+ return api.search(q, api.count);
+ }
 
-      function pickScene(scn) {
-        if (!Array.prototype.some.call(sel.options, function (o) { return o.value === scn.id; })) {
-          var opt = document.createElement("option");
-          opt.value = scn.id;
-          opt.textContent = scn.name;
-          sel.prepend(opt);
-        }
-        sel.value = scn.id;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-        render();
-      }
+ function pickScene(scn) {
+ if (!Array.prototype.some.call(sel.options, function (o) { return o.value === scn.id; })) {
+ var opt = document.createElement("option");
+ opt.value = scn.id;
+ opt.textContent = scn.name;
+ sel.prepend(opt);
+ }
+ sel.value = scn.id;
+ sel.dispatchEvent(new Event("change", { bubbles: true }));
+ render();
+ }
 
-      function render() {
-        var items = getFiltered();
-        var totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-        if (page >= totalPages) page = 0;
-        var slice = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-        grid.innerHTML = "";
-        slice.forEach(function (scn) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "c7-scn-thumb";
-          btn.setAttribute("aria-pressed", sel.value === scn.id ? "true" : "false");
-          btn.setAttribute("aria-label", scn.name + " (" + scn.category + ")");
-          btn.setAttribute("title", scn.name);
-          var img = document.createElement("img");
-          img.src = renderThumbUrl(scn);
-          img.alt = scn.name;
-          btn.appendChild(img);
-          btn.addEventListener("click", function () { pickScene(scn); });
-          grid.appendChild(btn);
-        });
-        info.textContent = (page + 1) + " / " + totalPages + " (" + items.length + ")";
-      }
+ function render() {
+ var items = getFiltered();
+ var totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+ if (page >= totalPages) page = 0;
+ var slice = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+ grid.innerHTML = "";
+ slice.forEach(function (scn) {
+ var btn = document.createElement("button");
+ btn.type = "button";
+ btn.className = "c7-scn-thumb";
+ btn.setAttribute("aria-pressed", sel.value === scn.id ? "true" : "false");
+ btn.setAttribute("aria-label", scn.name + " (" + scn.category + ")");
+ btn.setAttribute("title", scn.name);
+ var img = document.createElement("img");
+ img.src = renderThumbUrl(scn);
+ img.alt = scn.name;
+ btn.appendChild(img);
+ btn.addEventListener("click", function () { pickScene(scn); });
+ grid.appendChild(btn);
+ });
+ info.textContent = (page + 1) + " / " + totalPages + " (" + items.length + ")";
+ }
 
-      prevBtn.addEventListener("click", function () {
-        var totalPages = Math.max(1, Math.ceil(getFiltered().length / PAGE_SIZE));
-        page = (page - 1 + totalPages) % totalPages;
-        render();
-      });
-      nextBtn.addEventListener("click", function () {
-        var totalPages = Math.max(1, Math.ceil(getFiltered().length / PAGE_SIZE));
-        page = (page + 1) % totalPages;
-        render();
-      });
-      if (searchIn) {
-        searchIn.addEventListener("input", function () {
-          page = 0;
-          render();
-        });
-      }
-      sel.addEventListener("change", render);
+ prevBtn.addEventListener("click", function () {
+ var totalPages = Math.max(1, Math.ceil(getFiltered().length / PAGE_SIZE));
+ page = (page - 1 + totalPages) % totalPages;
+ render();
+ });
+ nextBtn.addEventListener("click", function () {
+ var totalPages = Math.max(1, Math.ceil(getFiltered().length / PAGE_SIZE));
+ page = (page + 1) % totalPages;
+ render();
+ });
+ if (searchIn) {
+ searchIn.addEventListener("input", function () {
+ page = 0;
+ render();
+ });
+ }
+ sel.addEventListener("change", render);
 
-      panel.insertBefore(grid, meta || null);
-      panel.insertBefore(pager, meta || null);
-      render();
-    }
+ panel.insertBefore(grid, meta || null);
+ panel.insertBefore(pager, meta || null);
+ render();
+ }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 260); });
-    } else {
-      setTimeout(boot, 260);
-    }
-  })();
+ if (document.readyState === "loading") {
+ document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 260); });
+ } else {
+ setTimeout(boot, 260);
+ }
+ })();
 </script>
 </body>
 </html>
