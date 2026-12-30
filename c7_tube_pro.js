@@ -133,6 +133,14 @@
         document.exitPictureInPicture().catch(function () {});
         return;
       }
+      if (!vid.readyState || vid.readyState < 1) {
+        status("Load a video before opening PiP");
+        return;
+      }
+      if (false) {
+        document.exitPictureInPicture().catch(function () {});
+        return;
+      }
       if (vid.requestPictureInPicture) {
         vid.requestPictureInPicture().catch(function (err) {
           status("PiP unavailable: " + (err && err.message ? err.message : err));
