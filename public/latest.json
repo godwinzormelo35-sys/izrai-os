@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-29T11:37:29.815Z",
+  "fetchedAt": "2026-12-30T00:32:29.788Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,108 +9,153 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-29T11:37:29.815Z",
+      "fetchedAt": "2026-12-30T00:32:29.788Z",
       "data": {
-        "count": 7,
+        "count": 12,
         "events": [
           {
-            "id": "aka2026ztnbfh",
-            "mag": 1.5,
-            "place": "31 km N of Four Mile Road, Alaska",
-            "depthKm": 11.2,
-            "time": 1798544022675,
-            "latencySec": 227,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztnbfh"
+            "id": "ci41382071",
+            "mag": 1.12,
+            "place": "19 km SW of Ocotillo Wells, CA",
+            "depthKm": 7.66,
+            "time": 1798590040960,
+            "latencySec": 709,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382071"
           },
           {
-            "id": "nc75485386",
-            "mag": 1.83,
-            "place": "3 km NE of San Ramon, CA",
-            "depthKm": 5.57000017166138,
-            "time": 1798542863150,
-            "latencySec": 1387,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485386"
+            "id": "ci41382063",
+            "mag": 1.73,
+            "place": "12 km WSW of Manhattan Beach, CA",
+            "depthKm": 10.52,
+            "time": 1798589408920,
+            "latencySec": 1341,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382063"
           },
           {
-            "id": "aka2026ztlzaa",
-            "mag": 2.4,
-            "place": "28 km SSE of Minto, Alaska",
-            "depthKm": 2.3,
-            "time": 1798542069080,
-            "latencySec": 2181,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztlzaa"
+            "id": "ci41382055",
+            "mag": 0.97,
+            "place": "27 km ENE of Pine Valley, CA",
+            "depthKm": 10.86,
+            "time": 1798589159080,
+            "latencySec": 1591,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382055"
           },
           {
-            "id": "aka2026ztlwcj",
-            "mag": 2.7,
-            "place": "59 km NNW of Karluk, Alaska",
-            "depthKm": 93.9,
-            "time": 1798541867616,
-            "latencySec": 2382,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztlwcj"
+            "id": "aka2026zumday",
+            "mag": 2.3,
+            "place": "13 km ENE of Sterling, Alaska",
+            "depthKm": 49.3,
+            "time": 1798589129149,
+            "latencySec": 1621,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zumday"
           },
           {
-            "id": "aka2026ztlsmy",
-            "mag": 1.9,
-            "place": "29 km ENE of Beluga, Alaska",
-            "depthKm": 43.4,
-            "time": 1798541627010,
-            "latencySec": 2623,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztlsmy"
+            "id": "aka2026zulvry",
+            "mag": 2,
+            "place": "7 km WNW of Big Lake, Alaska",
+            "depthKm": 39,
+            "time": 1798588651757,
+            "latencySec": 2098,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zulvry"
           },
           {
-            "id": "aka2026ztlqlf",
-            "mag": 1.9,
-            "place": "9 km NNE of Meadow Lakes, Alaska",
-            "depthKm": 33.3,
-            "time": 1798541477336,
-            "latencySec": 2772,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztlqlf"
+            "id": "ci41382047",
+            "mag": 0.67,
+            "place": "14 km SE of Anza, CA",
+            "depthKm": 6.34,
+            "time": 1798588623870,
+            "latencySec": 2126,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382047"
           },
           {
-            "id": "aka2026ztljjk",
-            "mag": 2.1,
-            "place": "8 km NW of Kalifornsky, Alaska",
-            "depthKm": 66.7,
-            "time": 1798540987977,
-            "latencySec": 3262,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztljjk"
+            "id": "pr71542488",
+            "mag": 2.5,
+            "place": "4 km SSE of Indios, Puerto Rico",
+            "depthKm": 8.81,
+            "time": 1798588554670,
+            "latencySec": 2195,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542488"
+          },
+          {
+            "id": "ci41382039",
+            "mag": 2.17,
+            "place": "27 km ENE of Pine Valley, CA",
+            "depthKm": 9.84,
+            "time": 1798588526290,
+            "latencySec": 2223,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382039"
+          },
+          {
+            "id": "pr71542478",
+            "mag": 2.17,
+            "place": "3 km S of Guánica, Puerto Rico",
+            "depthKm": 14.05,
+            "time": 1798588524650,
+            "latencySec": 2225,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542478"
+          },
+          {
+            "id": "pr71542468",
+            "mag": 2.15,
+            "place": "0 km W of Guánica, Puerto Rico",
+            "depthKm": 13.74,
+            "time": 1798588230490,
+            "latencySec": 2519,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542468"
+          },
+          {
+            "id": "pr71542463",
+            "mag": 2.01,
+            "place": "3 km SSW of Guánica, Puerto Rico",
+            "depthKm": 14.37,
+            "time": 1798588026290,
+            "latencySec": 2723,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542463"
+          },
+          {
+            "id": "pr71542453",
+            "mag": 2.86,
+            "place": "0 km NNW of Guánica, Puerto Rico",
+            "depthKm": 13.72,
+            "time": 1798587591820,
+            "latencySec": 3158,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542453"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-29T11:37:29.815Z",
+      "fetchedAt": "2026-12-30T00:32:29.788Z",
       "data": {
-        "kp": 1,
+        "kp": 2,
         "gScale": "G0",
-        "timeTag": "2026-12-29T11:34:00"
+        "timeTag": "2026-12-30T00:27:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-29T11:37:29.815Z",
+      "fetchedAt": "2026-12-30T00:32:29.788Z",
       "data": {
         "current": {
-          "time": "2026-12-29T11:30",
+          "time": "2026-12-30T00:30",
           "interval": 900,
-          "temperature_2m": 29.5,
-          "relative_humidity_2m": 73,
-          "surface_pressure": 1005.9
+          "temperature_2m": 26.4,
+          "relative_humidity_2m": 90,
+          "surface_pressure": 1005.6
         },
         "derived": {
-          "esHpa": 41.25,
-          "tvK": 306.12,
-          "rhoDry": 1.1578,
-          "rhoMoist": 1.1447,
-          "diffPct": 1.13
+          "esHpa": 34.42,
+          "tvK": 303.08,
+          "rhoDry": 1.1695,
+          "rhoMoist": 1.1558,
+          "diffPct": 1.16
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-29T11:37:29.815Z",
+      "fetchedAt": "2026-12-30T00:32:29.788Z",
       "data": {
         "events": [
           {
@@ -207,7 +252,7 @@
       }
     },
     "crossref": {
-      "status": "ok",
+      "status": "cached",
       "fetchedAt": "2026-12-29T11:37:29.815Z",
       "data": {
         "works": [
