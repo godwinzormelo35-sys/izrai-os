@@ -52,6 +52,45 @@
       docs: window.c7DocExport || null,
       media: window.c7MediaTools || null,
       get zai() { return window.zai || null; },
+      synthesize10: function (query, toLang) {
+        var q = String(query || "").trim();
+        var ec = window.c7EngineConst;
+        var rho = (ec && Number(ec.rhoRefGPerL)) || 1000.0;
+        var k = (ec && typeof ec.massFromSg === "function")
+          ? Math.max(0.5, Math.min(2.0, Number(ec.massFromSg(1.0) / rho) || 1.0))
+          : 1.0;
+        var K = Math.max(1, Math.min(10, Math.round(10 * k)));
+        var gate = window.SEARCH_GATE || { Z_UC: 0.497, SPLIT: 0.275, K: K };
+        var z = window.zai || null;
+        var domains = (z && Array.isArray(z.domains)) ? z.domains : [];
+        var lang = toLang || "ee";
+        var translated = (z && typeof z.translate === "function")
+          ? z.translate(q, "en", lang)
+          : q;
+        var allPoints = [
+          { n: 1, key: "query", value: q || "(empty)" },
+          { n: 2, key: "engineK", value: "k=" + k.toFixed(2) + ", K=" + K },
+          { n: 3, key: "gate", value: "Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT },
+          { n: 4, key: "domains", value: domains.length + " ZAi domain(s)" },
+          { n: 5, key: "language", value: lang + " -> " + (translated || q || "(none)") },
+          { n: 6, key: "canonicalU10", value: typeof window.zmlRunU10CanonicalSearch === "function" ? "ready" : "missing" },
+          { n: 7, key: "u10Execute", value: typeof window.u10Execute === "function" ? "ready" : "missing" },
+          { n: 8, key: "cache", value: window.c7GlobalCache ? "ready" : "missing" },
+          { n: 9, key: "passBound", value: "pass=1 (no recursion)" },
+          { n: 10, key: "isoUtc", value: new Date().toISOString().replace(/\.\d{3}Z$/, "Z") }
+        ].slice(0, K);
+        return Object.freeze({
+          query: q,
+          pass: 1,
+          k: k,
+          kConstant: K,
+          translated: translated,
+          points: Object.freeze(allPoints)
+        });
+      },
+      compose: function (query, toLang) {
+        return window.c7Central.synthesize10(query, toLang);
+      },
       search: Object.assign(window.zmlSearch || {}, { runCanonical: window.zmlRunU10CanonicalSearch || null, execute: window.u10Execute || null }),
       modules: ORDERED.slice()
     };
