@@ -155,7 +155,22 @@
     scanFile: scanFile
   };
 
+  function onSoftwords() {
+    return location.pathname.toLowerCase().indexOf("softwords") !== -1;
+  }
+  function ensureSoftwordsEditor() {
+    if (!onSoftwords() || document.getElementById("c7LyricsInput")) return;
+    var ta = document.createElement("textarea");
+    ta.id = "c7LyricsInput";
+    ta.rows = 6;
+    ta.placeholder = "Write or paste words for TXT, ZIP, PPTX, Reader, Image PNG, or Zai Tr...";
+    ta.style.cssText = "box-sizing:border-box;width:100%;margin:8px 0;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:15px;";
+    var nav = document.getElementById("c7SuiteNavBar");
+    if (nav && nav.parentNode) nav.parentNode.insertBefore(ta, nav.nextSibling);
+  }
   function mountRow() {
+    if (!onSoftwords()) return;
+    ensureSoftwordsEditor();
     var bar = document.getElementById("c7SuiteNavBar");
     if (!bar || document.getElementById("c7MediaToolsRow")) return;
     var row = document.createElement("div");

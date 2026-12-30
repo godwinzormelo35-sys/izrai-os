@@ -152,6 +152,8 @@
   };
 
   function mountUi() {
+    var p = location.pathname.toLowerCase();
+    if (p.indexOf("softwords") === -1 && p.indexOf("telenographer") === -1) return;
     var host = document.getElementById("c7TelenographerPro") || document.getElementById("c7SuiteNavBar");
     if (!host || document.getElementById("c7ZaiTranslatorRow")) return;
 

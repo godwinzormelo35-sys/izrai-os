@@ -23,9 +23,9 @@
     "c7_camera_engine_const.js",
     "cache_engine_7.js",
     "c7_suite_core.js",
-    "c7_doc_export.js",
-    "c7_media_tools.js",
-    "c7_global_translator.js?v=ewe24"
+    "c7_doc_export.js?v=softwords1",
+    "c7_media_tools.js?v=softwords1",
+    "c7_global_translator.js?v=softwords1"
   ];
 
   function alreadyIncluded(name) {
