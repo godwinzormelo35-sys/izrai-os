@@ -913,7 +913,12 @@
  if (!running) {
  running = true;
  runBtn.textContent = "Stop Universal Stereo";
+ var b0 = getBus();
+ if (b0 && b0.ctx && b0.ctx.state !== "running" && b0.ctx.resume) {
+ b0.ctx.resume().then(stepLoop).catch(stepLoop);
+ } else {
  stepLoop();
+ }
  }
  });
  lyrBox.appendChild(lyrInput);
