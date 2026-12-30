@@ -907,7 +907,10 @@
         "Cape Coast Sea Fort", "Tamale Savanna Pavilion", "Kakum Canopy Bridge", "Elmina Harbor Deck", "Ada Estuary Dock",
         "Osu Night Terrace", "Ho Mountain Amphitheater", "Takoradi Timber Yard", "Bolgatanga Clay Court", "Sunyani Cedar Hall",
         "Koforidua Stone Stage", "Winneba Brass Square", "Nungua Calabash Shed", "Dodowa Bamboo Grove", "Prampram Salt Flats",
-        "Acoustic Timber Chamber", "Open Marble Rotunda", "Warm Adobe Studio", "Glass Conservatory", "Harbor Warehouse Loft"
+        "Acoustic Timber Chamber", "Open Marble Rotunda", "Warm Adobe Studio", "Glass Conservatory", "Harbor Warehouse Loft",
+        "Abokobi Heritage Courtyard", "Boti Twin Falls Pavilion",
+        "Larabanga Mud-Arch Sanctuary", "Akwapim Ridge Sunset Deck",
+        "Vienna Golden Recital Hall"
       ];
       var SCENERY_LIGHTS = [
         { name: "Dawn Mist", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
@@ -958,7 +961,7 @@
       sceneNum.id = "c7SceneryIndex";
       sceneNum.type = "number";
       sceneNum.min = "1";
-      sceneNum.max = "1000";
+      sceneNum.max = String(SCENERY_1000.length);
       sceneNum.value = "1";
       sceneNum.setAttribute("aria-label", "Scenery environment 1 to 1000");
       sceneNum.style.cssText = "grid-column:1 / -1;min-height:44px;padding:0 10px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;";
@@ -989,11 +992,11 @@
       sceneNum.addEventListener("change", function () { applyScenery(sceneNum.value); });
       prevSceneBtn.addEventListener("click", function () {
         var cur = Number(sceneNum.value) || 1;
-        applyScenery(cur <= 1 ? 1000 : cur - 1);
+        applyScenery(cur <= 1 ? SCENERY_1000.length : cur - 1);
       });
       nextSceneBtn.addEventListener("click", function () {
         var cur = Number(sceneNum.value) || 1;
-        applyScenery(cur >= 1000 ? 1 : cur + 1);
+        applyScenery(cur >= SCENERY_1000.length ? 1 : cur + 1);
       });
 
       var savedScene = 1;
