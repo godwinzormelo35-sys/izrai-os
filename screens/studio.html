@@ -844,7 +844,7 @@
       var lyrInput = document.createElement("textarea");
       lyrInput.id = "c7LyricsInput";
       lyrInput.rows = 2;
-      lyrInput.placeholder = "Type lyrics (English, Twi, Ewe, Ga) to map onto 1000 tubes...";
+      lyrInput.placeholder = "Type lyrics to map onto 1000 tubes...";
       lyrInput.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:6px;background:#020617;color:#f8fafc;border:1px solid #334155;font-size:13px;";
       var lyrBtn = document.createElement("button");
       lyrBtn.type = "button";
@@ -902,18 +902,7 @@
       // c7LyricsToMusic:end
 
       // c7Scenery1000:start
-      var SCENERY_PLACES = [
-        "ENV-01", "ENV-02", "ENV-03", "ENV-04", "ENV-05",
-        "ENV-06", "ENV-07", "ENV-08", "ENV-09", "ENV-10",
-        "ENV-11", "ENV-12", "ENV-13", "ENV-14", "ENV-15",
-        "ENV-16", "ENV-17", "ENV-18", "ENV-19", "ENV-20",
-        "ENV-21", "ENV-22", "ENV-23", "ENV-24", "ENV-25",
-        "ENV-26", "ENV-27", "ENV-28", "ENV-29", "ENV-30",
-        "ENV-31", "ENV-32", "ENV-33", "ENV-34", "ENV-35",
-        "ENV-36", "ENV-37", "ENV-38", "ENV-39", "ENV-40",
-        "ENV-41", "ENV-42", "ENV-43", "ENV-44", "ENV-45",
-        "ENV-46", "ENV-47", "ENV-48", "ENV-49", "ENV-50"
-      ];
+      var SCENERY_PLACES = Array.from({ length: 50 }, function (_, i) { return "#" + (i + 1); });
       var SCENERY_LIGHTS = [
         { name: "Dawn Mist", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
         { name: "Harmattan Gold", bg: "#1c1308", accent: "#f59e0b", damp: 2900, delayL: 0.072, delayR: 0.108 },
@@ -924,13 +913,7 @@
         { name: "Rain Canopy", bg: "#071513", accent: "#34d399", damp: 2200, delayL: 0.130, delayR: 0.185 },
         { name: "Starlight Clear", bg: "#040814", accent: "#60a5fa", damp: 4600, delayL: 0.092, delayR: 0.132 }
       ];
-      var SCENERY_SETUPS = [
-        "Calabash Circle",
-        "Brass Procession Arc",
-        "Solo Vocal Booth",
-        "Twin Bell Gallery",
-        "Full 1000-Tube Ring"
-      ];
+      var SCENERY_SETUPS = ["1", "2", "3", "4", "5"];
       var SCENERY_1000 = [];
       for (var sp = 0; sp < SCENERY_PLACES.length; sp++) {
         for (var sl = 0; sl < SCENERY_LIGHTS.length; sl++) {
