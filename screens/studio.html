@@ -1890,5 +1890,34 @@
     }
   })();
 </script>
+<script id="c7VideoAspectFitJs">
+  (function () {
+    function fitVideo(v) {
+      if (!v || !v.videoWidth || !v.videoHeight) return;
+      v.style.width = "100%";
+      v.style.height = "auto";
+      v.style.maxHeight = "70vh";
+      v.style.aspectRatio = v.videoWidth + " / " + v.videoHeight;
+      v.style.objectFit = "contain";
+      v.style.background = "transparent";
+      v.style.display = "block";
+    }
+    function bindAll() {
+      var vids = document.querySelectorAll("video");
+      for (var i = 0; i < vids.length; i++) {
+        var v = vids[i];
+        if (v.id === "c7StereoPreview" || v.dataset.c7FitBound === "1") continue;
+        v.dataset.c7FitBound = "1";
+        v.addEventListener("loadedmetadata", function () { fitVideo(this); });
+        if (v.readyState >= 1) fitVideo(v);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindAll);
+    } else {
+      bindAll();
+    }
+  })();
+</script>
 </body>
 </html>
