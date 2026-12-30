@@ -903,14 +903,12 @@
 
       // c7Scenery1000:start
       var SCENERY_PLACES = [
-        "Accra Courtyard", "Volta Riverbank", "Labadi Beachfront", "Aburi Botanical Ridge", "Kumasi Craft Hall",
-        "Cape Coast Sea Fort", "Tamale Savanna Pavilion", "Kakum Canopy Bridge", "Elmina Harbor Deck", "Ada Estuary Dock",
-        "Osu Night Terrace", "Ho Mountain Amphitheater", "Takoradi Timber Yard", "Bolgatanga Clay Court", "Sunyani Cedar Hall",
-        "Koforidua Stone Stage", "Winneba Brass Square", "Nungua Calabash Shed", "Dodowa Bamboo Grove", "Prampram Salt Flats",
+        "Open Courtyard", "Riverbank Pavilion", "Ocean Beachfront", "Botanical Ridge", "Artisan Craft Hall",
+        "Coastal Stone Fort", "Savanna Pavilion", "Canopy Bridge", "Harbor Timber Deck", "Estuary Dock",
+        "Night Terrace", "Mountain Amphitheater", "Timber Yard Stage", "Clay Court", "Cedar Hall",
+        "Stone Square", "Brass Promenade", "Calabash Shed", "Bamboo Grove", "Salt Flats Horizon",
         "Acoustic Timber Chamber", "Open Marble Rotunda", "Warm Adobe Studio", "Glass Conservatory", "Harbor Warehouse Loft",
-        "Abokobi Heritage Courtyard", "Boti Twin Falls Pavilion",
-        "Larabanga Mud-Arch Sanctuary", "Akwapim Ridge Sunset Deck",
-        "Vienna Golden Recital Hall"
+        "Heritage Courtyard", "Twin Falls Pavilion", "Mud-Arch Sanctuary", "Highland Sunset Deck", "Golden Recital Hall"
       ];
       var SCENERY_LIGHTS = [
         { name: "Dawn Mist", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
@@ -1131,9 +1129,9 @@
       tourRow.id = "c7TourPilotRow";
       tourRow.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
       [
-        ["1. Accra", 1, function () { inKeyBtn.click(); }],
-        ["2. Cape Coast", 201, function () { bandBtn.click(); }],
-        ["3. Kumasi", 161, function () {
+        ["1. Courtyard", 1, function () { inKeyBtn.click(); }],
+        ["2. Sea Fort", 201, function () { bandBtn.click(); }],
+        ["3. Craft Hall", 161, function () {
           voiceKey = "GYIL";
           voiceSel.value = "GYIL";
           window._c7BandMode = false;
