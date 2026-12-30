@@ -106,7 +106,8 @@
   }
 
   async function fetchLiveNews(topic) {
-    var q = String(topic || "Ghana world news").trim();
+    var rawTopic = String(topic || "Ghana world news").trim();
+    var q = rawTopic.replace(/^(?:what|who|where|when|why|how)\s+(?:is|are|was|were|do|does|did)\s+(?:a|an|the\s+)?/i, "").replace(/^define\s+/i, "").replace(/[?.!]+$/, "").trim() || rawTopic;
     var limit = Math.max(1, Math.min(10, Math.round(6 * engineK())));
     var outBox = document.getElementById("c7LiveNewsList");
     announce("Fetching news updates for: " + q, false);
