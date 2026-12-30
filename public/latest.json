@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-30T15:04:58.570Z",
+  "fetchedAt": "2026-12-30T21:16:18.168Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,90 +9,99 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T15:04:58.570Z",
+      "fetchedAt": "2026-12-30T21:16:18.168Z",
       "data": {
-        "count": 5,
+        "count": 6,
         "events": [
           {
-            "id": "hv75091767",
-            "mag": 1.88,
-            "place": "1 km SSW of Honaunau-Napoopoo, Hawaii",
-            "depthKm": 8.51000022888184,
-            "time": 1798642098720,
-            "latencySec": 1000,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091767"
+            "id": "nc75485926",
+            "mag": 0.85,
+            "place": "8 km WNW of Cobb, CA",
+            "depthKm": 1.9099999666214,
+            "time": 1798665088690,
+            "latencySec": 289,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485926"
           },
           {
-            "id": "ci41382223",
-            "mag": 0.96,
-            "place": "13 km WSW of Searles Valley, CA",
-            "depthKm": 7.14,
-            "time": 1798641936050,
-            "latencySec": 1163,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382223"
+            "id": "nc75485921",
+            "mag": 1.77,
+            "place": "17 km SW of Toms Place, CA",
+            "depthKm": 8.5600004196167,
+            "time": 1798664865660,
+            "latencySec": 513,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485921"
           },
           {
-            "id": "nc75485816",
-            "mag": 2.29,
-            "place": "11 km WNW of The Geysers, CA",
-            "depthKm": 3.13000011444092,
-            "time": 1798641866030,
-            "latencySec": 1233,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485816"
+            "id": "nc75485916",
+            "mag": 1.45,
+            "place": "17 km NW of Pinnacles, CA",
+            "depthKm": 0.660000026226044,
+            "time": 1798663214040,
+            "latencySec": 2164,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485916"
           },
           {
-            "id": "aka2026zvoorz",
-            "mag": 1.8,
-            "place": "43 km WNW of Clam Gulch, Alaska",
-            "depthKm": 90.9,
-            "time": 1798640309860,
-            "latencySec": 2789,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvoorz"
+            "id": "hv75091842",
+            "mag": 2.31,
+            "place": "6 km SW of Pāhala, Hawaii",
+            "depthKm": 29.0900001525879,
+            "time": 1798662860420,
+            "latencySec": 2518,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091842"
           },
           {
-            "id": "nc75485801",
-            "mag": 1,
-            "place": "2 km NE of The Geysers, CA",
-            "depthKm": 0.239999994635582,
-            "time": 1798640079540,
-            "latencySec": 3019,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485801"
+            "id": "us7000u9f6",
+            "mag": 5.4,
+            "place": "62 km NNE of Hihifo, Tonga",
+            "depthKm": 105.919,
+            "time": 1798662318091,
+            "latencySec": 3060,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9f6"
+          },
+          {
+            "id": "aka2026zwardo",
+            "mag": 2.7,
+            "place": "37 km W of Anchor Point, Alaska",
+            "depthKm": 76.4,
+            "time": 1798662065641,
+            "latencySec": 3313,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwardo"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T15:04:58.570Z",
+      "fetchedAt": "2026-12-30T21:16:18.168Z",
       "data": {
-        "kp": 3,
+        "kp": 0,
         "gScale": "G0",
-        "timeTag": "2026-12-30T14:59:00"
+        "timeTag": "2026-12-30T21:11:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T15:04:58.570Z",
+      "fetchedAt": "2026-12-30T21:16:18.168Z",
       "data": {
         "current": {
-          "time": "2026-12-30T15:00",
+          "time": "2026-12-30T21:15",
           "interval": 900,
-          "temperature_2m": 30.4,
-          "relative_humidity_2m": 69,
-          "surface_pressure": 1003.5
+          "temperature_2m": 28.3,
+          "relative_humidity_2m": 82,
+          "surface_pressure": 1006.2
         },
         "derived": {
-          "esHpa": 43.44,
-          "tvK": 307.02,
-          "rhoDry": 1.1516,
-          "rhoMoist": 1.1386,
-          "diffPct": 1.13
+          "esHpa": 38.48,
+          "tvK": 305.07,
+          "rhoDry": 1.1628,
+          "rhoMoist": 1.149,
+          "diffPct": 1.19
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T15:04:58.570Z",
+      "fetchedAt": "2026-12-30T21:16:18.168Z",
       "data": {
         "events": [
           {
@@ -189,7 +198,7 @@
       }
     },
     "crossref": {
-      "status": "ok",
+      "status": "cached",
       "fetchedAt": "2026-12-30T15:04:58.570Z",
       "data": {
         "works": [
