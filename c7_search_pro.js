@@ -123,8 +123,8 @@
     if (!input || !box) return;
 
     goBtn.addEventListener("click", function () { runSearch(input.value, "local", box); });
-    engBtn.addEventListener("click", function () { runSearch(input.value, "engine", box); });
-    zaiBtn.addEventListener("click", function () { runSearch(input.value, "zai", box); });
+    engBtn.style.display = "none";
+    zaiBtn.style.display = "none";
     clrBtn.addEventListener("click", function () {
       input.value = "";
       runSearch("", "local", box);
