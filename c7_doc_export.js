@@ -104,11 +104,25 @@
     saveBlob(new Blob([readWords() + "\n"], { type: "text/plain;charset=utf-8" }), "c7-words.txt");
   }
 
-  function exportZip() {
+  async function exportZip() {
     var text = readWords();
+    var bytes = utf8(text);
+    var sha256 = "unavailable";
+    if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+      var digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      sha256 = Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    var utc = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    var meta = {
+      isoTimestamp: utc,
+      units: { rho: "g/L", volume: "L", temp: "Cel" },
+      chars: text.length,
+      bytes: bytes.length,
+      sha256: sha256
+    };
     var zip = buildZip([
       { name: "words.txt", data: text + "\n" },
-      { name: "meta.json", data: JSON.stringify({ chars: text.length, createdAt: new Date().toISOString() }, null, 2) }
+      { name: "meta.json", data: JSON.stringify(meta, null, 2) }
     ]);
     saveBlob(zip, "c7-words.zip");
   }

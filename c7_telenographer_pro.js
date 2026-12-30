@@ -108,7 +108,8 @@
     speedIn.type = "range";
     speedIn.min = "10";
     speedIn.max = "180";
-    speedIn.value = "48";
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    speedIn.value = reduceMotion ? "18" : "48";
     speedIn.style.cssText = "width:100%;min-height:44px;";
     function updateSpeedLabel() { speedVal.textContent = "Speed: " + speedIn.value + " px/s"; }
     speedIn.addEventListener("input", updateSpeedLabel);
