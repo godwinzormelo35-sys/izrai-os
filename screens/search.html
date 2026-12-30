@@ -57,7 +57,9 @@
     .c7-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     #c7SearchStatus { font-size: 12px; color: #0369a1; min-height: 18px; }
     #c7SearchResults { display: grid; gap: 6px; }
-  </style>
+    #c7SearchResults:empty, #zmlU10SearchResultBox:empty { display: none !important; }
+  .c7-card:has(#c7SearchResults:empty):has(#zmlU10SearchResultBox:empty) { display: none !important; }
+</style>
   <script id="c7CamConstTag" src="../c7_camera_engine_const.js"></script>
   <script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
 <style id="c7SearchBtnAccentCss">
