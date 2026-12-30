@@ -69,8 +69,13 @@
   function readAloud(textOrSelector) {
     var text = String(textOrSelector || "").trim();
     if (!text || text.charAt(0) === "#" || text.charAt(0) === ".") {
-      var el = document.querySelector(text || "#zmlU10SearchResultBox, #c7SearchResults, #c7LyricsInput, main, body");
-      text = el ? (el.value || el.innerText || "").trim() : "";
+      var sels = text ? [text] : ["#zmlU10SearchResultBox", "#c7SearchResults", "#c7LiveNewsList", "#c7LyricsInput", "main"];
+      text = "";
+      for (var si = 0; si < sels.length; si++) {
+        var el = document.querySelector(sels[si]);
+        var cand = el ? String(el.value || el.innerText || "").trim() : "";
+        if (cand) { text = cand; break; }
+      }
     }
     if (!text) {
       announce("Nothing to read aloud yet", true);
