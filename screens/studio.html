@@ -151,6 +151,7 @@
  }
 </style>
 <style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
+<style id="c7StudioAlignCss">#c7SynthPanel,#c7SynthPanel *{box-sizing:border-box;max-width:100%;}#c7SynthPanel button,#c7SynthPanel select{min-height:44px;}#c7All1000Grid button{min-height:44px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;}#c7All1000Grid button:nth-child(20n){box-shadow:inset 0 -3px 0 #38bdf8;}</style>
 </head>
 <body>
  <main class="shell">
@@ -1076,7 +1077,8 @@
  sCtx.stroke();
  }
 
- sCtx.globalAlpha = 0.85;
+ var pipePts = [];
+          sCtx.globalAlpha = 0.85;
  for (var c = 0; c < 50; c++) {
  var frac = c / 50;
  var px = cx;
@@ -1108,6 +1110,19 @@
  sCtx.arc(px, py, isBankActive ? 4.5 : 2.1, 0, Math.PI * 2);
  sCtx.fill();
  }
+          pipePts.push([px, py]);
+          if (pipePts.length > 1) {
+            sCtx.save();
+            sCtx.strokeStyle = sc.accent || "#38bdf8";
+            sCtx.globalAlpha = 0.45;
+            sCtx.lineWidth = 1.6;
+            sCtx.beginPath();
+            sCtx.moveTo(pipePts[0][0], pipePts[0][1]);
+            for (var pi = 1; pi < pipePts.length; pi++) sCtx.lineTo(pipePts[pi][0], pipePts[pi][1]);
+            if (setupIdx === 0 || setupIdx === 4) sCtx.closePath();
+            sCtx.stroke();
+            sCtx.restore();
+          }
 
  var curAng = (tubeIdx / TOTAL_TUBES) * Math.PI * 2;
  var tx = cx + Math.cos(curAng) * rx * 0.9;
