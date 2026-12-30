@@ -95,6 +95,8 @@
       search: Object.assign(window.zmlSearch || {}, { runCanonical: window.zmlRunU10CanonicalSearch || null, execute: window.u10Execute || null }),
       modules: ORDERED.slice()
     };
+    if (window.zai) window.zai.synthesize10 = window.c7Central.synthesize10;
+    if (window.zmlSearch) window.zmlSearch.synthesize10 = window.c7Central.synthesize10;
   }
 
   function loadAllParallelOrdered() {
@@ -105,8 +107,6 @@
     }
     if (!missing.length) {
       refreshRegistry();
-  if (window.zai) window.zai.synthesize10 = window.c7Central.synthesize10;
-  if (window.zmlSearch) window.zmlSearch.synthesize10 = window.c7Central.synthesize10;
       return;
     }
     var pending = missing.length;
