@@ -82,21 +82,13 @@
           document.body.appendChild(legacyIn);
         }
         legacyIn.value = q;
-        var gate = window.SEARCH_GATE || { Z_UC: 0.497, SPLIT: 0.275, K: Math.round(10 * k) };
-        status("Running 10-point U10 synthesis (K=" + gate.K + ", Z_UC=" + gate.Z_UC + ", SPLIT=" + gate.SPLIT + ")");
-        var uBox = document.getElementById("zmlU10SearchResultBox");
-        var direct = "";
-        try {
-          var resp = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(q));
-          var data = await resp.json();
-          var hit = data && data.query && data.query.search && data.query.search[0];
-          if (hit && hit.snippet) direct = hit.snippet.replace(/<[^>]+>/g, "").trim();
-        } catch (_) {}
-        if (uBox) {
-          uBox.textContent = direct || ("No direct answer found offline for: " + q);
+        if (typeof window.u10Execute === "function") {
+          await window.u10Execute(q);
+        } else {
+          status("search_only.js is not loaded");
         }
       } catch (err) {
-        status("Engine hook notice: " + (err && err.message ? err.message : err));
+        status("Search error: " + (err && err.message ? err.message : err));
       }
     }
 
