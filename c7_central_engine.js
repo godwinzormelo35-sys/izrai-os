@@ -26,7 +26,9 @@
     "c7_doc_export.js?v=softwords1",
     "c7_media_tools.js?v=softwords1",
     "c7_global_translator.js?v=softwords1",
-    "zai_only.js"
+    "zai_only.js",
+    "search_only.js",
+    "core7_search_u10_engine.js"
   ];
 
   function alreadyIncluded(name) {

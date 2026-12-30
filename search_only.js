@@ -1,4 +1,15 @@
 (function(){
+  const _c7Rho = (window.c7EngineConst && Number(window.c7EngineConst.rhoRefGPerL)) || 1000.0;
+  const _c7K = (window.c7EngineConst && typeof window.c7EngineConst.massFromSg === "function")
+    ? Math.max(0.5, Math.min(2.0, Number(window.c7EngineConst.massFromSg(1.0) / _c7Rho) || 1.0))
+    : 1.0;
+  const K_CONSTANT = Math.round(10 * _c7K);
+  window.zmlSearch = Object.assign(window.zmlSearch || {}, {
+    k: _c7K,
+    kConstant: K_CONSTANT,
+    getCentral: function () { return window.c7Central || null; }
+  });
+
  window.u10Execute = async function() {
  const inp = document.getElementById('coreSearchIn'), out = document.getElementById('searchRes');
  const q = (inp && inp.value || '').trim();
