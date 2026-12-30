@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-30T07:09:32.859Z",
+  "fetchedAt": "2026-12-30T15:04:58.570Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,143 +9,92 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T07:09:32.859Z",
+      "fetchedAt": "2026-12-30T15:04:58.570Z",
       "data": {
-        "count": 10,
+        "count": 5,
         "events": [
           {
-            "id": "aka2026zvabab",
+            "id": "hv75091767",
+            "mag": 1.88,
+            "place": "1 km SSW of Honaunau-Napoopoo, Hawaii",
+            "depthKm": 8.51000022888184,
+            "time": 1798642098720,
+            "latencySec": 1000,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091767"
+          },
+          {
+            "id": "ci41382223",
+            "mag": 0.96,
+            "place": "13 km WSW of Searles Valley, CA",
+            "depthKm": 7.14,
+            "time": 1798641936050,
+            "latencySec": 1163,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382223"
+          },
+          {
+            "id": "nc75485816",
+            "mag": 2.29,
+            "place": "11 km WNW of The Geysers, CA",
+            "depthKm": 3.13000011444092,
+            "time": 1798641866030,
+            "latencySec": 1233,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485816"
+          },
+          {
+            "id": "aka2026zvoorz",
             "mag": 1.8,
-            "place": "9 km WNW of Elmendorf Air Force Base, Alaska",
-            "depthKm": 27.1,
-            "time": 1798614177491,
-            "latencySec": 395,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvabab"
+            "place": "43 km WNW of Clam Gulch, Alaska",
+            "depthKm": 90.9,
+            "time": 1798640309860,
+            "latencySec": 2789,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvoorz"
           },
           {
-            "id": "aka2026zuzvjv",
-            "mag": 1.8,
-            "place": "44 km WNW of Beluga, Alaska",
-            "depthKm": 87.5,
-            "time": 1798613833975,
-            "latencySec": 739,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuzvjv"
-          },
-          {
-            "id": "aka2026zuztxu",
-            "mag": 0.7,
-            "place": "65 km ENE of Pedro Bay, Alaska",
-            "depthKm": 14.2,
-            "time": 1798613684280,
-            "latencySec": 889,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuztxu"
-          },
-          {
-            "id": "aka2026zuzhpa",
-            "mag": 0.9,
-            "place": "72 km WNW of Tyonek, Alaska",
-            "depthKm": 5,
-            "time": 1798612796929,
-            "latencySec": 1776,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuzhpa"
-          },
-          {
-            "id": "aka2026zuzclz",
-            "mag": 1.7,
-            "place": "58 km ENE of McCarthy, Alaska",
-            "depthKm": 15.5,
-            "time": 1798612477752,
-            "latencySec": 2095,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuzclz"
-          },
-          {
-            "id": "aka2026zuzbdt",
-            "mag": 1.8,
-            "place": "136 km NW of Yakutat, Alaska",
-            "depthKm": 12.2,
-            "time": 1798612386433,
-            "latencySec": 2186,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuzbdt"
-          },
-          {
-            "id": "nc75485716",
-            "mag": 1.26,
-            "place": "8 km WNW of Cobb, CA",
-            "depthKm": 1.22000002861023,
-            "time": 1798611845420,
-            "latencySec": 2727,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485716"
-          },
-          {
-            "id": "aka2026zuysmv",
-            "mag": 2.1,
-            "place": "4 km NNW of Ridgeway, Alaska",
-            "depthKm": 70.2,
-            "time": 1798611786582,
-            "latencySec": 2786,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuysmv"
-          },
-          {
-            "id": "aka2026zuyrmc",
-            "mag": 1.9,
-            "place": "64 km E of Cantwell, Alaska",
-            "depthKm": 71.5,
-            "time": 1798611717740,
-            "latencySec": 2855,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuyrmc"
-          },
-          {
-            "id": "nc75485711",
-            "mag": 1.1,
-            "place": "6 km WNW of Cobb, CA",
-            "depthKm": 1.67999994754791,
-            "time": 1798611436520,
-            "latencySec": 3136,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485711"
+            "id": "nc75485801",
+            "mag": 1,
+            "place": "2 km NE of The Geysers, CA",
+            "depthKm": 0.239999994635582,
+            "time": 1798640079540,
+            "latencySec": 3019,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485801"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T07:09:32.859Z",
+      "fetchedAt": "2026-12-30T15:04:58.570Z",
       "data": {
-        "kp": 2,
+        "kp": 3,
         "gScale": "G0",
-        "timeTag": "2026-12-30T07:05:00"
+        "timeTag": "2026-12-30T14:59:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T07:09:32.859Z",
+      "fetchedAt": "2026-12-30T15:04:58.570Z",
       "data": {
         "current": {
-          "time": "2026-12-30T07:00",
+          "time": "2026-12-30T15:00",
           "interval": 900,
-          "temperature_2m": 26.5,
-          "relative_humidity_2m": 90,
-          "surface_pressure": 1006.5
+          "temperature_2m": 30.4,
+          "relative_humidity_2m": 69,
+          "surface_pressure": 1003.5
         },
         "derived": {
-          "esHpa": 34.62,
-          "tvK": 303.2,
-          "rhoDry": 1.1701,
-          "rhoMoist": 1.1564,
-          "diffPct": 1.17
+          "esHpa": 43.44,
+          "tvK": 307.02,
+          "rhoDry": 1.1516,
+          "rhoMoist": 1.1386,
+          "diffPct": 1.13
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T07:09:32.859Z",
+      "fetchedAt": "2026-12-30T15:04:58.570Z",
       "data": {
         "events": [
-          {
-            "id": "EONET_27376",
-            "title": "Tropical Cyclone 08P",
-            "category": "Severe Storms",
-            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27376"
-          },
           {
             "id": "EONET_27375",
             "title": "Prescribed Fire Rx Newton 0510, Newton, Texas",
@@ -229,13 +178,19 @@
             "title": "Prescribed Fire RX UPPER SHIRTS, Boise, Idaho",
             "category": "Wildfires",
             "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27295"
+          },
+          {
+            "id": "EONET_27008",
+            "title": "Prescribed Fire NP RX - KALISPEL MOON TS, Pend Oreille, Washington",
+            "category": "Wildfires",
+            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27008"
           }
         ]
       }
     },
     "crossref": {
-      "status": "cached",
-      "fetchedAt": "2026-12-29T11:37:29.815Z",
+      "status": "ok",
+      "fetchedAt": "2026-12-30T15:04:58.570Z",
       "data": {
         "works": [
           {
