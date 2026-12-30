@@ -781,16 +781,13 @@
  osc.stop(now + dur);
  });
  }
- grid.addEventListener("click", function (ev) {
- var t = ev.target;
- if (t && t.tagName === "BUTTON" && t.dataset.idx !== undefined) playSingleTube(Number(t.dataset.idx));
- });
  // c7AuditionWire:end
  grid.addEventListener("click", function (ev) {
  var target = ev.target;
  if (!target || target.tagName !== "BUTTON" || target.dataset.idx === undefined) return;
  var idx = Number(target.dataset.idx);
  active[idx] = active[idx] ? 0 : 1;
+        if (active[idx] === 1 && typeof playSingleTube === "function") playSingleTube(idx);
  stylePad(target, active[idx] === 1);
  saveMask();
  });
@@ -1174,7 +1171,8 @@
  document.body.appendChild(panel);
 
  function stepLoop() {
- if (!running) return;
+        if (!running) return;
+        try {
  var b = getBus();
  if (b) {
  var st = buildTube200(tubeIdx);
@@ -1212,8 +1210,12 @@
  tubeIdx = (tubeIdx + 1) % TOTAL_TUBES;
  if (tubeIdx === 0) cycle += 1;
  }
- timer = setTimeout(stepLoop, stepMs);
- }
+         } catch (err) {
+          if (status) status.textContent = "Audio error: " + (err && err.message ? err.message : err);
+        } finally {
+          if (running) timer = setTimeout(stepLoop, stepMs);
+        }
+      }
 
  runBtn.addEventListener("click", function () {
  if (running) {
