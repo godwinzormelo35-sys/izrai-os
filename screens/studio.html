@@ -529,7 +529,7 @@
  var delay = ctx.createDelay ? ctx.createDelay(0.05) : null;
  var panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
  var out = ctx.createGain();
- out.gain.value = 0.55;
+ out.gain.value = (typeof window._c7MasterGain === "number") ? window._c7MasterGain : 0.55;
 
  mixDest = ctx.createMediaStreamDestination();
  mixDest.channelCount = 2;
@@ -824,6 +824,60 @@
       });
       topRow.appendChild(genreRow);
       // c7GlobalGenres:end
+
+      // c7MasterVolume:start
+      var volWrap = document.createElement("div");
+      volWrap.id = "c7MasterVolWrap";
+      volWrap.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid #334155;border-radius:6px;background:#0f172a;";
+      var volLabel = document.createElement("label");
+      volLabel.htmlFor = "c7MasterVolSlider";
+      volLabel.style.cssText = "grid-column:1 / -1;font-size:12px;color:#e2e8f0;font-variant-numeric:tabular-nums;";
+      var volSlider = document.createElement("input");
+      volSlider.id = "c7MasterVolSlider";
+      volSlider.type = "range";
+      volSlider.min = "0";
+      volSlider.max = "100";
+      volSlider.step = "1";
+      volSlider.style.cssText = "width:100%;min-height:44px;";
+      var muteBtn = document.createElement("button");
+      muteBtn.id = "c7MasterMuteBtn";
+      muteBtn.type = "button";
+      muteBtn.style.cssText = "min-height:44px;min-width:72px;font-size:12px;border-radius:6px;";
+      var savedPct = 65;
+      try {
+        var rawPct = localStorage.getItem("c7_master_vol_v1");
+        if (rawPct !== null && !isNaN(Number(rawPct))) {
+          savedPct = Math.max(0, Math.min(100, Math.round(Number(rawPct))));
+        }
+      } catch (_) {}
+      var isMuted = false;
+      volSlider.value = String(savedPct);
+      function applyMasterVol() {
+        var pct = Math.max(0, Math.min(100, Math.round(Number(volSlider.value) || 0)));
+        var gainVal = isMuted ? 0 : +(0.85 * (pct / 100)).toFixed(3);
+        window._c7MasterGain = gainVal;
+        volLabel.textContent = "Master Volume: " + (isMuted ? "MUTED (0%)" : pct + "%") + " | out=" + gainVal.toFixed(2);
+        muteBtn.textContent = isMuted ? "Unmute" : "Mute";
+        muteBtn.setAttribute("aria-pressed", isMuted ? "true" : "false");
+        if (typeof bus !== "undefined" && bus && bus.out && bus.ctx) {
+          bus.out.gain.setTargetAtTime(gainVal, bus.ctx.currentTime, 0.015);
+        }
+        try { localStorage.setItem("c7_master_vol_v1", String(pct)); } catch (_) {}
+      }
+      volSlider.addEventListener("input", function () {
+        if (isMuted && Number(volSlider.value) > 0) isMuted = false;
+        applyMasterVol();
+      });
+      muteBtn.addEventListener("click", function () {
+        isMuted = !isMuted;
+        applyMasterVol();
+      });
+      volWrap.appendChild(volLabel);
+      volWrap.appendChild(volSlider);
+      volWrap.appendChild(muteBtn);
+      topRow.appendChild(volWrap);
+      applyMasterVol();
+      // c7MasterVolume:end
  panel.appendChild(topRow);
 
  var preview = document.createElement("video");
