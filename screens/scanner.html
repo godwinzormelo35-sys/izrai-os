@@ -121,10 +121,13 @@
 <style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
 <script id="c7CamConstTag" src="../c7_camera_engine_const.js"></script>
 <script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
+<style id="c7ScannerContrastCss">
+  a, button { color: #f8fafc; background-color: #0f172a; border-color: #334155; }
+</style>
 </head>
 <body>
  <header>
- <h1>UNIVERSAL MASS SPECTROMETER · COMMERCIAL PLAN ($1,000 USD)</h1>
+ <h1>UNIVERSAL MASS SPECTROMETER · LOCAL EDITION</h1>
  <a class="back" href="../index.html">Home</a>
  </header>
 
@@ -133,7 +136,7 @@
  <input id="inApi" placeholder="https://your-private-host/api/scan" />
  </label>
  <label>Access Token
- <input id="inToken" type="password" placeholder="Issued after payment" />
+ <input id="inToken" type="password" placeholder="Optional endpoint key" />
  </label>
  <label>Formula
  <input id="inFormula" value="CuFeS2" />
@@ -150,7 +153,7 @@
  </section>
 
  <section class="panel">
- <button id="btnRun" type="button">Run Licensed Scan</button>
+ <button id="btnRun" type="button">Run Scan</button>
  </section>
 
  <section class="panel">
