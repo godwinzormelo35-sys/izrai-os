@@ -752,14 +752,17 @@
         bp.frequency.setValueAtTime(4800, now);
         bp.Q.setValueAtTime(2.2, now);
         var rg = b.ctx.createGain();
-        rg.gain.setValueAtTime(0.14, now);
+        var _rAmp = (typeof window._c7CalRattleAmp === "number") ? window._c7CalRattleAmp : 1.0;
+        var _rPeak = Math.max(0.002, Math.min(0.28, 0.14 * _rAmp));
+        rg.gain.setValueAtTime(_rPeak, now);
         rg.gain.exponentialRampToValueAtTime(0.001, now + 0.044);
         var rp = b.ctx.createStereoPanner ? b.ctx.createStereoPanner() : null;
         if (rp) rp.pan.setValueAtTime((slot === 2 || slot === 12) ? -0.45 : 0.45, now);
         src.connect(bp);
         bp.connect(rg);
-        if (rp) { rg.connect(rp); rp.connect(b.ctx.destination); if (mixDest) rp.connect(mixDest); }
-        else { rg.connect(b.ctx.destination); if (mixDest) rg.connect(mixDest); }
+        var _rOut = (b && b.out) ? b.out : b.ctx.destination;
+        if (rp) { rg.connect(rp); rp.connect(_rOut); }
+        else { rg.connect(_rOut); }
         src.start(now);
       }
       // c7StereoRattle:end
@@ -878,6 +881,58 @@
       topRow.appendChild(volWrap);
       applyMasterVol();
       // c7MasterVolume:end
+
+      // c7CalRattleAmp:start
+      var ampWrap = document.createElement("div");
+      ampWrap.id = "c7CalRattleAmpWrap";
+      ampWrap.style.cssText = "grid-column:1 / -1;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid #334155;border-radius:6px;background:#0f172a;";
+      var ampLabel = document.createElement("label");
+      ampLabel.htmlFor = "c7CalRattleAmpSlider";
+      ampLabel.style.cssText = "grid-column:1 / -1;font-size:12px;color:#e2e8f0;font-variant-numeric:tabular-nums;";
+      var ampSlider = document.createElement("input");
+      ampSlider.id = "c7CalRattleAmpSlider";
+      ampSlider.type = "range";
+      ampSlider.min = "0";
+      ampSlider.max = "200";
+      ampSlider.step = "5";
+      ampSlider.style.cssText = "width:100%;min-height:44px;";
+      var ampResetBtn = document.createElement("button");
+      ampResetBtn.id = "c7CalRattleAmpResetBtn";
+      ampResetBtn.type = "button";
+      ampResetBtn.textContent = "100%";
+      ampResetBtn.style.cssText = "min-height:44px;min-width:72px;font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px;";
+      var savedAmpPct = 100;
+      try {
+        var rawAmp = localStorage.getItem("c7_cal_rattle_amp_v1");
+        if (rawAmp !== null && !isNaN(Number(rawAmp))) {
+          savedAmpPct = Math.max(0, Math.min(200, Math.round(Number(rawAmp))));
+        }
+      } catch (_) {}
+      ampSlider.value = String(savedAmpPct);
+      function applyCalRattleAmp() {
+        var pct = Math.max(0, Math.min(200, Math.round(Number(ampSlider.value) || 0)));
+        var ratio = pct / 100;
+        window._c7CalRattleAmp = ratio;
+        var calDb = +(8.5 * ratio).toFixed(1);
+        var couplerDb = +Math.min(18.0, 11.5 * ratio).toFixed(1);
+        var rattleGain = +Math.min(0.28, 0.14 * ratio).toFixed(3);
+        ampLabel.textContent = "Calabash (51) + Rattle (200) Amp: " + pct + "% | coupler=" + couplerDb + "dB | rattle=" + rattleGain.toFixed(2);
+        if (typeof bus !== "undefined" && bus && bus.cal && bus.ctx) {
+          bus.cal.gain.setTargetAtTime(calDb, bus.ctx.currentTime, 0.02);
+        }
+        try { localStorage.setItem("c7_cal_rattle_amp_v1", String(pct)); } catch (_) {}
+      }
+      ampSlider.addEventListener("input", applyCalRattleAmp);
+      ampResetBtn.addEventListener("click", function () {
+        ampSlider.value = "100";
+        applyCalRattleAmp();
+      });
+      ampWrap.appendChild(ampLabel);
+      ampWrap.appendChild(ampSlider);
+      ampWrap.appendChild(ampResetBtn);
+      topRow.appendChild(ampWrap);
+      applyCalRattleAmp();
+      // c7CalRattleAmp:end
  panel.appendChild(topRow);
 
  var preview = document.createElement("video");
@@ -1405,7 +1460,10 @@
  var amp = Math.min(0.24, (0.03 + 0.003 * st.transfer) * (st.gn / 2.4 + 0.35));
  var v = VOICES[roleVoice] || VOICES["TRUMPET"];
  var isCoupler = ((tubeIdx + 1) % 20 === 0);
- b.cal.gain.setValueAtTime(isCoupler ? 11.5 : 8.5, now);
+ var _crAmp = (typeof window._c7CalRattleAmp === "number") ? window._c7CalRattleAmp : 1.0;
+            var _isMainBell = (tubeIdx === TOTAL_TUBES - 1);
+            var _calTarget = _isMainBell ? Math.min(19.5, 13.0 * _crAmp) : (isCoupler ? Math.min(18.0, 11.5 * _crAmp) : (8.5 * _crAmp));
+            b.cal.gain.setValueAtTime(_calTarget, now);
  b.cal.Q.setValueAtTime(1.0 + 0.15 * st.transfer, now);
  b.lp.frequency.setValueAtTime(1400 + st.ppAvg * 9200, now);
  if (b.delay) b.delay.delayTime.setValueAtTime(Math.min(0.04, st.L_m / C_AIR), now);
