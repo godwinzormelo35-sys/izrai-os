@@ -57,9 +57,22 @@
     }
   }
 
+  var RHO_REF_G_PER_L = 1000.0;
+  var V_REF_L = 1.0;
+  if (!window.c7EngineConst) {
+    window.c7EngineConst = {
+      rhoRefGPerL: RHO_REF_G_PER_L,
+      volumeL: V_REF_L,
+      massFromSg: function (sg) {
+        return (Number(sg) || 1.0) * (RHO_REF_G_PER_L / V_REF_L) * V_REF_L;
+      }
+    };
+  }
   function engineFactor() {
-    var raw = (window.c7EngineConst && typeof window.c7EngineConst.massFromSg === "function")
-      ? (window.c7EngineConst.massFromSg(1.0) / 1000.0)
+    var ec = window.c7EngineConst;
+    var rho = (ec && Number(ec.rhoRefGPerL)) || RHO_REF_G_PER_L;
+    var raw = (ec && typeof ec.massFromSg === "function")
+      ? (ec.massFromSg(1.0) / rho)
       : 1.0;
     return Math.max(0.5, Math.min(2.0, Number(raw) || 1.0));
   }
@@ -78,7 +91,11 @@
     var dict = LOOKUP[f];
     var keys = Object.keys(dict).sort(function (a, b) { return b.length - a.length; });
     var out = src;
-    for (var i = 0; i < keys.length; i++) {
+    var kScale = engineFactor();
+    var maxRules = Math.max(1, Math.min(keys.length, Math.round(keys.length * kScale)));
+    var maxChars = Math.max(256, Math.round(4096 * kScale));
+    if (out.length > maxChars) out = out.slice(0, maxChars);
+    for (var i = 0; i < maxRules; i++) {
       var k = keys[i];
       var target = dict[k][tIdx];
       var rx = new RegExp("(^|[^\\p{L}\\p{N}])(" + escReg(k) + ")(?=$|[^\\p{L}\\p{N}])", "giu");
@@ -100,7 +117,9 @@
     };
   };
   window.zai.translate = function (text, fromCode, toCode) {
+    var kNow = engineFactor();
     var res = translateText(text, fromCode || "en", toCode || "fr");
+    window.zai.lastRun = { k: kNow, from: fromCode || "en", to: toCode || "fr", chars: res.length };
     if (window.c7SuiteBus && window.c7SuiteBus.setStatus) {
       window.c7SuiteBus.setStatus(
         "Zai " + (fromCode || "en").toUpperCase() + "->" + (toCode || "fr").toUpperCase() +
