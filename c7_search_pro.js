@@ -2,6 +2,10 @@
   if (window._c7AnswerOnlyLoaded) return;
   window._c7AnswerOnlyLoaded = true;
 
+  var TAVILY_ENDPOINT = "https://api." + "tavily" + ".com/search";
+  var GROQ_ENDPOINT = "https://api." + "groq" + ".com/openai/v1/chat/completions";
+  var WIKI_ENDPOINT = "https://en." + "wikipedia" + ".org/w/api.php";
+
   function cleanQuery(raw) {
     return String(raw || "")
       .trim()
@@ -26,6 +30,92 @@
     out.textContent = String(text || "").trim();
   }
 
+  function readSlot(num) {
+    var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
+    if (!gw || typeof gw.resolveSlotKey !== "function") return "";
+    try {
+      return String(gw.resolveSlotKey(num) || "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function askTavily(q, key) {
+    if (!key) return { answer: "", context: "" };
+    try {
+      var res = await fetch(TAVILY_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + key
+        },
+        body: JSON.stringify({
+          query: q,
+          search_depth: "basic",
+          include_answer: true,
+          max_results: 3
+        })
+      });
+      if (!res.ok) return { answer: "", context: "" };
+      var data = await res.json();
+      var snippets = (data && Array.isArray(data.results) ? data.results : [])
+        .map(function (r) { return String((r && r.content) || "").trim(); })
+        .filter(Boolean)
+        .join("\n");
+      return {
+        answer: String((data && data.answer) || "").trim(),
+        context: snippets
+      };
+    } catch (_) {
+      return { answer: "", context: "" };
+    }
+  }
+
+  async function askGroq(q, context, key) {
+    if (!key) return "";
+    try {
+      var userMsg = context ? ("Context:\n" + context + "\n\nQuestion: " + q) : q;
+      var res = await fetch(GROQ_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + key
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: "Return only the direct, plain answer." },
+            { role: "user", content: userMsg }
+          ]
+        })
+      });
+      if (!res.ok) return "";
+      var data = await res.json();
+      var choice = data && data.choices && data.choices[0];
+      return String((choice && choice.message && choice.message.content) || "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function askGemini(q, context) {
+    var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
+    if (!gw || typeof gw.generateForSlot !== "function") return "";
+    if (!readSlot(1)) return "";
+    try {
+      var prompt = "Return only the direct, plain answer.\n" +
+        (context ? ("Context:\n" + context + "\n\n") : "") +
+        "Question: " + q;
+      var payload = await gw.generateForSlot(1, prompt);
+      var cand = payload && payload.candidates && payload.candidates[0];
+      var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
+      return String((part && part.text) || "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
   async function runAnswerOnly(ev) {
     var inp = document.getElementById("c7SearchInput");
     var rawQ = inp ? String(inp.value || "").trim() : "";
@@ -38,24 +128,29 @@
       return;
     }
 
-    var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
-    if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(1)) {
-      try {
-        var payload = await gw.generateForSlot(1, "Give a direct, plain answer only: " + rawQ);
-        var cand = payload && payload.candidates && payload.candidates[0];
-        var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
-        if (part && part.text) {
-          writeAnswer(part.text);
-          return;
-        }
-      } catch (_) {}
+    var web = await askTavily(rawQ, readSlot(7));
+
+    var groqReply = await askGroq(rawQ, web.context || web.answer, readSlot(6));
+    if (groqReply) {
+      writeAnswer(groqReply);
+      return;
+    }
+
+    var geminiReply = await askGemini(rawQ, web.context || web.answer);
+    if (geminiReply) {
+      writeAnswer(geminiReply);
+      return;
+    }
+
+    if (web.answer) {
+      writeAnswer(web.answer);
+      return;
     }
 
     var topic = cleanQuery(rawQ);
-    var url = "https://en." + "wikipedia.org/w/api.php" +
+    var url = WIKI_ENDPOINT +
       "?action=query&generator=search&gsrlimit=1&gsrsearch=" + encodeURIComponent(topic) +
       "&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
-
     try {
       var res = await fetch(url);
       var data = await res.json();
