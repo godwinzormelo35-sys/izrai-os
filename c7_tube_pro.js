@@ -49,6 +49,7 @@
     var pipBtn = document.getElementById("c7TubePipBtn");
     var addChapBtn = document.getElementById("c7TubeAddChapBtn");
     var vttBtn = document.getElementById("c7TubeVttBtn");
+    var dlBtn = document.getElementById("c7TubeDownloadBtn");
     var pracBtn = document.getElementById("c7TubePracticeBtn");
 
     var queue = [];
@@ -149,6 +150,24 @@
         status("PiP unavailable on this browser");
       }
     });
+
+
+    if (dlBtn) {
+      dlBtn.addEventListener("click", function () {
+        if (curIdx < 0 || !queue[curIdx]) {
+          status("Load a video before downloading");
+          return;
+        }
+        var item = queue[curIdx];
+        var a = document.createElement("a");
+        a.href = item.url;
+        a.download = item.name || "c7-tube-video.mp4";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { a.remove(); }, 400);
+        status("Downloaded " + a.download);
+      });
+    }
 
     function renderChapters() {
       chapBox.innerHTML = "";
