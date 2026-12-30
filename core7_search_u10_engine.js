@@ -84,13 +84,16 @@
  "10. STATUS: 10-POINT CANONICAL SYNTHESIS COMPLETE (100%)"
  ];
 
- outBox.innerHTML =
- '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #1e293b;">' +
- '<span style="font-size:10px;font-weight:900;color:#34d399;">✅ U₁₀(M) 10-POINT SYNTHESIS • K=10 / K=70</span>' +
- '<button type="button" onclick="if(window.speechSynthesis){window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById(\'zmlU10SearchResultBox\').innerText));}" style="padding:3px 7px;border-radius:5px;background:#0284c7;color:#fff;border:none;font-size:9px;font-weight:900;">🔊 Read</button>' +
- '</div>' +
- points.map(function (p) {
- return '<div style="margin:3px 0;font-size:11px;color:#e2e8f0;">' + p + '</div>';
+  var _plain = "";
+  try {
+    var _resp = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(q));
+    var _json = await _resp.json();
+    var _item = _json && _json.query && _json.query.search && _json.query.search[0];
+    if (_item && _item.snippet) {
+      _plain = _item.snippet.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&amp;/g, "&").trim();
+    }
+  } catch (_) {}
+  outBox.textContent = _plain || ("No direct answer found offline for: " + q);
  }).join("");
  };
 

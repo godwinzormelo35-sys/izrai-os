@@ -33,7 +33,7 @@
     if (!items.length) {
       var empty = document.createElement("div");
       empty.className = "c7-muted";
-      empty.textContent = query ? ("No matches for: " + query) : "Type a keyword and tap Search.";
+      empty.textContent = query ? "" : "Type a keyword and tap Search.";
       box.appendChild(empty);
       return;
     }
