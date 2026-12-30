@@ -178,4 +178,15 @@
       runAnswerOnly(ev);
     }
   }, true);
+
+  function tidySearchOnlyUi() {
+    var inp = document.getElementById("c7SearchInput");
+    if (inp) inp.placeholder = "Ask a question";
+    document.querySelectorAll("button").forEach(function (b) {
+      var t = String(b.textContent || "").trim();
+      if (t === "U10" || t === "Zai") b.style.display = "none";
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidySearchOnlyUi);
+  else tidySearchOnlyUi();
 })();
