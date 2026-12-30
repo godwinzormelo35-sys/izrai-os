@@ -51,7 +51,7 @@
       bus: window.c7SuiteBus || null,
       docs: window.c7DocExport || null,
       media: window.c7MediaTools || null,
-      zai: window.zai || null,
+      get zai() { return window.zai || null; },
       search: Object.assign(window.zmlSearch || {}, { runCanonical: window.zmlRunU10CanonicalSearch || null, execute: window.u10Execute || null }),
       modules: ORDERED.slice()
     };
