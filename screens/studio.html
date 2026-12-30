@@ -1489,5 +1489,67 @@
     runSelfHeal();
   })();
 </script>
+<script id="c7VideoAudioTieJs">
+  (function () {
+    var RHO_REF_G_PER_L = 1000.0;
+    var V_REF_L = 1.0;
+    function engineMassG(sg) {
+      return (Number(sg) || 1.0) * (RHO_REF_G_PER_L / V_REF_L) * V_REF_L;
+    }
+    function bindVideoToEngine() {
+      var vids = document.querySelectorAll("video");
+      var mainVid = null;
+      for (var i = 0; i < vids.length; i++) {
+        if (vids[i].id !== "c7StereoPreview") { mainVid = vids[i]; break; }
+      }
+      if (!mainVid || mainVid.dataset.c7EngineTied === "1") return;
+      mainVid.dataset.c7EngineTied = "1";
+      window.c7EngineConst = {
+        rhoRefGPerL: RHO_REF_G_PER_L,
+        volumeL: V_REF_L,
+        massFromSg: engineMassG
+      };
+      mainVid.addEventListener("play", function () {
+        if (window.autSelfHealEngine && window.autSelfHealEngine.healAudio) {
+          window.autSelfHealEngine.healAudio();
+        }
+        var runBtn = document.getElementById("c7RingToggleBtn");
+        if (runBtn && runBtn.textContent.indexOf("Start") !== -1) runBtn.click();
+      });
+      mainVid.addEventListener("pause", function () {
+        var runBtn = document.getElementById("c7RingToggleBtn");
+        if (runBtn && runBtn.textContent.indexOf("Stop") !== -1) runBtn.click();
+      });
+      mainVid.addEventListener("ended", function () {
+        var runBtn = document.getElementById("c7RingToggleBtn");
+        if (runBtn && runBtn.textContent.indexOf("Stop") !== -1) runBtn.click();
+      });
+      mainVid.addEventListener("ratechange", function () {
+        var rate = Math.max(0.25, Math.min(4.0, mainVid.playbackRate || 1.0));
+        var bpm = document.getElementById("c7Tempo");
+        if (bpm) {
+          var baseBpm = Number(bpm.dataset.baseBpm || bpm.value || 115);
+          bpm.dataset.baseBpm = String(baseBpm);
+          bpm.value = String(Math.max(60, Math.min(200, Math.round(baseBpm * rate))));
+          bpm.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      mainVid.addEventListener("seeked", function () {
+        var t = Math.max(0, mainVid.currentTime || 0);
+        var sgScale = engineMassG(1.0) / RHO_REF_G_PER_L;
+        var idx = Math.floor(t * 15.3846 * sgScale) % 1000;
+        var pads = document.querySelectorAll("#c7All1000Grid button");
+        if (pads[idx] && pads[idx].scrollIntoView) {
+          pads[idx].scrollIntoView({ block: "nearest", behavior: "auto" });
+        }
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { setTimeout(bindVideoToEngine, 250); });
+    } else {
+      setTimeout(bindVideoToEngine, 250);
+    }
+  })();
+</script>
 </body>
 </html>
