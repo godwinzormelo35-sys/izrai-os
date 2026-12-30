@@ -5,15 +5,25 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Privacy Policy</title>
   <style>
+    *{box-sizing:border-box}
     body{margin:0;padding:20px;background:#020617;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.6;max-width:760px}
+    h1,h2{color:#f8fafc;margin:0 0 10px}
+    h2{font-size:16px;margin-top:18px}
+    p,li{font-size:14px}
     a{color:#38bdf8}
   </style>
 </head>
 <body>
   <h1>Privacy Policy</h1>
   <p>Effective date: January 1, 2027.</p>
-  <p>Audio synthesis, visual overlays, and project exports run directly in your browser. Project settings and pattern masks are saved locally on your device and can be cleared anytime in browser settings.</p>
-  <p>Camera and microphone access are requested only when you start recording or scanning, and media stays on your device unless you choose to export or share it.</p>
+  <h2>1. On-Device Storage</h2>
+  <p>Settings, drafts, display preferences, and media queues are stored in your browser using localStorage and IndexedDB. You can inspect or clear this data anytime in your browser settings.</p>
+  <h2>2. Camera, Microphone, Speech, and Barcode APIs</h2>
+  <p>Camera and microphone access (mediaDevices), voice dictation and read-aloud (SpeechRecognition and speechSynthesis), and barcode/QR scanning (BarcodeDetector) run only when you trigger those tools. Browser speech recognition may route audio through your browser vendor's speech service.</p>
+  <h2>3. Optional External Services</h2>
+  <p>Core offline synthesis, built-in phrase translation, and file exports (.txt, .zip, .pptx, .png, .vtt, .json) run locally in the browser. Optional online lookups, streams, or payment links referenced across modules connect directly to third-party services (including DuckDuckGo, Groq, Google Generative Language / Google APIs, Tavily, Open-Meteo, NOAA SWPC, USGS Earthquake API, Radio Browser, IPTV-org, Wikipedia, Translated.net, jsDelivr, WhatsApp, Paystack, or a custom endpoint you enter) under each provider's own privacy policy.</p>
+  <h2>4. Your Rights and Controls</h2>
+  <p>In line with Ghana's Data Protection Act, 2012 (Act 843), you control data stored on your device and may access, export, edit, or delete local records directly from the app or browser storage settings. For third-party requests, contact the relevant provider directly.</p>
   <p><a href="./index.html">Back to Home</a></p>
 </body>
 </html>
