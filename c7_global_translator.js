@@ -174,7 +174,7 @@
     }
 
     var fromSel = mkSel("en", "Source language");
-    var toSel = mkSel("tw", "Target language");
+    var toSel = mkSel("ee", "Target language");
 
     var goBtn = document.createElement("button");
     goBtn.type = "button";
