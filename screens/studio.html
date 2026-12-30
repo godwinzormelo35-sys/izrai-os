@@ -368,16 +368,16 @@
 <script id="c7Unified1000Js">
   (function () {
     var MATS = [
-      { name: "Bamboo", sg: 0.72, pp: 0.86, r: 0.68, type: "triangle" },
-      { name: "Odum/Mahogany", sg: 0.85, pp: 0.90, r: 0.74, type: "sine" },
-      { name: "Aluminium", sg: 2.70, pp: 0.94, r: 0.82, type: "sine" },
-      { name: "Galvanized/Mild Steel", sg: 7.85, pp: 0.93, r: 0.86, type: "sawtooth" },
-      { name: "Stainless Steel 304", sg: 8.00, pp: 0.96, r: 0.89, type: "sine" },
-      { name: "Plumbing Brass", sg: 8.50, pp: 0.95, r: 0.91, type: "sawtooth" },
-      { name: "Type K Copper", sg: 8.96, pp: 0.98, r: 0.93, type: "triangle" },
-      { name: "Silver-Plated", sg: 10.49, pp: 0.99, r: 0.95, type: "sine" },
-      { name: "Bell Bronze", sg: 8.80, pp: 0.97, r: 0.96, type: "sine" },
-      { name: "Gold-Plated", sg: 19.30, pp: 0.995, r: 0.97, type: "sine" }
+      { name: "", sg: 0.72, pp: 0.86, r: 0.68, type: "triangle" },
+      { name: "", sg: 0.85, pp: 0.90, r: 0.74, type: "sine" },
+      { name: "", sg: 2.70, pp: 0.94, r: 0.82, type: "sine" },
+      { name: "", sg: 7.85, pp: 0.93, r: 0.86, type: "sawtooth" },
+      { name: "", sg: 8.00, pp: 0.96, r: 0.89, type: "sine" },
+      { name: "", sg: 8.50, pp: 0.95, r: 0.91, type: "sawtooth" },
+      { name: "", sg: 8.96, pp: 0.98, r: 0.93, type: "triangle" },
+      { name: "", sg: 10.49, pp: 0.99, r: 0.95, type: "sine" },
+      { name: "", sg: 8.80, pp: 0.97, r: 0.96, type: "sine" },
+      { name: "", sg: 19.30, pp: 0.995, r: 0.97, type: "sine" }
     ];
 
     var VOICES = {
@@ -904,14 +904,14 @@
       // c7Scenery1000:start
       var SCENERY_PLACES = Array.from({ length: 50 }, function (_, i) { return "#" + (i + 1); });
       var SCENERY_LIGHTS = [
-        { name: "Dawn Mist", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
-        { name: "Harmattan Gold", bg: "#1c1308", accent: "#f59e0b", damp: 2900, delayL: 0.072, delayR: 0.108 },
-        { name: "Noon Sun", bg: "#0b1926", accent: "#22d3ee", damp: 4200, delayL: 0.065, delayR: 0.095 },
-        { name: "Coast Breeze", bg: "#061a1c", accent: "#2dd4bf", damp: 3800, delayL: 0.110, delayR: 0.155 },
-        { name: "Dusk Ember", bg: "#1b0e14", accent: "#fb7185", damp: 2600, delayL: 0.098, delayR: 0.142 },
-        { name: "Lantern Night", bg: "#0d0f1d", accent: "#a78bfa", damp: 2400, delayL: 0.118, delayR: 0.168 },
-        { name: "Rain Canopy", bg: "#071513", accent: "#34d399", damp: 2200, delayL: 0.130, delayR: 0.185 },
-        { name: "Starlight Clear", bg: "#040814", accent: "#60a5fa", damp: 4600, delayL: 0.092, delayR: 0.132 }
+        { name: "", bg: "#081421", accent: "#38bdf8", damp: 3400, delayL: 0.085, delayR: 0.125 },
+        { name: "", bg: "#1c1308", accent: "#f59e0b", damp: 2900, delayL: 0.072, delayR: 0.108 },
+        { name: "", bg: "#0b1926", accent: "#22d3ee", damp: 4200, delayL: 0.065, delayR: 0.095 },
+        { name: "", bg: "#061a1c", accent: "#2dd4bf", damp: 3800, delayL: 0.110, delayR: 0.155 },
+        { name: "", bg: "#1b0e14", accent: "#fb7185", damp: 2600, delayL: 0.098, delayR: 0.142 },
+        { name: "", bg: "#0d0f1d", accent: "#a78bfa", damp: 2400, delayL: 0.118, delayR: 0.168 },
+        { name: "", bg: "#071513", accent: "#34d399", damp: 2200, delayL: 0.130, delayR: 0.185 },
+        { name: "", bg: "#040814", accent: "#60a5fa", damp: 4600, delayL: 0.092, delayR: 0.132 }
       ];
       var SCENERY_SETUPS = ["1", "2", "3", "4", "5"];
       var SCENERY_1000 = [];
@@ -1185,10 +1185,7 @@
         status.textContent = "Loaded ZML1 Beat Code (" + voiceKey + ")";
       });
       panel.appendChild(gridFold);
-      if ("caches" in window) {
-        caches.open("zml-stereo-v1").then(function (c) {
-          return c.addAll(["./studio.html", "../core7_music_instruments_synth.js", "../core7_attenuation_projector.js"]);
-        }).catch(function () {});
+      ).catch(function () {});
       }
       document.body.appendChild(panel);
 
