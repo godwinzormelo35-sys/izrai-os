@@ -51,7 +51,7 @@
  }
  // 2. If exact title didn't match, query Wikipedia OpenSearch API
  if (!summary) {
- var r2 = await fetch("https://wikipedia.org" + encodeURIComponent(q) + "&limit=3&format=json&origin=*");
+ var r2 = await fetch("https://wikipedia.org" + encodeURIComponent(q) + "&srlimit=3&format=json&origin=*");
  if (r2.ok) {
  var j2 = await r2.json();
  if (j2 && j2[1] && j2[1][0]) {
