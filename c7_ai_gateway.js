@@ -42,12 +42,11 @@
     if (inlinePart && inlinePart.mimeType && inlinePart.data) {
       parts.push({ inline_data: { mime_type: inlinePart.mimeType, data: inlinePart.data } });
     }
-    var url = (!isCustomProxy && key)
-      ? (endpoint + (endpoint.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(key))
-      : endpoint;
-    var res = await fetch(url, {
+    var hdrs = { "Content-Type": "application/json" };
+    if (!isCustomProxy && key) hdrs["x-goog-api-key"] = key;
+    var res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: hdrs,
       body: JSON.stringify({ contents: [{ parts: parts }] })
     });
     if (!res.ok) throw new Error("Gateway HTTP " + res.status);
@@ -118,12 +117,11 @@
     if (inlinePart && inlinePart.mimeType && inlinePart.data) {
       parts.push({ inline_data: { mime_type: inlinePart.mimeType, data: inlinePart.data } });
     }
-    var url = (!isCustomProxy && key)
-      ? (endpoint + (endpoint.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(key))
-      : endpoint;
-    var res = await fetch(url, {
+    var hdrs = { "Content-Type": "application/json" };
+    if (!isCustomProxy && key) hdrs["x-goog-api-key"] = key;
+    var res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: hdrs,
       body: JSON.stringify({ contents: [{ parts: parts }] })
     });
     if (!res.ok) throw new Error("Gateway HTTP " + res.status);
