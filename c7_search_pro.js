@@ -66,7 +66,7 @@
     if (mode === "engine") {
       var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
       var slotSel = document.getElementById("c7SlotSelect");
-      var slotNum = slotSel ? Number(slotSel.value) : 1;
+      var slotNum = Math.min(16, Math.max(1, Number(slotSel && slotSel.value) || 1));
       var outRes = document.getElementById("searchRes");
       if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(slotNum)) {
         try {
@@ -223,7 +223,7 @@
     if (out) out.textContent = "Searching: " + q + "...";
     var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
     var sel = document.getElementById("c7SlotSelect");
-    var slotNum = sel ? Number(sel.value) : 1;
+    var slotNum = Math.min(16, Math.max(1, Number(sel && sel.value) || 1));
     if (gw && typeof gw.resolveSlotKey === "function" && gw.resolveSlotKey(slotNum)) {
       try {
         var payload = await gw.generateForSlot(slotNum, q);
