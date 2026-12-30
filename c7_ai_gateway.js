@@ -54,7 +54,41 @@
     return res.json();
   }
 
+  var SLOTS_16 = Array.from({ length: 16 }, function (_, idx) {
+    return "zml_api_" + String(idx + 1).padStart(2, "0");
+  });
+
+  function normalizeSlot(num) {
+    var n = Math.floor(Number(num));
+    if (!isFinite(n) || n < 1 || n > 16) {
+      throw new Error("API slot must be between 1 and 16");
+    }
+    return SLOTS_16[n - 1];
+  }
+
+  function setSlotKey(num, rawKey) {
+    var slot = normalizeSlot(num);
+    var val = String(rawKey || "").trim();
+    try {
+      if (val) sessionStorage.setItem(slot, val);
+      else sessionStorage.removeItem(slot);
+    } catch (_) {}
+    return Boolean(val);
+  }
+
+  function activeSlots() {
+    return SLOTS_16.map(function (slot, idx) {
+      var ok = false;
+      try { ok = Boolean((sessionStorage.getItem(slot) || "").trim()); } catch (_) {}
+      return { id: "API-" + String(idx + 1).padStart(2, "0"), slot: slot, loaded: ok };
+    });
+  }
+
   window.c7AiGateway = Object.freeze({
+    slotCount: 16,
+    slots: Object.freeze(SLOTS_16.slice()),
+    setSlotKey: setSlotKey,
+    activeSlots: activeSlots,
     keySlot: KEY_SLOT,
     urlSlot: URL_SLOT,
     getEndpoint: getEndpoint,
