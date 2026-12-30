@@ -59,10 +59,8 @@
   });
 
   function normalizeSlot(num) {
-    var n = Math.floor(Number(num));
-    if (!isFinite(n) || n < 1 || n > 16) {
-      throw new Error("API slot must be between 1 and 16");
-    }
+    var raw = Math.floor(Number(num) || 1);
+    var n = Math.min(16, Math.max(1, isFinite(raw) ? raw : 1));
     return SLOTS_16[n - 1];
   }
 
@@ -84,11 +82,26 @@
     });
   }
 
-  function resolveSlotKey(num) {
-    var slot = normalizeSlot(num);
+  function readVaultSlot(n) {
     try {
-      var k = (sessionStorage.getItem(slot) || sessionStorage.getItem(KEY_SLOT) || "").trim();
-      return k;
+      var raw = localStorage.getItem("core7_vault_slot_" + n) || "";
+      if (!raw) return "";
+      if (raw.charAt(0) === "{") {
+        var obj = JSON.parse(raw);
+        return String((obj && (obj.extKey || obj.key || obj.value)) || "").trim();
+      }
+      return String(raw).trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function resolveSlotKey(num) {
+    var raw = Math.floor(Number(num) || 1);
+    var n = Math.min(16, Math.max(1, isFinite(raw) ? raw : 1));
+    var slot = SLOTS_16[n - 1];
+    try {
+      return (sessionStorage.getItem(slot) || readVaultSlot(n) || sessionStorage.getItem(KEY_SLOT) || "").trim();
     } catch (_) {
       return "";
     }
