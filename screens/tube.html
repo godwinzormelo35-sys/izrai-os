@@ -1,262 +1,130 @@
 <!doctype html>
-<html dir="ltr" lang="en">
+<html lang="en">
 <head>
- <script id="c7MasterEngineLoader" src="../core7_engine.js" defer></script>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>Tube</title>
- <link rel="icon" type="image/svg+xml" href="../icon.svg">
- <script id="c7I18nLoader" src="../core7_i18n.js" defer></script>
- <script id="c7ZaiLoader" src="../zai_only.js" defer></script>
- <script src="../tube_only.js" defer></script>
- <style>
- *, *::before, *::after { box-sizing: border-box; }
- html, body {
- margin: 0;
- padding: 0;
- min-height: 100%;
- background: #f1f5f9;
- color: #0f172a;
- font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
- font-size: 14px;
- line-height: 1.4;
- font-variant-numeric: tabular-nums lining-nums;
- overflow-x: clip;
- }
- .shell {
- max-width: 480px;
- margin: 0 auto;
- padding: 10px;
- display: grid;
- gap: 10px;
- }
- header, .card {
- background: #0f172a;
- color: #f8fafc;
- border: 1px solid #334155;
- border-radius: 12px;
- padding: 12px;
- display: grid;
- gap: 8px;
- }
- .row {
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- justify-content: space-between;
- gap: 6px;
- }
- .grid-2 {
- display: grid;
- grid-template-columns: repeat(2, minmax(0, 1fr));
- gap: 8px;
- }
- h1 {
- margin: 0;
- font-size: 17px;
- font-weight: 800;
- color: #f8fafc;
- }
- .meta {
- margin: 0;
- font-size: 12px;
- color: #cbd5e1;
- overflow-wrap: anywhere;
- }
- video {
- width: 100%;
- aspect-ratio: 16 / 9;
- background: #020617;
- border-radius: 10px;
- }
- button, select, input, textarea {
- font: inherit;
- font-size: 13px;
- min-height: 44px;
- border-radius: 10px;
- padding: 8px 10px;
- border: 1px solid #64748b;
- }
- button {
- background: #1e293b;
- color: #f8fafc;
- font-weight: 700;
- cursor: pointer;
- }
- button.light {
- background: #f8fafc;
- color: #0f172a;
- border-color: #0f172a;
- }
- select, input, textarea {
- width: 100%;
- background: #020617;
- color: #f8fafc;
- }
- textarea {
- min-height: 68px;
- resize: vertical;
- }
- :is(a, button, input, select, textarea):focus-visible {
- outline: 2px solid #38bdf8;
- outline-offset: 2px;
- }
- #output {
- margin: 0;
- font-size: 12px;
- color: #e2e8f0;
- white-space: pre-wrap;
- overflow-wrap: anywhere;
- }
- </style>
-<script id="c7PostPipeLoader" src="../core7_post_pipe.js" defer></script>
-<style id="c7HideNativeFileText">input[type="file"]{font-size:0 !important;color:transparent !important;}input[type="file"]::file-selector-button{font-size:13px;color:#0f172a;background:#f8fafc;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;}</style>
-<script id="c7CamConstTag" src="../c7_camera_engine_const.js"></script>
-<script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tube</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px;
+      background: #020617;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: grid;
+      gap: 10px;
+      max-width: 100%;
+    }
+    .c7-card {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #0b1120;
+      display: grid;
+      gap: 8px;
+    }
+    .c7-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .c7-btn, .c7-pick {
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .c7-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .c7-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .c7-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .c7-qrow { display: grid; grid-template-columns: 1fr 52px 52px; gap: 6px; }
+    #c7TubeVideo {
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #000000;
+      border-radius: 8px;
+      display: block;
+    }
+    #c7TubeNoteInput {
+      width: 100%;
+      min-height: 72px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    #c7TubeChaptersList { display: flex; flex-wrap: wrap; gap: 6px; }
+    #c7TubeStatus { font-size: 12px; color: #7dd3fc; min-height: 18px; }
+  </style>
+  <script id="c7CamConstTag" src="../c7_camera_engine_const.js"></script>
+  <script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
 </head>
 <body>
- <main class="shell">
- <header>
- <div class="row">
- <h1>Tube</h1>
- <button type="button" id="btnBack" class="light">Home</button>
- </div>
- <p class="meta" id="tubeMeta">2.5 Mbit/s &#x2022; Practice off</p>
- </header>
+  <section class="c7-card">
+    <div class="c7-head">
+      <h1 style="margin:0;font-size:18px;">Tube</h1>
+      <a class="c7-btn" href="../index.html">Home</a>
+    </div>
+    <div id="c7TubeStatus">Tube ready</div>
+  </section>
 
- <section class="card" aria-label="Video player">
- <video id="player" controls playsinline></video>
- <input type="file" id="mediaInput" accept="*/*" multiple>
- <div class="grid-2">
- <button type="button" id="btnLoad" class="light">Choose File</button>
- <button type="button" id="btnPractice">Practice Mode</button>
- </div>
- </section>
+  <section class="c7-card">
+    <video id="c7TubeVideo" controls playsinline></video>
+    <div class="c7-grid2">
+      <label class="c7-pick" for="c7TubeFileInput">+ Add Videos</label>
+      <button id="c7TubePracticeBtn" class="c7-btn" type="button">Practice: OFF</button>
+    </div>
+    <input id="c7TubeFileInput" type="file" accept="video/*" multiple style="display:none;">
+  </section>
 
- <section class="card" aria-label="Studio tools">
- <textarea id="inputBox" placeholder="Custom feed prompt, chapter title, or up to 3 comma-separated A/B titles"></textarea>
- <div class="grid-2">
- <button type="button" id="btnFeed">Custom Feed</button>
- <button type="button" id="btnChapter">Add Chapter</button>
- <button type="button" id="btnVtt">Export WebVTT</button>
- <button type="button" id="btnAb">3-Way Compare</button>
- <button type="button" id="btnSeries">Series S1E1</button>
- <button type="button" id="btnDraft">Save Draft</button>
- </div>
- <div class="grid-2">
- <select id="langTarget" aria-label="Dubbing or subtitle language"></select>
- <button type="button" id="btnTranslate">Translate</button>
- </div>
- <pre id="output"></pre>
- </section>
- </main>
+  <section class="c7-card">
+    <div class="c7-grid4">
+      <button class="c7-btn" type="button" data-c7-speed="0.5">0.5x</button>
+      <button class="c7-btn" type="button" data-c7-speed="1.0">1.0x</button>
+      <button class="c7-btn" type="button" data-c7-speed="1.5">1.5x</button>
+      <button class="c7-btn" type="button" data-c7-speed="2.0">2.0x</button>
+    </div>
+    <div class="c7-grid3">
+      <button id="c7TubeSetABtn" class="c7-btn" type="button">Set A</button>
+      <button id="c7TubeSetBBtn" class="c7-btn" type="button">Set B</button>
+      <button id="c7TubeAbToggleBtn" class="c7-btn" type="button">AB: OFF</button>
+    </div>
+    <div class="c7-grid3">
+      <button id="c7TubeSnapBtn" class="c7-btn" type="button">Grab PNG</button>
+      <button id="c7TubePipBtn" class="c7-btn" type="button">PiP</button>
+      <button id="c7TubeVttBtn" class="c7-btn" type="button">Export WebVTT</button>
+    </div>
+  </section>
 
- <script>
- (function () {
- var practice = false;
- var activeBlob = null;
- var player = document.getElementById("player");
- var mediaInput = document.getElementById("mediaInput");
- var inputBox = document.getElementById("inputBox");
- var langTarget = document.getElementById("langTarget");
- var meta = document.getElementById("tubeMeta");
- var out = document.getElementById("output");
+  <section class="c7-card">
+    <div style="font-size:12px;color:#cbd5e1;font-weight:600;">Queue</div>
+    <div id="c7TubeQueueList" style="display:grid;gap:6px;"></div>
+  </section>
 
- mediaInput.removeAttribute("capture");
+  <section class="c7-card">
+    <textarea id="c7TubeNoteInput" placeholder="Chapter title or timestamp note"></textarea>
+    <button id="c7TubeAddChapBtn" class="c7-btn" type="button">Add Chapter</button>
+    <div id="c7TubeChaptersList"></div>
+  </section>
 
- function updateMeta() {
- var tier = window.TUBE_PRO
- ? window.TUBE_PRO.selectBitrateTier()
- : { rateMbitPerS: 2.5, gamma: null };
- meta.textContent =
- tier.rateMbitPerS.toFixed(1) + " Mbit/s \u2022 Practice " +
- (practice ? "on" : "off") +
- (tier.gamma !== null ? " \u2022 \u03b3 " + tier.gamma.toFixed(3) : "");
- }
- updateMeta();
- setInterval(updateMeta, 1000);
-
- function populateLangs() {
- var fallback = [
- ["en", "English"], ["tw", "Twi"], ["ee", "Ewe"], ["gaa", "Ga"],
- ["ha", "Hausa"], ["fr", "French"], ["ar", "Arabic"], ["es", "Spanish"],
- ["pt", "Portuguese"], ["de", "German"], ["sw", "Swahili"], ["zh", "Chinese"]
- ];
- var items = window.CORE7_I18N
- ? window.CORE7_I18N.listLanguages().map(function (x) { return [x.code, x.name]; })
- : fallback;
- langTarget.textContent = "";
- items.forEach(function (pair) {
- var opt = document.createElement("option");
- opt.value = pair[0];
- opt.textContent = pair[1];
- langTarget.appendChild(opt);
- });
- }
- populateLangs();
- document.addEventListener("DOMContentLoaded", populateLangs);
- window.addEventListener("load", populateLangs);
-
- document.getElementById("btnBack").addEventListener("click", function () {
- window.location.href = "../index.html";
- });
- document.getElementById("btnLoad").addEventListener("click", function () {
- mediaInput.removeAttribute("capture");
- mediaInput.click();
- });
- mediaInput.addEventListener("change", function () {
- var f = mediaInput.files && mediaInput.files[0];
- if (!f) return;
- if (activeBlob) URL.revokeObjectURL(activeBlob);
- activeBlob = URL.createObjectURL(f);
- player.src = activeBlob;
- if (window.TUBE_PRO) {
- window.TUBE_PRO.sha256Hex(f.name + ":" + f.size).then(function (digest) {
- out.textContent = f.name + " (" + f.size + " B)\nSHA-256: " + digest;
- });
- }
- });
- document.getElementById("btnPractice").addEventListener("click", function () {
- practice = !practice;
- updateMeta();
- });
- document.getElementById("btnFeed").addEventListener("click", function () {
- if (!window.TUBE_PRO) return;
- out.textContent = JSON.stringify(window.TUBE_PRO.addCustomFeed(inputBox.value), null, 2);
- });
- document.getElementById("btnChapter").addEventListener("click", function () {
- if (!window.TUBE_PRO) return;
- out.textContent = JSON.stringify(window.TUBE_PRO.addChapter("00:00:00.000", "00:00:15.000", inputBox.value || "Chapter"), null, 2);
- });
- document.getElementById("btnVtt").addEventListener("click", function () {
- if (!window.TUBE_PRO) return;
- out.textContent = window.TUBE_PRO.exportChaptersVtt();
- });
- document.getElementById("btnAb").addEventListener("click", function () {
- if (!window.TUBE_PRO) return;
- var list = inputBox.value.split(",");
- out.textContent = JSON.stringify(window.TUBE_PRO.createAbCompare(list), null, 2);
- });
- document.getElementById("btnSeries").addEventListener("click", function () {
- if (!window.TUBE_PRO) return;
- out.textContent = JSON.stringify(window.TUBE_PRO.createSeriesEntry(inputBox.value || "Series", 1, 1), null, 2);
- });
- document.getElementById("btnDraft").addEventListener("click", function () {
- if (!window.TUBE_PRO) return;
- window.TUBE_PRO.saveTubeDraft({ note: inputBox.value, lang: langTarget.value })
- .then(function (res) { out.textContent = JSON.stringify(res, null, 2); });
- });
- document.getElementById("btnTranslate").addEventListener("click", function () {
- if (!window.CORE7_I18N) return;
- window.CORE7_I18N.translateText(inputBox.value, "en", langTarget.value)
- .then(function (res) {
- inputBox.dir = res.dir;
- out.textContent = JSON.stringify(res, null, 2);
- });
- });
- })();
- </script>
-<script id="c7ScreenScope">(function(){var k="tube";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("tube.html");};}})();</script>
-<script id="c7CentralEngineTag" src="../c7_central_engine.js"></script>
+  <script id="c7TubeProTag" src="../c7_tube_pro.js"></script>
+  <script id="c7CentralEngineTag" src="../c7_central_engine.js"></script>
 </body>
 </html>
