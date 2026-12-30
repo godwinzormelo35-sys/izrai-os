@@ -57,6 +57,7 @@
     if (_mTop && _lgTop && _lgTop.parentNode && _mTop.nextElementSibling !== _lgTop) { _lgTop.parentNode.insertBefore(_mTop, _lgTop); }
 
 }
+})();
 
 (function () {
   function openStudioOnly() {
