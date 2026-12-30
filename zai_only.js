@@ -309,5 +309,19 @@
  saveHistory: saveHistory,
  clearHistory: clearHistory
  });
+
+  if (window.zai) {
+    if (Array.isArray(window.zai.domains)) Object.freeze(window.zai.domains);
+    window.zai.sealed = true;
+    Object.freeze(window.zai);
+    try {
+      Object.defineProperty(window, "zai", {
+        value: window.zai,
+        writable: false,
+        configurable: false,
+        enumerable: true
+      });
+    } catch (_) {}
+  }
 })();
 /* ZAI_EXT_END */
