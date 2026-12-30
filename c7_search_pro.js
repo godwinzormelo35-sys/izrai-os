@@ -25,16 +25,13 @@
   function splitPoints(rawText) {
     var cleaned = String(rawText || "").replace(/\r/g, "").trim();
     if (!cleaned) return [];
-    var rawLines = cleaned
-      .split(/\n+/)
-      .map(function (ln) {
-        return ln.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, "").trim();
+    var flat = cleaned.replace(/\n+/g, " ").replace(/\s+/g, " ").trim();
+    var sents = (flat.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
+      .map(function (s) {
+        return s.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, "").trim();
       })
-      .filter(Boolean);
-    if (rawLines.length >= 3) return rawLines;
-    return (cleaned.replace(/\n+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
-      .map(function (s) { return s.trim(); })
-      .filter(Boolean);
+      .filter(function (s) { return s.length > 8; });
+    return sents;
   }
 
   function mergeTenPoints(chunks) {
@@ -55,12 +52,22 @@
     }).join("\n\n");
   }
 
+  function toggleBottomCard(hide) {
+    document.querySelectorAll(".c7-card").forEach(function (card) {
+      if (/Voice In|Read Page|Live News/.test(card.textContent || "")) {
+        card.style.display = hide ? "none" : "";
+      }
+    });
+  }
+
   function writeAnswer(text) {
     clearOtherBoxes();
+    var val = String(text || "").trim();
     var out = document.getElementById("searchRes");
     if (!out) return;
     out.style.whiteSpace = "pre-wrap";
-    out.textContent = String(text || "").trim();
+    out.textContent = val;
+    toggleBottomCard(Boolean(val));
   }
 
   function readSlot(num) {
