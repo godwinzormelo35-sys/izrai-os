@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-31T01:45:39.631Z",
+  "fetchedAt": "2026-12-31T08:39:28.524Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,99 +9,108 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T01:45:39.631Z",
+      "fetchedAt": "2026-12-31T08:39:28.524Z",
       "data": {
-        "count": 6,
+        "count": 7,
         "events": [
           {
-            "id": "nc75486021",
-            "mag": 0.77,
-            "place": "6 km NW of The Geysers, CA",
-            "depthKm": 2.97000002861023,
-            "time": 1798679979250,
-            "latencySec": 1560,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486021"
+            "id": "hv75092137",
+            "mag": 1.76,
+            "place": "10 km E of Pāhala, Hawaii",
+            "depthKm": 29.2600002288818,
+            "time": 1798705850440,
+            "latencySec": 518,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75092137"
           },
           {
-            "id": "nc75486016",
-            "mag": 1.29,
-            "place": "6 km NW of The Geysers, CA",
-            "depthKm": 2.83999991416931,
-            "time": 1798679884020,
-            "latencySec": 1656,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486016"
+            "id": "aka2026zwyssn",
+            "mag": 2.4,
+            "place": "25 km NW of Beluga, Alaska",
+            "depthKm": 79.4,
+            "time": 1798705361109,
+            "latencySec": 1007,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwyssn"
           },
           {
-            "id": "aka2026zwkawj",
-            "mag": 2.2,
-            "place": "19 km SSE of Pedro Bay, Alaska",
-            "depthKm": 5,
-            "time": 1798678935302,
-            "latencySec": 2604,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwkawj"
+            "id": "nc75486131",
+            "mag": 1.54,
+            "place": "17 km SW of Toms Place, CA",
+            "depthKm": 12.2299995422363,
+            "time": 1798705031830,
+            "latencySec": 1337,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486131"
           },
           {
-            "id": "nc75486006",
-            "mag": 1.04,
-            "place": "3 km NNW of The Geysers, CA",
-            "depthKm": 1.35000002384186,
-            "time": 1798678895030,
-            "latencySec": 2645,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486006"
+            "id": "nc75486126",
+            "mag": 1.09,
+            "place": "5 km WNW of Cobb, CA",
+            "depthKm": 1.87999999523163,
+            "time": 1798704648490,
+            "latencySec": 1720,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486126"
           },
           {
-            "id": "nc75486001",
-            "mag": 0.9,
-            "place": "4 km W of Cobb, CA",
-            "depthKm": 12.0200004577637,
-            "time": 1798678755360,
-            "latencySec": 2784,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486001"
+            "id": "hv75092122",
+            "mag": 2.44,
+            "place": "6 km N of Pāhala, Hawaii",
+            "depthKm": 33.1199989318848,
+            "time": 1798703404900,
+            "latencySec": 2964,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75092122"
           },
           {
-            "id": "aka2026zwjsxw",
-            "mag": 3.5,
-            "place": "55 km ESE of King Salmon, Alaska",
-            "depthKm": 162.1,
-            "time": 1798678389521,
-            "latencySec": 3150,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwjsxw"
+            "id": "us7000u9ke",
+            "mag": 4.3,
+            "place": "127 km NNE of Savannah Bight, Honduras",
+            "depthKm": 10,
+            "time": 1798703262677,
+            "latencySec": 3106,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ke"
+          },
+          {
+            "id": "nc75486111",
+            "mag": 1.14,
+            "place": "3 km ESE of The Geysers, CA",
+            "depthKm": 1.03999996185303,
+            "time": 1798703160180,
+            "latencySec": 3208,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486111"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T01:45:39.631Z",
+      "fetchedAt": "2026-12-31T08:39:28.524Z",
       "data": {
-        "kp": 3,
+        "kp": 1,
         "gScale": "G0",
-        "timeTag": "2026-12-31T01:41:00"
+        "timeTag": "2026-12-31T08:35:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T01:45:39.631Z",
+      "fetchedAt": "2026-12-31T08:39:28.524Z",
       "data": {
         "current": {
-          "time": "2026-12-31T01:45",
+          "time": "2026-12-31T08:30",
           "interval": 900,
-          "temperature_2m": 27.6,
-          "relative_humidity_2m": 87,
-          "surface_pressure": 1003.9
+          "temperature_2m": 28.7,
+          "relative_humidity_2m": 75,
+          "surface_pressure": 1006.8
         },
         "derived": {
-          "esHpa": 36.94,
-          "tvK": 304.44,
-          "rhoDry": 1.1628,
-          "rhoMoist": 1.1488,
-          "diffPct": 1.21
+          "esHpa": 39.38,
+          "tvK": 305.24,
+          "rhoDry": 1.1619,
+          "rhoMoist": 1.149,
+          "diffPct": 1.11
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T01:45:39.631Z",
+      "fetchedAt": "2026-12-31T08:39:28.524Z",
       "data": {
         "events": [
           {
