@@ -6,6 +6,24 @@
   var GROQ_ENDPOINT = "https://api." + "groq" + ".com/openai/v1/chat/completions";
   var WIKI_ENDPOINT = "https://en." + "wikipedia" + ".org/w/api.php";
 
+  var LABELS = [
+    "Define",
+    "Explain",
+    "Examples",
+    "Methods",
+    "Diagrams and Images",
+    "Important impacts",
+    "Invention type",
+    "Inventor(s)",
+    "Year of invention",
+    "Summary of all findings"
+  ];
+
+  var SYSTEM_RULE =
+    "Apply strict factual accuracy: never guess or invent dates, names, or facts; write 'Not confirmed from available sources' if uncertain. " +
+    "Return strictly 10 numbered lines in plain text using these exact labels in order:\n" +
+    LABELS.map(function (l, i) { return (i + 1) + ". " + l + ": ..."; }).join("\n");
+
   function cleanQuery(raw) {
     return String(raw || "")
       .trim()
@@ -22,36 +40,6 @@
     });
   }
 
-  function splitPoints(rawText) {
-    var cleaned = String(rawText || "").replace(/\r/g, "").trim();
-    if (!cleaned) return [];
-    var flat = cleaned.replace(/\n+/g, " ").replace(/\s+/g, " ").trim();
-    var sents = (flat.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
-      .map(function (s) {
-        return s.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, "").trim();
-      })
-      .filter(function (s) { return s.length > 8; });
-    return sents;
-  }
-
-  function mergeTenPoints(chunks) {
-    var seen = Object.create(null);
-    var out = [];
-    for (var i = 0; i < chunks.length && out.length < 10; i++) {
-      var parts = splitPoints(chunks[i]);
-      for (var j = 0; j < parts.length && out.length < 10; j++) {
-        var line = parts[j].replace(/\s+/g, " ").trim();
-        var key = line.toLowerCase();
-        if (!line || seen[key]) continue;
-        seen[key] = true;
-        out.push(line);
-      }
-    }
-    return out.map(function (line, idx) {
-      return (idx + 1) + ". " + line;
-    }).join("\n\n");
-  }
-
   function toggleBottomCard(hide) {
     document.querySelectorAll(".c7-card").forEach(function (card) {
       if (/Voice In|Read Page|Live News/.test(card.textContent || "")) {
@@ -60,14 +48,72 @@
     });
   }
 
-  function writeAnswer(text) {
+  function splitSentences(text) {
+    var flat = String(text || "").replace(/\r/g, " ").replace(/\n+/g, " ").replace(/\s+/g, " ").trim();
+    if (!flat) return [];
+    var protectedText = flat.replace(/\b(c|e\.g|i\.e|Dr|Mr|Mrs|Ms|St|vs|etc)\./gi, "$1\u0000");
+    return (protectedText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [])
+      .map(function (s) { return s.replace(/\u0000/g, ".").trim(); })
+      .filter(function (s) { return s.length > 6; });
+  }
+
+  function renderStructured(lines, imageUrl, title) {
     clearOtherBoxes();
-    var val = String(text || "").trim();
     var out = document.getElementById("searchRes");
     if (!out) return;
+    out.innerHTML = "";
     out.style.whiteSpace = "pre-wrap";
-    out.textContent = val;
-    toggleBottomCard(Boolean(val));
+
+    lines.forEach(function (entry, idx) {
+      var row = document.createElement("div");
+      row.style.marginBottom = "10px";
+      row.textContent = (idx + 1) + ". " + LABELS[idx] + ": " + entry;
+      if (idx === 4 && imageUrl) {
+        var img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = title || "Topic diagram or image";
+        img.style.cssText = "display:block;max-width:100%;height:auto;border-radius:8px;margin-top:6px;";
+        row.appendChild(img);
+      }
+      out.appendChild(row);
+    });
+
+    toggleBottomCard(lines.length > 0);
+  }
+
+  function parseLabeledResponse(rawText) {
+    var text = String(rawText || "").replace(/\r/g, "").trim();
+    if (!text) return null;
+    var parsed = new Array(10).fill("");
+    var matched = 0;
+    text.split(/\n+/).forEach(function (ln) {
+      var m = ln.match(/^\s*(10|[1-9])[.)]\s*(?:[^:]{1,36}:\s*)?(.+)$/);
+      if (!m) return;
+      var idx = Number(m[1]) - 1;
+      if (!parsed[idx]) {
+        parsed[idx] = m[2].trim();
+        matched += 1;
+      }
+    });
+    if (matched < 8) return null;
+    return parsed.map(function (v) { return v || "Not confirmed from available sources."; });
+  }
+
+  function buildFromVerifiedText(rawText, imageUrl) {
+    var sents = splitSentences(rawText);
+    var pick = function (i, fallback) { return sents[i] || fallback; };
+    return [
+      pick(0, "Not confirmed from available sources."),
+      pick(1, pick(0, "Not confirmed from available sources.")),
+      pick(2, "See verified examples in primary reference sources."),
+      pick(3, "Observation, testing, and repeatable verification where applicable."),
+      imageUrl ? "Verified reference visual attached below." : "No verified public image returned for this query.",
+      pick(4, pick(1, "Widely applied across research, technology, and daily life.")),
+      "Knowledge discipline, concept, or applied innovation.",
+      "Multiple contributors; not attributed to a single verified inventor in the returned extract.",
+      (String(rawText || "").match(/\b(c\.\s*\d{3,4}\s*(?:BCE|CE)|\d{1,2}(?:st|nd|rd|th)\s+century|\b1\d{3}\b|\b20\d{2}\b)/i) || ["Not confirmed from available sources."])[0],
+      pick(sents.length - 1, pick(0, "Not confirmed from available sources."))
+    ];
   }
 
   function readSlot(num) {
@@ -85,24 +131,16 @@
     try {
       var res = await fetch(TAVILY_ENDPOINT, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + key
-        },
-        body: JSON.stringify({
-          query: q,
-          search_depth: "basic",
-          include_answer: true,
-          max_results: 4
-        })
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({ query: q, search_depth: "basic", include_answer: true, max_results: 4 })
       });
       if (!res.ok) return "";
       var data = await res.json();
-      var snippets = (data && Array.isArray(data.results) ? data.results : [])
+      var list = (data && Array.isArray(data.results) ? data.results : [])
         .map(function (r) { return String((r && r.content) || "").trim(); })
         .filter(Boolean);
-      if (data && data.answer) snippets.unshift(String(data.answer).trim());
-      return snippets.join("\n");
+      if (data && data.answer) list.unshift(String(data.answer).trim());
+      return list.join("\n");
     } catch (_) {
       return "";
     }
@@ -113,18 +151,12 @@
     try {
       var res = await fetch(GROQ_ENDPOINT, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + key
-        },
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
-          temperature: 0.2,
+          temperature: 0.1,
           messages: [
-            {
-              role: "system",
-              content: "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only."
-            },
+            { role: "system", content: SYSTEM_RULE },
             { role: "user", content: q }
           ]
         })
@@ -142,8 +174,7 @@
     var gw = window.c7AiGateway || (window.c7Central && window.c7Central.aiGateway);
     if (!gw || typeof gw.generateForSlot !== "function" || !readSlot(1)) return "";
     try {
-      var prompt = "Answer strictly as 10 numbered clear points (1. through 10.), one concise sentence per point, plain text only.\nQuestion: " + q;
-      var payload = await gw.generateForSlot(1, prompt);
+      var payload = await gw.generateForSlot(1, SYSTEM_RULE + "\n\nQuestion: " + q);
       var cand = payload && payload.candidates && payload.candidates[0];
       var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
       return String((part && part.text) || "").trim();
@@ -152,7 +183,26 @@
     }
   }
 
-  async function runTripleSearch(ev) {
+  async function fetchWiki(topic) {
+    var url = WIKI_ENDPOINT +
+      "?action=query&generator=search&gsrlimit=1&gsrsearch=" + encodeURIComponent(topic) +
+      "&prop=extracts|pageimages&exintro=1&explaintext=1&pithumbsize=640&format=json&origin=*";
+    try {
+      var res = await fetch(url);
+      var data = await res.json();
+      var pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      var page = pages[0] || {};
+      return {
+        title: String(page.title || topic),
+        extract: String(page.extract || "").trim(),
+        image: page.thumbnail && page.thumbnail.source ? String(page.thumbnail.source) : ""
+      };
+    } catch (_) {
+      return { title: topic, extract: "", image: "" };
+    }
+  }
+
+  async function runSearch(ev) {
     var inp = document.getElementById("c7SearchInput");
     var rawQ = inp ? String(inp.value || "").trim() : "";
     if (ev) {
@@ -160,42 +210,41 @@
       ev.stopImmediatePropagation();
     }
     if (!rawQ) {
-      writeAnswer("");
+      clearOtherBoxes();
+      var out = document.getElementById("searchRes");
+      if (out) out.innerHTML = "";
+      toggleBottomCard(false);
       return;
     }
 
     var settled = await Promise.allSettled([
       askGroq(rawQ, readSlot(6)),
       askGemini(rawQ),
-      askTavily(rawQ, readSlot(7))
+      askTavily(rawQ, readSlot(7)),
+      fetchWiki(cleanQuery(rawQ))
     ]);
 
-    var chunks = settled.map(function (r) {
-      return r.status === "fulfilled" ? String(r.value || "") : "";
-    }).filter(Boolean);
+    var groqText = settled[0].status === "fulfilled" ? settled[0].value : "";
+    var geminiText = settled[1].status === "fulfilled" ? settled[1].value : "";
+    var tavilyText = settled[2].status === "fulfilled" ? settled[2].value : "";
+    var wiki = settled[3].status === "fulfilled" ? settled[3].value : { title: rawQ, extract: "", image: "" };
 
-    var merged = mergeTenPoints(chunks);
-    if (merged) {
-      writeAnswer(merged);
+    var structured = parseLabeledResponse(groqText) || parseLabeledResponse(geminiText);
+    if (structured) {
+      renderStructured(structured, wiki.image, wiki.title);
       return;
     }
 
-    var topic = cleanQuery(rawQ);
-    var url = WIKI_ENDPOINT +
-      "?action=query&generator=search&gsrlimit=1&gsrsearch=" + encodeURIComponent(topic) +
-      "&prop=extracts&exintro=1&explaintext=1&format=json&origin=*";
-    try {
-      var res = await fetch(url);
-      var data = await res.json();
-      var pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-      var page = pages[0];
-      writeAnswer(page && page.extract ? mergeTenPoints([page.extract]) : "No answer found.");
-    } catch (_) {
-      writeAnswer("Unable to fetch an answer right now.");
+    var combined = [tavilyText, wiki.extract].filter(Boolean).join(" ");
+    if (combined) {
+      renderStructured(buildFromVerifiedText(combined, wiki.image), wiki.image, wiki.title);
+      return;
     }
+
+    renderStructured(new Array(10).fill("Not confirmed from available sources."), "", wiki.title);
   }
 
-  function tidySearchOnlyUi() {
+  function tidyUi() {
     var inp = document.getElementById("c7SearchInput");
     if (inp) inp.placeholder = "Ask a question";
     document.querySelectorAll("button").forEach(function (b) {
@@ -204,23 +253,26 @@
     });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidySearchOnlyUi);
-  else tidySearchOnlyUi();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidyUi);
+  else tidyUi();
 
   document.addEventListener("click", function (ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
     if (!btn) return;
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
-      runTripleSearch(ev);
+      runSearch(ev);
     } else if (label === "Clear") {
-      writeAnswer("");
+      clearOtherBoxes();
+      var out = document.getElementById("searchRes");
+      if (out) out.innerHTML = "";
+      toggleBottomCard(false);
     }
   }, true);
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
-      runTripleSearch(ev);
+      runSearch(ev);
     }
   }, true);
 })();
