@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-31T08:39:28.524Z",
+  "fetchedAt": "2026-12-31T16:46:30.278Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,108 +9,72 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T08:39:28.524Z",
+      "fetchedAt": "2026-12-31T16:46:30.278Z",
       "data": {
-        "count": 7,
+        "count": 3,
         "events": [
           {
-            "id": "hv75092137",
-            "mag": 1.76,
-            "place": "10 km E of Pāhala, Hawaii",
-            "depthKm": 29.2600002288818,
-            "time": 1798705850440,
-            "latencySec": 518,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75092137"
+            "id": "ci41382519",
+            "mag": 1.58,
+            "place": "9 km WSW of Manhattan Beach, CA",
+            "depthKm": 8.29,
+            "time": 1798735256640,
+            "latencySec": 334,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382519"
           },
           {
-            "id": "aka2026zwyssn",
-            "mag": 2.4,
-            "place": "25 km NW of Beluga, Alaska",
-            "depthKm": 79.4,
-            "time": 1798705361109,
-            "latencySec": 1007,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwyssn"
+            "id": "aka2026zxpgkk",
+            "mag": 2.6,
+            "place": "36 km NW of Petersville, Alaska",
+            "depthKm": 91.2,
+            "time": 1798735092267,
+            "latencySec": 498,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zxpgkk"
           },
           {
-            "id": "nc75486131",
-            "mag": 1.54,
-            "place": "17 km SW of Toms Place, CA",
-            "depthKm": 12.2299995422363,
-            "time": 1798705031830,
-            "latencySec": 1337,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486131"
-          },
-          {
-            "id": "nc75486126",
-            "mag": 1.09,
-            "place": "5 km WNW of Cobb, CA",
-            "depthKm": 1.87999999523163,
-            "time": 1798704648490,
-            "latencySec": 1720,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486126"
-          },
-          {
-            "id": "hv75092122",
-            "mag": 2.44,
-            "place": "6 km N of Pāhala, Hawaii",
-            "depthKm": 33.1199989318848,
-            "time": 1798703404900,
-            "latencySec": 2964,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75092122"
-          },
-          {
-            "id": "us7000u9ke",
-            "mag": 4.3,
-            "place": "127 km NNE of Savannah Bight, Honduras",
-            "depthKm": 10,
-            "time": 1798703262677,
-            "latencySec": 3106,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ke"
-          },
-          {
-            "id": "nc75486111",
-            "mag": 1.14,
-            "place": "3 km ESE of The Geysers, CA",
-            "depthKm": 1.03999996185303,
-            "time": 1798703160180,
-            "latencySec": 3208,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486111"
+            "id": "aka2026zxogjp",
+            "mag": 1.2,
+            "place": "71 km WNW of Beluga, Alaska",
+            "depthKm": 11.4,
+            "time": 1798733293183,
+            "latencySec": 2297,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zxogjp"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T08:39:28.524Z",
+      "fetchedAt": "2026-12-31T16:46:30.278Z",
       "data": {
-        "kp": 1,
+        "kp": 3,
         "gScale": "G0",
-        "timeTag": "2026-12-31T08:35:00"
+        "timeTag": "2026-12-31T16:42:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T08:39:28.524Z",
+      "fetchedAt": "2026-12-31T16:46:30.278Z",
       "data": {
         "current": {
-          "time": "2026-12-31T08:30",
+          "time": "2026-12-31T16:45",
           "interval": 900,
-          "temperature_2m": 28.7,
-          "relative_humidity_2m": 75,
-          "surface_pressure": 1006.8
+          "temperature_2m": 29,
+          "relative_humidity_2m": 73,
+          "surface_pressure": 1002.6
         },
         "derived": {
-          "esHpa": 39.38,
-          "tvK": 305.24,
-          "rhoDry": 1.1619,
-          "rhoMoist": 1.149,
-          "diffPct": 1.11
+          "esHpa": 40.07,
+          "tvK": 305.52,
+          "rhoDry": 1.1559,
+          "rhoMoist": 1.1432,
+          "diffPct": 1.1
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T08:39:28.524Z",
+      "fetchedAt": "2026-12-31T16:46:30.278Z",
       "data": {
         "events": [
           {
@@ -207,8 +171,8 @@
       }
     },
     "crossref": {
-      "status": "cached",
-      "fetchedAt": "2026-12-30T15:04:58.570Z",
+      "status": "ok",
+      "fetchedAt": "2026-12-31T16:46:30.278Z",
       "data": {
         "works": [
           {
