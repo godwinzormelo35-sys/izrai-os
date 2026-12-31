@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-30T21:16:18.168Z",
+  "fetchedAt": "2026-12-31T01:45:39.631Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,99 +9,99 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T21:16:18.168Z",
+      "fetchedAt": "2026-12-31T01:45:39.631Z",
       "data": {
         "count": 6,
         "events": [
           {
-            "id": "nc75485926",
-            "mag": 0.85,
-            "place": "8 km WNW of Cobb, CA",
-            "depthKm": 1.9099999666214,
-            "time": 1798665088690,
-            "latencySec": 289,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485926"
+            "id": "nc75486021",
+            "mag": 0.77,
+            "place": "6 km NW of The Geysers, CA",
+            "depthKm": 2.97000002861023,
+            "time": 1798679979250,
+            "latencySec": 1560,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486021"
           },
           {
-            "id": "nc75485921",
-            "mag": 1.77,
-            "place": "17 km SW of Toms Place, CA",
-            "depthKm": 8.5600004196167,
-            "time": 1798664865660,
-            "latencySec": 513,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485921"
+            "id": "nc75486016",
+            "mag": 1.29,
+            "place": "6 km NW of The Geysers, CA",
+            "depthKm": 2.83999991416931,
+            "time": 1798679884020,
+            "latencySec": 1656,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486016"
           },
           {
-            "id": "nc75485916",
-            "mag": 1.45,
-            "place": "17 km NW of Pinnacles, CA",
-            "depthKm": 0.660000026226044,
-            "time": 1798663214040,
-            "latencySec": 2164,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485916"
+            "id": "aka2026zwkawj",
+            "mag": 2.2,
+            "place": "19 km SSE of Pedro Bay, Alaska",
+            "depthKm": 5,
+            "time": 1798678935302,
+            "latencySec": 2604,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwkawj"
           },
           {
-            "id": "hv75091842",
-            "mag": 2.31,
-            "place": "6 km SW of Pāhala, Hawaii",
-            "depthKm": 29.0900001525879,
-            "time": 1798662860420,
-            "latencySec": 2518,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091842"
+            "id": "nc75486006",
+            "mag": 1.04,
+            "place": "3 km NNW of The Geysers, CA",
+            "depthKm": 1.35000002384186,
+            "time": 1798678895030,
+            "latencySec": 2645,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486006"
           },
           {
-            "id": "us7000u9f6",
-            "mag": 5.4,
-            "place": "62 km NNE of Hihifo, Tonga",
-            "depthKm": 105.919,
-            "time": 1798662318091,
-            "latencySec": 3060,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9f6"
+            "id": "nc75486001",
+            "mag": 0.9,
+            "place": "4 km W of Cobb, CA",
+            "depthKm": 12.0200004577637,
+            "time": 1798678755360,
+            "latencySec": 2784,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486001"
           },
           {
-            "id": "aka2026zwardo",
-            "mag": 2.7,
-            "place": "37 km W of Anchor Point, Alaska",
-            "depthKm": 76.4,
-            "time": 1798662065641,
-            "latencySec": 3313,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwardo"
+            "id": "aka2026zwjsxw",
+            "mag": 3.5,
+            "place": "55 km ESE of King Salmon, Alaska",
+            "depthKm": 162.1,
+            "time": 1798678389521,
+            "latencySec": 3150,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwjsxw"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T21:16:18.168Z",
+      "fetchedAt": "2026-12-31T01:45:39.631Z",
       "data": {
-        "kp": 0,
+        "kp": 3,
         "gScale": "G0",
-        "timeTag": "2026-12-30T21:11:00"
+        "timeTag": "2026-12-31T01:41:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T21:16:18.168Z",
+      "fetchedAt": "2026-12-31T01:45:39.631Z",
       "data": {
         "current": {
-          "time": "2026-12-30T21:15",
+          "time": "2026-12-31T01:45",
           "interval": 900,
-          "temperature_2m": 28.3,
-          "relative_humidity_2m": 82,
-          "surface_pressure": 1006.2
+          "temperature_2m": 27.6,
+          "relative_humidity_2m": 87,
+          "surface_pressure": 1003.9
         },
         "derived": {
-          "esHpa": 38.48,
-          "tvK": 305.07,
+          "esHpa": 36.94,
+          "tvK": 304.44,
           "rhoDry": 1.1628,
-          "rhoMoist": 1.149,
-          "diffPct": 1.19
+          "rhoMoist": 1.1488,
+          "diffPct": 1.21
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-30T21:16:18.168Z",
+      "fetchedAt": "2026-12-31T01:45:39.631Z",
       "data": {
         "events": [
           {
