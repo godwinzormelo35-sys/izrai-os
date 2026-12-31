@@ -19,10 +19,13 @@
     "Summary of all findings"
   ];
 
-  var SYSTEM_RULE =
-    "Apply strict factual accuracy: never guess or invent dates, names, or facts; write 'Not confirmed from available sources' if uncertain. " +
-    "Return strictly 10 numbered lines in plain text using these exact labels in order:\n" +
-    LABELS.map(function (l, i) { return (i + 1) + ". " + l + ": ..."; }).join("\n");
+  var SYSTEM_RULE = [
+    "Apply strict factual accuracy: never guess or invent dates, names, or facts; write 'Not confirmed from available sources.' when uncertain.",
+    "Write rich, natural, flowing answers (2 to 4 full sentences each for Define, Explain, Examples, Methods, Important impacts, and Summary of all findings).",
+    "Return strictly 10 numbered lines in plain text using these exact labels in order:"
+  ].concat(LABELS.map(function (l, i) {
+    return (i + 1) + ". " + l + ": ...";
+  })).join("\n");
 
   function cleanQuery(raw) {
     return String(raw || "")
@@ -66,13 +69,13 @@
 
     lines.forEach(function (entry, idx) {
       var row = document.createElement("div");
-      row.style.marginBottom = "10px";
+      row.style.cssText = "margin-bottom:14px;line-height:1.65;font-size:15px;";
       row.textContent = (idx + 1) + ". " + LABELS[idx] + ": " + entry;
       if (idx === 4 && imageUrl) {
         var img = document.createElement("img");
         img.src = imageUrl;
         img.alt = title || "Topic diagram or image";
-        img.style.cssText = "display:block;max-width:100%;height:auto;border-radius:8px;margin-top:6px;";
+        img.style.cssText = "display:block;max-width:100%;height:auto;border-radius:8px;margin-top:8px;";
         row.appendChild(img);
       }
       out.appendChild(row);
@@ -102,34 +105,70 @@
   function buildFromVerifiedText(rawText, imageUrl) {
     var sents = splitSentences(rawText);
     var used = Object.create(null);
-    function takeMatch(rx, fallback) {
-      for (var i = 0; i < sents.length; i++) {
+
+    function takeMulti(rx, limit, fallback) {
+      var picked = [];
+      for (var i = 0; i < sents.length && picked.length < limit; i++) {
         if (!used[i] && rx.test(sents[i])) {
           used[i] = true;
-          return sents[i];
+          picked.push(sents[i]);
         }
       }
-      return fallback;
+      return picked.length ? picked.join(" ") : fallback;
     }
-    var defSent = sents[0] || "Not confirmed from available sources.";
+
+    var defParts = sents.slice(0, 2);
     if (sents[0]) used[0] = true;
-    var expSent = takeMatch(/\b(driven by|works by|means|refers to|consists of|involves|cycle|divided into)\b/i, sents[1] || "Not confirmed from available sources.");
-    var exSent = takeMatch(/\b(such as|for example|for instance|including|e\.g\.)\b/i, "Not confirmed from available sources.");
-    var methSent = takeMatch(/\b(method|technique|process|experiment|observ|hypothes|testing|deductive|procedure)\b/i, "Not confirmed from available sources.");
-    var impSent = takeMatch(/\b(impact|led to|emergence|health care|infrastructure|environment|society|industry|practical|transform)\b/i, "Not confirmed from available sources.");
-    var invMatch = String(rawText || "").match(/\b(?:invented|discovered|developed|created|founded|introduced)\s+(?:in|around|c\.)\s*(\d{3,4}(?:\s*(?:BCE|CE))?)/i);
+    if (sents[1]) used[1] = true;
+    var defSent = defParts.length ? defParts.join(" ") : "Not confirmed from available sources.";
+
+    var expSent = takeMulti(
+      /\b(driven by|works by|means|refers to|consists of|involves|cycle|divided into|history|spans|revived|transformed)\b/i,
+      3,
+      sents.slice(2, 4).join(" ") || "Not confirmed from available sources."
+    );
+    var exSent = takeMulti(
+      /\b(such as|for example|for instance|including|e\.g\.|branches|applied)\b/i,
+      3,
+      "Not confirmed from available sources."
+    );
+    var methSent = takeMulti(
+      /\b(method|technique|process|experiment|observ|hypothes|testing|deductive|procedure|research|collaborative)\b/i,
+      3,
+      "Not confirmed from available sources."
+    );
+    var impSent = takeMulti(
+      /\b(impact|led to|emergence|health care|infrastructure|environment|society|industry|practical|transform|awards|polic)\b/i,
+      3,
+      "Not confirmed from available sources."
+    );
+
+    var invMatch = String(rawText || "").match(
+      /\b(?:invented|discovered|developed|created|founded|introduced)\s+(?:in|around|c\.)\s*(\d{3,4}(?:\s*(?:BCE|CE))?)/i
+    );
     var yearStr = invMatch ? invMatch[1].trim() : "Not confirmed from available sources.";
-    var invByMatch = String(rawText || "").match(/\b(?:invented|discovered|created|founded|developed)\s+by\s+([A-Z][A-Za-z .'-]{2,45}?)(?=[,.;]|\s+in\b)/);
-    var inventorStr = invByMatch ? invByMatch[1].trim() : "Not attributed to a single verified inventor in the returned extract.";
+
+    var invByMatch = String(rawText || "").match(
+      /\b(?:invented|discovered|created|founded|developed)\s+by\s+([A-Z][A-Za-z .'-]{2,45}?)(?=[,.;]|\s+in\b)/
+    );
+    var inventorStr = invByMatch
+      ? invByMatch[1].trim()
+      : "Not attributed to a single verified inventor in the returned extract.";
+
     var typeStr = /\b(discipline|branch|field|study)\b/i.test(defSent)
-      ? "Knowledge discipline / field of study."
+      ? "Knowledge discipline and systematic field of study."
       : (/\b(device|machine|instrument|tool|apparatus|system|software)\b/i.test(defSent)
-        ? "Technological device or system."
+        ? "Technological device or applied system."
         : "Not confirmed from available sources.");
+
     var summaryParts = [defSent];
-    if (impSent && impSent !== "Not confirmed from available sources." && impSent !== defSent) {
+    if (expSent !== "Not confirmed from available sources." && expSent !== defSent) {
+      summaryParts.push(expSent);
+    }
+    if (impSent !== "Not confirmed from available sources." && impSent !== defSent) {
       summaryParts.push(impSent);
     }
+
     return [
       defSent,
       expSent,
@@ -160,7 +199,7 @@
       var res = await fetch(TAVILY_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-        body: JSON.stringify({ query: q, search_depth: "basic", include_answer: true, max_results: 4 })
+        body: JSON.stringify({ query: q, search_depth: "basic", include_answer: true, max_results: 6 })
       });
       if (!res.ok) return "";
       var data = await res.json();
