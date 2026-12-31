@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-31T16:46:30.278Z",
+  "fetchedAt": "2026-12-31T22:19:50.353Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,72 +9,63 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T16:46:30.278Z",
+      "fetchedAt": "2026-12-31T22:19:50.353Z",
       "data": {
-        "count": 3,
+        "count": 2,
         "events": [
           {
-            "id": "ci41382519",
-            "mag": 1.58,
-            "place": "9 km WSW of Manhattan Beach, CA",
-            "depthKm": 8.29,
-            "time": 1798735256640,
-            "latencySec": 334,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382519"
+            "id": "nc75486341",
+            "mag": 1.14,
+            "place": "9 km WNW of Cobb, CA",
+            "depthKm": 0.819999992847443,
+            "time": 1798753201960,
+            "latencySec": 2388,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486341"
           },
           {
-            "id": "aka2026zxpgkk",
-            "mag": 2.6,
-            "place": "36 km NW of Petersville, Alaska",
-            "depthKm": 91.2,
-            "time": 1798735092267,
-            "latencySec": 498,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zxpgkk"
-          },
-          {
-            "id": "aka2026zxogjp",
-            "mag": 1.2,
-            "place": "71 km WNW of Beluga, Alaska",
-            "depthKm": 11.4,
-            "time": 1798733293183,
-            "latencySec": 2297,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zxogjp"
+            "id": "nc75486336",
+            "mag": 0.72,
+            "place": "1 km NE of The Geysers, CA",
+            "depthKm": -0.319999992847443,
+            "time": 1798752686650,
+            "latencySec": 2904,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486336"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T16:46:30.278Z",
+      "fetchedAt": "2026-12-31T22:19:50.353Z",
       "data": {
-        "kp": 3,
+        "kp": 2,
         "gScale": "G0",
-        "timeTag": "2026-12-31T16:42:00"
+        "timeTag": "2026-12-31T22:16:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T16:46:30.278Z",
+      "fetchedAt": "2026-12-31T22:19:50.353Z",
       "data": {
         "current": {
-          "time": "2026-12-31T16:45",
+          "time": "2026-12-31T22:15",
           "interval": 900,
-          "temperature_2m": 29,
-          "relative_humidity_2m": 73,
-          "surface_pressure": 1002.6
+          "temperature_2m": 28.2,
+          "relative_humidity_2m": 79,
+          "surface_pressure": 1006.3
         },
         "derived": {
-          "esHpa": 40.07,
-          "tvK": 305.52,
-          "rhoDry": 1.1559,
-          "rhoMoist": 1.1432,
-          "diffPct": 1.1
+          "esHpa": 38.25,
+          "tvK": 304.81,
+          "rhoDry": 1.1633,
+          "rhoMoist": 1.1501,
+          "diffPct": 1.14
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T16:46:30.278Z",
+      "fetchedAt": "2026-12-31T22:19:50.353Z",
       "data": {
         "events": [
           {
@@ -171,7 +162,7 @@
       }
     },
     "crossref": {
-      "status": "ok",
+      "status": "cached",
       "fetchedAt": "2026-12-31T16:46:30.278Z",
       "data": {
         "works": [
