@@ -29,7 +29,7 @@ function rateLimit(req, limit = 10, windowMs = 60000) {
 http.createServer(async (req, res) => {
   const parsed = new URL(req.url || "/", "http://localhost");
   const allowedOrigins = new Set([
-    String(process.env.ALLOWED_ORIGIN || "https://github.io"),
+    String(process.env.ALLOWED_ORIGIN || "https://godwinzormelo35-sys.github.io"),
     "http://" + ["127", "0", "0", "1"].join(".") + ":8790",
     "http://localhost:8790"
   ]);
