@@ -1,79 +1,95 @@
 (function () {
   "use strict";
 
-  function polish() {
-    var attach = document.querySelectorAll('label, button');
-    attach.forEach(function (el) {
+  function stylePill(el, label, textColor) {
+    el.textContent = label;
+    el.style.padding = "6px 12px";
+    el.style.minHeight = "34px";
+    el.style.fontSize = "12px";
+    el.style.fontWeight = "700";
+    el.style.lineHeight = "1";
+    el.style.color = textColor;
+    el.style.whiteSpace = "nowrap";
+    el.style.display = "inline-flex";
+    el.style.alignItems = "center";
+    el.style.justifyContent = "center";
+  }
+
+  function labelControls() {
+    var controls = document.querySelectorAll("button, label");
+    controls.forEach(function (el) {
       var txt = String(el.textContent || "").trim();
-      var oc = String(el.getAttribute("onclick") || "");
-      var hf = String(el.getAttribute("for") || "");
-      if (!txt && (oc.indexOf("worldDeletePost") !== -1 || /#450a0a|#7f1d1d|rgb\(69,\s*10,\s*10\)/i.test(el.style.background || ""))) {
-        el.textContent = "Delete";
-        el.style.padding = "4px 10px";
-        el.style.fontSize = "11px";
-        el.style.fontWeight = "700";
-        el.style.color = "#fecaca";
-        el.style.whiteSpace = "nowrap";
-      } else if (!txt && (oc.indexOf("worldAttachPhoto") !== -1 || hf.toLowerCase().indexOf("photo") !== -1)) {
-        el.textContent = "Photo";
-        el.style.padding = "6px 10px";
-        el.style.fontSize = "11.5px";
-        el.style.fontWeight = "700";
-        el.style.color = "#e2e8f0";
-      } else if (!txt && (oc.indexOf("worldAttachVideo") !== -1 || hf.toLowerCase().indexOf("video") !== -1)) {
-        el.textContent = "Video";
-        el.style.padding = "6px 10px";
-        el.style.fontSize = "11.5px";
-        el.style.fontWeight = "700";
-        el.style.color = "#e2e8f0";
-      }
-    });
+      if (txt) return;
 
-    var mediaInputs = document.querySelectorAll('#worldOnlyBridge input[type="file"]');
-    mediaInputs.forEach(function (inp, idx) {
-      var lbl = inp.closest("label");
-      if (lbl && !String(lbl.textContent || "").trim()) {
-        lbl.appendChild(document.createTextNode(idx === 0 ? "Photo" : "Video"));
-        lbl.style.padding = "6px 10px";
-        lbl.style.fontSize = "11.5px";
-        lbl.style.fontWeight = "700";
-        lbl.style.color = "#e2e8f0";
-      }
-    });
+      var action = String(el.getAttribute("onclick") || "");
+      var target = String(el.getAttribute("for") || "").toLowerCase();
+      var bg = String(el.style.background || "");
 
-    document.querySelectorAll("div, section").forEach(function (box) {
       if (
-        box.id !== "c7LiveSensors" &&
-        box.children.length === 0 &&
-        !String(box.textContent || "").trim() &&
-        box.offsetHeight >= 22 &&
-        box.offsetHeight <= 48
+        action.indexOf("worldDeletePost") !== -1 ||
+        /#450a0a|#7f1d1d|rgb\(69,\s*10,\s*10\)/i.test(bg)
       ) {
+        stylePill(el, "Delete", "#fecaca");
+      } else if (action.indexOf("worldAttachPhoto") !== -1 || target.indexOf("photo") !== -1) {
+        stylePill(el, "Photo", "#e2e8f0");
+      } else if (action.indexOf("worldAttachVideo") !== -1 || target.indexOf("video") !== -1) {
+        stylePill(el, "Video", "#e2e8f0");
+      }
+    });
+
+    var fileInputs = document.querySelectorAll('#worldOnlyBridge input[type="file"]');
+    fileInputs.forEach(function (input, idx) {
+      var label = input.closest("label");
+      if (label && !String(label.textContent || "").trim()) {
+        label.appendChild(document.createTextNode(idx === 0 ? "Photo" : "Video"));
+        label.style.padding = "6px 12px";
+        label.style.minHeight = "34px";
+        label.style.fontSize = "12px";
+        label.style.fontWeight = "700";
+        label.style.color = "#e2e8f0";
+        label.style.whiteSpace = "nowrap";
+      }
+    });
+  }
+
+  function hideEmptyBars() {
+    var boxes = document.querySelectorAll("div, section");
+    boxes.forEach(function (box) {
+      if (box.id === "c7LiveSensors") return;
+      if (box.children.length > 0) return;
+      if (String(box.textContent || "").trim()) return;
+      if (box.offsetHeight >= 20 && box.offsetHeight <= 52) {
         box.style.display = "none";
       }
     });
-
-    var cards = document.querySelectorAll("#worldFeedList button[onclick*='worldToggleLike']").length;
-    if (cards > 0) {
-      var meta = document.getElementById("worldMeta");
-      if (meta && /0\s*posts?/i.test(meta.textContent || "")) {
-        meta.textContent = meta.textContent.replace(/0\s*posts?/i, cards + (cards === 1 ? " post" : " posts"));
-      }
-    }
   }
 
-  function start() {
-    polish();
+  function syncPostCount() {
+    var count = document.querySelectorAll('#worldFeedList button[onclick*="worldToggleLike"]').length;
+    var meta = document.getElementById("worldMeta");
+    if (!meta || count <= 0) return;
+    var noun = count === 1 ? "post" : "posts";
+    meta.textContent = String(meta.textContent || "").replace(/\d+\s*posts?/i, count + " " + noun);
+  }
+
+  function applyPolish() {
+    labelControls();
+    hideEmptyBars();
+    syncPostCount();
+  }
+
+  function init() {
+    applyPolish();
     var feed = document.getElementById("worldFeedList");
     if (feed && window.MutationObserver) {
-      new MutationObserver(polish).observe(feed, { childList: true, subtree: true });
+      new MutationObserver(applyPolish).observe(feed, { childList: true, subtree: true });
     }
-    setTimeout(polish, 350);
+    setTimeout(applyPolish, 350);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    start();
+    init();
   }
 })();
