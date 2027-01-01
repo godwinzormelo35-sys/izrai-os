@@ -408,7 +408,7 @@
     if (inp) inp.placeholder = "Ask a question";
     document.querySelectorAll("button").forEach(function (b) {
       var t = String(b.textContent || "").trim();
-      if (t === "U10") b.style.display = "none";
+      if (t === "U10" || t === "Zai") b.style.display = "none";
     });
   }
 
@@ -480,14 +480,6 @@
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
       if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); runSearch(ev);
-    } else if (btn.id === "c7SearchZaiBtn" || label === "Zai") {
-      if (ev && ev.preventDefault) ev.preventDefault();
-      if (ev && ev.stopPropagation) ev.stopPropagation();
-      if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      var zi = document.getElementById("c7SearchInput");
-      var zq = String((zi && zi.value) || "").trim();
-      var zUrl = "./zai.html" + (zq ? "?q=" + encodeURIComponent(zq) : "");
-      window.location.href = zUrl;
     } else if (label === "Clear") {
       clearOtherBoxes();
       var out = document.getElementById("searchRes");
