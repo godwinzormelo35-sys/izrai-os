@@ -1,0 +1,158 @@
+(function () {
+  "use strict";
+
+  function getSI() {
+    var z = window.zumsConstants;
+    return {
+      N_A: z ? z.N_A : 6.02214076e23,
+      c: z ? z.c : 299792458
+    };
+  }
+
+  function computeMatterProperties(opts) {
+    var si = getSI();
+    var sg = Math.max(1e-6, Number(opts.sg) || 2.65);
+    var rho = sg * 1000;
+    var molarMassG = Math.max(1e-6, Number(opts.molarMassG) || 59.9668);
+    var molarMassKg = molarMassG * 1e-3;
+    var zPerCell = Math.max(1, Number(opts.zPerCell) || 4);
+    var sampleKg = Math.max(1e-6, (Number(opts.sampleGrams) || 10) / 1000);
+    var echoNs = Math.max(0, Number(opts.echoNs) || 10);
+
+    var molarVolM3 = molarMassKg / rho;
+    var meanSpacingM = Math.cbrt(molarVolM3 / si.N_A);
+    var cellEdgeM = Math.cbrt((zPerCell * molarMassKg) / (rho * si.N_A));
+    var sphereRadiusM = Math.cbrt((3 * sampleKg) / (4 * Math.PI * rho));
+    var distanceM = (si.c * (echoNs * 1e-9)) / 2;
+
+    return {
+      rhoKgM3: rho,
+      molarMassGPerMol: molarMassG,
+      molarVolCm3PerMol: molarVolM3 * 1e6,
+      meanSpacingNm: meanSpacingM * 1e9,
+      cellEdgeNm: cellEdgeM * 1e9,
+      sphereRadiusMm: sphereRadiusM * 1e3,
+      distanceM: distanceM
+    };
+  }
+
+  function styleBlueCandidates() {
+    var pre = document.getElementById("zumsSgPpmBinderOut");
+    if (!pre) return;
+    var raw = String(pre.textContent || "");
+    if (!raw) return;
+    var lines = raw.split("\n");
+    var html = lines.map(function (line) {
+      var esc = line
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      if (line.indexOf("[UNMATCHED / CANDIDATE]") !== -1) {
+        return (
+          '<span style="display:block;margin:3px 0;padding:4px 8px;border-radius:6px;' +
+          'background:#0c4a6e;border:1px solid #38bdf8;color:#bae6fd;font-weight:700;">' +
+          esc +
+          "</span>"
+        );
+      }
+      return '<span style="display:block;margin:3px 0;">' + esc + "</span>";
+    }).join("");
+    pre.innerHTML = html;
+  }
+
+  function mount() {
+    if (document.getElementById("zumsMatterGeomCard")) return;
+    var card = document.createElement("section");
+    card.id = "zumsMatterGeomCard";
+    card.style.cssText =
+      "max-width:760px;margin:16px auto 28px;padding:16px;border-radius:14px;" +
+      "background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;font-family:system-ui,sans-serif;";
+
+    var title = document.createElement("div");
+    title.textContent = "ZUMS Candidate Matter: Molar Mass, Packing Geometry & Distance";
+    title.style.cssText = "font-weight:800;font-size:15px;color:#38bdf8;margin-bottom:10px;";
+
+    var badge = document.createElement("span");
+    badge.textContent = "BLUE = Unmatched Candidate Matter";
+    badge.style.cssText =
+      "display:inline-block;margin-bottom:10px;padding:4px 10px;border-radius:999px;" +
+      "background:#0c4a6e;border:1px solid #38bdf8;color:#bae6fd;font:700 11.5px/1.2 system-ui,sans-serif;";
+
+    var controls = document.createElement("div");
+    controls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;";
+
+    var zSel = document.createElement("select");
+    zSel.id = "zumsPackingSelect";
+    [
+      ["1", "Simple Cubic (Z=1)"],
+      ["2", "BCC (Z=2)"],
+      ["4", "FCC (Z=4)"]
+    ].forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      if (pair[0] === "4") opt.selected = true;
+      zSel.appendChild(opt);
+    });
+
+    var echoIn = document.createElement("input");
+    echoIn.id = "zumsEchoNsInput";
+    echoIn.type = "number";
+    echoIn.step = "0.5";
+    echoIn.value = "10";
+    echoIn.placeholder = "Round-trip echo (ns)";
+
+    controls.appendChild(zSel);
+    controls.appendChild(echoIn);
+
+    var out = document.createElement("pre");
+    out.id = "zumsMatterGeomOut";
+    out.style.cssText =
+      "margin:0;padding:12px;border-radius:10px;background:#020617;border:1px solid #1e293b;" +
+      "font:12px/1.6 monospace;color:#bae6fd;white-space:pre-wrap;word-break:break-word;";
+
+    function update() {
+      var sgEl = document.getElementById("zumsBinderSgInput");
+      var mzEl = document.getElementById("zumsBinderMassInput");
+      var massEl = document.getElementById("inMass");
+      var r = computeMatterProperties({
+        sg: sgEl ? sgEl.value : 2.65,
+        molarMassG: mzEl ? mzEl.value : 59.9668,
+        zPerCell: zSel.value,
+        sampleGrams: massEl ? massEl.value : 10,
+        echoNs: echoIn.value
+      });
+      out.textContent = [
+        "Density rho      : " + r.rhoKgM3.toFixed(1) + " kg/m^3",
+        "Molar mass M     : " + r.molarMassGPerMol.toFixed(4) + " g/mol | V_m = " + r.molarVolCm3PerMol.toFixed(3) + " cm^3/mol",
+        "Mean spacing d   : " + r.meanSpacingNm.toFixed(4) + " nm | Cell edge a (Z=" + zSel.value + ") = " + r.cellEdgeNm.toFixed(4) + " nm",
+        "Sample sphere r  : " + r.sphereRadiusMm.toFixed(3) + " mm | Optical range D = " + r.distanceM.toFixed(3) + " m"
+      ].join("\n");
+      styleBlueCandidates();
+    }
+
+    zSel.addEventListener("change", update);
+    echoIn.addEventListener("input", update);
+    ["zumsBinderSgInput", "zumsBinderMassInput", "zumsBinderTolSelect", "inMass"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", function () { setTimeout(update, 0); });
+        el.addEventListener("change", function () { setTimeout(update, 0); });
+      }
+    });
+
+    card.appendChild(title);
+    card.appendChild(badge);
+    card.appendChild(controls);
+    card.appendChild(out);
+    document.body.appendChild(card);
+    update();
+  }
+
+  window.zumsMatterGeometry = { computeMatterProperties: computeMatterProperties };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
