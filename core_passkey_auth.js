@@ -148,3 +148,56 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add);
     else add();
   })();
+
+
+  (function attachShiaCodeControl() {
+    function mount() {
+      var drawer = document.getElementById("zmlMasterDrawer") || document.body;
+      if (!drawer || document.getElementById("zmlSetShiaBtn")) return;
+      var box = document.createElement("div");
+      box.style.cssText = "max-width:680px;margin:8px auto;display:flex;flex-direction:column;gap:6px;";
+      var inp = document.createElement("input");
+      inp.id = "zmlShiaCodeInput";
+      inp.type = "password";
+      inp.placeholder = "New Shia Code (min 6 chars, hashed via SHA-256)";
+      inp.style.cssText = "width:100%;box-sizing:border-box;min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:12.5px;";
+      var btn = document.createElement("button");
+      btn.id = "zmlSetShiaBtn";
+      btn.type = "button";
+      btn.textContent = "Set Shia Code (SHA-256)";
+      btn.style.cssText = "min-height:38px;border-radius:8px;border:1px solid #14b8a6;background:#115e59;color:#ccfbf1;font:700 12px/1 system-ui,sans-serif;";
+      var out = document.createElement("pre");
+      out.id = "zmlShiaHashOut";
+      out.style.cssText = "display:none;margin:0;padding:8px;border-radius:8px;background:#020617;border:1px solid #0f766e;color:#99f6e4;font:11px monospace;white-space:pre-wrap;word-break:break-all;";
+      btn.addEventListener("click", async function () {
+        var val = String(inp.value || "").trim();
+        if (val.length < 6) {
+          out.style.display = "block";
+          out.textContent = "Enter at least 6 characters.";
+          return;
+        }
+        try {
+          var res = await window.zmlPasskeyAuth.fetchMaster("/admin/set-shia-code", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ shiaCode: val })
+          });
+          var data = await res.json();
+          inp.value = "";
+          out.style.display = "block";
+          out.textContent = data && data.ok && data.sha256
+            ? "SHA-256 saved: " + data.sha256
+            : "Blocked: " + ((data && data.error) || res.status);
+        } catch (e) {
+          out.style.display = "block";
+          out.textContent = "Network error: " + ((e && e.message) || "failed");
+        }
+      });
+      box.appendChild(inp);
+      box.appendChild(btn);
+      box.appendChild(out);
+      drawer.appendChild(box);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+    else mount();
+  })();
