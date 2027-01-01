@@ -480,12 +480,16 @@
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
       if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); runSearch(ev);
-    } else if (label === "Clear") {
+    } else if (btn.id === "c7SearchClearBtn" || label === "Clear") {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var inp = document.getElementById("c7SearchInput");
+      if (inp) inp.value = "";
       clearOtherBoxes();
       var out = document.getElementById("searchRes");
       if (out) out.innerHTML = "";
-      toggleBottomCard(false);
-      refreshLiveNews();
+      toggleBottomCard(true);
     }
   }, true);
 
