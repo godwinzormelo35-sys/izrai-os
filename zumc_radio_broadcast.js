@@ -31,16 +31,75 @@
     return Array.isArray(list) && list.length ? list : FALLBACK_CATALOG;
   }
 
-  function speakLine(text) {
-    if (!voiceEnabled || typeof window.speechSynthesis === "undefined") return;
+  let activeUtterances = [];
+  let watchdog = null;
+
+  function pickVoice() {
+    if (typeof window.speechSynthesis === "undefined") return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return (
+      voices.find((v) => v.lang === "en-GB" && v.localService) ||
+      voices.find((v) => v.lang && v.lang.startsWith("en") && v.localService) ||
+      voices.find((v) => v.lang && v.lang.startsWith("en")) ||
+      null
+    );
+  }
+
+  function scheduleNext(delayMs) {
+    if (timer) clearTimeout(timer);
+    if (watchdog) clearTimeout(watchdog);
+    timer = setTimeout(tick, delayMs);
+  }
+
+  function speakChunks(chunks, onDone) {
+    if (!voiceEnabled || typeof window.speechSynthesis === "undefined") {
+      onDone(false);
+      return;
+    }
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 1.0;
-      u.pitch = 1.0;
-      window.speechSynthesis.speak(u);
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      activeUtterances = [];
+      const voice = pickVoice();
+      let pos = 0;
+      let started = false;
+
+      if (watchdog) clearTimeout(watchdog);
+      watchdog = setTimeout(function () {
+        if (!started) onDone(false);
+      }, 2200);
+
+      function nextChunk() {
+        if (!voiceEnabled) {
+          onDone(false);
+          return;
+        }
+        if (pos >= chunks.length) {
+          onDone(true);
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[pos++]);
+        u.lang = (voice && voice.lang) || "en-GB";
+        if (voice) u.voice = voice;
+        u.rate = 0.96;
+        u.pitch = 1.0;
+        u.onstart = function () {
+          started = true;
+          if (watchdog) clearTimeout(watchdog);
+        };
+        u.onend = function () {
+          setTimeout(nextChunk, 220);
+        };
+        u.onerror = function () {
+          onDone(false);
+        };
+        activeUtterances.push(u);
+        synth.speak(u);
+      }
+
+      nextChunk();
     } catch (_) {
-      // Browsers may defer speech until first gesture while visual telemetry keeps running
+      onDone(false);
     }
   }
 
@@ -81,7 +140,7 @@
 
     card.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-      '<strong style="color:#38bdf8;">AUTONOMOUS RADIO & LIVE TELEMETRY [AUTO-ON]</strong>' +
+      '<strong style="color:#38bdf8;">AUTONOMOUS RADIO & LIVE TELEMETRY [SMOOTH VOICE]</strong>' +
       '<button id="zumcVoiceToggleBtn" type="button" style="background:#0f172a;color:#7dd3fc;border:1px solid #38bdf8;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">Voice: AUTO</button>' +
       "</div>" +
       '<div id="zumcAutoBroadcastBody" style="overflow-wrap:break-word;"></div>';
@@ -94,6 +153,8 @@
       btn.textContent = voiceEnabled ? "Voice: AUTO" : "Voice: MUTED";
       if (!voiceEnabled && typeof window.speechSynthesis !== "undefined") {
         window.speechSynthesis.cancel();
+      } else {
+        scheduleNext(150);
       }
     });
 
@@ -106,17 +167,18 @@
         `<div><b>Definition:</b> ${p.definition}</div>` +
         `<div><b>Interpretation:</b> ${p.interpretation}</div>` +
         `<div><b>Formula Lock:</b> ${p.formula}</div>`;
-      speakLine(`${p.stop}. ${p.name}. ${p.definition} ${p.interpretation}`);
 
       idx += 1;
       if (idx % getCatalog().length === 0) {
         cycle += 1;
       }
+
+      speakChunks([p.stop, p.name, p.definition, p.interpretation], function (spokeCleanly) {
+        scheduleNext(spokeCleanly ? 1200 : INTERVAL_MS);
+      });
     }
 
     tick();
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, INTERVAL_MS);
   }
 
   if (document.readyState === "loading") {
