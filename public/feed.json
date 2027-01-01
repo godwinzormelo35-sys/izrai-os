@@ -3,6 +3,13 @@
   "title": "Core7 Public Telemetry Feed",
   "items": [
     {
+      "id": "usgs:us7000u9si",
+      "date_published": "2027-01-01T18:34:52.000Z",
+      "title": "Automated calculation: M4.5 seismic record (south of the Fiji Islands)",
+      "content_text": "Depth 543.112 km. Derived from public USGS GeoJSON feed.",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9si"
+    },
+    {
       "id": "usgs:us7000u9f6",
       "date_published": "2026-12-30T21:16:18.168Z",
       "title": "Automated calculation: M5.4 seismic record (62 km NNE of Hihifo, Tonga)",

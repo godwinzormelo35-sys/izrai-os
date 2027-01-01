@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2027-01-01T10:43:36.334Z",
+  "fetchedAt": "2027-01-01T18:34:52.000Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,81 +9,81 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T10:43:36.334Z",
+      "fetchedAt": "2027-01-01T18:34:52.000Z",
       "data": {
         "count": 4,
         "events": [
           {
-            "id": "aka2027aavkcd",
-            "mag": 1.2,
-            "place": "58 km ENE of Pedro Bay, Alaska",
-            "depthKm": 136.9,
-            "time": 1798800077933,
-            "latencySec": 138,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aavkcd"
+            "id": "ci41382823",
+            "mag": 0.92,
+            "place": "4 km SW of Anza, CA",
+            "depthKm": 6.56,
+            "time": 1798828132830,
+            "latencySec": 359,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382823"
           },
           {
-            "id": "aka2027aauxmz",
-            "mag": 0.7,
-            "place": "72 km NW of Karluk, Alaska",
-            "depthKm": 4.1,
-            "time": 1798799209706,
-            "latencySec": 1007,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aauxmz"
+            "id": "nc75486706",
+            "mag": 0.22,
+            "place": "10 km NW of The Geysers, CA",
+            "depthKm": 1.13999998569489,
+            "time": 1798827907040,
+            "latencySec": 585,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486706"
           },
           {
-            "id": "aka2027aauqsz",
-            "mag": 2,
-            "place": "36 km E of Denali National Park, Alaska",
-            "depthKm": 7.8,
-            "time": 1798798733950,
-            "latencySec": 1482,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aauqsz"
+            "id": "aka2027abkbhe",
+            "mag": 1.7,
+            "place": "16 km NNE of Beluga, Alaska",
+            "depthKm": 65.5,
+            "time": 1798826458816,
+            "latencySec": 2033,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027abkbhe"
           },
           {
-            "id": "ci41382767",
-            "mag": 1.68,
-            "place": "9 km NNW of Anza, CA",
-            "depthKm": 13.32,
-            "time": 1798798343230,
-            "latencySec": 1873,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382767"
+            "id": "us7000u9si",
+            "mag": 4.5,
+            "place": "south of the Fiji Islands",
+            "depthKm": 543.112,
+            "time": 1798825149120,
+            "latencySec": 3343,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9si"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T10:43:36.334Z",
+      "fetchedAt": "2027-01-01T18:34:52.000Z",
       "data": {
-        "kp": 2,
+        "kp": 1,
         "gScale": "G0",
-        "timeTag": "2027-01-01T10:40:00"
+        "timeTag": "2027-01-01T18:31:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T10:43:36.334Z",
+      "fetchedAt": "2027-01-01T18:34:52.000Z",
       "data": {
         "current": {
-          "time": "2027-01-01T10:30",
+          "time": "2027-01-01T18:30",
           "interval": 900,
-          "temperature_2m": 31.3,
-          "relative_humidity_2m": 64,
-          "surface_pressure": 1004.9
+          "temperature_2m": 28.6,
+          "relative_humidity_2m": 76,
+          "surface_pressure": 1002.7
         },
         "derived": {
-          "esHpa": 45.74,
-          "tvK": 307.84,
-          "rhoDry": 1.1498,
-          "rhoMoist": 1.1372,
-          "diffPct": 1.1
+          "esHpa": 39.15,
+          "tvK": 305.18,
+          "rhoDry": 1.1576,
+          "rhoMoist": 1.1446,
+          "diffPct": 1.12
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T10:43:36.334Z",
+      "fetchedAt": "2027-01-01T18:34:52.000Z",
       "data": {
         "events": [
           {
@@ -180,8 +180,8 @@
       }
     },
     "crossref": {
-      "status": "cached",
-      "fetchedAt": "2026-12-31T16:46:30.278Z",
+      "status": "ok",
+      "fetchedAt": "2027-01-01T18:34:52.000Z",
       "data": {
         "works": [
           {
