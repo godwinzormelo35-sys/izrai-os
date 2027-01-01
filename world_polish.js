@@ -72,10 +72,33 @@
     meta.textContent = String(meta.textContent || "").replace(/\d+\s*posts?/i, count + " " + noun);
   }
 
+  function enforceWorldOrder() {
+    var body = document.body;
+    if (!body) return;
+    var seq = [
+      document.getElementById("c7LiveSensors"),
+      document.getElementById("worldMeta") && document.getElementById("worldMeta").closest("header,section,div"),
+      document.getElementById("worldOnlyBridge")
+    ];
+    var prev = null;
+    seq.forEach(function (node) {
+      if (!node || node.parentNode !== body || node === prev) return;
+      if (!prev) {
+        if (body.firstElementChild !== node && body.children.length > 1) {
+          body.insertBefore(node, body.children[1]);
+        }
+      } else if (prev.nextElementSibling !== node) {
+        body.insertBefore(node, prev.nextElementSibling);
+      }
+      prev = node;
+    });
+  }
+
   function applyPolish() {
     labelControls();
     hideEmptyBars();
     syncPostCount();
+    enforceWorldOrder();
   }
 
   function init() {
