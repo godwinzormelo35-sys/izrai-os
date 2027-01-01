@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2026-12-31T22:19:50.353Z",
+  "fetchedAt": "2027-01-01T02:55:53.179Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,63 +9,117 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T22:19:50.353Z",
+      "fetchedAt": "2027-01-01T02:55:53.179Z",
       "data": {
-        "count": 2,
+        "count": 8,
         "events": [
           {
-            "id": "nc75486341",
-            "mag": 1.14,
-            "place": "9 km WNW of Cobb, CA",
-            "depthKm": 0.819999992847443,
-            "time": 1798753201960,
-            "latencySec": 2388,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486341"
+            "id": "aka2027aafpsi",
+            "mag": 1.9,
+            "place": "45 km WSW of Cantwell, Alaska",
+            "depthKm": 92.7,
+            "time": 1798771682713,
+            "latencySec": 470,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aafpsi"
           },
           {
-            "id": "nc75486336",
-            "mag": 0.72,
-            "place": "1 km NE of The Geysers, CA",
-            "depthKm": -0.319999992847443,
-            "time": 1798752686650,
-            "latencySec": 2904,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486336"
+            "id": "aka2027aafbph",
+            "mag": 1,
+            "place": "66 km WNW of Beluga, Alaska",
+            "depthKm": 5,
+            "time": 1798770705746,
+            "latencySec": 1447,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aafbph"
+          },
+          {
+            "id": "ci41382663",
+            "mag": 1.27,
+            "place": "6 km E of Cabazon, CA",
+            "depthKm": 16.01,
+            "time": 1798770431300,
+            "latencySec": 1722,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382663"
+          },
+          {
+            "id": "ci41382655",
+            "mag": 0.92,
+            "place": "6 km N of Lake Henshaw, CA",
+            "depthKm": 11.31,
+            "time": 1798770061070,
+            "latencySec": 2092,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382655"
+          },
+          {
+            "id": "us7000u9ps",
+            "mag": 3.9,
+            "place": "87 km WNW of Coquimbo, Chile",
+            "depthKm": 19.114,
+            "time": 1798770014656,
+            "latencySec": 2139,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ps"
+          },
+          {
+            "id": "ci41382647",
+            "mag": 0.77,
+            "place": "13 km SE of Anza, CA",
+            "depthKm": 6.82,
+            "time": 1798769748520,
+            "latencySec": 2405,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382647"
+          },
+          {
+            "id": "aka2027aaebvb",
+            "mag": 2.2,
+            "place": "91 km NNW of Aleneva, Alaska",
+            "depthKm": 5,
+            "time": 1798768922166,
+            "latencySec": 3231,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aaebvb"
+          },
+          {
+            "id": "nc75486381",
+            "mag": 1.22,
+            "place": "4 km W of Cobb, CA",
+            "depthKm": 1.88999998569489,
+            "time": 1798768565410,
+            "latencySec": 3588,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486381"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T22:19:50.353Z",
+      "fetchedAt": "2027-01-01T02:55:53.179Z",
       "data": {
         "kp": 2,
         "gScale": "G0",
-        "timeTag": "2026-12-31T22:16:00"
+        "timeTag": "2027-01-01T02:52:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T22:19:50.353Z",
+      "fetchedAt": "2027-01-01T02:55:53.179Z",
       "data": {
         "current": {
-          "time": "2026-12-31T22:15",
+          "time": "2027-01-01T02:45",
           "interval": 900,
-          "temperature_2m": 28.2,
-          "relative_humidity_2m": 79,
-          "surface_pressure": 1006.3
+          "temperature_2m": 26.9,
+          "relative_humidity_2m": 87,
+          "surface_pressure": 1003.5
         },
         "derived": {
-          "esHpa": 38.25,
-          "tvK": 304.81,
-          "rhoDry": 1.1633,
-          "rhoMoist": 1.1501,
-          "diffPct": 1.14
+          "esHpa": 35.45,
+          "tvK": 303.58,
+          "rhoDry": 1.1651,
+          "rhoMoist": 1.1515,
+          "diffPct": 1.16
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2026-12-31T22:19:50.353Z",
+      "fetchedAt": "2027-01-01T02:55:53.179Z",
       "data": {
         "events": [
           {
