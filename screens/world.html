@@ -646,6 +646,17 @@
 </script>
 <script id="c7CentralEngineTag" src="../c7_central_engine.js"></script>
 
+  
+  <section id="worldOnlyBridge" style="max-width:680px;margin:12px auto;padding:12px;border-radius:12px;background:#0f172a;border:1px solid #334155;color:#f8fafc;">
+    <div id="activeScreen"></div>
+    <input id="worldSetHandle" type="text" placeholder="@handle" style="width:100%;margin:4px 0;" />
+    <input id="worldSetBio" type="text" placeholder="Bio" style="width:100%;margin:4px 0;" />
+    <input id="worldPostHub" type="text" placeholder="Hub (e.g. Accra)" style="width:100%;margin:4px 0;" />
+    <input id="worldPostPrice" type="number" placeholder="Price (GHS)" style="width:100%;margin:4px 0;" />
+    <textarea id="worldPostText" placeholder="Write a post..." style="width:100%;margin:4px 0;"></textarea>
+    <div id="worldAttachPreview"></div>
+    <div id="worldFeedList"></div>
+  </section>
   <script id="worldFeedMountFix">
     window.addEventListener("DOMContentLoaded", function () {
       if (typeof window.renderWorldConsole === "function") {
