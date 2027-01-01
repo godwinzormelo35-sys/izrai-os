@@ -127,6 +127,59 @@
     }
   }
 
+  
+  function analyzeSeries(values, unit, stepLabel) {
+    var nums = (values || []).map(Number).filter(function (v) { return Number.isFinite(v); });
+    var n = nums.length;
+    if (!n) return "Data Analyst: No numeric observations available.";
+    var sorted = nums.slice().sort(function (a, b) { return a - b; });
+    var sum = nums.reduce(function (a, b) { return a + b; }, 0);
+    var mean = sum / n;
+    var mid = Math.floor(n / 2);
+    var median = n % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    var q1 = sorted[Math.floor((n - 1) * 0.25)];
+    var q3 = sorted[Math.floor((n - 1) * 0.75)];
+    var iqr = q3 - q1;
+    var variance = n > 1
+      ? nums.reduce(function (acc, v) { return acc + Math.pow(v - mean, 2); }, 0) / (n - 1)
+      : 0;
+    var sd = Math.sqrt(variance);
+    var slope = 0;
+    if (n > 1) {
+      var xMean = (n - 1) / 2;
+      var num = 0, den = 0;
+      for (var i = 0; i < n; i++) {
+        num += (i - xMean) * (nums[i] - mean);
+        den += Math.pow(i - xMean, 2);
+      }
+      slope = den ? num / den : 0;
+    }
+    var anomalies = sd > 0
+      ? nums.filter(function (v) { return Math.abs((v - mean) / sd) >= 2.0; }).length
+      : 0;
+    var dir = slope > 0.01 ? "rising" : (slope < -0.01 ? "falling" : "flat");
+    return (
+      "Data Analyst (n=" + n + ", " + unit + "): " +
+      "mean " + mean.toFixed(2) +
+      " | median " + median.toFixed(2) +
+      " | SD " + sd.toFixed(2) +
+      " | IQR " + iqr.toFixed(2) +
+      " | range " + sorted[0].toFixed(2) + " to " + sorted[n - 1].toFixed(2) +
+      " | trend " + (slope >= 0 ? "+" : "") + slope.toFixed(3) + "/" + stepLabel + " (" + dir + ")" +
+      " | outliers (|z|>=2): " + anomalies
+    );
+  }
+
+  function toCsv(headers, rows) {
+    function esc(v) {
+      var t = String(v === null || v === undefined ? "" : v);
+      return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }
+    return [headers.map(esc).join(",")].concat(
+      (rows || []).map(function (r) { return r.map(esc).join(","); })
+    ).join("\n");
+  }
+
   function renderTable(host, headers, rows) {
     host.innerHTML = "";
     var wrap = el("div", "width:100%;overflow-x:auto;border:1px solid #1e293b;border-radius:10px;");
@@ -188,6 +241,8 @@
           new Date(p.time).toISOString().slice(11, 16) + " GMT"
         ];
       });
+      ui.setCsv("earth_scan.csv", ["Mag", "Depth", "Region", "Time"], rows);
+      ui.analyst.textContent = analyzeSeries(mags, "M", "rank");
       renderTable(ui.table, ["Mag", "Depth", "Region", "Time"], rows);
 
       var lead = top8[0];
@@ -234,6 +289,8 @@
         ["PM10 Coarse Dust", aqc.pm10 ?? "N/A", "ug/m3", "Harmattan / mineral dust indicator"],
         ["Ozone (O3)", aqc.ozone ?? "N/A", "ug/m3", "Photochemical oxidant"]
       ];
+      ui.setCsv("atmosphere_scan.csv", ["Metric", "Value", "Unit", "Scientific Note"], rows);
+      ui.analyst.textContent = analyzeSeries(temps, "C", "hr");
       renderTable(ui.table, ["Metric", "Value", "Unit", "Scientific Note"], rows);
 
       var pmRatio = (typeof aqc.pm2_5 === "number" && typeof aqc.pm10 === "number" && aqc.pm10 > 0)
@@ -279,6 +336,8 @@
         ["Proton Temperature", latestWind && latestWind[3] ? latestWind[3] : "N/A", "K", "Heliospheric plasma state"],
         ["Orbital Bridge", window.satFeedBridge ? "Connected" : "Ready", "NORAD", "sat_feed_bridge.js"]
       ];
+      ui.setCsv("space_cosmic_scan.csv", ["Observable", "Value", "Unit", "Regime"], tableRows);
+      ui.analyst.textContent = analyzeSeries(kpVals, "Kp", "3h");
       renderTable(ui.table, ["Observable", "Value", "Unit", "Regime"], tableRows);
 
       ui.discovery.textContent =
@@ -316,8 +375,42 @@
       "padding:12px;border-radius:10px;background:#020617;border-left:3px solid #38bdf8;font:13.5px/1.6 system-ui,sans-serif;color:#e2e8f0;",
       "Discovery insight appears after scan."
     );
+    var analyst = el(
+      "div",
+      "padding:10px 12px;border-radius:10px;background:#020617;border-left:3px solid #34d399;font:12.5px/1.55 monospace;color:#a7f3d0;",
+      "Data Analyst: Run scan to compute mean, median, SD, IQR, trend slope, and |z|>=2 outliers."
+    );
+    var lastCsv = { name: "scan.csv", text: "" };
+    var csvBtn = el(
+      "button",
+      "align-self:flex-start;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:600 12px/1 sans-serif;cursor:pointer;",
+      "Download CSV"
+    );
+    csvBtn.type = "button";
+    csvBtn.disabled = true;
+    csvBtn.addEventListener("click", function () {
+      if (!lastCsv.text) return;
+      var blob = new Blob([lastCsv.text], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = lastCsv.name;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    });
 
-    var ui = { status: status, canvas: canvas, table: table, discovery: discovery };
+    var ui = {
+      status: status,
+      canvas: canvas,
+      table: table,
+      discovery: discovery,
+      analyst: analyst,
+      setCsv: function (name, headers, rows) {
+        lastCsv.name = name;
+        lastCsv.text = toCsv(headers, rows);
+        csvBtn.disabled = false;
+      }
+    };
     btn.addEventListener("click", function () {
       runner(ui);
     });
@@ -327,6 +420,8 @@
     card.appendChild(canvas);
     card.appendChild(table);
     card.appendChild(discovery);
+    card.appendChild(analyst);
+    card.appendChild(csvBtn);
     return card;
   }
 
