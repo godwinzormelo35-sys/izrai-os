@@ -1,3 +1,4 @@
+/* c7AutoCollapseKbOnSearch */
 (function () {
   if (window.c7MathKeyboard) return;
 
@@ -322,6 +323,7 @@
         b.style.cssText = "padding:8px 1px;font-size:10px;white-space:nowrap;overflow:hidden;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:#0f172a;";
         b.addEventListener("click", function () {
           if (tok === "=") {
+            panel.style.display = "none";
             triggerSearchRun();
             return;
           }
@@ -347,6 +349,15 @@
     wrap.appendChild(voiceBtn);
     wrap.appendChild(panel);
     placeNearSearch(wrap);
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn) return;
+      var label = String(btn.textContent || "").trim();
+      if (btn.id === "c7SearchGoBtn" || label === "Search") {
+        panel.style.display = "none";
+      }
+    }, true);
+
   }
 
   if (document.readyState === "loading") {
