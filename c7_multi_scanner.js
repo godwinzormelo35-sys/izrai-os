@@ -46,112 +46,302 @@
     });
   }
 
-  async function runEarthScan(out) {
-    out.textContent = "Scanning seismic & surface feed...";
+  function drawChart(canvas, labels, values, unit, color, mode) {
+    var ctx = canvas.getContext("2d");
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(0, 0, w, h);
+
+    if (!values.length) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px monospace";
+      ctx.fillText("No numeric series returned", 16, h / 2);
+      return;
+    }
+
+    var padL = 46, padR = 14, padT = 22, padB = 28;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+    var minV = Math.min.apply(null, values);
+    var maxV = Math.max.apply(null, values);
+    if (mode === "bar" && minV > 0) minV = 0;
+    var span = maxV - minV || 1;
+
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + (plotH * g) / 3;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy);
+      ctx.lineTo(w - padR, gy);
+      ctx.stroke();
+      var tick = (maxV - (span * g) / 3).toFixed(span < 10 ? 1 : 0);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px monospace";
+      ctx.fillText(tick, 6, gy + 4);
+    }
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px monospace";
+    ctx.fillText(unit, padL, 14);
+
+    if (mode === "bar") {
+      var step = plotW / values.length;
+      var bw = Math.max(6, step * 0.62);
+      values.forEach(function (v, i) {
+        var bh = ((v - minV) / span) * plotH;
+        var x = padL + i * step + (step - bw) / 2;
+        var y = padT + plotH - bh;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, bw, Math.max(2, bh));
+      });
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      values.forEach(function (v, i) {
+        var x = padL + (values.length === 1 ? plotW / 2 : (i / (values.length - 1)) * plotW);
+        var y = padT + plotH - ((v - minV) / span) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      values.forEach(function (v, i) {
+        var x = padL + (values.length === 1 ? plotW / 2 : (i / (values.length - 1)) * plotW);
+        var y = padT + plotH - ((v - minV) / span) * plotH;
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px monospace";
+    if (labels[0]) ctx.fillText(String(labels[0]).slice(0, 10), padL, h - 8);
+    if (labels.length > 1 && labels[labels.length - 1]) {
+      var endLbl = String(labels[labels.length - 1]).slice(0, 10);
+      ctx.fillText(endLbl, Math.max(padL + 60, w - padR - endLbl.length * 6.2), h - 8);
+    }
+  }
+
+  function renderTable(host, headers, rows) {
+    host.innerHTML = "";
+    var wrap = el("div", "width:100%;overflow-x:auto;border:1px solid #1e293b;border-radius:10px;");
+    var tbl = el("table", "width:100%;border-collapse:collapse;font:12.5px/1.45 monospace;color:#e2e8f0;");
+    var thead = document.createElement("thead");
+    var htr = document.createElement("tr");
+    headers.forEach(function (h) {
+      var th = el(
+        "th",
+        "text-align:left;padding:8px 10px;background:#0f172a;color:#38bdf8;border-bottom:1px solid #334155;white-space:nowrap;",
+        h
+      );
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      r.forEach(function (cell) {
+        var td = el("td", "padding:7px 10px;border-bottom:1px solid #1e293b;", String(cell));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    host.appendChild(wrap);
+  }
+
+  async function runEarthScan(ui) {
+    ui.status.textContent = "Scanning global USGS seismic stream (past 24 hours)...";
     try {
       var c = await getCoords();
       var res = await fetch("https://usgs.gov");
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
-      var feats = Array.isArray(data.features) ? data.features : [];
-      var top = feats[0] && feats[0].properties ? feats[0].properties : null;
-      out.textContent =
-        "Coords: " + c.lat + ", " + c.lon + " (" + c.label + ") | " +
-        "Global quakes (past 1h): " + feats.length +
-        (top ? " | Latest: M" + top.mag + " " + top.place : "");
+      var feats = (Array.isArray(data.features) ? data.features : []).filter(function (f) {
+        return f && f.properties && typeof f.properties.mag === "number";
+      });
+      var sorted = feats.slice().sort(function (a, b) {
+        return b.properties.mag - a.properties.mag;
+      });
+      var top8 = sorted.slice(0, 8);
+      var labels = top8.map(function (_, i) { return "#" + (i + 1); });
+      var mags = top8.map(function (f) { return Number(f.properties.mag.toFixed(2)); });
+      drawChart(ui.canvas, labels, mags, "Magnitude (M)", "#38bdf8", "bar");
+
+      var rows = top8.slice(0, 6).map(function (f) {
+        var p = f.properties;
+        var depth = f.geometry && Array.isArray(f.geometry.coordinates)
+          ? Number(f.geometry.coordinates[2]).toFixed(1) + " km"
+          : "N/A";
+        return [
+          "M" + p.mag.toFixed(1),
+          depth,
+          String(p.place || "Unlisted region").slice(0, 34),
+          new Date(p.time).toISOString().slice(11, 16) + " GMT"
+        ];
+      });
+      renderTable(ui.table, ["Mag", "Depth", "Region", "Time"], rows);
+
+      var lead = top8[0];
+      ui.discovery.textContent = lead
+        ? "Discovery (" + c.lat + ", " + c.lon + " " + c.label + "): " + feats.length +
+          " global events in 24h; peak energy release is M" + lead.properties.mag.toFixed(1) +
+          " near " + lead.properties.place + ". Seismic energy scales ~31.6x per +1.0 magnitude step."
+        : "Discovery: No magnitude-resolved events returned in the 24h window.";
+      ui.status.textContent = "Earth Scan live (" + new Date().toISOString().slice(11, 19) + " GMT)";
     } catch (err) {
-      out.textContent = "Earth Scan offline (" + (err && err.message ? err.message : "no network") + ")";
+      ui.status.textContent = "Earth Scan offline (" + (err && err.message ? err.message : "no network") + ")";
     }
   }
 
-  async function runAtmosphereScan(out) {
-    out.textContent = "Scanning atmosphere & air quality...";
+  async function runAtmosphereScan(ui) {
+    ui.status.textContent = "Scanning boundary-layer weather & aerosol profile...";
     try {
       var c = await getCoords();
       var wxUrl =
         "https://open-meteo.com" + c.lat +
         "&longitude=" + c.lon +
-        "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m";
+        "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m" +
+        "&hourly=temperature_2m,surface_pressure&forecast_days=1";
       var aqUrl =
         "https://open-meteo.com" + c.lat +
         "&longitude=" + c.lon +
-        "&current=pm2_5,pm10,ozone";
+        "&current=pm2_5,pm10,ozone,nitrogen_dioxide";
       var pair = await Promise.all([fetch(wxUrl), fetch(aqUrl)]);
       var wx = pair[0].ok ? await pair[0].json() : {};
       var aq = pair[1].ok ? await pair[1].json() : {};
       var cur = wx.current || {};
       var aqc = aq.current || {};
-      out.textContent =
-        c.lat + ", " + c.lon +
-        " | Temp: " + (cur.temperature_2m ?? "N/A") + " C" +
-        " | RH: " + (cur.relative_humidity_2m ?? "N/A") + "%" +
-        " | Pressure: " + (cur.surface_pressure ?? "N/A") + " hPa" +
-        " | Wind: " + (cur.wind_speed_10m ?? "N/A") + " km/h" +
-        " | PM2.5: " + (aqc.pm2_5 ?? "N/A") + " ug/m3" +
-        " | PM10: " + (aqc.pm10 ?? "N/A") + " ug/m3" +
-        " | O3: " + (aqc.ozone ?? "N/A") + " ug/m3";
+      var hr = wx.hourly || {};
+      var times = Array.isArray(hr.time) ? hr.time.slice(0, 24).map(function (t) { return t.slice(11, 16); }) : [];
+      var temps = Array.isArray(hr.temperature_2m) ? hr.temperature_2m.slice(0, 24) : [];
+      drawChart(ui.canvas, times, temps, "24h Temp (C)", "#34d399", "line");
+
+      var rows = [
+        ["Temperature (2 m)", cur.temperature_2m ?? "N/A", "C", "Sensible thermal state"],
+        ["Relative Humidity", cur.relative_humidity_2m ?? "N/A", "%", "Moisture saturation ratio"],
+        ["Surface Pressure", cur.surface_pressure ?? "N/A", "hPa", "Sea-level baseline ~1013.25"],
+        ["Wind Speed (10 m)", cur.wind_speed_10m ?? "N/A", "km/h", "Boundary-layer transport"],
+        ["PM2.5 Fine Aerosol", aqc.pm2_5 ?? "N/A", "ug/m3", "WHO 24h guideline: 15"],
+        ["PM10 Coarse Dust", aqc.pm10 ?? "N/A", "ug/m3", "Harmattan / mineral dust indicator"],
+        ["Ozone (O3)", aqc.ozone ?? "N/A", "ug/m3", "Photochemical oxidant"]
+      ];
+      renderTable(ui.table, ["Metric", "Value", "Unit", "Scientific Note"], rows);
+
+      var pmRatio = (typeof aqc.pm2_5 === "number" && typeof aqc.pm10 === "number" && aqc.pm10 > 0)
+        ? (aqc.pm2_5 / aqc.pm10).toFixed(2)
+        : null;
+      ui.discovery.textContent =
+        "Discovery (" + c.lat + ", " + c.lon + " " + c.label + "): " +
+        (pmRatio !== null
+          ? "PM2.5/PM10 ratio is " + pmRatio + (Number(pmRatio) < 0.45
+              ? " (coarse mineral/Harmattan dust signature dominates)."
+              : " (fine combustion/secondary aerosol fraction is elevated).")
+          : "Live vertical-surface telemetry captured for local radiative and aerosol tracking.");
+      ui.status.textContent = "Atmosphere Scan live (" + new Date().toISOString().slice(11, 19) + " GMT)";
     } catch (err) {
-      out.textContent = "Atmosphere Scan offline (" + (err && err.message ? err.message : "no network") + ")";
+      ui.status.textContent = "Atmosphere Scan offline (" + (err && err.message ? err.message : "no network") + ")";
     }
   }
 
-  async function runSpaceCosmicScan(out) {
-    out.textContent = "Scanning solar wind & geomagnetic Kp...";
+  async function runSpaceCosmicScan(ui) {
+    ui.status.textContent = "Scanning NOAA SWPC planetary Kp & solar-wind plasma...";
     try {
-      var kpRes = await fetch("https://noaa.gov");
-      if (!kpRes.ok) throw new Error("HTTP " + kpRes.status);
-      var kpRows = await kpRes.json();
-      var lastKp = Array.isArray(kpRows) && kpRows.length > 1 ? kpRows[kpRows.length - 1] : null;
-      var kpVal = lastKp ? lastKp[1] : "N/A";
-      var kpTime = lastKp ? lastKp[0] + " UTC" : "";
-      var satState = window.satFeedBridge ? "Bridge ready" : "NOAA SWPC live";
-      out.textContent =
-        "Planetary Kp: " + kpVal + (kpTime ? " (" + kpTime + ")" : "") +
-        " | Orbital feed: " + satState;
+      var pair = await Promise.all([
+        fetch("https://noaa.gov"),
+        fetch("https://noaa.gov")
+      ]);
+      if (!pair[0].ok) throw new Error("HTTP " + pair[0].status);
+      var kpRaw = await pair[0].json();
+      var kpRows = Array.isArray(kpRaw) ? kpRaw.slice(1).slice(-12) : [];
+      var kpLabels = kpRows.map(function (r) { return String(r[0] || "").slice(11, 16); });
+      var kpVals = kpRows.map(function (r) { return Number(r[1]) || 0; });
+      drawChart(ui.canvas, kpLabels, kpVals, "Planetary Kp (0-9)", "#facc15", "bar");
+
+      var windRows = pair[1].ok ? await pair[1].json() : [];
+      var latestWind = Array.isArray(windRows) && windRows.length > 1 ? windRows[windRows.length - 1] : null;
+      var latestKp = kpRows.length ? kpRows[kpRows.length - 1] : null;
+      var kpNow = latestKp ? Number(latestKp[1]) : 0;
+      var storm = kpNow >= 5 ? "G1+ Geomagnetic Storm" : (kpNow >= 4 ? "Active Magnetosphere" : "Quiet Magnetosphere");
+
+      var tableRows = [
+        ["Planetary Kp", latestKp ? latestKp[1] : "N/A", "0-9", storm],
+        ["Solar Wind Density", latestWind && latestWind[1] ? latestWind[1] : "N/A", "p/cm3", "Proton number density"],
+        ["Solar Wind Speed", latestWind && latestWind[2] ? latestWind[2] : "N/A", "km/s", "Typical quiet ~350-450"],
+        ["Proton Temperature", latestWind && latestWind[3] ? latestWind[3] : "N/A", "K", "Heliospheric plasma state"],
+        ["Orbital Bridge", window.satFeedBridge ? "Connected" : "Ready", "NORAD", "sat_feed_bridge.js"]
+      ];
+      renderTable(ui.table, ["Observable", "Value", "Unit", "Regime"], tableRows);
+
+      ui.discovery.textContent =
+        "Discovery: Current planetary index is Kp " + (latestKp ? latestKp[1] : "N/A") +
+        " (" + storm + "). Enhanced solar-wind coupling compresses the dayside magnetopause and modulates HF propagation and GNSS scintillation.";
+      ui.status.textContent = "Space & Cosmic Scan live (" + new Date().toISOString().slice(11, 19) + " GMT)";
     } catch (err) {
-      out.textContent = "Space & Cosmic Scan offline (" + (err && err.message ? err.message : "no network") + ")";
+      ui.status.textContent = "Space & Cosmic Scan offline (" + (err && err.message ? err.message : "no network") + ")";
     }
   }
 
-  function buildCard(title, btnLabel, runner) {
+  function buildPanel(title, btnLabel, runner) {
     var card = el(
-      "div",
-      "background:#0f172a;border:1px solid #334155;border-radius:14px;padding:18px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#f8fafc;"
+      "article",
+      "background:#0f172a;border:1px solid #334155;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;color:#f8fafc;"
     );
-    var head = el("div", "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;");
-    var h = el("strong", "font-size:15px;", title);
+    var head = el("div", "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;");
+    head.appendChild(el("h2", "margin:0;font-size:17px;font-weight:800;", title));
     var btn = el(
       "button",
-      "min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#ffffff;font-weight:700;cursor:pointer;",
+      "min-height:42px;padding:8px 16px;border-radius:9px;border:1px solid #38bdf8;background:#0369a1;color:#ffffff;font-weight:700;cursor:pointer;",
       btnLabel
     );
     btn.type = "button";
-    var out = el(
-      "div",
-      "margin-top:6px;padding:12px;border-radius:10px;background:#020617;border:1px solid #1e293b;min-height:54px;font:13.5px/1.65 monospace;color:#cbd5e1;word-break:break-word;",
-      "Ready"
-    );
-    btn.addEventListener("click", function () {
-      runner(out);
-    });
-    head.appendChild(h);
     head.appendChild(btn);
+
+    var status = el("div", "font:12.5px/1.4 monospace;color:#93c5fd;", "Ready — tap to plot live graph, table & discovery");
+    var canvas = document.createElement("canvas");
+    canvas.width = 580;
+    canvas.height = 190;
+    canvas.style.cssText = "width:100%;height:auto;border-radius:10px;border:1px solid #1e293b;display:block;background:#020617;";
+    var table = el("div", "width:100%;");
+    var discovery = el(
+      "div",
+      "padding:12px;border-radius:10px;background:#020617;border-left:3px solid #38bdf8;font:13.5px/1.6 system-ui,sans-serif;color:#e2e8f0;",
+      "Discovery insight appears after scan."
+    );
+
+    var ui = { status: status, canvas: canvas, table: table, discovery: discovery };
+    btn.addEventListener("click", function () {
+      runner(ui);
+    });
+
     card.appendChild(head);
-    card.appendChild(out);
+    card.appendChild(status);
+    card.appendChild(canvas);
+    card.appendChild(table);
+    card.appendChild(discovery);
     return card;
   }
 
   function mount() {
-    if (document.getElementById("c7MultiScannerRoot")) return;
+    var existing = document.getElementById("c7MultiScannerRoot");
+    if (existing) existing.remove();
     var root = el(
       "section",
-      "width:100%;max-width:960px;margin:20px auto 36px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;"
+      "width:100%;max-width:980px;margin:20px auto 48px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;"
     );
     root.id = "c7MultiScannerRoot";
-    root.setAttribute("aria-label", "Earth, Atmosphere, and Space Scanners");
-    root.appendChild(buildCard("Earth Scan", "Run Earth Scan", runEarthScan));
-    root.appendChild(buildCard("Atmosphere Scanner", "Run Atmosphere Scan", runAtmosphereScan));
-    root.appendChild(buildCard("Space & Cosmic Scanner", "Run Cosmic Scan", runSpaceCosmicScan));
+    root.setAttribute("aria-label", "Earth, Atmosphere, and Space Scientific Scanners");
+    root.appendChild(buildPanel("Earth Scan", "Scan Earth", runEarthScan));
+    root.appendChild(buildPanel("Atmosphere Scanner", "Scan Atmosphere", runAtmosphereScan));
+    root.appendChild(buildPanel("Space & Cosmic Scanner", "Scan Space", runSpaceCosmicScan));
     document.body.appendChild(root);
   }
 
