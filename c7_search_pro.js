@@ -480,6 +480,33 @@
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
       if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); runSearch(ev);
+    } else if (btn.id === "c7SearchZaiBtn" || label === "Zai") {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      var zi = document.getElementById("c7SearchInput");
+      var zq = String((zi && zi.value) || "").trim().toLowerCase();
+      var zPages = ['control.html', 'culture.html', 'direct.html', 'lens.html', 'monetize.html', 'pulse.html', 'scanner.html', 'search.html', 'softwords.html', 'streamtalk.html', 'studio.html', 'talk.html', 'telenographer.html', 'tube.html', 'tvradio.html', 'world.html', 'zai.html', 'zums.html'];
+      var zHits = zPages.filter(function (f) { return !zq || f.toLowerCase().indexOf(zq) !== -1; });
+      clearOtherBoxes();
+      var zo = document.getElementById("searchRes");
+      if (zo) {
+        zo.style.display = "block";
+        zo.innerHTML = "";
+        (zHits.length ? zHits : ["No matching internal screen"]).forEach(function (item) {
+          var row = document.createElement("div");
+          if (item.slice(-5) === ".html") {
+            var a = document.createElement("a");
+            a.href = "./" + item;
+            a.textContent = "Internal: " + item;
+            row.appendChild(a);
+          } else {
+            row.textContent = item;
+          }
+          zo.appendChild(row);
+        });
+      }
+      toggleBottomCard(true);
     } else if (label === "Clear") {
       clearOtherBoxes();
       var out = document.getElementById("searchRes");
