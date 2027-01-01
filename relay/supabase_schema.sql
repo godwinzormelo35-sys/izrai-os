@@ -14,6 +14,6 @@ create table if not exists public.blocked_users (
   email text primary key,
   full_name text not null,
   attempts integer not null default 7,
-  reason text not null default '7-failed-admin-attempts',
+  reason text not null default 'Tried Seven attempts to open unauthorized administration',
   blocked_at timestamptz not null default now()
 );

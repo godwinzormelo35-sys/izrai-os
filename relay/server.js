@@ -124,7 +124,7 @@ async function permanentlyBlockUser(email, rawName, attempts) {
     email: clean,
     full_name: fullName,
     attempts: Number(attempts || 7),
-    reason: "7-failed-admin-attempts",
+    reason: "Tried Seven attempts to open unauthorized administration",
     blocked_at: new Date().toISOString()
   };
   memBlockedUsers.set(clean, rec);
