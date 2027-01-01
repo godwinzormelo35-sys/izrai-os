@@ -51,7 +51,7 @@
   function hideEmptyBars() {
     document.querySelectorAll("div, section").forEach(function (box) {
       if (box.id === "c7LiveSensors" || box.id === "worldFeedList") return;
-      if (box.children.length > 0) return;
+      if (box.querySelector("input, textarea, select, button, img, video, canvas, a")) return;
       if (String(box.textContent || "").trim()) return;
       if (box.offsetHeight >= 16 && box.offsetHeight <= 56) {
         box.style.display = "none";
@@ -76,10 +76,26 @@
     });
   }
 
+  function labelBlankMediaPills() {
+    var priceIn = document.querySelector('input[placeholder*="Price"]');
+    var row = priceIn && priceIn.parentElement;
+    if (!row) return;
+    var pills = Array.prototype.slice.call(row.querySelectorAll("label, button")).filter(function (el) {
+      return !String(el.textContent || "").trim();
+    });
+    ["Photo", "Video"].forEach(function (name, idx) {
+      var el = pills[idx];
+      if (!el) return;
+      el.appendChild(document.createTextNode(name));
+      el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap;display:inline-flex;align-items:center;";
+    });
+  }
+
   function applyAll() {
     purgeCachedSeeds();
     removeSeedDomCards();
     labelButtons();
+    labelBlankMediaPills();
     hideEmptyBars();
     hideHubDropdown();
     syncCount();
