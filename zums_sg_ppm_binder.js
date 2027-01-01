@@ -59,6 +59,7 @@
       var molarMassKg = entry.exactMassDa * 1e-3;
       var numberDensity = (rhoKgM3 * si.N_A) / molarMassKg;
       var restEnergyPerMol = molarMassKg * si.c * si.c;
+      var status = (sgRelErr <= 0.05 && Math.abs(ppm) <= 50) ? "MATCHED" : "UNMATCHED / CANDIDATE";
       var score = sgRelErr * 100 + Math.abs(ppm) / 500;
       return {
         symbol: entry.symbol,
@@ -68,6 +69,7 @@
         ppm: ppm,
         markerKey: makeMarkerKey(entry.sg, ppm),
         purityPct: purityPct,
+        status: status,
         numberDensityM3: numberDensity,
         restEnergyJPerMol: restEnergyPerMol,
         score: score
@@ -117,7 +119,7 @@
       var ranked = traceBySgAndPpm(sgIn.value, mzIn.value).slice(0, 4);
       out.textContent = ranked.map(function (r, idx) {
         return (
-          (idx + 1) + ". " + r.symbol + " (" + r.label + ") | " + r.markerKey +
+          (idx + 1) + ". [" + r.status + "] " + r.symbol + " (" + r.label + ") | " + r.markerKey +
           " | Purity=" + r.purityPct.toFixed(2) + "%" +
           " | n=" + r.numberDensityM3.toExponential(3) + " m^-3"
         );
