@@ -71,7 +71,7 @@
         refSg: entry.sg,
         exactMassDa: entry.exactMassDa,
         ppm: ppm,
-        markerKey: makeMarkerKey(entry.sg, ppm),
+        markerKey: makeMarkerKey(sgVal, ppm),
         purityPct: purityPct,
         status: status,
         numberDensityM3: numberDensity,
