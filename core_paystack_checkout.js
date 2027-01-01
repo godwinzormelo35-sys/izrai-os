@@ -90,7 +90,7 @@
     wrap.innerHTML =
       '<summary style="cursor:pointer;font:700 13px/1.3 system-ui,sans-serif;color:#38bdf8;">Pay with MTN, Telecel, AirtelTigo, Mastercard, Visa or ATM (GHS)</summary>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">' +
-        '<div id="zmlPayStatus" style="font:11.5px monospace;color:#cbd5e1;">Select MTN, Telecel, AirtelTigo, Mastercard, Visa, or ATM • GHS 0.00 fee</div>' +
+        '<div id="zmlPayStatus" style="font:11.5px monospace;color:#cbd5e1;">Recipient: Godwin Zormelo • MOP Melo Organic Products • GHS 0.00 fee</div>' +
         '<input id="zmlPayEmail" type="email" placeholder="Payer email" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
         '<input id="zmlPayAmount" type="number" min="1" step="0.01" placeholder="Amount in GHS (e.g. 50)" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
         '<select id="zmlPayMethod" style="min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;">' +
@@ -144,6 +144,8 @@
           bearer: "account",
           metadata: {
             custom_fields: [
+              { display_name: "Account Name", variable_name: "account_name", value: "Godwin Zormelo" },
+              { display_name: "Business / Reference", variable_name: "business_reference", value: "MOP Melo Organic Products" },
               { display_name: "Payment Option", variable_name: "payment_option", value: chosen.label },
               { display_name: "Recipient Number", variable_name: "recipient_number", value: (choiceKey === "telecel_cash" ? (getRecipients().telecel || "") : (getRecipients().mtn || getRecipients().telecel || "")) }
             ]
