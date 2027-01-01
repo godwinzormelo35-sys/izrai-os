@@ -297,7 +297,7 @@
     if (!q) return null;
     var looksMath =
       /^[0-9+\-*/^().,\s×÷−√π]+$/.test(q) && /[+\-*/^×÷−√]/.test(q) ||
-      /^(?:sqrt|sin|cos|tan|asin|acos|atan|log|exp|abs|sinh|cosh|tanh|factorial|nCr|nPr|gamma|mean|std)\s*\(/i.test(q);
+      /^(?:sqrt|sin|cos|tan|asin|acos|atan|log|exp|abs|sinh|cosh|tanh|factorial|nCr|nPr|gamma|deriv|simpson|rk4|newton|mean|std)\s*\(/i.test(q);
     if (!looksMath) return null;
 
     var expr = q
