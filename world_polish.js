@@ -1,113 +1,87 @@
 (function () {
   "use strict";
 
-  function stylePill(el, label, textColor) {
-    el.textContent = label;
-    el.style.padding = "6px 12px";
-    el.style.minHeight = "34px";
-    el.style.fontSize = "12px";
-    el.style.fontWeight = "700";
-    el.style.lineHeight = "1";
-    el.style.color = textColor;
-    el.style.whiteSpace = "nowrap";
-    el.style.display = "inline-flex";
-    el.style.alignItems = "center";
-    el.style.justifyContent = "center";
+  function purgeCachedSeeds() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/world|post|feed/i.test(k)) continue;
+        var raw = localStorage.getItem(k) || "";
+        if (raw.indexOf("core7_node") === -1 && raw.indexOf("volta_solar_supply") === -1) continue;
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          var cleaned = parsed.filter(function (p) {
+            var auth = String((p && p.author) || "");
+            return auth.indexOf("core7_node") === -1 && auth.indexOf("volta_solar_supply") === -1;
+          });
+          localStorage.setItem(k, JSON.stringify(cleaned));
+        }
+      }
+    } catch (_) {}
   }
 
-  function labelControls() {
-    var controls = document.querySelectorAll("button, label");
-    controls.forEach(function (el) {
-      var txt = String(el.textContent || "").trim();
-      if (txt) return;
-
-      var action = String(el.getAttribute("onclick") || "");
-      var target = String(el.getAttribute("for") || "").toLowerCase();
-      var bg = String(el.style.background || "");
-
-      if (
-        action.indexOf("worldDeletePost") !== -1 ||
-        /#450a0a|#7f1d1d|rgb\(69,\s*10,\s*10\)/i.test(bg)
-      ) {
-        stylePill(el, "Delete", "#fecaca");
-      } else if (action.indexOf("worldAttachPhoto") !== -1 || target.indexOf("photo") !== -1) {
-        stylePill(el, "Photo", "#e2e8f0");
-      } else if (action.indexOf("worldAttachVideo") !== -1 || target.indexOf("video") !== -1) {
-        stylePill(el, "Video", "#e2e8f0");
+  function removeSeedDomCards() {
+    document.querySelectorAll("#worldFeedList article, #worldFeedList > div").forEach(function (card) {
+      var txt = String(card.textContent || "");
+      if (txt.indexOf("@core7_node") !== -1 || txt.indexOf("@volta_solar_supply") !== -1) {
+        card.remove();
       }
     });
+  }
 
-    var fileInputs = document.querySelectorAll('#worldOnlyBridge input[type="file"]');
-    fileInputs.forEach(function (input, idx) {
-      var label = input.closest("label");
-      if (label && !String(label.textContent || "").trim()) {
-        label.appendChild(document.createTextNode(idx === 0 ? "Photo" : "Video"));
-        label.style.padding = "6px 12px";
-        label.style.minHeight = "34px";
-        label.style.fontSize = "12px";
-        label.style.fontWeight = "700";
-        label.style.color = "#e2e8f0";
-        label.style.whiteSpace = "nowrap";
+  function labelButtons() {
+    document.querySelectorAll("button, label").forEach(function (el) {
+      var txt = String(el.textContent || "").trim();
+      if (txt) return;
+      var oc = String(el.getAttribute("onclick") || "");
+      var bg = String(el.style.background || "");
+      if (oc.indexOf("worldDeletePost") !== -1 || /#450a0a|#7f1d1d|rgb\(69,\s*10,\s*10\)/i.test(bg)) {
+        el.textContent = "Delete";
+        el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#fecaca;white-space:nowrap;";
+      } else if (oc.indexOf("worldAttachPhoto") !== -1) {
+        el.textContent = "Photo";
+        el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#e2e8f0;";
+      } else if (oc.indexOf("worldAttachVideo") !== -1) {
+        el.textContent = "Video";
+        el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#e2e8f0;";
       }
     });
   }
 
   function hideEmptyBars() {
-    var boxes = document.querySelectorAll("div, section");
-    boxes.forEach(function (box) {
-      if (box.id === "c7LiveSensors") return;
+    document.querySelectorAll("div, section").forEach(function (box) {
+      if (box.id === "c7LiveSensors" || box.id === "worldFeedList") return;
       if (box.children.length > 0) return;
       if (String(box.textContent || "").trim()) return;
-      if (box.offsetHeight >= 20 && box.offsetHeight <= 52) {
+      if (box.offsetHeight >= 16 && box.offsetHeight <= 56) {
         box.style.display = "none";
       }
     });
   }
 
-  function syncPostCount() {
+  function syncCount() {
     var count = document.querySelectorAll('#worldFeedList button[onclick*="worldToggleLike"]').length;
     var meta = document.getElementById("worldMeta");
-    if (!meta || count <= 0) return;
-    var noun = count === 1 ? "post" : "posts";
-    meta.textContent = String(meta.textContent || "").replace(/\d+\s*posts?/i, count + " " + noun);
+    if (meta) {
+      meta.textContent = "Friends • " + count + (count === 1 ? " post" : " posts");
+    }
   }
 
-  function enforceWorldOrder() {
-    var body = document.body;
-    if (!body) return;
-    var seq = [
-      document.getElementById("c7LiveSensors"),
-      document.getElementById("worldMeta") && document.getElementById("worldMeta").closest("header,section,div"),
-      document.getElementById("worldOnlyBridge")
-    ];
-    var prev = null;
-    seq.forEach(function (node) {
-      if (!node || node.parentNode !== body || node === prev) return;
-      if (!prev) {
-        if (body.firstElementChild !== node && body.children.length > 1) {
-          body.insertBefore(node, body.children[1]);
-        }
-      } else if (prev.nextElementSibling !== node) {
-        body.insertBefore(node, prev.nextElementSibling);
-      }
-      prev = node;
-    });
-  }
-
-  function applyPolish() {
-    labelControls();
+  function applyAll() {
+    purgeCachedSeeds();
+    removeSeedDomCards();
+    labelButtons();
     hideEmptyBars();
-    syncPostCount();
-    enforceWorldOrder();
+    syncCount();
   }
 
   function init() {
-    applyPolish();
+    applyAll();
     var feed = document.getElementById("worldFeedList");
     if (feed && window.MutationObserver) {
-      new MutationObserver(applyPolish).observe(feed, { childList: true, subtree: true });
+      new MutationObserver(applyAll).observe(feed, { childList: true, subtree: true });
     }
-    setTimeout(applyPolish, 350);
+    setTimeout(applyAll, 300);
   }
 
   if (document.readyState === "loading") {
