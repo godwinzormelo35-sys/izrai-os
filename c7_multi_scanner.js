@@ -449,6 +449,8 @@
       }
     });
     root.appendChild(allBtn);
+    /* Auto-run on mount */
+    setTimeout(function () { allBtn.click(); }, 150);
     root.appendChild(buildPanel("Earth Scan", "Scan Earth", runEarthScan));
     root.appendChild(buildPanel("Atmosphere Scanner", "Scan Atmosphere", runAtmosphereScan));
     root.appendChild(buildPanel("Space & Cosmic Scanner", "Scan Space", runSpaceCosmicScan));
