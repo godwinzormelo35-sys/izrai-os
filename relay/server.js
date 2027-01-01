@@ -198,16 +198,22 @@ const server = http.createServer(async (req, res) => {
 
   
   if (parsed.pathname === "/private/save" && req.method === "POST") {
+    const saveGate = verifyMasterSession(req);
+    if (!saveGate.ok) {
+      res.writeHead(saveGate.status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: saveGate.error }));
+      return;
+    }
     const body = await readJsonBody(req);
     const room = String(body.room || "master-vault");
     await saveMessage(room, {
       kind: body.kind === "voice" ? "voice" : "text",
-      from: gate.sub,
+      from: saveGate.sub,
       text: body.text || JSON.stringify(body.data || {}),
       dataUrl: body.dataUrl || ""
     });
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true, savedBy: gate.sub, room }));
+    res.end(JSON.stringify({ ok: true, savedBy: saveGate.sub, room }));
     return;
   }
 
