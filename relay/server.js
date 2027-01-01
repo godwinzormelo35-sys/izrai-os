@@ -351,6 +351,52 @@ const server = http.createServer(async (req, res) => {
   }
 
   
+  
+  if (parsed.pathname === "/admin/app-modify" && (req.method === "POST" || req.method === "PUT" || req.method === "PATCH" || req.method === "DELETE")) {
+    const gate = verifyMasterSession(req);
+    if (!gate.ok) {
+      const attemptEmail = String(req.headers["x-user-email"] || "");
+      const attemptName = String(req.headers["x-user-name"] || "");
+      const strike = await recordFailedAdminAttempt(req, attemptEmail, attemptName);
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        ok: false,
+        error: strike.blocked ? "permanently-blocked" : "administrator-only",
+        attempts: strike.count
+      }));
+      return;
+    }
+    const body = await readJsonBody(req);
+    const stored = await loadShiaCode();
+    if (!stored) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "shia-code-not-set" }));
+      return;
+    }
+    const candidate = hashShiaCode(body.shiaCode, stored.code_salt).digest;
+    const a = Buffer.from(candidate, "hex");
+    const b = Buffer.from(String(stored.code_sha256 || ""), "hex");
+    if (a.length !== b.length || !authCrypto.timingSafeEqual(a, b)) {
+      const strike = await recordFailedAdminAttempt(req, gate.sub, "Admin Shia Check");
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        ok: false,
+        error: strike.blocked ? "permanently-blocked" : "invalid-shia-code",
+        attempts: strike.count
+      }));
+      return;
+    }
+    const target = String(body.target || "app-config").slice(0, 120);
+    await saveMessage("admin-modifications", {
+      kind: "text",
+      from: gate.sub,
+      text: JSON.stringify({ target, patch: body.patch || {}, at: new Date().toISOString() })
+    });
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, modifiedBy: gate.sub, target }));
+    return;
+  }
+
   if (parsed.pathname === "/admin/set-shia-code" && req.method === "POST") {
     const gate = verifyMasterSession(req);
     if (!gate.ok) {
