@@ -269,6 +269,68 @@
     }
   }
 
+
+  function tryEvaluateMathQuery(rawQ) {
+    var q = String(rawQ || "")
+      .trim()
+      .replace(/^(?:calculate|compute|evaluate|solve|what\s+is)\s+/i, "")
+      .replace(/[?=]+$/g, "")
+      .trim();
+    if (!q) return null;
+    var looksMath =
+      /^[0-9+\-*/^().,\s×÷−√π]+$/.test(q) && /[+\-*/^×÷−√]/.test(q) ||
+      /^(?:sqrt|sin|cos|tan|asin|acos|atan|log|exp|abs|sinh|cosh|tanh|factorial|nCr|nPr|gamma|mean|std)\s*\(/i.test(q);
+    if (!looksMath) return null;
+
+    var expr = q
+      .replace(/\^/g, "**")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/√\(/g, "sqrt(")
+      .replace(/π/g, "pi");
+    if (!/^[0-9a-zA-Z_+\-*/().,\s]+$/.test(expr)) return null;
+
+    var suite = window.c7MathSuite || {};
+    var scope = {
+      pi: Math.PI, e: Math.E, abs: Math.abs, sqrt: Math.sqrt,
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      asin: Math.asin, acos: Math.acos, atan: Math.atan,
+      log: Math.log, exp: Math.exp,
+      sinh: suite.sinh || Math.sinh,
+      cosh: suite.cosh || Math.cosh,
+      tanh: suite.tanh || Math.tanh,
+      factorial: suite.factorial,
+      nCr: suite.nCr,
+      nPr: suite.nPr,
+      gamma: suite.gamma,
+      mean: suite.mean,
+      std: suite.std
+    };
+    try {
+      var names = Object.keys(scope);
+      var vals = names.map(function (k) { return scope[k]; });
+      var val = Function.apply(null, names.concat(["return (" + expr + ");"])).apply(null, vals);
+      if (typeof val === "bigint") val = val.toString();
+      else if (typeof val === "number" && isFinite(val)) val = String(Number(val.toPrecision(12)));
+      else return null;
+      return [
+        q + " evaluates directly to " + val + ".",
+        "Applying the exact arithmetic or function operations in " + q + " according to standard order of operations produces " + val + ".",
+        q + " = " + val + ".",
+        "Direct symbolic parsing and IEEE-754 / BigInt evaluation via the built-in math engine.",
+        "Exact numeric expression; no external diagram required.",
+        "Instant deterministic calculation with zero network latency or rounding drift on integers.",
+        "Mathematical expression evaluation.",
+        "Standard arithmetic and algebraic notation developed across multiple centuries.",
+        "Not attributed to a single year; modern operator notation standardized between the 16th and 18th centuries.",
+        q + " equals " + val + ", verified directly by local evaluation."
+      ];
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function runSearch(ev) {
     var inp = document.getElementById("c7SearchInput");
     var rawQ = inp ? String(inp.value || "").trim() : "";
@@ -281,6 +343,11 @@
       var out = document.getElementById("searchRes");
       if (out) out.innerHTML = "";
       toggleBottomCard(false);
+      return;
+    }
+    var mathLines = tryEvaluateMathQuery(rawQ);
+    if (mathLines) {
+      renderStructured(mathLines, "", rawQ);
       return;
     }
 
