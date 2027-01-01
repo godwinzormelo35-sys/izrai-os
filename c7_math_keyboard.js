@@ -319,7 +319,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = tok;
-        b.style.cssText = "padding:8px 2px;font-size:12px;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:#0f172a;";
+        b.style.cssText = "padding:8px 1px;font-size:10px;white-space:nowrap;overflow:hidden;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:#0f172a;";
         b.addEventListener("click", function () {
           if (tok === "=") {
             triggerSearchRun();
