@@ -266,7 +266,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const isPublic = parsed.pathname === "/health" || parsed.pathname.startsWith("/auth/");
+  const isPublic = parsed.pathname === "/health" || parsed.pathname.startsWith("/auth/") || parsed.pathname.startsWith("/admin/");
   if (!isPublic) {
     const masterGate = verifyMasterSession(req);
     if (!masterGate.ok) {
@@ -274,6 +274,29 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: masterGate.error }));
       return;
     }
+  }
+
+    if (parsed.pathname.startsWith("/admin/")) {
+    const adminCheck = verifyMasterSession(req);
+    if (!adminCheck.ok) {
+      const attemptEmail = String(req.headers["x-user-email"] || parsed.searchParams.get("email") || "");
+      const attemptName = String(req.headers["x-user-name"] || parsed.searchParams.get("name") || "");
+      const strike = await recordFailedAdminAttempt(req, attemptEmail, attemptName);
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        ok: false,
+        error: strike.blocked ? "permanently-blocked" : adminCheck.error,
+        reason: strike.blocked ? "Tried Seven attempts to open unauthorized administration" : undefined,
+        attempts: strike.count
+      }));
+      return;
+    }
+  }
+
+  if (parsed.pathname === "/admin/blocked" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, blocked: Array.from(memBlockedUsers.values()) }));
+    return;
   }
 
   if (parsed.pathname === "/health") {
