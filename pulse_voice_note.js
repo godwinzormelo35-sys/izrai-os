@@ -113,10 +113,10 @@
         return;
       }
       try {
-        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
         chunks = [];
         var mime = pickMime();
-        recorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+        recorder = mime ? new MediaRecorder(recStream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(recStream, { audioBitsPerSecond: 32000 });
         startedAt = Date.now();
         recorder.ondataavailable = function (ev) {
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);

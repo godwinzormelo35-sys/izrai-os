@@ -56,7 +56,7 @@
   async function ensurePeer(room, withVideo) {
     if (pc) return pc;
     localStream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
       video: withVideo ? { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: ENGINE_K * 3, max: ENGINE_K * 3 } } : false
     });
     var lv = document.getElementById("zmlPulseLocalVid");
