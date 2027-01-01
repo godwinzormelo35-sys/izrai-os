@@ -81,6 +81,40 @@
     };
   }
 
+  var CELL_SPECS = {
+    "Au": { system: "Cubic (FCC)", Z: 4, bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 },
+    "Ag": { system: "Cubic (FCC)", Z: 4, bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 },
+    "Cu": { system: "Cubic (FCC)", Z: 4, bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 },
+    "Al": { system: "Cubic (FCC)", Z: 4, bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 },
+    "Fe": { system: "Cubic (BCC)", Z: 2, bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 },
+    "FeS2": { system: "Cubic (Pa-3)", Z: 4, bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 },
+    "SiO2": { system: "Trigonal (P3_221)", Z: 3, bOverA: 1, cOverA: 1.0999, alpha: 90, beta: 90, gamma: 120 },
+    "CuFeS2": { system: "Tetragonal (I-42d)", Z: 4, bOverA: 1, cOverA: 1.9707, alpha: 90, beta: 90, gamma: 90 },
+    "Al(OH)3": { system: "Monoclinic (P2_1/n)", Z: 8, bOverA: 0.5844, cOverA: 1.1197, alpha: 90, beta: 94.54, gamma: 90 }
+  };
+
+  function solveLatticeParams(symbol, sg, molarMassG, fallbackZ) {
+    var si = getSI();
+    var spec = CELL_SPECS[symbol] || { system: "Equivalent Cubic", Z: Math.max(1, Number(fallbackZ) || 4), bOverA: 1, cOverA: 1, alpha: 90, beta: 90, gamma: 90 };
+    var deg = Math.PI / 180;
+    var ca = Math.cos(spec.alpha * deg);
+    var cb = Math.cos(spec.beta * deg);
+    var cg = Math.cos(spec.gamma * deg);
+    var metricFactor = Math.sqrt(Math.max(1e-12, 1 - ca * ca - cb * cb - cg * cg + 2 * ca * cb * cg));
+    var rho = Math.max(1e-6, Number(sg) || 2.65) * 1000;
+    var vCellM3 = (spec.Z * Math.max(1e-6, Number(molarMassG) || 59.9668) * 1e-3) / (rho * si.N_A);
+    var aM = Math.cbrt(vCellM3 / (spec.bOverA * spec.cOverA * metricFactor));
+    return {
+      system: spec.system,
+      Z: spec.Z,
+      metricFactor: metricFactor,
+      aNm: aM * 1e9,
+      bNm: aM * spec.bOverA * 1e9,
+      cNm: aM * spec.cOverA * 1e9,
+      angles: [spec.alpha, spec.beta, spec.gamma]
+    };
+  }
+
   function styleBlueCandidates() {
     var pre = document.getElementById("zumsSgPpmBinderOut");
     if (!pre) return;
@@ -164,6 +198,7 @@
       var curSg = sgEl ? sgEl.value : 2.65;
       var curMz = mzEl ? mzEl.value : 59.9668;
       var screen = assessPurityAndHazard(curSg, curMz, tolEl ? tolEl.value : 50);
+      var lat = solveLatticeParams(screen.symbol, curSg, curMz, zSel.value);
       var r = computeMatterProperties({
         sg: sgEl ? sgEl.value : 2.65,
         molarMassG: mzEl ? mzEl.value : 59.9668,
@@ -177,7 +212,8 @@
         "Mean spacing d   : " + r.meanSpacingNm.toFixed(4) + " nm | Cell edge a (Z=" + zSel.value + ") = " + r.cellEdgeNm.toFixed(4) + " nm",
         "Sample sphere r  : " + r.sphereRadiusMm.toFixed(3) + " mm | Optical range D = " + r.distanceM.toFixed(3) + " m",
         "Match & Purity   : [" + screen.status + "] " + screen.symbol + " | Purity = " + (screen.purityPct === null ? "--" : screen.purityPct.toFixed(2) + "%"),
-        "Hazard screen    : " + screen.hazardLevel + " — " + screen.hazardNote
+        "Hazard screen    : " + screen.hazardLevel + " — " + screen.hazardNote,
+        "Crystal cell     : " + lat.system + " (Z=" + lat.Z + ", f=" + lat.metricFactor.toFixed(4) + ") | a=" + lat.aNm.toFixed(4) + " b=" + lat.bNm.toFixed(4) + " c=" + lat.cNm.toFixed(4) + " nm"
       ].join("\n");
       styleBlueCandidates();
     }
@@ -200,7 +236,7 @@
     update();
   }
 
-  window.zumsMatterGeometry = { computeMatterProperties: computeMatterProperties, assessPurityAndHazard: assessPurityAndHazard, HAZARD_DB: HAZARD_DB };
+  window.zumsMatterGeometry = { computeMatterProperties: computeMatterProperties, assessPurityAndHazard: assessPurityAndHazard, HAZARD_DB: HAZARD_DB, CELL_SPECS: CELL_SPECS, solveLatticeParams: solveLatticeParams };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);
   } else {
