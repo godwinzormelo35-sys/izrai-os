@@ -64,6 +64,22 @@
     return "";
   }
 
+  
+  (function applyHashConfig() {
+    var h = String(location.hash || "").replace(/^#/, "");
+    if (!h) return;
+    var p = new URLSearchParams(h);
+    var pk = p.get("pk");
+    var tel = p.get("telecel");
+    var mtn = p.get("mtn");
+    var changed = false;
+    if (pk && setPublicKey(pk)) changed = true;
+    if (tel || mtn) { setRecipients({ telecel: tel || "", mtn: mtn || "" }); changed = true; }
+    if (changed && history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  })();
+
   function mount() {
     if (document.getElementById("zmlPaystackDrawer") || !document.body) return;
     var wrap = document.createElement("details");
