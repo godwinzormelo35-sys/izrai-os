@@ -31,18 +31,22 @@
  out.innerHTML = "<span style='color:#f87171;'>Enter valid Weight in Air &gt; Weight in Water (grams).</span>";
  return;
  }
- const sg = wAir / (wAir - wWat);
+ const loss = wAir - wWat;
+    if (!(wAir > 0) || !(loss > 0)) { out.innerHTML = "<span style='color:#f87171;'>Weight in Air must be greater than Weight in Water (&gt; 0 g)</span>"; return; }
+    const sg = wAir / loss;
  let label = "", estUsd = 0;
  if (mat === "GOLD") {
- const karat = Math.min(24, Math.max(0, ((sg - 10.5) / (19.32 - 10.5)) * 24));
+ const rhoAu = 19.32, rhoAg = 10.49;
+    const wAu = (rhoAu / sg) * ((sg - rhoAg) / (rhoAu - rhoAg));
+    const karat = Math.min(24, Math.max(0, wAu * 24));
  estUsd = wAir * (karat / 24) * 85.5;
  label = `Est. Gold Purity: <b>${karat.toFixed(1)}K</b> (${((karat / 24) * 100).toFixed(1)}%)`;
  } else if (mat === "SILVER") {
- const purity = Math.min(100, Math.max(0, (sg / 10.49) * 100));
+ const purity = Math.min(100, Math.max(0, (1 - Math.abs(sg - 10.49) / 10.49) * 100));
  estUsd = wAir * (purity / 100) * 1.05;
  label = `Est. Silver Purity: <b>${purity.toFixed(1)}%</b>`;
  } else {
- const purity = Math.min(100, Math.max(0, (sg / 2.65) * 100));
+ const purity = Math.min(100, Math.max(0, (1 - Math.abs(sg - 2.65) / 2.65) * 100));
  estUsd = wAir * 0.45;
  label = `Quartz Index: <b>${purity.toFixed(1)}%</b>`;
  }
