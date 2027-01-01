@@ -101,11 +101,19 @@
           '<option value="visa">Visa</option>' +
           '<option value="atm_card">ATM / Debit Card</option>' +
         '</select>' +
-        '<button id="zmlPayStartBtn" type="button" style="min-height:40px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;">Pay Now (GHS)</button>' +
+        '<div id="zmlDirectContactBox" style="display:flex;flex-wrap:wrap;gap:6px;font:12px monospace;"></div><button id="zmlPayStartBtn" type="button" style="min-height:40px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;">Pay Now (GHS)</button>' +
       '</div>';
     document.body.appendChild(wrap);
 
     var st = document.getElementById("zmlPayStatus");
+    var contactBox = document.getElementById("zmlDirectContactBox");
+    var recs = getRecipients();
+    if (contactBox && (recs.mtn || recs.telecel)) {
+      var parts = [];
+      if (recs.mtn) parts.push("<a href=\"tel:" + recs.mtn + "\" style=\"flex:1;min-width:130px;text-align:center;padding:8px;border-radius:8px;border:1px solid #facc15;color:#fef08a;text-decoration:none;\">Call MTN: " + recs.mtn + "</a>");
+      if (recs.telecel) parts.push("<a href=\"tel:" + recs.telecel + "\" style=\"flex:1;min-width:130px;text-align:center;padding:8px;border-radius:8px;border:1px solid #f87171;color:#fecaca;text-decoration:none;\">Call Telecel: " + recs.telecel + "</a>");
+      contactBox.innerHTML = parts.join("");
+    }
     document.getElementById("zmlPayStartBtn").addEventListener("click", async function () {
       var pubKey = getPublicKey();
       if (!/^pk_(test|live)_/i.test(pubKey)) {
