@@ -488,4 +488,12 @@
       runSearch(ev);
     }
   }, true);
+
+  function syncC7OnlineBadge(isUp) {
+    var st = document.getElementById("c7SearchStatus");
+    if (!st) return;
+    st.textContent = isUp ? "ZormeloSearch ready (ONLINE)" : "ZormeloSearch ready (OFFLINE)";
+  }
+  window.addEventListener("online", function () { syncC7OnlineBadge(true); });
+  window.addEventListener("offline", function () { syncC7OnlineBadge(false); });
 })();
