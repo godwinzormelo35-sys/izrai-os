@@ -1,3 +1,4 @@
+/* c7HideKbOnEnterAndResult */
 /* c7AutoCollapseKbOnSearch */
 (function () {
   if (window.c7MathKeyboard) return;
@@ -371,7 +372,7 @@
 
     var panel = document.createElement("div");
     panel.id = "c7MathKbPanel";
-    panel.style.cssText = "display:block;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;";
+    panel.style.cssText = "display:none;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;";
 
     ROWS.forEach(function (row) {
       var line = document.createElement("div");
@@ -409,6 +410,20 @@
     wrap.appendChild(voiceBtn);
     wrap.appendChild(panel);
     placeNearSearch(wrap);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
+        panel.style.display = "none";
+      }
+    }, true);
+    var resBox = document.getElementById("searchRes");
+    if (resBox && typeof MutationObserver === "function") {
+      new MutationObserver(function () {
+        if ((resBox.children && resBox.children.length > 0) || String(resBox.textContent || "").trim()) {
+          panel.style.display = "none";
+        }
+      }).observe(resBox, { childList: true, subtree: true, characterData: true });
+    }
+
     document.addEventListener("click", function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
       if (!btn) return;
