@@ -47,8 +47,8 @@
     if (!sender || !sender.getParameters || !sender.setParameters) return;
     var params = sender.getParameters() || {};
     if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-    params.encodings[0].maxBitrate = ENGINE_K * 150000;
-    params.encodings[0].maxFramerate = ENGINE_K * 3;
+    params.encodings[0].maxBitrate = ENGINE_K * 50000;
+    params.encodings[0].maxFramerate = 15;
     params.degradationPreference = "maintain-framerate";
     sender.setParameters(params).catch(function () {});
   }
@@ -57,7 +57,7 @@
     if (pc) return pc;
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-      video: withVideo ? { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: ENGINE_K * 3, max: ENGINE_K * 3 } } : false
+      video: withVideo ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 15 } } : false
     });
     var lv = document.getElementById("zmlPulseLocalVid");
     if (lv) {
