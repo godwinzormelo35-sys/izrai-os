@@ -699,7 +699,7 @@
 <script id="c7CamConstTag" src="../c7_camera_engine_const.js"></script>
 <script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
 
-  <style id="pulseFitViewportCss">*,*::before,*::after{box-sizing:border-box!important}html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important;margin:0!important}#btnPoll,#btnChecklist,#btnBot,#btnTranslate,#btnSend{min-width:0!important;padding:6px 8px!important;font-size:11px!important}</style>
+  <style id="pulseFitViewportCss">*,*::before,*::after{box-sizing:border-box!important}html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important;margin:0!important}#btnPoll,#btnChecklist,#btnBot,#btnTranslate,#btnSend{min-width:0!important;width:100%!important;padding:8px 6px!important;font-size:12px!important}div:has(> #btnSend){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}</style>
 </head>
 <body>
  <main class="shell">
@@ -2616,8 +2616,8 @@
       var MAP = {
         btnSend: "Send",
         btnPoll: "Poll",
-        btnChecklist: "Checklist",
-        btnBot: "Guest Bot",
+        btnChecklist: "List",
+        btnBot: "Bot",
         btnTranslate: "Translate"
       };
       function tidy() {
