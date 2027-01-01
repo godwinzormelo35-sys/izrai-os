@@ -1,97 +1,122 @@
+/* === ZUMS / MISSION CONTROL AUTONOMOUS RADIO & LIVE TELEMETRY BROADCAST === */
 (function () {
-  "use strict";
+  if (window.__ZUMC_AUTO_BROADCAST_ACTIVE__) return;
+  window.__ZUMC_AUTO_BROADCAST_ACTIVE__ = true;
 
-  var timer = null;
-  var active = false;
+  const FALLBACK_CATALOG = [
+    { order: 1, stop: "Stop 1/6: Classical Bulk Phases", category: "Classical States", name: "Solid", symbol_or_scope: "Crystalline & Amorphous", definition: "Fixed volume and shape from strong interparticle binding.", interpretation: "Baseline reference phase for specific gravity (SG)." },
+    { order: 2, stop: "Stop 1/6: Classical Bulk Phases", category: "Classical States", name: "Liquid", symbol_or_scope: "Incompressible Fluid", definition: "Fixed volume that flows to match its container.", interpretation: "Links SG relative to water (1000 kg/m^3) to transport." },
+    { order: 3, stop: "Stop 1/6: Classical Bulk Phases", category: "Classical States", name: "Gas", symbol_or_scope: "Compressible Fluid", definition: "Expands to fill available volume with no fixed shape.", interpretation: "Governs ATMO and low-density SG benchmarks." },
+    { order: 4, stop: "Stop 2/6: Ionized & High-Energy Media", category: "Ionized States", name: "Plasma", symbol_or_scope: "Quasi-neutral Ionized Gas", definition: "Unbound electrons and positive ions shaped by EM fields.", interpretation: "Dominates stellar envelopes and space weather telemetry." },
+    { order: 5, stop: "Stop 2/6: Ionized & High-Energy Media", category: "Ionized States", name: "Ions & Free Radicals", symbol_or_scope: "Charged & Unpaired Species", definition: "Atoms or molecules with net charge or unpaired electrons.", interpretation: "Primary targets for mass-to-charge (m/z) separation." },
+    { order: 6, stop: "Stop 3/6: Quantum & Ultracold Phases", category: "Quantum States", name: "Bose-Einstein Condensate", symbol_or_scope: "BEC (Integer Spin)", definition: "Ultracold bosons occupying one macroscopic quantum state.", interpretation: "Shows wave-matter coherence at nanokelvin scales." },
+    { order: 7, stop: "Stop 3/6: Quantum & Ultracold Phases", category: "Quantum States", name: "Fermionic Condensate & Superfluid", symbol_or_scope: "Zero-Viscosity Fluid", definition: "Flows without viscous loss below critical temperature.", interpretation: "Tests frictionless macroscopic quantum momentum." },
+    { order: 8, stop: "Stop 3/6: Quantum & Ultracold Phases", category: "Quantum States", name: "Superconductor", symbol_or_scope: "Zero DC Resistance", definition: "Conducts DC without resistance and expels magnetic flux.", interpretation: "Anchors high-field spectrometer magnets." },
+    { order: 9, stop: "Stop 4/6: Deep-Space Mass Spectrometry (m/z)", category: "Atomic & Molecular Species", name: "Elements & Isotopes", symbol_or_scope: "Z = 1 (H) to Z = 118 (Og)", definition: "Nuclides defined by proton (Z) and neutron (N) counts.", interpretation: "Resolves origins and fractionation via m/z." },
+    { order: 10, stop: "Stop 4/6: Deep-Space Mass Spectrometry (m/z)", category: "Atomic & Molecular Species", name: "Hydrocarbons, Organics & Bio-Water", symbol_or_scope: "C-H & H2O Phases", definition: "Carbon frameworks and aqueous media for prebiotic chemistry.", interpretation: "Connects interstellar clouds to BIO_WATER metrics." },
+    { order: 11, stop: "Stop 5/6: Condensed Materials & Earth Shells", category: "Condensed & Planetary", name: "Metals, Alloys, Minerals & Polymers", symbol_or_scope: "Lithosphere & Hardware", definition: "Metallic, ionic, covalent, and macromolecular solids.", interpretation: "Maps into EARTH, SHELLS, and MASTER_SG_DB." },
+    { order: 12, stop: "Stop 5/6: Condensed Materials & Earth Shells", category: "Condensed & Planetary", name: "Colloids & Amorphous Glasses", symbol_or_scope: "Dispersed & Disordered", definition: "Multi-phase dispersions and non-crystalline solids.", interpretation: "Bridges aerosols, gels, magmas, and silicate glasses." },
+    { order: 13, stop: "Stop 6/6: Extreme & Cosmic Matter", category: "Extreme & Cosmological", name: "Degenerate Matter & Quark-Gluon Plasma", symbol_or_scope: "Compact & Deconfined QCD", definition: "Supported by degeneracy pressure or deconfined quarks/gluons.", interpretation: "High-density frontier beyond atomic compression." },
+    { order: 14, stop: "Stop 6/6: Extreme & Cosmic Matter", category: "Extreme & Cosmological", name: "Antimatter & Dark Matter", symbol_or_scope: "Reversed-Charge & Non-Baryonic", definition: "Antiparticles alongside gravitationally inferred dark matter.", interpretation: "Completes the inventory from traps to galactic halos." }
+  ];
 
-  function readSectionText(keyword) {
-    var nodes = document.querySelectorAll("section, article, div");
-    for (var i = 0; i < nodes.length; i++) {
-      var txt = String(nodes[i].innerText || "").trim();
-      if (txt.length > 16 && txt.length < 320 && txt.indexOf(keyword) !== -1) {
-        return txt.replace(/\s+/g, " ");
-      }
-    }
-    return "";
+  const INTERVAL_MS = 8000;
+  let idx = 0;
+  let cycle = 1;
+  let timer = null;
+  let voiceEnabled = true;
+
+  function getCatalog() {
+    const list = window.ZUMS_MATTER_CATALOG;
+    return Array.isArray(list) && list.length ? list : FALLBACK_CATALOG;
   }
 
-  function buildBulletin() {
-    var iso = new Date().toISOString();
-    var tel = readSectionText("TELEMETRY") || "Telemetry link standing by.";
-    var sat = readSectionText("SATELLITES") || "";
-    var warn = readSectionText("EARLY WARNINGS") || "";
-    return [
-      "Mission Control radio bulletin, UTC " + iso + ".",
-      tel,
-      sat,
-      warn
-    ].filter(Boolean).join(" ");
-  }
-
-  function speakBulletin(statusEl) {
-    var text = buildBulletin();
-    if (statusEl) statusEl.textContent = text;
-    if (!active || !window.speechSynthesis) return;
+  function speakLine(text) {
+    if (!voiceEnabled || typeof window.speechSynthesis === "undefined") return;
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
+      const u = new SpeechSynthesisUtterance(text);
       u.rate = 1.0;
+      u.pitch = 1.0;
       window.speechSynthesis.speak(u);
-    } catch (_) {}
+    } catch (_) {
+      // Browsers may defer speech until first gesture while visual telemetry keeps running
+    }
+  }
+
+  function buildPacket() {
+    const catalog = getCatalog();
+    const item = catalog[idx % catalog.length];
+    const ts = new Date().toISOString();
+    const packet = {
+      timestamp_iso: ts,
+      cycle: cycle,
+      sequence: `${item.order}/${catalog.length}`,
+      stop: item.stop,
+      category: item.category,
+      name: item.name,
+      scope: item.symbol_or_scope,
+      definition: item.definition,
+      interpretation: item.interpretation,
+      formula: window.zmFormula || "Z_M = k(SG * PP * R)(D / (L * f)) * G^n"
+    };
+    window.ZUMC_LAST_TELEMETRY = packet;
+    window.dispatchEvent(new CustomEvent("zumc:telemetry", { detail: packet }));
+    if (typeof window.zumsLogResult === "function") {
+      window.zumsLogResult("AUTO RADIO TELEMETRY", `[${ts}] ${packet.sequence} ${packet.name} (${packet.stop})`);
+    }
+    return packet;
   }
 
   function mount() {
-    if (document.getElementById("zumcRadioCard")) return;
-    var card = document.createElement("section");
-    card.id = "zumcRadioCard";
-    card.style.cssText =
-      "max-width:760px;margin:14px auto 28px;padding:14px;border-radius:12px;" +
-      "background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;font-family:system-ui,sans-serif;";
+    let card = document.getElementById("zumcAutoBroadcastCard");
+    if (!card) {
+      card = document.createElement("section");
+      card.id = "zumcAutoBroadcastCard";
+      card.setAttribute("aria-live", "polite");
+      card.style.cssText =
+        "margin:12px auto;padding:12px;max-width:100%;border:1px solid #38bdf8;border-radius:8px;background:#020617;color:#e2e8f0;font-family:monospace;font-size:12px;line-height:1.45;box-sizing:border-box;";
+      document.body.appendChild(card);
+    }
 
-    var head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;";
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+      '<strong style="color:#38bdf8;">AUTONOMOUS RADIO & LIVE TELEMETRY [AUTO-ON]</strong>' +
+      '<button id="zumcVoiceToggleBtn" type="button" style="background:#0f172a;color:#7dd3fc;border:1px solid #38bdf8;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">Voice: AUTO</button>' +
+      "</div>" +
+      '<div id="zumcAutoBroadcastBody" style="overflow-wrap:break-word;"></div>';
 
-    var title = document.createElement("strong");
-    title.textContent = "MISSION CONTROL · LIVE TELEMETRY RADIO (ISO 8601)";
-    title.style.cssText = "font-size:13px;letter-spacing:0.03em;color:#38bdf8;";
-
-    var btn = document.createElement("button");
-    btn.id = "zumcRadioToggleBtn";
-    btn.type = "button";
-    btn.textContent = "Broadcast Radio ON";
-    btn.style.cssText =
-      "min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #34d399;" +
-      "background:#065f46;color:#ecfdf5;font-weight:700;cursor:pointer;";
-
-    var out = document.createElement("div");
-    out.id = "zumcRadioLog";
-    out.style.cssText =
-      "padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;" +
-      "font:12px/1.55 monospace;color:#cbd5e1;word-break:break-word;";
-    out.textContent = buildBulletin();
+    const btn = document.getElementById("zumcVoiceToggleBtn");
+    const out = document.getElementById("zumcAutoBroadcastBody");
 
     btn.addEventListener("click", function () {
-      active = !active;
-      btn.textContent = active ? "Stop Radio" : "Broadcast Radio ON";
-      btn.style.background = active ? "#991b1b" : "#065f46";
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-      if (active) {
-        speakBulletin(out);
-        timer = setInterval(function () { speakBulletin(out); }, 30000);
-      } else if (window.speechSynthesis) {
+      voiceEnabled = !voiceEnabled;
+      btn.textContent = voiceEnabled ? "Voice: AUTO" : "Voice: MUTED";
+      if (!voiceEnabled && typeof window.speechSynthesis !== "undefined") {
         window.speechSynthesis.cancel();
       }
     });
 
-    head.appendChild(title);
-    head.appendChild(btn);
-    card.appendChild(head);
-    card.appendChild(out);
-    document.body.appendChild(card);
+    function tick() {
+      const p = buildPacket();
+      out.innerHTML =
+        `<div><b>UTC ISO 8601:</b> ${p.timestamp_iso} | <b>Cycle:</b> ${p.cycle} | <b>Item:</b> ${p.sequence}</div>` +
+        `<div><b>Tour Stop:</b> ${p.stop} (${p.category})</div>` +
+        `<div><b>Matter:</b> ${p.name} — ${p.scope}</div>` +
+        `<div><b>Definition:</b> ${p.definition}</div>` +
+        `<div><b>Interpretation:</b> ${p.interpretation}</div>` +
+        `<div><b>Formula Lock:</b> ${p.formula}</div>`;
+      speakLine(`${p.stop}. ${p.name}. ${p.definition} ${p.interpretation}`);
+
+      idx += 1;
+      if (idx % getCatalog().length === 0) {
+        cycle += 1;
+      }
+    }
+
+    tick();
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, INTERVAL_MS);
   }
 
   if (document.readyState === "loading") {
@@ -99,4 +124,72 @@
   } else {
     mount();
   }
+})();
+/* === ZUMS PUBLIC ORBITAL TELEMETRY FEED === */
+(function () {
+  const PUBLIC_FEEDS = [
+    {
+      id: "ISS-25544",
+      label: "International Space Station (NORAD 25544)",
+      url: "https://wheretheiss.at"
+    }
+  ];
+
+  window.ZUMC_ORBITAL_STATUS = {
+    source: "pending",
+    updated_iso: null,
+    satellites: []
+  };
+
+  async function pollPublicOrbitalFeeds() {
+    const results = [];
+    for (const feed of PUBLIC_FEEDS) {
+      try {
+        const res = await fetch(feed.url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const d = await res.json();
+        results.push({
+          id: feed.id,
+          label: feed.label,
+          lat: Number(d.latitude).toFixed(4),
+          lon: Number(d.longitude).toFixed(4),
+          altitude_km: Number(d.altitude).toFixed(2),
+          velocity_kmh: Number(d.velocity).toFixed(1),
+          visibility: d.visibility || "unknown"
+        });
+      } catch (_) {
+        // Keep last valid state when offline or rate-limited
+      }
+    }
+
+    window.ZUMC_ORBITAL_STATUS = {
+      source: results.length ? "live-public-api" : "offline-fallback",
+      updated_iso: new Date().toISOString(),
+      satellites: results
+    };
+
+    const body = document.getElementById("zumcAutoBroadcastBody");
+    if (body) {
+      let row = document.getElementById("zumcOrbitalRow");
+      if (!row) {
+        row = document.createElement("div");
+        row.id = "zumcOrbitalRow";
+        row.style.marginTop = "4px";
+        body.parentNode.appendChild(row);
+      }
+      if (results.length) {
+        const s = results[0];
+        row.innerHTML =
+          `<b>Public Orbital Feed:</b> ${s.label} | ` +
+          `Lat ${s.lat}°, Lon ${s.lon}° | Alt ${s.altitude_km} km | ` +
+          `${s.velocity_kmh} km/h (${s.visibility})`;
+      } else {
+        row.innerHTML =
+          "<b>Public Orbital Feed:</b> Offline / unreachable (showing local ZUMS catalog only)";
+      }
+    }
+  }
+
+  pollPublicOrbitalFeeds();
+  setInterval(pollPublicOrbitalFeeds, 30000);
 })();
