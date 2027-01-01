@@ -137,6 +137,66 @@
       '<path d="' + d.trim() + '" fill="none" stroke="#0369a1" stroke-width="2.2"/></svg>';
   }
 
+
+  function getEngineSuite() {
+    var central = window.c7Central || {};
+    return window.c7MathSuite || central.mathSuite || window.c7SciCalc || central.sciCalc || {};
+  }
+
+  function evaluateViaEngine(rawExpr) {
+    var expr = String(rawExpr || "")
+      .trim()
+      .replace(/^y\s*=\s*/i, "")
+      .replace(/[?=]+$/g, "")
+      .replace(/\^/g, "**")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/√\(/g, "sqrt(")
+      .replace(/π/g, "pi")
+      .replace(/(\d)\s*([xX(])/g, "$1*$2")
+      .replace(/([xX)])\s*(\d|\()/g, "$1*$2");
+    if (!expr || !/^[0-9a-zA-Z_+\-*/().,\s]+$/.test(expr)) return null;
+    var s = getEngineSuite();
+    var scope = {
+      pi: Math.PI,
+      e: Math.E,
+      abs: Math.abs,
+      sqrt: s.sqrt || Math.sqrt,
+      sin: s.sin || Math.sin,
+      cos: s.cos || Math.cos,
+      tan: s.tan || Math.tan,
+      asin: s.asin || Math.asin,
+      acos: s.acos || Math.acos,
+      atan: s.atan || Math.atan,
+      log: s.log || Math.log,
+      exp: s.exp || Math.exp,
+      sinh: s.sinh || Math.sinh,
+      cosh: s.cosh || Math.cosh,
+      tanh: s.tanh || Math.tanh,
+      factorial: s.factorial,
+      nCr: s.nCr,
+      nPr: s.nPr,
+      gamma: s.gamma,
+      deriv: s.deriv,
+      simpson: s.simpson,
+      rk4: s.rk4,
+      newton: s.newton,
+      mean: s.mean,
+      std: s.std
+    };
+    try {
+      var names = Object.keys(scope);
+      var vals = names.map(function (key) { return scope[key]; });
+      var out = Function.apply(null, names.concat(["return (" + expr + ");"])).apply(null, vals);
+      if (typeof out === "bigint") return out.toString();
+      if (typeof out === "number" && isFinite(out)) return String(Number(out.toPrecision(12)));
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function triggerSearchRun() {
     var go = document.getElementById("c7SearchGoBtn");
     if (go && typeof go.click === "function") {
@@ -373,6 +433,11 @@
     readEngineAttenuation: readEngineAttenuation,
     spokenToMath: spokenToMath,
     startAttenuatedVoice: startAttenuatedVoice,
+    getEngineSuite: getEngineSuite,
+    evaluateViaEngine: evaluateViaEngine,
     mount: mount
   });
+  if (window.c7Central && typeof window.c7Central === "object") {
+    window.c7Central.mathKeyboard = window.c7MathKeyboard;
+  }
 })();
