@@ -215,7 +215,7 @@
     ui.status.textContent = "Scanning global USGS seismic stream (past 24 hours)...";
     try {
       var c = await getCoords();
-      var res = await fetch("https://usgs.gov");
+      var res = await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson");
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
       var feats = (Array.isArray(data.features) ? data.features : []).filter(function (f) {
