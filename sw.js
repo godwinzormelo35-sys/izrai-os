@@ -1,43 +1,33 @@
-const CACHE_NAME = "zml-suite-netfirst-v4";
-const PRECACHE = [
-  "./index.html",
-  "./screens/studio.html",
-  "./screens/softwords.html",
-  "./screens/telenographer.html",
-  "./screens/zums.html",
-  "./screens/scanner.html",
-  "./c7_camera_engine_const.js",
-  "./c7_suite_core.js"
-];
+const CACHE_NAME = "zml-core7-shell-v1";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/zml_app_icon.jpg"];
 
-self.addEventListener("install", (ev) => {
-  ev.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((c) => c.addAll(PRECACHE))
-      .catch(() => {})
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (ev) => {
-  ev.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener("fetch", (ev) => {
-  if (ev.request.method !== "GET") return;
-  ev.respondWith(
-    fetch(ev.request)
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+  event.respondWith(
+    fetch(event.request)
       .then((res) => {
-        if (res && res.status === 200 && res.type === "basic") {
+        if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(ev.request, copy)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(ev.request))
+      .catch(() => caches.match(event.request))
   );
 });

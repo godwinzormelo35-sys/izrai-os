@@ -1,6 +1,14 @@
 (function () {
   "use strict";
 
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    var swPath = (location.pathname.indexOf("/screens/") !== -1 ? "../" : "./") + "sw.js";
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register(swPath).catch(function () {});
+    });
+  }
+
+
   var INSTALL_KEY = "zml_permanent_install_v1";
   var DEVICE_KEY = "zml_install_device_id_v1";
   var deferredPrompt = null;
