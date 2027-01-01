@@ -114,3 +114,37 @@
     }
   };
 })();
+
+
+  (function attachMtkButton() {
+    function add() {
+      var drawer = document.getElementById("zmlMasterDrawer") || document.body;
+      if (!drawer || document.getElementById("zmlIssueMtkBtn")) return;
+      var box = document.createElement("div");
+      box.style.cssText = "max-width:680px;margin:8px auto;display:flex;flex-direction:column;gap:6px;";
+      var btn = document.createElement("button");
+      btn.id = "zmlIssueMtkBtn";
+      btn.type = "button";
+      btn.textContent = "Generate Master Token (MTK)";
+      btn.style.cssText = "min-height:38px;border-radius:8px;border:1px solid #a855f7;background:#581c87;color:#f3e8ff;font:700 12px/1 system-ui,sans-serif;";
+      var out = document.createElement("pre");
+      out.id = "zmlMtkOut";
+      out.style.cssText = "display:none;margin:0;padding:8px;border-radius:8px;background:#020617;border:1px solid #6b21a8;color:#e9d5ff;font:11.5px monospace;white-space:pre-wrap;word-break:break-all;";
+      btn.addEventListener("click", async function () {
+        try {
+          var res = await window.zmlPasskeyAuth.fetchMaster("/admin/issue-master-token", { method: "POST" });
+          var data = await res.json();
+          out.style.display = "block";
+          out.textContent = data && data.ok && data.masterToken ? data.masterToken : "Blocked: " + ((data && data.error) || res.status);
+        } catch (e) {
+          out.style.display = "block";
+          out.textContent = "Network error: " + ((e && e.message) || "failed");
+        }
+      });
+      box.appendChild(btn);
+      box.appendChild(out);
+      drawer.appendChild(box);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add);
+    else add();
+  })();
