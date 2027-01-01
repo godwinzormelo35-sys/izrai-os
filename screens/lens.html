@@ -336,5 +336,22 @@
   </script>
   <script id="zumcLensFieldTag" src="../zumc_lens_field.js?v=10pt67"></script>
   <script id="zumcLensZumsBridgeTag" src="../zumc_lens_zums_bridge.js?v=10pt68"></script>
+
+  <script id="zumsSgPpmBinderTag" src="../zums_sg_ppm_binder.js?v=10pt67"></script>
+  <script id="lensSgBinderSync">
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn || String(btn.textContent || "").trim() !== "CALC SG") return;
+      var mAir = document.querySelector('input[placeholder*="m_air"]');
+      var mWat = document.querySelector('input[placeholder*="m_water"]');
+      var sgOut = document.getElementById("zumsBinderSgInput");
+      var a = mAir ? Number(mAir.value) : 0;
+      var w = mWat ? Number(mWat.value) : 0;
+      if (sgOut && a > 0 && a - w > 0) {
+        sgOut.value = (a / (a - w)).toFixed(3);
+        sgOut.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }, true);
+  </script>
 </body>
 </html>
