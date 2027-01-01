@@ -9,3 +9,11 @@ create table if not exists public.pulse_messages (
 );
 create index if not exists pulse_messages_room_idx
   on public.pulse_messages (room, created_at desc);
+
+create table if not exists public.blocked_users (
+  email text primary key,
+  full_name text not null,
+  attempts integer not null default 7,
+  reason text not null default '7-failed-admin-attempts',
+  blocked_at timestamptz not null default now()
+);

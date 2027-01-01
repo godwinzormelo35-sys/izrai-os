@@ -70,6 +70,105 @@ function consumeChallenge(id) {
   return rec && rec.exp > Date.now() ? rec : null;
 }
 
+
+const memBlockedUsers = new Map();
+const memSignupProfiles = new Map();
+const memAdminAttempts = new Map();
+const RESEND_API_KEY = String(process.env.RESEND_API_KEY || "");
+const ALERT_FROM_EMAIL = String(process.env.ALERT_FROM_EMAIL || "security@localhost");
+
+async function notifyMasterGmail(record) {
+  if (!RESEND_API_KEY || !ADMIN_EMAIL) return;
+  try {
+    await fetch("https://resend.com", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: ALERT_FROM_EMAIL,
+        to: [ADMIN_EMAIL],
+        subject: `Blocked after 7 admin attempts: ${record.full_name} (${record.email})`,
+        text: `Name: ${record.full_name}\nEmail: ${record.email}\nAttempts: ${record.attempts}\nBlocked at: ${record.blocked_at}`
+      })
+    });
+  } catch {}
+}
+
+async function isUserBlocked(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return false;
+  if (memBlockedUsers.has(clean)) return true;
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/blocked_users?email=eq.${encodeURIComponent(clean)}&limit=1`,
+      { headers: sbHeaders() }
+    );
+    if (!r.ok) return false;
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows[0]) {
+      memBlockedUsers.set(clean, rows[0]);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+async function permanentlyBlockUser(email, rawName, attempts) {
+  const clean = String(email || "unknown").trim().toLowerCase();
+  if (ADMIN_EMAIL && clean === ADMIN_EMAIL) return null;
+  const fullName = String(rawName || memSignupProfiles.get(clean) || "Unlabelled User").trim().slice(0, 120);
+  const rec = {
+    email: clean,
+    full_name: fullName,
+    attempts: Number(attempts || 7),
+    reason: "7-failed-admin-attempts",
+    blocked_at: new Date().toISOString()
+  };
+  memBlockedUsers.set(clean, rec);
+
+  for (const [k, v] of memInstallCodes.entries()) {
+    if (v && v.user_email === clean) memInstallCodes.delete(k);
+  }
+  memMasterTokens.clear();
+
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/blocked_users?on_conflict=email`, {
+        method: "POST",
+        headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify(rec)
+      });
+      await fetch(`${SUPABASE_URL}/rest/v1/install_codes?user_email=eq.${encodeURIComponent(clean)}`, {
+        method: "DELETE",
+        headers: sbHeaders({ Prefer: "return=minimal" })
+      });
+      await fetch(`${SUPABASE_URL}/rest/v1/master_tokens`, {
+        method: "DELETE",
+        headers: sbHeaders({ Prefer: "return=minimal" })
+      });
+    } catch {}
+  }
+
+  await notifyMasterGmail(rec);
+  return rec;
+}
+
+async function recordFailedAdminAttempt(req, emailHint, nameHint) {
+  const key = String(emailHint || req.socket.remoteAddress || "unknown").trim().toLowerCase();
+  if (ADMIN_EMAIL && key === ADMIN_EMAIL) return { blocked: false, count: 0 };
+  if (await isUserBlocked(key)) return { blocked: true, count: 7 };
+  const next = Number(memAdminAttempts.get(key) || 0) + 1;
+  memAdminAttempts.set(key, next);
+  if (next >= 7) {
+    const rec = await permanentlyBlockUser(key, nameHint, next);
+    return { blocked: Boolean(rec), count: next, record: rec };
+  }
+  return { blocked: false, count: next };
+}
+
 function verifyMasterSession(req) {
   const auth = String(req.headers.authorization || "");
   const u = new URL(req.url || "/", "http://localhost");
