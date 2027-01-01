@@ -40,10 +40,10 @@
         el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#fecaca;white-space:nowrap;";
       } else if (oc.indexOf("worldAttachPhoto") !== -1) {
         el.textContent = "Photo";
-        el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#e2e8f0;";
+        el.style.cssText += ";padding:10px 18px;min-height:44px;min-width:86px;font-size:14px;font-weight:800;color:#f8fafc;border-radius:10px;";
       } else if (oc.indexOf("worldAttachVideo") !== -1) {
         el.textContent = "Video";
-        el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#e2e8f0;";
+        el.style.cssText += ";padding:10px 18px;min-height:44px;min-width:86px;font-size:14px;font-weight:800;color:#f8fafc;border-radius:10px;";
       }
     });
   }
@@ -87,7 +87,7 @@
       var el = pills[idx];
       if (!el) return;
       el.appendChild(document.createTextNode(name));
-      el.style.cssText += ";padding:6px 12px;min-height:36px;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap;display:inline-flex;align-items:center;";
+      el.style.cssText += ";padding:10px 18px;min-height:44px;min-width:86px;font-size:14px;font-weight:800;color:#f8fafc;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;";
     });
   }
 
