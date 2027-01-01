@@ -101,7 +101,7 @@
     var n = Math.min(16, Math.max(1, isFinite(raw) ? raw : 1));
     var slot = SLOTS_16[n - 1];
     try {
-      return (sessionStorage.getItem(slot) || readVaultSlot(n) || sessionStorage.getItem(KEY_SLOT) || "").trim();
+      return (sessionStorage.getItem(slot) || readVaultSlot(n) || (n === 1 ? sessionStorage.getItem(KEY_SLOT) : "") || "").trim();
     } catch (_) {
       return "";
     }

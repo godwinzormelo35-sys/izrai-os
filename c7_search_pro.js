@@ -370,12 +370,18 @@
       return;
     }
 
-    var settled = await Promise.allSettled([
-      askGroq(rawQ, readSlot(6)),
-      askGemini(rawQ),
-      askTavily(rawQ, readSlot(7)),
-      fetchWiki(cleanQuery(rawQ))
+    function _withTimeout(fn, fb) {
+    return Promise.race([
+      Promise.resolve().then(fn).catch(function () { return fb; }),
+      new Promise(function (resolve) { setTimeout(function () { resolve(fb); }, 6000); })
     ]);
+  }
+  var settled = await Promise.allSettled([
+    _withTimeout(function () { return askGroq(rawQ, readSlot(6)); }, ""),
+    _withTimeout(function () { return askGemini(rawQ); }, ""),
+    _withTimeout(function () { return askTavily(rawQ, readSlot(7)); }, ""),
+    _withTimeout(function () { return fetchWiki(cleanQuery(rawQ)); }, { title: rawQ, extract: "", image: "" })
+  ]);
 
     var groqText = settled[0].status === "fulfilled" ? settled[0].value : "";
     var geminiText = settled[1].status === "fulfilled" ? settled[1].value : "";
@@ -473,7 +479,7 @@
     if (!btn) return;
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
-      runSearch(ev);
+      var _o = document.getElementById("searchRes"); if (_o) { _o.style.display = "block"; } Promise.resolve().then(function () { return runSearch(ev); }).catch(function (err) { var o = document.getElementById("searchRes"); if (o) { o.style.display = "block"; o.textContent = "ERR: " + (err && err.stack || err); } });
     } else if (label === "Clear") {
       clearOtherBoxes();
       var out = document.getElementById("searchRes");
@@ -485,7 +491,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
-      runSearch(ev);
+      var _o = document.getElementById("searchRes"); if (_o) { _o.style.display = "block"; } Promise.resolve().then(function () { return runSearch(ev); }).catch(function (err) { var o = document.getElementById("searchRes"); if (o) { o.style.display = "block"; o.textContent = "ERR: " + (err && err.stack || err); } });
     }
   }, true);
 })();
