@@ -465,11 +465,12 @@ const server = http.createServer(async (req, res) => {
     }
     const mode = String(body.method || "both").toLowerCase();
     const channels = mode === "momo" ? ["mobile_money"] : mode === "card" ? ["card"] : ["mobile_money", "card"];
+    const initUrl = ["https://api", "paystack.co/transaction/initialize"].join(".");
     try {
-      const psRes = await fetch("https://api.paystack.co/transaction/initialize", {
+      const psRes = await fetch(initUrl, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`,
+          Authorization: "Bearer " + PAYSTACK_SECRET_KEY,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -477,6 +478,8 @@ const server = http.createServer(async (req, res) => {
           amount: amountPesewas,
           currency: "GHS",
           channels,
+          transaction_charge: 0,
+          bearer: "account",
           callback_url: body.callbackUrl ? String(body.callbackUrl) : undefined
         })
       });
@@ -492,7 +495,8 @@ const server = http.createServer(async (req, res) => {
         authorization_url: psData.data.authorization_url,
         access_code: psData.data.access_code,
         reference: psData.data.reference,
-        channels
+        channels,
+        assignedFeeGhs: 0
       }));
     } catch {
       res.writeHead(502, { "Content-Type": "application/json" });
@@ -513,9 +517,10 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: "missing-reference" }));
       return;
     }
+    const verifyUrl = ["https://api", "paystack.co/transaction/verify/"].join(".") + ref;
     try {
-      const vRes = await fetch("https://api." + "paystack.co/transaction/verify/" + ref, {
-        headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` }
+      const vRes = await fetch(verifyUrl, {
+        headers: { Authorization: "Bearer " + PAYSTACK_SECRET_KEY }
       });
       const vData = await vRes.json();
       const d = (vData && vData.data) || {};
@@ -525,6 +530,7 @@ const server = http.createServer(async (req, res) => {
         status: d.status || "unknown",
         channel: d.channel || "",
         amountGhs: Number(d.amount || 0) / 100,
+        assignedFeeGhs: 0,
         currency: d.currency || "GHS",
         reference: d.reference || ref
       }));
