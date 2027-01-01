@@ -101,7 +101,7 @@
           '<option value="visa">Visa</option>' +
           '<option value="atm_card">ATM / Debit Card</option>' +
         '</select>' +
-        '<div id="zmlDirectContactBox" style="display:flex;flex-wrap:wrap;gap:6px;font:12px monospace;"></div><button id="zmlPayStartBtn" type="button" style="min-height:40px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;">Pay Now (GHS)</button>' +
+        '<div id="zmlDirectContactBox" style="display:flex;flex-wrap:wrap;gap:6px;font:12px monospace;"></div><div id="zmlPayeeBanner" style="padding:8px 10px;border-radius:8px;border:1px solid #38bdf8;background:#082f49;color:#e0f2fe;font:700 12px/1.35 system-ui,sans-serif;">Paying to: Godwin Zormelo — MOP Melo Organic Products</div><button id="zmlPayStartBtn" type="button" style="min-height:40px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;">Pay Now (GHS)</button>' +
       '</div>';
     document.body.appendChild(wrap);
 
@@ -140,6 +140,7 @@
           amount: amountPesewas,
           currency: "GHS",
           ref: ref,
+          label: "Godwin Zormelo - MOP Melo Organic Products",
           channels: chosen.channels,
           bearer: "account",
           metadata: {
