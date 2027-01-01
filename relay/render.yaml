@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pulse-ws-relay
+    runtime: node
+    rootDir: relay
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
