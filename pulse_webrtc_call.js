@@ -41,11 +41,21 @@
     setStatus("Call ended");
   }
 
+  function applyVideoParams(sender) {
+    if (!sender || !sender.getParameters || !sender.setParameters) return;
+    var params = sender.getParameters() || {};
+    if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+    params.encodings[0].maxBitrate = ENGINE_K * 150000;
+    params.encodings[0].maxFramerate = ENGINE_K * 3;
+    params.degradationPreference = "maintain-framerate";
+    sender.setParameters(params).catch(function () {});
+  }
+
   async function ensurePeer(room, withVideo) {
     if (pc) return pc;
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
-      video: withVideo ? { facingMode: "user" } : false
+      video: withVideo ? { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: ENGINE_K * 3, max: ENGINE_K * 3 } } : false
     });
     var lv = document.getElementById("zmlPulseLocalVid");
     if (lv) {
@@ -57,7 +67,8 @@
 
     pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
     localStream.getTracks().forEach(function (track) {
-      pc.addTrack(track, localStream);
+      var sender = pc.addTrack(track, localStream);
+      if (track.kind === "video") applyVideoParams(sender);
     });
 
     pc.ontrack = function (ev) {
