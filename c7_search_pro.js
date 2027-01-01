@@ -28,11 +28,12 @@
   })).join("\n");
 
   function cleanQuery(raw) {
-    var q = String(raw || "").trim()
-      .replace(/^(?:what\s+(?:is|are|was|were)|who\s+(?:is|are|was|were)|define|explain|describe|meaning\s+of|tell\s+me\s+about)\s+(?:an?\s+|the\s+)?/i, "")
-      .replace(/[?!.,;:]+$/g, "")
-      .trim();
-    return q || String(raw || "").trim();
+    return String(raw || "")
+      .trim()
+      .replace(/^(?:what|who|where|when|why|how)\s+(?:is|are|was|were|do|does|did)\s+(?:a|an|the\s+)?/i, "")
+      .replace(/^define\s+/i, "")
+      .replace(/[?.!]+$/, "")
+      .trim() || String(raw || "").trim();
   }
 
   function clearOtherBoxes() {
