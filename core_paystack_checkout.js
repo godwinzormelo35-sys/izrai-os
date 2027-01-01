@@ -3,7 +3,16 @@
 
   var REF_KEY = "zml_last_paystack_ref";
   var PUB_KEY_STORE = "zml_paystack_public_key";
-  var INLINE_SRC = "https://js.paystack.co/v1/inline.js";
+  var INLINE_SRC = ["https://js", "paystack.co/v1/inline.js"].join(".");
+
+  var METHOD_MAP = {
+    mtn_momo: { label: "MTN Mobile Money (MoMo)", channels: ["mobile_money"] },
+    telecel_cash: { label: "Telecel Cash", channels: ["mobile_money"] },
+    airteltigo_money: { label: "AirtelTigo (AT) Money", channels: ["mobile_money"] },
+    mastercard: { label: "Mastercard", channels: ["card"] },
+    visa: { label: "Visa", channels: ["card"] },
+    atm_card: { label: "ATM / Debit Card", channels: ["card"] }
+  };
 
   function loadInlineJs() {
     return new Promise(function (resolve, reject) {
@@ -28,10 +37,10 @@
   }
 
   function getPublicKey() {
-    return String(localStorage.getItem(PUB_KEY_STORE) || "").trim();
+    return String(window.ZML_PAYSTACK_PUBLIC_KEY || localStorage.getItem(PUB_KEY_STORE) || "").trim();
   }
 
-  function savePublicKey(val) {
+  function setPublicKey(val) {
     var clean = String(val || "").trim();
     if (/^pk_(test|live)_/i.test(clean)) {
       localStorage.setItem(PUB_KEY_STORE, clean);
@@ -48,29 +57,28 @@
       "max-width:680px;margin:10px auto 110px;padding:10px 12px;border-radius:12px;" +
       "background:#0f172a;border:1px solid #0ea5e9;color:#f8fafc;font-family:system-ui,sans-serif;";
     wrap.innerHTML =
-      '<summary style="cursor:pointer;font:700 13px/1.3 system-ui,sans-serif;color:#38bdf8;">Pay with MoMo, Mastercard or Visa (Public Key • GHS 0.00 App Fee)</summary>' +
+      '<summary style="cursor:pointer;font:700 13px/1.3 system-ui,sans-serif;color:#38bdf8;">Pay with MTN, Telecel, AirtelTigo, Mastercard, Visa or ATM (GHS)</summary>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">' +
-        '<div id="zmlPayStatus" style="font:11.5px monospace;color:#cbd5e1;">Public-key mode (no secret key) • Assigned fee: GHS 0.00</div>' +
-        '<input id="zmlPayPubKey" type="text" placeholder="Paystack Public Key (pk_test_... or pk_live_...)" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
+        '<div id="zmlPayStatus" style="font:11.5px monospace;color:#cbd5e1;">Select MTN, Telecel, AirtelTigo, Mastercard, Visa, or ATM • GHS 0.00 fee</div>' +
         '<input id="zmlPayEmail" type="email" placeholder="Payer email" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
         '<input id="zmlPayAmount" type="number" min="1" step="0.01" placeholder="Amount in GHS (e.g. 50)" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
         '<select id="zmlPayMethod" style="min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;">' +
-          '<option value="both">MoMo + Mastercard / Visa</option>' +
-          '<option value="momo">Mobile Money (MoMo) only</option>' +
-          '<option value="card">Mastercard / Visa only</option>' +
+          '<option value="mtn_momo">MTN Mobile Money (MoMo)</option>' +
+          '<option value="telecel_cash">Telecel Cash</option>' +
+          '<option value="airteltigo_money">AirtelTigo (AT) Money</option>' +
+          '<option value="mastercard">Mastercard</option>' +
+          '<option value="visa">Visa</option>' +
+          '<option value="atm_card">ATM / Debit Card</option>' +
         '</select>' +
-        '<button id="zmlPayStartBtn" type="button" style="min-height:40px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;">Pay Direct via Paystack</button>' +
+        '<button id="zmlPayStartBtn" type="button" style="min-height:40px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;">Pay Now (GHS)</button>' +
       '</div>';
     document.body.appendChild(wrap);
 
     var st = document.getElementById("zmlPayStatus");
-    var pkIn = document.getElementById("zmlPayPubKey");
-    pkIn.value = getPublicKey();
-
     document.getElementById("zmlPayStartBtn").addEventListener("click", async function () {
-      var pubKey = savePublicKey(pkIn.value) || getPublicKey();
-      if (!pubKey) {
-        st.textContent = "Enter a valid Paystack public key starting with pk_test_ or pk_live_.";
+      var pubKey = getPublicKey();
+      if (!/^pk_(test|live)_/i.test(pubKey)) {
+        st.textContent = "Merchant checkout key is not activated on this device yet.";
         return;
       }
       var email = String(document.getElementById("zmlPayEmail").value || "").trim();
@@ -80,11 +88,11 @@
         st.textContent = "Enter a valid email and amount (GHS 1+).";
         return;
       }
-      var mode = String(document.getElementById("zmlPayMethod").value || "both");
-      var channels = mode === "momo" ? ["mobile_money"] : mode === "card" ? ["card"] : ["mobile_money", "card"];
+      var choiceKey = String(document.getElementById("zmlPayMethod").value || "mtn_momo");
+      var chosen = METHOD_MAP[choiceKey] || METHOD_MAP.mtn_momo;
       var ref = "ZML-" + Date.now() + "-" + Math.floor(Math.random() * 100000);
 
-      st.textContent = "Opening Paystack checkout...";
+      st.textContent = "Opening " + chosen.label + "...";
       try {
         var pop = await loadInlineJs();
         var handler = pop.setup({
@@ -93,12 +101,17 @@
           amount: amountPesewas,
           currency: "GHS",
           ref: ref,
-          channels: channels,
+          channels: chosen.channels,
           bearer: "account",
+          metadata: {
+            custom_fields: [
+              { display_name: "Payment Option", variable_name: "payment_option", value: chosen.label }
+            ]
+          },
           callback: function (response) {
             var doneRef = (response && response.reference) || ref;
             localStorage.setItem(REF_KEY, doneRef);
-            st.textContent = "Submitted GHS " + amountGhs.toFixed(2) + " (Assigned fee: GHS 0.00) • Ref: " + doneRef;
+            st.textContent = "Submitted GHS " + amountGhs.toFixed(2) + " via " + chosen.label + " • Ref: " + doneRef;
           },
           onClose: function () {
             st.textContent = "Checkout closed.";
@@ -106,12 +119,16 @@
         });
         handler.openIframe();
       } catch (_) {
-        st.textContent = "Could not load Paystack InlineJS.";
+        st.textContent = "Could not load payment gateway.";
       }
     });
   }
 
-  window.zmlPaystackCheckout = { getPublicKey: getPublicKey, savePublicKey: savePublicKey };
+  window.zmlPaystackCheckout = {
+    getPublicKey: getPublicKey,
+    setPublicKey: setPublicKey,
+    methods: Object.keys(METHOD_MAP)
+  };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);
   } else {
