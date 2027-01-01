@@ -361,6 +361,7 @@
       var out = document.getElementById("searchRes");
       if (out) out.innerHTML = "";
       toggleBottomCard(false);
+      refreshLiveNews();
       return;
     }
     var mathLines = tryEvaluateMathQuery(rawQ);
@@ -405,8 +406,67 @@
     });
   }
 
+
+  var LIVE_NEWS_URL =
+    "https://en." + "wikipedia" + ".org/w/api.php" +
+    "?action=parse&page=Portal:Current_events&prop=text&format=json&origin=*";
+  var liveNewsTimer = null;
+
+  function ensureLiveNewsBox() {
+    var box = document.getElementById("c7LiveNewsStrip");
+    if (box) return box;
+    var res = document.getElementById("searchRes");
+    if (!res || !res.parentNode) return null;
+    box = document.createElement("div");
+    box.id = "c7LiveNewsStrip";
+    box.style.cssText = "margin-top:10px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;line-height:1.55;background:#f8fafc;";
+    res.parentNode.appendChild(box);
+    return box;
+  }
+
+  async function refreshLiveNews() {
+    var res = document.getElementById("searchRes");
+    var box = ensureLiveNewsBox();
+    if (!box) return;
+    if (res && res.children && res.children.length > 0) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    try {
+      var resp = await fetch(LIVE_NEWS_URL);
+      if (!resp.ok) return;
+      var data = await resp.json();
+      var html = data && data.parse && data.parse.text ? String(data.parse.text["*"] || "") : "";
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var items = Array.prototype.slice.call(doc.querySelectorAll(".current-events-content li"))
+        .map(function (li) { return String(li.textContent || "").replace(/\s+/g, " ").trim(); })
+        .filter(function (t) { return t.length > 25; })
+        .slice(0, 5);
+      if (!items.length) return;
+      box.innerHTML = "";
+      var head = document.createElement("div");
+      head.style.cssText = "font-weight:600;margin-bottom:6px;";
+      head.textContent = "Live News (auto-updates every 5 min)";
+      box.appendChild(head);
+      items.forEach(function (line, i) {
+        var row = document.createElement("div");
+        row.style.marginBottom = "4px";
+        row.textContent = (i + 1) + ". " + line;
+        box.appendChild(row);
+      });
+    } catch (_) {}
+  }
+
+  function startLiveNewsAuto() {
+    if (liveNewsTimer) return;
+    refreshLiveNews();
+    liveNewsTimer = setInterval(refreshLiveNews, 300000);
+  }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tidyUi);
   else tidyUi();
+    startLiveNewsAuto();
 
   document.addEventListener("click", function (ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
@@ -419,6 +479,7 @@
       var out = document.getElementById("searchRes");
       if (out) out.innerHTML = "";
       toggleBottomCard(false);
+      refreshLiveNews();
     }
   }, true);
 
