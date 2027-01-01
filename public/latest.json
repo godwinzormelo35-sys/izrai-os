@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2027-01-01T02:55:53.179Z",
+  "fetchedAt": "2027-01-01T10:43:36.334Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,117 +9,81 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T02:55:53.179Z",
+      "fetchedAt": "2027-01-01T10:43:36.334Z",
       "data": {
-        "count": 8,
+        "count": 4,
         "events": [
           {
-            "id": "aka2027aafpsi",
-            "mag": 1.9,
-            "place": "45 km WSW of Cantwell, Alaska",
-            "depthKm": 92.7,
-            "time": 1798771682713,
-            "latencySec": 470,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aafpsi"
+            "id": "aka2027aavkcd",
+            "mag": 1.2,
+            "place": "58 km ENE of Pedro Bay, Alaska",
+            "depthKm": 136.9,
+            "time": 1798800077933,
+            "latencySec": 138,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aavkcd"
           },
           {
-            "id": "aka2027aafbph",
-            "mag": 1,
-            "place": "66 km WNW of Beluga, Alaska",
-            "depthKm": 5,
-            "time": 1798770705746,
-            "latencySec": 1447,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aafbph"
+            "id": "aka2027aauxmz",
+            "mag": 0.7,
+            "place": "72 km NW of Karluk, Alaska",
+            "depthKm": 4.1,
+            "time": 1798799209706,
+            "latencySec": 1007,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aauxmz"
           },
           {
-            "id": "ci41382663",
-            "mag": 1.27,
-            "place": "6 km E of Cabazon, CA",
-            "depthKm": 16.01,
-            "time": 1798770431300,
-            "latencySec": 1722,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382663"
+            "id": "aka2027aauqsz",
+            "mag": 2,
+            "place": "36 km E of Denali National Park, Alaska",
+            "depthKm": 7.8,
+            "time": 1798798733950,
+            "latencySec": 1482,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aauqsz"
           },
           {
-            "id": "ci41382655",
-            "mag": 0.92,
-            "place": "6 km N of Lake Henshaw, CA",
-            "depthKm": 11.31,
-            "time": 1798770061070,
-            "latencySec": 2092,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382655"
-          },
-          {
-            "id": "us7000u9ps",
-            "mag": 3.9,
-            "place": "87 km WNW of Coquimbo, Chile",
-            "depthKm": 19.114,
-            "time": 1798770014656,
-            "latencySec": 2139,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ps"
-          },
-          {
-            "id": "ci41382647",
-            "mag": 0.77,
-            "place": "13 km SE of Anza, CA",
-            "depthKm": 6.82,
-            "time": 1798769748520,
-            "latencySec": 2405,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382647"
-          },
-          {
-            "id": "aka2027aaebvb",
-            "mag": 2.2,
-            "place": "91 km NNW of Aleneva, Alaska",
-            "depthKm": 5,
-            "time": 1798768922166,
-            "latencySec": 3231,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027aaebvb"
-          },
-          {
-            "id": "nc75486381",
-            "mag": 1.22,
-            "place": "4 km W of Cobb, CA",
-            "depthKm": 1.88999998569489,
-            "time": 1798768565410,
-            "latencySec": 3588,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486381"
+            "id": "ci41382767",
+            "mag": 1.68,
+            "place": "9 km NNW of Anza, CA",
+            "depthKm": 13.32,
+            "time": 1798798343230,
+            "latencySec": 1873,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382767"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T02:55:53.179Z",
+      "fetchedAt": "2027-01-01T10:43:36.334Z",
       "data": {
         "kp": 2,
         "gScale": "G0",
-        "timeTag": "2027-01-01T02:52:00"
+        "timeTag": "2027-01-01T10:40:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T02:55:53.179Z",
+      "fetchedAt": "2027-01-01T10:43:36.334Z",
       "data": {
         "current": {
-          "time": "2027-01-01T02:45",
+          "time": "2027-01-01T10:30",
           "interval": 900,
-          "temperature_2m": 26.9,
-          "relative_humidity_2m": 87,
-          "surface_pressure": 1003.5
+          "temperature_2m": 31.3,
+          "relative_humidity_2m": 64,
+          "surface_pressure": 1004.9
         },
         "derived": {
-          "esHpa": 35.45,
-          "tvK": 303.58,
-          "rhoDry": 1.1651,
-          "rhoMoist": 1.1515,
-          "diffPct": 1.16
+          "esHpa": 45.74,
+          "tvK": 307.84,
+          "rhoDry": 1.1498,
+          "rhoMoist": 1.1372,
+          "diffPct": 1.1
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T02:55:53.179Z",
+      "fetchedAt": "2027-01-01T10:43:36.334Z",
       "data": {
         "events": [
           {
