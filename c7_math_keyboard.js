@@ -214,14 +214,24 @@
   }
 
   function placeNearSearch(wrap) {
-    var inp = document.getElementById("c7SearchInput");
-    if (inp && inp.parentNode) {
-      var anchor = inp.parentNode;
-      if (anchor.nextSibling) {
-        anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
-      } else {
-        anchor.parentNode.appendChild(wrap);
+    var goBtn = document.getElementById("c7SearchGoBtn");
+    var row = goBtn && goBtn.parentNode ? goBtn.parentNode : null;
+    if (row) {
+      wrap.style.cssText = "display:contents;";
+      var toggle = wrap.querySelector("#c7MathKbToggle");
+      var voice = wrap.querySelector("#c7MathVoiceBtn");
+      var panel = wrap.querySelector("#c7MathKbPanel");
+      if (toggle) toggle.style.marginLeft = "0";
+      if (voice) voice.style.marginLeft = "0";
+      if (panel) {
+        panel.style.width = "100%";
+        panel.style.flexBasis = "100%";
       }
+      row.style.display = "flex";
+      row.style.flexWrap = "wrap";
+      row.style.alignItems = "center";
+      row.style.gap = "6px";
+      row.appendChild(wrap);
       return;
     }
     document.body.appendChild(wrap);
@@ -396,7 +406,7 @@
     });
 
     toggle.addEventListener("click", function () {
-      panel.style.display = panel.style.display === "none" ? "block" : "none";
+      panel.style.display = (panel.style.display === "block") ? "none" : "block";
     });
 
     var voiceBtn = document.createElement("button");
