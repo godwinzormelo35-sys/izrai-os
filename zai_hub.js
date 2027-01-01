@@ -37,6 +37,22 @@
     { name: "Facebook", group: "Media" }
   ];
 
+    var SOFTWARE_13 = [
+    { name: "Direct", file: "direct.html" },
+    { name: "ZorMeLo StreamTalk", file: "streamtalk.html" },
+    { name: "Zormelo Pulse", file: "pulse.html" },
+    { name: "ZormeloWorld", file: "world.html" },
+    { name: "ZorMeLo Universal Mass Spectrometer (ZUMS)", file: "zums.html" },
+    { name: "ZorMeLo Scanner", file: "scanner.html" },
+    { name: "Telenographer & ZorMeLoSoftwords", file: "telenographer.html" },
+    { name: "Tube", file: "tube.html" },
+    { name: "ZorMeLo Universal Studio", file: "studio.html" },
+    { name: "ZorMeLo TV & Radio", file: "tvradio.html" },
+    { name: "ZorMeLo Mission Control Station (MCSFEAS)", file: "control.html" },
+    { name: "ZorMeLo Culture", file: "culture.html" },
+    { name: "ZorMeLo Lens", file: "lens.html" },
+  ];
+
   function getSlotSummary() {
     var gw = window.c7AiGateway;
     var setCount = 0;

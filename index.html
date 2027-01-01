@@ -270,7 +270,7 @@
  <button type="button" data-mod="direct">Direct</button>
  <button type="button" data-mod="streamtalk">ZorMeLo StreamTalk</button>
  <button type="button" data-mod="pulse">Zormelo Pulse</button>
- <button type="button" data-mod="search">ZormLoSearch</button>
+ <button type="button" data-mod="search">ZormeloSearch</button>
  <button type="button" data-mod="world">ZormeloWorld</button>
  <button type="button" data-mod="zums">ZorMeLo Universal Mass Spectrometer (ZUMS)</button>
  <button type="button" data-mod="lens">ZormeLo Scannr</button>
@@ -613,5 +613,21 @@
 <script id="c7MediaToolsTag" src="./c7_media_tools.js?v=softwords1"></script>
 <script id="c7GlobalTranslatorTag" src="./c7_global_translator.js?v=softwords1"></script>
 <script id="c7CentralEngineTag" src="./c7_central_engine.js"></script>
+
+  <script id="c7WireAllApps">
+    (function () {
+      var ROUTES = {"Direct": "./screens/direct.html", "ZorMeLo StreamTalk": "./screens/streamtalk.html", "Zormelo Pulse": "./screens/pulse.html", "ZormeloWorld": "./screens/world.html", "ZorMeLo Universal Mass Spectrometer (ZUMS)": "./screens/zums.html", "ZorMeLo Scanner": "./screens/scanner.html", "Telenographer & ZorMeLoSoftwords": "./screens/telenographer.html", "Tube": "./screens/tube.html", "ZorMeLo Universal Studio": "./screens/studio.html", "ZorMeLo TV & Radio": "./screens/tvradio.html", "ZorMeLo Mission Control Station (MCSFEAS)": "./screens/control.html", "ZorMeLo Culture": "./screens/culture.html", "ZorMeLo Lens": "./screens/lens.html", "ZormeloSearch": "./screens/search.html", "Softwords": "./screens/softwords.html"};
+      document.addEventListener("click", function (ev) {
+        var el = ev.target && ev.target.closest ? ev.target.closest("a,button") : null;
+        if (!el) return;
+        var label = String(el.textContent || "").trim();
+        var target = ROUTES[label];
+        if (!target) return;
+        if (el.tagName === "A" && el.getAttribute("href")) return;
+        ev.preventDefault();
+        window.location.href = target;
+      }, false);
+    })();
+  </script>
 </body>
 </html>
