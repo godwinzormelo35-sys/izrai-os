@@ -193,3 +193,53 @@
   pollPublicOrbitalFeeds();
   setInterval(pollPublicOrbitalFeeds, 30000);
 })();
+/* === ZUMS CELESTRAK PUBLIC GROUP SUMMARY === */
+(function () {
+  const GROUPS = [
+    { key: "stations", label: "Space Stations" },
+    { key: "weather", label: "Weather Satellites" },
+    { key: "resource", label: "Earth Resources" }
+  ];
+
+  async function pollCelestrakGroups() {
+    const summary = [];
+    for (const g of GROUPS) {
+      const url = `https://celestrak.org{g.key}&FORMAT=json`;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          summary.push({
+            group: g.key,
+            label: g.label,
+            count: rows.length,
+            sample: rows.slice(0, 3).map((r) => `${r.OBJECT_NAME} (${r.NORAD_CAT_ID})`)
+          });
+        }
+      } catch (_) {
+        // Skip unreachable group while keeping ISS feed active
+      }
+    }
+    window.ZUMC_CELESTRAK_GROUPS = {
+      updated_iso: new Date().toISOString(),
+      groups: summary
+    };
+    const row = document.getElementById("zumcOrbitalRow");
+    if (row && summary.length) {
+      let extra = document.getElementById("zumcCelestrakRow");
+      if (!extra) {
+        extra = document.createElement("div");
+        extra.id = "zumcCelestrakRow";
+        extra.style.marginTop = "2px";
+        row.parentNode.appendChild(extra);
+      }
+      extra.innerHTML =
+        "<b>CelesTrak Public Groups:</b> " +
+        summary.map((x) => `${x.label}: ${x.count}`).join(" | ");
+    }
+  }
+
+  pollCelestrakGroups();
+  setInterval(pollCelestrakGroups, 1800000);
+})();
