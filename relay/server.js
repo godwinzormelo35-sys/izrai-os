@@ -33,6 +33,57 @@ async function saveMessage(room, data) {
   } catch {}
 }
 
+
+const authCrypto = require("crypto");
+const AUTH_SECRET = String(process.env.CORE_API_TOKEN || authCrypto.randomBytes(32).toString("hex"));
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+const challenges = new Map();
+const passkeys = new Map();
+
+function signSession(subject) {
+  const exp = Date.now() + 12 * 60 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ sub: subject, exp })).toString("base64url");
+  const sig = authCrypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("base64url");
+  return payload + "." + sig;
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve) => {
+    let buf = "";
+    req.on("data", (c) => { if (buf.length < 65536) buf += c; });
+    req.on("end", () => { try { resolve(JSON.parse(buf || "{}")); } catch { resolve({}); } });
+  });
+}
+
+
+function verifyMasterSession(req) {
+  const auth = String(req.headers.authorization || "");
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  const parts = token.split(".");
+  if (parts.length !== 2) return { ok: false, status: 401, error: "missing-session" };
+  const [payload, sig] = parts;
+  const expected = authCrypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !authCrypto.timingSafeEqual(a, b)) {
+    return { ok: false, status: 401, error: "invalid-signature" };
+  }
+  let claims;
+  try {
+    claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    return { ok: false, status: 401, error: "malformed-session" };
+  }
+  if (!claims || Number(claims.exp) <= Date.now()) {
+    return { ok: false, status: 401, error: "expired-session" };
+  }
+  const masterSub = ADMIN_EMAIL || "owner";
+  if (String(claims.sub || "").toLowerCase() !== masterSub) {
+    return { ok: false, status: 403, error: "master-only" };
+  }
+  return { ok: true, sub: masterSub };
+}
+
 const server = http.createServer(async (req, res) => {
   const parsed = new URL(req.url || "/", "http://localhost");
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -45,6 +96,15 @@ const server = http.createServer(async (req, res) => {
       supabase: Boolean(SUPABASE_URL && SUPABASE_KEY)
     }));
     return;
+  }
+
+  if (parsed.pathname === "/history" || parsed.pathname.startsWith("/admin/") || parsed.pathname.startsWith("/private/")) {
+    const gate = verifyMasterSession(req);
+    if (!gate.ok) {
+      res.writeHead(gate.status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: gate.error }));
+      return;
+    }
   }
 
   if (parsed.pathname === "/history") {
