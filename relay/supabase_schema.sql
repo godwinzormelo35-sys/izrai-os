@@ -17,3 +17,11 @@ create table if not exists public.blocked_users (
   reason text not null default 'Tried Seven attempts to open unauthorized administration',
   blocked_at timestamptz not null default now()
 );
+
+create table if not exists public.shia_codes (
+  id text primary key,
+  code_salt text not null,
+  code_sha256 text not null,
+  updated_by text not null,
+  updated_at timestamptz not null default now()
+);

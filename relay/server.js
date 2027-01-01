@@ -169,6 +169,57 @@ async function recordFailedAdminAttempt(req, emailHint, nameHint) {
   return { blocked: false, count: next };
 }
 
+
+let memShiaCode = null;
+
+function hashShiaCode(code, saltHex) {
+  const salt = saltHex || authCrypto.randomBytes(16).toString("hex");
+  const digest = authCrypto.createHash("sha256")
+    .update(salt + ":" + String(code || "").trim())
+    .digest("hex");
+  return { salt, digest };
+}
+
+async function saveShiaCode(rawCode, updatedBy) {
+  const { salt, digest } = hashShiaCode(rawCode);
+  const rec = {
+    id: "primary",
+    code_salt: salt,
+    code_sha256: digest,
+    updated_by: updatedBy,
+    updated_at: new Date().toISOString()
+  };
+  memShiaCode = rec;
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/shia_codes?on_conflict=id`, {
+        method: "POST",
+        headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify(rec)
+      });
+    } catch {}
+  }
+  return { salt, digest, updated_at: rec.updated_at };
+}
+
+async function loadShiaCode() {
+  if (memShiaCode) return memShiaCode;
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/shia_codes?id=eq.primary&limit=1`,
+      { headers: sbHeaders() }
+    );
+    if (!r.ok) return null;
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows[0]) {
+      memShiaCode = rows[0];
+      return memShiaCode;
+    }
+  } catch {}
+  return null;
+}
+
 function verifyMasterSession(req) {
   const auth = String(req.headers.authorization || "");
   const u = new URL(req.url || "/", "http://localhost");
@@ -296,6 +347,56 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname === "/admin/blocked" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, blocked: Array.from(memBlockedUsers.values()) }));
+    return;
+  }
+
+  
+  if (parsed.pathname === "/admin/set-shia-code" && req.method === "POST") {
+    const gate = verifyMasterSession(req);
+    if (!gate.ok) {
+      res.writeHead(gate.status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: gate.error }));
+      return;
+    }
+    const body = await readJsonBody(req);
+    const rawCode = String(body.shiaCode || "").trim();
+    if (rawCode.length < 6) {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "shia-code-too-short" }));
+      return;
+    }
+    const saved = await saveShiaCode(rawCode, gate.sub);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, algo: "SHA-256", sha256: saved.digest, updatedAt: saved.updated_at }));
+    return;
+  }
+
+  if (parsed.pathname === "/auth/verify-shia-code" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const stored = await loadShiaCode();
+    const email = String(body.email || "").trim().toLowerCase();
+    const fullName = String(body.name || "").trim();
+    if (!stored) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "shia-code-not-set" }));
+      return;
+    }
+    const candidate = hashShiaCode(body.shiaCode, stored.code_salt).digest;
+    const a = Buffer.from(candidate, "hex");
+    const b = Buffer.from(String(stored.code_sha256 || ""), "hex");
+    const valid = a.length === b.length && authCrypto.timingSafeEqual(a, b);
+    if (!valid) {
+      const strike = await recordFailedAdminAttempt(req, email, fullName);
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        ok: false,
+        error: strike.blocked ? "permanently-blocked" : "invalid-shia-code",
+        attempts: strike.count
+      }));
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, algo: "SHA-256", verified: true }));
     return;
   }
 
