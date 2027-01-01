@@ -85,15 +85,15 @@
     var wrap = document.createElement("details");
     wrap.id = "zmlPaystackDrawer";
     wrap.style.cssText =
-      "max-width:680px;margin:10px auto 110px;padding:10px 12px;border-radius:12px;" +
+      "max-width:680px;margin:10px auto calc(110px + env(safe-area-inset-bottom, 0px));padding:10px 12px;border-radius:12px;" +
       "background:#0f172a;border:1px solid #0ea5e9;color:#f8fafc;font-family:system-ui,sans-serif;";
     wrap.innerHTML =
       '<summary style="cursor:pointer;font:700 13px/1.3 system-ui,sans-serif;color:#38bdf8;">Pay with MTN, Telecel, AirtelTigo, Mastercard, Visa or ATM (GHS)</summary>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">' +
         '<div id="zmlPayStatus" style="font:11.5px monospace;color:#cbd5e1;">Recipient: Godwin Zormelo • MOP Melo Organic Products • GHS 0.00 fee</div>' +
-        '<input id="zmlPayEmail" type="email" placeholder="Payer email" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
-        '<input id="zmlPayAmount" type="number" min="1" step="0.01" placeholder="Amount in GHS (e.g. 50)" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;" />' +
-        '<select id="zmlPayMethod" style="min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;">' +
+        '<input id="zmlPayEmail" type="email" placeholder="Payer email" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:16px;" />' +
+        '<input id="zmlPayAmount" type="number" min="1" step="0.01" placeholder="Amount in GHS (e.g. 50)" style="min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:16px;" />' +
+        '<select id="zmlPayMethod" style="min-height:38px;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:16px;">' +
           '<option value="mtn_momo">MTN Mobile Money (MoMo)</option>' +
           '<option value="telecel_cash">Telecel Cash</option>' +
           '<option value="airteltigo_money">AirtelTigo (AT) Money</option>' +

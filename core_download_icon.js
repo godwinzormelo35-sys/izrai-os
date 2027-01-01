@@ -33,7 +33,7 @@
     btn.title = "Download App";
     btn.setAttribute("aria-label", "Download App");
     btn.style.cssText =
-      "position:fixed;right:14px;bottom:92px;z-index:9999;width:44px;height:44px;" +
+      "position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom, 0px));z-index:9999;width:44px;height:44px;" +
       "border-radius:999px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;" +
       "display:flex;align-items:center;justify-content:center;cursor:pointer;" +
       "box-shadow:0 6px 18px rgba(2,6,23,0.45);padding:0;";

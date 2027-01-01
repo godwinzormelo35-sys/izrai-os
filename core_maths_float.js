@@ -46,7 +46,7 @@
           '<strong style="font-size:14px;color:#38bdf8;">Quick Maths</strong>' +
           '<button id="zmlMathsClose" type="button" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;">×</button>' +
         '</div>' +
-        '<input id="zmlMathsInput" type="text" placeholder="e.g. (25 * 4) + sqrt(81)" style="min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font:14px monospace;" />' +
+        '<input id="zmlMathsInput" type="text" placeholder="e.g. (25 * 4) + sqrt(81)" style="min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font:16px monospace;" />' +
         '<div id="zmlMathsResult" style="min-height:28px;padding:6px 10px;border-radius:8px;background:#020617;border:1px solid #334155;color:#fde68a;font:700 14px monospace;">= 0</div>' +
         '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' +
           ["7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "0", ".", "(", ")", "sqrt(", "pi", "^", "+"].map(function (k) {
@@ -93,7 +93,7 @@
     btn.title = "Maths Calculator";
     btn.setAttribute("aria-label", "Maths Calculator");
     btn.style.cssText =
-      "position:fixed;left:14px;bottom:92px;z-index:9999;width:44px;height:44px;" +
+      "position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom, 0px));z-index:9999;width:44px;height:44px;" +
       "border-radius:999px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;" +
       "display:flex;align-items:center;justify-content:center;cursor:pointer;" +
       "font:800 18px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(2,6,23,0.45);padding:0;";
