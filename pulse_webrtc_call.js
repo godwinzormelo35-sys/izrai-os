@@ -71,8 +71,10 @@
     };
 
     pc.onicecandidate = function (ev) {
-      if (ev.candidate) {
+      if (ev.candidate && ws && ws.readyState === 1) {
         sendSignal(room, { type: "candidate", candidate: ev.candidate });
+      } else if (!ev.candidate && pc && pc.localDescription) {
+        sendSignal(room, pc.localDescription);
       }
     };
 
