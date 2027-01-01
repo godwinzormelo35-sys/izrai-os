@@ -97,7 +97,7 @@
  };
 
  // Hook "Run U_10" button and Enter key on the search input
- document.addEventListener("click", function (ev) { if (window._c7AnswerOnlyLoaded) return;
+ document.addEventListener("click", function (ev) {
  var btn = ev.target && ev.target.closest("button");
  if (!btn) return;
  var t = (btn.innerText || "").replace(/\s+/g, " ").trim();
@@ -107,7 +107,7 @@
  }
  }, true);
 
- document.addEventListener("keydown", function (ev) { if (window._c7AnswerOnlyLoaded) return;
+ document.addEventListener("keydown", function (ev) {
  if (ev.key === "Enter" && ev.target && (ev.target.placeholder || "").toLowerCase().indexOf("canonical query") !== -1) {
  ev.preventDefault();
  window.zmlRunU10CanonicalSearch();

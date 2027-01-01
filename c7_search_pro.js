@@ -291,101 +291,39 @@
   function tryEvaluateMathQuery(rawQ) {
     var q = String(rawQ || "")
       .trim()
-      .replace(/^(?:calculate|compute|evaluate|solve|find\s+x\s+(?:for|in)|what\s+is)\s+/i, "")
-      .replace(/[?]+$/g, "")
+      .replace(/^(?:calculate|compute|evaluate|solve|what\s+is)\s+/i, "")
+      .replace(/[?=]+$/g, "")
       .trim();
     if (!q) return null;
-
-    function prepExpr(s) {
-      return String(s || "")
-        .replace(/\^/g, "**")
-        .replace(/×/g, "*")
-        .replace(/÷/g, "/")
-        .replace(/−/g, "-")
-        .replace(/√\(/g, "sqrt(")
-        .replace(/π/g, "pi")
-        .replace(/(\d)\s*([xX(])/g, "$1*$2")
-        .replace(/([xX)])\s*(\d|\()/g, "$1*$2")
-        .replace(/\bX\b/g, "x");
-    }
-
-    if (q.indexOf("=") !== -1 && /[xX]/.test(q)) {
-      var sides = q.split("=");
-      if (sides.length === 2 && sides[0].trim() && sides[1].trim()) {
-        var lhs = prepExpr(sides[0]);
-        var rhs = prepExpr(sides[1]);
-        if (/^[0-9x+\-*/().,\s]+$/.test(lhs) && /^[0-9x+\-*/().,\s]+$/.test(rhs)) {
-          try {
-            var f = Function("x", "return (" + lhs + ") - (" + rhs + ");");
-            var f0 = f(0);
-            var f1 = f(1);
-            var f2 = f(2);
-            var secondDiff = (f2 - f1) - (f1 - f0);
-            var roots = [];
-            if (Math.abs(secondDiff) < 1e-9 && Math.abs(f1 - f0) > 1e-12) {
-              roots.push(-f0 / (f1 - f0));
-            } else {
-              var suite = window.c7MathSuite || {};
-              [-10, -2, -0.5, 0.5, 2, 10].forEach(function (guess) {
-                var r = typeof suite.newton === "function" ? suite.newton(f, guess, 1e-10, 80) : NaN;
-                if (typeof r === "number" && isFinite(r) && Math.abs(f(r)) < 1e-6) {
-                  if (!roots.some(function (prev) { return Math.abs(prev - r) < 1e-5; })) {
-                    roots.push(r);
-                  }
-                }
-              });
-            }
-            if (roots.length) {
-              var fmtRoots = roots.map(function (r) {
-                var rounded = Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : Number(r.toPrecision(10));
-                return "x = " + rounded;
-              }).join(", ");
-              return [
-                "Solving " + q + " for x gives " + fmtRoots + ".",
-                "Rearranging " + q + " into f(x) = (" + sides[0].trim() + ") - (" + sides[1].trim() + ") = 0 finds the input value where both sides balance.",
-                "Substituting " + fmtRoots + " back into " + q + " makes the left-hand side equal the right-hand side.",
-                "Linear isolation when degree is 1, and Newton-Raphson root solving for higher-degree equations.",
-                "On a coordinate graph, the solution is where y = " + sides[0].trim() + " intersects y = " + sides[1].trim() + ".",
-                "Equation solving underpins algebra, physics, engineering design, finance, and computing.",
-                "Single-variable algebraic equation.",
-                "Developed across generations from al-Khwarizmi to modern symbolic and numerical analysts.",
-                "Not attributed to a single year; systematic algebraic solving dates back to the 9th century.",
-                "For the equation " + q + ", the verified solution is " + fmtRoots + "."
-              ];
-            }
-          } catch (_) {}
-        }
-      }
-    }
-
-    q = q.replace(/=+$/g, "").trim();
     var looksMath =
-      (/^[0-9+\-*/^().,\s×÷−√π]+$/.test(q) && /[+\-*/^×÷−√]/.test(q)) ||
+      /^[0-9+\-*/^().,\s×÷−√π]+$/.test(q) && /[+\-*/^×÷−√]/.test(q) ||
       /^(?:sqrt|sin|cos|tan|asin|acos|atan|log|exp|abs|sinh|cosh|tanh|factorial|nCr|nPr|gamma|deriv|simpson|rk4|newton|mean|std)\s*\(/i.test(q);
     if (!looksMath) return null;
 
-    var expr = prepExpr(q);
+    var expr = q
+      .replace(/\^/g, "**")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/√\(/g, "sqrt(")
+      .replace(/π/g, "pi");
     if (!/^[0-9a-zA-Z_+\-*/().,\s]+$/.test(expr)) return null;
 
-    var suite2 = window.c7MathSuite || {};
+    var suite = window.c7MathSuite || {};
     var scope = {
       pi: Math.PI, e: Math.E, abs: Math.abs, sqrt: Math.sqrt,
       sin: Math.sin, cos: Math.cos, tan: Math.tan,
       asin: Math.asin, acos: Math.acos, atan: Math.atan,
       log: Math.log, exp: Math.exp,
-      sinh: suite2.sinh || Math.sinh,
-      cosh: suite2.cosh || Math.cosh,
-      tanh: suite2.tanh || Math.tanh,
-      factorial: suite2.factorial,
-      nCr: suite2.nCr,
-      nPr: suite2.nPr,
-      gamma: suite2.gamma,
-      deriv: suite2.deriv,
-      simpson: suite2.simpson,
-      rk4: suite2.rk4,
-      newton: suite2.newton,
-      mean: suite2.mean,
-      std: suite2.std
+      sinh: suite.sinh || Math.sinh,
+      cosh: suite.cosh || Math.cosh,
+      tanh: suite.tanh || Math.tanh,
+      factorial: suite.factorial,
+      nCr: suite.nCr,
+      nPr: suite.nPr,
+      gamma: suite.gamma,
+      mean: suite.mean,
+      std: suite.std
     };
     try {
       var names = Object.keys(scope);
@@ -396,24 +334,22 @@
       else return null;
       return [
         q + " evaluates directly to " + val + ".",
-        "Applying the operations in " + q + " under standard order of operations yields " + val + ".",
+        "Applying the exact arithmetic or function operations in " + q + " according to standard order of operations produces " + val + ".",
         q + " = " + val + ".",
-        "Direct expression parsing and local IEEE-754 / BigInt evaluation.",
-        "Exact numeric expression; no external image needed.",
-        "Instant deterministic calculation with zero network dependency.",
+        "Direct symbolic parsing and IEEE-754 / BigInt evaluation via the built-in math engine.",
+        "Exact numeric expression; no external diagram required.",
+        "Instant deterministic calculation with zero network latency or rounding drift on integers.",
         "Mathematical expression evaluation.",
         "Standard arithmetic and algebraic notation developed across multiple centuries.",
-        "Not attributed to a single year; modern operator symbols standardized between the 16th and 18th centuries.",
-        q + " equals " + val + ", verified locally."
+        "Not attributed to a single year; modern operator notation standardized between the 16th and 18th centuries.",
+        q + " equals " + val + ", verified directly by local evaluation."
       ];
     } catch (_) {
       return null;
     }
   }
 
-  /* c7RunSearchSafeCatch */
   async function runSearch(ev) {
-    try {
     var inp = document.getElementById("c7SearchInput");
     var rawQ = inp ? String(inp.value || "").trim() : "";
     if (ev) {
@@ -448,20 +384,17 @@
 
     var structured = parseLabeledResponse(groqText) || parseLabeledResponse(geminiText);
     if (structured) {
-      renderStructured(structured, (wiki && wiki.image ? wiki.image : ""), (wiki && wiki.title ? wiki.title : rawQ));
+      renderStructured(structured, wiki.image, wiki.title);
       return;
     }
 
     var combined = [tavilyText, wiki.extract].filter(Boolean).join(" ");
     if (combined) {
-      renderStructured(buildFromVerifiedText(combined, (wiki && wiki.image ? wiki.image : "")), (wiki && wiki.image ? wiki.image : ""), (wiki && wiki.title ? wiki.title : rawQ));
+      renderStructured(buildFromVerifiedText(combined, wiki.image), wiki.image, wiki.title);
       return;
     }
 
-    renderStructured(new Array(10).fill("Not confirmed from available sources."), "", (wiki && wiki.title ? wiki.title : rawQ));
-    } catch (err) {
-      renderStructured(new Array(10).fill("Not confirmed from available sources."), "", typeof rawQ === "string" ? rawQ : "");
-    }
+    renderStructured(new Array(10).fill("Not confirmed from available sources."), "", wiki.title);
   }
 
   function tidyUi() {
@@ -555,12 +488,4 @@
       runSearch(ev);
     }
   }, true);
-
-  function syncC7OnlineBadge(isUp) {
-    var st = document.getElementById("c7SearchStatus");
-    if (!st) return;
-    st.textContent = isUp ? "ZormeloSearch ready (ONLINE)" : "ZormeloSearch ready (OFFLINE)";
-  }
-  window.addEventListener("online", function () { syncC7OnlineBadge(true); });
-  window.addEventListener("offline", function () { syncC7OnlineBadge(false); });
 })();
