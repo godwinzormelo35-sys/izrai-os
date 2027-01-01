@@ -55,6 +55,39 @@
       audio.style.cssText = "width:100%;height:34px;";
       row.appendChild(meta);
       row.appendChild(audio);
+      var bar = document.createElement("div");
+      bar.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;";
+      var sendBtn = document.createElement("button");
+      sendBtn.type = "button";
+      sendBtn.textContent = "Send to Feed";
+      sendBtn.style.cssText = "min-height:34px;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;";
+      sendBtn.addEventListener("click", function () {
+        var feed = document.getElementById("feed");
+        var st = document.getElementById("zmlVoiceNoteStatus");
+        if (!feed) { if (st) st.textContent = "Feed container missing"; return; }
+        var bubble = document.createElement("div");
+        bubble.className = "pulse-voice-msg";
+        bubble.style.cssText = "margin:8px 0;padding:10px;border-radius:10px;background:#0f172a;border:1px solid #34d399;color:#f8fafc;";
+        var lbl = document.createElement("div");
+        lbl.textContent = "Voice Message • " + n.time + " (" + n.dur + "s)";
+        lbl.style.cssText = "font:11.5px monospace;color:#34d399;margin-bottom:6px;";
+        var player = document.createElement("audio");
+        player.controls = true;
+        player.src = n.dataUrl;
+        player.style.cssText = "width:100%;height:34px;";
+        bubble.appendChild(lbl);
+        bubble.appendChild(player);
+        feed.appendChild(bubble);
+        if (st) st.textContent = "Sent voice message (" + n.dur + "s)";
+      });
+      var dl = document.createElement("a");
+      dl.href = n.dataUrl;
+      dl.download = "pulse-voice-" + n.dur + "s.webm";
+      dl.textContent = "Download";
+      dl.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:34px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font:700 11.5px/1 system-ui,sans-serif;text-decoration:none;";
+      bar.appendChild(sendBtn);
+      bar.appendChild(dl);
+      row.appendChild(bar);
       listEl.appendChild(row);
     });
   }
