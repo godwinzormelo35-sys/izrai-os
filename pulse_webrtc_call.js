@@ -53,6 +53,13 @@
     sender.setParameters(params).catch(function () {});
   }
 
+  function applyAllVideoSenders() {
+    if (!pc || !pc.getSenders) return;
+    pc.getSenders().forEach(function (snd) {
+      if (snd.track && snd.track.kind === "video") applyVideoParams(snd);
+    });
+  }
+
   async function ensurePeer(room, withVideo) {
     if (pc) return pc;
     localStream = await navigator.mediaDevices.getUserMedia({
@@ -127,10 +134,12 @@
       await peer.setRemoteDescription(new RTCSessionDescription(sig));
       var ans = await peer.createAnswer();
       await peer.setLocalDescription(ans);
+      applyAllVideoSenders();
       var sent = sendSignal(room, peer.localDescription);
       setStatus(sent ? "Answer sent (" + room + ")" : "Copy Answer JSON back to caller");
     } else if (sig.type === "answer" && pc) {
       await pc.setRemoteDescription(new RTCSessionDescription(sig));
+      applyAllVideoSenders();
       setStatus("Answer applied — connecting...");
     } else if (sig.type === "candidate" && pc && sig.candidate) {
       await pc.addIceCandidate(new RTCIceCandidate(sig.candidate));
@@ -176,6 +185,7 @@
         var peer = await ensurePeer(room, true);
         var offer = await peer.createOffer();
         await peer.setLocalDescription(offer);
+      applyAllVideoSenders();
         sendSignal(room, peer.localDescription);
         setStatus(hasWss ? "Offer sent (" + room + ")" : "Copy Offer JSON to peer");
       } catch (err) {

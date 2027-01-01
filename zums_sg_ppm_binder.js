@@ -33,9 +33,12 @@
     return Object.is(n, -0) ? 0 : n;
   }
 
-  function makeMarkerKey(sg, ppm) {
+  function makeMarkerKey(sg, ppm, ppt) {
     var pp = wholePp(ppm);
-    return "SG:" + Number(sg).toFixed(3) + "|PP:" + (pp >= 0 ? "+" : "") + String(pp);
+    var fine = Number(ppt) || 0;
+    return "SG:" + Number(sg).toFixed(3) +
+      "|PP:" + (pp >= 0 ? "+" : "") + String(pp) +
+      "|PPT:" + (fine >= 0 ? "+" : "") + String(fine);
   }
 
   function computePurityPct(sgVal, refSg, symbol, ppInt) {
@@ -56,7 +59,9 @@
     var mVal = Math.max(1e-6, Number(obsMassDa) || 18.010565);
 
     return REF_DB.map(function (entry) {
-      var ppm = wholePp(((mVal - entry.exactMassDa) / entry.exactMassDa) * 1e6);
+      var relErr = (mVal - entry.exactMassDa) / entry.exactMassDa;
+      var ppm = wholePp(relErr * 1e6);
+      var ppt = relErr * 1e12;
       var purityPct = computePurityPct(sgVal, entry.sg, entry.symbol, ppm);
       var sgRelErr = Math.abs(sgVal - entry.sg) / entry.sg;
       var rhoKgM3 = entry.sg * 1000;
@@ -71,7 +76,8 @@
         refSg: entry.sg,
         exactMassDa: entry.exactMassDa,
         ppm: ppm,
-        markerKey: makeMarkerKey(sgVal, ppm),
+        ppt: ppt,
+        markerKey: makeMarkerKey(sgVal, ppm, ppt),
         purityPct: purityPct,
         status: status,
         numberDensityM3: numberDensity,
