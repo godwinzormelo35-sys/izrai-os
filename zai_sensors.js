@@ -32,6 +32,11 @@
   }
 
   function render() {
+    document.querySelectorAll('div,section').forEach(function(b){
+      if(b.id==='c7LiveSensors'||b.querySelector('input,textarea,select,button,img,video,canvas,a'))return;
+      if(!String(b.textContent||'').trim()&&b.offsetHeight>=24&&b.offsetHeight<=64)b.style.display='none';
+    });
+
     var bar = document.getElementById("c7LiveSensors");
     if (!bar) {
       bar = document.createElement("div");
