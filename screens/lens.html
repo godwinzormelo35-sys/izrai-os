@@ -121,7 +121,9 @@
     body.hc .panel, body.hc button { border-color: #fff; }
   </style>
 
-  <script id="coreCloudConfigTag" src="../core_cloud_config.js?v=10pt111"></script>
+  <script id="coreCloudConfigTag" src="../core_cloud_config.js?v=10pt112"></script>
+
+  <style id="coreNoBlinkCss">#zmlSyncStatus,#zmlRtcStatus,#zmlVoiceNoteStatus,[data-online-badge],.online-dot,.status-dot{animation:none!important;transition:none!important;opacity:1!important;}</style>
 </head>
 <body>
   <div class="wrap">
@@ -336,10 +338,10 @@
       status.textContent = "Suite ready • " + new Date().toISOString();
     })();
   </script>
-  <script id="zumcLensFieldTag" src="../zumc_lens_field.js?v=10pt67"></script>
-  <script id="zumcLensZumsBridgeTag" src="../zumc_lens_zums_bridge.js?v=10pt68"></script>
+  <script id="zumcLensFieldTag" src="../zumc_lens_field.js?v=10pt112"></script>
+  <script id="zumcLensZumsBridgeTag" src="../zumc_lens_zums_bridge.js?v=10pt112"></script>
 
-  <script id="zumsSgPpmBinderTag" src="../zums_sg_ppm_binder.js?v=10pt67"></script>
+  <script id="zumsSgPpmBinderTag" src="../zums_sg_ppm_binder.js?v=10pt112"></script>
   <script id="lensSgBinderSync">
     document.addEventListener("click", function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;

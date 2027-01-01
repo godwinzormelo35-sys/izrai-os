@@ -19,9 +19,22 @@
     } catch (_) {}
   }
 
+  var statusTimer = null;
+  var lastStatus = "";
   function setStatus(txt) {
     var el = document.getElementById("zmlSyncStatus");
-    if (el) el.textContent = txt;
+    if (!el || txt === lastStatus) return;
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+    var isDrop = /^(Offline|WSS error|Connecting)/i.test(String(txt || ""));
+    if (isDrop && /^Live/i.test(lastStatus)) {
+      statusTimer = setTimeout(function () {
+        lastStatus = txt;
+        el.textContent = txt;
+      }, 1500);
+      return;
+    }
+    lastStatus = txt;
+    el.textContent = txt;
   }
 
   function currentRoom() {

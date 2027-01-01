@@ -703,7 +703,9 @@
 
   <style id="pulseGridOverrideCss">.pulse-action-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important}.pulse-action-grid>*{min-width:0!important;width:100%!important;padding:8px 6px!important;font-size:12px!important;white-space:nowrap!important}</style>
 
-  <script id="coreCloudConfigTag" src="../core_cloud_config.js?v=10pt111"></script>
+  <script id="coreCloudConfigTag" src="../core_cloud_config.js?v=10pt112"></script>
+
+  <style id="coreNoBlinkCss">#zmlSyncStatus,#zmlRtcStatus,#zmlVoiceNoteStatus,[data-online-badge],.online-dot,.status-dot{animation:none!important;transition:none!important;opacity:1!important;}</style>
 </head>
 <body>
  <main class="shell">
@@ -2652,16 +2654,16 @@
     })();
   </script>
 
-  <script id="pulseDialBridgeTag" src="../pulse_dial_bridge.js?v=10pt107"></script>
+  <script id="pulseDialBridgeTag" src="../pulse_dial_bridge.js?v=10pt112"></script>
 
   <script id="pulseGridOverrideJs">(function(){function f(){var b=document.getElementById("btnSend");if(b&&b.parentElement)b.parentElement.classList.add("pulse-action-grid");var m={btnPoll:"Poll",btnChecklist:"List",btnBot:"Bot",btnTranslate:"Translate",btnSend:"Send"};Object.keys(m).forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=m[k];});}f();document.addEventListener("DOMContentLoaded",f);setTimeout(f,300);})();</script>
 
-  <script id="pulseWebrtcCallTag" src="../pulse_webrtc_call.js?v=10pt107"></script>
+  <script id="pulseWebrtcCallTag" src="../pulse_webrtc_call.js?v=10pt112"></script>
 
-  <script id="pulseVoiceNoteTag" src="../pulse_voice_note.js?v=10pt107"></script>
+  <script id="pulseVoiceNoteTag" src="../pulse_voice_note.js?v=10pt112"></script>
 
-  <script id="pulseMessengerSyncTag" src="../pulse_messenger_sync.js?v=10pt108"></script>
+  <script id="pulseMessengerSyncTag" src="../pulse_messenger_sync.js?v=10pt112"></script>
 
-  <script id="pulseChatRoomsTag" src="../pulse_chat_rooms.js?v=10pt110"></script>
+  <script id="pulseChatRoomsTag" src="../pulse_chat_rooms.js?v=10pt112"></script>
 </body>
 </html>
