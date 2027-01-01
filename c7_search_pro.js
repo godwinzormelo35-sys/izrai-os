@@ -411,7 +411,9 @@
     }
   }
 
+  /* c7RunSearchSafeCatch */
   async function runSearch(ev) {
+    try {
     var inp = document.getElementById("c7SearchInput");
     var rawQ = inp ? String(inp.value || "").trim() : "";
     if (ev) {
@@ -446,17 +448,20 @@
 
     var structured = parseLabeledResponse(groqText) || parseLabeledResponse(geminiText);
     if (structured) {
-      renderStructured(structured, wiki.image, wiki.title);
+      renderStructured(structured, (wiki && wiki.image ? wiki.image : ""), (wiki && wiki.title ? wiki.title : rawQ));
       return;
     }
 
     var combined = [tavilyText, wiki.extract].filter(Boolean).join(" ");
     if (combined) {
-      renderStructured(buildFromVerifiedText(combined, wiki.image), wiki.image, wiki.title);
+      renderStructured(buildFromVerifiedText(combined, (wiki && wiki.image ? wiki.image : "")), (wiki && wiki.image ? wiki.image : ""), (wiki && wiki.title ? wiki.title : rawQ));
       return;
     }
 
-    renderStructured(new Array(10).fill("Not confirmed from available sources."), "", wiki.title);
+    renderStructured(new Array(10).fill("Not confirmed from available sources."), "", (wiki && wiki.title ? wiki.title : rawQ));
+    } catch (err) {
+      renderStructured(new Array(10).fill("Not confirmed from available sources."), "", typeof rawQ === "string" ? rawQ : "");
+    }
   }
 
   function tidyUi() {
