@@ -72,7 +72,8 @@ function consumeChallenge(id) {
 
 function verifyMasterSession(req) {
   const auth = String(req.headers.authorization || "");
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  const u = new URL(req.url || "/", "http://localhost");
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : String(u.searchParams.get("token") || "").trim();
   const parts = token.split(".");
   if (parts.length !== 2) return { ok: false, status: 401, error: "missing-session" };
   const [payload, sig] = parts;
@@ -91,11 +92,10 @@ function verifyMasterSession(req) {
   if (!claims || Number(claims.exp) <= Date.now()) {
     return { ok: false, status: 401, error: "expired-session" };
   }
-  const masterSub = ADMIN_EMAIL || "owner";
-  if (String(claims.sub || "").toLowerCase() !== masterSub) {
+  if (!ADMIN_EMAIL || String(claims.sub || "").toLowerCase() !== ADMIN_EMAIL) {
     return { ok: false, status: 403, error: "master-only" };
   }
-  return { ok: true, sub: masterSub };
+  return { ok: true, sub: ADMIN_EMAIL };
 }
 
 const server = http.createServer(async (req, res) => {
@@ -167,6 +167,16 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const isPublic = parsed.pathname === "/health" || parsed.pathname.startsWith("/auth/");
+  if (!isPublic) {
+    const masterGate = verifyMasterSession(req);
+    if (!masterGate.ok) {
+      res.writeHead(masterGate.status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: masterGate.error }));
+      return;
+    }
+  }
+
   if (parsed.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({
@@ -230,6 +240,11 @@ const server = http.createServer(async (req, res) => {
 const wss = new WebSocketServer({ server });
 
 wss.on("connection", (ws, req) => {
+  const wsGate = verifyMasterSession(req);
+  if (!wsGate.ok) {
+    try { ws.close(1008, wsGate.error); } catch {}
+    return;
+  }
   const parsed = new URL(req.url || "/", "http://localhost");
   ws.pulseRoom = String(parsed.searchParams.get("room") || "pulse-room-1");
 
