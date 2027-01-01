@@ -1,4 +1,4 @@
-const CACHE_NAME = "zml-suite-netfirst-v3";
+const CACHE_NAME = "zml-suite-netfirst-v4";
 const PRECACHE = [
   "./index.html",
   "./screens/studio.html",
