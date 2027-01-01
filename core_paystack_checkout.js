@@ -3,6 +3,7 @@
 
   var REF_KEY = "zml_last_paystack_ref";
   var PUB_KEY_STORE = "zml_paystack_public_key";
+  var RECIPIENT_STORE = "zml_paystack_recipients";
   var INLINE_SRC = ["https://js", "paystack.co/v1/inline.js"].join(".");
 
   var METHOD_MAP = {
@@ -38,6 +39,20 @@
 
   function getPublicKey() {
     return String(window.ZML_PAYSTACK_PUBLIC_KEY || localStorage.getItem(PUB_KEY_STORE) || "").trim();
+  }
+
+  function getRecipients() {
+    try { return JSON.parse(localStorage.getItem(RECIPIENT_STORE) || "{}") || {}; } catch (_) { return {}; }
+  }
+
+  function setRecipients(map) {
+    var cur = getRecipients();
+    if (map && typeof map === "object") {
+      if (map.telecel) cur.telecel = String(map.telecel).replace(/\D+/g, "");
+      if (map.mtn) cur.mtn = String(map.mtn).replace(/\D+/g, "");
+    }
+    localStorage.setItem(RECIPIENT_STORE, JSON.stringify(cur));
+    return cur;
   }
 
   function setPublicKey(val) {
@@ -105,7 +120,8 @@
           bearer: "account",
           metadata: {
             custom_fields: [
-              { display_name: "Payment Option", variable_name: "payment_option", value: chosen.label }
+              { display_name: "Payment Option", variable_name: "payment_option", value: chosen.label },
+              { display_name: "Recipient Number", variable_name: "recipient_number", value: (choiceKey === "telecel_cash" ? (getRecipients().telecel || "") : (getRecipients().mtn || getRecipients().telecel || "")) }
             ]
           },
           callback: function (response) {
@@ -127,6 +143,8 @@
   window.zmlPaystackCheckout = {
     getPublicKey: getPublicKey,
     setPublicKey: setPublicKey,
+    getRecipients: getRecipients,
+    setRecipients: setRecipients,
     methods: Object.keys(METHOD_MAP)
   };
   if (document.readyState === "loading") {
