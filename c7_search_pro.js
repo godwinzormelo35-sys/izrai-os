@@ -408,7 +408,7 @@
     if (inp) inp.placeholder = "Ask a question";
     document.querySelectorAll("button").forEach(function (b) {
       var t = String(b.textContent || "").trim();
-      if (t === "U10" || t === "Zai") b.style.display = "none";
+      if (t === "U10") b.style.display = "none";
     });
   }
 
@@ -479,7 +479,7 @@
     if (!btn) return;
     var label = String(btn.textContent || "").trim();
     if (btn.id === "c7SearchGoBtn" || label === "Search") {
-      var _o = document.getElementById("searchRes"); if (_o) { _o.style.display = "block"; } Promise.resolve().then(function () { return runSearch(ev); }).catch(function (err) { var o = document.getElementById("searchRes"); if (o) { o.style.display = "block"; o.textContent = "ERR: " + (err && err.stack || err); } });
+      if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); runSearch(ev);
     } else if (label === "Clear") {
       clearOtherBoxes();
       var out = document.getElementById("searchRes");
@@ -491,7 +491,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && ev.target && ev.target.id === "c7SearchInput") {
-      var _o = document.getElementById("searchRes"); if (_o) { _o.style.display = "block"; } Promise.resolve().then(function () { return runSearch(ev); }).catch(function (err) { var o = document.getElementById("searchRes"); if (o) { o.style.display = "block"; o.textContent = "ERR: " + (err && err.stack || err); } });
+      if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation(); runSearch(ev);
     }
   }, true);
 })();
