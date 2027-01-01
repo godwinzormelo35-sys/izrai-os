@@ -52,6 +52,90 @@
     if (el.focus) el.focus();
   }
 
+
+  function buildSvgGraph(rawExpr, xMin, xMax) {
+    var expr = String(rawExpr || "")
+      .trim()
+      .replace(/^y\s*=\s*/i, "")
+      .replace(/\^/g, "**")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/√\(/g, "sqrt(")
+      .replace(/π/g, "pi")
+      .replace(/(\d)\s*([xX(])/g, "$1*$2")
+      .replace(/([xX)])\s*(\d|\()/g, "$1*$2")
+      .replace(/\bX\b/g, "x");
+    if (!expr || !/[x]/.test(expr) || !/^[0-9a-zA-Z_+\-*/().,\s]+$/.test(expr)) {
+      return "";
+    }
+    var suite = window.c7MathSuite || {};
+    var scope = {
+      pi: Math.PI, e: Math.E, abs: Math.abs, sqrt: Math.sqrt,
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      asin: Math.asin, acos: Math.acos, atan: Math.atan,
+      log: Math.log, exp: Math.exp,
+      sinh: suite.sinh || Math.sinh,
+      cosh: suite.cosh || Math.cosh,
+      tanh: suite.tanh || Math.tanh
+    };
+    var names = Object.keys(scope).concat(["x"]);
+    var baseVals = Object.keys(scope).map(function (key) { return scope[key]; });
+    var fn;
+    try {
+      fn = Function.apply(null, names.concat(["return (" + expr + ");"]));
+    } catch (_) {
+      return "";
+    }
+
+    var lo = typeof xMin === "number" ? xMin : -10;
+    var hi = typeof xMax === "number" ? xMax : 10;
+    var steps = 160;
+    var pts = [];
+    var yMin = Infinity;
+    var yMax = -Infinity;
+    for (var i = 0; i <= steps; i++) {
+      var x = lo + ((hi - lo) * i) / steps;
+      var y;
+      try {
+        y = Number(fn.apply(null, baseVals.concat([x])));
+      } catch (_) {
+        y = NaN;
+      }
+      if (isFinite(y) && Math.abs(y) < 1e4) {
+        pts.push([x, y]);
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      } else {
+        pts.push(null);
+      }
+    }
+    if (!isFinite(yMin) || !isFinite(yMax)) return "";
+    if (Math.abs(yMax - yMin) < 1e-6) {
+      yMin -= 1;
+      yMax += 1;
+    }
+
+    var W = 320, H = 190, P = 18;
+    var sx = function (x) { return P + ((x - lo) / (hi - lo)) * (W - 2 * P); };
+    var sy = function (y) { return H - P - ((y - yMin) / (yMax - yMin)) * (H - 2 * P); };
+    var d = "";
+    var open = false;
+    pts.forEach(function (pt) {
+      if (!pt) { open = false; return; }
+      d += (open ? "L" : "M") + sx(pt[0]).toFixed(1) + "," + sy(pt[1]).toFixed(1) + " ";
+      open = true;
+    });
+    var xAxisY = (yMin <= 0 && yMax >= 0) ? sy(0).toFixed(1) : (H - P);
+    var yAxisX = (lo <= 0 && hi >= 0) ? sx(0).toFixed(1) : P;
+
+    return '<svg xmlns="http://w3.org" viewBox="0 0 ' + W + ' ' + H + '" ' +
+      'style="display:block;width:100%;max-width:360px;height:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;margin-top:8px;">' +
+      '<line x1="' + P + '" y1="' + xAxisY + '" x2="' + (W - P) + '" y2="' + xAxisY + '" stroke="#94a3b8" stroke-width="1"/>' +
+      '<line x1="' + yAxisX + '" y1="' + P + '" x2="' + yAxisX + '" y2="' + (H - P) + '" stroke="#94a3b8" stroke-width="1"/>' +
+      '<path d="' + d.trim() + '" fill="none" stroke="#0369a1" stroke-width="2.2"/></svg>';
+  }
+
   function triggerSearchRun() {
     var go = document.getElementById("c7SearchGoBtn");
     if (go && typeof go.click === "function") {
@@ -79,6 +163,136 @@
       return;
     }
     document.body.appendChild(wrap);
+  }
+
+
+  function readEngineAttenuation() {
+    var src = window.c7EngineConst || (window.c7Central && window.c7Central.engineConst);
+    var raw = NaN;
+    if (typeof src === "number") {
+      raw = src;
+    } else if (src && typeof src === "object") {
+      raw = Number(
+        src.audioAttenuation !== undefined ? src.audioAttenuation :
+        src.attenuation !== undefined ? src.attenuation :
+        src.gain !== undefined ? src.gain :
+        src.k !== undefined ? src.k :
+        src.value
+      );
+    }
+    if (!isFinite(raw) || raw <= 0) return 1;
+    return Math.min(2, Math.max(0.05, raw));
+  }
+
+  function spokenToMath(transcript) {
+    var words = {
+      zero: "0", one: "1", two: "2", three: "3", four: "4",
+      five: "5", six: "6", seven: "7", eight: "8", nine: "9"
+    };
+    return String(transcript || "")
+      .toLowerCase()
+      .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine)\b/g, function (w) { return words[w]; })
+      .replace(/\bsquare root of\s+([a-z0-9.]+)/g, "sqrt($1)")
+      .replace(/\bsine of\s+([a-z0-9.]+)/g, "sin($1)")
+      .replace(/\bcosine of\s+([a-z0-9.]+)/g, "cos($1)")
+      .replace(/\btangent of\s+([a-z0-9.]+)/g, "tan($1)")
+      .replace(/\blog of\s+([a-z0-9.]+)/g, "log($1)")
+      .replace(/\b([a-z0-9.)]+)\s+squared\b/g, "($1)^2")
+      .replace(/\b([a-z0-9.)]+)\s+cubed\b/g, "($1)^3")
+      .replace(/\bto the power of\b|\braised to\b|\bpower\b/g, "^")
+      .replace(/\bmultiplied by\b|\btimes\b/g, "*")
+      .replace(/\bdivided by\b|\bover\b/g, "/")
+      .replace(/\bplus\b|\badd\b/g, "+")
+      .replace(/\bminus\b|\bsubtract\b/g, "-")
+      .replace(/\bequals\b|\bequal to\b/g, "=")
+      .replace(/\bopen bracket\b|\bopen parenthesis\b/g, "(")
+      .replace(/\bclose bracket\b|\bclose parenthesis\b/g, ")")
+      .replace(/\bpi\b/g, "pi")
+      .replace(/\bex\b/g, "x")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function startAttenuatedVoice(statusBtn) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      if (statusBtn) statusBtn.textContent = "Voice N/A";
+      return;
+    }
+    var att = readEngineAttenuation();
+    var gateThreshold = Math.min(0.25, Math.max(0.005, 0.015 / att));
+    var audioCtx = null;
+    var streamRef = null;
+    var peakRms = 0;
+
+    function stopAudio() {
+      try {
+        if (streamRef) streamRef.getTracks().forEach(function (t) { t.stop(); });
+        if (audioCtx && audioCtx.close) audioCtx.close();
+      } catch (_) {}
+      streamRef = null;
+      audioCtx = null;
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        streamRef = stream;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        var srcNode = audioCtx.createMediaStreamSource(stream);
+        var gainNode = audioCtx.createGain();
+        gainNode.gain.value = att;
+        var analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        srcNode.connect(gainNode);
+        gainNode.connect(analyser);
+        var buf = new Float32Array(analyser.fftSize);
+        var timer = setInterval(function () {
+          if (!audioCtx) { clearInterval(timer); return; }
+          analyser.getFloatTimeDomainData(buf);
+          var sum = 0;
+          for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          var rms = Math.sqrt(sum / buf.length);
+          if (rms > peakRms) peakRms = rms;
+        }, 60);
+      }).catch(function () {});
+    }
+
+    var rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (statusBtn) statusBtn.textContent = "Listening...";
+
+    rec.onresult = function (ev) {
+      stopAudio();
+      if (statusBtn) statusBtn.textContent = "Voice Math";
+      if (streamRef && peakRms > 0 && peakRms < gateThreshold) return;
+      var spoken = ev && ev.results && ev.results[0] && ev.results[0][0]
+        ? ev.results[0][0].transcript
+        : "";
+      var converted = spokenToMath(spoken);
+      var el = getTarget();
+      if (el && converted) {
+        el.value = converted;
+        triggerSearchRun();
+      }
+    };
+    rec.onerror = function () {
+      stopAudio();
+      if (statusBtn) statusBtn.textContent = "Voice Math";
+    };
+    rec.onend = function () {
+      stopAudio();
+      if (statusBtn) statusBtn.textContent = "Voice Math";
+    };
+    try {
+      rec.start();
+    } catch (_) {
+      stopAudio();
+      if (statusBtn) statusBtn.textContent = "Voice Math";
+    }
   }
 
   function mount() {
@@ -122,7 +336,15 @@
       panel.style.display = panel.style.display === "none" ? "block" : "none";
     });
 
+    var voiceBtn = document.createElement("button");
+    voiceBtn.id = "c7MathVoiceBtn";
+    voiceBtn.type = "button";
+    voiceBtn.className = "c7-btn";
+    voiceBtn.style.marginLeft = "6px";
+    voiceBtn.textContent = "Voice Math";
+    voiceBtn.addEventListener("click", function () { startAttenuatedVoice(voiceBtn); });
     wrap.appendChild(toggle);
+    wrap.appendChild(voiceBtn);
     wrap.appendChild(panel);
     placeNearSearch(wrap);
   }
@@ -136,6 +358,10 @@
   window.c7MathKeyboard = Object.freeze({
     rows: ROWS,
     insertToken: insertToken,
+    buildSvgGraph: buildSvgGraph,
+    readEngineAttenuation: readEngineAttenuation,
+    spokenToMath: spokenToMath,
+    startAttenuatedVoice: startAttenuatedVoice,
     mount: mount
   });
 })();
