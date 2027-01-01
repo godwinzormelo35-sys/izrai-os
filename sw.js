@@ -1,4 +1,4 @@
-const CACHE_NAME = "zml-core7-shell-v1";
+const CACHE_NAME = "zml-core7-shell-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/zml_app_icon.jpg"];
 
 self.addEventListener("install", (event) => {
