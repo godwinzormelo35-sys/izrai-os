@@ -361,7 +361,7 @@
       var out = document.getElementById("searchRes");
       if (out) out.innerHTML = "";
       toggleBottomCard(false);
-      refreshLiveNews();
+      /* live news disabled */
       return;
     }
     var mathLines = tryEvaluateMathQuery(rawQ);
@@ -466,7 +466,7 @@
 
   function startLiveNewsAuto() {
     if (liveNewsTimer) return;
-    refreshLiveNews();
+    /* live news disabled */
     liveNewsTimer = setInterval(refreshLiveNews, 300000);
   }
 
