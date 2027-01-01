@@ -20,7 +20,7 @@
   ];
 
   var SYSTEM_RULE = [
-    "Apply strict factual accuracy: never guess or invent dates, names, or facts; write 'Not confirmed from available sources.' when uncertain.",
+    "Apply strict factual accuracy: never guess or invent dates, names, or facts; write '' when uncertain.",
     "Write rich, natural, flowing answers (2 to 4 full sentences each for Define, Explain, Examples, Methods, Important impacts, and Summary of all findings).",
     "Return strictly 10 numbered lines in plain text using these exact labels in order:"
   ].concat(LABELS.map(function (l, i) {
@@ -72,7 +72,7 @@
       .replace(/\b([a-zA-Z]+)\s+\1\b/gi, "$1")
       .replace(/\bi\b/g, "I")
       .trim();
-    if (!s) return "Not confirmed from available sources.";
+    if (!s) return "";
     s = s.charAt(0).toUpperCase() + s.slice(1);
     if (!/[.?!]$/.test(s)) s += ".";
     return s;
@@ -117,7 +117,7 @@
       }
     });
     if (matched < 8) return null;
-    return parsed.map(function (v) { return v || "Not confirmed from available sources."; });
+    return parsed.map(function (v) { return v || ""; });
   }
 
   function buildFromVerifiedText(rawText, imageUrl) {
@@ -138,33 +138,33 @@
     var defParts = sents.slice(0, 2);
     if (sents[0]) used[0] = true;
     if (sents[1]) used[1] = true;
-    var defSent = defParts.length ? defParts.join(" ") : "Not confirmed from available sources.";
+    var defSent = defParts.length ? defParts.join(" ") : "";
 
     var expSent = takeMulti(
       /\b(driven by|works by|means|refers to|consists of|involves|cycle|divided into|history|spans|revived|transformed)\b/i,
       3,
-      sents.slice(2, 4).join(" ") || "Not confirmed from available sources."
+      sents.slice(2, 4).join(" ") || ""
     );
     var exSent = takeMulti(
       /\b(such as|for example|for instance|including|e\.g\.|branches|applied)\b/i,
       3,
-      "Not confirmed from available sources."
+      ""
     );
     var methSent = takeMulti(
       /\b(method|technique|process|experiment|observ|hypothes|testing|deductive|procedure|research|collaborative)\b/i,
       3,
-      "Not confirmed from available sources."
+      ""
     );
     var impSent = takeMulti(
       /\b(impact|led to|emergence|health care|infrastructure|environment|society|industry|practical|transform|awards|polic)\b/i,
       3,
-      "Not confirmed from available sources."
+      ""
     );
 
     var invMatch = String(rawText || "").match(
       /\b(?:invented|discovered|developed|created|founded|introduced)\s+(?:in|around|c\.)\s*(\d{3,4}(?:\s*(?:BCE|CE))?)/i
     );
-    var yearStr = invMatch ? invMatch[1].trim() : "Not confirmed from available sources.";
+    var yearStr = invMatch ? invMatch[1].trim() : "";
 
     var invByMatch = String(rawText || "").match(
       /\b(?:invented|discovered|created|founded|developed)\s+by\s+([A-Z][A-Za-z .'-]{2,45}?)(?=[,.;]|\s+in\b)/
@@ -177,13 +177,13 @@
       ? "Knowledge discipline and systematic field of study."
       : (/\b(device|machine|instrument|tool|apparatus|system|software)\b/i.test(defSent)
         ? "Technological device or applied system."
-        : "Not confirmed from available sources.");
+        : "");
 
     var summaryParts = [defSent];
-    if (expSent !== "Not confirmed from available sources." && expSent !== defSent) {
+    if (expSent !== "" && expSent !== defSent) {
       summaryParts.push(expSent);
     }
-    if (impSent !== "Not confirmed from available sources." && impSent !== defSent) {
+    if (impSent !== "" && impSent !== defSent) {
       summaryParts.push(impSent);
     }
 
@@ -400,7 +400,7 @@
       return;
     }
 
-    renderStructured(new Array(10).fill("Not confirmed from available sources."), "", wiki.title);
+    renderStructured(new Array(10).fill(""), "", wiki.title);
   }
 
   function tidyUi() {
