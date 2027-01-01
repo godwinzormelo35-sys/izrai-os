@@ -67,11 +67,21 @@
     }
   }
 
+  function hideHubDropdown() {
+    document.querySelectorAll("select").forEach(function (sel) {
+      var txt = String(sel.textContent || "");
+      if (txt.indexOf("South Dayi") !== -1 || txt.indexOf("Volta Mesh") !== -1) {
+        sel.style.display = "none";
+      }
+    });
+  }
+
   function applyAll() {
     purgeCachedSeeds();
     removeSeedDomCards();
     labelButtons();
     hideEmptyBars();
+    hideHubDropdown();
     syncCount();
   }
 
