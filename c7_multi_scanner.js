@@ -116,7 +116,7 @@
   function buildCard(title, btnLabel, runner) {
     var card = el(
       "div",
-      "background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;color:#f8fafc;"
+      "background:#0f172a;border:1px solid #334155;border-radius:14px;padding:18px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#f8fafc;"
     );
     var head = el("div", "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;");
     var h = el("strong", "font-size:15px;", title);
@@ -128,7 +128,7 @@
     btn.type = "button";
     var out = el(
       "div",
-      "margin-top:8px;font:13px/1.5 monospace;color:#cbd5e1;word-break:break-word;",
+      "margin-top:6px;padding:12px;border-radius:10px;background:#020617;border:1px solid #1e293b;min-height:54px;font:13.5px/1.65 monospace;color:#cbd5e1;word-break:break-word;",
       "Ready"
     );
     btn.addEventListener("click", function () {
@@ -145,7 +145,7 @@
     if (document.getElementById("c7MultiScannerRoot")) return;
     var root = el(
       "section",
-      "width:100%;max-width:680px;margin:12px auto;padding:10px;display:flex;flex-direction:column;gap:10px;"
+      "width:100%;max-width:960px;margin:20px auto 36px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;"
     );
     root.id = "c7MultiScannerRoot";
     root.setAttribute("aria-label", "Earth, Atmosphere, and Space Scanners");
