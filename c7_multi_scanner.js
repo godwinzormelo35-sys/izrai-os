@@ -313,8 +313,8 @@
     ui.status.textContent = "Scanning NOAA SWPC planetary Kp & solar-wind plasma...";
     try {
       var pair = await Promise.all([
-        fetch("https://noaa.gov"),
-        fetch("https://noaa.gov")
+        fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"),
+        fetch("https://services.swpc.noaa.gov/products/solar-wind/plasma-2-hour.json")
       ]);
       if (!pair[0].ok) throw new Error("HTTP " + pair[0].status);
       var kpRaw = await pair[0].json();
