@@ -481,18 +481,33 @@
   <style id="zumcUnhideAllCss">
     *, *::before, *::after { box-sizing: border-box !important; }
     html, body { width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; padding-bottom: 96px !important; }
-    section, article, main, div {
-      max-height: none !important;
+    section, article, main, div { max-height: none !important; }
+    section[style*="display:none"], section[style*="display: none"],
+    article[style*="display:none"], article[style*="display: none"],
+    main[style*="display:none"], main[style*="display: none"],
+    div[style*="display:none"]:not([role="dialog"]):not([class*="modal"]):not([class*="toast"]),
+    div[style*="display: none"]:not([role="dialog"]):not([class*="modal"]):not([class*="toast"]) {
+      display: block !important;
     }
-    [style*="overflow:hidden"], [style*="overflow: hidden"], [style*="overflow-x:hidden"], [style*="overflow-x: hidden"] {
+    [style*="overflow:hidden"], [style*="overflow: hidden"],
+    [style*="overflow-x:hidden"], [style*="overflow-x: hidden"],
+    [style*="overflow:clip"], [style*="overflow: clip"] {
       overflow-x: auto !important;
       overflow-y: visible !important;
     }
-    table { width: 100% !important; table-layout: fixed !important; }
+    table {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      table-layout: auto !important;
+      border-collapse: collapse;
+    }
     th, td {
       white-space: normal !important;
-      word-break: break-word !important;
-      overflow-wrap: anywhere !important;
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
       text-overflow: clip !important;
       overflow: visible !important;
     }
@@ -648,6 +663,6 @@
 <script id="c7ScreenScope">(function(){var k="control";document.documentElement.setAttribute("data-c7-screen",k);window.C7_SCREEN_ID=k;if(window.CORE7_POST&&typeof window.CORE7_POST.listPosts==="function"){window.C7_SCREEN_POSTS=function(){return window.CORE7_POST.listPosts("control.html");};}})();</script>
 <script id="c7CentralEngineTag" src="../c7_central_engine.js"></script>
   <script id="zumcAimLiveTag" src="../zumc_aim_live.js?v=10pt58"></script>
-  <script id="zumcRadioTag" src="../zumc_radio_broadcast.js?v=10pt59"></script>
+  <script id="zumcRadioTag" src="../zumc_radio_broadcast.js?v=10pt60"></script>
 </body>
 </html>
