@@ -53,7 +53,7 @@
         challengeId: ch.challengeId,
         credentialId: cred.id,
         publicKeySpki: bytesToB64u(spki),
-        recoveryToken: recoveryToken || ""
+        recoveryToken: ""
       })
     });
     var out = await regRes.json();

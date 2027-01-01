@@ -35,7 +35,7 @@ async function saveMessage(room, data) {
 
 
 const authCrypto = require("crypto");
-const AUTH_SECRET = String(process.env.CORE_API_TOKEN || authCrypto.randomBytes(32).toString("hex"));
+const AUTH_SECRET = authCrypto.randomBytes(32).toString("hex");
 const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 const challenges = new Map();
 const passkeys = new Map();
@@ -110,7 +110,7 @@ const server = http.createServer(async (req, res) => {
   if (parsed.pathname === "/auth/challenge" && req.method === "POST") {
     const body = await readJsonBody(req);
     const email = String(body.email || "").trim().toLowerCase();
-    if (ADMIN_EMAIL && email !== ADMIN_EMAIL) {
+    if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) {
       res.writeHead(403, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "unauthorized-email" }));
       return;
@@ -130,7 +130,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const key = rec.email || "owner";
-    if (passkeys.has(key) && String(body.recoveryToken || "") !== AUTH_SECRET) {
+    if (passkeys.has(key)) {
       res.writeHead(403, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "already-enrolled" }));
       return;
