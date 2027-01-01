@@ -36,6 +36,51 @@
     };
   }
 
+  var HAZARD_DB = {
+    "H2O": { level: "LOW", note: "Non-hazardous reference liquid under standard conditions." },
+    "C": { level: "LOW", note: "Low toxicity bulk solid; avoid fine graphite dust inhalation." },
+    "SiO2": { level: "MODERATE", note: "Respirable crystalline silica dust hazard if crushed or ground." },
+    "Al": { level: "LOW-MOD", note: "Inert bulk metal; fine powder is flammable and water-reactive." },
+    "Fe": { level: "LOW", note: "Low bulk hazard; fine iron dust poses inhalation and spark risks." },
+    "Cu": { level: "LOW-MOD", note: "Low bulk hazard; fumes and soluble copper salts irritate airways/waterways." },
+    "Ag": { level: "LOW-MOD", note: "Low bulk hazard; soluble silver compounds are aquatic hazards." },
+    "Au": { level: "LOW", note: "Chemically inert metal; hazards arise mainly from processing reagents." },
+    "FeS2": { level: "MODERATE", note: "Sulfide ore: oxidizes into sulfuric acid runoff and SO2 fumes if heated." },
+    "CuFeS2": { level: "MODERATE", note: "Copper-iron sulfide: acid-drainage potential and SO2 release on roasting." },
+    "Al(OH)3": { level: "LOW", note: "Low acute toxicity; nuisance dust control advised during grinding." }
+  };
+
+  function assessPurityAndHazard(sg, molarMassG, tolPp) {
+    var binder = window.zumsSgPpmBinder;
+    if (!binder || typeof binder.traceBySgAndPpm !== "function") {
+      return {
+        status: "UNMATCHED / CANDIDATE",
+        symbol: "UNKNOWN",
+        purityPct: null,
+        hazardLevel: "UNKNOWN — PRECAUTION",
+        hazardNote: "Binder offline; treat as unverified until XRF/ICP-MS and radiation check."
+      };
+    }
+    var top = binder.traceBySgAndPpm(sg, molarMassG, tolPp || 50)[0];
+    if (!top || top.status !== "MATCHED") {
+      return {
+        status: "UNMATCHED / CANDIDATE",
+        symbol: top ? top.symbol : "UNKNOWN",
+        purityPct: top ? top.purityPct : null,
+        hazardLevel: "UNVERIFIED CANDIDATE (PRECAUTION)",
+        hazardNote: "SG + PP cannot prove safety; avoid skin/dust exposure pending lab assay & dose-rate check."
+      };
+    }
+    var hz = HAZARD_DB[top.symbol] || { level: "UNKNOWN", note: "Consult SDS before handling." };
+    return {
+      status: "MATCHED",
+      symbol: top.symbol,
+      purityPct: top.purityPct,
+      hazardLevel: hz.level,
+      hazardNote: hz.note
+    };
+  }
+
   function styleBlueCandidates() {
     var pre = document.getElementById("zumsSgPpmBinderOut");
     if (!pre) return;
@@ -115,6 +160,10 @@
       var sgEl = document.getElementById("zumsBinderSgInput");
       var mzEl = document.getElementById("zumsBinderMassInput");
       var massEl = document.getElementById("inMass");
+      var tolEl = document.getElementById("zumsBinderTolSelect");
+      var curSg = sgEl ? sgEl.value : 2.65;
+      var curMz = mzEl ? mzEl.value : 59.9668;
+      var screen = assessPurityAndHazard(curSg, curMz, tolEl ? tolEl.value : 50);
       var r = computeMatterProperties({
         sg: sgEl ? sgEl.value : 2.65,
         molarMassG: mzEl ? mzEl.value : 59.9668,
@@ -126,7 +175,9 @@
         "Density rho      : " + r.rhoKgM3.toFixed(1) + " kg/m^3",
         "Molar mass M     : " + r.molarMassGPerMol.toFixed(4) + " g/mol | V_m = " + r.molarVolCm3PerMol.toFixed(3) + " cm^3/mol",
         "Mean spacing d   : " + r.meanSpacingNm.toFixed(4) + " nm | Cell edge a (Z=" + zSel.value + ") = " + r.cellEdgeNm.toFixed(4) + " nm",
-        "Sample sphere r  : " + r.sphereRadiusMm.toFixed(3) + " mm | Optical range D = " + r.distanceM.toFixed(3) + " m"
+        "Sample sphere r  : " + r.sphereRadiusMm.toFixed(3) + " mm | Optical range D = " + r.distanceM.toFixed(3) + " m",
+        "Match & Purity   : [" + screen.status + "] " + screen.symbol + " | Purity = " + (screen.purityPct === null ? "--" : screen.purityPct.toFixed(2) + "%"),
+        "Hazard screen    : " + screen.hazardLevel + " — " + screen.hazardNote
       ].join("\n");
       styleBlueCandidates();
     }
@@ -149,7 +200,7 @@
     update();
   }
 
-  window.zumsMatterGeometry = { computeMatterProperties: computeMatterProperties };
+  window.zumsMatterGeometry = { computeMatterProperties: computeMatterProperties, assessPurityAndHazard: assessPurityAndHazard, HAZARD_DB: HAZARD_DB };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);
   } else {
