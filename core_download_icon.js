@@ -20,13 +20,7 @@
       "border-radius:999px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;" +
       "display:flex;align-items:center;justify-content:center;cursor:pointer;" +
       "box-shadow:0 6px 18px rgba(2,6,23,0.45);padding:0;";
-    btn.innerHTML =
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 3v12"/>' +
-      '<path d="m7 10 5 5 5-5"/>' +
-      '<path d="M5 21h14"/>' +
-      "</svg>";
+    btn.innerHTML = '<img src="' + (location.pathname.indexOf("/screens/") !== -1 ? "../" : "./") + "assets/zml_app_icon.jpg" + '" alt="ZorMeLoCoRe7.OS" style="width:100%;height:100%;object-fit:cover;border-radius:999px;display:block;"/>';
 
     btn.addEventListener("click", async function () {
       if (deferredPrompt) {

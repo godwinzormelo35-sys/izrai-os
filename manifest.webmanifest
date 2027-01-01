@@ -1,0 +1,16 @@
+{
+  "name": "ZorMeLoCoRe7.OS",
+  "short_name": "Core7.OS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050914",
+  "theme_color": "#050914",
+  "icons": [
+    {
+      "src": "./assets/zml_app_icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
