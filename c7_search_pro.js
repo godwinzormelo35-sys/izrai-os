@@ -78,28 +78,51 @@
     return s;
   }
 
-  function renderStructured(lines, imageUrl, title) {
+  function renderStructured(lines, imageUrl) {
     clearOtherBoxes();
     var out = document.getElementById("searchRes");
     if (!out) return;
+    out.style.display = "flex";
     out.innerHTML = "";
-    out.style.whiteSpace = "pre-wrap";
+    (lines || []).forEach(function (raw) {
+      var txt = String(raw || "").trim();
+      if (!txt) return;
+      var colon = txt.indexOf(":");
+      var head = colon > 0 ? txt.slice(0, colon).trim() : "";
+      var body = colon > 0 ? txt.slice(colon + 1).trim() : txt;
+      if (colon > 0 && !body) return;
 
-    lines.forEach(function (entry, idx) {
-      var row = document.createElement("div");
-      row.style.cssText = "margin-bottom:14px;line-height:1.65;font-size:15px;";
-      row.textContent = (idx + 1) + ". " + LABELS[idx] + ": " + polishGrammar(entry);
-      if (idx === 4 && imageUrl) {
+      var block = document.createElement("article");
+      block.style.cssText = "padding:10px 0;border-bottom:1px solid #e2e8f0;";
+
+      if (head) {
+        var h = document.createElement("div");
+        h.textContent = head;
+        h.style.cssText = "font-size:12px;font-weight:800;letter-spacing:0.03em;text-transform:uppercase;color:#0369a1;margin-bottom:4px;";
+        block.appendChild(h);
+      }
+
+      if (body) {
+        var p = document.createElement("p");
+        p.textContent = body;
+        p.style.cssText = "margin:0;font-size:15px;line-height:1.62;text-align:left;";
+        block.appendChild(p);
+      }
+
+      if (imageUrl && /^5\./.test(txt)) {
         var img = document.createElement("img");
         img.src = imageUrl;
-        img.alt = title || "Topic diagram or image";
-        img.style.cssText = "display:block;max-width:100%;height:auto;border-radius:8px;margin-top:8px;";
-        row.appendChild(img);
+        img.alt = head || "Reference visual";
+        img.loading = "lazy";
+        block.appendChild(img);
       }
-      out.appendChild(row);
-    });
 
-    toggleBottomCard(lines.length > 0);
+      out.appendChild(block);
+    });
+    if (out.lastElementChild) {
+      out.lastElementChild.style.borderBottom = "none";
+    }
+    toggleBottomCard(out.children.length > 0);
   }
 
   function parseLabeledResponse(rawText) {
