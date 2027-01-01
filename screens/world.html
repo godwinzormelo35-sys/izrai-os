@@ -645,5 +645,13 @@
  })();
 </script>
 <script id="c7CentralEngineTag" src="../c7_central_engine.js"></script>
+
+  <script id="worldFeedMountFix">
+    window.addEventListener("DOMContentLoaded", function () {
+      if (typeof window.renderWorldConsole === "function") {
+        window.renderWorldConsole();
+      }
+    });
+  </script>
 </body>
 </html>
