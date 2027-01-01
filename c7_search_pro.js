@@ -60,6 +60,24 @@
       .filter(function (s) { return s.length > 6; });
   }
 
+
+  function polishGrammar(raw) {
+    var s = String(raw || "")
+      .replace(/\r/g, " ")
+      .replace(/\n+/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/\s+([,.;:?!])/g, "$1")
+      .replace(/([,;:])([^\s\d"'.)\]])/g, "$1 $2")
+      .replace(/\.{2,}/g, ".")
+      .replace(/\b([a-zA-Z]+)\s+\1\b/gi, "$1")
+      .replace(/\bi\b/g, "I")
+      .trim();
+    if (!s) return "Not confirmed from available sources.";
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    if (!/[.?!]$/.test(s)) s += ".";
+    return s;
+  }
+
   function renderStructured(lines, imageUrl, title) {
     clearOtherBoxes();
     var out = document.getElementById("searchRes");
@@ -70,7 +88,7 @@
     lines.forEach(function (entry, idx) {
       var row = document.createElement("div");
       row.style.cssText = "margin-bottom:14px;line-height:1.65;font-size:15px;";
-      row.textContent = (idx + 1) + ". " + LABELS[idx] + ": " + entry;
+      row.textContent = (idx + 1) + ". " + LABELS[idx] + ": " + polishGrammar(entry);
       if (idx === 4 && imageUrl) {
         var img = document.createElement("img");
         img.src = imageUrl;
