@@ -3,7 +3,7 @@
 
   var REF_KEY = "zml_last_paystack_ref";
   var PUB_KEY_STORE = "zml_paystack_public_key";
-  var INLINE_SRC = "https://paystack.co";
+  var INLINE_SRC = "https://js.paystack.co/v1/inline.js";
 
   function loadInlineJs() {
     return new Promise(function (resolve, reject) {
