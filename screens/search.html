@@ -15,21 +15,67 @@
       color: #0f172a;
       font-family: system-ui, -apple-system, sans-serif;
     }
+    body.c7-hc {
+      background: #020617;
+      color: #f8fafc;
+    }
+    body.c7-hc .c7-card {
+      background: #0f172a;
+      border-color: #facc15;
+      color: #f8fafc;
+    }
+    body.c7-hc .c7-btn, body.c7-hc .c7-util-btn, body.c7-hc .c7-input, body.c7-hc .c7-bottom-box {
+      background: #020617;
+      border-color: #facc15;
+      color: #f8fafc;
+    }
     .c7-wrap {
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+    }
+    .c7-suite {
+      background: #020617;
+      border-radius: 12px;
+      padding: 10px;
+      color: #93c5fd;
+    }
+    .c7-suite-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .c7-suite-btn {
+      min-height: 40px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .c7-suite-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #93c5fd;
     }
     .c7-card {
       width: 100%;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
     }
     .c7-head {
       display: flex;
@@ -64,14 +110,14 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .c7-btn {
+    .c7-btn, .c7-util-btn {
       min-height: 42px;
-      padding: 8px 18px;
+      padding: 8px 14px;
       border-radius: 9px;
       border: 1px solid #cbd5e1;
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #0f172a;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       text-decoration: none;
       display: inline-flex;
@@ -95,10 +141,49 @@
       line-height: 1.45;
       word-break: break-word;
     }
+    #searchRes img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      margin-top: 6px;
+    }
+    .c7-util-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .c7-bottom-box {
+      margin-top: 10px;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 2px solid #0284c7;
+      border-radius: 9px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #0f172a;
+    }
   </style>
 </head>
 <body>
   <main class="c7-wrap">
+    <nav class="c7-suite" aria-label="Suite navigation">
+      <div class="c7-suite-grid">
+        <a class="c7-suite-btn" href="../index.html">Home</a>
+        <a class="c7-suite-btn" href="./studio.html">Studio</a>
+        <a class="c7-suite-btn" href="./softwords.html">Softwords</a>
+        <a class="c7-suite-btn" href="./telenographer.html">Telenog.</a>
+        <a class="c7-suite-btn" href="./scanner.html">Scanner</a>
+        <button class="c7-suite-btn" type="button" data-suite="send">Send</button>
+        <button class="c7-suite-btn" type="button" data-suite="load">Load</button>
+        <button class="c7-suite-btn" type="button" data-suite="export">Export</button>
+        <button class="c7-suite-btn" type="button" data-suite="import">Import</button>
+        <button class="c7-suite-btn" type="button" data-suite="recfx">Rec FX</button>
+      </div>
+      <div id="c7SuiteStatus" class="c7-suite-status">Suite ready</div>
+    </nav>
+
     <section class="c7-card">
       <div class="c7-head">
         <h1 class="c7-title">ZormeloSearch</h1>
@@ -118,10 +203,102 @@
     <section id="searchRes" class="c7-card" role="region" aria-live="polite"></section>
     <div id="zmlU10SearchResultBox" hidden></div>
     <div id="c7SearchResults" hidden></div>
+
+    <section class="c7-card" aria-label="Search utilities">
+      <div class="c7-util-grid">
+        <button id="c7VoiceInBtn" class="c7-util-btn" type="button">Voice In</button>
+        <button id="c7ReadPageBtn" class="c7-util-btn" type="button">Read Page</button>
+        <button id="c7StopReadBtn" class="c7-util-btn" type="button">Stop Read</button>
+        <button id="c7CaptionsBtn" class="c7-util-btn" type="button">Captions</button>
+        <button id="c7BlindHcBtn" class="c7-util-btn" type="button">Blind HC</button>
+        <button id="c7LiveNewsBtn" class="c7-util-btn" type="button">Live News</button>
+      </div>
+      <input id="c7UtilBox" class="c7-bottom-box" type="text" readonly aria-live="polite" />
+    </section>
   </main>
 
-  <script id="cacheEngine7Tag" src="../cache_engine_7.js?v=10pt34"></script>
-  <script id="c7AiGatewayTag" src="../c7_ai_gateway.js?v=10pt34"></script>
-  <script id="c7SearchProTag" src="../c7_search_pro.js?v=10pt34"></script>
+  <script>
+    (function () {
+      var box = document.getElementById("c7UtilBox");
+      var suiteStatus = document.getElementById("c7SuiteStatus");
+      var inp = document.getElementById("c7SearchInput");
+      var res = document.getElementById("searchRes");
+      var captionsOn = false;
+
+      function note(msg) {
+        if (box) box.value = msg;
+      }
+
+      document.getElementById("c7VoiceInBtn").addEventListener("click", function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { note("Voice input unavailable on this browser"); return; }
+        var rec = new SR();
+        rec.lang = "en-US";
+        note("Listening...");
+        rec.onresult = function (e) {
+          var txt = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+          if (inp && txt) inp.value = txt;
+          note(captionsOn && txt ? "Caption: " + txt : "Voice captured");
+        };
+        rec.onerror = function () { note("Voice input stopped"); };
+        rec.start();
+      });
+
+      document.getElementById("c7ReadPageBtn").addEventListener("click", function () {
+        if (!window.speechSynthesis) { note("Speech output unavailable"); return; }
+        var txt = ((res && res.innerText) || (inp && inp.value) || "").trim();
+        if (!txt) { note("Nothing to read yet"); return; }
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
+        note("Reading page...");
+      });
+
+      document.getElementById("c7StopReadBtn").addEventListener("click", function () {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        note("Reading stopped");
+      });
+
+      document.getElementById("c7CaptionsBtn").addEventListener("click", function () {
+        captionsOn = !captionsOn;
+        note(captionsOn ? "Captions ON" : "Captions OFF");
+      });
+
+      document.getElementById("c7BlindHcBtn").addEventListener("click", function () {
+        var on = document.body.classList.toggle("c7-hc");
+        note(on ? "Blind HC ON" : "Blind HC OFF");
+      });
+
+      document.getElementById("c7LiveNewsBtn").addEventListener("click", function () {
+        var strip = document.getElementById("c7LiveNewsStrip");
+        if (strip) {
+          var hidden = strip.style.display === "none";
+          strip.style.display = hidden ? "" : "none";
+          note(hidden ? "Live News shown" : "Live News hidden");
+        } else {
+          note("Live News ready");
+        }
+      });
+
+      document.querySelectorAll("[data-suite]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var act = btn.getAttribute("data-suite");
+          var txt = ((res && res.innerText) || (inp && inp.value) || "").trim();
+          if (act === "export" && txt && navigator.clipboard) {
+            navigator.clipboard.writeText(txt).catch(function () {});
+            if (suiteStatus) suiteStatus.textContent = "Exported to clipboard";
+          } else if (act === "send") {
+            if (suiteStatus) suiteStatus.textContent = txt ? "Ready to send (" + txt.length + " chars)" : "Nothing to send";
+          } else if (act === "load") {
+            if (suiteStatus) suiteStatus.textContent = window.ZML_CACHE_ENGINE ? "Cache engine ready" : "Suite ready";
+          } else {
+            if (suiteStatus) suiteStatus.textContent = btn.textContent + " ready";
+          }
+        });
+      });
+    })();
+  </script>
+  <script id="cacheEngine7Tag" src="../cache_engine_7.js?v=10pt35"></script>
+  <script id="c7AiGatewayTag" src="../c7_ai_gateway.js?v=10pt35"></script>
+  <script id="c7SearchProTag" src="../c7_search_pro.js?v=10pt35"></script>
 </body>
 </html>
