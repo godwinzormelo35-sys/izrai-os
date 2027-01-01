@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var ICE_SERVERS = [{ urls: "stun:google.com" }];
+  var ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
   var pc = null;
   var localStream = null;
   var ws = null;
