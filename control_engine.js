@@ -1,4 +1,63 @@
 (function () {
+  if (window._c7RealSensorInstalled) return;
+  window._c7RealSensorInstalled = true;
+  window._c7RealOnline = typeof navigator !== "undefined" ? navigator.onLine !== false : true;
+  var probing = false;
+
+  function syncSearchStatusBadge() {
+    var st = document.getElementById("c7SearchStatus");
+    if (!st) return;
+    var ok = typeof navigator !== "undefined" && navigator.onLine !== false && window._c7RealOnline !== false;
+    st.textContent = ok ? "ZormeloSearch ready (ONLINE)" : "ZormeloSearch ready (OFFLINE)";
+  }
+
+  async function probeOnline() {
+    if (probing) return window._c7RealOnline;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      window._c7RealOnline = false;
+      syncSearchStatusBadge();
+      return false;
+    }
+    if (typeof fetch !== "function" || (window.location && window.location.protocol === "file:")) {
+      window._c7RealOnline = true;
+      syncSearchStatusBadge();
+      return true;
+    }
+    probing = true;
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
+    var probeUrl = (window.location && window.location.pathname.indexOf("/screens/") !== -1 ? "../" : "./") + "manifest.json?ping=" + Date.now();
+    try {
+      await fetch(probeUrl, {
+        method: "HEAD",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      window._c7RealOnline = true;
+    } catch (_) {
+      window._c7RealOnline = false;
+    } finally {
+      if (timer) clearTimeout(timer);
+      probing = false;
+      syncSearchStatusBadge();
+    }
+    return window._c7RealOnline;
+  }
+
+  window.addEventListener("online", function () { probeOnline(); });
+  window.addEventListener("offline", function () {
+    window._c7RealOnline = false;
+    syncSearchStatusBadge();
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", probeOnline);
+  } else {
+    probeOnline();
+  }
+  setInterval(probeOnline, 30000);
+})();
+
+(function () {
  "use strict";
  var running = true;
  var cycles = 0;
@@ -267,7 +326,7 @@
  if (utcEl) utcEl.textContent = utc;
  if (telEl) {
  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
- telEl.textContent = "UTC " + utc + " · " + (navigator.onLine ? "ONLINE" : "OFFLINE") + (c && c.effectiveType ? " · " + String(c.effectiveType).toUpperCase() : "");
+ telEl.textContent = "UTC " + utc + " · " + ((typeof navigator !== "undefined" && navigator.onLine !== false && window._c7RealOnline !== false) ? "ONLINE" : "OFFLINE") + (c && c.effectiveType ? " · " + String(c.effectiveType).toUpperCase() : "");
  }
 
  var textSlots = [
