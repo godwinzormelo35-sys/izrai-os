@@ -122,3 +122,69 @@
     boot();
   }
 })();
+/* === ZUMS LIVE EARLY-WARNING RADAR BRIDGE (NOAA KP + USGS TSUNAMI) === */
+(function () {
+  const USGS_1H = "https://" + "earthquake.usgs.gov" + "/earthquakes/feed/v1.0/summary/all_hour.geojson";
+  const NOAA_KP = "https://" + "services.swpc.noaa.gov" + "/json/planetary_k_index_1m.json";
+
+  async function syncEarlyWarnings() {
+    let tsunamiCount = 0;
+    let peakMag = null;
+    let kpVal = null;
+    let kpTime = null;
+
+    try {
+      const r = await fetch(USGS_1H, { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        for (const f of d.features || []) {
+          const p = f.properties || {};
+          if (p.tsunami === 1) tsunamiCount += 1;
+          if (typeof p.mag === "number" && (peakMag === null || p.mag > peakMag)) {
+            peakMag = p.mag;
+          }
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const r = await fetch(NOAA_KP, { cache: "no-store" });
+      if (r.ok) {
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows.length) {
+          const last = rows[rows.length - 1];
+          kpVal = last.kp_index ?? last.estimated_kp ?? null;
+          kpTime = last.time_tag || null;
+        }
+      }
+    } catch (_) {}
+
+    const aq = window.ZUMC_GLOBAL_AQ_CURRENT || {};
+    const earthAlert = tsunamiCount > 0 || (typeof peakMag === "number" && peakMag >= 6.0);
+    const atmoAlert = typeof aq.us_aqi === "number" && aq.us_aqi > 150;
+    const spaceAlert = typeof kpVal === "number" && kpVal >= 5;
+
+    window.ZUMC_EARLY_WARNING = {
+      updated_iso: new Date().toISOString(),
+      earth: { alert: earthAlert, peak_mag_1h: peakMag, tsunami_flag_1h: tsunamiCount },
+      atmosphere: { alert: atmoAlert, station: aq.city || null, us_aqi: aq.us_aqi ?? null },
+      space: { alert: spaceAlert, kp_index: kpVal, time_tag: kpTime }
+    };
+
+    const ewEarth = document.getElementById("ewEarth");
+    const ewAtmo = document.getElementById("ewAtmo");
+    const ewSpace = document.getElementById("ewSpace");
+    if (ewEarth) {
+      ewEarth.textContent = `EARTH RADAR: ${earthAlert ? "ALERT" : "NOMINAL"} (M${peakMag ?? "--"}, tsunami=${tsunamiCount})`;
+    }
+    if (ewAtmo) {
+      ewAtmo.textContent = `ATMO RADAR: ${atmoAlert ? "SURGE" : "CLEAR"} (${aq.city || "Accra"} AQI ${aq.us_aqi ?? "--"})`;
+    }
+    if (ewSpace) {
+      ewSpace.textContent = `SPACE RADAR: ${spaceAlert ? "STORM" : "STABLE"} (Kp=${kpVal ?? "--"})`;
+    }
+  }
+
+  syncEarlyWarnings();
+  setInterval(syncEarlyWarnings, 60000);
+})();
