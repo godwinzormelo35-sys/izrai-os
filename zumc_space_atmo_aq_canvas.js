@@ -13,7 +13,7 @@
   ];
 
   const AQ_VARS = "pm2_5,pm10,ozone,nitrogen_dioxide,carbon_monoxide,dust,aerosol_optical_depth,us_aqi,european_aqi";
-  const AQ_API_BASE = "https://open-meteo.com";
+  const AQ_API_BASE = "https://open-meteo.com/v1/air-quality";
 
   let stationIdx = 0;
   let frame = 0;

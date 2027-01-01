@@ -204,7 +204,7 @@
   async function pollCelestrakGroups() {
     const summary = [];
     for (const g of GROUPS) {
-      const url = `https://celestrak.org{g.key}&FORMAT=json`;
+      const url = `https://celestrak.org/NORAD/elements/gp.php?GROUP=${g.key}&FORMAT=json`;
       try {
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) continue;
