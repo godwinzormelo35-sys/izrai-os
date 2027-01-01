@@ -48,7 +48,7 @@
   async function pollHeliosphere() {
     const start = utcDateOffset(7);
     const end = utcDateOffset(0);
-    const flrUrl = `https://nasa.gov{start}&endDate=${end}&api_key=DEMO_KEY`;
+    const flrUrl = "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json";
     const cmeUrl = `https://nasa.gov{start}&endDate=${end}&api_key=DEMO_KEY`;
     try {
       const [rFlr, rCme] = await Promise.all([
@@ -60,9 +60,9 @@
       const cmes = rCme.ok ? await rCme.json() : [];
       const latestFlr = Array.isArray(flrs) && flrs.length ? flrs[flrs.length - 1] : null;
       state.heliosphere = {
-        source: "nasa-donki-live",
+        source: "noaa-swpc-goes-live",
         flare_count_7d: Array.isArray(flrs) ? flrs.length : null,
-        latest_flare_class: latestFlr ? latestFlr.classType || "recorded" : "none-7d",
+        latest_flare_class: latestFlr ? (latestFlr.max_class || latestFlr.current_class) || "recorded" : "none-7d",
         cme_count_7d: Array.isArray(cmes) ? cmes.length : null
       };
     } catch (_) {
