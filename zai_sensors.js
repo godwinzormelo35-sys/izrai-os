@@ -32,6 +32,24 @@
   }
 
   function render() {
+    document.querySelectorAll('div,span,p,section').forEach(function(el){
+      var t = String(el.textContent || '');
+      if (t.indexOf('Thermo') !== -1 && t.indexOf('308.15 K') !== -1 && el.children.length <= 2) {
+        el.style.whiteSpace = 'normal';
+        el.style.wordBreak = 'break-word';
+        el.style.maxWidth = '100%';
+        el.style.borderRadius = '12px';
+      }
+      if (el.id !== 'c7LiveSensors' && !t.trim() && !el.querySelector('input,textarea,select,button,img,video,canvas,a')) {
+        var h = el.getBoundingClientRect ? el.getBoundingClientRect().height : 0;
+        if (h >= 20 && h <= 80) el.style.display = 'none';
+      }
+    });
+    document.querySelectorAll('button,a').forEach(function(b){
+      if (b.textContent === 'ZorMeLo Scannr') b.textContent = 'ZorMeLo Scanner';
+      if (b.textContent === 'ZorMeLo Universal Steodio') b.textContent = 'ZorMeLo Universal Studio';
+    });
+
     document.querySelectorAll('div,section').forEach(function(b){
       if(b.id==='c7LiveSensors'||b.querySelector('input,textarea,select,button,img,video,canvas,a'))return;
       if(!String(b.textContent||'').trim()&&b.offsetHeight>=24&&b.offsetHeight<=64)b.style.display='none';
