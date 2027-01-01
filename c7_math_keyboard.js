@@ -215,23 +215,25 @@
 
   function placeNearSearch(wrap) {
     var goBtn = document.getElementById("c7SearchGoBtn");
-    var row = goBtn && goBtn.parentNode ? goBtn.parentNode : null;
-    if (row) {
-      wrap.style.cssText = "display:contents;";
-      var toggle = wrap.querySelector("#c7MathKbToggle");
-      var voice = wrap.querySelector("#c7MathVoiceBtn");
-      var panel = wrap.querySelector("#c7MathKbPanel");
-      if (toggle) toggle.style.marginLeft = "0";
-      if (voice) voice.style.marginLeft = "0";
-      if (panel) {
-        panel.style.width = "100%";
-        panel.style.flexBasis = "100%";
+    var grid = goBtn && goBtn.parentNode ? goBtn.parentNode : null;
+    var card = grid && grid.parentNode ? grid.parentNode : null;
+    var toggle = wrap.querySelector("#c7MathKbToggle");
+    var voice = wrap.querySelector("#c7MathVoiceBtn");
+    var panel = wrap.querySelector("#c7MathKbPanel");
+
+    if (grid && card && toggle) {
+      toggle.style.marginLeft = "0";
+      grid.appendChild(toggle);
+      if (voice) {
+        voice.style.marginLeft = "0";
+        grid.appendChild(voice);
       }
-      row.style.display = "flex";
-      row.style.flexWrap = "wrap";
-      row.style.alignItems = "center";
-      row.style.gap = "6px";
-      row.appendChild(wrap);
+      if (panel) {
+        panel.style.display = "none";
+        panel.style.width = "100%";
+        panel.style.boxSizing = "border-box";
+        card.appendChild(panel);
+      }
       return;
     }
     document.body.appendChild(wrap);
