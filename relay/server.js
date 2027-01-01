@@ -56,6 +56,20 @@ function readJsonBody(req) {
 }
 
 
+
+function issueChallenge(email) {
+  const id = authCrypto.randomBytes(16).toString("hex");
+  const challenge = authCrypto.randomBytes(32).toString("base64url");
+  challenges.set(id, { challenge, email: String(email || "").toLowerCase(), exp: Date.now() + 60000 });
+  return { challengeId: id, challenge };
+}
+
+function consumeChallenge(id) {
+  const rec = challenges.get(String(id || ""));
+  challenges.delete(String(id || ""));
+  return rec && rec.exp > Date.now() ? rec : null;
+}
+
 function verifyMasterSession(req) {
   const auth = String(req.headers.authorization || "");
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
@@ -88,6 +102,71 @@ const server = http.createServer(async (req, res) => {
   const parsed = new URL(req.url || "/", "http://localhost");
   res.setHeader("Access-Control-Allow-Origin", "*");
 
+  
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
+
+  if (parsed.pathname === "/auth/challenge" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    if (ADMIN_EMAIL && email !== ADMIN_EMAIL) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "unauthorized-email" }));
+      return;
+    }
+    const key = email || ADMIN_EMAIL || "owner";
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, ...issueChallenge(key), registered: passkeys.has(key) }));
+    return;
+  }
+
+  if (parsed.pathname === "/auth/register" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const rec = consumeChallenge(body.challengeId);
+    if (!rec || !body.credentialId || !body.publicKeySpki) {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "invalid-registration" }));
+      return;
+    }
+    const key = rec.email || "owner";
+    if (passkeys.has(key) && String(body.recoveryToken || "") !== AUTH_SECRET) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "already-enrolled" }));
+      return;
+    }
+    passkeys.set(key, { credentialId: String(body.credentialId), publicKeySpki: String(body.publicKeySpki) });
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, token: signSession(key) }));
+    return;
+  }
+
+  if (parsed.pathname === "/auth/verify" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const rec = consumeChallenge(body.challengeId);
+    const stored = rec ? passkeys.get(rec.email || "owner") : null;
+    if (!rec || !stored || stored.credentialId !== String(body.credentialId || "")) {
+      res.writeHead(401, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "passkey-mismatch" }));
+      return;
+    }
+    try {
+      const authBuf = Buffer.from(String(body.authenticatorData || ""), "base64url");
+      const clientBuf = Buffer.from(String(body.clientDataJSON || ""), "base64url");
+      const clientObj = JSON.parse(clientBuf.toString("utf8"));
+      if (clientObj.challenge !== rec.challenge || (authBuf[32] & 0x04) === 0) throw new Error("uv");
+      const signed = Buffer.concat([authBuf, authCrypto.createHash("sha256").update(clientBuf).digest()]);
+      const pubKey = authCrypto.createPublicKey({ key: Buffer.from(stored.publicKeySpki, "base64url"), format: "der", type: "spki" });
+      if (!authCrypto.verify("sha256", signed, pubKey, Buffer.from(String(body.signature || ""), "base64url"))) throw new Error("sig");
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: true, token: signSession(rec.email || "owner") }));
+    } catch {
+      res.writeHead(401, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "invalid-assertion" }));
+    }
+    return;
+  }
+
   if (parsed.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({
@@ -105,6 +184,21 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: gate.error }));
       return;
     }
+  }
+
+  
+  if (parsed.pathname === "/private/save" && req.method === "POST") {
+    const body = await readJsonBody(req);
+    const room = String(body.room || "master-vault");
+    await saveMessage(room, {
+      kind: body.kind === "voice" ? "voice" : "text",
+      from: gate.sub,
+      text: body.text || JSON.stringify(body.data || {}),
+      dataUrl: body.dataUrl || ""
+    });
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, savedBy: gate.sub, room }));
+    return;
   }
 
   if (parsed.pathname === "/history") {
