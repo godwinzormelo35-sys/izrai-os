@@ -700,6 +700,8 @@
 <script id="c7CacheEngineTag" src="../cache_engine_7.js"></script>
 
   <style id="pulseFitViewportCss">*,*::before,*::after{box-sizing:border-box!important}html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important;margin:0!important}#btnPoll,#btnChecklist,#btnBot,#btnTranslate,#btnSend{min-width:0!important;width:100%!important;padding:8px 6px!important;font-size:12px!important}div:has(> #btnSend){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}</style>
+
+  <style id="pulseGridOverrideCss">.pulse-action-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important}.pulse-action-grid>*{min-width:0!important;width:100%!important;padding:8px 6px!important;font-size:12px!important;white-space:nowrap!important}</style>
 </head>
 <body>
  <main class="shell">
@@ -2649,5 +2651,7 @@
   </script>
 
   <script id="pulseDialBridgeTag" src="../pulse_dial_bridge.js?v=10pt85"></script>
+
+  <script id="pulseGridOverrideJs">(function(){function f(){var b=document.getElementById("btnSend");if(b&&b.parentElement)b.parentElement.classList.add("pulse-action-grid");var m={btnPoll:"Poll",btnChecklist:"List",btnBot:"Bot",btnTranslate:"Translate",btnSend:"Send"};Object.keys(m).forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=m[k];});}f();document.addEventListener("DOMContentLoaded",f);setTimeout(f,300);})();</script>
 </body>
 </html>
