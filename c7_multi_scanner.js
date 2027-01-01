@@ -434,6 +434,21 @@
     );
     root.id = "c7MultiScannerRoot";
     root.setAttribute("aria-label", "Earth, Atmosphere, and Space Scientific Scanners");
+    var allBtn = el(
+      "button",
+      "grid-column:1/-1;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid #34d399;background:#065f46;color:#ecfdf5;font-weight:800;cursor:pointer;",
+      "Scan All (Earth + Atmosphere + Space)"
+    );
+    allBtn.type = "button";
+    allBtn.addEventListener("click", function () {
+      root.querySelectorAll("article button").forEach(function (b) {
+        if (/^Scan /.test(b.textContent || "")) b.click();
+      });
+      if (window.ZML_CACHE_ENGINE && typeof window.ZML_CACHE_ENGINE.put === "function") {
+        try { window.ZML_CACHE_ENGINE.put("SCANNER", "last_scan_all", { ts: Date.now() }); } catch (_) {}
+      }
+    });
+    root.appendChild(allBtn);
     root.appendChild(buildPanel("Earth Scan", "Scan Earth", runEarthScan));
     root.appendChild(buildPanel("Atmosphere Scanner", "Scan Atmosphere", runAtmosphereScan));
     root.appendChild(buildPanel("Space & Cosmic Scanner", "Scan Space", runSpaceCosmicScan));
