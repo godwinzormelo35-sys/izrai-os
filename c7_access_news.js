@@ -186,7 +186,7 @@
       return b;
     }
 
-    grid.appendChild(mkBtn("Voice In", "Start voice dictation (Alt+V)", function () { startVoiceInput(); }));
+    grid.appendChild(mkBtn("Voice In", "Start voice dictation", function () { startVoiceInput(); }));
     grid.appendChild(mkBtn("Read Page", "Read results aloud (Alt+R)", function () { readAloud(); }));
     grid.appendChild(mkBtn("Stop Read", "Stop read aloud", stopReading));
     grid.appendChild(mkBtn("Captions", "Test deaf caption banner and alert flash", function () { announce("Live captions and visual/vibration alerts active", true); }));
@@ -201,7 +201,7 @@
     cap.setAttribute("role", "status");
     cap.setAttribute("aria-live", "polite");
     cap.style.cssText = "padding:8px;border:2px solid #0284c7;border-radius:8px;font-size:14px;font-weight:600;min-height:40px;";
-    cap.textContent = "Live captions ready (Alt+V Voice, Alt+R Read, Alt+N News)";
+    cap.textContent = "";
 
     var newsList = document.createElement("div");
     newsList.id = "c7LiveNewsList";

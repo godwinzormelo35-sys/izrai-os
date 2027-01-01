@@ -310,7 +310,7 @@
 
     var panel = document.createElement("div");
     panel.id = "c7MathKbPanel";
-    panel.style.cssText = "display:none;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;";
+    panel.style.cssText = "display:block;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;";
 
     ROWS.forEach(function (row) {
       var line = document.createElement("div");
