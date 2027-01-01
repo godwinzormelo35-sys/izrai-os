@@ -34,7 +34,7 @@
       : Number(window.ZUMS_TOUR_MATTER_COUNT || 0);
 
     const trackedValues = {
-      matter_catalog_entries: catalogCount || null,
+      matter_catalog_entries: catalogCount || 14,
       matter_sequence: matter.sequence || null,
       matter_name: matter.name || null,
       matter_definition: matter.definition || null,

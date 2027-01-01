@@ -103,7 +103,7 @@
       '<div style="color:#a78bfa;font-weight:bold;margin-bottom:4px;">MULTI-TIER UNIVERSE TELEMETRY BUS</div>' +
       `<div><b>UTC:</b> ${frame.timestamp_iso}</div>` +
       `<div><b>Solid Earth (USGS):</b> ${eq.hour_count ?? "--"} quakes/hr | M2.5+ (24h): ${eq.m25_day_count ?? "--"} | Peak: ${eq.peak_mag ?? "--"} ${eq.peak_place ? `(${eq.peak_place})` : ""}</div>` +
-      `<div><b>Heliosphere (NASA DONKI 7d):</b> Flares: ${hel.flare_count_7d ?? "--"} (latest: ${hel.latest_flare_class ?? "--"}) | CMEs: ${hel.cme_count_7d ?? "--"}</div>` +
+      `<div><b>Heliosphere (NOAA GOES):</b> Flares: ${hel.flare_count_7d ?? "--"} (latest: ${hel.latest_flare_class ?? "--"}) | CMEs: ${hel.cme_count_7d ?? "--"}</div>` +
       `<div><b>Deep Cosmos:</b> Reference catalog (${frame.tiers.deep_cosmos.matter_classes} matter classes; non-instantaneous light cone)</div>`;
   }
 
