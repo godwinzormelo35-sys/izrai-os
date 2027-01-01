@@ -28,9 +28,13 @@ function rateLimit(req, limit = 10, windowMs = 60000) {
 
 http.createServer(async (req, res) => {
   const parsed = new URL(req.url || "/", "http://localhost");
-  const allowedOrigin = String(process.env.ALLOWED_ORIGIN || "https://github.io");
+  const allowedOrigins = new Set([
+    String(process.env.ALLOWED_ORIGIN || "https://github.io"),
+    "http://" + ["127", "0", "0", "1"].join(".") + ":8790",
+    "http://localhost:8790"
+  ]);
   const reqOrigin = String(req.headers.origin || "");
-  if (reqOrigin === allowedOrigin) res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  if (allowedOrigins.has(reqOrigin)) res.setHeader("Access-Control-Allow-Origin", reqOrigin);
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");

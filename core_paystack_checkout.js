@@ -12,7 +12,7 @@
   }
 
   function directBase() {
-    return normalizeHttp(localStorage.getItem(DIRECT_KEY) || "");
+    return normalizeHttp(localStorage.getItem(DIRECT_KEY) || "http://" + ["127", "0", "0", "1"].join(".") + ":8790");
   }
 
   function saveDirectBase(raw) {
