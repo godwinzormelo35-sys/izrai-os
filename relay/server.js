@@ -1,6 +1,7 @@
 const http = require("http");
 const { WebSocketServer } = require("ws");
 
+const PAYSTACK_SECRET_KEY = String(process.env.PAYSTACK_SECRET_KEY || "").trim();
 const PORT = Number(process.env.PORT || 8787);
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SUPABASE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "");
@@ -317,7 +318,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const isPublic = parsed.pathname === "/health" || parsed.pathname.startsWith("/auth/") || parsed.pathname.startsWith("/admin/");
+  const isPublic = parsed.pathname === "/health" || parsed.pathname.startsWith("/auth/") || parsed.pathname.startsWith("/admin/") || parsed.pathname.startsWith("/payments/paystack/");
   if (!isPublic) {
     const masterGate = verifyMasterSession(req);
     if (!masterGate.ok) {
@@ -443,6 +444,94 @@ const server = http.createServer(async (req, res) => {
     }
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, algo: "SHA-256", verified: true }));
+    return;
+  }
+
+  
+  if (parsed.pathname === "/payments/paystack/init" && req.method === "POST") {
+    if (!PAYSTACK_SECRET_KEY) {
+      res.writeHead(503, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "paystack-secret-missing" }));
+      return;
+    }
+    const body = await readJsonBody(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    const amountGhs = Number(body.amountGhs || 0);
+    const amountPesewas = Math.round(amountGhs * 100);
+    if (!email || !email.includes("@") || !Number.isFinite(amountPesewas) || amountPesewas < 100) {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "invalid-email-or-amount" }));
+      return;
+    }
+    const mode = String(body.method || "both").toLowerCase();
+    const channels = mode === "momo" ? ["mobile_money"] : mode === "card" ? ["card"] : ["mobile_money", "card"];
+    try {
+      const psRes = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email,
+          amount: amountPesewas,
+          currency: "GHS",
+          channels,
+          callback_url: body.callbackUrl ? String(body.callbackUrl) : undefined
+        })
+      });
+      const psData = await psRes.json();
+      if (!psRes.ok || !psData || !psData.status || !psData.data) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false, error: (psData && psData.message) || "paystack-init-failed" }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        ok: true,
+        authorization_url: psData.data.authorization_url,
+        access_code: psData.data.access_code,
+        reference: psData.data.reference,
+        channels
+      }));
+    } catch {
+      res.writeHead(502, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "paystack-network-error" }));
+    }
+    return;
+  }
+
+  if (parsed.pathname.startsWith("/payments/paystack/verify/") && req.method === "GET") {
+    if (!PAYSTACK_SECRET_KEY) {
+      res.writeHead(503, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "paystack-secret-missing" }));
+      return;
+    }
+    const ref = encodeURIComponent(parsed.pathname.slice("/payments/paystack/verify/".length).trim());
+    if (!ref) {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "missing-reference" }));
+      return;
+    }
+    try {
+      const vRes = await fetch(`https://paystack.co{ref}`, {
+        headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` }
+      });
+      const vData = await vRes.json();
+      const d = (vData && vData.data) || {};
+      res.writeHead(vRes.ok ? 200 : 400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        ok: Boolean(vData && vData.status && d.status === "success"),
+        status: d.status || "unknown",
+        channel: d.channel || "",
+        amountGhs: Number(d.amount || 0) / 100,
+        currency: d.currency || "GHS",
+        reference: d.reference || ref
+      }));
+    } catch {
+      res.writeHead(502, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "paystack-verify-error" }));
+    }
     return;
   }
 
