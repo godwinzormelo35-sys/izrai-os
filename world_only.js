@@ -27,7 +27,7 @@
  video: null,
  likes: 24,
  liked: false,
- comments: ['Mesh node online from Kpeve / Peki!'],
+ comments: [],
  ts: '14:30:00Z'
  },
  {
