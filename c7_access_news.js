@@ -127,9 +127,9 @@
         rows.forEach(function (item) {
           var a = document.createElement("a");
           a.className = "c7-res";
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.href = "https://en.wikipedia.org/?curid=" + item.pageid;
+        
+
+
           var title = document.createElement("div");
           title.className = "c7-res-title";
           title.textContent = item.title;
