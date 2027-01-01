@@ -9,7 +9,10 @@
     { symbol: "Fe", label: "Iron", sg: 7.874, exactMassDa: 55.934936 },
     { symbol: "Cu", label: "Copper", sg: 8.96, exactMassDa: 62.929597 },
     { symbol: "Ag", label: "Silver", sg: 10.49, exactMassDa: 106.905092 },
-    { symbol: "Au", label: "Gold", sg: 19.32, exactMassDa: 196.966569 }
+    { symbol: "Au", label: "Gold", sg: 19.32, exactMassDa: 196.966569 },
+    { symbol: "FeS2", label: "Pyrite", sg: 5.01, exactMassDa: 119.934218 },
+    { symbol: "CuFeS2", label: "Chalcopyrite", sg: 4.19, exactMassDa: 182.845340 },
+    { symbol: "Al(OH)3", label: "Bauxite (Gibbsite)", sg: 2.42, exactMassDa: 78.005479 }
   ];
 
   function getSI() {
@@ -46,7 +49,8 @@
     return Math.min(100, Math.max(0, sgMatch * (1 - 0.25 * ppPenalty) * 100));
   }
 
-  function traceBySgAndPpm(obsSg, obsMassDa) {
+  function traceBySgAndPpm(obsSg, obsMassDa, ppTol) {
+    var maxPp = Number(ppTol) > 0 ? Number(ppTol) : 50;
     var si = getSI();
     var sgVal = Math.max(1e-6, Number(obsSg) || 1);
     var mVal = Math.max(1e-6, Number(obsMassDa) || 18.010565);
@@ -59,7 +63,7 @@
       var molarMassKg = entry.exactMassDa * 1e-3;
       var numberDensity = (rhoKgM3 * si.N_A) / molarMassKg;
       var restEnergyPerMol = molarMassKg * si.c * si.c;
-      var status = (sgRelErr <= 0.05 && Math.abs(ppm) <= 50) ? "MATCHED" : "UNMATCHED / CANDIDATE";
+      var status = (sgRelErr <= 0.05 && Math.abs(ppm) <= maxPp) ? "MATCHED" : "UNMATCHED / CANDIDATE";
       var score = sgRelErr * 100 + Math.abs(ppm) / 500;
       return {
         symbol: entry.symbol,
@@ -108,6 +112,15 @@
 
     controls.appendChild(sgIn);
     controls.appendChild(mzIn);
+    var tolSel = document.createElement("select");
+    tolSel.id = "zumsBinderTolSelect";
+    [["50", "Benchtop (±50 PP)"], ["10", "HRMS (±10 PP)"]].forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      tolSel.appendChild(opt);
+    });
+    controls.appendChild(tolSel);
 
     var out = document.createElement("pre");
     out.id = "zumsSgPpmBinderOut";
@@ -116,7 +129,7 @@
       "font:12px/1.6 monospace;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;";
 
     function update() {
-      var ranked = traceBySgAndPpm(sgIn.value, mzIn.value).slice(0, 4);
+      var ranked = traceBySgAndPpm(sgIn.value, mzIn.value, tolSel.value).slice(0, 4);
       out.textContent = ranked.map(function (r, idx) {
         return (
           (idx + 1) + ". [" + r.status + "] " + r.symbol + " (" + r.label + ") | " + r.markerKey +
@@ -128,6 +141,7 @@
 
     sgIn.addEventListener("input", update);
     mzIn.addEventListener("input", update);
+    tolSel.addEventListener("change", update);
     card.appendChild(title);
     card.appendChild(controls);
     card.appendChild(out);
