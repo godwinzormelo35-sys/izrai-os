@@ -2608,5 +2608,42 @@
  })();
 </script>
 <script id="c7CentralEngineTag" src="../c7_central_engine.js"></script>
+
+  <script id="pulseNativeLabelsFix">
+    (function () {
+      var MAP = {
+        btnSend: "Send",
+        btnPoll: "Poll",
+        btnChecklist: "Checklist",
+        btnBot: "Guest Bot",
+        btnTranslate: "Translate"
+      };
+      function tidy() {
+        Object.keys(MAP).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          if (!String(el.textContent || "").trim()) el.textContent = MAP[id];
+          el.style.minHeight = "40px";
+          el.style.padding = "6px 10px";
+          el.style.fontSize = "12px";
+          el.style.fontWeight = "700";
+          el.style.whiteSpace = "nowrap";
+        });
+        document.querySelectorAll("div, section").forEach(function (b) {
+          if (b.id === "feed" || b.id === "c7LiveSensors") return;
+          if (b.querySelector("input, textarea, select, button, img, video, canvas, a")) return;
+          if (String(b.textContent || "").trim()) return;
+          var h = b.getBoundingClientRect ? b.getBoundingClientRect().height : 0;
+          if (h >= 18 && h <= 72) b.style.display = "none";
+        });
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", tidy);
+      } else {
+        tidy();
+      }
+      setTimeout(tidy, 350);
+    })();
+  </script>
 </body>
 </html>
