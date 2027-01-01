@@ -140,9 +140,9 @@
       '</div>' +
       '<input id="zmlRtcRoom" type="text" value="pulse-room-1" placeholder="Room ID" ' +
         'style="width:100%;min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:13px;" />' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-        '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;height:130px;object-fit:cover;border-radius:8px;background:#020617;border:1px solid #1e293b;"></video>' +
-        '<video id="zmlPulseRemoteVid" autoplay playsinline style="width:100%;height:130px;object-fit:cover;border-radius:8px;background:#020617;border:1px solid #1e293b;"></video>' +
+      '<div style="display:grid;grid-template-columns:1fr;gap:10px;">' +
+        '<video id="zmlPulseLocalVid" autoplay muted playsinline style="width:100%;height:260px;object-fit:cover;border-radius:8px;background:#020617;border:1px solid #1e293b;"></video>' +
+        '<video id="zmlPulseRemoteVid" autoplay playsinline style="width:100%;height:260px;object-fit:cover;border-radius:8px;background:#020617;border:1px solid #1e293b;"></video>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">' +
         '<button id="zmlRtcStart" type="button" style="min-height:38px;border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font:700 12px/1 system-ui,sans-serif;">Call</button>' +
