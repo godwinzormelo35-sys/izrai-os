@@ -1728,3 +1728,139 @@
  window.zmlSolveK100Field();
  }, 900);
 })();
+/* === ZUMS INTERNATIONAL SCHOLARS TOUR CENTER: ORDERED MATTER REGISTRY === */
+(function () {
+  const ZUMS_MATTER_CATALOG = [
+    {
+      order: 1,
+      stop: "Stop 1/6: Classical Bulk Phases",
+      category: "Classical States",
+      name: "Solid",
+      symbol_or_scope: "Crystalline & Amorphous",
+      definition: "Matter with fixed volume and shape due to strong interparticle binding.",
+      interpretation: "Baseline reference phase for specific gravity (SG) and structural rigidity."
+    },
+    {
+      order: 2,
+      stop: "Stop 1/6: Classical Bulk Phases",
+      category: "Classical States",
+      name: "Liquid",
+      symbol_or_scope: "Incompressible Fluid",
+      definition: "Matter with fixed volume that flows to take the shape of its container.",
+      interpretation: "Links bulk SG ratios (relative to water at 1000 kg/m^3) to transport behavior."
+    },
+    {
+      order: 3,
+      stop: "Stop 1/6: Classical Bulk Phases",
+      category: "Classical States",
+      name: "Gas",
+      symbol_or_scope: "Compressible Fluid",
+      definition: "Matter with neither fixed shape nor fixed volume, expanding to fill available space.",
+      interpretation: "Governs planetary atmospheres (ATMO) and low-density SG benchmarks."
+    },
+    {
+      order: 4,
+      stop: "Stop 2/6: Ionized & High-Energy Media",
+      category: "Ionized States",
+      name: "Plasma",
+      symbol_or_scope: "Quasi-neutral Ionized Gas",
+      definition: "Gas containing unbound electrons and positive ions governed by electromagnetic fields.",
+      interpretation: "Dominates stellar envelopes, lightning channels, and space weather telemetry."
+    },
+    {
+      order: 5,
+      stop: "Stop 2/6: Ionized & High-Energy Media",
+      category: "Ionized States",
+      name: "Ions & Free Radicals",
+      symbol_or_scope: "Charged & Unpaired-Electron Species",
+      definition: "Atoms or molecules carrying net electric charge or unpaired valence electrons.",
+      interpretation: "Primary targets for mass-to-charge (m/z) separation and upper-atmosphere chemistry."
+    },
+    {
+      order: 6,
+      stop: "Stop 3/6: Quantum & Ultracold Phases",
+      category: "Quantum States",
+      name: "Bose-Einstein Condensate",
+      symbol_or_scope: "BEC (Integer Spin)",
+      definition: "Ultracold dilute gas of bosons occupying the lowest quantum state macroscopically.",
+      interpretation: "Demonstrates wave-matter coherence at nanokelvin laboratory scales."
+    },
+    {
+      order: 7,
+      stop: "Stop 3/6: Quantum & Ultracold Phases",
+      category: "Quantum States",
+      name: "Fermionic Condensate & Superfluid",
+      symbol_or_scope: "Zero-Viscosity Quantum Fluid",
+      definition: "Paired fermions or bosonic helium flowing without viscous dissipation below critical temperature.",
+      interpretation: "Tests macroscopic quantum transport and frictionless momentum conservation."
+    },
+    {
+      order: 8,
+      stop: "Stop 3/6: Quantum & Ultracold Phases",
+      category: "Quantum States",
+      name: "Superconductor",
+      symbol_or_scope: "Zero DC Resistance & Meissner State",
+      definition: "Material conducting direct current with zero electrical resistance while expelling magnetic flux.",
+      interpretation: "Anchors high-field spectrometer magnets and lossless instrumentation."
+    },
+    {
+      order: 9,
+      stop: "Stop 4/6: Deep-Space Mass Spectrometry (m/z)",
+      category: "Atomic & Molecular Species",
+      name: "Elements & Isotopes",
+      symbol_or_scope: "Z = 1 (H) to Z = 118 (Og)",
+      definition: "Nuclides defined by proton count (Z) and neutron count (N) with distinct atomic masses.",
+      interpretation: "Resolves planetary origins, radiometric clocks, and isotopic fractionation via m/z."
+    },
+    {
+      order: 10,
+      stop: "Stop 4/6: Deep-Space Mass Spectrometry (m/z)",
+      category: "Atomic & Molecular Species",
+      name: "Hydrocarbons, Organics & Bio-Water",
+      symbol_or_scope: "C-H Frameworks & H2O Phases",
+      definition: "Carbon-bearing molecules and aqueous media supporting prebiotic and biological chemistry.",
+      interpretation: "Connects interstellar molecular clouds directly to BIO_WATER habitability metrics."
+    },
+    {
+      order: 11,
+      stop: "Stop 5/6: Condensed Materials & Earth Shells",
+      category: "Condensed & Planetary",
+      name: "Metals, Alloys, Minerals & Polymers",
+      symbol_or_scope: "Lithosphere & Engineered Matter",
+      definition: "Metallic, ionic, covalent, and macromolecular solids forming crusts, cores, and instruments.",
+      interpretation: "Maps directly into EARTH, SHELLS, and MASTER_SG_DB density comparisons."
+    },
+    {
+      order: 12,
+      stop: "Stop 5/6: Condensed Materials & Earth Shells",
+      category: "Condensed & Planetary",
+      name: "Colloids & Amorphous Glasses",
+      symbol_or_scope: "Dispersed & Non-Crystalline Media",
+      definition: "Microscopically dispersed multi-phase mixtures and disordered solids lacking long-range order.",
+      interpretation: "Bridges aerosols, gels, magmas, and silicate glasses across planetary shells."
+    },
+    {
+      order: 13,
+      stop: "Stop 6/6: Extreme & Cosmic Matter",
+      category: "Extreme & Cosmological",
+      name: "Degenerate Matter & Quark-Gluon Plasma",
+      symbol_or_scope: "White Dwarf, Neutron & Deconfined QCD",
+      definition: "Matter supported by quantum degeneracy pressure or deconfined quarks and gluons at extreme density.",
+      interpretation: "Represents the high-density frontier beyond ordinary atomic compression."
+    },
+    {
+      order: 14,
+      stop: "Stop 6/6: Extreme & Cosmological",
+      category: "Extreme & Cosmological",
+      name: "Antimatter & Dark Matter",
+      symbol_or_scope: "Opposite-Charge & Non-Baryonic Sector",
+      definition: "Antiparticles with reversed internal charges alongside gravitationally inferred non-luminous matter.",
+      interpretation: "Completes the cosmic inventory from laboratory positron traps to galactic halos."
+    }
+  ];
+
+  if (typeof window !== "undefined") {
+    window.ZUMS_MATTER_CATALOG = ZUMS_MATTER_CATALOG;
+    window.ZUMS_TOUR_MATTER_COUNT = ZUMS_MATTER_CATALOG.length;
+  }
+})();
