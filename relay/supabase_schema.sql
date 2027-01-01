@@ -25,3 +25,9 @@ create table if not exists public.shia_codes (
   updated_by text not null,
   updated_at timestamptz not null default now()
 );
+
+create table if not exists public.admin_attempts (
+  attempt_key text primary key,
+  count integer not null default 0,
+  updated_at timestamptz not null default now()
+);

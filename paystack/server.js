@@ -13,9 +13,25 @@ function readJson(req) {
   });
 }
 
+const ipHits = new Map();
+function rateLimit(req, limit = 10, windowMs = 60000) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const rec = ipHits.get(ip);
+  if (!rec || now - rec.start > windowMs) {
+    ipHits.set(ip, { start: now, count: 1 });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= limit;
+}
+
 http.createServer(async (req, res) => {
   const parsed = new URL(req.url || "/", "http://localhost");
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const allowedOrigin = String(process.env.ALLOWED_ORIGIN || "https://github.io");
+  const reqOrigin = String(req.headers.origin || "");
+  if (reqOrigin === allowedOrigin) res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
@@ -27,6 +43,11 @@ http.createServer(async (req, res) => {
   }
 
   if (parsed.pathname === "/init" && req.method === "POST") {
+    if (!rateLimit(req, 10, 60000)) {
+      res.writeHead(429, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "rate-limit-exceeded" }));
+      return;
+    }
     if (!PAYSTACK_SECRET_KEY) {
       res.writeHead(503, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "paystack-secret-missing" }));

@@ -74,7 +74,32 @@ function consumeChallenge(id) {
 
 const memBlockedUsers = new Map();
 const memSignupProfiles = new Map();
-const memAdminAttempts = new Map();
+const persistedAdminAttempts = new Map();
+async function loadAttemptCount(key) {
+  if (persistedAdminAttempts.has(key)) return persistedAdminAttempts.get(key);
+  if (!SUPABASE_URL || !SUPABASE_KEY) return 0;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/admin_attempts?attempt_key=eq.${encodeURIComponent(key)}&limit=1`, { headers: sbHeaders() });
+    if (!r.ok) return 0;
+    const rows = await r.json();
+    const cnt = Array.isArray(rows) && rows[0] ? Number(rows[0].count || 0) : 0;
+    persistedAdminAttempts.set(key, cnt);
+    return cnt;
+  } catch {
+    return 0;
+  }
+}
+async function saveAttemptCount(key, count) {
+  persistedAdminAttempts.set(key, count);
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/admin_attempts?on_conflict=attempt_key`, {
+      method: "POST",
+      headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({ attempt_key: key, count, updated_at: new Date().toISOString() })
+    });
+  } catch {}
+}
 const RESEND_API_KEY = String(process.env.RESEND_API_KEY || "");
 const ALERT_FROM_EMAIL = String(process.env.ALERT_FROM_EMAIL || "security@localhost");
 
@@ -161,8 +186,8 @@ async function recordFailedAdminAttempt(req, emailHint, nameHint) {
   const key = String(emailHint || req.socket.remoteAddress || "unknown").trim().toLowerCase();
   if (ADMIN_EMAIL && key === ADMIN_EMAIL) return { blocked: false, count: 0 };
   if (await isUserBlocked(key)) return { blocked: true, count: 7 };
-  const next = Number(memAdminAttempts.get(key) || 0) + 1;
-  memAdminAttempts.set(key, next);
+  const next = (await loadAttemptCount(key)) + 1;
+  await saveAttemptCount(key, next);
   if (next >= 7) {
     const rec = await permanentlyBlockUser(key, nameHint, next);
     return { blocked: Boolean(rec), count: next, record: rec };
@@ -249,9 +274,25 @@ function verifyMasterSession(req) {
   return { ok: true, sub: ADMIN_EMAIL };
 }
 
+const relayIpHits = new Map();
+function relayRateLimit(req, limit = 20, windowMs = 60000) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const rec = relayIpHits.get(ip);
+  if (!rec || now - rec.start > windowMs) {
+    relayIpHits.set(ip, { start: now, count: 1 });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= limit;
+}
+
 const server = http.createServer(async (req, res) => {
   const parsed = new URL(req.url || "/", "http://localhost");
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const allowedOrigin = String(process.env.ALLOWED_ORIGIN || "https://github.io");
+  const reqOrigin = String(req.headers.origin || "");
+  if (reqOrigin === allowedOrigin) res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  res.setHeader("Vary", "Origin");
 
   
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -538,6 +579,12 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(502, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "paystack-verify-error" }));
     }
+    return;
+  }
+
+  if ((parsed.pathname.startsWith("/auth/") || parsed.pathname.startsWith("/admin/")) && !relayRateLimit(req, 20, 60000)) {
+    res.writeHead(429, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: false, error: "rate-limit-exceeded" }));
     return;
   }
 
