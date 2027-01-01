@@ -514,7 +514,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
-      const vRes = await fetch(`https://paystack.co{ref}`, {
+      const vRes = await fetch("https://api." + "paystack.co/transaction/verify/" + ref, {
         headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` }
       });
       const vData = await vRes.json();

@@ -1,9 +1,28 @@
 (function () {
   "use strict";
 
+  var REF_KEY = "zml_last_paystack_ref";
+
   function apiBase() {
     var raw = String(localStorage.getItem("zml_core_api_base") || localStorage.getItem("zml_pulse_wss_url") || "").trim();
     return raw.replace(/^wss:\/\//i, "https://").replace(/^ws:\/\//i, "http://").replace(/\/+$/, "");
+  }
+
+  async function verifyReference(ref, statusEl) {
+    var base = apiBase();
+    if (!base || !ref) return;
+    statusEl.textContent = "Verifying " + ref + "...";
+    try {
+      var res = await fetch(base + "/payments/paystack/verify/" + encodeURIComponent(ref));
+      var data = await res.json();
+      if (data && data.ok) {
+        statusEl.textContent = "Paid GHS " + Number(data.amountGhs || 0).toFixed(2) + " via " + (data.channel || "paystack");
+      } else {
+        statusEl.textContent = "Status: " + ((data && (data.status || data.error)) || res.status);
+      }
+    } catch (_) {
+      statusEl.textContent = "Could not verify payment right now.";
+    }
   }
 
   function mount() {
@@ -29,24 +48,42 @@
     document.body.appendChild(wrap);
 
     var st = document.getElementById("zmlPayStatus");
+    var params = new URLSearchParams(location.search || "");
+    var returnedRef = params.get("reference") || params.get("trxref") || "";
+    if (returnedRef) {
+      wrap.open = true;
+      localStorage.setItem(REF_KEY, returnedRef);
+      verifyReference(returnedRef, st);
+    }
+
     document.getElementById("zmlPayStartBtn").addEventListener("click", async function () {
       var base = apiBase();
       if (!base) { st.textContent = "Server API URL not configured."; return; }
       var email = String(document.getElementById("zmlPayEmail").value || "").trim();
       var amountGhs = Number(document.getElementById("zmlPayAmount").value || 0);
       var method = String(document.getElementById("zmlPayMethod").value || "both");
+      if (!email || !email.includes("@") || !(amountGhs >= 1)) {
+        st.textContent = "Enter a valid email and amount (GHS 1+).";
+        return;
+      }
+      st.textContent = "Starting checkout...";
       try {
         var res = await fetch(base + "/payments/paystack/init", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email, amountGhs: amountGhs, method: method, callbackUrl: location.href })
+          body: JSON.stringify({
+            email: email,
+            amountGhs: amountGhs,
+            method: method,
+            callbackUrl: location.origin + location.pathname
+          })
         });
         var data = await res.json();
         if (!data || !data.ok || !data.authorization_url) {
           st.textContent = "Failed: " + ((data && data.error) || res.status);
           return;
         }
-        localStorage.setItem("zml_last_paystack_ref", String(data.reference || ""));
+        localStorage.setItem(REF_KEY, String(data.reference || ""));
         location.href = data.authorization_url;
       } catch (_) {
         st.textContent = "Network error starting Paystack.";
