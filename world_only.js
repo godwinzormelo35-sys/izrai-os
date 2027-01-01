@@ -1,11 +1,5 @@
 (function () {
- let worldProfile = Object.assign({
- handle: '@core7_node',
- bio: 'CoRe7 Mesh Node • South Dayi, Ghana',
- avatar: '',
- showMarket: true,
- autoPlayVideo: false
- }, (() => {
+ let worldProfile = Object.assign( (() => {
  try { return JSON.parse(localStorage.getItem('zml_world_profile') || '{}'); } catch (e) { return {}; }
  })());
 
@@ -30,21 +24,6 @@
  comments: [],
  ts: '14:30:00Z'
  },
- {
- id: 102,
- author: '@volta_solar_supply',
- avatar: '',
- hub: 'Marketplace',
- cat: 'MARKET',
- price: '450',
- text: '12V LiFePO4 Portable Router & Phone Power Pack — ideal for continuous 4G mesh uptime.',
- photo: null,
- video: null,
- likes: 15,
- liked: false,
- comments: [],
- ts: '14:40:00Z'
- }
  ];
 
  function saveWorldProfile() {
