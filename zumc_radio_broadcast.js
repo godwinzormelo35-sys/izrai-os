@@ -131,7 +131,7 @@
     {
       id: "ISS-25544",
       label: "International Space Station (NORAD 25544)",
-      url: "https://wheretheiss.at"
+      url: "https://api.wheretheiss.at/v1/satellites/25544"
     }
   ];
 
