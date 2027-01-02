@@ -4,9 +4,10 @@
   var FREE_START_MS = Date.parse("2027-01-02T00:00:00Z");
   var FREE_END_MS = FREE_START_MS + 7 * 24 * 60 * 60 * 1000;
   var TOUR_DISMISS_KEY = "zml_free_tour_dismissed_v1";
+  var ADMIN_ROUTE_RE = /(?:^|\/)(?:admin|administration)(?:[\/._-]|$)/i;
 
   var TOUR_STOPS = [
-    { label: "Home", href: "index.html", note: "Main hub with free browsing across all ZorMeLoCoRe7.OS tools." },
+    { label: "Home", href: "index.html", note: "Main hub with free browsing across public ZorMeLoCoRe7.OS tools." },
     { label: "Studio", href: "screens/studio.html", note: "Create, split, and arrange video or audio clips." },
     { label: "Direct", href: "screens/direct.html", note: "Direct messaging and quick room access." },
     { label: "Pulse", href: "screens/pulse.html", note: "Voice notes and live call workspace." },
@@ -16,9 +17,16 @@
     { label: "World", href: "screens/world.html", note: "Explore public rooms and global updates." }
   ];
 
-  function isFreeWeek(nowMs) {
+  function isAdminContext(pathname, search) {
+    var p = String(pathname !== undefined ? pathname : location.pathname || "");
+    var q = String(search !== undefined ? search : location.search || "");
+    return ADMIN_ROUTE_RE.test(p) || /[?&](?:admin|administration)(?:=|$)/i.test(q);
+  }
+
+  function isFreeBrowsingAllowed(nowMs, pathname, search) {
     var t = typeof nowMs === "number" ? nowMs : Date.now();
-    return t >= FREE_START_MS && t < FREE_END_MS;
+    if (t < FREE_START_MS || t >= FREE_END_MS) return false;
+    return !isAdminContext(pathname, search);
   }
 
   function resolveHref(rel) {
@@ -35,6 +43,7 @@
   }
 
   function openTour() {
+    if (isAdminContext()) return;
     var existing = document.getElementById("zmlFreeTourModal");
     if (existing) {
       existing.style.display = "flex";
@@ -67,7 +76,7 @@
     function render() {
       var stop = TOUR_STOPS[idx];
       document.getElementById("zmlTourMeta").textContent =
-        "Stop " + (idx + 1) + " of " + TOUR_STOPS.length + " • Free until 9 Jan 2027 (00:00 GMT)";
+        "Stop " + (idx + 1) + " of " + TOUR_STOPS.length + " • Public screens only (Admin excluded)";
       document.getElementById("zmlTourTitle").textContent = stop.label;
       document.getElementById("zmlTourNote").textContent = stop.note;
     }
@@ -91,8 +100,12 @@
   }
 
   function mount() {
-    if (!isFreeWeek() || document.getElementById("zmlFreeTourPill") || !document.body) return;
+    if (!isFreeBrowsingAllowed()) {
+      window.ZML_FREE_BROWSING_ACTIVE = false;
+      return;
+    }
     window.ZML_FREE_BROWSING_ACTIVE = true;
+    if (document.getElementById("zmlFreeTourPill") || !document.body) return;
     var pill = document.createElement("button");
     pill.id = "zmlFreeTourPill";
     pill.type = "button";
@@ -108,7 +121,8 @@
   }
 
   window.zmlFreeTour = {
-    isFreeWeek: isFreeWeek,
+    isFreeWeek: function (nowMs) { return isFreeBrowsingAllowed(nowMs); },
+    isAdminContext: isAdminContext,
     openTour: openTour,
     stops: TOUR_STOPS.slice()
   };
