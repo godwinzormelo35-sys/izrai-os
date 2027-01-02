@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "notice": "Automated calculations from public feeds; not official hazard advisories.",
-  "fetchedAt": "2027-01-01T18:34:52.000Z",
+  "fetchedAt": "2027-01-02T05:56:40.549Z",
   "referencePoint": {
     "lat": 5.6037,
     "lon": -0.187
@@ -9,81 +9,90 @@
   "sources": {
     "usgs": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T18:34:52.000Z",
+      "fetchedAt": "2027-01-02T05:56:40.549Z",
       "data": {
-        "count": 4,
+        "count": 5,
         "events": [
           {
-            "id": "ci41382823",
-            "mag": 0.92,
-            "place": "4 km SW of Anza, CA",
-            "depthKm": 6.56,
-            "time": 1798828132830,
-            "latencySec": 359,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382823"
+            "id": "nc75486951",
+            "mag": 0.94,
+            "place": "6 km WNW of The Geysers, CA",
+            "depthKm": 1.51999998092651,
+            "time": 1798869195850,
+            "latencySec": 205,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486951"
           },
           {
-            "id": "nc75486706",
-            "mag": 0.22,
-            "place": "10 km NW of The Geysers, CA",
-            "depthKm": 1.13999998569489,
-            "time": 1798827907040,
-            "latencySec": 585,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75486706"
+            "id": "aka2027achtlj",
+            "mag": 0.9,
+            "place": "86 km SE of King Salmon, Alaska",
+            "depthKm": 5,
+            "time": 1798869096814,
+            "latencySec": 304,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027achtlj"
           },
           {
-            "id": "aka2027abkbhe",
-            "mag": 1.7,
-            "place": "16 km NNE of Beluga, Alaska",
-            "depthKm": 65.5,
-            "time": 1798826458816,
-            "latencySec": 2033,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027abkbhe"
+            "id": "aka2027achsnn",
+            "mag": 0.9,
+            "place": "62 km E of Port Alsworth, Alaska",
+            "depthKm": 26.4,
+            "time": 1798869033762,
+            "latencySec": 367,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027achsnn"
           },
           {
-            "id": "us7000u9si",
-            "mag": 4.5,
-            "place": "south of the Fiji Islands",
-            "depthKm": 543.112,
-            "time": 1798825149120,
-            "latencySec": 3343,
-            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9si"
+            "id": "aka2027achjrr",
+            "mag": 2,
+            "place": "90 km NNW of Aleneva, Alaska",
+            "depthKm": 8.2,
+            "time": 1798868421615,
+            "latencySec": 979,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027achjrr"
+          },
+          {
+            "id": "aka2027acgeaz",
+            "mag": 2,
+            "place": "69 km SE of Denali National Park, Alaska",
+            "depthKm": 118,
+            "time": 1798866231855,
+            "latencySec": 3169,
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2027acgeaz"
           }
         ]
       }
     },
     "noaa": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T18:34:52.000Z",
+      "fetchedAt": "2027-01-02T05:56:40.549Z",
       "data": {
         "kp": 1,
         "gScale": "G0",
-        "timeTag": "2027-01-01T18:31:00"
+        "timeTag": "2027-01-02T05:51:00"
       }
     },
     "openMeteo": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T18:34:52.000Z",
+      "fetchedAt": "2027-01-02T05:56:40.549Z",
       "data": {
         "current": {
-          "time": "2027-01-01T18:30",
+          "time": "2027-01-02T05:45",
           "interval": 900,
-          "temperature_2m": 28.6,
-          "relative_humidity_2m": 76,
-          "surface_pressure": 1002.7
+          "temperature_2m": 26.7,
+          "relative_humidity_2m": 87,
+          "surface_pressure": 1004.1
         },
         "derived": {
-          "esHpa": 39.15,
-          "tvK": 305.18,
-          "rhoDry": 1.1576,
-          "rhoMoist": 1.1446,
-          "diffPct": 1.12
+          "esHpa": 35.03,
+          "tvK": 303.33,
+          "rhoDry": 1.1665,
+          "rhoMoist": 1.1532,
+          "diffPct": 1.15
         }
       }
     },
     "eonet": {
       "status": "ok",
-      "fetchedAt": "2027-01-01T18:34:52.000Z",
+      "fetchedAt": "2027-01-02T05:56:40.549Z",
       "data": {
         "events": [
           {
@@ -180,7 +189,7 @@
       }
     },
     "crossref": {
-      "status": "ok",
+      "status": "cached",
       "fetchedAt": "2027-01-01T18:34:52.000Z",
       "data": {
         "works": [
