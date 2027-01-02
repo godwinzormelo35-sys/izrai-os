@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /izrai-os/screens/admin
-Disallow: /izrai-os/screens/administration
-Disallow: /izrai-os/relay/
-Disallow: /izrai-os/paystack/
-Sitemap: https://github.io/sitemap.xml
