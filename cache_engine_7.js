@@ -327,29 +327,3 @@
   };
 })();
 /* c7GlobalCacheGuard:end */
-
-;(function () {
-  "use strict";
-  if (typeof window === "undefined" || window.zmlCacheBridge) return;
-  window.zmlCacheBridge = {
-    swShellCache: "zml-core7-shell-v5",
-    swAssetCache: "zml-core7-assets-v5",
-    maxAssets: 60,
-    async stats() {
-      var out = { shellEntries: 0, assetEntries: 0 };
-      if (!("caches" in window)) return out;
-      var sh = await caches.open("zml-core7-shell-v5");
-      var as = await caches.open("zml-core7-assets-v5");
-      out.shellEntries = (await sh.keys()).length;
-      out.assetEntries = (await as.keys()).length;
-      return out;
-    },
-    flushAssets() {
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({ type: "ZML_CACHE_FLUSH_ASSETS" });
-        return true;
-      }
-      return false;
-    }
-  };
-})();
