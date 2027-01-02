@@ -589,7 +589,7 @@
 
  <section class="stage" id="stage" aria-label="Vertical video feed">
  <video id="player" controls loop playsinline></video>
- <img id="still" alt="Selected media preview" hidden>
+ <img id="still" alt="Selected media preview" hidden onerror="this.remove()">
  <div class="rail" aria-label="Clip actions">
  <button type="button" id="btnPrev">Prev</button>
  <button type="button" id="btnNext">Next</button>

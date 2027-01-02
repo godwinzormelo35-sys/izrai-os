@@ -60,7 +60,7 @@
       "display:flex;align-items:center;justify-content:center;cursor:pointer;" +
       "box-shadow:0 6px 18px rgba(2,6,23,0.45);padding:0;";
     var iconSrc = (location.pathname.indexOf("/screens/") !== -1 ? "../" : "./") + "assets/zml_app_icon.jpg";
-    btn.innerHTML = '<img src="' + iconSrc + '" alt="ZorMeLoCoRe7.OS" style="width:100%;height:100%;object-fit:cover;border-radius:999px;display:block;"/>';
+    btn.innerHTML = '<img src="' + iconSrc + '" alt="ZorMeLoCoRe7.OS" style="width:100%;height:100%;object-fit:cover;border-radius:999px;display:block;" onerror="this.style.display='none'"/>';
     btn.addEventListener("click", triggerInstall);
     document.body.appendChild(btn);
   }

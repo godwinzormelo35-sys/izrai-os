@@ -1,5 +1,5 @@
-const SHELL_CACHE = "zml-core7-shell-v5";
-const ASSET_CACHE = "zml-core7-assets-v5";
+const SHELL_CACHE = "zml-core7-shell-v6";
+const ASSET_CACHE = "zml-core7-assets-v6";
 const MAX_ASSETS = 60;
 const MAX_ASSET_BYTES = 2 * 1024 * 1024;
 const NAV_TIMEOUT_MS = 3500;
