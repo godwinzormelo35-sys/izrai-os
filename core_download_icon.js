@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var FREE_START_MS = Date.parse("2027-01-02T00:00:00Z");
+  var FREE_START_MS = Date.parse("2027-01-01T23:56:00Z");
   var FREE_END_MS = FREE_START_MS + 7 * 24 * 60 * 60 * 1000;
   var REF_KEY = "zml_last_paystack_ref";
 
@@ -35,7 +35,7 @@
         drawer.open = true;
         drawer.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      alert("The first-week free installation period ended on 9 Jan 2027 (00:00 GMT). Complete payment in the checkout drawer to install ZorMeLoCoRe7.OS.");
+      alert("The first-week free installation period ended on 8 Jan 2027 (23:56 GMT). Complete payment in the checkout drawer to install ZorMeLoCoRe7.OS.");
       return;
     }
     if (deferredPrompt) {

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var FREE_START_MS = Date.parse("2027-01-02T00:00:00Z");
+  var FREE_START_MS = Date.parse("2027-01-01T23:56:00Z");
   var FREE_END_MS = FREE_START_MS + 7 * 24 * 60 * 60 * 1000;
   var TOUR_DISMISS_KEY = "zml_free_tour_dismissed_v1";
   var ADMIN_ROUTE_RE = /(?:^|\/)(?:admin|administration)(?:[\/._-]|$)/i;
