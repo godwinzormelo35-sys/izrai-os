@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /izrai-os/screens/admin
+Disallow: /izrai-os/screens/administration
+Disallow: /izrai-os/relay/
+Disallow: /izrai-os/paystack/
+Sitemap: https://godwinzormelo35-sys.github.io/izrai-os/sitemap.xml
