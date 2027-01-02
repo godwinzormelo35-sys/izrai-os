@@ -9,7 +9,7 @@ if not domain or " " in domain or "." not in domain:
     print("Invalid domain:", domain)
     sys.exit(1)
 
-old_base = "https://github.io"
+old_base = "https://godwinzormelo35-sys.github.io/izrai-os"
 new_base = f"https://{domain}"
 
 open("CNAME", "w", encoding="utf-8").write(domain + "\n")

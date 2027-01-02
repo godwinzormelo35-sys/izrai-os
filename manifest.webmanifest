@@ -1,21 +1,21 @@
 {
-  "id": "/izrai-os/",
+  "id": "/",
   "name": "ZorMeLoCoRe7.OS",
   "short_name": "ZorMeLoCoRe7",
-  "start_url": "/izrai-os/index.html",
-  "scope": "/izrai-os/",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/izrai-os/assets/zml_app_icon.jpg",
+      "src": "/assets/zml_app_icon.jpg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "/izrai-os/assets/zml_app_icon.jpg",
+      "src": "/assets/zml_app_icon.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"
